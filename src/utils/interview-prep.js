@@ -68,6 +68,7 @@ import { SKILL_TO_RADAR, mapTopicToSkill } from './skill-calc.js';
 import { makeChallengeComparator, pickTopNWith } from './challenge-order.js';
 import { challengeMatchesSkill, DRILL_TARGET } from './skill-drill.js';
 import { INTERVIEW_ARCHETYPES } from '../data/interview-archetypes.js';
+import { COMPANY_PLAN_LEADS } from '../data/company-plan-leads.js';
 import { pickProMockId } from './free-tier-boundary.js';
 
 // ───────────────────────────── the eligibility bar ──────────────────────────
@@ -464,6 +465,28 @@ export function findPlanTarget(company, bank, companyMap, mocks, archetypes = IN
 }
 
 /**
+ * The ids this target's plan leads with (src/data/company-plan-leads.js),
+ * restricted to the target's own tagged set — an id that is not tagged for
+ * the company can never be pulled into its plan by this list. Empty for a
+ * company with no entry, which is every company but Stripe today: their
+ * plans are unchanged. Order is NOT meaningful; callers sort through the
+ * curriculum comparator.
+ *
+ * @param {Object} target  an entry from findPlanTarget() (either kind)
+ * @param {Object} [leads] the registry; injectable for tests only
+ * @returns {number[]}
+ */
+export function planLeadIds(target, leads = COMPANY_PLAN_LEADS) {
+  if (!target || typeof target.company !== 'string' || !Array.isArray(target.challengeIds)) return [];
+  if (!leads || typeof leads !== 'object') return [];
+  const wanted = target.company.trim().toLowerCase();
+  const key = Object.keys(leads).find(k => k.trim().toLowerCase() === wanted);
+  const list = key && Array.isArray(leads[key]) ? leads[key] : [];
+  const inSet = new Set(target.challengeIds);
+  return [...new Set(list)].filter(id => inSet.has(id));
+}
+
+/**
  * Everything the registry CLAIMS that the data does not back, as sentences.
  *
  * `eligibleTargets` fails closed: a member whose mock has gone missing simply
@@ -841,10 +864,18 @@ export function planToDate({ target, readiness, skillLevels, solvedIds, bank, da
 
   const solved = toIdSet(solvedIds);
   const order = (curriculumOrder instanceof Map) ? curriculumOrder : new Map();
-  const comparator = makeChallengeComparator(order);
+  const curriculum = makeChallengeComparator(order);
+  // The company's lead questions first (src/data/company-plan-leads.js —
+  // Stripe's six card-ledger questions, FB-2026-11-29-1), then the rest of
+  // the set; curriculum order inside each group. No entry → no lead → the
+  // plain curriculum comparator, so every other company's plan is unchanged.
+  const leads = new Set(planLeadIds(target));
+  const comparator = leads.size === 0
+    ? curriculum
+    : (a, b) => ((leads.has(a.id) ? 0 : 1) - (leads.has(b.id) ? 0 : 1)) || curriculum(a, b);
   const targetIds = new Set(target.challengeIds);
 
-  // ── the target's own unsolved challenges, in curriculum order ──
+  // ── the target's own unsolved challenges, lead first, in curriculum order ──
   const seen = new Set();
   const targetItems = bank
     .filter(c => {
