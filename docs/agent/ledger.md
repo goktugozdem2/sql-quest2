@@ -27,6 +27,36 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### a Stripe plan leads with Stripe's six card-ledger questions (FB-2026-11-29-1 a)
+
+- **Claimed** 2026-11-29 (fleet `stripe-plan`, from a trial user's reply) ·
+  **Shipped** on merge, no flag · **Read** 2026-12-27.
+- **Change.** `src/data/company-plan-leads.js` lists the ids a company's
+  plan leads with; today only Stripe: 280, 286, 292, 293, 294, 298 (the
+  card ledger, already tagged Stripe). The Coach/Interview-tab plan
+  (`planToDate`) puts them first (curriculum order inside: 286, 280, 292,
+  293, 294, 298 — days 1–2 of a ten-day plan; 280 was on day 6). The
+  roadmap (`buildRoadmap`, arms B and D) puts them first inside each
+  difficulty, ramp kept: at `basics`, 286 is step 1 and 280, 292 sit in
+  the free ten (before: none of the six was). Every other company is
+  byte-for-byte unchanged (pinned). Quota, set gate, prices untouched.
+- **Metric** `interview_prep_funnel` (docs/agent/metrics.md), sliced to
+  `company = 'Stripe'`: of people whose `prep_plan_viewed` names Stripe,
+  the share whose first `prep_plan_item_opened {kind: 'target'}` is one of
+  the six. For roadmap arms, `plan_steps_done_7d` lists it as a slice (n
+  only, never decides).
+- **Baseline** structurally ~0: before this the six were not in the first
+  15 target items of a Stripe plan. Not read from production in this PR.
+- **Target** ≥ 50% of Stripe plan viewers' first opened target item is one
+  of the six.
+- **Falsified if** Stripe plan viewers open the plan's first item no more
+  often than before, or the user who asked says the plan still does not
+  lead with payments work.
+- **Confounds.** n is a handful a month (likely 1–3 by the read) — expect
+  `UNREADABLE` and read the verbatim from the user instead. No metric in
+  metrics.md measures "plan order matched what the person asked for";
+  this one is the nearest.
+
 ### the company-set gate walls only authored sets (Capital One, Revolut) — bug fix
 
 - **Claimed** 2026-11-26 (founder's go in chat, "1'i uygula") · **Shipped**
@@ -55,6 +85,30 @@ of the verifier and must never be rounded to `FLAT`.
   so never read that series across 11-26. The freeQuota holdout (#384,
   enrolment from 11-28) leaves the company gate the same in both arms; this
   lands on both arms alike (note the merge date in the holdout read).
+
+### The tutor-limit signup ask is counted and says why (A3, 2026-11-27)
+
+- **Claimed** 2026-11-27 · **Shipped** on merge: the count (the ask goes
+  through `triggerSignupPrompt`, so `signup_prompt_shown {ai_limit}` is
+  written; a guest sees today's modal). The copy ("More AI help with a free
+  account") is **dark** behind `aiLimitAskCopy` (funnel-step rule, A1
+  2026-11-27) and flips only through its own orchestrator-decisions row ·
+  **Read** 2026-12-18 (coverage); the copy part is read 21 days after its
+  flip.
+- **Metric.** `ai_limit_ask` (docs/agent/metrics.md).
+- **Baseline.** 0 `signup_prompt_shown {ai_limit}` rows ever: the ask
+  opened without an event. In the 24 h to 11-27 09:25 UTC, `ai-tutor`
+  answered 429 four times, two of them to a guest at 0 solves after four
+  "show me the full solution" clicks on challenge 108; that guest saw
+  "You're on fire! You've earned 0 XP and solved 0 challenges!".
+- **Target.** By 12-18, every guest `ai-tutor` 429 seen in
+  `function_edge_logs` through the inline Help or a lesson has a matching
+  `ai_limit` row for that person (coverage ≥ 90%); after the
+  `aiLimitAskCopy` flip, no `ai_limit` asker sees the solve-count copy.
+- **Falsified if** guest 429s appear after the deploy with no `ai_limit`
+  rows (then `isGuest` in the client disagrees with the server's plan, and
+  the ask silently stopped opening: revert to the direct open and re-read).
+- **Not claimed.** A signup lift. n is a few people a week.
 
 ### the free-quota holdout: did the quota cost the returns? (`freeQuotaHoldout`, A/B)
 
@@ -1152,6 +1206,151 @@ of the verifier and must never be rounded to `FLAT`.
   caught: the fix's COUNT on the left table (fails "amazon: broken answers
   2.88, the fix 2.5"); a "Start with" line that names the method (fails
   "says what it measures, not how").
+
+### the Snowflake page's first screen: "Start with", readiness, the closest Pro mock, one "debug this query" (C5)
+
+- **Claimed** 2026-11-28 · **Shipped** on merge (static page, no flag) · **Read** 2026-12-26 (28 d) and 2027-01-23 (56 d).
+- **Change** `/snowflake-sql-interview/` gets the "Start here" block inside
+  the hero, after the primary CTA row, from `FIRST_SCREENS.snowflake` in
+  `scripts/company-first-screen.mjs` (the generator is its only home):
+  "Start with" #23 Salary Rank Within Department (Hard preview, inside the
+  free tier, Snowflake-tagged), the step before the nth-highest-salary shape
+  both readable reports name (dossier S3, S4: "2 of 2"); the readiness test
+  with `?company=snowflake` (the test page's `<select>` holds the slug; a
+  capitalised `Snowflake` would not select anything); the Pro line through
+  the page facts and `freeSolvesLabel` (the 42 Hard past the 6 previews, 300+
+  without the 10-solve stop), and the closest Pro mock named by what it
+  holds: the Hard SQL Interview mock, 50 minutes, five written questions,
+  including the second-highest salary and consecutive-day orders, "a general
+  mock, not modelled on Snowflake". Under it, "Debug this query": framed by
+  the two dated data-engineering reports in `docs/reads/companies/snowflake.md`
+  (DataDriven, updated 2026-09-23; GeeksforGeeks 2023 campus report; both
+  read 2026-11-22) and their shared trap, a join that repeats a row. "How many
+  employees manage at least one person?" on the employees sample: the
+  self-join answers 43 (the people who have a manager), the EXISTS fix 6. The
+  button opens Debug 340 (the same duplication on orders and reviews, Hard,
+  Pro) and the fan-out trap page. Every new app link carries
+  `src=company-snowflake`; the hero button keeps #117 and its own series.
+  Two copy fixes on the same page: the hero's unsourced "Practice the SQL
+  patterns Snowflake interviews actually test … 90% of what you'll be asked
+  is standard SQL" is gone, and the FAQ's "we have no dated, citable source"
+  (both copies) now says the page cites two dated reports of question shapes
+  and states no analyst-round format. No sourced section: the dossier read no
+  analyst or analytics-engineer report, so none is claimed.
+- **Why this one:** last of the seven A09 money pages in the C5 rotation.
+  Snowflake's clicks come from dialect queries ("snowflake sql practice",
+  position 2.0, dossier gsc read 2026-11-22), so the reader already wants to
+  practise; the page had no door to a first question beyond the hero's movie
+  challenge, and carried a frequency claim the sourcing rules forbid.
+- **Metric** `content_funnel`, page `snowflake-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window, and the step
+  it should move, `app_opened` / `landing_people`. Clicks
+  `cta_first_question`, `cta_first_readiness`, `cta_first_mock`,
+  `cta_first_debug`; arrivals with `arrivalSrc` `company-snowflake`; Pro
+  modals with `linkSrc` `company-snowflake` (reason `mock_link`).
+- **Baseline** the page's 28-day `content_funnel` row to 2026-11-28, read by
+  the laptop from the Monday/Thursday mail (cloud run, no production data;
+  per-page numbers never go in the repo). Site-wide prior,
+  `docs/plans/monetization-ideas-2026-11-22.md` §1f: company pages 2.3% of
+  arrivals to trial or purchase, 81% of landers never open the app.
+- **Target** at 28 d: `app_opened` / `landing_people` up by ≥ 5 points on the
+  baseline row, and ≥ 10% of landers click one of the four new links. At
+  56 d: `trial_or_purchase` per 1,000 landers at or above the company-page
+  prior (23).
+- **Falsification, written now:** fewer than 5% of landers click a new link
+  at ≥ 100 landers → the block is not read; cut it to the "Start with" line.
+  App opens flat or down at ≥ 100 landers → the block cost the hero its
+  focus; move it below the provenance note. `cta_first_question` clicks with
+  under 30% `challenge_first_run` on #23 → a Hard opener is too steep for a
+  dialect reader; swap to a Medium (#18, the group-then-top shape, S4).
+  `cta_first_debug` clicks with no `challenge_first_run` on 340 → the item
+  reads as homework, or the Pro wall on 340 stops it; drop the button. Under
+  30 landers in 28 d → noise, read again at 56 d.
+- **Confound, stated:** the hero line and FAQ change ship with the block, so a
+  rank move cannot be split from the page → app step; read rank from
+  `gsc_daily` apart. The open → first-run A/Bs (`runnableStarter`,
+  `companyDirectOpen`) and the free-quota holdout meet the same people: split
+  by their arms.
+- **Guard** `tests/snowflake-first-screen.test.js` (both queries run on
+  `employees` against an independent truth, every number, the bug line, the
+  first question tagged + Hard preview + said by what it measures, the Pro
+  line through the helpers and no price, the mock's length / Pro / five
+  written questions / the two named shapes, no Hard solution or mock question
+  given away, the frame's two sources pinned in the dossier, no format words,
+  hero and FAQ in both copies, placement in the hero, doors);
+  `tests/company-pages.test.js` `OFF_SET_LINKS` / `OFF_SET_NOTE` waive the tag
+  check for 340 only while the page says it is from the Debug set;
+  `tests/company-template.test.js` pins the generator. Breaks caught: the
+  fix's self-join reversed (`e.emp_id = m.manager_id`) fails "the broken query
+  runs and answers what the page says; the fix runs and equals the truth";
+  the "90%" hero line put back fails "the hero and FAQ make no unsourced
+  claim about what Snowflake asks, in every copy".
+
+### the Stripe page's payments practice: the bank's merchant and dispute questions, and a follow-up ladder (C5)
+
+- **Claimed** 2026-11-29 · **Shipped** on merge (static page, no flag) · **Read** 2026-12-27 (28 d) and 2027-01-24 (56 d).
+- **Change** `/stripe-sql-interview/` gets a "Payments practice" block right
+  before the FAQ, from `FOLLOWUPS.stripe` in `scripts/company-followups.mjs`
+  (the generator is its only home, `company-followups` markers). Three lists
+  of existing bank challenges, titles and levels read from the live bank:
+  merchants (286, 276, 292, 293, 279), disputes and chargebacks (280, 287,
+  290, 291, 298, 274), and adoption, which says the bank has no
+  product-adoption question and lists the closest activation-by-cohort ones
+  (277, 303, 284). Stripe-tagged ones say "Stripe set"; the page says the rest
+  are outside the set, picked by topic. Then a follow-up ladder on the card
+  ledger: dispute rate by merchant risk tier → only disputes the cardholder
+  won or still open (the rule in ON; in WHERE every tier reads 100%) → by
+  cardholder signup cohort (2026 vs before: 2.62% vs 1.23%) → week over week
+  with LAG (the week of 2026-03-30 jumps 1.39 points). Each step's query and
+  result sit behind a "Show" toggle, and each links one bank challenge. Every
+  app link is `/app/?src=company-stripe&challenge=<id>`. No format, frequency
+  or Stripe claim: "our questions, not Stripe's".
+- **Why this one:** the orchestrator's pick (orchestrator-decisions
+  2026-11-29). A Stripe-interview trial user asked for exactly these shapes
+  and for progressive follow-ups (`docs/reads/customer-voice-2026-11-29.md`,
+  FB-2026-11-29-1/-2). The bank had the merchant and dispute questions;
+  nothing pointed a Stripe reader at them.
+- **Metric** `content_funnel`, page `stripe-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window, and the step
+  it should move, `app_opened` / `landing_people`. Clicks
+  `cta_followup_challenge` and `cta_followup_ladder`; arrivals with
+  `arrivalSrc` `company-stripe`.
+- **Baseline** the page's 28-day `content_funnel` row to 2026-11-29, read by
+  the laptop from the Monday/Thursday mail (cloud run, no production data;
+  per-page numbers never go in the repo). Site-wide prior,
+  `docs/plans/monetization-ideas-2026-11-22.md` §1f: company pages 2.3% of
+  arrivals to trial or purchase, 81% of landers never open the app.
+- **Target** at 28 d: ≥ 8% of landers click a `cta_followup_*` link, and
+  `app_opened` / `landing_people` not below the baseline row. At 56 d:
+  `trial_or_purchase` per 1,000 landers at or above the company-page prior
+  (23). Landings → trial is first read by 2026-12-20 (the decision's
+  reverse rule), directional at this volume.
+- **Falsification, written now:** under 3% of landers click a followups link
+  at ≥ 100 landers → the block sits too low to be read; move the lists into
+  a Stripe first screen and drop the ladder to one step. Clicks with under
+  30% `challenge_first_run` on the linked id → the link reads as a list, not
+  a next step; keep only the ladder's "In the app" links. App opens down at
+  ≥ 100 landers → the page grew too long; collapse the ladder. Under 30
+  landers in 28 d → noise, read again at 56 d.
+- **Confound, stated:** #424 (the Stripe page's sourced rows and first
+  screen) is open on the same page; if it merges inside the window, the read
+  covers both and cannot split them. The open → first-run A/Bs and the
+  free-quota holdout meet the same people: split by their arms.
+- **Guard** `tests/company-followups.test.js` (every ladder query runs on
+  `finans_fraud` and returns exactly the printed columns and rows; no step,
+  nor the trap, reproduces any bank reference result on the dataset; every
+  number in an answer is in its rows; each follow-up keeps the step before;
+  the rule never in WHERE; the trap reads 100% as stated; titles, levels and
+  "Stripe set" from the live bank; the off-set ids equal the waiver; links,
+  placement, idempotence; no claim words). `tests/company-pages.test.js`:
+  the challenge-link check now also reads `&amp;challenge=` (a src-first
+  link escaped it), and `OFF_SET_LINKS` / `OFF_SET_NOTE` waive the ten
+  off-set ids only while the page says they are outside the set. Breaks
+  caught: follow-up 1's rule moved to WHERE fails "Follow-up 1: columns and
+  rows are the query's own"; the base step swapped for #280's reference
+  solution fails "no ladder result (or the trap's) equals a reference
+  result"; #282 dropped from the waiver passes under the old link regex and
+  fails "the id is tagged to that company …" under the new one.
 
 ### a founder-led live mock — would people pay for it? (asked by hand)
 
