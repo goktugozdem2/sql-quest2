@@ -694,6 +694,10 @@ touch them.
   sign-up continue to the server's own check, instead of failing the form.
   2026-11-28: the index is still not in `pg_indexes` (no timeout in the
   window, 2 sign-ups).
+  2026-11-29: a person met it. A sign-up from the third-solve prompt got a
+  500 at 11-28 21:07:54 (the throw path: only a 404 falls back), and their
+  second submit went through 5 s later. Index still missing
+  (`errors-2026-11-29.md`).
 - **A3-3. `my-referral-stats` was never deployed (it has been in the repo
   since 05-02).** RESOLVED 2026-11-23 13:21 UTC (deployed; 5 POSTs answered
   200 on 11-24). The profile and the referral modal call it. The preflight
@@ -703,6 +707,17 @@ touch them.
   referral modal once as a registered account and check that the card
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
+
+## Errors — A3, 2026-11-29 (docs/reads/errors-2026-11-29.md)
+
+- **A3-5 (papercut, B lane). `no such table: table_name` is a copied
+  template, not a mistake about the data.** One learner copied the SELECT
+  topic explanation's `SELECT column1, column2 FROM table_name;`
+  (`TOPIC_EXPLANATIONS` in `src/app.jsx`) into #98, three times. A
+  diagnosis line could catch it: when the error names `table_name`, say
+  "replace table_name with <the challenge's first table>". Or the
+  explanation could use the challenge's own table. n = 1, so it is not
+  urgent.
 
 ## Errors — A3, 2026-11-25 (docs/reads/errors-2026-11-25.md)
 
