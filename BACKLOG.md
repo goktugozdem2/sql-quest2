@@ -750,6 +750,36 @@ touch them.
   `login_failed {error: invalid_credentials | locked}` event (no username
   typed, no password) would make lockouts countable. Not urgent at n = 1.
 
+## Customer voice — E1, 2026-11-29 (docs/reads/customer-voice-2026-11-29.md)
+
+- **FB-2026-11-29-1. Stripe-shaped questions: payments, merchants, fraud,
+  disputes, product adoption.** A trial user with a Stripe interview asked
+  for more of these (a reply to the founder; the screen was her Stripe plan).
+  Six Stripe-tagged questions already exist on the card dataset (280, 286,
+  292, 293, 294, 298), but nothing points a Stripe-target person at them
+  first. Product adoption (feature uptake, activation by cohort) has no
+  question at all. Start: (a) in the Coach's Stripe plan / the Interview
+  tab's Stripe pin, put the six card-dataset questions before the generic
+  revenue ones; (b) R1/B3: one or two product-adoption questions on an
+  existing dataset, with a source rule like every company claim. A Stripe
+  page claim needs the dated reads in C1's Stripe row above.
+- **FB-2026-11-29-2. Progressive follow-ups after a correct answer.** The
+  same user asked for questions where, once the query is right, the
+  interviewer adds a business constraint or asks her to explain an anomaly.
+  This is B6's item 10 above ("mock follow-up question after a correct
+  answer"), now asked for by a user, not only seen at a competitor. Start:
+  one follow-up step on a single Stripe card-dataset question (280 is the
+  natural one: add a minimum-volume rule, then "which month did the rate
+  jump?"), graded by the existing diagnosis. Dark flag, a ledger claim.
+  E1 told her both are "on my list". When either ships, E1 drafts the
+  "you asked, it's live" note.
+- **E1 tooling: the Gmail connector rewrites every URL in a draft into a
+  `google.com/url` redirect at write time.** Proven 11-29 with a raw read
+  of a test draft (bare, `https://` and `<a href>` forms all rewritten).
+  The 11-28 "clean links" reply went out redirected. Until fixed, E1
+  drafts carry no URLs (titles, or a named button). Not a repo change:
+  the connector, or the founder pastes links in Gmail.
+
 ## Competitor watch — B6, 2026-11-22 (docs/reads/competitors-2026-11-22.md)
 
 Ranked by expected money per hour. B6 builds none of these; each names its lane.
