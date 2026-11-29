@@ -58,6 +58,7 @@ import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision
 import { expandStageChallenges, placementStartIndex as roadmapPlacementStartIndex } from './utils/roadmap.js';
 import { shouldEmitLockEvent, lockEventKey } from './utils/lock-events.js';
 import { shouldAskForReview, enabledReviewPlatforms, REVIEW_ASK_REASONS } from './utils/review-ask.js';
+import { milestoneCompanyCopy, milestoneCompanyEventMeta } from './utils/milestone-company-copy.js';
 import { eligibleTargets, findTarget, planTargets, findPlanTarget, companyReadiness, planToDate, daysUntil, readinessBucket, MIN_EVIDENCE_SOLVES, MIN_TAGGED_CHALLENGES, PREP_PLAN_STATUS, TARGET_KIND } from './utils/interview-prep.js';
 import { archetypeForCompany } from './data/interview-archetypes.js';
 import { PATTERN_FOR_MOCK_QUESTION, SQL_PATTERNS } from './data/sql-patterns.js';
@@ -8212,6 +8213,8 @@ function SQLQuest() {
         modalLayout,
         // Free-tier boundary M3: did this ask lead with a date, and how far.
         ...deadlineEventMeta(proModalReason),
+        // The 6-solve ask named the person's company (companyMilestoneCopy).
+        ...milestoneCompanyEventMeta(proModalReason),
         // A locked Debug item reads reason `debug_lock`; this keeps the wall
         // underneath it (free_quota, hard_challenge, …), null otherwise.
         lockedAs: debugLockedAs(proModalReason),
@@ -25120,6 +25123,14 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
         hardCount: challenges.filter(c => c.difficulty === 'Hard' && !c.freePreview).length,
         mockTitle: companyMockTitle(deadlineCompany),
       });
+      // 2026-11-29 (`companyMilestoneCopy`, founder's go): at 6 solves a
+      // person with a company plan target is told how much of THAT set is
+      // done and what of it is Pro. Null otherwise: today's modal.
+      let companyCopy = null;
+      try {
+        const target = ftbFlag('companyMilestoneCopy') && prepTarget?.company ? findPlanTarget(prepTarget.company, challenges, window.challengeCompanies || {}, mockInterviews) : null;
+        companyCopy = milestoneCompanyCopy({ flagOn: !!target, tier, target, bank: challenges, solvedIds: solvedChallenges, quotaOn: freeQuotaOn(), quota: FREE_SOLVE_QUOTA, companyGateOn: ftbFlag('companySetGate'), mockTitle: target?.kind === TARGET_KIND.ARCHETYPE ? companyMockTitle(target.company) : null, lang });
+      } catch (_) { companyCopy = null; }
       const milestoneReason = {
         type: 'milestone_solves',
         solvedCount: n,
@@ -25127,6 +25138,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
         // genuinely new prompt from one that was always going to fire.
         staleProRecovered: userProStatus && !proLiveForOffer,
         ...(deadline ? { deadline } : {}),
+        ...(companyCopy ? { companyCopy } : {}),
       };
       // Founder's plan, item 1 (2026-09-12): the ask arrives WITH the sixth
       // solve — same render as "Accepted" — but after the celebration has
@@ -34612,6 +34624,8 @@ RULES:
                           : proModalReason.deadline.daysOut === 1
                             ? 'One day to your interview.'
                             : `${proModalReason.deadline.daysOut} days to your interview.`)
+                      : proModalReason.type === 'milestone_solves' && proModalReason.companyCopy
+                      ? proModalReason.companyCopy.headline
                       : proModalReason.type === 'milestone_solves'
                       ? 'You\'re cooking.'
                       : proModalReason.type === 'company_set'
@@ -34660,6 +34674,11 @@ RULES:
                     // with the date the person gave us and names what stands
                     // between them and it. No feature list; that is below.
                     <div className="mt-3" data-testid="pro-modal-deadline">
+                      {proModalReason.companyCopy && (
+                        <p className="font-medium mb-2" style={{ color: '#F2F0EA' }} data-testid="milestone-company-copy">
+                          {proModalReason.companyCopy.headline} {proModalReason.companyCopy.line}
+                        </p>
+                      )}
                       <p className="font-medium" style={{ color: '#F2F0EA' }}>
                         {proModalReason.solvedCount} solved. Here is what is still between you and {proModalReason.deadline.company ? `the ${proModalReason.deadline.company} screen` : 'the interview'}.
                       </p>
@@ -34671,7 +34690,7 @@ RULES:
                     </div>
                   ) : proModalReason.type === 'milestone_solves' ? (
                     <div className="mt-3">
-                      <p className="font-medium" style={{ color: '#F2F0EA' }}>{proModalReason.solvedCount} challenges solved.</p>
+                      <p className="font-medium" style={{ color: '#F2F0EA' }} data-testid={proModalReason.companyCopy ? 'milestone-company-copy' : undefined}>{proModalReason.companyCopy ? proModalReason.companyCopy.line : `${proModalReason.solvedCount} challenges solved.`}</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {['learning', 'job_ready'].includes(getUserIntent())
                           ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor without the free tier\'s daily cap the moment you\'re stuck, the full 30-day path, and 200+ warm-ups that turn practice into fluency.'
