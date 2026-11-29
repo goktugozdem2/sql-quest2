@@ -27,6 +27,36 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### a Stripe plan leads with Stripe's six card-ledger questions (FB-2026-11-29-1 a)
+
+- **Claimed** 2026-11-29 (fleet `stripe-plan`, from a trial user's reply) ·
+  **Shipped** on merge, no flag · **Read** 2026-12-27.
+- **Change.** `src/data/company-plan-leads.js` lists the ids a company's
+  plan leads with; today only Stripe: 280, 286, 292, 293, 294, 298 (the
+  card ledger, already tagged Stripe). The Coach/Interview-tab plan
+  (`planToDate`) puts them first (curriculum order inside: 286, 280, 292,
+  293, 294, 298 — days 1–2 of a ten-day plan; 280 was on day 6). The
+  roadmap (`buildRoadmap`, arms B and D) puts them first inside each
+  difficulty, ramp kept: at `basics`, 286 is step 1 and 280, 292 sit in
+  the free ten (before: none of the six was). Every other company is
+  byte-for-byte unchanged (pinned). Quota, set gate, prices untouched.
+- **Metric** `interview_prep_funnel` (docs/agent/metrics.md), sliced to
+  `company = 'Stripe'`: of people whose `prep_plan_viewed` names Stripe,
+  the share whose first `prep_plan_item_opened {kind: 'target'}` is one of
+  the six. For roadmap arms, `plan_steps_done_7d` lists it as a slice (n
+  only, never decides).
+- **Baseline** structurally ~0: before this the six were not in the first
+  15 target items of a Stripe plan. Not read from production in this PR.
+- **Target** ≥ 50% of Stripe plan viewers' first opened target item is one
+  of the six.
+- **Falsified if** Stripe plan viewers open the plan's first item no more
+  often than before, or the user who asked says the plan still does not
+  lead with payments work.
+- **Confounds.** n is a handful a month (likely 1–3 by the read) — expect
+  `UNREADABLE` and read the verbatim from the user instead. No metric in
+  metrics.md measures "plan order matched what the person asked for";
+  this one is the nearest.
+
 ### the company-set gate walls only authored sets (Capital One, Revolut) — bug fix
 
 - **Claimed** 2026-11-26 (founder's go in chat, "1'i uygula") · **Shipped**
