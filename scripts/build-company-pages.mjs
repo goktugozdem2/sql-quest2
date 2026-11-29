@@ -40,6 +40,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { withFirstScreen, FIRST_SCREENS, pageData, BLOCK_RE as FIRST_SCREEN_RE } from './company-first-screen.mjs';
+import { withFollowups, FOLLOWUPS } from './company-followups.mjs';
 import { COMPANY_INTERVIEWS, NEW_COMPANY_TAGS, SOURCED_FORMATS } from '../src/data/company-interviews.js';
 import { SKILL_TO_RADAR, mapTopicToSkill, CANONICAL_SKILLS } from '../src/utils/skill-calc.js';
 import { isFreePreview } from '../src/utils/challenge-order.js';
@@ -779,6 +780,9 @@ export function pageOutputs(bank = loadBank()) {
     let after = olderPage(before, key, bank);
     const d = pageData(key);
     if (FIRST_SCREENS[key] && d) after = withFirstScreen(after, key, facts(bank, d.name));
+    // The payments-practice block (company-followups.mjs) goes on last, before the FAQ.
+    const fu = FOLLOWUPS[key];
+    after = withFollowups(after, key, bank.byId, fu ? new Set(facts(bank, fu.name).ordered.map(c => c.id)) : undefined);
     out.set(key, { file, before, after });
   }
   return out;
