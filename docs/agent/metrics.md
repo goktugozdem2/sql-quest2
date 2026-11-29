@@ -6339,7 +6339,7 @@ with ev as (
     and username not ilike '%fabletest%' and username not ilike 'linktest%'
     and username not ilike 'internalroutine%' and username <> 'elena'
     and coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
-    and lower(m->>'company') = lower(:company)          -- 'Stripe'
+    and lower(((metadata #>> '{}')::jsonb)->>'company') = lower(:company)   -- 'Stripe'
     and created_at >= :start and created_at < :end
 ),
 firsts as (select distinct on (pid) pid, m->>'challengeId' cid from ev order by pid, created_at)
