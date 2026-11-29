@@ -69,6 +69,27 @@ of the verifier and must never be rounded to `FLAT`.
   `UNREADABLE` and read the verbatim from the user instead. No metric in
   metrics.md measures "plan order matched what the person asked for";
   this one is the nearest.
+- **Amended 2026-11-29, same day, before any read** (fleet `practice-plan`,
+  PR "the practice plan card leads with the company's lead questions",
+  from A2's live QA, docs/reads/live-qa-2026-11-29.md). The plan a Stripe
+  target actually sees is the Learning Path's "Your Stripe plan" card
+  (`buildPracticePlan`, src/utils/practice-plan.js), which this change had
+  not touched: its Today opened 174, 175, 176 and held none of the six.
+  That PR makes the card lead with the same `planLeadIds` (Today: 286, 280,
+  292; 298 is a locked Hard and the free-only card never plans it), every
+  other company byte for byte unchanged (pinned). The metric above reads
+  `prep_plan_item_opened`, which has 0 rows while the interview-first flags
+  are off (metrics.md, `interview_prep_funnel` traps), so the claim was
+  unreadable as written. **Metric, replacing the one above:**
+  `practice_plan_lead_open` (docs/agent/metrics.md) — `plan_item_started`
+  with `company` = Stripe; the share of people whose first tap is on 280,
+  286, 292, 293 or 294. **Baseline** (read 2026-11-29, 60 days): 47 people
+  tapped the card, **0 of them with company Stripe** — no before-share
+  exists. **Target** ≥ 50% of Stripe tappers' first tap on a lead.
+  **Falsified if** Stripe tappers' first taps land off the leads, or the
+  user who asked says the plan still does not lead with payments work.
+  n will be 0–3 by 12-27: `UNREADABLE` is the expected verdict; her words
+  are the read.
 
 ### the company-set gate walls only authored sets (Capital One, Revolut) — bug fix
 
