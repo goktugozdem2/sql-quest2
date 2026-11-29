@@ -6297,3 +6297,58 @@ daily challenge is one of the few free things left after the quota, and
   Apply the bot and internal filters (Shared filters; fleet README, Data).
 - No target: this is a measurement, read first by B1 two weeks after the
   start date.
+
+## `practice_plan_lead_open`
+
+Does the Learning Path's "Your <Company> plan" card send a company target to
+that company's lead questions? Defined 2026-11-29 for the ledger claim "a
+Stripe plan leads with Stripe's six card-ledger questions", whose first
+metric (`interview_prep_funnel`, `prep_plan_item_opened`) reads a surface a
+Stripe target does not normally see. The card a Stripe target sees is the
+one built by `buildPracticePlan` (src/utils/practice-plan.js); its Today
+list leads with `planLeadIds` (src/data/company-plan-leads.js) from the PR
+that defined this metric. Each tap on a Today item writes
+`plan_item_started {challengeId, skill, company, daysLeft}`, with `company`
+= the plan's scoped company as the person spelled it (compare lower-case).
+
+People are `coalesce(aid, username)`, shared filters, `metadata.bot` out.
+
+- **Primary:** of people whose first `plan_item_started` naming the company
+  falls in the window, the share whose first such tap is on a lead id. For
+  Stripe the playable leads are 280, 286, 292, 293, 294 (298 is a locked
+  Hard and the card never plans it).
+- **Rows:** all `plan_item_started` rows naming the company, and those on a
+  lead id (descriptive).
+- **Baseline (read 2026-11-29, 60 days to that date):** 47 people / 53 rows
+  tapped the card, companies Amazon, Revolut, Shopify, Snowflake, Wise;
+  **Stripe 0 people, 0 rows**. There is no before-share to compare to.
+
+**Confound.** n is tiny: expect 0–3 Stripe people by any read date, so the
+verdict is `UNREADABLE` unless n ≥ 5; read the person's own words instead.
+`streak_solve_started {from: 'plan'}` opens the same plan's first Today item
+(the streak card's "Solve one now") and is the secondary door; count it
+separately, never added.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, created_at,
+         (metadata #>> '{}')::jsonb m
+  from pro_events
+  where event = 'plan_item_started'
+    and username !~* '^(test|demo|admin|qa)[0-9]*$' and username <> 'sqlquest'
+    and username not ilike '%fabletest%' and username not ilike 'linktest%'
+    and username not ilike 'internalroutine%' and username <> 'elena'
+    and coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+    and lower(m->>'company') = lower(:company)          -- 'Stripe'
+    and created_at >= :start and created_at < :end
+),
+firsts as (select distinct on (pid) pid, m->>'challengeId' cid from ev order by pid, created_at)
+select
+  (select count(*) from firsts)                                             people,
+  (select count(*) from firsts where cid = any(:lead_ids))                  first_tap_on_lead,
+  round(100.0 * (select count(*) from firsts where cid = any(:lead_ids))
+        / nullif((select count(*) from firsts), 0), 1)                      pct_first_tap_on_lead,
+  (select count(*) from ev)                                                 rows_all,
+  (select count(*) from ev where m->>'challengeId' = any(:lead_ids))        rows_on_lead;
+-- :lead_ids for Stripe = array['280','286','292','293','294']
+```
