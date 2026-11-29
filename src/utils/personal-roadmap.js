@@ -48,6 +48,7 @@ import { makeChallengeComparator, isFreePreview } from './challenge-order.js';
 import { challengeMatchesSkill } from './skill-drill.js';
 import {
   findPlanTarget,
+  planLeadIds,
   taggedTargetNote,
   MAX_PLAN_ITEMS_PER_DAY,
   TARGET_KIND,
@@ -370,7 +371,16 @@ export function buildRoadmap(profile = {}, bank = [], opts = {}) {
   const pool0 = Array.isArray(bank) ? bank : [];
   const r = resolveProfile(profile, pool0, opts);
   const order = opts.curriculumOrder instanceof Map ? opts.curriculumOrder : SQL_ROADMAP_CHALLENGE_ORDER;
-  const cmp = makeChallengeComparator(order);
+  const curriculum = makeChallengeComparator(order);
+  // The company's lead questions (src/data/company-plan-leads.js — Stripe's
+  // six card-ledger questions, FB-2026-11-29-1) win every tie the curriculum
+  // would otherwise break: picked first for a slot, and first inside their
+  // difficulty when the plan is ordered. The ramp (Easy → Hard) stays. No
+  // entry → the plain comparator, so every other company's plan is unchanged.
+  const leads = new Set(r.target ? planLeadIds(r.target) : []);
+  const cmp = leads.size === 0
+    ? curriculum
+    : (a, b) => ((leads.has(a.id) ? 0 : 1) - (leads.has(b.id) ? 0 : 1)) || curriculum(a, b);
   const quota = isNum(opts.quota) && opts.quota > 0 ? opts.quota : FREE_SOLVE_QUOTA;
   const quotaOn = opts.quotaOn !== false && !r.isPro;
   const setGateOn = opts.companySetGateOn !== false && !r.isPro;
