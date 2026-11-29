@@ -46,6 +46,18 @@ And two standing traps:
   of `aid` reads 03-11 the same way, and so would a door's. Key the same
   query by `aid` presence or by door when that is what you are dating. A
   metric that jumped because the event shipped mid-window is not a result.
+- **`isGuest` on `app_opened` (noted 2026-11-27):** isGuest on app_opened is unreliable before the deploy of fix/app-opened-isguest (2026-11-27 or later: date it as the first day with 5+ `app_opened` rows whose `isGuest` is `'true'`); use username LIKE 'guest_%' instead.
+  Until then the event stamped the `isGuest` state, which a cold visitor's
+  first render reads as false before guest mode starts — 11,763 of 11,764
+  rows since 08-01 said `'false'`
+  (docs/reads/retention-drivers-2026-11-27.md). From the fix it is
+  `isGuestSession()` (src/utils/session-boot.js): true unless a non-guest
+  account is signed in, so a pre-login visitor is a guest. On the deploy
+  day itself both kinds of row exist; skip that day. An `app_opened` row
+  written before guest mode starts still carries username `guest`
+  (unchanged on purpose), so the `guest_%` fallback misses those rows:
+  join them by `aid` to the browser's later `guest_<ts>` rows. The shared
+  `isGuest` on other /app events is unchanged (it reads the state).
 - **Local traffic before 2026-09-03 is in the data.** Until the localhost
   guard shipped (`ANALYTICS_MUTED` in app.jsx, the same test in track.js),
   smoke runs and browser QA against localhost wrote real rows with a fresh
@@ -2807,7 +2819,7 @@ instrumentation, not behaviour.
 | event | question it answers |
 |---|---|
 | `leaderboard_tab_viewed` | how many people are ever on the only screen the invite button lives on (one per user per day, same shape as `coach_tab_viewed`) |
-| `referral_modal_opened` | of those, how many press 🎁 — carries `hasCode`, `isGuest` |
+| `referral_modal_opened` | of those, how many press 🎁 — carries `hasCode`, `isGuest` (the state at the press; the `app_opened` caveat in Shared filters is about an event fired before guest mode starts) |
 | `referral_link_copied` | how many take the link away |
 | `share_clicked` | which platform, and whether it came from the invite modal (`fromReferralModal`) or the general share button — carries `platform`, `shareKind`, `hasCode` |
 | `referrals.event_type='click'` on an 8-char code | someone on the other end actually arrived |
@@ -5364,7 +5376,8 @@ Plus what each door already stamps: on static pages (`reason = 'landing'`,
 `src/track.js`) `aid`, `page`, `variant`, `utm`, `landingSrc`, `tz`,
 `viewport`, `ctaArm`; on /app (`reason = 'activation_funnel'`,
 `trackActivationEvent`) `aid`, `arrivalSrc`, `landingSrc`, `intent`, `tz`,
-`viewport`, `solvedCount`, `isGuest`.
+`viewport`, `solvedCount`, `isGuest`. (2026-11-27: isGuest on app_opened is unreliable before the deploy of fix/app-opened-isguest (2026-11-27 or later: date it as the first day with 5+ `app_opened` rows whose `isGuest` is `'true'`); use username LIKE 'guest_%' instead.
+See Shared filters.)
 
 **Never on the row:** the referrer (`ref`, which can carry another site's
 query string — dropped for this event only), the user agent, any URL or
@@ -6142,6 +6155,29 @@ thresholds. Defined 2026-11-26, before the code.
 - **Report n always.** At ~8 arm-B people a day, rung-level rows under 20
   are directional only.
 
+## `ai_limit_ask`
+
+The guest's signup ask when the tutor runs out (`ai-tutor` 429 with
+`plan: 'guest'`, five calls a day). Defined 2026-11-27 with the fix that
+first counts it (A3; `docs/reads/errors-2026-11-27.md`). Before that the
+ask opened with no event, so there is no before: never read across the
+deploy.
+
+- **Event.** `signup_prompt_shown {promptReason: 'ai_limit'}` (sent by
+  `triggerSignupPrompt`; at most one per open of the modal).
+- **Coverage check.** Against `function_edge_logs` for `ai-tutor` with
+  status 429 from a guest: each guest 429 day with a call through the
+  inline Help or a lesson should carry one `ai_limit` row for that person.
+  A 429 with no row means the ask did not open (the modal was already up,
+  or the caller is not a guest in the client).
+- **Conversion.** Share of `ai_limit` askers (by
+  `coalesce(meta->>'aid', username)`) with `signup_completed` within 24 h,
+  humans only (fleet README, Data). n will be tiny: read the people, do
+  not compute a rate under 10.
+- **Traps.** `signup_prompt_shown` also carries `third_solve`,
+  `first_challenge` and other reasons; always filter by `promptReason`.
+  The live nudge's own 429 (`#nudge` bucket) never opens this ask.
+
 ## `plan_steps_done_7d`
 
 Did people follow the personal roadmap? It attributes the tournament arms'
@@ -6249,3 +6285,147 @@ GROUP BY 1,2,3,4 ORDER BY 1,2,3,4;
 `planIds` must be logged as a JSON array of **strings** for the `?`
 operator above (or the read casts each element); the arm PR that writes
 the event pins the shape in its test.
+
+## `segment_mix`
+
+**What share of people are in each canonical segment, and how each converts.**
+Defined 2026-11-27 in the PR that adds the `seg` stamp (fleet README rule
+6b: the stamp is a measurement and changes no funnel step, so nothing this
+metric reads is graded by the same PR). Segment: `segmentOf` in
+`src/utils/segment.js` — interview_dated, interview_company,
+interview_general, job_ready, at_work, learner, unknown, first match wins,
+the #409 table's order (`docs/reads/funnel-by-segment-2026-11-26.md`).
+
+- **Stamp.** Every client `pro_events` row carries `seg` (the label) and
+  `segV` (rule version) from 2026-11-27; never the company, the date or the
+  profile. The signed-in account keeps `users.data.segment = {seg, at, v}`
+  (`at` = when the label last changed). Never pool across `segV`.
+- **Primary.** Of the week's new human openers (first `app_opened` ever in
+  the week; scorecard-weekly's human filter), the share per `seg`:
+  - **entry** = the `seg` on the first `app_opened` (fair at every step);
+  - **latest** = the last `seg` on any row (read from the plan click on:
+    intent is asked after the first solve, so it is selected on solving).
+- **Secondary, per seg** (scripts/scorecard-weekly.sql Query 5):
+  `first_solve_10m`, six distinct solves in 7 days, a plan click in 7 days,
+  trial and paid from `stripe_webhook` through the #409 bridge (each webhook
+  username credited to one person, the earliest first open). n per cell
+  always; under 20 is directional.
+- **`unstamped`** = a row without `seg` (before 2026-11-27, or a cached old
+  bundle). It should fall to ~0 within a week of the deploy; if it does not,
+  the stamp is broken, not the segment.
+- **Baseline (approximate, re-derived 2026-11-27).**
+  `scripts/segment-mix-baseline.sql` re-derives the segment from events that
+  existed before the stamp, for the 637 humans with an `app_opened`
+  2026-10-28 → 11-27 (ever version: any signal up to 11-27):
+  unknown 51.5% (328) · interview_company 25.7% (164) · job_ready 8.0% (51) ·
+  learner 8.0% (51) · interview_general 6.8% (43) · interview_dated 0 ·
+  at_work 0. Approximate: the first-open profile is read from `arrivalSrc`,
+  the Coach goal from `users.data` and `goal_selected`; `at_work` is not an
+  answer anyone can give yet (#376, dark), and a future `prepTarget.date` is
+  set on almost no account (#409: 7 in all of `users`).
+- **How it is read** (written before the stamped data):
+  - The first stamped week's `latest` mix more than 10 points off this
+    baseline in any segment → check the stamp (a module-load profile that
+    does not match `arrivalSrc`) before reading any rate.
+  - `unknown` is the size of "left before anyone asked"; a change there is
+    the intent ask's reach, not the traffic mix.
+  - Senders switch to `users.data.segment` only after two stamped weeks agree
+    with this re-derivation (`docs/plans/segment-adoption-2026-11-27.md`).
+
+## `daily_challenge_use`
+
+Defined 2026-11-27, in the PR that adds its two events, before any read
+(rule 6b). From B1's read `docs/reads/retention-drivers-2026-11-27.md`: the
+daily challenge is one of the few free things left after the quota, and
+"did the daily in session 1" could not be read because it had no event.
+
+- **Events** (`reason = 'activation_funnel'`, so they carry the shared /app
+  stamps: `aid`, `arrivalSrc`, `landingSrc`, `tz`, `viewport`, `isGuest`):
+  - `daily_challenge_opened {date, difficulty, state}` — the daily modal was
+    shown (`openDailyChallenge`, after its no-challenge / no-database
+    return; it is the only place that shows the daily, so every door into
+    it — the notifications, the quota wall's free path — goes through it).
+    `date` is the daily's own day string (`YYYY-MM-DD`, reset 11:00 GMT+3,
+    the key of `completedDailyChallenges`), never the person's local date.
+    `difficulty` is the tier it opens on (the saved one, else the selected
+    or recommended tier: `Easy` | `Medium` | `Hard`). `state`: `fresh`,
+    `resumed` (saved progress) or `done` (already completed today — the
+    completion screen).
+  - `daily_challenge_solved {date, difficulty, practice}` — the core SQL
+    step was submitted and matched the expected result
+    (`submitDailyChallenge`). Not the warm-up or the insight step, and not
+    the "Complete Challenge" click that awards XP. `difficulty` is the tier
+    of the challenge that was solved. `practice` is true when today's daily
+    was already completed or is in practice mode.
+- **Definition:** of people (`coalesce(aid, username)`) with an
+  `app_opened` in the window, the share with a `daily_challenge_opened`,
+  and of those, the share with a `daily_challenge_solved` with
+  `practice = false` for the same `date`. Count distinct person-`date`
+  pairs, never rows: a resubmit of a correct query writes a second
+  `daily_challenge_solved`, and every reopen writes another
+  `daily_challenge_opened`. Split by `isGuest`, by first session vs later,
+  by `difficulty`.
+- **Start date:** the deploy of fix/app-opened-isguest (the first day with
+  5+ `daily_challenge_opened` rows). There is no before; the
+  `completedDailyChallenges` map in `users.data` covers synced accounts only
+  and is not this series.
+- **Traps:** a daily done before the deploy and reopened after writes
+  `state = 'done'` with no `solved` row — count it as an open, not a solve.
+  Apply the bot and internal filters (Shared filters; fleet README, Data).
+- No target: this is a measurement, read first by B1 two weeks after the
+  start date.
+
+## `practice_plan_lead_open`
+
+Does the Learning Path's "Your <Company> plan" card send a company target to
+that company's lead questions? Defined 2026-11-29 for the ledger claim "a
+Stripe plan leads with Stripe's six card-ledger questions", whose first
+metric (`interview_prep_funnel`, `prep_plan_item_opened`) reads a surface a
+Stripe target does not normally see. The card a Stripe target sees is the
+one built by `buildPracticePlan` (src/utils/practice-plan.js); its Today
+list leads with `planLeadIds` (src/data/company-plan-leads.js) from the PR
+that defined this metric. Each tap on a Today item writes
+`plan_item_started {challengeId, skill, company, daysLeft}`, with `company`
+= the plan's scoped company as the person spelled it (compare lower-case).
+
+People are `coalesce(aid, username)`, shared filters, `metadata.bot` out.
+
+- **Primary:** of people whose first `plan_item_started` naming the company
+  falls in the window, the share whose first such tap is on a lead id. For
+  Stripe the playable leads are 280, 286, 292, 293, 294 (298 is a locked
+  Hard and the card never plans it).
+- **Rows:** all `plan_item_started` rows naming the company, and those on a
+  lead id (descriptive).
+- **Baseline (read 2026-11-29, 60 days to that date):** 47 people / 53 rows
+  tapped the card, companies Amazon, Revolut, Shopify, Snowflake, Wise;
+  **Stripe 0 people, 0 rows**. There is no before-share to compare to.
+
+**Confound.** n is tiny: expect 0–3 Stripe people by any read date, so the
+verdict is `UNREADABLE` unless n ≥ 5; read the person's own words instead.
+`streak_solve_started {from: 'plan'}` opens the same plan's first Today item
+(the streak card's "Solve one now") and is the secondary door; count it
+separately, never added.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, created_at,
+         (metadata #>> '{}')::jsonb m
+  from pro_events
+  where event = 'plan_item_started'
+    and username !~* '^(test|demo|admin|qa)[0-9]*$' and username <> 'sqlquest'
+    and username not ilike '%fabletest%' and username not ilike 'linktest%'
+    and username not ilike 'internalroutine%' and username <> 'elena'
+    and coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+    and lower(m->>'company') = lower(:company)          -- 'Stripe'
+    and created_at >= :start and created_at < :end
+),
+firsts as (select distinct on (pid) pid, m->>'challengeId' cid from ev order by pid, created_at)
+select
+  (select count(*) from firsts)                                             people,
+  (select count(*) from firsts where cid = any(:lead_ids))                  first_tap_on_lead,
+  round(100.0 * (select count(*) from firsts where cid = any(:lead_ids))
+        / nullif((select count(*) from firsts), 0), 1)                      pct_first_tap_on_lead,
+  (select count(*) from ev)                                                 rows_all,
+  (select count(*) from ev where m->>'challengeId' = any(:lead_ids))        rows_on_lead;
+-- :lead_ids for Stripe = array['280','286','292','293','294']
+```

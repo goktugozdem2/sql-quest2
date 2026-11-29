@@ -11,11 +11,23 @@
 // is never planned, never counted in `remaining`, and never divided into the
 // daily number.
 //
+// A company's LEAD questions (src/data/company-plan-leads.js, read through
+// `planLeadIds` — the same list and helper the Coach plan and the roadmap
+// use) open Today, before the weakest-skill picks: Stripe's card-ledger
+// questions, which a trial user asked for (FB-2026-11-29-1; #465 reordered
+// the Coach plan and the roadmap but not this card, the one a Stripe target
+// actually sees on the Learning Path tab). Easy before Medium, curriculum
+// order inside a difficulty. Order only: the free-only rule above still
+// holds, so a locked Hard lead (Stripe's 298) is never planned, and a
+// company with no entry gets exactly the plan it had before.
+//
 // Pure: no React, no storage, no clock of its own.
 
 import { SKILL_TO_RADAR, mapTopicToSkill, CANONICAL_SKILLS } from './skill-calc.js';
-import { isFreePreview } from './challenge-order.js';
+import { isFreePreview, makeChallengeComparator } from './challenge-order.js';
 import { dailyQuota } from './spaced-retrieval.js';
+import { planLeadIds } from './interview-prep.js';
+import { SQL_ROADMAP_CHALLENGE_ORDER } from '../data/roadmap-stages.js';
 
 export const PLAN_TODAY_MAX = 3;
 export const PLAN_WEAKEST_MAX = 3;
@@ -70,12 +82,29 @@ export function buildPracticePlan({
       .slice(0, PLAN_WEAKEST_MAX)
     : [];
 
-  // Today: the gentlest unsolved question on each weakest skill, in order,
-  // then whatever is next by difficulty. Never the same challenge twice.
+  // Today: the company's unsolved lead questions first (none for a company
+  // without an entry), then the gentlest unsolved question on each weakest
+  // skill, in order, then whatever is next by difficulty. Never the same
+  // challenge twice.
   const byEase = (a, b) => RANK[a.difficulty] - RANK[b.difficulty] || a.id - b.id;
   const today = [];
   const taken = new Set();
+  const leadIds = new Set(scopedCompany
+    ? planLeadIds({ company: String(scopedCompany), challengeIds: scope.map(c => c.id) })
+    : []);
+  if (leadIds.size) {
+    const curriculum = makeChallengeComparator(SQL_ROADMAP_CHALLENGE_ORDER);
+    const leads = unsolved
+      .filter(c => leadIds.has(c.id))
+      .sort((a, b) => RANK[a.difficulty] - RANK[b.difficulty] || curriculum(a, b));
+    for (const c of leads) {
+      if (today.length >= PLAN_TODAY_MAX) break;
+      today.push({ id: c.id, title: c.title, difficulty: c.difficulty, skill: skillsOf(c)[0] || null });
+      taken.add(c.id);
+    }
+  }
   for (const w of weakest) {
+    if (today.length >= PLAN_TODAY_MAX) break;
     const pick = unsolved
       .filter(c => !taken.has(c.id) && skillsOf(c).includes(w.skill))
       .sort(byEase)[0];

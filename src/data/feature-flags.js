@@ -698,6 +698,25 @@ window.FEATURE_FLAGS = {
     // Ledger "Run is not Submit"; read first_solve_10m from assignment by arm.
     runSubmitNudge: false,
 
+    // The SQL Interview Health Check (PR #349, 2026-11-25) — a BUILD-TIME
+    // flag for two generators plus one app door, flipped as one row:
+    //   - scripts/build-readiness-test.mjs: off writes today's readiness test
+    //     (scripts/readiness-test-legacy.mjs, byte for byte); on writes the
+    //     Health Check (goal + role first, ten items for the goal, a roadmap).
+    //   - scripts/build-company-pages.mjs: off keeps today's readiness-block
+    //     copy and links on the 30 company pages; on links them to the check
+    //     with src=company-<slug> ("Check your <Company> SQL readiness").
+    //   - app.jsx `?goal=` link door (ftbFlag): on, a src=readiness arrival's
+    //     intake takes the date and role the check recorded.
+    // Both generators run by hand (not in `npm run build`), so the flip PR
+    // sets this true, runs `node scripts/build-company-pages.mjs`,
+    // `node scripts/build-readiness-test.mjs`, then `npm run build`.
+    // tests/health-check-flag.test.js fails until the pages match the flag.
+    // DARK: flag-queue row 19, flipped by an orchestrator row; the flip PR's
+    // merge is the deploy date of both halves. Ledger "the SQL Interview
+    // Health Check"; metric readiness_funnel; read = flip + 56 days.
+    healthCheck: false,
+
     // ── A runnable starter in the editor (desktop A/B, 2026-11-26) ────────
     // An A/B by aid (runnable_starter_v1, murmur-finalised hash), assigned at
     // the first challenge open that would show an empty editor (no solve, no
@@ -712,6 +731,15 @@ window.FEATURE_FLAGS = {
     // merge (chat, 2026-11-26). src/utils/runnable-starter.js; ledger "a
     // runnable starter in the editor"; metric runnable_starter_split.
     runnableStarter: true,
+    // ── The tutor-limit signup ask says why (A3, 2026-11-27) ──────────────
+    // When a guest's tutor calls run out (ai-tutor 429, plan 'guest'), the
+    // signup modal shows "More AI help with a free account" / "Guest AI help
+    // is used up for today…" instead of the solve-count praise. The ask is
+    // counted (`signup_prompt_shown {ai_limit}`) whatever this flag says.
+    // DARK on merge (funnel-step rule); flips only through its own row in
+    // orchestrator-decisions.md. Ledger "the tutor-limit signup ask is
+    // counted and says why"; metric ai_limit_ask.
+    aiLimitAskCopy: false,
 
     // ── The first-session tournament (2026-11-26, PR 1 of 4: the frame) ───
     // New visitors only (a browser's FIRST app open; returning browsers and
