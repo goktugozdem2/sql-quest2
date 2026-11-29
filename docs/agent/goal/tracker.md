@@ -8,22 +8,23 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-11-28, scheduled run)
+### Today (G0, 2026-11-29, scheduled run)
 
-**At the last 30 days' pace, 12-10 is missed:** 2 payers in 30 days, and 3
-more are needed in 12. The 12-03 call confirms it. The target does not
-move. The 11-24 converted trial still has no Pro (fourth day, A3 11-27).
+**At the last 30 days' pace 12-10 is missed**; the 12-03 call confirms. The
+11-24 customer's card cannot be charged off-session (B1, India read 11-28),
+so the hosted invoice link is the only way that $9 arrives: founder, fifth
+day. No new India-priced person has ever completed a checkout (0 of 10 trial
+sessions, against 9 of 20 at the default price).
 
 | | Value | As of | Source |
 |---|---|---|---|
-| First charges / 30 d | **2** (trial starts 6, never added) on ~2,090 human visitors | 30 d to 2026-11-26 | B2 `scorecard-2026-11-27.md` |
-| Active subscribers | **4** (1 monthly, 3 annual), MRR $49.58; 1 in a free trial | 2026-11-27 | B2 scorecard |
-| 6+ distinct solves in 7 d (new human openers) | 11.3% (17 / 150, cohort 11-13 → 19) | 2026-11-27 | B2 scorecard |
-| `second_session_7d` | 12.0% (18 / 150, cohort 11-13 → 19) | 2026-11-27 | B2 scorecard |
-| Six-solvers / 30 d (all users) | 64 | 2026-11-22 | B2 (next like-for-like read 12-03) |
-| Converted trial, charge open | 1, Pro still off ~62 h after expiry | 2026-11-27 | A3 |
-| Days left | **72** (day 18 of 90) | | |
-| Next checkpoint | **2026-12-10: 4 payers / 30 d**, 12 days away, 3 short | | objectives.md |
+| First charges / 30 d | **2** (trial starts 6) on ~2,090 human visitors | 30 d to 2026-11-26 | B2 scorecard 11-27 |
+| Active subscribers | **4**, MRR $49.58 | 2026-11-27 | B2 scorecard |
+| India trial sessions → trial | 0 of 10 (default price 9 of 20, p ≈ 0.01) | 2026-11-28 | `india-checkout-2026-11-28.md` |
+| People who ran a query, 4 weeks | 245 (was 491 four weeks from 09-07); Bing family is 75% of the drop | 2026-11-28 | `traffic-drop-2026-11-28.md` |
+| Converted trial, charge open | 1 (India card), no Pro ~82 h after; not back since 11-25 | 2026-11-28 | A3 11-28 |
+| Days left | **71** (day 19 of 90) | | |
+| Next checkpoint | **2026-12-10: 4 payers / 30 d**, 11 days away, 3 short | | objectives.md |
 
 ### The gap
 
@@ -56,6 +57,15 @@ move. The 11-24 converted trial still has no Pro (fourth day, A3 11-27).
   clicks fell. #72's bingbot noindex (read 2027-01-08) is the bet on it.
   11-23: still 1.94 (S1); only 8 of 312 question pages re-crawled since #72.
   C1's rule 1 holds: no new page this week; let the two Bing fixes act.
+- **11-29, the volume loss is named** (C8, `traffic-drop-2026-11-28.md`).
+  People who ran a query halved, 491 → 245 per four weeks, and it is real.
+  75% of that drop is the Bing family through `/sql-exercises/` (first
+  opens 425 → 67). This is bet 5's question, and it sits in C1/S1's lane.
+- **11-29, India checkout is a dead end today** (B1,
+  `india-checkout-2026-11-28.md`). 0 of 10 India trial sessions, and the
+  only India card fails every off-session charge. G0 recommends to the
+  founder: option 1 (the dashboard read), then option 3 (trial off for
+  `region IN`).
 - **11-28, the quota turned the best returners into the worst** (B1,
   `retention-drivers-2026-11-27.md`). 10+ solves in a first sitting
   returned 68% of the time before 09-26 (n 56) and 10% after (n 29; 27 met
@@ -155,6 +165,9 @@ a read date. G0 closes a bet only on its read.
   merged in. The fleet did the experiment-hygiene row itself (#430, #433)
   before G0's row was read. G0 now plans only what no lane owns: the
   founder's money item and the checkpoint call.
+- **2026-11-29.** The 11-24 customer's row got sharper, not smaller: B1
+  showed the card cannot be charged off-session, so the only working step
+  is the invoice link. The first weekly section is due in the 11-30 run.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -170,6 +183,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-11-26 | 2 (to 11-25 07:12Z) | 64 (11-22) | six-solvers, with returns halved since 09-25 (holdout #384); money: the revoked converted trial | 5 | 2 partial, 1 not done (made smaller), 2 not due | `2026-11-27.md` |
 | 2026-11-27 | 2 (to 11-26) | 64 (11-22) | interview-target people lost before the price; experiment load on new visitors | 3 | 1 partial, 2 not done (dropped), 1 not done (founder, carried), 1 not due | `2026-11-28.md` |
 | 2026-11-28 | 2 first charges (30 d to 11-26) | 64 (11-22); 6-in-7 11.3% | six-solvers; the quota wall turns away heavy first sessions (holdout live) | 2 | 2 shipped (1 row partly), 1 dropped (`runSubmitNudge`), 1 not due | `2026-11-29.md` |
+| 2026-11-29 | 2 first charges (30 d to 11-26) | 64 (11-22); runners halved | volume: the Bing family via `/sql-exercises/`; money: India checkout 0 of 10 | 4 | 1 not done (founder, day 5), 1 not due | `2026-11-30.md` |
 
 ## Weekly
 
