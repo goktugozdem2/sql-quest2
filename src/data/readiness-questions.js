@@ -259,6 +259,8 @@ export function readReadinessRecord(storage, { now = Date.now(), maxAgeDays = GO
     weakest: typeof rec.weakest === 'string' ? rec.weakest : null,
     scores: { ...rec.scores },
     ageDays: Math.floor(ageDays),
+    // set only by the Health Check page (src/utils/health-check.js reads it)
+    healthGoal: typeof rec.healthGoal === 'string' ? rec.healthGoal : null,
   };
 }
 

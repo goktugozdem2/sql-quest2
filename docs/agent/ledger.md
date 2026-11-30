@@ -155,6 +155,17 @@ of the verifier and must never be rounded to `FLAT`.
   41/10, not against later weeks; Google re-snippets the new title; any
   company-page change that lands inside the 56 days (C-lane snippets, new
   company pages) moves the (a) denominator — name it in the read.
+- **Amended 2026-11-30 (flip blockers, live QA docs/reads/live-qa-2026-11-29-r2.md
+  §2b).** (1) The app door now lands the check's date and role under
+  `healthCheck` alone: before, the `?goal=` effect returned unless
+  `goalMeasure` was on, so the flip by itself would never have reached the
+  Coach. `linkGoalHandoff` (src/utils/health-check.js) completes the intake
+  from the link and opens nothing `goalMeasure` gates. (2) The company number
+  is one rule on both surfaces, `companyReadinessAllowed`: under the flag the
+  app's measure overlay and status strip weight only Capital One and Revolut,
+  like the page, and show a check record back with the check's own number.
+  Off, both are today's. Same metric, target and read date; nothing in the
+  read changes. Guards: tests/health-check-handoff.test.js.
 
 ### the company-set gate walls only authored sets (Capital One, Revolut) — bug fix
 

@@ -58,6 +58,7 @@ import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
 import { SQL_PATTERNS } from '../src/data/sql-patterns.js';
 import { INTERVIEW_ARCHETYPES } from '../src/data/interview-archetypes.js';
 import { FREE_SOLVE_QUOTA } from '../src/utils/display-count.js';
+import { companyReadinessAllowed } from '../src/utils/health-check.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SITE = 'https://sqlquest.app';
@@ -155,7 +156,9 @@ export function buildData() {
     const { weights } = companySkillWeights({ tags: bank.tags, challenges: all, name, skills: SKILLS });
     const next = {};
     for (const s of SKILLS) next[s] = nextFor(s, pool, all);
-    const archetype = ARCHETYPE_SLUGS.has(slug);
+    // The app's measure overlay and status strip ask the same helper, so the
+    // page and the app agree on who gets a company number (signed archetypes).
+    const archetype = companyReadinessAllowed(name, { healthCheck: true });
     const mock = archetype && ARCHETYPE_MOCKS[slug]
       ? { href: `/app/?interview=${ARCHETYPE_MOCKS[slug]}&src=health-check`, label: `The timed ${name} mock interview` }
       : null;
