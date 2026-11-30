@@ -243,6 +243,17 @@ serve(async (req) => {
 
   const tStart = Date.now();
   let trial = trialAsked;
+  // India pays now (2026-11-30, docs/agent/fleet/orchestrator-decisions.md
+  // "India gets a pay-now checkout with no trial"): a trial charges the card
+  // later, off-session, and Indian card mandates refuse that charge — 0 of
+  // 10 India-priced checkouts completed with the trial on. The client's
+  // `indiaPayNow` flag already asks for no trial; this refuses one for an
+  // India-priced session even if a client asks (gated on region only — the
+  // function cannot read the client's flags).
+  if (trial && (regionAsked === "IN" || chosen.region === "IN")) {
+    trial = false;
+    notes.push("india_pay_now");
+  }
   if (trial && await trialAlreadyUsed(username)) {
     trial = false;
     notes.push("trial_already_used");

@@ -338,6 +338,20 @@ window.FEATURE_FLAGS = {
     // webhook — check the first `pro_trial_started` by hand. Ledger: "a
     // 7-day trial at checkout"; `false` restores pay-now.
     checkoutTrial: true,
+    // India pays now, with no trial (orchestrator decision 2026-11-30 under
+    // the founder's delegation in chat, "hepsine sen karar ver" —
+    // docs/agent/fleet/orchestrator-decisions.md, "India gets a pay-now
+    // checkout with no trial"). A `priceRegion` IN person sees no "7 days
+    // free" card and no trial terms, and the click asks Stripe for no trial
+    // (payNowRegion in src/utils/checkout-session.js). Why: 0 of 10
+    // India-priced checkouts completed with the trial on (W49 scorecard) — a
+    // trial needs a later off-session charge, which Indian card mandates
+    // refuse. Everyone else keeps the trial. Money flag. `false` restores the
+    // trial on the cards, BUT create-checkout-session refuses an IN trial by
+    // region on its own (it cannot read this file), so a full revert also
+    // reverts that function's IN branch and redeploys it. Ledger: "India
+    // pays now, no trial"; metric `india_checkout_completion`.
+    indiaPayNow: true,
 
     // ── The Pro modal: plans above the fold (2026-10-08, PLAN item 2) ────
     // A/B by aid (src/utils/modal-layout.js): `plans_first` shows the plan
