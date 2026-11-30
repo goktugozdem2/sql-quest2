@@ -27,6 +27,29 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### The Stripe page states its own set at the bank's size, and a guard binds every company page (C1, 2026-11-30)
+
+- **Claimed** 2026-11-30 · **Shipped** on merge (static page + test, no
+  flag) · **Read** 2026-12-28.
+- **Change.** `/stripe-sql-interview/` said "35 challenges tagged Stripe
+  (4 Easy, 14 Medium, 17 Hard)" in 17 places (meta description, stat card,
+  composition lede, "Open all" button, two FAQ answers and their JSON-LD
+  twins, the skill counts) while the bank has tagged 36 (4/14/18) since #236
+  and the page's own generated cards already read "36 of the 36". All now
+  36 / 18 Hard / Querying Basics (36). New guard
+  `tests/company-tagged-counts.test.js`: every set-size, split and
+  skill-count phrase on every `src/*-sql-interview.html` equals
+  `facts()` over the bank (the generator's own function). The other 33
+  pages were already right.
+- **Metric** `gsc_page_clicks` on `/stripe-sql-interview/` (metrics.md) —
+  a correctness fix, so the traffic read is expected **UNREADABLE**: #464
+  (11-29) and #424 (open) change the same page in the same window. Baseline
+  11-01 → 11-28: 92 impressions, 3 clicks, position 11.7.
+- **Target / falsification (the part that can be read):** on 12-28 no
+  company page states a tagged count that differs from the bank (the guard
+  is green on main). If a stale count reaches main past the guard, the
+  guard's shapes are too narrow — widen them, do not hand-fix the page.
+
 ### A guest is shown the guest tutor cap, 0/5, not 0/20 (display fix, 2026-11-28)
 
 - **Claimed** 2026-11-28 · **Shipped** on merge, no flag (a number shown
