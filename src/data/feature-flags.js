@@ -473,6 +473,12 @@ window.FEATURE_FLAGS = {
     // The new `row_set` diagnosis kind (right count, wrong rows) is live
     // either way — it is a truer report, not a different surface.
     diagnosisHints: true,
+    // A run error "no such function: YEAR" (or DATEDIFF, DATE_TRUNC, MONTH…)
+    // gets its SQLite form as the one hint (diagnose.js foreignFunctionHint)
+    // instead of "Read the error carefully". Off = today. A3, 2026-11-30;
+    // ledger "a function from another engine is named in SQLite"; metric
+    // `hint_to_solve` on the foreign-function subset.
+    dialectFunctionHints: false,
     // Feedback capture points 2-4 (E2, 2026-11-22; src/utils/feedback-prompts.js).
     // One question each, skippable, one prompt a session at most, never in a
     // mock, written to the existing `feedback` table (context.kind/trigger).
