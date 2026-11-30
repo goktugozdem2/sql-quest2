@@ -167,3 +167,46 @@ describe('the lifetime caps', () => {
     expect(src).toMatch(/if \(rows\.length === 0\) break/);
   });
 });
+
+// A0 gate, 2026-11-30: the cap's own comparison, run as written in each
+// sender's source, over the counts the paged read produces. An over-cap person
+// (3 prior sends, all past row 1,000) is skipped; a person at 2 is not. The
+// cooldown and the 90-day dormancy rule stay where they were.
+describe('an over-cap person is skipped (the ceiling, as the source writes it)', () => {
+  const CAP_LINE = /if \(\(lifetimeSends\.get\(user\.username\) \|\| 0\) >= MAX_LIFETIME_SENDS\) \{\s*(?:\/\/[^\n]*\n\s*)?skipped\+\+/;
+  for (const [fn, cooldown] of [['skill-decay', 10], ['welcome-back', 7]]) {
+    const src = read(`supabase/functions/${fn}/index.ts`);
+    const handler = src.slice(src.indexOf('Deno.serve('));
+
+    it(`${fn}: the ceiling sits in the user loop, before any send or dry-run entry`, () => {
+      const loop = handler.indexOf('for (const user of');
+      const m = handler.match(CAP_LINE);
+      expect(loop).toBeGreaterThan(0);
+      expect(m).not.toBeNull();
+      expect(m.index).toBeGreaterThan(loop);
+      expect(handler.indexOf('await sendAndLog(')).toBeGreaterThan(m.index);
+      const dry = handler.indexOf('wouldSend.push(');
+      if (dry > 0) expect(dry).toBeGreaterThan(m.index);
+    });
+
+    it(`${fn}: cooldown (${cooldown} days) and 90-day dormancy are unchanged`, () => {
+      expect(src).toMatch(new RegExp(`const COOLDOWN_DAYS = ${cooldown}\\b`));
+      expect(src).toMatch(/const MAX_DORMANT_DAYS = 90\b/);
+      expect(handler).toMatch(/> MAX_DORMANT_DAYS\)/);
+      expect(handler).toMatch(/COOLDOWN_DAYS \* 24 \* 60 \* 60 \* 1000/);
+    });
+
+    it(`${fn}: a person with 3 sends past row 1,000 is skipped, one with 2 is not`, async () => {
+      const cond = handler.match(/if \((\(lifetimeSends\.get\(user\.username\) \|\| 0\) >= MAX_LIFETIME_SENDS)\)/)[1];
+      const cap = Number(src.match(/const MAX_LIFETIME_SENDS = (\d+)/)[1]);
+      const skips = new Function('lifetimeSends', 'user', 'MAX_LIFETIME_SENDS', `return ${cond}`);
+      const rows = sendLog(1620);
+      rows.push({ id: 1621, username: 'late' }, { id: 1622, username: 'late' }, { id: 1623, username: 'late' },
+        { id: 1624, username: 'twice' }, { id: 1625, username: 'twice' });
+      const counts = countByUsername(await fetchAllRows(fakePostgrest(rows).page));
+      expect(skips(counts, { username: 'late' }, cap)).toBe(true);
+      expect(skips(counts, { username: 'twice' }, cap)).toBe(false);
+      expect(skips(counts, { username: 'never' }, cap)).toBe(false);
+    });
+  }
+});
