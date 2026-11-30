@@ -795,6 +795,23 @@ touch them.
   drafts carry no URLs (titles, or a named button). Not a repo change:
   the connector, or the founder pastes links in Gmail.
 
+## E1, 2026-11-30 — an outward-email cap that does not hold
+
+- **E1-2026-11-30-1. `skill-decay` mails past its own lifetime cap of 3.**
+  `MAX_LIFETIME_SENDS = 3` (supabase/functions/skill-decay/index.ts) counts
+  past sends with one `email_events` select (`.limit(50000)`), but the table
+  holds 1,620 `skill_decay*` sent rows, and a PostgREST read returns at most
+  the API's max-rows (1,000 by default) whatever `.limit` says. Most likely
+  cause, not yet proven against the project's max-rows setting. Measured
+  2026-11-30: 126 people have had 4 to 7 sends (28 four, 33 five, 55 six,
+  10 seven); 299 over-cap sends since the week of 10-12, rising (100 in the
+  week of 11-16, 122 in the week of 11-23). It runs daily at 10:00 UTC.
+  `welcome-back` and `prep-plan-note` count the same way (no over-cap rows
+  yet). Start: count per username in SQL (an RPC, or a `.in('username', …)`
+  read per batch) instead of pulling every row; a test that fails when the
+  count source can be truncated. The fix is an edge function, so the
+  founder deploys it; pausing the cron until then is his call.
+
 ## Competitor watch — B6, 2026-11-22 (docs/reads/competitors-2026-11-22.md)
 
 Ranked by expected money per hour. B6 builds none of these; each names its lane.
