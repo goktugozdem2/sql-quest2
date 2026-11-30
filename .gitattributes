@@ -1,0 +1,7 @@
+# Append-only logs: keep both sides on local merges (orchestrator 2026-11-30)
+docs/agent/ledger.md merge=union
+docs/agent/fleet/orchestrator-decisions.md merge=union
+docs/agent/fleet/decisions.md merge=union
+docs/agent/fleet/runs/*.jsonl merge=union
+BACKLOG.md merge=union
+docs/agent/fleet/papercuts.md merge=union
