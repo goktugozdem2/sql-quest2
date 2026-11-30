@@ -698,6 +698,9 @@ touch them.
   500 at 11-28 21:07:54 (the throw path: only a 404 falls back), and their
   second submit went through 5 s later. Index still missing
   (`errors-2026-11-29.md`).
+  2026-11-30: a second person met it (00:07:56, an interview arrival
+  signing up; through on the retry 15 s later). Third timeout in 8 days.
+  Index still missing (`errors-2026-11-30.md`).
 - **A3-3. `my-referral-stats` was never deployed (it has been in the repo
   since 05-02).** RESOLVED 2026-11-23 13:21 UTC (deployed; 5 POSTs answered
   200 on 11-24). The profile and the referral modal call it. The preflight
@@ -707,6 +710,17 @@ touch them.
   referral modal once as a registered account and check that the card
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
+
+## Errors — A3, 2026-11-30 (docs/reads/errors-2026-11-30.md)
+
+- **A3-7 (papercut, measurement; its own PR under rule 6b).
+  `classifyQueryError` files YEAR, MONTH, DAY, DATEDIFF, DATE_TRUNC,
+  DATETRUNC, EXTRACT, TO_DAYS, DATEADD, DATEPART, AVERAGE, LEN as
+  `no_such_function`, not `dialect_mismatch`** (`src/utils/query-error.js`,
+  `DIALECT_MARKERS`). YEAR alone was 9 people in 120 days, so the
+  `dialect_mismatch` series undercounts other-engine SQL. Add the markers
+  with a dated note that the series changes from the merge. The user-facing
+  half (the hint) is the dark `dialectFunctionHints` PR #478.
 
 ## Errors — A3, 2026-11-29 (docs/reads/errors-2026-11-29.md)
 
