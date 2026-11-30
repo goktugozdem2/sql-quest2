@@ -37,6 +37,49 @@ of the verifier and must never be rounded to `FLAT`.
 - **Baseline** 6% (3 of 48).
 - **Target** ≥ 12% (the company-set wall's rate) at 56 days.
 - **Falsification, stated in advance:** below 6% at 56 days, or any rise in refunds/disputes from people who saw the copy → turn the flag off. Under 20 people with `companyCopy = true` at 56 days → UNREADABLE; keep reading to 112 days, never round to FLAT.
+### Company pages linked from the gaining Google pages (C1, 2026-11-30)
+
+- **Claimed** 2026-11-30 · **Shipped** on merge (static pages, no flag) ·
+  **Read** 2026-12-28 (ship + 28 days; move with the merge).
+- **Why.** The 11-28 decision puts company pages first until 2027-01-15;
+  the traffic-drop read (`docs/reads/traffic-drop-2026-11-28.md`, action 1)
+  asks C1 to link them from the pages Google is sending more people to.
+  Three such pages linked no company page outside Capital One. Google
+  clicks 11-01 → 11-28 (page slice): the Capital One CodeSignal post 43
+  (738 imp, 7.1), `/challenges/aggregation/` 16 (788, 10.9),
+  `/challenges/subqueries/` 12 (411, 19.5).
+- **Change.** One contextual line each (`COMPANY_LINKS` in
+  `scripts/build-related-links.mjs`), three company pages per source,
+  chosen by the tagged set's count on the source's own skill (`facts()`,
+  2026-11-30): aggregation → Amazon, Revolut, Stripe; subqueries → Amazon,
+  Stripe, Meta; the CodeSignal post → Stripe, Revolut, Wise. The two topic
+  pages under #260's read (cte, window-functions) are left out. Guard:
+  `tests/company-links-from-gainers.test.js`.
+- **Metric** `gsc_position` (metrics.md) on the page slice of each target,
+  28 days after the deploy against 11-01 → 11-28 (impressions, clicks,
+  impression-weighted position):
+
+  | target | imp | clk | pos | linking pages before |
+  |---|---|---|---|---|
+  | `/amazon-sql-interview/` | 121 | 2 | 19.5 | 59 |
+  | `/stripe-sql-interview/` | 92 | 3 | 11.7 | 49 |
+  | `/meta-sql-interview/` | 101 | 7 | 11.6 | 41 |
+  | `/revolut-sql-interview/` | 157 | 21 | 8.0 | 49 |
+  | `/wise-sql-interview/` | 233 | 58 | 3.9 | 26 |
+
+- **Target, stated in advance:** at least 3 of the readable targets gain
+  ≥ 1.0 position, and their summed impressions rise ≥ 15%. Expected value
+  is small (+0–3 clicks a week): each target gains 1–2 linking pages on top
+  of 26–59. What this buys is a cheap answer to "does authority from the
+  pages Google is rewarding move company-page rank?"
+- **Falsification:** fewer than 2 readable targets gain ≥ 1.0 position →
+  contextual links are not the company-page lever at this link count; stop
+  adding them and leave company rank to depth (C5/R1).
+- **Confounds, checked before reading:** any C5/R1 change to a target in
+  either window (Stripe: #464 on 11-29 and #424 open — Stripe is read as
+  UNREADABLE unless both are outside the window); a Google core update;
+  the source pages' own changes. Read Bing as a note only (weekly buckets,
+  the RED index).
 ### The Stripe page states its own set at the bank's size, and a guard binds every company page (C1, 2026-11-30)
 
 - **Claimed** 2026-11-30 · **Shipped** on merge (static page + test, no

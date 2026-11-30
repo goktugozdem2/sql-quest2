@@ -144,6 +144,33 @@
       }
     },
     {
+      "path": "/challenges/aggregation/",
+      "tier": 2,
+      "added": "2026-11-30",
+      "source": "C1 seo/c1-2026-11-30: links three company pages (COMPANY_LINKS)",
+      "gate": {
+        "liveMarker": "/revolut-sql-interview/"
+      }
+    },
+    {
+      "path": "/challenges/subqueries/",
+      "tier": 2,
+      "added": "2026-11-30",
+      "source": "C1 seo/c1-2026-11-30: links three company pages (COMPANY_LINKS)",
+      "gate": {
+        "liveMarker": "/meta-sql-interview/"
+      }
+    },
+    {
+      "path": "/blog/capital-one-codesignal-data-analyst-assessment/",
+      "tier": 3,
+      "added": "2026-11-30",
+      "source": "C1 seo/c1-2026-11-30: links three company pages (COMPANY_LINKS)",
+      "gate": {
+        "liveMarker": "/wise-sql-interview/"
+      }
+    },
+    {
       "path": "/stripe-sql-interview/",
       "tier": 2,
       "added": "2026-11-30",
