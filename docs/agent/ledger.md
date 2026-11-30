@@ -27,6 +27,16 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### the 6-solve ask names the company (2026-11-29)
+
+- **Claimed** 2026-11-29 · **Shipped** dark, flag `companyMilestoneCopy` (flag-queue row 22); the flip is its own PR after A2 walks it · **Read** flip + 28 days, flip + 56 days (the verdict).
+- **Go** founder, chat 2026-11-29: "6. çözüm şirket metni: evet" (orchestrator-decisions 2026-11-29).
+- **Change** a person whose `prepTarget.company` has a plan target (`findPlanTarget`: a signed archetype, or ≥ 5 tagged challenges) meets the 6-solve milestone modal with "{solved} of {N} {Company} questions done." as the headline and what of that set is Pro as the first line, said the way the gates decide it (archetype with `companySetGate`: the rest of the set and its mock; quota on: the rest after the 10 free solves; quota off: the locked Hard ones, or today's modal if none). Inside 45 days of the date the deadline headline still leads and the company line opens the body. English and Turkish. Never a readiness number. Prices, plans, trial terms, checkout and CTA unchanged (source guard). `pro_modal_shown` carries `companyCopy` + `companySlug`. Pure half src/utils/milestone-company-copy.js; guards tests/milestone-company-copy.test.js.
+- **Why** (docs/reads/segment-profiles-2026-11-28.md): the milestone is where most company people first see a price, and it converts 6% against 12% at the company-set wall, which already names the company.
+- **Metric** `milestone_company_copy` (metrics.md): modal → plan for interview_company at the milestone, split on `companyCopy`.
+- **Baseline** 6% (3 of 48).
+- **Target** ≥ 12% (the company-set wall's rate) at 56 days.
+- **Falsification, stated in advance:** below 6% at 56 days, or any rise in refunds/disputes from people who saw the copy → turn the flag off. Under 20 people with `companyCopy = true` at 56 days → UNREADABLE; keep reading to 112 days, never round to FLAT.
 ### Company pages linked from the gaining Google pages (C1, 2026-11-30)
 
 - **Claimed** 2026-11-30 · **Shipped** on merge (static pages, no flag) ·

@@ -6352,3 +6352,56 @@ select
   (select count(*) from ev where m->>'challengeId' = any(:lead_ids))        rows_on_lead;
 -- :lead_ids for Stripe = array['280','286','292','293','294']
 ```
+
+## `milestone_company_copy`
+
+**Does the 6-solve milestone ask sell better to company people when it names
+their company?** Defined 2026-11-29 in the PR that adds the flag
+(`companyMilestoneCopy`, dark), before any data. Decision row:
+docs/agent/fleet/orchestrator-decisions.md, 2026-11-29.
+
+- **Population.** People whose `pro_modal_shown` has `reason =
+  'milestone_solves'` and `seg = 'interview_company'` (the stamp, from
+  2026-11-27), bots and internal accounts out (shared filters). The copy only
+  shows at the 6 tier; a person's FIRST `milestone_solves` modal is that tier
+  (10 steps aside under the quota; 25 / 50 come later and are untouched), so
+  the read keys on it.
+- **Primary.** modal → plan: of those people, the share with a
+  `pro_plan_clicked` (`modalReason = 'milestone_solves'`) within 30 minutes of
+  the modal, split on `companyCopy` (true / false-or-absent). Before/after,
+  not an A/B: ≈ 17 company people reach 6 solves a month.
+- **Event.** `pro_modal_shown` carries `companyCopy` (bool) and `companySlug`
+  (lower-case, hyphenated company name) from this PR; never the date. A row
+  with `companyCopy` absent is from a bundle before this PR.
+- **Baseline.** 6% (3 of 48 interview_company people, milestone → plan,
+  docs/reads/segment-profiles-2026-11-28.md).
+- **Reads.** 28 and 56 days after the flip. Under 20 people with
+  `companyCopy = true` → directional only.
+- **Guardrails.** refunds and disputes (`checkout_disputes`), from
+  `stripe_webhook` only; trial → paid for people who saw the company copy.
+- **Confounds.** `freeQuotaHoldout` changes the line's wording (quota vs Hard
+  phrasing) but both arms see company copy — never split this read on the
+  holdout arm as if it were the treatment. `deadlineOffer` keeps its headline
+  inside 45 days: report `deadline = true` rows separately.
+
+```sql
+WITH shown AS (
+  SELECT DISTINCT ON (coalesce(m->>'aid', username))
+         coalesce(m->>'aid', username) pid, created_at at,
+         coalesce((m->>'companyCopy')::boolean, false) company_copy
+  FROM (SELECT username, created_at, (metadata #>> '{}')::jsonb m FROM pro_events
+        WHERE event = 'pro_modal_shown' AND created_at >= :since AND <shared filters>) e
+  WHERE m->>'reason' = 'milestone_solves' AND m->>'seg' = 'interview_company'
+  ORDER BY coalesce(m->>'aid', username), created_at
+), clicked AS (
+  SELECT DISTINCT coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, created_at
+  FROM pro_events
+  WHERE event = 'pro_plan_clicked' AND created_at >= :since AND <shared filters>
+    AND ((metadata #>> '{}')::jsonb)->>'modalReason' = 'milestone_solves'
+)
+SELECT s.company_copy, count(*) people,
+       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM clicked c WHERE c.pid = s.pid
+         AND c.created_at BETWEEN s.at AND s.at + interval '30 minutes')) plan_clicked
+FROM shown s GROUP BY 1 ORDER BY 1;
+```
+
