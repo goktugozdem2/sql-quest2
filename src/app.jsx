@@ -27500,7 +27500,9 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       // Surface the SQL error through the diagnostic layer so users get
       // translated, actionable guidance instead of raw SQLite error text.
       try {
-        const errDiagnosis = (err && err.stateDiagnosis) || diagnoseResult(null, null, err.message);
+        // `dialectFunctionHints` (dark, A3 2026-11-30): a function from another
+        // engine (YEAR, DATEDIFF, DATE_TRUNC…) gets its SQLite form as the hint.
+        const errDiagnosis = (err && err.stateDiagnosis) || diagnoseResult(null, null, err.message, ftbFlag('dialectFunctionHints') ? { functionHints: true } : undefined);
         setChallengeDiagnosis(errDiagnosis);
         setDiagnosisCollapsed(false); // expand fresh diagnosis so user sees it
         // Error patterns (P1): a query that did not run is a habit too.
