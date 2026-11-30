@@ -257,7 +257,9 @@ describe('app.jsx — every reader waits for a missing sector dataset', () => {
   });
 
   // Every handler that executes a query on a sql.js database built from the
-  // datasets is held while a sector dataset is on its way.
+  // datasets is held while a sector dataset is on its way. (submitExercise and
+  // runQuery left with #440's dead-code cut; the completeness test below would
+  // fail if either came back unguarded.)
   const HANDLERS = [
     'const runSpeedRunQuery = () => {',
     'const submitSpeedRunAnswer = () => {',
@@ -267,8 +269,6 @@ describe('app.jsx — every reader waits for a missing sector dataset', () => {
     'const runAiQuery = () => {',
     'const runSandboxQuery = () => {',
     'const submitAiQuery = async () => {',
-    'const submitExercise = () => {',
-    'const runQuery = (customQuery, context = \'practice\') => {',
     'const runDailyChallengeQuery = () => {',
     'const submitDailyChallenge = () => {',
     'const runChallengeQuery = () => {',
