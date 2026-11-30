@@ -49,6 +49,7 @@ import { RUN_SUBMIT_NUDGE_COPY, RUN_SUBMIT_NUDGE_KEY, RUN_SUBMIT_NUDGE_TEST_ID, 
 import { GOAL_PROFILE_KEY, GOAL_GATE_RECHECK_MS, GOAL_GATE_GOALS, TARGET_LEVELS, INDUSTRIES, DEADLINE_PRESETS, industryFor, isoDateInDays, isValidDeadline, missingFields, buildGoalProfile, goalProfileStatus, shouldShowGoalGate, prefillDraft, goalGateEventPayload, readGoalProfile, GOAL_GATE_MAX_DAYS_OUT } from './utils/goal-gate.js';
 import { PLACEMENT_TIERS, placementResult, placementEventPayload, readFirstRunPlacement, seedFloorsFor, seedFloorsFromReadiness, levelForReadiness, placementFromReadiness } from './utils/placement.js';
 import { QUESTIONS as READINESS_QUESTIONS, READINESS_SKILLS, READINESS_RECORD_KEY, companySkillWeights, scoreReadiness, summarizeScores, weakestSkills, readinessRecordFrom, readReadinessRecord } from './data/readiness-questions.js';
+import { companyReadinessAllowed, shownReadinessSummary, linkGoalHandoff } from './utils/health-check.js';
 import { paidWallFor, isColdStart, practiceSolves, previewSwapMatch } from './utils/paid-wall.js';
 import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-price.js';
 import { trialEndingLine } from './utils/trial-ending.js';
@@ -13105,6 +13106,9 @@ CRITICAL RULES:
   // The company's skill mix over the check's skills, or null → equal weights.
   const goalMeasureWeightsFor = (company) => {
     if (!company) return null;
+    // Under `healthCheck` the company number is the check's own rule: signed
+    // archetypes only (src/utils/health-check.js); off, today's mirror.
+    if (!companyReadinessAllowed(company, { healthCheck: ftbFlag('healthCheck') })) return null;
     const bank = window.challengesData || challenges || [];
     const w = companySkillWeights({ tags: window.challengeCompanies || {}, challenges: bank, name: company });
     return w.n > 0 ? { n: w.n, weights: w.weights } : null;
@@ -13117,7 +13121,7 @@ CRITICAL RULES:
     if (!rec) return null;
     const ctx = goalMeasureContext();
     const w = goalMeasureWeightsFor(ctx.company);
-    const summary = summarizeScores(rec.scores, w ? w.weights : null);
+    const summary = shownReadinessSummary(rec, { company: ctx.company, weights: w ? w.weights : null, healthCheck: ftbFlag('healthCheck') });
     return {
       stage: 'result', index: 0, correct: [], picked: null,
       result: { overall: summary.overall, weakest: summary.weakest, scores: rec.scores, answered: null },
@@ -13466,16 +13470,20 @@ CRITICAL RULES:
 
   // Off the start screen, a link goal completes the intake from the link and
   // opens the measure in the overlay; on it, the intake carries the goal.
+  // Under `healthCheck` alone (no `goalMeasure`), the check's plan link lands
+  // its date and role the same way and opens nothing else (linkGoalHandoff).
   useEffect(() => {
     const link = linkGoalRef.current;
-    if (!link || !goalMeasureOn() || !currentUser || !dbReady || isSessionLoading) return;
+    const handoff = linkGoalHandoff({ link, goalMeasure: goalMeasureOn(), healthCheck: ftbFlag('healthCheck') });
+    if (!handoff || !currentUser || !dbReady || isSessionLoading) return;
     if (currentChallenge || goalAsk) return;
-    if (showFirstRunStart || showIntake) return;   // the intake renders there with the goal pre-answered
+    if (showIntake) return;   // the intake renders there with the goal (and the check's date and role) pre-answered
+    if (handoff === 'measure' && showFirstRunStart) return;   // the measure follows the intake on the start screen
     linkGoalRef.current = null;
     if (!intakeRecord) {
       completeIntake({ goal: link.goal, goalSource: 'link', company: link.company, level: link.level, date: link.date || null, role: link.role || null });
     }
-    if (goalMeasureStatus) return;
+    if (handoff !== 'measure' || goalMeasureStatus) return;
     setGoalAsk({ stage: 'measure', source: 'link' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser, dbReady, isSessionLoading, currentChallenge, showFirstRunStart, showIntake, intakeRecord]);
@@ -26971,7 +26979,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       const rec = readReadinessRecord(localStorage, { maxAgeDays: STATUS_CHECK_FRESH_DAYS });
       if (rec) {
         const w = goalMeasureWeightsFor(prepTarget.company);
-        readinessRecord = { overall: summarizeScores(rec.scores, w ? w.weights : null).overall, ageDays: rec.ageDays };
+        readinessRecord = { overall: shownReadinessSummary(rec, { company: prepTarget.company, weights: w ? w.weights : null, healthCheck: ftbFlag('healthCheck') }).overall, ageDays: rec.ageDays };
       }
     } catch (_) { readinessRecord = null; }
     return interviewStatusModel({
