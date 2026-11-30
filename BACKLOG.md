@@ -692,6 +692,15 @@ touch them.
   (it fails before the index and passes after; rollback file beside it).
   Separately (auth, 6d): decide whether a timeout there should let the
   sign-up continue to the server's own check, instead of failing the form.
+  2026-11-28: the index is still not in `pg_indexes` (no timeout in the
+  window, 2 sign-ups).
+  2026-11-29: a person met it. A sign-up from the third-solve prompt got a
+  500 at 11-28 21:07:54 (the throw path: only a 404 falls back), and their
+  second submit went through 5 s later. Index still missing
+  (`errors-2026-11-29.md`).
+  2026-11-30: a second person met it (00:07:56, an interview arrival
+  signing up; through on the retry 15 s later). Third timeout in 8 days.
+  Index still missing (`errors-2026-11-30.md`).
 - **A3-3. `my-referral-stats` was never deployed (it has been in the repo
   since 05-02).** RESOLVED 2026-11-23 13:21 UTC (deployed; 5 POSTs answered
   200 on 11-24). The profile and the referral modal call it. The preflight
@@ -701,6 +710,28 @@ touch them.
   referral modal once as a registered account and check that the card
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
+
+## Errors — A3, 2026-11-30 (docs/reads/errors-2026-11-30.md)
+
+- **A3-7 (papercut, measurement; its own PR under rule 6b).
+  `classifyQueryError` files YEAR, MONTH, DAY, DATEDIFF, DATE_TRUNC,
+  DATETRUNC, EXTRACT, TO_DAYS, DATEADD, DATEPART, AVERAGE, LEN as
+  `no_such_function`, not `dialect_mismatch`** (`src/utils/query-error.js`,
+  `DIALECT_MARKERS`). YEAR alone was 9 people in 120 days, so the
+  `dialect_mismatch` series undercounts other-engine SQL. Add the markers
+  with a dated note that the series changes from the merge. The user-facing
+  half (the hint) is the dark `dialectFunctionHints` PR #478.
+
+## Errors — A3, 2026-11-29 (docs/reads/errors-2026-11-29.md)
+
+- **A3-5 (papercut, B lane). `no such table: table_name` is a copied
+  template, not a mistake about the data.** One learner copied the SELECT
+  topic explanation's `SELECT column1, column2 FROM table_name;`
+  (`TOPIC_EXPLANATIONS` in `src/app.jsx`) into #98, three times. A
+  diagnosis line could catch it: when the error names `table_name`, say
+  "replace table_name with <the challenge's first table>". Or the
+  explanation could use the challenge's own table. n = 1, so it is not
+  urgent.
 
 ## Errors — A3, 2026-11-25 (docs/reads/errors-2026-11-25.md)
 
@@ -724,6 +755,8 @@ touch them.
   and wrote no row (only cancel/reactivate changes are logged); it may be
   this subscription moving status on Stripe's retry schedule. Read its
   status in Stripe (`errors-2026-11-27.md`).
+  2026-11-28: still OPEN, about 82 h after expiry; still `proStatus` false,
+  no `invoice.paid`, not back since 11-25 (`errors-2026-11-28.md`).
 - **A3-5. `pro_events` has no index on `username`, so per-person lookups scan
   the table.** On 11-23 at 15:00 the `checkout-abandon` read
   `username = … AND event IN (plan/checkout clicked)` hit the 8 s statement
@@ -739,11 +772,59 @@ touch them.
   2026-11-27: #398 merged 11-26 10:51 UTC, but the deployed function is
   still v14 (2026-09-17); the 11-26 15:00 run used the old code. The deploy
   is still due.
+  2026-11-28: still v14; the 11-27 15:00 run used the old code again.
 - **A3-6. A failed sign-in leaves no `pro_events` row.** On 11-27 a
   registered person got four 401s and a 429 lockout from `account-login`,
   then got in 45 min later; only the function logs show it. Papercut: a
   `login_failed {error: invalid_credentials | locked}` event (no username
   typed, no password) would make lockouts countable. Not urgent at n = 1.
+
+## Customer voice — E1, 2026-11-29 (docs/reads/customer-voice-2026-11-29.md)
+
+- **FB-2026-11-29-1. Stripe-shaped questions: payments, merchants, fraud,
+  disputes, product adoption.** A trial user with a Stripe interview asked
+  for more of these (a reply to the founder; the screen was her Stripe plan).
+  Six Stripe-tagged questions already exist on the card dataset (280, 286,
+  292, 293, 294, 298), but nothing points a Stripe-target person at them
+  first. Product adoption (feature uptake, activation by cohort) has no
+  question at all. Start: (a) in the Coach's Stripe plan / the Interview
+  tab's Stripe pin, put the six card-dataset questions before the generic
+  revenue ones; (b) R1/B3: one or two product-adoption questions on an
+  existing dataset, with a source rule like every company claim. A Stripe
+  page claim needs the dated reads in C1's Stripe row above.
+- **FB-2026-11-29-2. Progressive follow-ups after a correct answer.** The
+  same user asked for questions where, once the query is right, the
+  interviewer adds a business constraint or asks her to explain an anomaly.
+  This is B6's item 10 above ("mock follow-up question after a correct
+  answer"), now asked for by a user, not only seen at a competitor. Start:
+  one follow-up step on a single Stripe card-dataset question (280 is the
+  natural one: add a minimum-volume rule, then "which month did the rate
+  jump?"), graded by the existing diagnosis. Dark flag, a ledger claim.
+  E1 told her both are "on my list". When either ships, E1 drafts the
+  "you asked, it's live" note.
+- **E1 tooling: the Gmail connector rewrites every URL in a draft into a
+  `google.com/url` redirect at write time.** Proven 11-29 with a raw read
+  of a test draft (bare, `https://` and `<a href>` forms all rewritten).
+  The 11-28 "clean links" reply went out redirected. Until fixed, E1
+  drafts carry no URLs (titles, or a named button). Not a repo change:
+  the connector, or the founder pastes links in Gmail.
+
+## E1, 2026-11-30 — an outward-email cap that does not hold
+
+- **E1-2026-11-30-1. `skill-decay` mails past its own lifetime cap of 3.**
+  `MAX_LIFETIME_SENDS = 3` (supabase/functions/skill-decay/index.ts) counts
+  past sends with one `email_events` select (`.limit(50000)`), but the table
+  holds 1,620 `skill_decay*` sent rows, and a PostgREST read returns at most
+  the API's max-rows (1,000 by default) whatever `.limit` says. Most likely
+  cause, not yet proven against the project's max-rows setting. Measured
+  2026-11-30: 126 people have had 4 to 7 sends (28 four, 33 five, 55 six,
+  10 seven); 299 over-cap sends since the week of 10-12, rising (100 in the
+  week of 11-16, 122 in the week of 11-23). It runs daily at 10:00 UTC.
+  `welcome-back` and `prep-plan-note` count the same way (no over-cap rows
+  yet). Start: count per username in SQL (an RPC, or a `.in('username', …)`
+  read per batch) instead of pulling every row; a test that fails when the
+  count source can be truncated. The fix is an edge function, so the
+  founder deploys it; pausing the cron until then is his call.
 
 ## Competitor watch — B6, 2026-11-22 (docs/reads/competitors-2026-11-22.md)
 
