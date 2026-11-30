@@ -55,6 +55,7 @@ of the verifier and must never be rounded to `FLAT`.
   pairs a month, so this is a slow read by design.
 - **Limit.** SQLite resolves bare names before functions, so SQL Server's
   `DATEADD(day, 7, x)` fails as `no such column: day` and gets no hint.
+
 ### the 6-solve ask names the company (2026-11-29)
 
 - **Claimed** 2026-11-29 · **Shipped** dark, flag `companyMilestoneCopy` (flag-queue row 22); the flip is its own PR after A2 walks it · **Read** flip + 28 days, flip + 56 days (the verdict).
