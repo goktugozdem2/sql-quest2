@@ -70,6 +70,28 @@ of the verifier and must never be rounded to `FLAT`.
   UNREADABLE unless both are outside the window); a Google core update;
   the source pages' own changes. Read Bing as a note only (weekly buckets,
   the RED index).
+### The Stripe page states its own set at the bank's size, and a guard binds every company page (C1, 2026-11-30)
+
+- **Claimed** 2026-11-30 · **Shipped** on merge (static page + test, no
+  flag) · **Read** 2026-12-28.
+- **Change.** `/stripe-sql-interview/` said "35 challenges tagged Stripe
+  (4 Easy, 14 Medium, 17 Hard)" in 17 places (meta description, stat card,
+  composition lede, "Open all" button, two FAQ answers and their JSON-LD
+  twins, the skill counts) while the bank has tagged 36 (4/14/18) since #236
+  and the page's own generated cards already read "36 of the 36". All now
+  36 / 18 Hard / Querying Basics (36). New guard
+  `tests/company-tagged-counts.test.js`: every set-size, split and
+  skill-count phrase on every `src/*-sql-interview.html` equals
+  `facts()` over the bank (the generator's own function). The other 33
+  pages were already right.
+- **Metric** `gsc_page_clicks` on `/stripe-sql-interview/` (metrics.md) —
+  a correctness fix, so the traffic read is expected **UNREADABLE**: #464
+  (11-29) and #424 (open) change the same page in the same window. Baseline
+  11-01 → 11-28: 92 impressions, 3 clicks, position 11.7.
+- **Target / falsification (the part that can be read):** on 12-28 no
+  company page states a tagged count that differs from the bank (the guard
+  is green on main). If a stale count reaches main past the guard, the
+  guard's shapes are too narrow — widen them, do not hand-fix the page.
 
 ### A guest is shown the guest tutor cap, 0/5, not 0/20 (display fix, 2026-11-28)
 
@@ -6057,6 +6079,41 @@ that needs its own path — the current rule is written down in the handler.
     what the control is for. `onboardingIntake` does NOT flip while this read
     is open — its task waits on this entry.
 - **Verdict, extended read (due 2026-09-20), B2 2026-11-22: UNREADABLE-mix by its own rule — closed.** Cumulative 09-06 13:42Z → 09-20 13:42Z: 105 as opener **61.7% (113 of 183)**, the second week alone 62.9% (56 of 89) — above 60% at n ≥ 60. But the control rule was fixed in advance: 91 read **88.9% (16 of 18) in the second week**, +17.9 against its 71% baseline (cumulative 82.8%, 24 / 29), so it is a mix week. Not extended again: from 09-25 the first-screen test sent half of new people straight into challenge 91, and from 11-22 all of them, so the 'working' opener seat no longer gets the first contacts this claim measured. 105 stays in front; nothing argues for a third swap.
+
+### the app shell says noindex in the response header too (X-Robots-Tag)
+
+- **Claimed** 2026-11-30 · **Shipped** on merge (`vercel.json`, no flag) ·
+  **Read** 2026-12-14.
+- **Change** `vercel.json` sends `X-Robots-Tag: noindex, follow` on `/app`,
+  `/app/`, `/app/(.*)` and `/app.html` only. Vercel matches a header source
+  against the pathname, so every `/app/?challenge=…&src=…` URL gets it. No
+  other page, asset, the sitemap, robots.txt or `/api/` is matched (built-file
+  and sitemap sweep). The shell's `<meta name="robots" content="noindex,
+  follow">`, robots.txt and the app are unchanged. Guard:
+  `tests/technical-seo.test.js` ("the app shell answers X-Robots-Tag").
+- **Why** `docs/reads/traffic-drop-2026-11-28.md`,
+  `docs/reads/bing-drop-2026-11-22.md`: Bing holds ~850 parameterised app
+  URLs it indexed bare while robots.txt blocked them. Since 11-22 bingbot may
+  fetch them; the header is the same noindex, read from the response before
+  any HTML, so a fetch that never parses the shell still drops the URL. The
+  orchestrator pinged IndexNow with all 1,283 linked `/app/?…` URLs on 11-30
+  to ask for the re-fetch.
+- **Metric** `bing_blocked_urls` (`bing_crawl_daily.blocked_by_robots`) and
+  `bing_crawl_daily.in_index`, both in metrics.md.
+- **Baseline** `blocked_by_robots` **852**, `in_index` **856** (11-28).
+- **Target** `blocked_by_robots` **< 600** by 12-14.
+- **Falsification, stated in advance:** still ≥ 800 on 12-14 → the header did
+  not get the URLs re-read (Bing is not fetching them, or fetching and
+  keeping them); **MISS** for this mechanism, read `bing_url_status` / URL
+  Inspection on a sample of app URLs before anything else is changed. 600–800
+  → **MOVED**, extend to 12-28. `in_index` must fall with it; if
+  `blocked_by_robots` falls and `in_index` does not, the URLs moved column,
+  not out of the index — say so, not HIT.
+- **Confounds** This works on the same URLs as the 11-22 bingbot robots
+  group (read 12-20) and the 11-30 IndexNow ping; the three cannot be split,
+  and this claim does not try — it is read as one mechanism with them. The
+  header lands later, so a fall that starts before the deploy belongs to the
+  other two.
 
 ---
 

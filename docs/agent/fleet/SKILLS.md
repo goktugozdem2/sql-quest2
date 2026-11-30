@@ -7,7 +7,7 @@ metric, and a run history in the ledger. How the loop works: README, "The
 skills loop". Sources: the briefs' front-matter, `runs/*.jsonl`, `papercuts.md`.
 
 **30 skills** — 24 active, 4 reduced, 2 paused.
-Ledger as of **2026-11-30**: 169 runs, 115 merged PRs, 1989 minutes over 108 timed runs, 16.0M tokens.
+Ledger as of **2026-11-30**: 171 runs, 115 merged PRs, 2024 minutes over 110 timed runs, 16.0M tokens.
 Papercuts: 5 open, 5 fixed.
 
 "Runs in 28 d" counts 2026-11-03 → 2026-11-30. "Merged PRs" counts distinct merged PRs over the whole ledger. A metric of `undefined` has no entry in `docs/agent/metrics.md` yet (TODO in the brief).
@@ -26,14 +26,14 @@ Papercuts: 5 open, 5 fixed.
 | [B4](B4-money.md) | Money | active | laptop | monthly (1st) or on the founder's ask | founder | 1.0.0 | undefined | — | 0 | 0 | 0 |
 | [B5](B5-onboarding.md) | Onboarding (arrival → first run → first solve → day 2) | active | laptop | weekly (Thu), one experiment at a time | orchestrator | 1.0.0 | `open_to_first_run`, `first_solve_10m`, `second_session_7d` | 2026-11-23 | 2 | 3 | 0 |
 | [B6](B6-competitors.md) | Competitor and market watch | reduced | laptop | weekly (Mon) since 2026-11-25; pricing deep read monthly | orchestrator | 1.0.0 | `content_funnel` | 2026-11-22 | 1 | 0 | 0 |
-| [C1](C1-search.md) | Search (SEO) | active | laptop | weekly (Mon, after weekly-seo-dashboard) | orchestrator | 1.0.0 | `gsc_page_clicks`, `bing_weekly_clicks` | 2026-11-30 | 4 | 3 | 0 |
+| [C1](C1-search.md) | Search (SEO) | active | laptop | weekly (Mon, after weekly-seo-dashboard) | orchestrator | 1.0.0 | `gsc_page_clicks`, `bing_weekly_clicks` | 2026-11-30 | 5 | 3 | 0 |
 | [C2](C2-ai-visibility.md) | AI visibility | active | laptop | every other Wednesday | orchestrator | 1.0.0 | `ai_landings_month` | 2026-11-25 | 4 | 4 | 0 |
 | [C3](C3-backlinks.md) | Backlinks & distribution | reduced | laptop | twice a week (Mon, Thu) since 2026-11-25 | orchestrator | 1.0.0 | `external_links` | 2026-11-25 | 5 | 5 | 0 |
 | [C4](C4-build-in-public.md) | Build in public | active | laptop | weekly (Sun) | orchestrator | 1.0.0 | undefined | 2026-11-22 | 1 | 1 | 0 |
 | [C5](C5-revenue-content.md) | Revenue content (content that sells) | active | cloud | daily, one asset; the seven money company pages only since 2026-11-25 | cloud-A0 | 1.0.0 | `content_funnel` | 2026-11-23 | 1 | 0 | 0 |
 | [C6](C6-topics.md) | Topics: research, content and the question funnel | paused | cloud | paused 2026-11-25 until the 2027-02-23 review (A09) | cloud-A0 | 1.0.0 | `topic_funnel`, `content_funnel` | — | 0 | 0 | 0 |
 | [C7](C7-questions.md) | Question mining (Reddit and Q&A as a research source) | paused | cloud | paused 2026-11-25 until the 2027-02-23 review (A09) | cloud-A0 | 1.0.0 | `content_funnel` | — | 0 | 0 | 0 |
-| [C8](C8-traffic-sources.md) | Traffic sources (where people come from) | active | laptop | daily (after 15:00 UTC); fuller read on Mondays | orchestrator | 1.0.0 | undefined | 2026-11-25 | 4 | 3 | 1 |
+| [C8](C8-traffic-sources.md) | Traffic sources (where people come from) | active | laptop | daily (after 15:00 UTC); fuller read on Mondays | orchestrator | 1.0.0 | undefined | 2026-11-30 | 5 | 3 | 1 |
 | [D2](D2-retro.md) | Weekly retro | active | laptop | weekly (Mon) | orchestrator | 1.0.0 | `purchases` | 2026-11-23 | 1 | 1 | 0 |
 | [D3](D3-improve.md) | Improve the fleet from its results | active | laptop | weekly (Mon, after D2); monthly meta check | orchestrator | 1.0.0 | `purchases` | — | 0 | 0 | 0 |
 | [E1](E1-customers.md) | Customer satisfaction | active | laptop | daily | orchestrator | 1.0.0 | `outreach_replies` | 2026-11-30 | 9 | 1 | 0 |
