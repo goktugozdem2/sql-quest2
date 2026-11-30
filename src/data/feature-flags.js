@@ -744,6 +744,19 @@ window.FEATURE_FLAGS = {
     // scripts/tournament-read.sql. Off = the kill switch: nobody new is
     // enrolled and enrolled browsers get today's product.
     firstSessionTournament: false,
+
+    // ── The 6-solve ask names the person's company (2026-11-29) ───────────
+    // Founder's written go, chat 2026-11-29 ("6. çözüm şirket metni: evet");
+    // orchestrator-decisions 2026-11-29. A person whose prepTarget.company
+    // has a plan target (findPlanTarget) meets the 6-solve milestone modal
+    // with "{solved} of {N} {Company} questions done." and what of that set
+    // is Pro, said the way the gates decide it; inside 45 days the deadline
+    // headline still leads. Same prices, plans, trial terms, CTA. Never a
+    // readiness number. src/utils/milestone-company-copy.js; pro_modal_shown
+    // carries companyCopy + companySlug. DARK on merge (funnel-step rule);
+    // flips in its own PR (flag-queue row 22). Ledger "the 6-solve ask names
+    // the company"; metric milestone_company_copy.
+    companyMilestoneCopy: false,
   },
 };
 

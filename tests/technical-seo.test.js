@@ -52,6 +52,79 @@ describe('the app URLs', () => {
   });
 });
 
+describe('the app shell answers X-Robots-Tag: noindex, follow — and nothing else does', () => {
+  // 2026-11-30 (docs/reads/traffic-drop-2026-11-28.md, bing-drop-2026-11-22.md):
+  // Bing holds ~850 parameterised app URLs (/app/?challenge=…&src=…) it
+  // indexed bare while robots.txt blocked them. bingbot may fetch them again
+  // (robots.txt, 11-22) and the shell carries <meta name="robots" noindex>;
+  // the response header says the same thing before any HTML is parsed. It
+  // must never reach a page we want indexed, the sitemap, robots.txt or /api/.
+  //
+  // Vercel matches a header source against the PATHNAME only — the query
+  // string is a separate `has: [{type: 'query'}]` condition — so
+  // /app/?challenge=91&src=x is matched as /app/. The compiled forms below
+  // are @vercel/routing-utils 6.6.1 `sourceToRegex(source).src` (read
+  // 2026-11-30, the same way as the host rules' table above); a source not in
+  // this table fails until its compiled form is read from that package.
+  const COMPILED = {
+    '/app': '^\\/app$',
+    '/app/': '^\\/app\\/$',
+    '/app/(.*)': '^\\/app(?:\\/(.*))$',
+    '/app.html': '^\\/app\\.html$',
+  };
+  const isXRobots = (h) => h.key.toLowerCase() === 'x-robots-tag';
+  const rules = JSON.parse(read('vercel.json')).headers.filter(r => r.headers.some(isXRobots));
+  const xRobotsFor = (url) => {
+    const p = new URL(url, 'https://sqlquest.app').pathname;
+    return rules.filter(r => new RegExp(COMPILED[r.source]).test(p))
+      .flatMap(r => r.headers.filter(isXRobots).map(h => h.value));
+  };
+
+  it('every X-Robots-Tag rule is an app-shell source, unconditional, "noindex, follow"', () => {
+    expect(rules.map(r => r.source).sort()).toEqual(Object.keys(COMPILED).sort());
+    for (const r of rules) {
+      expect(r.has, `${r.source}: a has/missing condition would narrow it`).toBeUndefined();
+      expect(r.missing, r.source).toBeUndefined();
+      for (const h of r.headers.filter(isXRobots)) expect(h.value, r.source).toBe('noindex, follow');
+    }
+  });
+
+  it('the app URLs carry it, with and without a query string', () => {
+    const linked = [...read('public/index.html').matchAll(/href="(\/app\/\?[^"]+)"/g)].map(m => m[1].replace(/&amp;/g, '&'));
+    expect(linked.length).toBeGreaterThan(0);
+    for (const u of ['/app', '/app/', '/app.html', '/app/index.html', '/app/?challenge=91&src=x',
+      '/app/?company=Stripe&goal=interview', '/app?challenge=91', '/app.html?sector=finans', ...linked]) {
+      expect(xRobotsFor(u), u).toContain('noindex, follow');
+    }
+  });
+
+  it('real pages, the sitemap, robots.txt, /api/ and the app\'s own assets do not', () => {
+    for (const u of ['/', '/sql-exercises/', '/capital-one-sql-interview/', '/stripe-sql-interview/',
+      '/questions/second-highest-salary/', '/questions/', '/blog/', '/sitemap.xml', '/robots.txt',
+      '/llms.txt', '/api/geo/', '/api/u?handle=x', '/u/someone', '/app.js', '/app.js.map', '/data.js',
+      '/styles.css', '/apple-sql-interview/', '/apple-sql-interview.html', '/application/']) {
+      expect(xRobotsFor(u), u).toEqual([]);
+    }
+  });
+
+  it('no sitemap URL and no built file outside the app shell gets it', () => {
+    const locs = [...read('public/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
+    expect(locs.length).toBeGreaterThan(300);
+    for (const loc of locs) expect(xRobotsFor(loc), loc).toEqual([]);
+    const files = [];
+    const walk = (dir) => {
+      for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+        const rel = path.join(dir, e.name);
+        if (e.isDirectory()) walk(rel); else files.push('/' + path.relative('public', rel));
+      }
+    };
+    walk('public');
+    expect(files.length).toBeGreaterThan(400);
+    const hit = files.filter(f => xRobotsFor(f).length);
+    expect(hit.sort()).toEqual(['/app.html', '/app/index.html']);
+  });
+});
+
 describe('one host: every other host the project answers on redirects to sqlquest.app', () => {
   // 2026-11-25 (G1, R1-3): sql-quest2.vercel.app served a full 200 copy of
   // the site; search engines indexed it and the week's only AI-search
