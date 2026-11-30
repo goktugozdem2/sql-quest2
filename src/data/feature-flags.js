@@ -678,6 +678,25 @@ window.FEATURE_FLAGS = {
     // Ledger "Run is not Submit"; read first_solve_10m from assignment by arm.
     runSubmitNudge: false,
 
+    // The SQL Interview Health Check (PR #349, 2026-11-25) — a BUILD-TIME
+    // flag for two generators plus one app door, flipped as one row:
+    //   - scripts/build-readiness-test.mjs: off writes today's readiness test
+    //     (scripts/readiness-test-legacy.mjs, byte for byte); on writes the
+    //     Health Check (goal + role first, ten items for the goal, a roadmap).
+    //   - scripts/build-company-pages.mjs: off keeps today's readiness-block
+    //     copy and links on the 30 company pages; on links them to the check
+    //     with src=company-<slug> ("Check your <Company> SQL readiness").
+    //   - app.jsx `?goal=` link door (ftbFlag): on, a src=readiness arrival's
+    //     intake takes the date and role the check recorded.
+    // Both generators run by hand (not in `npm run build`), so the flip PR
+    // sets this true, runs `node scripts/build-company-pages.mjs`,
+    // `node scripts/build-readiness-test.mjs`, then `npm run build`.
+    // tests/health-check-flag.test.js fails until the pages match the flag.
+    // DARK: flag-queue row 19, flipped by an orchestrator row; the flip PR's
+    // merge is the deploy date of both halves. Ledger "the SQL Interview
+    // Health Check"; metric readiness_funnel; read = flip + 56 days.
+    healthCheck: false,
+
     // ── A runnable starter in the editor (desktop A/B, 2026-11-26) ────────
     // An A/B by aid (runnable_starter_v1, murmur-finalised hash), assigned at
     // the first challenge open that would show an empty editor (no solve, no
@@ -719,6 +738,19 @@ window.FEATURE_FLAGS = {
     // scripts/tournament-read.sql. Off = the kill switch: nobody new is
     // enrolled and enrolled browsers get today's product.
     firstSessionTournament: false,
+
+    // ── The 6-solve ask names the person's company (2026-11-29) ───────────
+    // Founder's written go, chat 2026-11-29 ("6. çözüm şirket metni: evet");
+    // orchestrator-decisions 2026-11-29. A person whose prepTarget.company
+    // has a plan target (findPlanTarget) meets the 6-solve milestone modal
+    // with "{solved} of {N} {Company} questions done." and what of that set
+    // is Pro, said the way the gates decide it; inside 45 days the deadline
+    // headline still leads. Same prices, plans, trial terms, CTA. Never a
+    // readiness number. src/utils/milestone-company-copy.js; pro_modal_shown
+    // carries companyCopy + companySlug. DARK on merge (funnel-step rule);
+    // flips in its own PR (flag-queue row 22). Ledger "the 6-solve ask names
+    // the company"; metric milestone_company_copy.
+    companyMilestoneCopy: false,
   },
 };
 
