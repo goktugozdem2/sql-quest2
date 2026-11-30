@@ -15,7 +15,7 @@
 // browser that made the change. Same minting as account-login: 32 random
 // bytes, only the SHA-256 stored in public.account_sessions.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
