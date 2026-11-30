@@ -6014,6 +6014,41 @@ that needs its own path — the current rule is written down in the handler.
     is open — its task waits on this entry.
 - **Verdict, extended read (due 2026-09-20), B2 2026-11-22: UNREADABLE-mix by its own rule — closed.** Cumulative 09-06 13:42Z → 09-20 13:42Z: 105 as opener **61.7% (113 of 183)**, the second week alone 62.9% (56 of 89) — above 60% at n ≥ 60. But the control rule was fixed in advance: 91 read **88.9% (16 of 18) in the second week**, +17.9 against its 71% baseline (cumulative 82.8%, 24 / 29), so it is a mix week. Not extended again: from 09-25 the first-screen test sent half of new people straight into challenge 91, and from 11-22 all of them, so the 'working' opener seat no longer gets the first contacts this claim measured. 105 stays in front; nothing argues for a third swap.
 
+### the app shell says noindex in the response header too (X-Robots-Tag)
+
+- **Claimed** 2026-11-30 · **Shipped** on merge (`vercel.json`, no flag) ·
+  **Read** 2026-12-14.
+- **Change** `vercel.json` sends `X-Robots-Tag: noindex, follow` on `/app`,
+  `/app/`, `/app/(.*)` and `/app.html` only. Vercel matches a header source
+  against the pathname, so every `/app/?challenge=…&src=…` URL gets it. No
+  other page, asset, the sitemap, robots.txt or `/api/` is matched (built-file
+  and sitemap sweep). The shell's `<meta name="robots" content="noindex,
+  follow">`, robots.txt and the app are unchanged. Guard:
+  `tests/technical-seo.test.js` ("the app shell answers X-Robots-Tag").
+- **Why** `docs/reads/traffic-drop-2026-11-28.md`,
+  `docs/reads/bing-drop-2026-11-22.md`: Bing holds ~850 parameterised app
+  URLs it indexed bare while robots.txt blocked them. Since 11-22 bingbot may
+  fetch them; the header is the same noindex, read from the response before
+  any HTML, so a fetch that never parses the shell still drops the URL. The
+  orchestrator pinged IndexNow with all 1,283 linked `/app/?…` URLs on 11-30
+  to ask for the re-fetch.
+- **Metric** `bing_blocked_urls` (`bing_crawl_daily.blocked_by_robots`) and
+  `bing_crawl_daily.in_index`, both in metrics.md.
+- **Baseline** `blocked_by_robots` **852**, `in_index` **856** (11-28).
+- **Target** `blocked_by_robots` **< 600** by 12-14.
+- **Falsification, stated in advance:** still ≥ 800 on 12-14 → the header did
+  not get the URLs re-read (Bing is not fetching them, or fetching and
+  keeping them); **MISS** for this mechanism, read `bing_url_status` / URL
+  Inspection on a sample of app URLs before anything else is changed. 600–800
+  → **MOVED**, extend to 12-28. `in_index` must fall with it; if
+  `blocked_by_robots` falls and `in_index` does not, the URLs moved column,
+  not out of the index — say so, not HIT.
+- **Confounds** This works on the same URLs as the 11-22 bingbot robots
+  group (read 12-20) and the 11-30 IndexNow ping; the three cannot be split,
+  and this claim does not try — it is read as one mechanism with them. The
+  header lands later, so a fall that starts before the deploy belongs to the
+  other two.
+
 ---
 
 ## Closed
