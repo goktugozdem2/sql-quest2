@@ -27,6 +27,35 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### a function from another engine is named in SQLite (`dialectFunctionHints`, A3, 2026-11-30)
+
+- **Claimed** 2026-11-30 · **Ships dark** (`dialectFunctionHints: false`;
+  off = today's hints, by test) · **Flip** only through its own row in
+  `orchestrator-decisions.md` · **Read** 28 days after the flip.
+- **Change.** A run error `no such function: YEAR` (or MONTH, DAY,
+  DATEDIFF, DATE_TRUNC, DATETRUNC, DATEADD, TO_CHAR, GETDATE, AVERAGE, LEN,
+  NVL, CONCAT, STRING_AGG …) showed "Read the error carefully". With the
+  flag on, the one hint shown names the SQLite form (`strftime('%Y', col)`,
+  `julianday(b) - julianday(a)`, …): `foreignFunctionHint` in
+  `src/utils/diagnose.js`, `tests/foreign-function-hint.test.js`.
+- **Why** (`docs/reads/errors-2026-11-30.md`). In the 120 days to 11-30,
+  a person whose run error was a date function from another engine solved
+  that challenge within 30 minutes in 7 of 18 cases, against 763 of 1,061
+  for every other run error. YEAR alone: 9 people. On 11-30 an interview
+  arrival from the Anthropic page opened the dialect notes twice, wrote
+  YEAR / MONTH / DATETRUNC, left the challenge, and minutes later answered
+  the Pro modal's exit ask with "too expensive".
+- **Metric** `hint_to_solve`, on the subset: (person, challenge) pairs whose
+  first `challenge_errored` message matches `no such function: <a name in
+  FOREIGN_FUNCTIONS>`; solved = `challenge_solved` on that id within 30
+  minutes. **Baseline** 7 / 18 = 39% (120 days to 2026-11-30, internal and
+  `a2a2` aids out). **Target** ≥ 60%. **Falsification:** ≤ 39% with n ≥ 8
+  pairs after the flip → turn it off. n under 8 by the read date → read
+  `UNREADABLE` and extend 28 days once; the subset arrives at about 4–5
+  pairs a month, so this is a slow read by design.
+- **Limit.** SQLite resolves bare names before functions, so SQL Server's
+  `DATEADD(day, 7, x)` fails as `no such column: day` and gets no hint.
+
 ### the 6-solve ask names the company (2026-11-29)
 
 - **Claimed** 2026-11-29 · **Shipped** dark, flag `companyMilestoneCopy` (flag-queue row 22); the flip is its own PR after A2 walks it · **Read** flip + 28 days, flip + 56 days (the verdict).
