@@ -1249,6 +1249,32 @@ cheapest open items). Every competitor fact cited must come from that read.
   AI mocks per loop, LeetCode Interview Simulations, IQ AI mock). Do not
   claim otherwise.
 
+## Competitor watch — B6 run 5, 2026-11-30 (docs/reads/competitors-2026-11-30.md)
+
+First weekly run. New items only; P3 and R1-3 are done (§7 of the read).
+Every competitor fact cited must come from that read (URL + date).
+
+- **S1 · C2 — refresh `/best-sql-practice-sites/`.** Lost Google rank
+  (6.5 → 8.3) and last modified 09-07; names three sites while Dataford's
+  dated list names eight. Add Dataford, Let's Data Science and Interview
+  Query from the read, a visible "checked" date, bump lastmod.
+- **S2 · C1 / C5 — Capital One query: better page, no rank.** DataLemur
+  (Feb 2025) and Let's Data Science (no format, Pro-gated) rank; we don't.
+  C1 reads GSC/Bing for the exact query (laptop); C5 ships P1 (title).
+- **S3 · C5 / B3 — Revolut: cite PracHub's dated report** (four-question
+  timed screen, half "define the metric, then write it"); closes R1-5. B3:
+  one written mock question of that kind in our own words.
+- **S4 · C5 — ship the Wise sourced section (R1-2).** Dataford holds the
+  query alone with a paywalled, generic guide dated 10-08.
+- **S5 · B4 — human mocks sell at ~$139–209 a session** (Dataford, since
+  10-17). Input for A06/A08; founder-held.
+- **S6 · C5 — Stripe: fetch one dated report before any format claim.**
+- **S7 · C5 / C1 — Snowflake query reads as the product;** check GSC
+  queries, then one QUALIFY FAQ or drop it from the money set.
+- **S8 · no action — no competitor explains the Bing drop.** The Bing-door
+  queries are held by W3Schools, w3resource, LearnSQL and PDFs as before.
+- **S9 · C2 (after A09) — `/dataford-alternatives/`,** only after S1.
+
 ## Career path — First 90 Days and Moving up (plans 2026-11-25)
 
 Founder's request 2026-11-25 ("ilk iş ilk 90 gün" / "yükselme ve güncel
