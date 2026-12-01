@@ -16,7 +16,7 @@
 // Body: { admin_password: string, since_days?: number (1..365, default 90) }
 // Returns: { ok: true, totals: {...}, rows: [{ref_code,...}] }
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',

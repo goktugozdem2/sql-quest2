@@ -45,7 +45,8 @@
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
+import { fetchAllRows } from '../_shared/email-history.ts'
 import { buildPrepNote, MAX_DAYS_OUT, type NoteItem, type PrepNote } from './plan.ts'
 
 const corsHeaders = {
@@ -237,29 +238,38 @@ Deno.serve(async (req) => {
       .range(0, 4999)
     if (error) throw error
 
+    // Every email_events read below is read WHOLE (../_shared/email-history.ts):
+    // a single select is cut at PostgREST's max-rows (1,000), which is how
+    // skill-decay's 3-send ceiling failed from 2026-10-18. A failed read throws
+    // and the run sends nothing.
     // (6) this template's own history: the last SPACING_DAYS, and the lifetime
     // count. One read over the template, split in memory.
-    const { data: ownRows } = await supabase
+    const ownRows = await fetchAllRows((from, to) => supabase
       .from('email_events')
       .select('username, created_at')
       .eq('template', TEMPLATE)
       .eq('event', 'sent')
+      .order('id', { ascending: true })
+      .range(from, to))
     const spacingSince = now - SPACING_DAYS * 86400000
     const lifetime = new Map<string, number>()
     const recentlyNoted = new Set<string>()
     for (const r of (ownRows || [])) {
+      if (!r.username) continue
       lifetime.set(r.username, (lifetime.get(r.username) || 0) + 1)
       if (Date.parse(r.created_at) >= spacingSince) recentlyNoted.add(r.username)
     }
 
     // (7) anyone mailed by ANY OTHER campaign in the last QUIET_HOURS waits.
     const quietSince = new Date(now - QUIET_HOURS * 3600000).toISOString()
-    const { data: recent } = await supabase
+    const recent = await fetchAllRows((from, to) => supabase
       .from('email_events')
       .select('username')
       .eq('event', 'sent')
       .neq('template', TEMPLATE)
       .gte('created_at', quietSince)
+      .order('id', { ascending: true })
+      .range(from, to))
     const recentlyMailed = new Set((recent || []).map((r: any) => r.username))
 
     type Candidate = { username: string; email: string; userData: any; note: PrepNote }

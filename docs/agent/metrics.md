@@ -6314,3 +6314,161 @@ daily challenge is one of the few free things left after the quota, and
   Apply the bot and internal filters (Shared filters; fleet README, Data).
 - No target: this is a measurement, read first by B1 two weeks after the
   start date.
+
+## `practice_plan_lead_open`
+
+Does the Learning Path's "Your <Company> plan" card send a company target to
+that company's lead questions? Defined 2026-11-29 for the ledger claim "a
+Stripe plan leads with Stripe's six card-ledger questions", whose first
+metric (`interview_prep_funnel`, `prep_plan_item_opened`) reads a surface a
+Stripe target does not normally see. The card a Stripe target sees is the
+one built by `buildPracticePlan` (src/utils/practice-plan.js); its Today
+list leads with `planLeadIds` (src/data/company-plan-leads.js) from the PR
+that defined this metric. Each tap on a Today item writes
+`plan_item_started {challengeId, skill, company, daysLeft}`, with `company`
+= the plan's scoped company as the person spelled it (compare lower-case).
+
+People are `coalesce(aid, username)`, shared filters, `metadata.bot` out.
+
+- **Primary:** of people whose first `plan_item_started` naming the company
+  falls in the window, the share whose first such tap is on a lead id. For
+  Stripe the playable leads are 280, 286, 292, 293, 294 (298 is a locked
+  Hard and the card never plans it).
+- **Rows:** all `plan_item_started` rows naming the company, and those on a
+  lead id (descriptive).
+- **Baseline (read 2026-11-29, 60 days to that date):** 47 people / 53 rows
+  tapped the card, companies Amazon, Revolut, Shopify, Snowflake, Wise;
+  **Stripe 0 people, 0 rows**. There is no before-share to compare to.
+
+**Confound.** n is tiny: expect 0–3 Stripe people by any read date, so the
+verdict is `UNREADABLE` unless n ≥ 5; read the person's own words instead.
+`streak_solve_started {from: 'plan'}` opens the same plan's first Today item
+(the streak card's "Solve one now") and is the secondary door; count it
+separately, never added.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, created_at,
+         (metadata #>> '{}')::jsonb m
+  from pro_events
+  where event = 'plan_item_started'
+    and username !~* '^(test|demo|admin|qa)[0-9]*$' and username <> 'sqlquest'
+    and username not ilike '%fabletest%' and username not ilike 'linktest%'
+    and username not ilike 'internalroutine%' and username <> 'elena'
+    and coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+    and lower(((metadata #>> '{}')::jsonb)->>'company') = lower(:company)   -- 'Stripe'
+    and created_at >= :start and created_at < :end
+),
+firsts as (select distinct on (pid) pid, m->>'challengeId' cid from ev order by pid, created_at)
+select
+  (select count(*) from firsts)                                             people,
+  (select count(*) from firsts where cid = any(:lead_ids))                  first_tap_on_lead,
+  round(100.0 * (select count(*) from firsts where cid = any(:lead_ids))
+        / nullif((select count(*) from firsts), 0), 1)                      pct_first_tap_on_lead,
+  (select count(*) from ev)                                                 rows_all,
+  (select count(*) from ev where m->>'challengeId' = any(:lead_ids))        rows_on_lead;
+-- :lead_ids for Stripe = array['280','286','292','293','294']
+```
+
+## `milestone_company_copy`
+
+**Does the 6-solve milestone ask sell better to company people when it names
+their company?** Defined 2026-11-29 in the PR that adds the flag
+(`companyMilestoneCopy`, dark), before any data. Decision row:
+docs/agent/fleet/orchestrator-decisions.md, 2026-11-29.
+
+- **Population.** People whose `pro_modal_shown` has `reason =
+  'milestone_solves'` and `seg = 'interview_company'` (the stamp, from
+  2026-11-27), bots and internal accounts out (shared filters). The copy only
+  shows at the 6 tier; a person's FIRST `milestone_solves` modal is that tier
+  (10 steps aside under the quota; 25 / 50 come later and are untouched), so
+  the read keys on it.
+- **Primary.** modal → plan: of those people, the share with a
+  `pro_plan_clicked` (`modalReason = 'milestone_solves'`) within 30 minutes of
+  the modal, split on `companyCopy` (true / false-or-absent). Before/after,
+  not an A/B: ≈ 17 company people reach 6 solves a month.
+- **Event.** `pro_modal_shown` carries `companyCopy` (bool) and `companySlug`
+  (lower-case, hyphenated company name) from this PR; never the date. A row
+  with `companyCopy` absent is from a bundle before this PR.
+- **Baseline.** 6% (3 of 48 interview_company people, milestone → plan,
+  docs/reads/segment-profiles-2026-11-28.md).
+- **Reads.** 28 and 56 days after the flip. Under 20 people with
+  `companyCopy = true` → directional only.
+- **Guardrails.** refunds and disputes (`checkout_disputes`), from
+  `stripe_webhook` only; trial → paid for people who saw the company copy.
+- **Confounds.** `freeQuotaHoldout` changes the line's wording (quota vs Hard
+  phrasing) but both arms see company copy — never split this read on the
+  holdout arm as if it were the treatment. `deadlineOffer` keeps its headline
+  inside 45 days: report `deadline = true` rows separately.
+
+```sql
+WITH shown AS (
+  SELECT DISTINCT ON (coalesce(m->>'aid', username))
+         coalesce(m->>'aid', username) pid, created_at at,
+         coalesce((m->>'companyCopy')::boolean, false) company_copy
+  FROM (SELECT username, created_at, (metadata #>> '{}')::jsonb m FROM pro_events
+        WHERE event = 'pro_modal_shown' AND created_at >= :since AND <shared filters>) e
+  WHERE m->>'reason' = 'milestone_solves' AND m->>'seg' = 'interview_company'
+  ORDER BY coalesce(m->>'aid', username), created_at
+), clicked AS (
+  SELECT DISTINCT coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, created_at
+  FROM pro_events
+  WHERE event = 'pro_plan_clicked' AND created_at >= :since AND <shared filters>
+    AND ((metadata #>> '{}')::jsonb)->>'modalReason' = 'milestone_solves'
+)
+SELECT s.company_copy, count(*) people,
+       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM clicked c WHERE c.pid = s.pid
+         AND c.created_at BETWEEN s.at AND s.at + interval '30 minutes')) plan_clicked
+FROM shown s GROUP BY 1 ORDER BY 1;
+```
+
+
+## `pilot_activation`
+
+**Do the people an institution hands a pilot code to take the seat and
+practise?** Defined 2026-12-01 in the PR that adds pilot seat codes
+(`pilotCodes`, dark), before any data. Decision row:
+docs/agent/fleet/orchestrator-decisions.md, 2026-11-30, "(a) P1 pilots as
+drafted". Runbook: docs/plans/pilot-codes.md.
+
+- **Unit.** One code (`public.pilot_codes`), i.e. one institution's pilot.
+  Never summed across codes: each has its own size and its own send date.
+- **Primary — seats taken.** `pilot_redemptions` rows for the code ÷
+  `pilot_codes.seats`, read **14 days after the code was sent** to the
+  institution (the send date is recorded in `docs/outreach/partners.md`; it
+  is not in the database). `pilot_redemptions` is the truth, service role
+  only. Never count `pro_events.pilot_redeemed` instead: `pro_events` takes
+  anon inserts.
+- **Secondary — practised.** Of the redeemed accounts, the share with at
+  least one `challenge_solved` in the 30 days after their own `redeemed_at`
+  (internal accounts out, shared filters), read 30 days after the 14-day
+  read.
+- **Funnel, for the "why" only.** `pilot_link_opened` (a browser that
+  opened `?pilot=`, no code in it) → `signup_prompt_shown {promptReason:
+  'pilot'}` → `signup_completed` → seat. `pilot_redeem_failed {reason}`
+  names every refusal the app showed (`full`, `expired`, `paid_pro` …).
+- **Guardrail.** Tutor spend: pilot accounts are Pro at the monthly cap
+  (50 a day). The decision row's rule: > 60% of a code's seats taken in its
+  first week, or the tutor budget alarm, caps new pilots at 20 seats.
+- **No baseline:** there has never been a pilot. The first two reads ARE
+  the baseline; the decision row expects about a third of seats.
+
+```sql
+-- seats taken per code (run with the service role)
+SELECT c.org, c.seats, count(r.username) AS redeemed,
+       round(100.0 * count(r.username) / c.seats, 1) AS pct_taken,
+       count(r.username) FILTER (WHERE r.redeemed_at < :sent_at + interval '14 days') AS redeemed_14d
+FROM pilot_codes c LEFT JOIN pilot_redemptions r USING (code)
+WHERE c.code = :code
+GROUP BY c.code, c.org, c.seats;
+
+-- practised within 30 days of their own redemption
+SELECT count(*) AS redeemed,
+       count(*) FILTER (WHERE EXISTS (
+         SELECT 1 FROM pro_events e
+         WHERE e.username = r.username AND e.event = 'challenge_solved'
+           AND e.created_at >= r.redeemed_at AND e.created_at < r.redeemed_at + interval '30 days'
+       )) AS solved_30d
+FROM pilot_redemptions r
+WHERE r.code = :code;
+```

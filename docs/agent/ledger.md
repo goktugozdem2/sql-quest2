@@ -27,6 +27,149 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### pilot seat codes: an institution's people get Pro by one link (`pilotCodes`, 2026-12-01)
+
+- **Claimed** 2026-12-01 · **Ships dark** (`pilotCodes: false`; off = no
+  `?pilot=` handling, by test) · **Live** when the founder applies the
+  migration, deploys `redeem-pilot-code` and `ai-tutor`, inserts the codes
+  and merges the flip (flag-queue row 24) · **Read** per code, 14 days after
+  the code is sent, then 30 days after that.
+- **Go** orchestrator, founder-delegated, 2026-11-30: "(a) P1 pilots as
+  drafted" — Fullstack Academy (one cohort, ≤ 30, 3 months), Georgia Tech
+  MSA career services (≤ 50, 3 months). Free Pro, no price change.
+- **Change.** `/app/?pilot=<CODE>`: a signed-in account gets Pro for the
+  code's `term_days` while the code has seats; a guest is asked for an
+  account (or a sign-in) first and the code is redeemed after. Granted only
+  by the service role (`supabase/functions/redeem-pilot-code` →
+  `public.sq_claim_pilot_seat`, migration 20261201100000_pilot_codes.sql):
+  session token checked, one seat per account per code, a row lock on the
+  code for the cap, a paying account never touched. Pure halves
+  src/utils/pilot-code.js and supabase/functions/_shared/pilot-code.ts;
+  guards tests/pilot-code.test.js; SQL rehearsal
+  supabase/manual/pilot-codes-replica-test.sql. Runbook
+  docs/plans/pilot-codes.md.
+- **Why.** 0 human replies from 8 institutions and 0 `team_interest` rows:
+  a free seat block is the only offer with a chance (decision row), and
+  until now a seat could be granted only by hand in SQL.
+- **Metric** `pilot_activation` (metrics.md): seats taken ÷ seats offered
+  per code at 14 days; then the share of seat-holders with a solve in their
+  first 30 days.
+- **Baseline** none — no pilot has run. The decision row expects about a
+  third of seats taken.
+- **Target** ≥ 33% of seats taken at 14 days, per code; ≥ 50% of
+  seat-holders with a solve in their first 30 days.
+- **Falsification, stated in advance:** under 15% of seats taken at 14 days
+  on both codes → the link is not the bottleneck (the institution did not
+  hand it out, or its people do not want it): ask the institution before any
+  third pilot. Over 60% in the first week, or the tutor budget alarm →
+  new pilots capped at 20 seats (decision row). A seat count under 10 at
+  the read → `UNREADABLE` for the practised share, never rounded to FLAT.
+
+### a function from another engine is named in SQLite (`dialectFunctionHints`, A3, 2026-11-30)
+
+- **Claimed** 2026-11-30 · **Ships dark** (`dialectFunctionHints: false`;
+  off = today's hints, by test) · **Flip** only through its own row in
+  `orchestrator-decisions.md` · **Read** 28 days after the flip.
+- **Change.** A run error `no such function: YEAR` (or MONTH, DAY,
+  DATEDIFF, DATE_TRUNC, DATETRUNC, DATEADD, TO_CHAR, GETDATE, AVERAGE, LEN,
+  NVL, CONCAT, STRING_AGG …) showed "Read the error carefully". With the
+  flag on, the one hint shown names the SQLite form (`strftime('%Y', col)`,
+  `julianday(b) - julianday(a)`, …): `foreignFunctionHint` in
+  `src/utils/diagnose.js`, `tests/foreign-function-hint.test.js`.
+- **Why** (`docs/reads/errors-2026-11-30.md`). In the 120 days to 11-30,
+  a person whose run error was a date function from another engine solved
+  that challenge within 30 minutes in 7 of 18 cases, against 763 of 1,061
+  for every other run error. YEAR alone: 9 people. On 11-30 an interview
+  arrival from the Anthropic page opened the dialect notes twice, wrote
+  YEAR / MONTH / DATETRUNC, left the challenge, and minutes later answered
+  the Pro modal's exit ask with "too expensive".
+- **Metric** `hint_to_solve`, on the subset: (person, challenge) pairs whose
+  first `challenge_errored` message matches `no such function: <a name in
+  FOREIGN_FUNCTIONS>`; solved = `challenge_solved` on that id within 30
+  minutes. **Baseline** 7 / 18 = 39% (120 days to 2026-11-30, internal and
+  `a2a2` aids out). **Target** ≥ 60%. **Falsification:** ≤ 39% with n ≥ 8
+  pairs after the flip → turn it off. n under 8 by the read date → read
+  `UNREADABLE` and extend 28 days once; the subset arrives at about 4–5
+  pairs a month, so this is a slow read by design.
+- **Limit.** SQLite resolves bare names before functions, so SQL Server's
+  `DATEADD(day, 7, x)` fails as `no such column: day` and gets no hint.
+
+### the 6-solve ask names the company (2026-11-29)
+
+- **Claimed** 2026-11-29 · **Shipped** dark, flag `companyMilestoneCopy` (flag-queue row 22); the flip is its own PR after A2 walks it · **Read** flip + 28 days, flip + 56 days (the verdict).
+- **Go** founder, chat 2026-11-29: "6. çözüm şirket metni: evet" (orchestrator-decisions 2026-11-29).
+- **Change** a person whose `prepTarget.company` has a plan target (`findPlanTarget`: a signed archetype, or ≥ 5 tagged challenges) meets the 6-solve milestone modal with "{solved} of {N} {Company} questions done." as the headline and what of that set is Pro as the first line, said the way the gates decide it (archetype with `companySetGate`: the rest of the set and its mock; quota on: the rest after the 10 free solves; quota off: the locked Hard ones, or today's modal if none). Inside 45 days of the date the deadline headline still leads and the company line opens the body. English and Turkish. Never a readiness number. Prices, plans, trial terms, checkout and CTA unchanged (source guard). `pro_modal_shown` carries `companyCopy` + `companySlug`. Pure half src/utils/milestone-company-copy.js; guards tests/milestone-company-copy.test.js.
+- **Why** (docs/reads/segment-profiles-2026-11-28.md): the milestone is where most company people first see a price, and it converts 6% against 12% at the company-set wall, which already names the company.
+- **Metric** `milestone_company_copy` (metrics.md): modal → plan for interview_company at the milestone, split on `companyCopy`.
+- **Baseline** 6% (3 of 48).
+- **Target** ≥ 12% (the company-set wall's rate) at 56 days.
+- **Falsification, stated in advance:** below 6% at 56 days, or any rise in refunds/disputes from people who saw the copy → turn the flag off. Under 20 people with `companyCopy = true` at 56 days → UNREADABLE; keep reading to 112 days, never round to FLAT.
+### Company pages linked from the gaining Google pages (C1, 2026-11-30)
+
+- **Claimed** 2026-11-30 · **Shipped** on merge (static pages, no flag) ·
+  **Read** 2026-12-28 (ship + 28 days; move with the merge).
+- **Why.** The 11-28 decision puts company pages first until 2027-01-15;
+  the traffic-drop read (`docs/reads/traffic-drop-2026-11-28.md`, action 1)
+  asks C1 to link them from the pages Google is sending more people to.
+  Three such pages linked no company page outside Capital One. Google
+  clicks 11-01 → 11-28 (page slice): the Capital One CodeSignal post 43
+  (738 imp, 7.1), `/challenges/aggregation/` 16 (788, 10.9),
+  `/challenges/subqueries/` 12 (411, 19.5).
+- **Change.** One contextual line each (`COMPANY_LINKS` in
+  `scripts/build-related-links.mjs`), three company pages per source,
+  chosen by the tagged set's count on the source's own skill (`facts()`,
+  2026-11-30): aggregation → Amazon, Revolut, Stripe; subqueries → Amazon,
+  Stripe, Meta; the CodeSignal post → Stripe, Revolut, Wise. The two topic
+  pages under #260's read (cte, window-functions) are left out. Guard:
+  `tests/company-links-from-gainers.test.js`.
+- **Metric** `gsc_position` (metrics.md) on the page slice of each target,
+  28 days after the deploy against 11-01 → 11-28 (impressions, clicks,
+  impression-weighted position):
+
+  | target | imp | clk | pos | linking pages before |
+  |---|---|---|---|---|
+  | `/amazon-sql-interview/` | 121 | 2 | 19.5 | 59 |
+  | `/stripe-sql-interview/` | 92 | 3 | 11.7 | 49 |
+  | `/meta-sql-interview/` | 101 | 7 | 11.6 | 41 |
+  | `/revolut-sql-interview/` | 157 | 21 | 8.0 | 49 |
+  | `/wise-sql-interview/` | 233 | 58 | 3.9 | 26 |
+
+- **Target, stated in advance:** at least 3 of the readable targets gain
+  ≥ 1.0 position, and their summed impressions rise ≥ 15%. Expected value
+  is small (+0–3 clicks a week): each target gains 1–2 linking pages on top
+  of 26–59. What this buys is a cheap answer to "does authority from the
+  pages Google is rewarding move company-page rank?"
+- **Falsification:** fewer than 2 readable targets gain ≥ 1.0 position →
+  contextual links are not the company-page lever at this link count; stop
+  adding them and leave company rank to depth (C5/R1).
+- **Confounds, checked before reading:** any C5/R1 change to a target in
+  either window (Stripe: #464 on 11-29 and #424 open — Stripe is read as
+  UNREADABLE unless both are outside the window); a Google core update;
+  the source pages' own changes. Read Bing as a note only (weekly buckets,
+  the RED index).
+### The Stripe page states its own set at the bank's size, and a guard binds every company page (C1, 2026-11-30)
+
+- **Claimed** 2026-11-30 · **Shipped** on merge (static page + test, no
+  flag) · **Read** 2026-12-28.
+- **Change.** `/stripe-sql-interview/` said "35 challenges tagged Stripe
+  (4 Easy, 14 Medium, 17 Hard)" in 17 places (meta description, stat card,
+  composition lede, "Open all" button, two FAQ answers and their JSON-LD
+  twins, the skill counts) while the bank has tagged 36 (4/14/18) since #236
+  and the page's own generated cards already read "36 of the 36". All now
+  36 / 18 Hard / Querying Basics (36). New guard
+  `tests/company-tagged-counts.test.js`: every set-size, split and
+  skill-count phrase on every `src/*-sql-interview.html` equals
+  `facts()` over the bank (the generator's own function). The other 33
+  pages were already right.
+- **Metric** `gsc_page_clicks` on `/stripe-sql-interview/` (metrics.md) —
+  a correctness fix, so the traffic read is expected **UNREADABLE**: #464
+  (11-29) and #424 (open) change the same page in the same window. Baseline
+  11-01 → 11-28: 92 impressions, 3 clicks, position 11.7.
+- **Target / falsification (the part that can be read):** on 12-28 no
+  company page states a tagged count that differs from the bank (the guard
+  is green on main). If a stale count reaches main past the guard, the
+  guard's shapes are too narrow — widen them, do not hand-fix the page.
+
 ### A guest is shown the guest tutor cap, 0/5, not 0/20 (display fix, 2026-11-28)
 
 - **Claimed** 2026-11-28 · **Shipped** on merge, no flag (a number shown
@@ -69,6 +212,103 @@ of the verifier and must never be rounded to `FLAT`.
   `UNREADABLE` and read the verbatim from the user instead. No metric in
   metrics.md measures "plan order matched what the person asked for";
   this one is the nearest.
+- **Amended 2026-11-29, same day, before any read** (fleet `practice-plan`,
+  PR "the practice plan card leads with the company's lead questions",
+  from A2's live QA, docs/reads/live-qa-2026-11-29.md). The plan a Stripe
+  target actually sees is the Learning Path's "Your Stripe plan" card
+  (`buildPracticePlan`, src/utils/practice-plan.js), which this change had
+  not touched: its Today opened 174, 175, 176 and held none of the six.
+  That PR makes the card lead with the same `planLeadIds` (Today: 286, 280,
+  292; 298 is a locked Hard and the free-only card never plans it), every
+  other company byte for byte unchanged (pinned). The metric above reads
+  `prep_plan_item_opened`, which has 0 rows while the interview-first flags
+  are off (metrics.md, `interview_prep_funnel` traps), so the claim was
+  unreadable as written. **Metric, replacing the one above:**
+  `practice_plan_lead_open` (docs/agent/metrics.md) — `plan_item_started`
+  with `company` = Stripe; the share of people whose first tap is on 280,
+  286, 292, 293 or 294. **Baseline** (read 2026-11-29, 60 days): 47 people
+  tapped the card, **0 of them with company Stripe** — no before-share
+  exists. **Target** ≥ 50% of Stripe tappers' first tap on a lead.
+  **Falsified if** Stripe tappers' first taps land off the leads, or the
+  user who asked says the plan still does not lead with payments work.
+  n will be 0–3 by 12-27: `UNREADABLE` is the expected verdict; her words
+  are the read.
+
+### the SQL Interview Health Check: goal first, a roadmap back, company pages as the door
+
+- **Claimed** 2026-11-25 · **Shipped** **dark** — build-time flag
+  `healthCheck` (src/data/feature-flags.js), `false` on merge; **flips by an
+  orchestrator row on a fixed deploy date** (flag-queue row 19) · **Deploy
+  date 2026-12-02** (Wednesday): the day A0 merges the flip PR. Both halves
+  go live in that one deploy: the flip PR sets the flag, re-runs
+  `scripts/build-company-pages.mjs` and `scripts/build-readiness-test.mjs`
+  (the static half — they are not in `npm run build`) and `npm run build`
+  (`public/data.js` carries `feature-flags.js`, so the app's `?goal=` door,
+  gated by `ftbFlag('healthCheck')`, turns on in the same deploy). The app
+  code itself may reach production earlier with any app build; off, it does
+  nothing. If the flip slips, the read moves with it · **Read** flip merge
+  + **56 days** = **2027-01-27** (window set now, before any data; longer
+  than the usual 28 because of the n below).
+- **Off (until the flip):** `/sql-interview-readiness-test/` and every
+  company page are origin/main's pages byte for byte
+  (`scripts/readiness-test-legacy.mjs`; `tests/health-check-flag.test.js`
+  compares against origin/main's committed output).
+- **Change (on)** the readiness test becomes the SQL Interview Health Check
+  ("Free · 10 minutes · no signup"). It asks the goal first (an interview at
+  a company + optional date, a first data job, moving up, SQL with AI tools,
+  learning SQL) and the role (analyst, analytics engineer, data engineer,
+  data scientist, AI/ML engineer); the ten items follow the goal and role;
+  the result is a 3–5 week (or day) roadmap of named challenges in
+  curriculum order, topic and trap pages, and a Pro mock for an interview.
+  The company-weighted number only for a signed archetype company. Every
+  company page's readiness block opens it with `src=company-<slug>`. The plan
+  link lands in the app with the chosen goal, date and role filled in
+  (intake through the `?goal=` link door).
+- **Metric** `readiness_funnel` (definition PR #346, people by
+  `metadata->>'aid'`).
+- **Baseline** (90 days to 2026-11-24): company-page landing people 1,705 →
+  12 started the test (**0.70 per 100**); test-page landers 212 → started 41
+  → completed 10 (**24%** of starters) → plan clicked 5 (**50%** of
+  completers) → arrived 5.
+- **Expected n, written now (A1/Q1 REVISE item 3).** Scaled from the 90-day
+  baseline: 28 days ≈ 530 company-page landing people → **3.7** company-door
+  starters at baseline, **10.6** at target (a), plus ≈ 12.8 page starters —
+  under every floor below, so a 28-day read would be UNREADABLE by
+  construction. **56 days** ≈ 1,061 company-page landing people → **7.4**
+  company-door starters at baseline, **21.2** at target (a) (10.6 at the
+  1.0 falsification line); ≈ 25.5 page starters; so ≈ 33 starters at the
+  baseline rate, ≈ 47 at target → ≈ 8 completers at 24%, ≈ 14 at 30% →
+  ≈ 7 plan clicks at 50%.
+- **Target** (56 days after the flip): (a) starters with `src=company-*` ≥
+  2.0 per 100 company-page landing people; (b) completion ≥ 30% of starters;
+  (c) plan click ≥ 50% of completers, with arrival ≥ 80% of clickers.
+- **Floors (restated):** (a) is read on its denominator — at least **800**
+  company-page landing people in the window (bots out, per the fleet
+  README); (b) needs at least **20 starters**; (c) at least **10
+  completers**. Under a floor → that part is **UNREADABLE** and extends 28
+  days once (to flip + 84); the other parts are read on the date.
+- **Falsification, written now:** (a) under 1.0 per 100 → the company door
+  did not work; set `healthCheck` back to false (the off pages are today's)
+  or revert the block's copy, and look at the button, not the test. (b)
+  completion under 20% → the goal questions in front cost more than they
+  gave; cut the start card to goal only. (c) plan click under 35% → the
+  roadmap displaced the ask; put the plan button above the roadmap.
+- **Confounds:** the goal questions now sit before item 1, so a starter is
+  someone who answered the goal — read completion against the pre-release
+  41/10, not against later weeks; Google re-snippets the new title; any
+  company-page change that lands inside the 56 days (C-lane snippets, new
+  company pages) moves the (a) denominator — name it in the read.
+- **Amended 2026-11-30 (flip blockers, live QA docs/reads/live-qa-2026-11-29-r2.md
+  §2b).** (1) The app door now lands the check's date and role under
+  `healthCheck` alone: before, the `?goal=` effect returned unless
+  `goalMeasure` was on, so the flip by itself would never have reached the
+  Coach. `linkGoalHandoff` (src/utils/health-check.js) completes the intake
+  from the link and opens nothing `goalMeasure` gates. (2) The company number
+  is one rule on both surfaces, `companyReadinessAllowed`: under the flag the
+  app's measure overlay and status strip weight only Capital One and Revolut,
+  like the page, and show a check record back with the check's own number.
+  Off, both are today's. Same metric, target and read date; nothing in the
+  read changes. Guards: tests/health-check-handoff.test.js.
 
 ### the company-set gate walls only authored sets (Capital One, Revolut) — bug fix
 
@@ -1298,6 +1538,75 @@ of the verifier and must never be rounded to `FLAT`.
   runs and answers what the page says; the fix runs and equals the truth";
   the "90%" hero line put back fails "the hero and FAQ make no unsourced
   claim about what Snowflake asks, in every copy".
+
+### the Wise page becomes sourced: Wise's own stages and take-home case, and the closest Pro mock (C5)
+
+- **Claimed** 2026-11-30 · **Shipped** on merge (static page; the app's company view for Wise reads "matched" instead of "general", no flag) · **Read** 2026-12-28 (28 d) and 2027-01-25 (56 d).
+- **Change** `/wise-sql-interview/` gets a sourced format section from
+  `SOURCED_FORMATS.wise` (`src/data/company-interviews.js`), built on the R1
+  dossier `docs/reads/companies/wise.md` (sources read 2026-11-22, refresh
+  by 2027-01-21), high and medium rows only. Wise's own careers pages:
+  recruiter call first, Zoom by default, the technical stage set by role;
+  the analytics take-home case (7 days to return it, about 2 hours
+  suggested, no more than 3; clean, explore, two or three visuals,
+  recommendations for a mixed audience; no SQL or tool named); AI allowed on
+  a take-home if declared. Prep guides: the case is presented in the next
+  interview; joins and window functions, funnel or cohort, debugging a given
+  query. The searched "30 min SQL interview with Wise" is answered with what
+  the sources hold: the 30-minute rounds are recruiter or phone screens. Not
+  stated: a separate SQL test's tool, length or live-ness (W16, Glassdoor
+  snippets: low). The first screen gains the closest Pro mock, the Metrics &
+  Case Round (first 3 of its questions free, the rest Pro), described by what
+  it holds and as "a general mock, not modelled on Wise". The provenance
+  note, the topic-practice sentence, the FAQ (both copies) and the prep card
+  stop denying a source the page now cites.
+- **Why this one:** rule 2 of the C5 run order. No unanswered company
+  request in `customer-voice-2026-11-29.md` (Stripe's two are done). Wise has
+  the most human entries of the seven money pages (2.7 a day, 14 of 33
+  Google clicks in the week to 11-25, `traffic-2026-11-27.md` §4) and no
+  trial or payment in the 90-day payer paths (`funnel-by-segment-2026-11-26.md`;
+  Revolut + Wise + Snowflake are 259 company people → 3,
+  `segment-profiles-2026-11-28.md`). The page stated no format while Wise
+  publishes one.
+- **Metric** `content_funnel`, page `wise-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window, and the
+  step it should move, `app_opened` / `landing_people`. Clicks
+  `cta_first_mock` (new), `cta_first_question`, `cta_first_readiness`,
+  `cta_first_debug`; Pro modals with `linkSrc` `company-wise` (reason
+  `mock_link` / `case_round`).
+- **Baseline** the page's 28-day `content_funnel` row to 2026-11-30, read by
+  the laptop from the Monday/Thursday mail (cloud run, no production data;
+  per-page numbers never go in the repo).
+- **Target** at 28 d: ≥ 3% of landers click `cta_first_mock`, and
+  `app_opened` / `landing_people` not below the baseline row. At 56 d: ≥ 1
+  trial or purchase from a person whose first landing is this page (0 in the
+  90 days to 11-26), and Google page-slice clicks not below the 11-19 → 11-25
+  week (14).
+- **Falsification, written now:** under 1% of landers click the mock at ≥ 100
+  landers → the line is not read; move it above the debug block or drop it.
+  Google clicks down ≥ 30% on the page slice over 28 d with impressions flat
+  → the longer page hurt the snippet; read `gsc_daily` and cut the section to
+  its first two rows. 0 trials or purchases at 56 d with ≥ 200 landers → the
+  page is a reading page, not a money door; it goes to the B4 kill-rule list.
+  Under 50 landers at 28 d → noise, read at 56 d.
+- **Confound, stated:** the app's company view for Wise changes the same day
+  (`companySetGeneral` → `companySetMatched`, through `SOURCED_COMPANY_NAMES`),
+  so a change in the in-app Wise set's first run cannot be split from the
+  page. The open → first-run A/Bs and the free-quota holdout meet the same
+  people: split by their arms.
+- **Guard** `tests/wise-sourced.test.js` (every source is a fetched dossier
+  row with the same URL, first-party ones marked; every row but "Not stated
+  here" cites; the take-home numbers bound to W3; no platform, no round
+  length but the negated 30-minute screen, no W15 3-6 h estimate; both page
+  copies carry the rows and no denial; the mock is real, General, Pro, its
+  free count is `freeQuestionCount`, its note matches the mock's own
+  description; the link carries `src=company-wise`).
+  `tests/wise-first-screen.test.js` still runs the debug query on
+  `finans_neobank`. Breaks caught: "no more than 4 hours" fails "the
+  take-home numbers are Wise's own (W3)"; "Analysts then sit a SQL test on
+  HackerRank" fails "states nothing the dossier rates low"; "the first 4 of
+  its questions free" fails "is a real, general mock, sold as Pro, with its
+  own free count".
 
 ### the Stripe page's payments practice: the bank's merchant and dispute questions, and a follow-up ladder (C5)
 
@@ -5927,6 +6236,84 @@ that needs its own path — the current rule is written down in the handler.
     what the control is for. `onboardingIntake` does NOT flip while this read
     is open — its task waits on this entry.
 - **Verdict, extended read (due 2026-09-20), B2 2026-11-22: UNREADABLE-mix by its own rule — closed.** Cumulative 09-06 13:42Z → 09-20 13:42Z: 105 as opener **61.7% (113 of 183)**, the second week alone 62.9% (56 of 89) — above 60% at n ≥ 60. But the control rule was fixed in advance: 91 read **88.9% (16 of 18) in the second week**, +17.9 against its 71% baseline (cumulative 82.8%, 24 / 29), so it is a mix week. Not extended again: from 09-25 the first-screen test sent half of new people straight into challenge 91, and from 11-22 all of them, so the 'working' opener seat no longer gets the first contacts this claim measured. 105 stays in front; nothing argues for a third swap.
+
+### the app shell says noindex in the response header too (X-Robots-Tag)
+
+- **Claimed** 2026-11-30 · **Shipped** on merge (`vercel.json`, no flag) ·
+  **Read** 2026-12-14.
+- **Change** `vercel.json` sends `X-Robots-Tag: noindex, follow` on `/app`,
+  `/app/`, `/app/(.*)` and `/app.html` only. Vercel matches a header source
+  against the pathname, so every `/app/?challenge=…&src=…` URL gets it. No
+  other page, asset, the sitemap, robots.txt or `/api/` is matched (built-file
+  and sitemap sweep). The shell's `<meta name="robots" content="noindex,
+  follow">`, robots.txt and the app are unchanged. Guard:
+  `tests/technical-seo.test.js` ("the app shell answers X-Robots-Tag").
+- **Why** `docs/reads/traffic-drop-2026-11-28.md`,
+  `docs/reads/bing-drop-2026-11-22.md`: Bing holds ~850 parameterised app
+  URLs it indexed bare while robots.txt blocked them. Since 11-22 bingbot may
+  fetch them; the header is the same noindex, read from the response before
+  any HTML, so a fetch that never parses the shell still drops the URL. The
+  orchestrator pinged IndexNow with all 1,283 linked `/app/?…` URLs on 11-30
+  to ask for the re-fetch.
+- **Metric** `bing_blocked_urls` (`bing_crawl_daily.blocked_by_robots`) and
+  `bing_crawl_daily.in_index`, both in metrics.md.
+- **Baseline** `blocked_by_robots` **852**, `in_index` **856** (11-28).
+- **Target** `blocked_by_robots` **< 600** by 12-14.
+- **Falsification, stated in advance:** still ≥ 800 on 12-14 → the header did
+  not get the URLs re-read (Bing is not fetching them, or fetching and
+  keeping them); **MISS** for this mechanism, read `bing_url_status` / URL
+  Inspection on a sample of app URLs before anything else is changed. 600–800
+  → **MOVED**, extend to 12-28. `in_index` must fall with it; if
+  `blocked_by_robots` falls and `in_index` does not, the URLs moved column,
+  not out of the index — say so, not HIT.
+- **Confounds** This works on the same URLs as the 11-22 bingbot robots
+  group (read 12-20) and the 11-30 IndexNow ping; the three cannot be split,
+  and this claim does not try — it is read as one mechanism with them. The
+  header lands later, so a fall that starts before the deploy belongs to the
+  other two.
+
+### the Capital One page's title and H1 name the data-analyst CodeSignal screen (C5, B6 S2)
+
+- **Claimed** 2026-12-01 · **Shipped** on merge (page copy, no flag) ·
+  **Read** 2026-12-22.
+- **Change** `/capital-one-sql-interview/`: `<title>` (and og/twitter) from
+  "Capital One SQL Interview (2026): 25 Questions + Mock" to "Capital One
+  SQL: Data Analyst CodeSignal Prep (2026)"; H1 sub-line from "for the
+  CodeSignal assessment" to "for the Data Analyst CodeSignal assessment, as
+  candidates report it"; the description opens "Capital One data analyst SQL
+  interview prep" and keeps the count (25, bound to the tagged set). Body,
+  sourced section, mock and links unchanged. Guard:
+  `tests/snippet-length.test.js` ("the Capital One title and H1 name the
+  data-analyst CodeSignal screen").
+- **Why** `docs/reads/competitors-2026-11-30.md` §8 S2: on "Capital One SQL
+  interview" DataLemur (dated Feb 2025) and Let's Data Science rank and this
+  page does not. The query family Google already shows us for is
+  "data analyst assessment" / "codesignal" (`docs/reads/companies/capital-one.md`,
+  90-day query slice to 11-21); the old title named neither. "CodeSignal" and
+  "data analyst" rest on dated candidate reports (Blind, Feb 2022 and Jun
+  2025, dossier B2 and B4), never on a Capital One statement.
+- **Metric** `gsc_position` (per page, query slice `query ~* 'capital ?one'`,
+  page `/capital-one-sql-interview/`, exclusion list applied); secondary
+  `bing_page_ctr` for the same page.
+- **Baseline** page slice, 28 days to 2026-11-21: 106 impressions, 9 clicks,
+  position 6.3 (dossier). The exact-query baseline for "capital one sql
+  interview*" is owed by C1 from the laptop (gsc_daily, 28 days to the merge
+  date), written under this claim before the read; without it the verdict
+  is UNREADABLE, not HIT.
+- **Target** by 12-22: the page earns impressions on "capital one sql
+  interview*" and on "capital one data analyst*" / "*codesignal*" queries at
+  an average position ≤ 10, and page clicks over 28 days not below 9.
+- **Falsification, stated in advance:** under 20 impressions on the page for
+  the whole "capital one" family by 12-22 → copy is not the lever (crawl or
+  demand); **MISS**, and the plan's branch 2 applies (indexing, links, no
+  more copy changes). Impressions up but position worse than 10 → **MOVED**,
+  extend to 2027-01-12. Page clicks below 9 with impressions up → the title
+  lost the click it had; revert the title, keep the H1.
+- **Confounds** Google takes days to re-read a title; C1's indexing request
+  sets the start. The blog post
+  (`/blog/capital-one-codesignal-data-analyst-assessment/`) holds the same
+  query family and may trade places with the page; read both pages' query
+  slices together and report the pair, not the page alone.
 
 ---
 

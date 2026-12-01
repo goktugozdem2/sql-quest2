@@ -7,8 +7,11 @@
 // via `planLeadIds` — the card on the Interview tab and the Coach), and the
 // personal roadmap (`buildRoadmap` in src/utils/personal-roadmap.js — first
 // inside each difficulty, the ramp stays; tournament arms B and D build with
-// it). Inside the list the order is the curriculum comparator's, never this
-// array's.
+// it), and the Learning Path's "Your <Company> plan" card (`buildPracticePlan`
+// in src/utils/practice-plan.js — its Today list opens on the unsolved
+// leads, Easy before Medium; a locked Hard lead is never planned there, the
+// card is free-only). Inside the list the order is the curriculum
+// comparator's, never this array's.
 //
 // NOT read by the Practice company banner (`companyBannerNext`): its first
 // pick is bound to the company page's hero button ("Solve Stripe question 1
