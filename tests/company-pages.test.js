@@ -105,6 +105,9 @@ export const SOURCED_PAGES = {
   'monzo-sql-interview': "Monzo's own hiring posts: Data Science (27 Apr 2026), Analytics Engineering (25 May 2026), data hiring (21 Mar 2022), a 2022 joiner's account",
   // 2026-11-22: docs/reads/company-research-2026-11-22.md.
   'chime-sql-interview': 'PracHub candidate reports: DS technical screen (interview Oct 2025), DS hiring-manager screen (Nov 2025), SWE (Oct 2025); no tool or analyst loop sourced and the page says so',
+  // 2026-11-30 (C5): docs/reads/companies/wise.md — Wise's own careers pages
+  // (stages, the analytics take-home: 7 days, about 2 h, at most 3 h) + prep guides.
+  'wise-sql-interview': "Wise's own careers pages (stages, the analytics take-home case, AI rules; read 22 Nov 2026), an older TransferWise analyst post, four prep guides (Oct-Nov 2026); no SQL test tool or length sourced and the page says so",
 };
 
 // ---------------------------------------------------------------------------

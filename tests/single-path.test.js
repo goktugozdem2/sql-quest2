@@ -370,12 +370,15 @@ describe('app.jsx — every change sits behind a pathUi switch', () => {
     // The tutor's guest-limit ask goes through triggerSignupPrompt so it is
     // counted (PR #426), but only on the `else` of the arm-B hold.
     const heldAiLimit = "if (pathUi.holdSignupAsks) pathHeldSignupRef.current = 'ai_limit';\n          else ";
+    // The pilot code's ask (2026-12-01, flag `pilotCodes`) is held the same way.
+    const heldPilot = "if (pathUi.holdSignupAsks) pathHeldSignupRef.current = 'pilot';\n        else ";
     for (const i of asks) {
       const inHelper = i > helperStart && i < helperEnd;
       const inRelease = i > release && i < release + 120;
       const isDef = i === definition + 'const '.length;
       const isHeldAiLimit = APP.slice(i - heldAiLimit.length, i) === heldAiLimit;
-      expect(inHelper || inRelease || isDef || isHeldAiLimit, APP.slice(i - 120, i + 40)).toBe(true);
+      const isHeldPilot = APP.slice(i - heldPilot.length, i) === heldPilot;
+      expect(inHelper || inRelease || isDef || isHeldAiLimit || isHeldPilot, APP.slice(i - 120, i + 40)).toBe(true);
     }
     // The tutor's guest-limit prompt is held too.
     expect(APP).toContain("if (pathUi.holdSignupAsks) pathHeldSignupRef.current = 'ai_limit';");

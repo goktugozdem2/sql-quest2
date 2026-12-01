@@ -580,6 +580,41 @@ export const SOURCED_FORMATS = {
   // posting names the stages, so the section opens with `publishes` instead of
   // "does not publish the format". Not stated, on the dossier's advice: the
   // screen's length, a platform, a dialect, a question count (all low or none).
+  // 2026-11-30 (C5): Wise becomes a sourced page on the R1 dossier
+  // docs/reads/companies/wise.md (sources read 2026-11-22, refresh by
+  // 2027-01-21). Wise's own careers site documents the stages and the
+  // analytics take-home (W1-W4, first-party), the first first-party format
+  // fact for a fintech page. Only rows the dossier rates high or medium.
+  // Not stated, as low or second-hand: a separate SQL test, its tool, length
+  // or whether it is live (W16 2023 Q&A, role unstated; Glassdoor snippets
+  // never fetched), and a "30-minute SQL interview" (no source describes one).
+  // W14 (software engineers) and W17 (an engineering report) are not cited.
+  wise: {
+    name: 'Wise',
+    role: 'Data Analyst and Product Analyst',
+    publishes: 'Wise publishes its interview stages and its analytics case study on its own careers site, not the questions in any SQL test.',
+    accessed: '1 Dec 2026',
+    format: [
+      ['Stages (Wise\'s own words)', 'Wise\'s careers site says a phone call with a recruiter comes first. Most interviews run on Zoom, and you can ask your recruiter to meet in person. Depending on the role, you may be asked to complete a case study, a take-home challenge or a technical test, and the recruiter shares a brief for it.', ['wise-step2', 'wise-process']],
+      ['The analytics case study', 'For its Data Analyst take-home Wise says you have 7 days to return it, about 2 hours of work suggested and no more than 3 hours in total. You clean the data, explore it, make two or three visuals and prioritise recommendations, for a report that technical and non-technical people may read. It is assessed on analysis, problem solving (customer-centric recommendations) and presentation. Wise names no SQL or tool for it.', ['wise-case']],
+      ['After the case', 'Wise\'s page on AI in hiring says you will be asked to present your task, or take a Q&A on it, in the following round. An older Wise analyst job post listed a case study review interview right after the take-home.', ['wise-ai', 'tw-pa-post']],
+      ['Using AI', 'Wise encourages AI tools on a take-home and asks you to be transparent about how you used them. Fully AI-generated or uncredited work is prohibited, and so are live AI assistants or prompters during video interviews.', ['wise-ai']],
+      ['What the SQL covers', 'Three prep guides for Wise data roles (guides, not candidate reports) name joins and window functions. Both Dataford guides name fixing or optimising a slow or broken query, and the Product Analyst one asks how you would find a drop in an onboarding funnel with SQL. The Data Analyst one quotes a candidate who was given a query and asked what was wrong with it; the debug block at the top of this page is that kind of question. The older job post asks analysts to be comfortable writing an ad hoc SQL query.', ['dataford-da-wise', 'dataford-pa-wise', 'prachub-ds-wise', 'tw-pa-post']],
+      ['The 30-minute call', 'The 30-minute rounds in these sources are recruiter or phone screens. None we opened describes a 30-minute SQL interview.', ['tw-pa-post', 'ophyai-wise']],
+      ['Not stated here', 'Whether analysts also sit a separate SQL test, and if they do, its tool, its length and whether it is live: the reports are old or second-hand, so this page does not state them.', []],
+    ],
+    sources: {
+      'wise-step2': ['Wise careers — Step 2: Interview (Wise\'s own hiring page)', 'https://wise.jobs/step-2-interview', 'no date shown; read 22 Nov and 1 Dec 2026'],
+      'wise-process': ['Wise careers — Interviews and application process (Wise\'s own hiring page)', 'https://wise.jobs/interviews-and-application-process', 'no date shown; read 22 Nov and 1 Dec 2026'],
+      'wise-case': ['Wise careers — Analytics: Case Study (Wise\'s own hiring page)', 'https://wise.jobs/analytics-case-study', 'no date shown; read 22 Nov and 1 Dec 2026'],
+      'wise-ai': ['Wise careers — Using AI in our recruitment process (Wise\'s own hiring page)', 'https://wise.jobs/using-ai-in-our-wise-recruitment-process', 'no date shown; read 22 Nov and 1 Dec 2026'],
+      'tw-pa-post': ['TransferWise Product Analyst job post, London (Wise\'s own text from its TransferWise years, mirrored on startup.jobs)', 'https://startup.jobs/product-analyst-transferwise-71219', 'dated 23 Feb 2017 in the page\'s metadata; read 22 Nov and 1 Dec 2026'],
+      'dataford-da-wise': ['Dataford — Wise Data Analyst guide (prep guide)', 'https://dataford.io/interview-guides/wise/data-analyst', 'updated 8 Oct 2026; read 22 Nov and 1 Dec 2026'],
+      'dataford-pa-wise': ['Dataford — Wise Product Analyst guide (prep guide)', 'https://dataford.io/interview-guides/wise/product-analyst', 'updated 20 Nov 2026; read 22 Nov and 1 Dec 2026'],
+      'prachub-ds-wise': ['PracHub — Wise Data Scientist interview guide (prep guide)', 'https://prachub.com/interview-guide/wise-data-scientist-interview-questions-guide-2026', 'updated 24 Sep 2026; read 22 Nov and 1 Dec 2026'],
+      'ophyai-wise': ['ophyai — Wise interview guide (prep guide)', 'https://ophyai.com/blog/company-guides/wise-interview-guide', 'updated 9 Oct 2026; read 22 Nov and 1 Dec 2026'],
+    },
+  },
   shopify: {
     name: 'Shopify',
     role: 'Data Scientist',

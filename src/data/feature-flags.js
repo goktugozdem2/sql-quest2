@@ -473,6 +473,12 @@ window.FEATURE_FLAGS = {
     // The new `row_set` diagnosis kind (right count, wrong rows) is live
     // either way — it is a truer report, not a different surface.
     diagnosisHints: true,
+    // A run error "no such function: YEAR" (or DATEDIFF, DATE_TRUNC, MONTH…)
+    // gets its SQLite form as the one hint (diagnose.js foreignFunctionHint)
+    // instead of "Read the error carefully". Off = today. A3, 2026-11-30;
+    // ledger "a function from another engine is named in SQLite"; metric
+    // `hint_to_solve` on the foreign-function subset.
+    dialectFunctionHints: false,
     // Feedback capture points 2-4 (E2, 2026-11-22; src/utils/feedback-prompts.js).
     // One question each, skippable, one prompt a session at most, never in a
     // mock, written to the existing `feedback` table (context.kind/trigger).
@@ -767,10 +773,27 @@ window.FEATURE_FLAGS = {
     // is Pro, said the way the gates decide it; inside 45 days the deadline
     // headline still leads. Same prices, plans, trial terms, CTA. Never a
     // readiness number. src/utils/milestone-company-copy.js; pro_modal_shown
-    // carries companyCopy + companySlug. DARK on merge (funnel-step rule);
-    // flips in its own PR (flag-queue row 22). Ledger "the 6-solve ask names
-    // the company"; metric milestone_company_copy.
-    companyMilestoneCopy: false,
+    // carries companyCopy + companySlug. Shipped dark (#474, funnel-step
+    // rule); ON 2026-11-30 in its own PR (flag-queue row 22) after A2's
+    // production walk (#494: both free-quota arms, Stripe and Capital One,
+    // deadline headline still leads, Capital One gate unchanged, fits 375).
+    // Off is the revert. Ledger "the 6-solve ask names the company"; metric
+    // milestone_company_copy.
+    companyMilestoneCopy: true,
+
+    // ── Pilot seat codes (2026-12-01) ──────────────────────────────────────
+    // `/app/?pilot=<CODE>` gives a signed-in account Pro for the code's term
+    // while the code has seats; a guest is asked to create an account (or
+    // sign in) first and the code is redeemed after. The server grants
+    // (supabase/functions/redeem-pilot-code → sq_claim_pilot_seat, migration
+    // 20261201100000_pilot_codes.sql); codes are rows the founder inserts
+    // (docs/plans/pilot-codes.md). Not a money flag: no price changes; it
+    // grants free Pro by a founder-approved decision (orchestrator, founder-
+    // delegated, 2026-11-30: "(a) P1 pilots as drafted"). DARK until the
+    // migration is applied and the function deployed — flag-queue row 24.
+    // src/utils/pilot-code.js; ledger "pilot seat codes"; metric
+    // pilot_activation.
+    pilotCodes: false,
   },
 };
 
