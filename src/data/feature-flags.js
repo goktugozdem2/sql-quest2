@@ -767,10 +767,13 @@ window.FEATURE_FLAGS = {
     // is Pro, said the way the gates decide it; inside 45 days the deadline
     // headline still leads. Same prices, plans, trial terms, CTA. Never a
     // readiness number. src/utils/milestone-company-copy.js; pro_modal_shown
-    // carries companyCopy + companySlug. DARK on merge (funnel-step rule);
-    // flips in its own PR (flag-queue row 22). Ledger "the 6-solve ask names
-    // the company"; metric milestone_company_copy.
-    companyMilestoneCopy: false,
+    // carries companyCopy + companySlug. Shipped dark (#474, funnel-step
+    // rule); ON 2026-11-30 in its own PR (flag-queue row 22) after A2's
+    // production walk (#494: both free-quota arms, Stripe and Capital One,
+    // deadline headline still leads, Capital One gate unchanged, fits 375).
+    // Off is the revert. Ledger "the 6-solve ask names the company"; metric
+    // milestone_company_copy.
+    companyMilestoneCopy: true,
 
     // ── Pilot seat codes (2026-12-01) ──────────────────────────────────────
     // `/app/?pilot=<CODE>` gives a signed-in account Pro for the code's term

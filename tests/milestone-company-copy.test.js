@@ -99,8 +99,8 @@ describe('companyMilestoneCopy — wiring, and what it must not touch', () => {
   const flags = read('src/data/feature-flags.js');
   const mod = read('src/utils/milestone-company-copy.js');
 
-  it('the flag is present and dark', () => {
-    expect(flags).toMatch(/\n\s*companyMilestoneCopy: false,/);
+  it('the flag is on (ON 2026-11-30, flag-queue row 22; off is the revert)', () => {
+    expect(flags).toMatch(/\n\s*companyMilestoneCopy: true,/);
   });
 
   it('app.jsx: one call site, behind ftbFlag, fed by findPlanTarget on prepTarget.company, stamped on the milestone reason and logged', () => {
