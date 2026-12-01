@@ -53,6 +53,7 @@ import { companyReadinessAllowed, shownReadinessSummary, linkGoalHandoff } from 
 import { paidWallFor, isColdStart, practiceSolves, previewSwapMatch } from './utils/paid-wall.js';
 import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-price.js';
 import { trialEndingLine } from './utils/trial-ending.js';
+import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
 import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
@@ -6559,6 +6560,12 @@ function SQLQuest() {
   // written and cleared by stripe-webhook only (server-owned). Set by
   // loadUserSession; read only by the billing line (src/utils/billing-issue.js).
   const [billingIssueRecord, setBillingIssueRecord] = useState(null);
+  // The first step after checkout (`proWelcomeStep`, src/utils/pro-welcome.js):
+  // `proWelcomeRecord` is `userData.proWelcome` — once shown, never again for
+  // this account (rides the autosave). `proWelcome` is the screen itself:
+  // null | { phase: 'switching' } | { phase: 'ready', account, step, signal }.
+  const [proWelcomeRecordState, setProWelcomeRecordState] = useState(null);
+  const [proWelcome, setProWelcome] = useState(null);
   const [showProModal, setShowProModal] = useState(false);
   // Collision catcher (2026-09-06, paywall-surfaces T2 / plan D-2). Replaces
   // the locked-Hard soft toast: null = closed, { challengeId } = open for the
@@ -9808,6 +9815,8 @@ function SQLQuest() {
           // written only on the local blob a moment earlier was being dropped
           // on the next autosave — measured in the preview on 2026-09-12.
           ...((prepTarget.company || prepTarget.date) ? { prepTarget } : {}),
+          // The first step after checkout: shown once per account (pro-welcome.js).
+          ...(proWelcomeRecordState ? { proWelcome: proWelcomeRecordState } : {}),
           goalsPromptDismissedAt,   // one-time dismiss timestamp for opt-in pop-up
           dismissedNotifs: [...dismissedNotifs], // persisted so dismissals stick across sessions
           loginCalendar,
@@ -9862,7 +9871,7 @@ function SQLQuest() {
         saveUserData(currentUser, userData);
       })();
     }
-  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, speedRunHistory, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, dailyRewardClaimedDate, pathState, segmentRecord]);
+  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, speedRunHistory, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, proWelcomeRecordState, dailyRewardClaimedDate, pathState, segmentRecord]);
 
 
   // True when the URL signals explicit content intent — user clicked a
@@ -18617,6 +18626,7 @@ CRITICAL RULES:
       // M-01: whatever the plan says — a failed first charge after a trial
       // can leave proStatus false while the invoice is still payable.
       setBillingIssueRecord(userData.billingIssue && typeof userData.billingIssue === 'object' ? userData.billingIssue : null);
+      setProWelcomeRecordState(proWelcomeSeen(userData.proWelcome) ? userData.proWelcome : null);
       if (userData.proStatus === true) {
         const access = resolveProAccess(userData);
         setUserProStatus(access.isPro);
@@ -20361,6 +20371,8 @@ CRITICAL RULES:
     setProExpiry(null);
     setProAutoRenew(false);
     setBillingIssueRecord(null);
+    setProWelcomeRecordState(null);
+    setProWelcome(null);
     setShowAuth(false);
     suppressSoundsRef.current = false;
     if (preserveFoundationResume && resumeLessonId) {
@@ -21189,6 +21201,8 @@ CRITICAL RULES:
     setProExpiry(null);
     setProAutoRenew(false);
     setBillingIssueRecord(null);
+    setProWelcomeRecordState(null);
+    setProWelcome(null);
     // Reset performance tracking
     setChallengeAttempts([]);
     setDailyChallengeHistory([]);
@@ -26704,6 +26718,11 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       setVerifyState('notfound');
     }
   };
+  // proWelcomeStep: the payment-return poll owns this load's welcome (so the
+  // no-param path below never shows it a second time), and the checkout
+  // breadcrumb's time when the account came back already Pro.
+  const proWelcomeReturnRef = useRef(false);
+  const proWelcomeMarkerAtRef = useRef(null);
   const pendingPaymentSuccessRef = useRef((() => {
     if (typeof window === 'undefined') return false;
     try { return new URLSearchParams(window.location.search).get('payment') === 'success'; } catch (_) { return false; }
@@ -26723,6 +26742,13 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     try { stashed = localStorage.getItem('sqlquest_purchase_user') || null; } catch (_) { /* ignore */ }
     const target = currentUser || stashed;
     if (!target) return; // nothing to resolve against — webhook still activates server-side
+    // The first step after checkout (`proWelcomeStep`): a registered account
+    // back in its own session gets the welcome flow — "switching on" while
+    // the webhook is in flight, then the one next step. Pro is shown only
+    // from the server's record (the poll below); this code grants nothing.
+    // A guest buyer keeps today's modal (its job is the account).
+    const welcomeOn = window.FF?.feature?.('proWelcomeStep') === true && !!currentUser && !isGuest && target === currentUser;
+    if (welcomeOn) proWelcomeReturnRef.current = true;
     let attempts = 0;
     let cancelled = false;
     const poll = async () => {
@@ -26737,15 +26763,29 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
           setProAutoRenew(!!fresh.proAutoRenew);
           setStripeTrialEnd(fresh.proTrial === true && fresh.proTrialEnd ? fresh.proTrialEnd : null);
           setShowProModal(false);
-          setPaymentSuccessState('activated');
-          try { playSound('levelup'); setShowConfetti(true); } catch (_) { /* ignore */ }
+          const welcomeNow = welcomeOn && shouldShowProWelcome({
+            flagOn: window.FF?.feature?.('proWelcomeStep') === true, registered: true, account: fresh,
+            record: proWelcomeRecordState, signal: PRO_WELCOME_SIGNAL.PAYMENT_RETURN, now: Date.now(),
+          });
+          if (welcomeNow) {
+            setProWelcome({ phase: 'ready', account: fresh, signal: PRO_WELCOME_SIGNAL.PAYMENT_RETURN });
+          } else {
+            if (welcomeOn) setProWelcome(null);
+            setPaymentSuccessState('activated');
+            try { playSound('levelup'); setShowConfetti(true); } catch (_) { /* ignore */ }
+          }
           try { localStorage.removeItem('sqlquest_purchase_user'); } catch (_) { /* ignore */ }
           trackActivationEvent(fresh.proTrial === true ? 'pro_trial_started' : 'pro_purchase_completed', { plan: fresh.proType || 'unknown', source: 'redirect_return' });
           return;
         }
       } catch (_) { /* transient fetch failure — keep polling */ }
+      // Not granted yet: say so, never claim it (proWelcomeStep only).
+      if (welcomeOn && attempts < 6) setProWelcome(p => (p && p.phase === 'ready') ? p : { phase: 'switching' });
       if (attempts < 6) setTimeout(poll, 2000);
-      else setPaymentSuccessState('pending'); // webhook lag — the pending screen offers the recovery button
+      else {
+        if (welcomeOn) setProWelcome(null);
+        setPaymentSuccessState('pending'); // webhook lag — the pending screen offers the recovery button
+      }
     };
     poll();
     return () => { cancelled = true; };
@@ -26773,7 +26813,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     } catch (_) { return; }
     if (!marker || !marker.at) return;
     // Already Pro? The purchase landed; the webhook logged it. Nothing to report.
-    if (userProStatus) return;
+    // (proWelcomeStep reads the breadcrumb's time: back from checkout, now Pro.)
+    if (userProStatus) { proWelcomeMarkerAtRef.current = marker.at; return; }
     const secondsAway = Math.round((Date.now() - marker.at) / 1000);
     // The one-hour cut-off used to drop EVERYTHING, which threw away the only
     // case worth catching. `left` comes from pagehide and does not decay: if
@@ -26796,6 +26837,101 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         : (secondsAway < 5 ? 'instant_bounce' : 'left_checkout'),
     });
   }, [isSessionLoading, userProStatus]);
+
+  // ── The first step after checkout (`proWelcomeStep`, dark) ──────────────
+  // src/utils/pro-welcome.js decides; tests/pro-welcome.test.js guards. These
+  // hooks sit above the `if (showAuth)` / `if (!dbReady) return` early
+  // returns (CLAUDE.md fragile area 1). Nothing here writes a plan field:
+  // Pro is read from the server's record, never granted by the client.
+  //
+  // The no-param return: the person came back without ?payment=success (a
+  // closed tab, another device) — the checkout breadcrumb says they clicked a
+  // plan in the last 24 h, or a Stripe trial started in the last 24 h. Only
+  // then is the account re-read, and the welcome shown on what it says.
+  useEffect(() => {
+    if (window.FF?.feature?.('proWelcomeStep') !== true) return undefined;
+    if (isSessionLoading || !currentUser || isGuest || !userProStatus) return undefined;
+    if (proWelcomeReturnRef.current || pendingPaymentSuccessRef.current) return undefined;
+    if (proWelcome || paymentSuccessState || activeInterview) return undefined;
+    if (proWelcomeSeen(proWelcomeRecordState)) return undefined;
+    const cheap = proWelcomeSignal({
+      markerAt: proWelcomeMarkerAtRef.current,
+      account: stripeTrialEnd ? { proTrial: true, proTrialEnd: stripeTrialEnd } : null,
+      now: Date.now(),
+    });
+    if (!cheap) return undefined;
+    let cancelled = false;
+    (async () => {
+      let fresh = null;
+      try { fresh = await loadUserData(currentUser, false); } catch (_) { return; }
+      if (cancelled || !fresh) return;
+      const now = Date.now();
+      const signal = proWelcomeSignal({ markerAt: proWelcomeMarkerAtRef.current, account: fresh, now });
+      if (!shouldShowProWelcome({ flagOn: window.FF?.feature?.('proWelcomeStep') === true, registered: true, account: fresh, record: proWelcomeRecordState, signal, now })) return;
+      setProWelcome(p => p || { phase: 'ready', account: fresh, signal });
+    })();
+    return () => { cancelled = true; };
+  }, [isSessionLoading, currentUser, isGuest, userProStatus, stripeTrialEnd, proWelcomeRecordState]);
+
+  // The one next step, from the person's own record, frozen the first time
+  // the screen is shown (so it does not move under them).
+  const proWelcomeStepFor = () => {
+    try {
+      const target = prepTarget?.company ? findPlanTarget(prepTarget.company, challenges, window.challengeCompanies || {}, mockInterviews) : null;
+      const step = pickProWelcomeStep({
+        prepTarget, target, bank: challenges, mocks: mockInterviews, solved: solvedChallenges,
+        attempts: challengeAttempts, userSkill: skillMastery, order: SQL_ROADMAP_CHALLENGE_ORDER,
+        interviewHistory, now: Date.now(),
+      });
+      const ch = step.challengeId != null ? challenges.find(c => c.id === step.challengeId) : null;
+      const mock = step.mockId ? mockInterviews.find(m => m.id === step.mockId) : null;
+      return { ...step, title: ch ? ch.title : null, mockTitle: mock ? mock.title : null };
+    } catch (_) { return { kind: PRO_WELCOME_KIND.PLAN }; }
+  };
+  useEffect(() => {
+    if (!proWelcome || proWelcome.phase !== 'ready' || proWelcome.step) return;
+    const step = proWelcomeStepFor();
+    const now = Date.now();
+    setProWelcome(p => (p && p.phase === 'ready' && !p.step) ? { ...p, step } : p);
+    setProWelcomeRecordState(proWelcomeRecord({ nextKind: step.kind, signal: proWelcome.signal, now }));
+    trackActivationEvent('pro_welcome_shown', proWelcomeShownMeta({ account: proWelcome.account, region: priceRegion, step, signal: proWelcome.signal }));
+  }, [proWelcome?.phase, !!proWelcome?.step]);
+
+  const proWelcomeNext = () => {
+    const step = proWelcome?.step || { kind: PRO_WELCOME_KIND.PLAN };
+    trackActivationEvent('pro_welcome_clicked', { nextKind: step.kind, choice: 'next' });
+    setProWelcome(null);
+    if ((step.kind === PRO_WELCOME_KIND.COMPANY_MOCK || step.kind === PRO_WELCOME_KIND.TIMED_MOCK) && step.mockId) {
+      const mock = mockInterviews.find(m => m.id === step.mockId);
+      if (mock) {
+        setCurrentChallenge(null);
+        setActiveTab('trials');
+        setTimeout(() => startInterview(mock), 50);
+        return;
+      }
+    }
+    if (step.challengeId != null) {
+      const ch = (window.challengesData || challenges || []).find(c => c.id === step.challengeId);
+      if (ch) {
+        setActiveTab('quests');
+        setPracticeSubTab('challenges');
+        setTimeout(() => openChallenge(ch), 50);
+        return;
+      }
+    }
+    setCurrentChallenge(null);
+    setActiveTab('guide');
+  };
+  const proWelcomePlan = () => {
+    trackActivationEvent('pro_welcome_clicked', { nextKind: proWelcome?.step?.kind || PRO_WELCOME_KIND.PLAN, choice: 'plan' });
+    setProWelcome(null);
+    setCurrentChallenge(null);
+    setActiveTab('guide');
+  };
+  const proWelcomeClose = () => {
+    if (proWelcome && proWelcome.phase === 'ready') trackActivationEvent('pro_welcome_closed', { nextKind: proWelcome.step?.kind || PRO_WELCOME_KIND.PLAN });
+    setProWelcome(null);
+  };
 
   useEffect(() => {
     // Detect XP gain and show floating animation — earned XP only, never a
@@ -26895,6 +27031,54 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       </div>
     </div>
   ) : null;
+
+  // The first step after checkout (`proWelcomeStep`): one skippable screen,
+  // never a wall. Rendered beside paymentSuccessModal on both the auth-screen
+  // early return and the main app. The accent is on the primary CTA only
+  // (DESIGN.md); the rest is surface, text and muted text.
+  const proWelcomeModal = proWelcome ? (() => {
+    if (proWelcome.phase === 'switching') {
+      const sw = proWelcomeSwitchingCopy(lang);
+      return (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-testid="pro-welcome-switching">
+          <div className="w-full max-w-md rounded-xl p-6 text-center" style={{ background: '#16181F', border: '1px solid #2A2E38' }} role="status" aria-live="polite">
+            <h2 className="text-xl font-bold mb-2" style={{ color: '#F2F0EA' }}>{sw.headline}</h2>
+            <p className="text-sm" style={{ color: '#8A8E99' }}>{sw.body}</p>
+          </div>
+        </div>
+      );
+    }
+    if (proWelcome.phase !== 'ready' || !proWelcome.step) return null;
+    const copy = proWelcomeCopy({ step: proWelcome.step, account: proWelcome.account, prices: planPrices(priceRegion), lang });
+    const isPlanOnly = proWelcome.step.kind === PRO_WELCOME_KIND.PLAN;
+    return (
+      <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-testid="pro-welcome">
+        <div className="relative w-full max-w-md rounded-xl p-6" style={{ background: '#16181F', border: '1px solid #2A2E38' }} role="dialog" aria-modal="true" aria-labelledby="pro-welcome-title">
+          <button type="button" aria-label="Close" data-testid="pro-welcome-close" onClick={proWelcomeClose} className="absolute top-3 right-3 text-sm" style={{ color: '#8A8E99' }}>✕</button>
+          <h2 id="pro-welcome-title" className="text-2xl font-bold mb-2 pr-6" style={{ color: '#F2F0EA' }}>{copy.headline}</h2>
+          <p className="text-sm mb-3" style={{ color: '#F2F0EA' }}>{copy.have}</p>
+          {copy.trialLine && (
+            <p className="text-xs mb-4" data-testid="pro-welcome-trial" style={{ color: '#8A8E99' }}>{copy.trialLine}</p>
+          )}
+          <div className="rounded-lg p-4 mb-4" style={{ background: '#1F222B', border: '1px solid #2A2E38' }}>
+            <p className="text-xs uppercase tracking-wide mb-1" style={{ color: '#8A8E99' }}>{copy.first}</p>
+            <p className="text-sm" style={{ color: '#F2F0EA' }} data-testid="pro-welcome-next-line">{copy.line}</p>
+          </div>
+          <button type="button" data-testid="pro-welcome-next" onClick={isPlanOnly ? proWelcomePlan : proWelcomeNext} className="w-full py-3 rounded-lg font-bold mb-2" style={{ background: '#FFE34D', color: '#0E0F13' }}>
+            {copy.cta}
+          </button>
+          {!isPlanOnly && (
+            <button type="button" data-testid="pro-welcome-plan" onClick={proWelcomePlan} className="w-full py-2 rounded-lg text-sm font-medium mb-1" style={{ background: 'transparent', color: '#F2F0EA', border: '1px solid #2A2E38' }}>
+              {copy.plan}
+            </button>
+          )}
+          <button type="button" data-testid="pro-welcome-later" onClick={proWelcomeClose} className="w-full py-2 text-sm" style={{ color: '#8A8E99' }}>
+            {copy.close}
+          </button>
+        </div>
+      </div>
+    );
+  })() : null;
 
   // Auth Screen
   // The target, the readiness and the plan, computed once for the two
@@ -27296,6 +27480,7 @@ RULES:
     return (
       <div className="min-h-screen bg-[#0E0F13] flex items-center justify-center p-4">
         {paymentSuccessModal}
+        {proWelcomeModal}
         {/* Admin Panel Modal - accessible even when not logged in */}
         {showAdminPanel && (
           <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={closeAdminPanel}>
@@ -29688,6 +29873,7 @@ RULES:
       {/* Payment Success Modal — hoisted const so it also renders on the
           auth-screen early return (guest buyers land there). */}
       {paymentSuccessModal}
+      {proWelcomeModal}
 
       {/* Guest Signup Prompt Modal */}
       {showSignupPrompt && pathLayerOk(pathSignupLayer) && (

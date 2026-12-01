@@ -757,6 +757,21 @@ window.FEATURE_FLAGS = {
     // flips in its own PR (flag-queue row 22). Ledger "the 6-solve ask names
     // the company"; metric milestone_company_copy.
     companyMilestoneCopy: false,
+
+    // ── The first step after checkout (2026-12-01) ────────────────────────
+    // A registered person back from Stripe Checkout (?payment=success, or the
+    // plan-click breadcrumb / a trial started in the last 24 h, and the
+    // SERVER record says Pro) sees one skippable screen: what Pro opens, for
+    // a trial the end date + price + "cancel from Manage plan", and ONE next
+    // step from their record (the company's mock or first Pro question, a
+    // timed mock before a date, else a Hard on their strongest skill). While
+    // the webhook is in flight: "Pro is being switched on…". Once per
+    // account (`userData.proWelcome`). No price, plan, trial or gate change;
+    // never grants Pro. src/utils/pro-welcome.js; tests/pro-welcome.test.js.
+    // Events pro_welcome_shown / _clicked / _closed. DARK on merge; flips in
+    // its own PR (flag-queue row 23). Ledger "the first step after
+    // checkout"; metric pro_welcome.
+    proWelcomeStep: false,
   },
 };
 
