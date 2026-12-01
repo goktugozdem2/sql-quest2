@@ -73,6 +73,11 @@ verify_jwt = false
 [functions.account-password]
 verify_jwt = false
 
+# Pilot seat codes (2026-12-01): checks the account session token itself,
+# like account-login; the browser sends the anon key, not a user JWT.
+[functions.redeem-pilot-code]
+verify_jwt = false
+
 [functions.prep-plan-note]
 verify_jwt = false
 

@@ -121,7 +121,8 @@ describe('create-checkout-session refuses an India trial on its own', () => {
   });
 
   it('keeps the supabase-js import exactly as it was', () => {
+    // Pinned to 2.119.0 on main by #493 (esm.sh's 2.120.0 build 404s); this PR leaves it alone.
     expect(read('supabase/functions/create-checkout-session/index.ts'))
-      .toContain('import { createClient } from "https://esm.sh/@supabase/supabase-js@2";');
+      .toContain('import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";');
   });
 });
