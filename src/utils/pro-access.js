@@ -40,7 +40,8 @@
 // never moves, so grace expires with it and cannot repeat.
 //
 // Trials get no grace: nothing renews a trial, so a trial past its expiry is
-// simply over.
+// simply over. Nor does a pilot seat (proType 'pilot', 2026-12-01): its end is
+// the term the institution was given, not a payment in flight.
 
 export const GRACE_DAYS = 3;
 
@@ -93,7 +94,7 @@ export function resolveProAccess(data, now = Date.now()) {
   // Past the stored expiry. A paid plan gets the webhook-lag window; a trial
   // does not, because nothing renews a trial. `quarterly` DOES renew (it
   // bills every three months), so it gets the window like monthly and annual.
-  const NON_RENEWING = ['trial'];
+  const NON_RENEWING = ['trial', 'pilot'];
   const isPaidPlan = proType && !NON_RENEWING.includes(proType);
   if (isPaidPlan && now - expiry <= GRACE_DAYS * MS_PER_DAY) {
     return { isPro: true, proType, proExpiry, inGrace: true, expired: true, reason: 'grace' };
@@ -152,13 +153,14 @@ export function planLabel(data, now = Date.now()) {
   if (a.reason === 'active' || a.reason === 'grace') {
     if (a.proType === 'quarterly') return { label: 'Pro · Quarterly', tone: 'pro', detail: left, canUpgrade: false };
     if (a.proType === 'trial') return { label: 'Pro trial', tone: 'pro', detail: left, canUpgrade: true };
+    if (a.proType === 'pilot') return { label: 'Pro · Pilot', tone: 'pro', detail: left, canUpgrade: false };
     return { label: 'Pro', tone: 'pro', detail: left, canUpgrade: false };
   }
   // Expired says so. An expired trial and someone who never started one look
   // identical on the raw flag, and telling them apart is the whole reason
   // proType survives expiry.
   if (a.expired && a.proType) {
-    const what = a.proType === 'trial' ? 'Trial ended' : 'Pro ended';
+    const what = a.proType === 'trial' ? 'Trial ended' : a.proType === 'pilot' ? 'Pilot ended' : 'Pro ended';
     return { label: 'Free', tone: 'free', detail: what, canUpgrade: true };
   }
   return { label: 'Free', tone: 'free', detail: null, canUpgrade: true };

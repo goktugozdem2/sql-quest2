@@ -40,7 +40,8 @@
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, SENDER_SECRET.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
+import { fetchAllRows } from '../_shared/email-history.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -243,12 +244,18 @@ Deno.serve(async (req) => {
       .range(0, 4999)
     if (error) throw error
 
+    // Every email_events read below is read WHOLE (../_shared/email-history.ts):
+    // a single select is cut at PostgREST's max-rows (1,000), which is how
+    // skill-decay's 3-send ceiling failed from 2026-10-18. A failed read throws
+    // and the run sends nothing.
     // (7) this template's own history, by the date it asked about.
-    const { data: ownRows } = await supabase
+    const ownRows = await fetchAllRows((from, to) => supabase
       .from('email_events')
       .select('username, meta')
       .eq('template', TEMPLATE)
       .eq('event', 'sent')
+      .order('id', { ascending: true })
+      .range(from, to))
     const askedFor = new Set<string>()
     for (const r of (ownRows || [])) {
       const d = r?.meta?.date
@@ -257,11 +264,13 @@ Deno.serve(async (req) => {
 
     // (8) anyone mailed by ANY campaign in the last QUIET_HOURS waits.
     const quietSince = new Date(now - QUIET_HOURS * 3600000).toISOString()
-    const { data: recent } = await supabase
+    const recent = await fetchAllRows((from, to) => supabase
       .from('email_events')
       .select('username')
       .eq('event', 'sent')
       .gte('created_at', quietSince)
+      .order('id', { ascending: true })
+      .range(from, to))
     const recentlyMailed = new Set((recent || []).map((r: any) => r.username).filter(Boolean))
 
     type Candidate = { username: string; email: string; userData: any; note: OutcomeNote; variant: Variant }

@@ -40,6 +40,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { withFirstScreen, FIRST_SCREENS, pageData, BLOCK_RE as FIRST_SCREEN_RE } from './company-first-screen.mjs';
+import { withFollowups, FOLLOWUPS } from './company-followups.mjs';
 import { COMPANY_INTERVIEWS, NEW_COMPANY_TAGS, SOURCED_FORMATS } from '../src/data/company-interviews.js';
 import { SKILL_TO_RADAR, mapTopicToSkill, CANONICAL_SKILLS } from '../src/utils/skill-calc.js';
 import { isFreePreview } from '../src/utils/challenge-order.js';
@@ -76,6 +77,13 @@ export const HERO_NAMES_FIRST_QUESTION = true;
 // The app's company set gate decides which questions a company view opens;
 // the pick must agree with the app, so it reads the same flag.
 export const COMPANY_SET_GATE_ON = /\n\s*companySetGate:\s*true,/.test(
+  fs.readFileSync(path.join(path.resolve(import.meta.dirname, '..'), 'src/data/feature-flags.js'), 'utf8'),
+);
+// The SQL Interview Health Check (PR #349) — build-time flag `healthCheck`.
+// Off: the readiness block, the nav and the hero keep today's copy and links,
+// byte for byte. On: they open the check with src=company-<slug>.
+// tests/health-check-flag.test.js renders both states.
+export const HEALTH_CHECK_ON = /\n\s*healthCheck:\s*true,/.test(
   fs.readFileSync(path.join(path.resolve(import.meta.dirname, '..'), 'src/data/feature-flags.js'), 'utf8'),
 );
 
@@ -206,14 +214,28 @@ export const SKILL_PAGE = {
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const jsq = s => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 
-export function readinessBlock({ slug, name, src }) {
+// The SQL Interview Health Check door (2026-11-25, behind `healthCheck`).
+// On, every readiness link on a company page carries `src=company-<slug>`, so
+// the check's events say which company page sent the person (metric
+// `readiness_funnel`, the company door). Off, today's link.
+export const healthCheckHref = (slug, on = HEALTH_CHECK_ON) => (on
+  ? `/sql-interview-readiness-test/?company=${slug}&amp;src=company-${slug}`
+  : `/sql-interview-readiness-test/?company=${slug}`);
+export const healthCheckLabel = (name, on = HEALTH_CHECK_ON) => (on
+  ? `Check your ${name} SQL readiness — 10 minutes`
+  : `Check my ${name} readiness`);
+const readinessLede = on => (on
+  ? 'The SQL Interview Health Check: free, ten questions, no signup. You get a readiness score weighted to the SQL this page covers, your Skillmap across joins, window functions, aggregation and the rest, and the weakest skill to practise first.'
+  : 'Ten questions, no signup. You get a readiness score weighted to the SQL this page covers, your Skillmap across joins, window functions, aggregation and the rest, and the weakest skill to practise first.');
+
+export function readinessBlock({ slug, name, src }, on = HEALTH_CHECK_ON) {
   return `<!-- company-readiness:start -->
 <section id="readiness" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec" style="padding:56px 24px;text-align:center;">
   <p class="sl" style="color:#8b98ab;margin-bottom:10px;">Skillmap</p>
   <h2 class="fd" style="font-size:clamp(26px,3.2vw,38px);font-weight:800;color:#e2e8f0;margin-bottom:12px;">How ready are you for the ${esc(name)} SQL round?</h2>
-  <p style="font-size:15px;color:#94a3b8;max-width:620px;margin:0 auto 26px;line-height:1.75;">Ten questions, no signup. You get a readiness score weighted to the SQL this page covers, your Skillmap across joins, window functions, aggregation and the rest, and the weakest skill to practise first.</p>
+  <p style="font-size:15px;color:#94a3b8;max-width:620px;margin:0 auto 26px;line-height:1.75;">${readinessLede(on)}</p>
   <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-    <a href="/sql-interview-readiness-test/?company=${slug}" class="btn bp" data-track="cta_readiness_${slug.replace(/-/g, '_')}">Check my ${esc(name)} readiness</a>
+    <a href="${healthCheckHref(slug, on)}" class="btn bp" data-track="cta_readiness_${slug.replace(/-/g, '_')}">${esc(healthCheckLabel(name, on))}</a>
     <a href="/app/?company=${encodeURIComponent(name)}&amp;src=${src}&amp;goal=interview" class="btn bo" data-track="cta_start_set_${slug.replace(/-/g, '_')}">Start the ${esc(name)} set</a>
   </div>
 </div></section>
@@ -492,7 +514,7 @@ function faqFor(key, d, f) {
   ];
 }
 
-export function renderPage(key, d, f) {
+export function renderPage(key, d, f, { healthCheck = HEALTH_CHECK_ON } = {}) {
   const slug = `${key}-sql-interview`;
   const url = `${SITE}/${slug}/`;
   const title = `${d.title} | SQLQuest.app`;
@@ -554,7 +576,7 @@ ${ld}
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{background:#06060f;color:#e2e8f0;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{scroll-padding-top:80px}@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}body{background:#06060f;color:#e2e8f0;font-family:'DM Sans',sans-serif;overflow-x:hidden}
     .fd{font-family:'Space Grotesk',sans-serif}.fm{font-family:'JetBrains Mono',monospace}
     .nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(6,6,15,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06)}.ni{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}.nl{display:flex;align-items:center;gap:22px}.nl a:not(.btn):not(.bp){color:#94a3b8;text-decoration:none;font-size:14px;font-weight:500}.nl a:not(.btn):not(.bp):hover{color:#e2e8f0}
     .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;font-weight:700;cursor:pointer;text-decoration:none;border:none;transition:transform .15s ease-out}.bp{padding:13px 28px;font-size:15px;background:#FFE34D;color:#0E0F13}.bp:hover{transform:translateY(-1px)}.bo{padding:12px 24px;font-size:14px;background:transparent;color:#c084fc;border:1px solid rgba(124,58,237,.4)}
@@ -573,7 +595,7 @@ ${ld}
 
 <nav class="nav" id="nav"><div class="ni">
   <a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;"><div style="width:34px;height:34px;border-radius:10px;background:#7c3aed;display:flex;align-items:center;justify-content:center;color:#fff;"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div><span class="fd" style="font-size:19px;font-weight:800;">SQL Quest</span></a>
-  <div class="nl"><a href="#format">Format</a><a href="#topics">Topics</a><a href="#questions">Questions</a><a href="#faq">FAQ</a><a href="/sql-interview-readiness-test/?company=${key}" class="btn bp" style="font-size:13px;padding:9px 18px;">Check readiness</a></div>
+  <div class="nl"><a href="#format">Format</a><a href="#topics">Topics</a><a href="#questions">Questions</a><a href="#faq">FAQ</a><a href="${healthCheckHref(key, healthCheck)}" class="btn bp" style="font-size:13px;padding:9px 18px;">Check readiness</a></div>
 </div></nav>
 
 <section class="hero"><div class="sec" style="padding-top:128px;padding-bottom:40px;">
@@ -582,7 +604,7 @@ ${ld}
   <p style="font-size:18px;line-height:1.75;color:#94a3b8;max-width:720px;margin-bottom:28px;">${esc(d.hero)}</p>
   <div style="display:flex;gap:12px;flex-wrap:wrap;">
     <a href="/app/?company=${encodeURIComponent(d.name)}&amp;src=${slug}&amp;goal=interview" class="btn bp" data-track="cta_hero_primary">${heroCtaLabel(d.name, f.first)}</a>
-    <a href="/sql-interview-readiness-test/?company=${key}" class="btn bo" data-track="cta_hero_readiness">Check my readiness</a>
+    <a href="${healthCheckHref(key, healthCheck)}" class="btn bo" data-track="cta_hero_readiness">Check my readiness</a>
   </div>
   <p style="font-size:13px;color:#8b98ab;margin-top:18px;">${f.n} practice challenges · ${f.easy} Easy / ${f.medium} Medium / ${f.hard} Hard · your first ${FREE_SOLVE_QUOTA} solves free · runs in the browser</p>
 </div></section>
@@ -621,7 +643,7 @@ ${shapes}
 
 ${topicPracticeBlock({ slug: key, name: d.name, dist: f.dist, ordered: f.ordered, bank: f.bank })}
 
-${readinessBlock({ slug: key, name: d.name, src: slug })}
+${readinessBlock({ slug: key, name: d.name, src: slug }, healthCheck)}
 
 <section id="faq" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec" style="max-width:760px;" id="faqc">
   <h2 class="fd" style="font-size:30px;font-weight:800;text-align:center;margin-bottom:28px;">Frequently asked</h2>
@@ -779,6 +801,9 @@ export function pageOutputs(bank = loadBank()) {
     let after = olderPage(before, key, bank);
     const d = pageData(key);
     if (FIRST_SCREENS[key] && d) after = withFirstScreen(after, key, facts(bank, d.name));
+    // The payments-practice block (company-followups.mjs) goes on last, before the FAQ.
+    const fu = FOLLOWUPS[key];
+    after = withFollowups(after, key, bank.byId, fu ? new Set(facts(bank, fu.name).ordered.map(c => c.id)) : undefined);
     out.set(key, { file, before, after });
   }
   return out;

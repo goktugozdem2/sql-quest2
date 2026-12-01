@@ -34,7 +34,8 @@
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
+import { fetchAllRows } from '../_shared/email-history.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -261,21 +262,29 @@ Deno.serve(async (req) => {
       .range(0, 4999)
     if (error) throw error
 
+    // Every email_events read below is read WHOLE (../_shared/email-history.ts):
+    // a single select is cut at PostgREST's max-rows (1,000), which is how
+    // skill-decay's 3-send ceiling failed from 2026-10-18. A failed read throws
+    // and the run sends nothing.
     // Payers, by the only money truth.
-    const { data: paidRows } = await supabase
+    const paidRows = await fetchAllRows((from, to) => supabase
       .from('pro_events')
       .select('username')
       .eq('event', 'pro_purchase_completed')
       .eq('reason', 'stripe_webhook')
+      .order('id', { ascending: true })
+      .range(from, to))
     const paid = new Set((paidRows || []).map((r: any) => r.username))
 
     // Anyone mailed by any campaign in the last QUIET_DAYS waits.
     const quietSince = new Date(Date.now() - QUIET_DAYS * 86400000).toISOString()
-    const { data: recent } = await supabase
+    const recent = await fetchAllRows((from, to) => supabase
       .from('email_events')
       .select('username')
       .eq('event', 'sent')
       .gte('created_at', quietSince)
+      .order('id', { ascending: true })
+      .range(from, to))
     const recentlyMailed = new Set((recent || []).map((r: any) => r.username))
 
     type Candidate = { username: string; email: string; userData: any; solves: number; weakest: string | null; company: string | null }
