@@ -280,8 +280,37 @@ describe('the Capital One title states the tagged set it opens', () => {
     const tagged = Object.values(ctx.window.challengeCompanies).filter(v => Array.isArray(v) && v.includes('Capital One')).length;
     const { title, description } = snippetFields(fs.readFileSync(path.join(ROOT, 'src/capital-one-sql-interview.html'), 'utf8'));
     expect(title).toMatch(/\(\d{4}\)/);
-    expect(Number(title.match(/(\d+) Questions/)[1])).toBe(tagged);
+    // 2026-12-01 (C5, B6 S2): the title spends its room on "Data Analyst" and
+    // "CodeSignal"; the count moved to the description. A count, if one comes
+    // back to the title, is still the set's.
+    const inTitle = title.match(/(\d+) Questions/);
+    if (inTitle) expect(Number(inTitle[1])).toBe(tagged);
     expect(Number(description.match(/(\d+) runnable questions/)[1])).toBe(tagged);
+  });
+});
+
+// B6 S2 (competitors-2026-11-30 §8): the page was invisible on "Capital One
+// SQL interview" while guides naming the data-analyst CodeSignal screen
+// ranked. Title and H1 name the role and the platform; the platform only as
+// candidates report it (CLAUDE.md: never as Capital One's own statement).
+describe('the Capital One title and H1 name the data-analyst CodeSignal screen', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'src/capital-one-sql-interview.html'), 'utf8');
+  const { title } = snippetFields(html);
+  const h1 = decode((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+  it('the title names Capital One, Data Analyst, SQL and CodeSignal', () => {
+    for (const w of ['Capital One', 'Data Analyst', 'SQL', 'CodeSignal']) expect(title, w).toContain(w);
+  });
+
+  it('the H1 names the role and the platform, framed as what candidates report', () => {
+    expect(h1).toContain('Capital One SQL Interview');
+    expect(h1).toMatch(/Data Analyst CodeSignal assessment, as candidates report it/);
+  });
+
+  it('neither says CodeSignal is Capital One\'s own statement', () => {
+    for (const t of [title, h1]) {
+      expect(t).not.toMatch(/Capital One(?:'s)? (?:uses|says|requires|official)|official Capital One|Capital One's CodeSignal/i);
+    }
   });
 });
 
