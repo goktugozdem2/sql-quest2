@@ -701,6 +701,10 @@ touch them.
   2026-11-30: a second person met it (00:07:56, an interview arrival
   signing up; through on the retry 15 s later). Third timeout in 8 days.
   Index still missing (`errors-2026-11-30.md`).
+  2026-12-01: two more people the same afternoon (11-30 13:11 and 15:13,
+  both through on a second submit). 14 calls in ~21 h, 2 failed (14%),
+  the rest ~1.0 s at the origin. Four people in 3 days; a sign-up that
+  gave up leaves no row. Index still missing (`errors-2026-12-01.md`).
 - **A3-3. `my-referral-stats` was never deployed (it has been in the repo
   since 05-02).** RESOLVED 2026-11-23 13:21 UTC (deployed; 5 POSTs answered
   200 on 11-24). The profile and the referral modal call it. The preflight
