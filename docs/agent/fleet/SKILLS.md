@@ -7,17 +7,17 @@ metric, and a run history in the ledger. How the loop works: README, "The
 skills loop". Sources: the briefs' front-matter, `runs/*.jsonl`, `papercuts.md`.
 
 **30 skills** — 24 active, 4 reduced, 2 paused.
-Ledger as of **2026-11-30**: 173 runs, 115 merged PRs, 2056 minutes over 112 timed runs, 16.0M tokens.
+Ledger as of **2026-12-01**: 175 runs, 115 merged PRs, 2096 minutes over 114 timed runs, 16.0M tokens.
 Papercuts: 5 open, 5 fixed.
 
-"Runs in 28 d" counts 2026-11-03 → 2026-11-30. "Merged PRs" counts distinct merged PRs over the whole ledger. A metric of `undefined` has no entry in `docs/agent/metrics.md` yet (TODO in the brief).
+"Runs in 28 d" counts 2026-11-04 → 2026-12-01. "Merged PRs" counts distinct merged PRs over the whole ledger. A metric of `undefined` has no entry in `docs/agent/metrics.md` yet (TODO in the brief).
 
 | id | name | status | runtime | cadence | owner | version | metric | last run | runs in 28 d | merged PRs | papercuts open |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | [A0](A0-gate.md) | Gate (decides the go in the founder's place) | active | cloud | after every A1 verdict; a pass every 3 h; merges in two trains a day | founder | 1.0.0 | undefined | — | 0 | 0 | 0 |
 | [A1](A1-reviewer.md) | Reviewer | active | cloud | per PR | cloud-A0 | 1.0.0 | undefined | 2026-11-23 | 8 | 10 | 0 |
 | [A2](A2-live-qa.md) | Live QA | active | laptop | daily, and after every deploy | orchestrator | 1.0.0 | undefined | 2026-11-30 | 9 | 6 | 2 |
-| [A3](A3-errors-feedback.md) | Errors & feedback | active | laptop | daily | orchestrator | 1.0.0 | undefined | 2026-11-30 | 6 | 5 | 0 |
+| [A3](A3-errors-feedback.md) | Errors & feedback | active | laptop | daily | orchestrator | 1.0.0 | undefined | 2026-12-01 | 7 | 5 | 0 |
 | [A4](A4-uiux.md) | UI/UX across mobile and desktop | active | actions | daily (uiux-daily.yml, 05:40 UTC); full audit after a shared-layout PR | orchestrator | 1.0.0 | `uiux_findings` | 2026-11-25 | 3 | 2 | 0 |
 | [AN](AN-analytics.md) | Analytics (who arrives, on what, and where they fall out) | active | laptop | daily after the GSC fetch; weekly on Mondays | orchestrator | 1.0.0 | undefined | 2026-11-24 | 2 | 2 | 0 |
 | [B1](B1-funnel.md) | Funnel | active | laptop | weekly (Tue) + when a stop rule fires | orchestrator | 1.0.0 | `visitor_to_payer`, `trial_funnel` | 2026-11-25 | 9 | 8 | 0 |
@@ -36,7 +36,7 @@ Papercuts: 5 open, 5 fixed.
 | [C8](C8-traffic-sources.md) | Traffic sources (where people come from) | active | laptop | daily (after 15:00 UTC); fuller read on Mondays | orchestrator | 1.0.0 | undefined | 2026-11-30 | 5 | 3 | 1 |
 | [D2](D2-retro.md) | Weekly retro | active | laptop | weekly (Mon) | orchestrator | 1.0.0 | `purchases` | 2026-11-23 | 1 | 1 | 0 |
 | [D3](D3-improve.md) | Improve the fleet from its results | active | laptop | weekly (Mon, after D2); monthly meta check | orchestrator | 1.0.0 | `purchases` | — | 0 | 0 | 0 |
-| [E1](E1-customers.md) | Customer satisfaction | active | laptop | daily | orchestrator | 1.0.0 | `outreach_replies` | 2026-11-30 | 9 | 1 | 0 |
+| [E1](E1-customers.md) | Customer satisfaction | active | laptop | daily | orchestrator | 1.0.0 | `outreach_replies` | 2026-12-01 | 10 | 1 | 0 |
 | [E2](E2-voice.md) | Voice of the customer (feedback capture and tracking) | active | laptop | daily read; weekly synthesis (Sun) | orchestrator | 1.0.0 | `feedback_capture`, `feedback_loop` | 2026-11-23 | 2 | 1 | 0 |
 | [G0](G0-goal.md) | Goal owner | active | cloud | daily (06:47 Europe/Istanbul) | cloud-A0 | 1.0.0 | `purchases` | — | 0 | 0 | 0 |
 | [G1](G1-geo.md) | GEO (generative engine optimization): being found by AI tools | active | laptop | weekly (Wed); Perplexity monthly via the founder | orchestrator | 1.0.0 | `ai_mention_share`, `ai_landings_month` | 2026-11-25 | 2 | 3 | 0 |
