@@ -16,7 +16,10 @@ B2B or programme route exists, and the learners look like our buyers
 on one of those. **C** = weak fit, competitor, or pivoted.
 
 **What we offer today: a free cohort pilot** (Pro for one cohort, size
-stated, seats granted by hand, a short weekly note to the teacher). The seat
+stated, a short weekly note to the teacher). Seats are granted by a pilot
+code — one link the institution hands out, capped at the agreed size — from
+the day `pilotCodes` is live; how to create one and read it:
+`docs/plans/pilot-codes.md`. The seat
 price the founder picked on 2026-09-26 (Option B: $39 a seat for a 3-month
 cohort pass, 10-seat minimum) may be quoted once an organisation asks about
 paying (`orchestrator-decisions.md`, 2026-11-22); first notes offer the free
