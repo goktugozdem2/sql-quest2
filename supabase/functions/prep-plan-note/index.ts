@@ -45,7 +45,7 @@
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
 import { fetchAllRows } from '../_shared/email-history.ts'
 import { buildPrepNote, MAX_DAYS_OUT, type NoteItem, type PrepNote } from './plan.ts'
 
