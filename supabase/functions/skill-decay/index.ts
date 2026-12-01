@@ -15,7 +15,7 @@
 // 2. Deploy this function
 // 3. Schedule it to run daily (e.g., 10am UTC)
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
 import { fetchAllRows, countByUsername } from '../_shared/email-history.ts'
 
 const corsHeaders = {
