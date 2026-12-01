@@ -3,7 +3,7 @@
 // Deploy: supabase functions deploy ai-tutor --no-verify-jwt
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 
 // The tutor's own key, from the `sqlquest-tutor` workspace (2026-09-30, its
 // own $10 monthly limit), wins when it holds a real key; until the founder
@@ -25,6 +25,9 @@ const DAILY_LIMITS: Record<string, number> = {
   monthly: 50,
   annual: 75,
   lifetime: 100,
+  // A pilot seat (2026-12-01, supabase/functions/redeem-pilot-code) is Pro
+  // at the monthly cap. Without this row it fell to the guest cap of 5.
+  pilot: 50,
 };
 
 // The live nudge has its own daily bucket (2026-10-03). It fires by itself

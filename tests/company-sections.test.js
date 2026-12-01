@@ -166,7 +166,8 @@ describe('"How the interview runs (sourced)" — only where sources exist', () =
     expect(LIVE.filter(p => SOURCED_SLUGS.has(p.key)).length).toBeGreaterThanOrEqual(10);
     // 19 → 18 on 2026-11-23: Shopify became a sourced page; 18 → 17 the same
     // day: Apple did (R1 batch 5).
-    expect(LIVE.filter(p => !SOURCED_SLUGS.has(p.key)).length).toBeGreaterThanOrEqual(17);
+    // 16 from 2026-11-30: Wise became a sourced page (tests/wise-sourced.test.js).
+    expect(LIVE.filter(p => !SOURCED_SLUGS.has(p.key)).length).toBeGreaterThanOrEqual(16);
   });
 });
 
