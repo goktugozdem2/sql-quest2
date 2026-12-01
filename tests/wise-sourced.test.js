@@ -20,6 +20,7 @@ const read = rel => readFileSync(here(rel), 'utf8');
 
 const W = SOURCED_FORMATS.wise;
 const DOSSIER = read('../docs/reads/companies/wise.md');
+const RECHECK = read('../docs/reads/companies/wise-recheck-2026-12-01.md');
 const PAGES = [['src', read('../src/wise-sql-interview.html')], ['public', read('../public/wise-sql-interview/index.html')]];
 const unescape = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const text = html => unescape(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
@@ -27,7 +28,7 @@ const text = html => unescape(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' '
 // Each source key -> the dossier row id it was read as.
 const DOSSIER_ID = {
   'wise-step2': 'W1', 'wise-process': 'W2', 'wise-case': 'W3', 'wise-ai': 'W4',
-  'tw-pa-post': 'W7', 'iq-da-wise': 'W9', 'dataford-da-wise': 'W11',
+  'tw-pa-post': 'W7', 'dataford-da-wise': 'W11',
   'dataford-pa-wise': 'W12', 'prachub-ds-wise': 'W13', 'ophyai-wise': 'W15',
 };
 const FIRST_PARTY = ['wise-step2', 'wise-process', 'wise-case', 'wise-ai'];
@@ -54,7 +55,7 @@ describe('Wise sourced rows are the dossier, no more', () => {
       expect(line, key).toBeTruthy();
       expect(line, `${key}: URL`).toContain(`| ${url} |`);
       expect(line, `${key}: fetched`).toMatch(/\| (Apify )?200( \(WebFetch 403\))? \|$/);
-      expect(date, `${key}: read date`).toMatch(/read 22 Nov 2026$/);
+      expect(date, `${key}: read date`).toMatch(/read 22 Nov and 1 Dec 2026$/);
       if (FIRST_PARTY.includes(key)) {
         expect(line, `${key}: first-party`).toMatch(/\| first-party \|/);
         expect(label).toMatch(/Wise's own hiring page/);
@@ -102,6 +103,50 @@ describe('Wise sourced rows are the dossier, no more', () => {
       expect(t, where).not.toMatch(/no source for a round length, tool or process/);
       expect(t, where).not.toMatch(/states no round length, no tool and no process for this company/);
     }
+  });
+});
+
+// Q1 item 9 (2026-11-30 hold): a row may cite a page only if the re-check
+// (2026-12-01) holds a quote from that page for that row.
+const recheckRows = () => {
+  const out = new Map();
+  const sec = RECHECK.slice(RECHECK.indexOf('## Quotes per row'), RECHECK.indexOf('## What changed'));
+  for (const l of sec.split('\n')) {
+    const m = l.match(/^\| ([^|]+?) \| ([a-z0-9-]+) \| (.+) \|$/);
+    if (!m || m[1] === 'row') continue;
+    if (!out.has(m[1])) out.set(m[1], new Set());
+    out.get(m[1]).add(m[2]);
+  }
+  return out;
+};
+
+describe('Wise rows: every citation has a quote in the 12-01 re-check', () => {
+  const quoted = recheckRows();
+
+  it('each row cites exactly the pages quoted for it', () => {
+    for (const [label, , keys] of W.format) {
+      if (label === 'Not stated here') continue;
+      expect([...(quoted.get(label) || [])].sort(), label).toEqual([...keys].sort());
+    }
+    expect([...quoted.keys()].sort()).toEqual(W.format.map(r => r[0]).filter(l => l !== 'Not stated here').sort());
+  });
+
+  it('every cited page was re-fetched on 12-01, same URL', () => {
+    for (const [key, [, url]] of Object.entries(W.sources)) {
+      const line = RECHECK.split('\n').find(l => l.startsWith(`| ${key} |`));
+      expect(line, key).toBeTruthy();
+      expect(line, `${key}: URL`).toContain(`| ${url} |`);
+    }
+    expect(W.accessed).toBe('1 Dec 2026');
+  });
+
+  it('says what the pages say, not the 11-30 overstatements', () => {
+    const all = W.format.map(r => r[1]).join(' ');
+    expect(all).not.toMatch(/Zoom by default|if you say so|Four prep guides/);
+    expect(row('Stages (Wise\'s own words)')[1]).toContain('Most interviews run on Zoom');
+    expect(row('Using AI')[1]).toContain('be transparent about how you used them');
+    expect(W.sources['iq-da-wise']).toBeUndefined();
+    for (const [where, html] of PAGES) expect(html, where).not.toContain('interviewquery.com');
   });
 });
 
