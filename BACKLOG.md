@@ -443,6 +443,41 @@ pages stay general; none clears "medium" for a SQL-round fact.
 - Covered already, no B3 needed: seven-day streaks (318, 319), top-N with
   ties (20, 23, 28), conversion rate (Order Funnel Conversion; mock CTR).
 
+### Money-page refresh, 2026-11-30: Monzo, Revolut, Amazon
+
+Dossiers: `monzo.md` (first), `revolut.md`, `amazon.md`. Wise and Stripe
+are in #489 / #424 and were not touched.
+
+- **C5 / C1 — Monzo page, four first-party lines.** (1) Monzo's AI rule
+  (monzo.com blog, 2024-07-30, linked from the live DS postings): no AI live
+  in the interview; on a take-home AI may "refine, not replace" your work, be
+  transparent. (2) The live Data Science postings (Greenhouse, Nov 2026):
+  recruiter → initial call → technical assessment → final interviews
+  (business fit, case study, technical interview), about 2–3 weeks; say it
+  beside the blog's version, which puts the technical interview in the
+  screen. (3) ML Scientist loops have no SQL round (blog 2026-06-30). (4)
+  The postings name "dbt and BigQuery SQL" as the stack — the take-home's
+  tool stays unsourced.
+- **C5 — Revolut page, one medium line.** Two 2026 candidate reports
+  (PracHub Operations Manager, Jul 2026; aced.io Senior BizOps, Sep 2026)
+  describe a week-long take-home with SQL on a fraud / financial-crime
+  analysis after an aptitude test. Still open from 11-22: cite PracHub's Feb
+  2026 DA report (R3) — the page cites none.
+- **B3 — fraud rules: low → medium.** The "combine fraud rules into one
+  review list" line above now has three independent reports (Revolut DA Feb
+  2026, Ops Jul 2026, BizOps Sep 2026).
+- **C1 / C5 — Amazon page.** "Three SQL problems in a round" now has three
+  2026 reports (reported to us Oct; PracHub BA Jul; PracHub BIE Aug, A6) —
+  high. "Alongside the SQL": three BIE reports describe visualisation
+  questions (A4, A6, A7), not one. First-party: OA result in two business
+  days, loop outcome in five. C5: A6's "can this filter move from WHERE to
+  ON" is the `/sql-left-join-where-filter/` trap — link it.
+- **B3 — two Amazon shapes, low (one report each, PracHub BIE onsite Oct
+  2025):** share of users who logged in on mobile only, desktop only, or
+  both (two login tables; full outer join or UNION + conditional
+  aggregation), and hours worked per day from in/out badge events (pair
+  events, bucket by day). The bank has neither.
+
 ## SEO sentinel — S1, 2026-11-22 (docs/reads/seo-sentinel-2026-11.md)
 
 - **C1 — RED: Bing index at 1.94 × the sitemap (`in_index` 833 vs 429
