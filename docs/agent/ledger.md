@@ -27,6 +27,44 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### pilot seat codes: an institution's people get Pro by one link (`pilotCodes`, 2026-12-01)
+
+- **Claimed** 2026-12-01 · **Ships dark** (`pilotCodes: false`; off = no
+  `?pilot=` handling, by test) · **Live** when the founder applies the
+  migration, deploys `redeem-pilot-code` and `ai-tutor`, inserts the codes
+  and merges the flip (flag-queue row 24) · **Read** per code, 14 days after
+  the code is sent, then 30 days after that.
+- **Go** orchestrator, founder-delegated, 2026-11-30: "(a) P1 pilots as
+  drafted" — Fullstack Academy (one cohort, ≤ 30, 3 months), Georgia Tech
+  MSA career services (≤ 50, 3 months). Free Pro, no price change.
+- **Change.** `/app/?pilot=<CODE>`: a signed-in account gets Pro for the
+  code's `term_days` while the code has seats; a guest is asked for an
+  account (or a sign-in) first and the code is redeemed after. Granted only
+  by the service role (`supabase/functions/redeem-pilot-code` →
+  `public.sq_claim_pilot_seat`, migration 20261201100000_pilot_codes.sql):
+  session token checked, one seat per account per code, a row lock on the
+  code for the cap, a paying account never touched. Pure halves
+  src/utils/pilot-code.js and supabase/functions/_shared/pilot-code.ts;
+  guards tests/pilot-code.test.js; SQL rehearsal
+  supabase/manual/pilot-codes-replica-test.sql. Runbook
+  docs/plans/pilot-codes.md.
+- **Why.** 0 human replies from 8 institutions and 0 `team_interest` rows:
+  a free seat block is the only offer with a chance (decision row), and
+  until now a seat could be granted only by hand in SQL.
+- **Metric** `pilot_activation` (metrics.md): seats taken ÷ seats offered
+  per code at 14 days; then the share of seat-holders with a solve in their
+  first 30 days.
+- **Baseline** none — no pilot has run. The decision row expects about a
+  third of seats taken.
+- **Target** ≥ 33% of seats taken at 14 days, per code; ≥ 50% of
+  seat-holders with a solve in their first 30 days.
+- **Falsification, stated in advance:** under 15% of seats taken at 14 days
+  on both codes → the link is not the bottleneck (the institution did not
+  hand it out, or its people do not want it): ask the institution before any
+  third pilot. Over 60% in the first week, or the tutor budget alarm →
+  new pilots capped at 20 seats (decision row). A seat count under 10 at
+  the read → `UNREADABLE` for the practised share, never rounded to FLAT.
+
 ### a function from another engine is named in SQLite (`dialectFunctionHints`, A3, 2026-11-30)
 
 - **Claimed** 2026-11-30 · **Ships dark** (`dialectFunctionHints: false`;
