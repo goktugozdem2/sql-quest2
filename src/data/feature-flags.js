@@ -758,6 +758,20 @@ window.FEATURE_FLAGS = {
     // the company"; metric milestone_company_copy.
     companyMilestoneCopy: false,
 
+    // ── Pilot seat codes (2026-12-01) ──────────────────────────────────────
+    // `/app/?pilot=<CODE>` gives a signed-in account Pro for the code's term
+    // while the code has seats; a guest is asked to create an account (or
+    // sign in) first and the code is redeemed after. The server grants
+    // (supabase/functions/redeem-pilot-code → sq_claim_pilot_seat, migration
+    // 20261201100000_pilot_codes.sql); codes are rows the founder inserts
+    // (docs/plans/pilot-codes.md). Not a money flag: no price changes; it
+    // grants free Pro by a founder-approved decision (orchestrator, founder-
+    // delegated, 2026-11-30: "(a) P1 pilots as drafted"). DARK until the
+    // migration is applied and the function deployed — flag-queue row 24.
+    // src/utils/pilot-code.js; ledger "pilot seat codes"; metric
+    // pilot_activation.
+    pilotCodes: false,
+
     // ── The first step after checkout (2026-12-01) ────────────────────────
     // A registered person back from Stripe Checkout (?payment=success, or the
     // plan-click breadcrumb / a trial started in the last 24 h, and the
@@ -769,7 +783,7 @@ window.FEATURE_FLAGS = {
     // account (`userData.proWelcome`). No price, plan, trial or gate change;
     // never grants Pro. src/utils/pro-welcome.js; tests/pro-welcome.test.js.
     // Events pro_welcome_shown / _clicked / _closed. DARK on merge; flips in
-    // its own PR (flag-queue row 23). Ledger "the first step after
+    // its own PR (flag-queue row 25). Ledger "the first step after
     // checkout"; metric pro_welcome.
     proWelcomeStep: false,
   },

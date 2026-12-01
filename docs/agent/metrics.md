@@ -6471,3 +6471,53 @@ SELECT count(*) AS new_pro,
     AND x.created_at BETWEEN s.t0 AND s.t0 + interval '24 hours')) AS cancel_scheduled_24h
 FROM starts s;
 ```
+
+## `pilot_activation`
+
+**Do the people an institution hands a pilot code to take the seat and
+practise?** Defined 2026-12-01 in the PR that adds pilot seat codes
+(`pilotCodes`, dark), before any data. Decision row:
+docs/agent/fleet/orchestrator-decisions.md, 2026-11-30, "(a) P1 pilots as
+drafted". Runbook: docs/plans/pilot-codes.md.
+
+- **Unit.** One code (`public.pilot_codes`), i.e. one institution's pilot.
+  Never summed across codes: each has its own size and its own send date.
+- **Primary — seats taken.** `pilot_redemptions` rows for the code ÷
+  `pilot_codes.seats`, read **14 days after the code was sent** to the
+  institution (the send date is recorded in `docs/outreach/partners.md`; it
+  is not in the database). `pilot_redemptions` is the truth, service role
+  only. Never count `pro_events.pilot_redeemed` instead: `pro_events` takes
+  anon inserts.
+- **Secondary — practised.** Of the redeemed accounts, the share with at
+  least one `challenge_solved` in the 30 days after their own `redeemed_at`
+  (internal accounts out, shared filters), read 30 days after the 14-day
+  read.
+- **Funnel, for the "why" only.** `pilot_link_opened` (a browser that
+  opened `?pilot=`, no code in it) → `signup_prompt_shown {promptReason:
+  'pilot'}` → `signup_completed` → seat. `pilot_redeem_failed {reason}`
+  names every refusal the app showed (`full`, `expired`, `paid_pro` …).
+- **Guardrail.** Tutor spend: pilot accounts are Pro at the monthly cap
+  (50 a day). The decision row's rule: > 60% of a code's seats taken in its
+  first week, or the tutor budget alarm, caps new pilots at 20 seats.
+- **No baseline:** there has never been a pilot. The first two reads ARE
+  the baseline; the decision row expects about a third of seats.
+
+```sql
+-- seats taken per code (run with the service role)
+SELECT c.org, c.seats, count(r.username) AS redeemed,
+       round(100.0 * count(r.username) / c.seats, 1) AS pct_taken,
+       count(r.username) FILTER (WHERE r.redeemed_at < :sent_at + interval '14 days') AS redeemed_14d
+FROM pilot_codes c LEFT JOIN pilot_redemptions r USING (code)
+WHERE c.code = :code
+GROUP BY c.code, c.org, c.seats;
+
+-- practised within 30 days of their own redemption
+SELECT count(*) AS redeemed,
+       count(*) FILTER (WHERE EXISTS (
+         SELECT 1 FROM pro_events e
+         WHERE e.username = r.username AND e.event = 'challenge_solved'
+           AND e.created_at >= r.redeemed_at AND e.created_at < r.redeemed_at + interval '30 days'
+       )) AS solved_30d
+FROM pilot_redemptions r
+WHERE r.code = :code;
+```
