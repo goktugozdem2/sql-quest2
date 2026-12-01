@@ -6203,6 +6203,49 @@ that needs its own path — the current rule is written down in the handler.
   header lands later, so a fall that starts before the deploy belongs to the
   other two.
 
+### the Capital One page's title and H1 name the data-analyst CodeSignal screen (C5, B6 S2)
+
+- **Claimed** 2026-12-01 · **Shipped** on merge (page copy, no flag) ·
+  **Read** 2026-12-22.
+- **Change** `/capital-one-sql-interview/`: `<title>` (and og/twitter) from
+  "Capital One SQL Interview (2026): 25 Questions + Mock" to "Capital One
+  SQL: Data Analyst CodeSignal Prep (2026)"; H1 sub-line from "for the
+  CodeSignal assessment" to "for the Data Analyst CodeSignal assessment, as
+  candidates report it"; the description opens "Capital One data analyst SQL
+  interview prep" and keeps the count (25, bound to the tagged set). Body,
+  sourced section, mock and links unchanged. Guard:
+  `tests/snippet-length.test.js` ("the Capital One title and H1 name the
+  data-analyst CodeSignal screen").
+- **Why** `docs/reads/competitors-2026-11-30.md` §8 S2: on "Capital One SQL
+  interview" DataLemur (dated Feb 2025) and Let's Data Science rank and this
+  page does not. The query family Google already shows us for is
+  "data analyst assessment" / "codesignal" (`docs/reads/companies/capital-one.md`,
+  90-day query slice to 11-21); the old title named neither. "CodeSignal" and
+  "data analyst" rest on dated candidate reports (Blind, Feb 2022 and Jun
+  2025, dossier B2 and B4), never on a Capital One statement.
+- **Metric** `gsc_position` (per page, query slice `query ~* 'capital ?one'`,
+  page `/capital-one-sql-interview/`, exclusion list applied); secondary
+  `bing_page_ctr` for the same page.
+- **Baseline** page slice, 28 days to 2026-11-21: 106 impressions, 9 clicks,
+  position 6.3 (dossier). The exact-query baseline for "capital one sql
+  interview*" is owed by C1 from the laptop (gsc_daily, 28 days to the merge
+  date), written under this claim before the read; without it the verdict
+  is UNREADABLE, not HIT.
+- **Target** by 12-22: the page earns impressions on "capital one sql
+  interview*" and on "capital one data analyst*" / "*codesignal*" queries at
+  an average position ≤ 10, and page clicks over 28 days not below 9.
+- **Falsification, stated in advance:** under 20 impressions on the page for
+  the whole "capital one" family by 12-22 → copy is not the lever (crawl or
+  demand); **MISS**, and the plan's branch 2 applies (indexing, links, no
+  more copy changes). Impressions up but position worse than 10 → **MOVED**,
+  extend to 2027-01-12. Page clicks below 9 with impressions up → the title
+  lost the click it had; revert the title, keep the H1.
+- **Confounds** Google takes days to re-read a title; C1's indexing request
+  sets the start. The blog post
+  (`/blog/capital-one-codesignal-data-analyst-assessment/`) holds the same
+  query family and may trade places with the page; read both pages' query
+  slices together and report the pair, not the page alone.
+
 ---
 
 ## Closed
