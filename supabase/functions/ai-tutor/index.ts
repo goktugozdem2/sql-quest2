@@ -3,7 +3,7 @@
 // Deploy: supabase functions deploy ai-tutor --no-verify-jwt
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 
 // The tutor's own key, from the `sqlquest-tutor` workspace (2026-09-30, its
 // own $10 monthly limit), wins when it holds a real key; until the founder
