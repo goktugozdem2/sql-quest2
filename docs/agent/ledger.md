@@ -1539,6 +1539,75 @@ of the verifier and must never be rounded to `FLAT`.
   the "90%" hero line put back fails "the hero and FAQ make no unsourced
   claim about what Snowflake asks, in every copy".
 
+### the Wise page becomes sourced: Wise's own stages and take-home case, and the closest Pro mock (C5)
+
+- **Claimed** 2026-11-30 · **Shipped** on merge (static page; the app's company view for Wise reads "matched" instead of "general", no flag) · **Read** 2026-12-28 (28 d) and 2027-01-25 (56 d).
+- **Change** `/wise-sql-interview/` gets a sourced format section from
+  `SOURCED_FORMATS.wise` (`src/data/company-interviews.js`), built on the R1
+  dossier `docs/reads/companies/wise.md` (sources read 2026-11-22, refresh
+  by 2027-01-21), high and medium rows only. Wise's own careers pages:
+  recruiter call first, Zoom by default, the technical stage set by role;
+  the analytics take-home case (7 days to return it, about 2 hours
+  suggested, no more than 3; clean, explore, two or three visuals,
+  recommendations for a mixed audience; no SQL or tool named); AI allowed on
+  a take-home if declared. Prep guides: the case is presented in the next
+  interview; joins and window functions, funnel or cohort, debugging a given
+  query. The searched "30 min SQL interview with Wise" is answered with what
+  the sources hold: the 30-minute rounds are recruiter or phone screens. Not
+  stated: a separate SQL test's tool, length or live-ness (W16, Glassdoor
+  snippets: low). The first screen gains the closest Pro mock, the Metrics &
+  Case Round (first 3 of its questions free, the rest Pro), described by what
+  it holds and as "a general mock, not modelled on Wise". The provenance
+  note, the topic-practice sentence, the FAQ (both copies) and the prep card
+  stop denying a source the page now cites.
+- **Why this one:** rule 2 of the C5 run order. No unanswered company
+  request in `customer-voice-2026-11-29.md` (Stripe's two are done). Wise has
+  the most human entries of the seven money pages (2.7 a day, 14 of 33
+  Google clicks in the week to 11-25, `traffic-2026-11-27.md` §4) and no
+  trial or payment in the 90-day payer paths (`funnel-by-segment-2026-11-26.md`;
+  Revolut + Wise + Snowflake are 259 company people → 3,
+  `segment-profiles-2026-11-28.md`). The page stated no format while Wise
+  publishes one.
+- **Metric** `content_funnel`, page `wise-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window, and the
+  step it should move, `app_opened` / `landing_people`. Clicks
+  `cta_first_mock` (new), `cta_first_question`, `cta_first_readiness`,
+  `cta_first_debug`; Pro modals with `linkSrc` `company-wise` (reason
+  `mock_link` / `case_round`).
+- **Baseline** the page's 28-day `content_funnel` row to 2026-11-30, read by
+  the laptop from the Monday/Thursday mail (cloud run, no production data;
+  per-page numbers never go in the repo).
+- **Target** at 28 d: ≥ 3% of landers click `cta_first_mock`, and
+  `app_opened` / `landing_people` not below the baseline row. At 56 d: ≥ 1
+  trial or purchase from a person whose first landing is this page (0 in the
+  90 days to 11-26), and Google page-slice clicks not below the 11-19 → 11-25
+  week (14).
+- **Falsification, written now:** under 1% of landers click the mock at ≥ 100
+  landers → the line is not read; move it above the debug block or drop it.
+  Google clicks down ≥ 30% on the page slice over 28 d with impressions flat
+  → the longer page hurt the snippet; read `gsc_daily` and cut the section to
+  its first two rows. 0 trials or purchases at 56 d with ≥ 200 landers → the
+  page is a reading page, not a money door; it goes to the B4 kill-rule list.
+  Under 50 landers at 28 d → noise, read at 56 d.
+- **Confound, stated:** the app's company view for Wise changes the same day
+  (`companySetGeneral` → `companySetMatched`, through `SOURCED_COMPANY_NAMES`),
+  so a change in the in-app Wise set's first run cannot be split from the
+  page. The open → first-run A/Bs and the free-quota holdout meet the same
+  people: split by their arms.
+- **Guard** `tests/wise-sourced.test.js` (every source is a fetched dossier
+  row with the same URL, first-party ones marked; every row but "Not stated
+  here" cites; the take-home numbers bound to W3; no platform, no round
+  length but the negated 30-minute screen, no W15 3-6 h estimate; both page
+  copies carry the rows and no denial; the mock is real, General, Pro, its
+  free count is `freeQuestionCount`, its note matches the mock's own
+  description; the link carries `src=company-wise`).
+  `tests/wise-first-screen.test.js` still runs the debug query on
+  `finans_neobank`. Breaks caught: "no more than 4 hours" fails "the
+  take-home numbers are Wise's own (W3)"; "Analysts then sit a SQL test on
+  HackerRank" fails "states nothing the dossier rates low"; "the first 4 of
+  its questions free" fails "is a real, general mock, sold as Pro, with its
+  own free count".
+
 ### the Stripe page's payments practice: the bank's merchant and dispute questions, and a follow-up ladder (C5)
 
 - **Claimed** 2026-11-29 · **Shipped** on merge (static page, no flag) · **Read** 2026-12-27 (28 d) and 2027-01-24 (56 d).
