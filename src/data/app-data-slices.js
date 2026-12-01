@@ -19,6 +19,7 @@ export const SOURCED_COMPANY_NAMES = new Set([
   "Amazon",
   "Meta",
   "Apple",
+  "Wise",
   "Shopify"
 ]);
 

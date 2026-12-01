@@ -25,6 +25,9 @@ const DAILY_LIMITS: Record<string, number> = {
   monthly: 50,
   annual: 75,
   lifetime: 100,
+  // A pilot seat (2026-12-01, supabase/functions/redeem-pilot-code) is Pro
+  // at the monthly cap. Without this row it fell to the guest cap of 5.
+  pilot: 50,
 };
 
 // The live nudge has its own daily bucket (2026-10-03). It fires by itself

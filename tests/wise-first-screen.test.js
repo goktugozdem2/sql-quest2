@@ -104,7 +104,8 @@ describe('the Wise first screen', () => {
   it('every app link in the block carries src=company-wise, and the readiness link names wise', () => {
     const hrefs = [...block.matchAll(/href="([^"]+)"/g)].map(m => unescape(m[1]));
     const app = hrefs.filter(h => h.startsWith('/app/'));
-    expect(app.length).toBe(2);
+    // Question 1, the Debug item and (2026-11-30) the closest mock.
+    expect(app.length).toBe(3);
     for (const h of app) expect(new URL(h, 'https://x').searchParams.get('src'), h).toBe(DOOR);
     const rt = hrefs.find(h => h.startsWith('/sql-interview-readiness-test/'));
     const q = new URL(rt, 'https://x').searchParams;
@@ -131,7 +132,9 @@ describe('the Wise first screen', () => {
   });
   it('the FAQ no longer denies the dated source the page cites, in both copies', () => {
     expect(PAGE).not.toMatch(/we have no dated, citable source for them/);
-    expect(PAGE.split('we have one dated report of a debug-a-query question').length).toBe(3);
+    // 2026-11-30: Wise is a sourced page; the FAQ (visible + JSON-LD) points
+    // at the sourced section instead of the one debug report.
+    expect(PAGE.split('The sourced section of this page lists those and the prep-guide reports').length).toBe(3);
   });
   it('the Pro line states the Hard count, the bank and the free tier through the helpers', () => {
     const f = facts(loadBank(), 'Wise');

@@ -184,6 +184,16 @@ export const FIRST_SCREENS = {
       'ORDER BY u.home_currency;',
     ].join('\n'),
     proText: (f, name) => `the ${f.hard - f.previews} Hard challenges in the ${name} set, the Hard Debug challenges like the one below, all ${esc(f.bank)} challenges without the stop at ${esc(freeSolvesLabel())}, and the full mock interview bank, timed and scored.`,
+    // 2026-11-30 (C5): the closest mock. Wise's own analytics case (W3) is a
+    // take-home that ends in recommendations for a mixed audience; the
+    // Metrics & Case Round is the mock built for that half of a data
+    // interview, on the same neobank ledger as #285. Its free count is the
+    // mock's own freeQuestionCount (tests/wise-sourced.test.js binds it).
+    mock: {
+      id: 'metrics-case-round',
+      label: 'the Metrics & Case Round mock',
+      note: 'with the first 3 of its questions free. You define a metric, catch a wrong denominator, compare retention counted from signup with retention counted from the first transaction, say a result plainly to a non-technical reader, then write the SQL for the metric, on our neobank ledger and card-fraud data. It is a general mock, not modelled on Wise; it is the closest we have to a case that ends in recommendations for a mixed audience.',
+    },
     frame: () => 'Wise does not publish its SQL questions. One prep guide quotes a candidate for a Wise data-analyst role who was handed a SQL query and asked what was wrong with it (Dataford\'s Wise Data Analyst guide, updated 8 Oct 2026, read 22 Nov 2026). One report is not a format, but reading a query someone else wrote is a skill you can practise.',
     askText: () => 'the average fee, in GBP, on a completed currency exchange, for each customer\'s home currency. The query below runs on our synthetic multi-currency ledger (240 users, 12 currencies) and returns a plausible number for every currency. Four of the five are wrong. Find the lines.',
     bugText: () => 'Lines 4 and 8: the inner query averages per user, and line 2 then averages those averages. A user with one exchange weighs as much as a user with ten, so the answer is an average per customer, not per exchange. PLN users made 30 completed exchanges: the query says 0.65, the real average fee is 1.07. Average the exchanges directly:',
