@@ -698,6 +698,13 @@ touch them.
   500 at 11-28 21:07:54 (the throw path: only a 404 falls back), and their
   second submit went through 5 s later. Index still missing
   (`errors-2026-11-29.md`).
+  2026-11-30: a second person met it (00:07:56, an interview arrival
+  signing up; through on the retry 15 s later). Third timeout in 8 days.
+  Index still missing (`errors-2026-11-30.md`).
+  2026-12-01: two more people the same afternoon (11-30 13:11 and 15:13,
+  both through on a second submit). 14 calls in ~21 h, 2 failed (14%),
+  the rest ~1.0 s at the origin. Four people in 3 days; a sign-up that
+  gave up leaves no row. Index still missing (`errors-2026-12-01.md`).
 - **A3-3. `my-referral-stats` was never deployed (it has been in the repo
   since 05-02).** RESOLVED 2026-11-23 13:21 UTC (deployed; 5 POSTs answered
   200 on 11-24). The profile and the referral modal call it. The preflight
@@ -707,6 +714,17 @@ touch them.
   referral modal once as a registered account and check that the card
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
+
+## Errors — A3, 2026-11-30 (docs/reads/errors-2026-11-30.md)
+
+- **A3-7 (papercut, measurement; its own PR under rule 6b).
+  `classifyQueryError` files YEAR, MONTH, DAY, DATEDIFF, DATE_TRUNC,
+  DATETRUNC, EXTRACT, TO_DAYS, DATEADD, DATEPART, AVERAGE, LEN as
+  `no_such_function`, not `dialect_mismatch`** (`src/utils/query-error.js`,
+  `DIALECT_MARKERS`). YEAR alone was 9 people in 120 days, so the
+  `dialect_mismatch` series undercounts other-engine SQL. Add the markers
+  with a dated note that the series changes from the merge. The user-facing
+  half (the hint) is the dark `dialectFunctionHints` PR #478.
 
 ## Errors — A3, 2026-11-29 (docs/reads/errors-2026-11-29.md)
 
@@ -794,6 +812,23 @@ touch them.
   The 11-28 "clean links" reply went out redirected. Until fixed, E1
   drafts carry no URLs (titles, or a named button). Not a repo change:
   the connector, or the founder pastes links in Gmail.
+
+## E1, 2026-11-30 — an outward-email cap that does not hold
+
+- **E1-2026-11-30-1. `skill-decay` mails past its own lifetime cap of 3.**
+  `MAX_LIFETIME_SENDS = 3` (supabase/functions/skill-decay/index.ts) counts
+  past sends with one `email_events` select (`.limit(50000)`), but the table
+  holds 1,620 `skill_decay*` sent rows, and a PostgREST read returns at most
+  the API's max-rows (1,000 by default) whatever `.limit` says. Most likely
+  cause, not yet proven against the project's max-rows setting. Measured
+  2026-11-30: 126 people have had 4 to 7 sends (28 four, 33 five, 55 six,
+  10 seven); 299 over-cap sends since the week of 10-12, rising (100 in the
+  week of 11-16, 122 in the week of 11-23). It runs daily at 10:00 UTC.
+  `welcome-back` and `prep-plan-note` count the same way (no over-cap rows
+  yet). Start: count per username in SQL (an RPC, or a `.in('username', …)`
+  read per batch) instead of pulling every row; a test that fails when the
+  count source can be truncated. The fix is an edge function, so the
+  founder deploys it; pausing the cron until then is his call.
 
 ## Competitor watch — B6, 2026-11-22 (docs/reads/competitors-2026-11-22.md)
 
@@ -1217,6 +1252,32 @@ cheapest open items). Every competitor fact cited must come from that read.
 - **Q7 · C2 guard — timed company mocks are no longer rare** (StrataScratch
   AI mocks per loop, LeetCode Interview Simulations, IQ AI mock). Do not
   claim otherwise.
+
+## Competitor watch — B6 run 5, 2026-11-30 (docs/reads/competitors-2026-11-30.md)
+
+First weekly run. New items only; P3 and R1-3 are done (§7 of the read).
+Every competitor fact cited must come from that read (URL + date).
+
+- **S1 · C2 — refresh `/best-sql-practice-sites/`.** Lost Google rank
+  (6.5 → 8.3) and last modified 09-07; names three sites while Dataford's
+  dated list names eight. Add Dataford, Let's Data Science and Interview
+  Query from the read, a visible "checked" date, bump lastmod.
+- **S2 · C1 / C5 — Capital One query: better page, no rank.** DataLemur
+  (Feb 2025) and Let's Data Science (no format, Pro-gated) rank; we don't.
+  C1 reads GSC/Bing for the exact query (laptop); C5 ships P1 (title).
+- **S3 · C5 / B3 — Revolut: cite PracHub's dated report** (four-question
+  timed screen, half "define the metric, then write it"); closes R1-5. B3:
+  one written mock question of that kind in our own words.
+- **S4 · C5 — ship the Wise sourced section (R1-2).** Dataford holds the
+  query alone with a paywalled, generic guide dated 10-08.
+- **S5 · B4 — human mocks sell at ~$139–209 a session** (Dataford, since
+  10-17). Input for A06/A08; founder-held.
+- **S6 · C5 — Stripe: fetch one dated report before any format claim.**
+- **S7 · C5 / C1 — Snowflake query reads as the product;** check GSC
+  queries, then one QUALIFY FAQ or drop it from the money set.
+- **S8 · no action — no competitor explains the Bing drop.** The Bing-door
+  queries are held by W3Schools, w3resource, LearnSQL and PDFs as before.
+- **S9 · C2 (after A09) — `/dataford-alternatives/`,** only after S1.
 
 ## Career path — First 90 Days and Moving up (plans 2026-11-25)
 

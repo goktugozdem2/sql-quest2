@@ -50,7 +50,7 @@
 // read-only, a project secret already set for the Stripe functions)
 // STRIPE_SECRET_KEY — without it every mail keeps today's link.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
 import {
   CLICK_SLACK_MS, MAIL_STRIPE_ONLY_ADDRESSES, SESSION_ID_RE,
   latestExpiredForClick, recoveryDecision, stripeRecoveryUrl,

@@ -8,23 +8,21 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-11-29, scheduled run)
+### Today (G0, 2026-12-01, scheduled run)
 
-**At the last 30 days' pace 12-10 is missed**; the 12-03 call confirms. The
-11-24 customer's card cannot be charged off-session (B1, India read 11-28),
-so the hosted invoice link is the only way that $9 arrives: founder, fifth
-day. No new India-priced person has ever completed a checkout (0 of 10 trial
-sessions, against 9 of 20 at the default price).
+**Payers / 30 d fall to 1 on 12-02** (the 11-02 monthly leaves the window).
+W48: 0 first charges. **Deadline today:** the failing $29 subscriber's next
+Stripe retry is 12-01 13:38 UTC, and E1's note is unsent. `companyMilestoneCopy`
+(#474) is merged and still off.
 
 | | Value | As of | Source |
 |---|---|---|---|
-| First charges / 30 d | **2** (trial starts 6) on ~2,090 human visitors | 30 d to 2026-11-26 | B2 scorecard 11-27 |
-| Active subscribers | **4**, MRR $49.58 | 2026-11-27 | B2 scorecard |
-| India trial sessions → trial | 0 of 10 (default price 9 of 20, p ≈ 0.01) | 2026-11-28 | `india-checkout-2026-11-28.md` |
-| People who ran a query, 4 weeks | 245 (was 491 four weeks from 09-07); Bing family is 75% of the drop | 2026-11-28 | `traffic-drop-2026-11-28.md` |
-| Converted trial, charge open | 1 (India card), no Pro ~82 h after; not back since 11-25 | 2026-11-28 | A3 11-28 |
-| Days left | **71** (day 19 of 90) | | |
-| Next checkpoint | **2026-12-10: 4 payers / 30 d**, 11 days away, 3 short | | objectives.md |
+| Payers / 30 d | **2**, falling to **1** on 12-02 | 2026-11-30 | D2 `scorecard-2026-W49.md` |
+| W48 money | 0 first charges, 2 trial starts, 5 checkout clickers, 31 modal | week to 11-29 | D2 |
+| New six-solvers (W48) | 20 (W47: 14), within noise | week to 11-29 | D2 |
+| Active subscribers | 4, MRR $49.58; 1 failing renewal (retry 12-01 13:38 UTC); 1 duplicate (W2) | 2026-11-30 | B2, A3 |
+| Days left | **69** (day 21 of 90) | | |
+| Next checkpoint | **2026-12-10: 4 payers / 30 d**, 9 days away, needs 3 new payments | | objectives.md |
 
 ### The gap
 
@@ -125,6 +123,8 @@ a read date. G0 closes a bet only on its read.
 | 10 | Run is not Submit, after a zero-solve Run | L2 | #243 | first run → solve up for people who ran and never solved | per PR | **merged 11-25; flag still off** (11-28 row 1) |
 | 11 | Never promise the trial to someone who has already bought | L4 | #362 | no buyer sees a trial they cannot have | per PR | **merged 11-26** |
 | 13 | `freeQuota` 50/50 holdout on new visitors | L3 | #384 | returns and 6-in-7 up in the no-quota arm without money down | B1, halfway money 12-12, final 2027-01-02 | **merged 11-27; enrolling 11-28 → 12-25** |
+| 15 | Health Check: goal first, a roadmap back, company pages as the door | L1/L2 | #349 | company-door arrivals reach a plan | per PR | **merged 11-29; door needs `goalMeasure`** (A2) |
+| 16 | The 6-solve Pro ask names the person's company | L4 | #474 | modal → plan for interview_company people up from 6% | per PR | **merged 11-30; flag off** (12-02 row 3) |
 | 14 | A runnable starter on desktop empty-editor opens, 50/50 | L2 | #402, #408 | open → first run up on desktop | per `runnable_starter_split` | **ON 11-27** |
 | 12 | `challenge_left`: how an open with no run ends | L2 (instrument) | #287 | the 45% open → no-run loss gets a reason | B1, after 7 days | **merged 11-26** |
 
@@ -168,6 +168,12 @@ a read date. G0 closes a bet only on its read.
 - **2026-11-29.** The 11-24 customer's row got sharper, not smaller: B1
   showed the card cannot be charged off-session, so the only working step
   is the invoice link. The first weekly section is due in the 11-30 run.
+- **2026-11-30.** The first weekly section is written. A stop rule is set
+  on the 11-24 customer's row: it is called lost on 12-03 if the link has
+  not gone out.
+- **2026-12-01.** The GitHub MCP tools were retired. This PR is opened with
+  `gh api` REST, and the run is otherwise unchanged. D2's W49 scorecard
+  confirms payers / 30 d drops to 1 on 12-02.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -184,7 +190,62 @@ a read date. G0 closes a bet only on its read.
 | 2026-11-27 | 2 (to 11-26) | 64 (11-22) | interview-target people lost before the price; experiment load on new visitors | 3 | 1 partial, 2 not done (dropped), 1 not done (founder, carried), 1 not due | `2026-11-28.md` |
 | 2026-11-28 | 2 first charges (30 d to 11-26) | 64 (11-22); 6-in-7 11.3% | six-solvers; the quota wall turns away heavy first sessions (holdout live) | 2 | 2 shipped (1 row partly), 1 dropped (`runSubmitNudge`), 1 not due | `2026-11-29.md` |
 | 2026-11-29 | 2 first charges (30 d to 11-26) | 64 (11-22); runners halved | volume: the Bing family via `/sql-exercises/`; money: India checkout 0 of 10 | 4 | 1 not done (founder, day 5), 1 not due | `2026-11-30.md` |
+| 2026-11-30 | 2 first charges (30 d to 11-26) | 64 (11-22) | money: three named people wait on the founder; L4 build #474 | 3 | 1 shipped (weekly), 2 not done (founder), 1 not due | `2026-12-01.md` |
+| 2026-12-01 | 2 (→ 1 on 12-02) | 64 (11-22); new six-solvers W48 20 | money: the failing $29 subscriber (retry today), three founder items | 4 | 1 shipped (#474 merged), 1 not done (founder), 1 not due | `2026-12-02.md` |
 
 ## Weekly
 
-The first week section is written Monday 2026-11-30.
+### Week 1: 2026-11-23 → 11-29 (written Monday 11-30)
+
+**The number.** Payers / 30 d: 2 on 11-22 → 2 on 11-26. Six-solvers / 30 d:
+64 (11-22), not re-read on the same definition; B2 reads it 12-03. Active
+subscribers: 4, MRR $49.58. **Nothing moved.** About 260 PRs merged in the
+week.
+
+**What the week learned** (each from a dated read, none from a guess):
+1. **Volume.** People who run a query halved since September, and the drop
+   is real. 75% of it is the Bing family through `/sql-exercises/` (C8,
+   11-28). Google is flat.
+2. **Return.** The quota turned the best first sessions into the worst
+   returners: 10+ solves came back 68% of the time before the quota and 10%
+   after, with an odds ratio of 0.07 (B1, 11-27). The holdout (#384) has
+   been live since 11-28.
+3. **Who pays.** Interview-target openers are 15% of openers and 7 of the
+   12 payers. They reach trial or paid at 6× the rate of everyone else, and
+   are lost before the price at the same rate as everyone else (B1, 11-26).
+4. **Where money dies.** India checkout is 0 of 10. The one India card
+   fails every off-session charge. The webhook revoked a converted trial on
+   our own bug; that bug is fixed (#355), but the customer is still lost
+   (A3, B1).
+
+**What the fleet built that bears on O2:**
+- the webhook fix (#355);
+- the trial-promise fix (#362);
+- the holdout (#384);
+- `runnableStarter`;
+- `mobileRunBar`;
+- `challenge_left`;
+- the tournament frame (launches 12-12);
+- the company first screens (Monzo, Amazon, Wise, Snowflake, Stripe).
+
+None of it can show in payers before 12-10. The holdout reads 12-12 and
+2027-01-02, and the tournament launches 12-12.
+
+**What did not happen, and what it cost.** Five founder items were asked
+on every day of the week: the 11-24 invoice link, India option 1, the
+`checkout-abandon` deploy, the A3-2 index and #281's migration. The first
+two are the only purchases within reach before 12-10. Measured in the only
+unit that counts here, the week's cost is possibly one of the three
+purchases 12-10 needs.
+
+**Lever ranking for week 2:**
+1. **Money in hand.** The three named people in plan row 1. They cost
+   minutes and stand nearest to a payment.
+2. **L4 for the 6× segment.** #474 (company name at the 6-solve ask).
+3. **L3.** No new row while the holdout reads.
+4. **L1.** No new pages; the Bing fixes act on their own clock.
+
+**G0's own process.** #395 carried four runs because it sat in draft, and it
+merged on 11-29. From this week each run opens its own PR from main, as the
+brief says. Rows dropped under the two-day rule: E1's lines, #241,
+`runSubmitNudge`. None of them could move 12-10.
