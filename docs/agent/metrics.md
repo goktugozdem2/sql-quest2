@@ -6420,17 +6420,18 @@ gets a pay-now checkout with no trial".
 - **Completed.** A `pro_purchase_completed` with `reason = 'stripe_webhook'`
   for any username that person's client rows carry, within 24 h of the
   first India click. `stripe_webhook` is the only money truth. Report
-  `pro_trial_started` separately: after the function's deploy an India
-  session cannot start one, so a row there means the deploy did not happen.
-- **Window.** From the `create-checkout-session` deploy that carries the
-  IN branch (the client half is live on merge; between merge and deploy the
-  client already asks for no trial, so the window may start at merge — say
-  which).
+  `pro_trial_started` separately: after the flip an India session cannot
+  start one, so a row there means the `INDIA_PAY_NOW` secret is not set (or
+  the function was not deployed with the gate).
+- **Window.** From the flip: the PR that sets `indiaPayNow: true` together
+  with the function secret `INDIA_PAY_NOW=true` (the build ships dark, both
+  halves off). If the secret lands later than the client flag, start at the
+  later of the two and say so.
 - **Baseline.** 0 of 10 India-priced people who reached a trial session,
   2026-09-30 → 2026-11-28 (docs/reads/india-checkout-2026-11-28.md §2; that
   read counted a trial start as a completion too).
 - **Read.** At 10 India-priced people after the window opens, or
-  2026-12-28, whichever comes first. Under 5 people by 12-28 → UNREADABLE,
+  flip + 28 days, whichever comes first. Under 5 people by 12-28 → UNREADABLE,
   extend to 10 people.
 - **Secondary.** `pro_payment_failed {at_checkout: true}` per India person
   (card declines now land on the session itself, on-session), and

@@ -113,7 +113,9 @@ export const PAID_PLAN_TYPES = ['monthly', 'annual', 'lifetime'];
 // the trial on (W49 scorecard), and the one India card on record failed both
 // off-session charges; the one India sale (2026-10-01) was pay-now. So an
 // India-priced person is promised no "7 days free", and the click asks for
-// none. create-checkout-session refuses an IN trial on its own as well.
+// none. create-checkout-session drops an IN trial too, but only when its
+// INDIA_PAY_NOW secret is "true" (supabase/functions/_shared/india-pay-now.ts).
+// Dark until the founder's written go; the flip PR sets both.
 export const PAY_NOW_REGIONS = Object.freeze(['IN']);
 export function payNowRegion({ region, indiaPayNow } = {}) {
   return indiaPayNow === true && PAY_NOW_REGIONS.includes(region);

@@ -7,9 +7,13 @@
 // trial on. A trial charges the card later, off-session, and Indian card
 // mandates refuse that charge.
 //
-// Two halves: the pure rule the modal and the click read
-// (src/utils/checkout-session.js), and create-checkout-session, which refuses
-// an IN trial on its own (Deno, no harness here — source guards).
+// Ships DARK (A1 REVISE on #499, 2026-12-01: a money flag needs the
+// founder's written go). Two halves, each off until the flip PR turns both
+// on: the pure rule the modal and the click read (src/utils/checkout-session.js,
+// client flag `indiaPayNow`), and create-checkout-session, which drops an IN
+// trial only when its function secret INDIA_PAY_NOW is "true"
+// (supabase/functions/_shared/india-pay-now.ts — run here; the wiring in the
+// Deno function is source-guarded).
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -21,6 +25,11 @@ import {
   PAY_NOW_REGIONS,
   buildCheckoutSessionBody,
 } from '../src/utils/checkout-session.js';
+import {
+  dropsIndiaTrial,
+  indiaPayNowOn,
+  PAY_NOW_REGIONS as SERVER_PAY_NOW_REGIONS,
+} from '../supabase/functions/_shared/india-pay-now.ts';
 import { PRICE_TABLE } from '../src/utils/regional-price.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -88,8 +97,9 @@ describe('app.jsx wiring', () => {
   const app = read('src/app.jsx');
   const flags = read('src/data/feature-flags.js');
 
-  it('the flag is on', () => {
-    expect(flags).toMatch(/^\s+indiaPayNow: true,/m);
+  it('the flag ships dark (money: flips only on the founder’s written go)', () => {
+    expect(flags).toMatch(/^\s+indiaPayNow: false,/m);
+    expect(flags).not.toMatch(/^\s+indiaPayNow: true,/m);
   });
 
   it('the modal’s offer reads the modal’s own priceRegion and the flag, and recomputes when the region arrives', () => {
@@ -101,11 +111,56 @@ describe('app.jsx wiring', () => {
   });
 });
 
-describe('create-checkout-session refuses an India trial on its own', () => {
-  const code = stripComments(read('supabase/functions/create-checkout-session/index.ts'));
+describe('the server half: dark unless INDIA_PAY_NOW is "true"', () => {
+  it('only the exact string "true" turns it on', () => {
+    expect(indiaPayNowOn('true')).toBe(true);
+    for (const v of [undefined, null, '', '1', 'TRUE', 'True', 'yes', 'false', ' true']) {
+      expect(indiaPayNowOn(v), JSON.stringify(v)).toBe(false);
+    }
+  });
 
-  it('turns the trial off for an IN session (asked or applied), with a note', () => {
-    expect(code).toMatch(/if \(trial && \(regionAsked === "IN" \|\| chosen\.region === "IN"\)\) \{\s*trial = false;\s*notes\.push\("india_pay_now"\);\s*\}/);
+  it('env unset → an IN trial is kept (a deploy alone changes nothing)', () => {
+    expect(dropsIndiaTrial({ trial: true, envValue: undefined, regionAsked: 'IN', chosenRegion: 'IN' })).toBe(false);
+    expect(dropsIndiaTrial({ trial: true, envValue: '', regionAsked: 'IN', chosenRegion: 'IN' })).toBe(false);
+    expect(dropsIndiaTrial({ trial: true, envValue: '1', regionAsked: 'IN', chosenRegion: 'IN' })).toBe(false);
+  });
+
+  it('env "true" → an IN trial is dropped, asked or applied', () => {
+    expect(dropsIndiaTrial({ trial: true, envValue: 'true', regionAsked: 'IN', chosenRegion: 'IN' })).toBe(true);
+    expect(dropsIndiaTrial({ trial: true, envValue: 'true', regionAsked: 'IN', chosenRegion: 'default' })).toBe(true);
+    expect(dropsIndiaTrial({ trial: true, envValue: 'true', regionAsked: 'default', chosenRegion: 'IN' })).toBe(true);
+  });
+
+  it('env "true" → the default region keeps its trial, and no trial asked stays no trial', () => {
+    expect(dropsIndiaTrial({ trial: true, envValue: 'true', regionAsked: 'default', chosenRegion: 'default' })).toBe(false);
+    expect(dropsIndiaTrial({ trial: true, envValue: 'true' })).toBe(false);
+    expect(dropsIndiaTrial({ trial: false, envValue: 'true', regionAsked: 'IN', chosenRegion: 'IN' })).toBe(false);
+  });
+
+  it('server and client name the same pay-now regions', () => {
+    expect([...SERVER_PAY_NOW_REGIONS]).toEqual([...PAY_NOW_REGIONS]);
+  });
+});
+
+describe('create-checkout-session wires the env-gated rule', () => {
+  const raw = read('supabase/functions/create-checkout-session/index.ts');
+  const code = stripComments(raw);
+
+  it('imports the shared rule', () => {
+    expect(code).toContain('import { dropsIndiaTrial } from "../_shared/india-pay-now.ts";');
+  });
+
+  it('reads the INDIA_PAY_NOW secret and drops the trial only through the rule, with a note', () => {
+    expect(code).toMatch(/if \(dropsIndiaTrial\(\{ trial, envValue: Deno\.env\.get\("INDIA_PAY_NOW"\), regionAsked, chosenRegion: chosen\.region \}\)\) \{\s*trial = false;\s*notes\.push\("india_pay_now"\);\s*\}/);
+    // no ungated region check survives anywhere in the function
+    expect(code).not.toMatch(/regionAsked === "IN"|chosen\.region === "IN"/);
+    expect((code.match(/notes\.push\("india_pay_now"\)/g) || []).length).toBe(1);
+  });
+
+  it('the shared rule compares the env value strictly to "true"', () => {
+    const helper = stripComments(read('supabase/functions/_shared/india-pay-now.ts'));
+    expect(helper).toMatch(/return envValue === "true";/);
+    expect(helper).not.toMatch(/import /);
   });
 
   it('decides before the metadata and before trial_period_days is ever read', () => {
@@ -120,9 +175,8 @@ describe('create-checkout-session refuses an India trial on its own', () => {
     expect(code).toMatch(/\.\.\.\(trial\s*\?\s*\{\s*trial_period_days: TRIAL_DAYS,/);
   });
 
-  it('keeps the supabase-js import exactly as it was', () => {
+  it('keeps the supabase-js import exactly as on main', () => {
     // Pinned to 2.119.0 on main by #493 (esm.sh's 2.120.0 build 404s); this PR leaves it alone.
-    expect(read('supabase/functions/create-checkout-session/index.ts'))
-      .toContain('import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";');
+    expect(raw).toContain('import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";');
   });
 });

@@ -29,21 +29,27 @@ of the verifier and must never be rounded to `FLAT`.
 
 ### India pays now, no trial (`indiaPayNow`, money, 2026-11-30)
 
-- **Claimed** 2026-11-30 · **Shipped** ON on merge (`indiaPayNow: true`)
-  for the modal and the click; `create-checkout-session` refuses an IN
-  trial only once it is redeployed after merge (founder / orchestrator) ·
-  **Read** when 10 more India-priced people have clicked a plan after the
-  deploy, or **2026-12-28**, whichever comes first.
-- **Go** orchestrator decision 2026-11-30 under the founder's delegation in
-  chat ("hepsine sen karar ver"): docs/agent/fleet/orchestrator-decisions.md,
-  "Supersedes (d) above: India gets a pay-now checkout with no trial".
+- **Claimed** 2026-11-30 · **Ships dark** (`indiaPayNow: false`; the
+  function's `INDIA_PAY_NOW` secret unset — off = today's trial for India,
+  by test) · **Live** on the flip PR, which sets the flag and the function
+  secret on the founder's written go · **Read** when 10 more India-priced
+  people have clicked a plan after the flip, or flip + 28 days, whichever
+  comes first.
+- **Go** not yet. The orchestrator decision 2026-11-30 under the founder's
+  delegation in chat ("hepsine sen karar ver",
+  docs/agent/fleet/orchestrator-decisions.md, "Supersedes (d) above: India
+  gets a pay-now checkout with no trial") built it; A1 REVISE on #499
+  (2026-12-01, docs/agent/fleet/decisions.md) held that it is not the
+  founder's written go on a money flag. Dark until that go.
 - **Change.** A person whose modal `priceRegion` is `IN` sees no "7 days
   free" card copy and no trial terms ("Billed monthly" / "Billed yearly"),
   the quota wall's headline drops the trial line, and the plan click asks
   Stripe for no trial, so the session charges the card at once, on-session.
   `pro_modal_shown.trialOffered` and `pro_checkout_clicked.trial` are false
-  for them. The function also turns an IN trial off by region (note
-  `india_pay_now`), whatever the client asks. Default-region visitors: no
+  for them. The function also turns an IN trial off (note
+  `india_pay_now`), whatever the client asks — but only while its secret
+  `INDIA_PAY_NOW` is `"true"` (supabase/functions/_shared/india-pay-now.ts),
+  so deploying the function and flipping the change are separate decisions. Default-region visitors: no
   change. Pure half `payNowRegion` in src/utils/checkout-session.js; guards
   tests/india-pay-now.test.js.
 - **Why** (docs/agent/fleet/scorecard-2026-W49.md;
@@ -66,7 +72,7 @@ of the verifier and must never be rounded to `FLAT`.
   Read the first India renewal by hand (`invoice.payment_failed` /
   `pro_purchase_completed` around day 30); if it fails, that also points to
   M-03.
-- **Confounds.** None planned for India-priced checkout before 12-28; the
+- **Confounds.** None planned for India-priced checkout in the read window; the
   `freeQuotaHoldout` arms both see the same checkout.
 ### pilot seat codes: an institution's people get Pro by one link (`pilotCodes`, 2026-12-01)
 
