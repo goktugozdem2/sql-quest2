@@ -473,6 +473,12 @@ window.FEATURE_FLAGS = {
     // The new `row_set` diagnosis kind (right count, wrong rows) is live
     // either way — it is a truer report, not a different surface.
     diagnosisHints: true,
+    // A run error "no such function: YEAR" (or DATEDIFF, DATE_TRUNC, MONTH…)
+    // gets its SQLite form as the one hint (diagnose.js foreignFunctionHint)
+    // instead of "Read the error carefully". Off = today. A3, 2026-11-30;
+    // ledger "a function from another engine is named in SQLite"; metric
+    // `hint_to_solve` on the foreign-function subset.
+    dialectFunctionHints: false,
     // Feedback capture points 2-4 (E2, 2026-11-22; src/utils/feedback-prompts.js).
     // One question each, skippable, one prompt a session at most, never in a
     // mock, written to the existing `feedback` table (context.kind/trigger).
@@ -738,6 +744,19 @@ window.FEATURE_FLAGS = {
     // scripts/tournament-read.sql. Off = the kill switch: nobody new is
     // enrolled and enrolled browsers get today's product.
     firstSessionTournament: false,
+
+    // ── The 6-solve ask names the person's company (2026-11-29) ───────────
+    // Founder's written go, chat 2026-11-29 ("6. çözüm şirket metni: evet");
+    // orchestrator-decisions 2026-11-29. A person whose prepTarget.company
+    // has a plan target (findPlanTarget) meets the 6-solve milestone modal
+    // with "{solved} of {N} {Company} questions done." and what of that set
+    // is Pro, said the way the gates decide it; inside 45 days the deadline
+    // headline still leads. Same prices, plans, trial terms, CTA. Never a
+    // readiness number. src/utils/milestone-company-copy.js; pro_modal_shown
+    // carries companyCopy + companySlug. DARK on merge (funnel-step rule);
+    // flips in its own PR (flag-queue row 22). Ledger "the 6-solve ask names
+    // the company"; metric milestone_company_copy.
+    companyMilestoneCopy: false,
   },
 };
 
