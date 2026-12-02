@@ -12,7 +12,8 @@
 # docs file and running the suite), so a docs PR can break a test and is never
 # waved through. What it skips: lint (src/utils/ and tests/ only), the build,
 # its validation, the bundle budget and the Python A/B tests — none of them
-# reads a file this predicate accepts.
+# reads a file this predicate accepts. tests/actions-minutes.test.js walks the
+# build chain and its imports and fails on any docs/ or root .md path in it.
 #
 # Markdown below the root (src/llms.template.md, scripts/agent/tasks/*.md) is
 # NOT docs here: the build and the agent tasks read it.
