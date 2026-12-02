@@ -392,6 +392,62 @@
       "date": "2026-12-01T00:37:00Z",
       "by": "laptop-orchestrator",
       "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/aggregation/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:10:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/subqueries/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:12:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/learn-sql-for-beginners/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:14:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/learn-sql/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:16:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-cheat-sheet/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:18:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-tutorial/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:20:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/sql-joins-explained/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:22:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/sql-running-total/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:24:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
     }
   ],
   "unrecorded": [
