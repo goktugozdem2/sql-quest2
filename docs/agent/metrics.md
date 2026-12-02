@@ -6509,3 +6509,30 @@ SELECT count(*) AS redeemed,
 FROM pilot_redemptions r
 WHERE r.code = :code;
 ```
+
+## `first_question_door`
+
+**Does a content page's named first question take its readers into a
+question?** Defined 2026-12-02 in the PR that names one on
+`/sql-query-explainer/` (challenge 168) and `/turkce-sql-ogren/` (challenge
+91), from C8's lever 3 (`docs/reads/c8-traffic-2026-12-02.md`). The company
+pages carry the same click (`cta_first_question`) and are read under
+`company_page_door`; this metric is for the non-company pages.
+
+- **Landing people.** Distinct `coalesce(aid, username)` whose first
+  `landing_view` in the window carries the page's `page` (the slug, no
+  slashes). Human by fleet README rule 2 — the person rules of Query 1 in
+  `scripts/scorecard-weekly.sql` (one matching row marks the whole browser).
+  Report Google landers (`landingSrc` `search:google…`) beside the total.
+- **Page → app.** The same person's `app_opened` within 1 hour of the
+  landing (the `company_page_door` M-02 shape).
+- **Clicked.** A `cta_first_question` row (`reason='landing'`) with the
+  same `page`.
+- **Opened the question.** The same person's `challenge_opened` with
+  `challengeId` = the named id within 1 hour of the click. This is the
+  headline count: people a week who reached the named question from the page.
+- **Ran / solved.** `challenge_first_run` within 24 hours and
+  `challenge_solved` within 7 days, on any challenge.
+- Never sum the two pages: each has its own audience and its own baseline.
+  Below 12 landing people on a page, report the counts and call the rate
+  UNREADABLE.

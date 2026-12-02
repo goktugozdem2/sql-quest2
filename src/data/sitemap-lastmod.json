@@ -1,14 +1,14 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "pages": {
     "/": {
       "hash": "b5c9c4d1bdecce04",
       "lastmod": "2026-11-30"
     },
     "/turkce-sql-ogren/": {
-      "hash": "fec849d65f2d45e5",
-      "lastmod": "2026-11-29"
+      "hash": "3f13863d1e62d251",
+      "lastmod": "2026-12-02"
     },
     "/finans-sql/": {
       "hash": "114dce5b85d4e00c",
@@ -431,8 +431,8 @@
       "lastmod": "2026-11-27"
     },
     "/sql-query-explainer/": {
-      "hash": "8dfcfe8b42c6e483",
-      "lastmod": "2026-11-27"
+      "hash": "689f7733deaa5332",
+      "lastmod": "2026-12-02"
     },
     "/sql-query-optimizer/": {
       "hash": "4fbd0594890ddee4",
