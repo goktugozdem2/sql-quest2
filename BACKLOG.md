@@ -179,6 +179,10 @@ G1 builds none of these. Each one names the lane that owns it. Baseline:
 - **C2 — the #8 AI-tutor page, re-raised.** It is still unbuilt. It is the one panel intent where a search summary names us unprompted, but the citation has no sqlquest.app page to land on. The proxy still shows no competitor page built for this intent (DataCamp blog, research prototypes).
 - **C3 — two more #1 lists that omit us** (fetched 2026-11-25): analyticsinsight.net `/photo/best-sql-interview-preparation-platforms` and positioniseverything.net `/10-best-platforms-to-practice-sql-choose-by-your-goal/`. Drafts only, behind the founder.
 
+**G1, 2026-12-02 (docs/reads/geo-weekly-2026-12-02.md).** The search proxy had 2 of 15 in its top 10 (#8, #14), both on `sql-quest2.vercel.app`, which has answered 301 since 11-26 (not yet re-crawled). Google had 5 of 15, flat. `ai:*` landings were 99 people in 30 d, 20 in 7 d. Perplexity is monthly.
+- **C2 — the #8 AI-tutor page, third time.** The search summary still names SQL Quest first for it. Once re-crawled, the citation can only land on `sqlquest.app/llms.txt`, a text file. Under the 11-30 focus, build it only as a first-solve door: the page opens on a runnable wrong query and its diagnosis, and links into the app.
+- **C3 — three new #1 list citations, not yet checked for us:** marktechpost.com `/2023/12/07/best-platforms-to-practice-sql/`, designgurus.io `/answers/detail/where-to-practice-sql-questions-for-interview`, positioniseverything.net `/6-platforms-to-practice-your-sql-skills/`. Fetch, check for "SQL Quest", and draft only behind the founder.
+
 ## Company research — R1, 2026-11-22 (docs/reads/companies/)
 
 R1 builds none of these; each names the lane that owns it. Dossiers:
@@ -740,6 +744,8 @@ touch them.
   both through on a second submit). 14 calls in ~21 h, 2 failed (14%),
   the rest ~1.0 s at the origin. Four people in 3 days; a sign-up that
   gave up leaves no row. Index still missing (`errors-2026-12-01.md`).
+  2026-12-02: no failure (4 calls, 4 × 200). Too few calls to call it
+  fixed. Index still missing (`errors-2026-12-02.md`).
 - **A3-3. `my-referral-stats` was never deployed (it has been in the repo
   since 05-02).** RESOLVED 2026-11-23 13:21 UTC (deployed; 5 POSTs answered
   200 on 11-24). The profile and the referral modal call it. The preflight
@@ -749,6 +755,17 @@ touch them.
   referral modal once as a registered account and check that the card
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
+
+## Errors — A3, 2026-12-02 (docs/reads/errors-2026-12-02.md)
+
+- **A3-8. `trial-reminder-cron` scans `users` daily for an audience that
+  has been empty since 2026-08-20.** It serves only the old card-less
+  in-app trial (`proType 'trial'`). All 52 such accounts have expired,
+  no code writes that value any more, and Stripe trials are skipped by
+  design. On 12-01 14:00 the scan hit the statement timeout and the
+  function returned 500 (pg_cron: "succeeded"). Nobody missed a mail.
+  FOUNDER: `select cron.unschedule('trial-reminder-cron');` (save the
+  `cron.job` row first, so it can be re-created).
 
 ## Errors — A3, 2026-11-30 (docs/reads/errors-2026-11-30.md)
 
@@ -812,6 +829,9 @@ touch them.
   still v14 (2026-09-17); the 11-26 15:00 run used the old code. The deploy
   is still due.
   2026-11-28: still v14; the 11-27 15:00 run used the old code again.
+  2026-12-02: it fired again. On 12-01 15:00:04 the lookup timed out and
+  v14 mailed that person the modal-abandon note. Right this time: 0
+  clicks ever. Deploy and index still due (`errors-2026-12-02.md`).
 - **A3-6. A failed sign-in leaves no `pro_events` row.** On 11-27 a
   registered person got four 401s and a 429 lockout from `account-login`,
   then got in 45 min later; only the function logs show it. Papercut: a

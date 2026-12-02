@@ -88,6 +88,57 @@ of the verifier and must never be rounded to `FLAT`.
   round to FLAT.
 - **Not walked:** a real return from Stripe Checkout (no checkout could be
   made in the build session). The flip PR walks one first.
+### A named first question on the explainer and the Turkish page (C8 lever 3, 2026-12-02)
+
+- **Claimed** 2026-12-02 · **Shipped** on merge (static pages, no flag) ·
+  **Read** merge + 28 days (2026-12-30 if merged 12-02; move with the merge).
+- **Why.** C8's read of 12-02 (`docs/reads/c8-traffic-2026-12-02.md`, lever
+  3, ranks 2 and 3) found two Google-gaining pages with no link to any
+  question: `/sql-query-explainer/` had one generic app link two screens
+  down (0 clicks on it ever, ledger "free SQL tools"), `/turkce-sql-ogren/`
+  only generic `?lang=tr` links. Neither is under a running read.
+- **Change.** (1) The explainer, under the explanation and above "What it
+  explains": "Try one yourself: Your First Window Function (Easy)" →
+  `/app/?challenge=168&src=sql-query-explainer` (`firstQuestion` in
+  `scripts/build-sql-tools.mjs`; title and difficulty read from the bank;
+  the checker and optimizer are unchanged). 168 is the Easy on-ramp to the
+  default example's own idea (ROW_NUMBER over a window) and the question
+  `/vs-sqlbolt/` already names. (2) The Turkish hero, under the two
+  buttons: "İlk soru: İlk Sorgun (Easy)" →
+  `/app/?lang=tr&challenge=91&src=turkce-sql-ogren`; 91 is the first rung
+  of the app's brand-new ladder (`FIRST_RUN_LEVELS`). The hero's
+  "Hemen Başla" button is unchanged (it already opens the app for most
+  readers). Both links are `data-track="cta_first_question"`, text links in
+  the brand purple, never the accent. Guard:
+  `tests/first-question-links.test.js`.
+- **Metric** `first_question_door` (metrics.md, defined in this PR).
+- **Baseline** (Supabase MCP, read-only, 2026-12-02; first `landing_view`
+  per person 11-04 → 12-01, humans by README rule 2):
+
+  | page | human landers | Google | opened app ≤ 1 h | ran ≤ 24 h | solved ≤ 7 d | first-question clicks |
+  |---|---|---|---|---|---|---|
+  | `/sql-query-explainer/` | 14 | 9 | 1 (7%) | 1 | 1 | 0 (no link) |
+  | `/turkce-sql-ogren/` | 16 | 9 | 9 (56%) | 6 | 4 | 0 (no link) |
+
+  Raw (not bot-filtered) opened → solved over 90 days: challenge 91 52%
+  (739 / 1,428), challenge 168 25% (21 / 85) — 168 is a weaker finisher,
+  which is why the read counts runs and solves, not only opens.
+- **Target, stated in advance** (C8's estimate: explainer +1–2 openers a
+  week, Turkish +0–1): in the 28 days after the deploy, **≥ 4 explainer
+  people open challenge 168 from the link** and the page → app rate reaches
+  **≥ 25%**; **≥ 2 Turkish people open challenge 91 from the link** while
+  the page → app rate stays **≥ 45%**.
+- **Falsification:** the explainer has 0 `cta_first_question` clicks at
+  ≥ 12 human landers → a reader who came to explain a query does not want to
+  write one; take the line out and stop adding question links to tool pages.
+  The Turkish page → app rate falls below 40% at ≥ 12 landers → the extra
+  line distracts from the button that worked; take it out.
+- **Confounds, checked before reading:** the queued fold of the three tools
+  into one page (ledger "free SQL tools", Next) — if it ships inside the
+  window, the explainer read is UNREADABLE; any other change to either page
+  in the window; a Google core update. About 4 human landers a week on each page
+  make every rate here small-n: report counts first.
+
 ### pilot seat codes: an institution's people get Pro by one link (`pilotCodes`, 2026-12-01)
 
 - **Claimed** 2026-12-01 · **Ships dark** (`pilotCodes: false`; off = no
@@ -157,7 +208,7 @@ of the verifier and must never be rounded to `FLAT`.
 
 ### the 6-solve ask names the company (2026-11-29)
 
-- **Claimed** 2026-11-29 · **Shipped** dark, flag `companyMilestoneCopy` (flag-queue row 22); the flip is its own PR after A2 walks it · **Read** flip + 28 days, flip + 56 days (the verdict).
+- **Claimed** 2026-11-29 · **Shipped** dark 2026-11-30 (#474), flag `companyMilestoneCopy` (flag-queue row 22); **ON 2026-11-30** in its own PR after A2's production walk (#494, docs/reads/live-qa-2026-11-30.md: correct in both free-quota arms, Stripe and Capital One, the deadline headline still leads, the Capital One gate unchanged, fits 375, no bugs); the clock starts at the deploy of the flip commit · **Read** 2026-12-28 (flip + 28 days), 2027-01-25 (flip + 56 days, the verdict); if the flip lands later, both move by the same delay. Baseline unchanged: 6% (3 of 48). Exclude A2's walk guests of 2026-11-30 from the read.
 - **Go** founder, chat 2026-11-29: "6. çözüm şirket metni: evet" (orchestrator-decisions 2026-11-29).
 - **Change** a person whose `prepTarget.company` has a plan target (`findPlanTarget`: a signed archetype, or ≥ 5 tagged challenges) meets the 6-solve milestone modal with "{solved} of {N} {Company} questions done." as the headline and what of that set is Pro as the first line, said the way the gates decide it (archetype with `companySetGate`: the rest of the set and its mock; quota on: the rest after the 10 free solves; quota off: the locked Hard ones, or today's modal if none). Inside 45 days of the date the deadline headline still leads and the company line opens the body. English and Turkish. Never a readiness number. Prices, plans, trial terms, checkout and CTA unchanged (source guard). `pro_modal_shown` carries `companyCopy` + `companySlug`. Pure half src/utils/milestone-company-copy.js; guards tests/milestone-company-copy.test.js.
 - **Why** (docs/reads/segment-profiles-2026-11-28.md): the milestone is where most company people first see a price, and it converts 6% against 12% at the company-set wall, which already names the company.
