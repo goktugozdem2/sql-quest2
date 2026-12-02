@@ -119,3 +119,76 @@ describe('smoke.yml: superseded pushes cancel; the rollback guard only got wider
     expect(raw).toContain('checkout@v4\n        with:\n          fetch-depth: 0');
   });
 });
+
+// The self-hosted switch (2026-12-02, docs/plans/self-hosted-runner.md). CI and
+// Lighthouse read their runner from the repo variable SELF_HOSTED_LABELS and
+// must fall back to ubuntu-latest when it is unset: the file merges before
+// the VPS runner exists, and deleting the variable is the rollback. Only
+// these two workflows switch — nothing that holds a secret may land on the
+// VPS, and smoke stays on GitHub's network to test production from outside.
+describe('the self-hosted switch: SELF_HOSTED_LABELS, ubuntu-latest when unset', () => {
+  const SWITCH = `\${{ fromJSON(vars.SELF_HOSTED_LABELS || '"ubuntu-latest"') }}`;
+  const SWITCHED = { 'ci.yml': ['verify'], 'lighthouse.yml': ['lighthouse'] };
+  const WORKFLOWS = fs.readdirSync(path.join(ROOT, '.github/workflows')).filter(f => /\.ya?ml$/.test(f));
+
+  // What GitHub evaluates: `vars.X || 'literal'` is the literal when the
+  // variable is unset (an empty string), then fromJSON parses it.
+  const resolve = (expr, vars) => {
+    const m = expr.match(/^\$\{\{\s*fromJSON\(vars\.([A-Z_]+)\s*\|\|\s*'([^']*)'\)\s*\}\}$/);
+    if (!m) return expr; // a plain label
+    return JSON.parse(vars[m[1]] || m[2]);
+  };
+
+  for (const [file, jobs] of Object.entries(SWITCHED)) {
+    const wf = parseYaml(`.github/workflows/${file}`);
+    it(`${file}: every job reads the switch`, () => {
+      expect(Object.keys(wf.jobs)).toEqual(jobs);
+      for (const j of jobs) expect(wf.jobs[j]['runs-on'], `${file} ${j}`).toBe(SWITCH);
+    });
+    it(`${file}: unset variable → ubuntu-latest; set → the VPS labels`, () => {
+      for (const j of jobs) {
+        expect(resolve(wf.jobs[j]['runs-on'], {})).toBe('ubuntu-latest');
+        expect(resolve(wf.jobs[j]['runs-on'], { SELF_HOSTED_LABELS: '' })).toBe('ubuntu-latest');
+        expect(resolve(wf.jobs[j]['runs-on'], { SELF_HOSTED_LABELS: '["self-hosted","linux","sqlquest"]' }))
+          .toEqual(['self-hosted', 'linux', 'sqlquest']);
+      }
+    });
+    it(`${file}: takes no secret beyond github.token`, () => {
+      expect(read(`.github/workflows/${file}`)).not.toMatch(/secrets\./);
+    });
+  }
+
+  it('no other workflow can be moved onto the VPS by the variable', () => {
+    const users = WORKFLOWS.filter(f => read(`.github/workflows/${f}`).includes('SELF_HOSTED_LABELS'));
+    expect(users.sort()).toEqual(Object.keys(SWITCHED).sort());
+    for (const f of WORKFLOWS) {
+      if (SWITCHED[f]) continue;
+      expect(read(`.github/workflows/${f}`), f).not.toMatch(/runs-on:.*self-hosted/);
+    }
+  });
+
+  it('smoke stays on a GitHub-hosted runner (it tests production from outside, with secrets)', () => {
+    const wf = parseYaml('.github/workflows/smoke.yml');
+    for (const [name, job] of Object.entries(wf.jobs)) expect(job['runs-on'], name).toBe('ubuntu-latest');
+  });
+
+  it('each switched job checks, by name, for the tools a bare runner may lack', () => {
+    const ci = parseYaml('.github/workflows/ci.yml').jobs.verify.steps;
+    const tools = ci.find(s => s.name === 'Runner tools');
+    expect(ci.indexOf(tools)).toBe(1); // right after checkout, before setup-node
+    expect(tools.if).toBeUndefined();
+    expect(tools.run).toContain('for t in git bash ruby;');
+    const lh = parseYaml('.github/workflows/lighthouse.yml').jobs.lighthouse.steps;
+    const chrome = lh.find(s => s.name === 'Runner tools (Chrome, gh)');
+    expect(lh.indexOf(chrome)).toBe(1);
+    expect(chrome.run).toContain('google-chrome google-chrome-stable chromium chromium-browser');
+    expect(chrome.run).toContain('command -v gh');
+  });
+
+  it('the runbook says to register the runner only after the repo is private', () => {
+    const doc = read('docs/plans/self-hosted-runner.md');
+    expect(doc).toMatch(/only after the repo is private/i);
+    expect(doc).toContain('["self-hosted","linux","sqlquest"]');
+    expect(doc).toContain('SELF_HOSTED_LABELS');
+  });
+});

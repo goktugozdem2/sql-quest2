@@ -13,6 +13,13 @@
 #     runs the whole vitest suite — 22 test files read docs — and skips lint,
 #     the build, its validation, the bundle budget and the Python tests.
 #     A push to main always runs everything.
+#
+# Where (2026-12-02): runs-on reads the repo variable SELF_HOSTED_LABELS (a
+# JSON array, e.g. ["self-hosted","linux","sqlquest"]) and falls back to
+# ubuntu-latest when it is unset — so this file is safe on a GitHub-hosted
+# runner today and moves to the founder's VPS runner when the variable is set.
+# Deleting the variable is the rollback. Runbook:
+# docs/plans/self-hosted-runner.md. The job takes no secret.
 name: CI
 
 on:
@@ -27,7 +34,7 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.SELF_HOSTED_LABELS || '"ubuntu-latest"') }}
 
     steps:
       - name: Checkout
@@ -36,6 +43,18 @@ jobs:
           # On a PR, HEAD is the merge commit and HEAD^1 is main: two commits
           # are enough to list what the PR changes.
           fetch-depth: 2
+
+      # GitHub-hosted images carry these; a bare self-hosted runner may not.
+      # The vitest suite shells out to git, bash and ruby (YAML parsing in
+      # the workflow tests). Fail here, by name, rather than deep in a test.
+      - name: Runner tools
+        run: |
+          missing=""
+          for t in git bash ruby; do command -v "$t" >/dev/null || missing="$missing $t"; done
+          if [ -n "$missing" ]; then
+            echo "::error::runner is missing:$missing (see docs/plans/self-hosted-runner.md)"; exit 1
+          fi
+          echo "runner: ${RUNNER_NAME} (${RUNNER_ENVIRONMENT:-unknown})"
 
       - name: Docs-only pull request?
         id: scope
