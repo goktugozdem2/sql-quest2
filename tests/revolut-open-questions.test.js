@@ -27,7 +27,20 @@ describe('Revolut page: the open-questions card', () => {
     expect(sources).toContain('https://prachub.com/interview-experiences/revolut-data-analyst-interview-experience-a-brutal-four-question-sql-round');
     expect(sources).toMatch(/interview February 2026, published 25 August 2026, read 2 December 2026/);
     expect(sources).toContain('https://theloop.interviewquery.com/r/revoluts-live-sql-round-gives-you-three-tables-four-questions');
-    expect(sources).toMatch(/7 April 2026, read 2 December 2026/);
+    expect(sources).toMatch(/published 7 April 2026, no interview date given; read 2 December 2026/);
+  });
+
+  it('dates each source by what it states (Q1 FAIL on #518, 12-02)', () => {
+    // The Loop states a publish date, not an interview date, and is a report
+    // about a candidate, not the candidate's own account.
+    const intro = (html.slice(html.indexOf('How the interview runs (sourced)')).match(/As described publicly in[^<]*/) || [''])[0];
+    for (const text of [intro, card]) {
+      expect(text).not.toMatch(/first-hand/i);
+      expect(text).not.toMatch(/interviews? in [A-Z][a-z]+ and April 2026/);
+      expect(text).not.toMatch(/\(April 2026\)/);
+    }
+    expect(intro).toMatch(/interview February 2026\) and a report on another candidate published April 2026/);
+    expect(card).toMatch(/A report on another candidate, published April 2026/);
   });
 
   it('states no length for the live round', () => {

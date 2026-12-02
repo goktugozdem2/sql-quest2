@@ -1682,8 +1682,10 @@ of the verifier and must never be rounded to `FLAT`.
   it (PracHub, interview Feb 2026, published 2026-08-25), three tables, two
   questions with one answer and two open ones (judge a plan launch, then
   query it; turn "suspicious" into rules, then query them), a case round
-  next; corroborated by Interview Query's The Loop (2026-04-07: three
-  tables, four questions, watched live). Both re-fetched 2026-12-02 (200;
+  next; corroborated by Interview Query's The Loop (a report on another
+  candidate, published 2026-04-07, no interview date given: three tables,
+  four questions, watched live). Revised 12-02 after the Q1 FAIL: the page
+  no longer calls The Loop first-hand or dates its interview. Both re-fetched 2026-12-02 (200;
   prachub.com is outside the cloud network, read through the Apify
   fetcher). Shapes in our words; no length stated (IQ's own pages say 45
   and 60). The intro and the Sources line name both accounts with URLs and

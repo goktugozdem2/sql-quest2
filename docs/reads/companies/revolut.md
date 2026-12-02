@@ -54,7 +54,8 @@ PracHub's Revolut Data Scientist filter returns no reports.
 
 Re-read 2026-12-02 (C5, Apify web-fetch; WebFetch and curl cannot reach
 prachub.com from the cloud): **R3** 200, published 2026-08-25, interview
-Feb 2026, text as summarised below; **R7** 200, 2026-04-07, the public
+Feb 2026, text as summarised below; **R7** 200, published 2026-04-07 (no interview
+date on the page; a third-person report), the public
 opening only (three tables, four questions, live, ran out of time on the
 fourth; 45 minutes in its title). Both now cited on the page's fourth
 rounds card.
