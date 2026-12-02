@@ -337,7 +337,7 @@ export const SOURCED_SLUGS = new Set([
   ...Object.keys(SOURCED_FORMATS), // older pages given a sourced format section
 
   'capital-one', // dated Blind reports 2021-2025 + prep guides Aug 2025 - Feb 2026
-  'revolut',     // interviewquery guide, 27 candidate reports stamped Q3 2026
+  'revolut',     // interviewquery guide (27 reports, Q3 2026) + PracHub Feb 2026 and The Loop Apr 2026 accounts (re-read 2026-12-02)
 ]);
 
 export function provenanceBlock({ slug, name }) {

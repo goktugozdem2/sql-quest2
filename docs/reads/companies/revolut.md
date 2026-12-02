@@ -52,6 +52,13 @@ Interview Query — 429 (not attempted again after the first 429 of the run);
 Glassdoor — 403 on the run's one Glassdoor fetch (Monzo), not attempted here.
 PracHub's Revolut Data Scientist filter returns no reports.
 
+Re-read 2026-12-02 (C5, Apify web-fetch; WebFetch and curl cannot reach
+prachub.com from the cloud): **R3** 200, published 2026-08-25, interview
+Feb 2026, text as summarised below; **R7** 200, 2026-04-07, the public
+opening only (three tables, four questions, live, ran out of time on the
+fourth; 45 minutes in its title). Both now cited on the page's fourth
+rounds card.
+
 Source families (for independence): **Revolut** (R1) · **PracHub** (R3, R4,
 R8) · **Interview Query** (R5, R5a, R6, R7) · **Dataford** (R9, probably
 derived from IQ) · **aced.io** (R11, R13; new 2026-11-30). PracHub now also
