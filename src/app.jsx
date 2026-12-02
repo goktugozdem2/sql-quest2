@@ -7260,8 +7260,9 @@ function SQLQuest() {
   // purchase-user stash survives navigation.
   const checkoutStartedAtRef = useRef(0);
   // The 7-day trial (checkoutTrial, founder's Go 2026-10-01): offered when
-  // both checkout flags are on and this record has had no trial. The plan
-  // cards and the line under them read this; so does pro_modal_shown.
+  // both checkout flags are on and this record has had no trial — and never
+  // to an India-priced person while `indiaPayNow` is on (2026-11-30). The
+  // plan cards and the line under them read this; so does pro_modal_shown.
   const trialOfferOn = useMemo(() => {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || 'null'); } catch (_) { /* no record */ }
@@ -7269,8 +7270,10 @@ function SQLQuest() {
       sessionsOn: window.FF?.feature?.('checkoutSessions') === true,
       trialOn: window.FF?.feature?.('checkoutTrial') === true,
       userData: d,
+      region: priceRegion,
+      indiaPayNow: window.FF?.feature?.('indiaPayNow') === true,
     });
-  }, [currentUser, showProModal]);
+  }, [currentUser, showProModal, priceRegion]);
   // The Pro modal's order (2026-10-08, PLAN item 2): plans first or today's
   // order, half of browsers by aid when `modalPlansFirst` is on.
   // src/utils/modal-layout.js; guards tests/modal-layout.test.js.
@@ -7308,7 +7311,7 @@ function SQLQuest() {
     // Server-created session (checkoutSessions) or the Payment Link. A
     // fallback re-enters with linkFallback and does not count a second click.
     const sessionsOn = !opts.linkFallback && window.FF?.feature?.('checkoutSessions') === true;
-    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan });
+    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true });
     if (!opts.linkFallback) {
       trackActivationEvent('pro_checkout_clicked', { plan, email: email || null, modalReason: proModalReasonLabel(proModalReason), patternSlug: proModalReason?.patternSlug || null, linkSrc: proModalReason?.linkSrc || null, priceRegion, via: sessionsOn ? 'session' : 'link', trial });
     }
@@ -29791,9 +29794,15 @@ RULES:
       {paymentSuccessModal}
 
       {/* Guest Signup Prompt Modal */}
+      {/* The overlay scrolls and the card centres with my-auto (A2 live QA
+          2026-12-01): at 375x667 the pilot card is ~886 px tall and a
+          non-scrolling items-center overlay put "Continue as guest", its only
+          close control, below the screen. my-auto centres the card when it
+          fits and top-aligns it when it does not, so nothing is cut off at
+          either end. tests/signup-prompt-scroll.test.js */}
       {showSignupPrompt && pathLayerOk(pathSignupLayer) && (
-        <div data-layer={pathSignupLayer} className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => setShowSignupPrompt(false)}>
-          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md" onClick={e => e.stopPropagation()}>
+        <div data-layer={pathSignupLayer} data-testid="signup-prompt-overlay" className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-4 overflow-y-auto" onClick={() => setShowSignupPrompt(false)}>
+          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md my-auto" onClick={e => e.stopPropagation()}>
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
                 {(signupPromptReason === 'pro_purchase' || signupPromptReason === 'pilot') ? '👑' : signupPromptReason === 'first_challenge' ? '🎉' : '💪'}
@@ -29942,6 +29951,8 @@ RULES:
               </button>
             )}
             <button
+              type="button"
+              data-testid="signup-prompt-continue-guest"
               onClick={() => setShowSignupPrompt(false)}
               className="w-full mt-3 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm transition-all"
             >

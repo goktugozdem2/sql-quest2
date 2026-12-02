@@ -21,7 +21,7 @@
   <!-- Turkish landing page (43% of traffic from Türkiye — primary localization) -->
   <url>
     <loc>https://sqlquest.app/turkce-sql-ogren/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
     <xhtml:link rel="alternate" hreflang="tr" href="https://sqlquest.app/turkce-sql-ogren/" xmlns:xhtml="http://www.w3.org/1999/xhtml"/>
@@ -711,7 +711,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/sql-query-explainer/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
