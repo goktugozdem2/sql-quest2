@@ -23,7 +23,14 @@
 # baseline. A scheduled failure opens or comments one issue labelled
 # `lighthouse`: no PR shows the result any more, so the issue is the signal.
 #
-# tests/lighthouse-ci.test.js pins all of the above.
+# Where (2026-12-02): runs-on reads the repo variable SELF_HOSTED_LABELS and
+# falls back to ubuntu-latest when it is unset (same switch as ci.yml). Chrome
+# is the system Chrome on both: preinstalled on GitHub's image, installed once
+# on the VPS (docs/plans/self-hosted-runner.md); lhci finds it on PATH. The job
+# gets only github.token, as before.
+#
+# tests/lighthouse-ci.test.js pins all of the above; the runner switch is
+# pinned in tests/actions-minutes.test.js.
 name: Lighthouse
 
 on:
@@ -48,10 +55,28 @@ concurrency:
 
 jobs:
   lighthouse:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.SELF_HOSTED_LABELS || '"ubuntu-latest"') }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+
+      # GitHub-hosted images carry Chrome and gh; a bare self-hosted runner
+      # may not. lhci (chrome-launcher) looks for these names on PATH, or
+      # CHROME_PATH; gh files the scheduled-failure issue.
+      - name: Runner tools (Chrome, gh)
+        run: |
+          chrome="${CHROME_PATH:-}"
+          for c in google-chrome google-chrome-stable chromium chromium-browser; do
+            [ -n "$chrome" ] && break
+            chrome=$(command -v "$c" || true)
+          done
+          missing=""
+          [ -n "$chrome" ] || missing="$missing chrome"
+          command -v gh >/dev/null || missing="$missing gh"
+          if [ -n "$missing" ]; then
+            echo "::error::runner is missing:$missing (see docs/plans/self-hosted-runner.md)"; exit 1
+          fi
+          echo "runner: ${RUNNER_NAME} (${RUNNER_ENVIRONMENT:-unknown}), chrome: $chrome ($("$chrome" --version 2>/dev/null || echo '?'))"
 
       - uses: actions/setup-node@v4
         with:
