@@ -18,6 +18,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadQuestionBank } from './question-slugs.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SITE = 'https://sqlquest.app';
@@ -116,6 +117,12 @@ const TOOLS = {
     sub: 'Paste a query and read it clause by clause, in the order the database actually runs it — CTEs, joins, grouping, window functions and all.',
     description: 'Free SQL query explainer: paste any SELECT and get a plain-English, step-by-step explanation in execution order — CTEs, JOINs, GROUP BY, HAVING, window functions, CASE. Runs in your browser.',
     button: 'Explain query',
+    // Lever 3 (C8 read 2026-12-02): a named first question under the
+    // explanation, so a reader can run one instead of meeting a generic app
+    // link 2 screens down. 168 is the Easy on-ramp to the default example's
+    // own idea (ROW_NUMBER over a window); title and difficulty come from the
+    // bank, so a rename cannot leave the page naming a question that is gone.
+    firstQuestion: { id: 168, measures: 'one value computed across rows and shown next to each row, the idea ROW_NUMBER and RANK are built on' },
     faq: [
       ['What order does SQL run a query in?', 'FROM and the joins first, then WHERE, GROUP BY, HAVING, then SELECT (including window functions), DISTINCT, ORDER BY and LIMIT. That is why a SELECT alias cannot be used in WHERE, and why a window function cannot be filtered in the same query that computes it.'],
       ['Does the explainer send my query to an AI?', 'No. The explanation is produced in your browser from the structure of the query, so it works offline and nothing leaves the page.'],
@@ -211,6 +218,23 @@ const breadcrumb = (name, url) => ({ '@context': 'https://schema.org', '@type': 
   ...(name ? [{ '@type': 'ListItem', position: 3, name, item: url }] : []),
 ] });
 
+let BANK = null;
+export function firstQuestionFor(slug) {
+  const fq = TOOLS[slug]?.firstQuestion;
+  if (!fq) return null;
+  BANK = BANK || loadQuestionBank().bank;
+  const c = BANK.find(x => x.id === fq.id);
+  if (!c) throw new Error(`[sql-tools] ${slug}: first question ${fq.id} is not in the bank`);
+  return { id: c.id, title: c.title, difficulty: c.difficulty, measures: fq.measures, href: `/app/?challenge=${c.id}&amp;src=${slug}` };
+}
+
+function firstQuestionBlock(slug) {
+  const q = firstQuestionFor(slug);
+  if (!q) return '';
+  return `
+  <p style="margin-top:16px;padding:12px 0;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">Try one yourself:</strong> <a href="${q.href}" data-track="cta_first_question" style="color:#c084fc;">${esc(q.title)}</a> (${esc(q.difficulty)}): ${esc(q.measures)}. It runs in the browser, free, no sign-up.</p>`;
+}
+
 export function renderTool(slug) {
   const t = TOOLS[slug];
   const url = `${SITE}/${slug}/`;
@@ -233,7 +257,7 @@ export function renderTool(slug) {
     <select id="ex" aria-label="Load an example query"><option value="">Load an example…</option>${EXAMPLES.map(([n], i) => `<option value="${i}">${esc(n)}</option>`).join('')}</select>
     <span class="note">Runs in your browser. Your query is not sent anywhere.</span>
   </div>
-  <div class="res" id="out" aria-live="polite"></div>
+  <div class="res" id="out" aria-live="polite"></div>${firstQuestionBlock(slug)}
 
   <h2 class="fd">What it ${t.kind === 'explainer' ? 'explains' : 'looks for'}</h2>
   <div class="rules">${RULES[t.kind].map(([h, p]) => `<div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('')}</div>

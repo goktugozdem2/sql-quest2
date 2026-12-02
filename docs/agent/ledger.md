@@ -27,6 +27,104 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### India pays now, no trial (`indiaPayNow`, money, 2026-11-30)
+
+- **Claimed** 2026-11-30 · **Ships dark** (`indiaPayNow: false`; the
+  function's `INDIA_PAY_NOW` secret unset — off = today's trial for India,
+  by test) · **Live** on the flip PR, which sets the flag and the function
+  secret on the founder's written go · **Read** when 10 more India-priced
+  people have clicked a plan after the flip, or flip + 28 days, whichever
+  comes first.
+- **Go** not yet. The orchestrator decision 2026-11-30 under the founder's
+  delegation in chat ("hepsine sen karar ver",
+  docs/agent/fleet/orchestrator-decisions.md, "Supersedes (d) above: India
+  gets a pay-now checkout with no trial") built it; A1 REVISE on #499
+  (2026-12-01, docs/agent/fleet/decisions.md) held that it is not the
+  founder's written go on a money flag. Dark until that go.
+- **Change.** A person whose modal `priceRegion` is `IN` sees no "7 days
+  free" card copy and no trial terms ("Billed monthly" / "Billed yearly"),
+  the quota wall's headline drops the trial line, and the plan click asks
+  Stripe for no trial, so the session charges the card at once, on-session.
+  `pro_modal_shown.trialOffered` and `pro_checkout_clicked.trial` are false
+  for them. The function also turns an IN trial off (note
+  `india_pay_now`), whatever the client asks — but only while its secret
+  `INDIA_PAY_NOW` is `"true"` (supabase/functions/_shared/india-pay-now.ts),
+  so deploying the function and flipping the change are separate decisions. Default-region visitors: no
+  change. Pure half `payNowRegion` in src/utils/checkout-session.js; guards
+  tests/india-pay-now.test.js.
+- **Why** (docs/agent/fleet/scorecard-2026-W49.md;
+  docs/reads/india-checkout-2026-11-28.md). 0 of 10 India-priced people who
+  reached a trial session completed it, against 9 of 20 default-price. A
+  trial charges the card later, off-session; the one India card on record
+  failed both of its off-session charges (attempt 0, no retry). The one India
+  sale (2026-10-01, US$9) was a pay-now session.
+- **Metric** `india_checkout_completion` (metrics.md): India-priced people
+  with a `pro_checkout_clicked` → a `stripe_webhook`
+  `pro_purchase_completed` within 24 h, people.
+- **Baseline** 0 of 10 (session era 09-30 → 11-28, trial on).
+- **Target** ≥ 3 of the next 10 India-priced clickers.
+- **Falsification, stated in advance:** 0 of the next 10 → the trial was not
+  the blocker; try M-03 (a one-time India pass the buyer pays while present)
+  instead. 1–2 of 10 → MOVED; keep it and read the renewal below.
+- **Known limit.** A pay-now monthly subscription still renews off-session
+  on day 30, and that is the charge that failed for the one India card in
+  November. This change gets the first payment; it does not fix renewals.
+  Read the first India renewal by hand (`invoice.payment_failed` /
+  `pro_purchase_completed` around day 30); if it fails, that also points to
+  M-03.
+- **Confounds.** None planned for India-priced checkout in the read window; the
+  `freeQuotaHoldout` arms both see the same checkout.
+### A named first question on the explainer and the Turkish page (C8 lever 3, 2026-12-02)
+
+- **Claimed** 2026-12-02 · **Shipped** on merge (static pages, no flag) ·
+  **Read** merge + 28 days (2026-12-30 if merged 12-02; move with the merge).
+- **Why.** C8's read of 12-02 (`docs/reads/c8-traffic-2026-12-02.md`, lever
+  3, ranks 2 and 3) found two Google-gaining pages with no link to any
+  question: `/sql-query-explainer/` had one generic app link two screens
+  down (0 clicks on it ever, ledger "free SQL tools"), `/turkce-sql-ogren/`
+  only generic `?lang=tr` links. Neither is under a running read.
+- **Change.** (1) The explainer, under the explanation and above "What it
+  explains": "Try one yourself: Your First Window Function (Easy)" →
+  `/app/?challenge=168&src=sql-query-explainer` (`firstQuestion` in
+  `scripts/build-sql-tools.mjs`; title and difficulty read from the bank;
+  the checker and optimizer are unchanged). 168 is the Easy on-ramp to the
+  default example's own idea (ROW_NUMBER over a window) and the question
+  `/vs-sqlbolt/` already names. (2) The Turkish hero, under the two
+  buttons: "İlk soru: İlk Sorgun (Easy)" →
+  `/app/?lang=tr&challenge=91&src=turkce-sql-ogren`; 91 is the first rung
+  of the app's brand-new ladder (`FIRST_RUN_LEVELS`). The hero's
+  "Hemen Başla" button is unchanged (it already opens the app for most
+  readers). Both links are `data-track="cta_first_question"`, text links in
+  the brand purple, never the accent. Guard:
+  `tests/first-question-links.test.js`.
+- **Metric** `first_question_door` (metrics.md, defined in this PR).
+- **Baseline** (Supabase MCP, read-only, 2026-12-02; first `landing_view`
+  per person 11-04 → 12-01, humans by README rule 2):
+
+  | page | human landers | Google | opened app ≤ 1 h | ran ≤ 24 h | solved ≤ 7 d | first-question clicks |
+  |---|---|---|---|---|---|---|
+  | `/sql-query-explainer/` | 14 | 9 | 1 (7%) | 1 | 1 | 0 (no link) |
+  | `/turkce-sql-ogren/` | 16 | 9 | 9 (56%) | 6 | 4 | 0 (no link) |
+
+  Raw (not bot-filtered) opened → solved over 90 days: challenge 91 52%
+  (739 / 1,428), challenge 168 25% (21 / 85) — 168 is a weaker finisher,
+  which is why the read counts runs and solves, not only opens.
+- **Target, stated in advance** (C8's estimate: explainer +1–2 openers a
+  week, Turkish +0–1): in the 28 days after the deploy, **≥ 4 explainer
+  people open challenge 168 from the link** and the page → app rate reaches
+  **≥ 25%**; **≥ 2 Turkish people open challenge 91 from the link** while
+  the page → app rate stays **≥ 45%**.
+- **Falsification:** the explainer has 0 `cta_first_question` clicks at
+  ≥ 12 human landers → a reader who came to explain a query does not want to
+  write one; take the line out and stop adding question links to tool pages.
+  The Turkish page → app rate falls below 40% at ≥ 12 landers → the extra
+  line distracts from the button that worked; take it out.
+- **Confounds, checked before reading:** the queued fold of the three tools
+  into one page (ledger "free SQL tools", Next) — if it ships inside the
+  window, the explainer read is UNREADABLE; any other change to either page
+  in the window; a Google core update. About 4 human landers a week on each page
+  make every rate here small-n: report counts first.
+
 ### pilot seat codes: an institution's people get Pro by one link (`pilotCodes`, 2026-12-01)
 
 - **Claimed** 2026-12-01 · **Ships dark** (`pilotCodes: false`; off = no

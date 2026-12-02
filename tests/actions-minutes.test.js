@@ -192,3 +192,92 @@ describe('the self-hosted switch: SELF_HOSTED_LABELS, ubuntu-latest when unset',
     expect(doc).toContain('SELF_HOSTED_LABELS');
   });
 });
+
+// The predicate skips the build on a docs-only PR. That is only safe while no
+// step of the build reads a file the predicate accepts (docs/** or a root .md).
+// A0 held #520 on exactly this (2026-12-02): build-alternatives-pages.mjs names
+// files in docs/reads/. It names them for tests/alternatives-pages.test.js and
+// tests/competitor-facts.test.js (which run on docs PRs); the build itself
+// reads none of them. This guard walks the whole build chain — every
+// `node scripts/…` step of `npm run build` and its sub-scripts, the vite
+// configs, and every local module they import — and fails on any string
+// literal that points into docs/ or at a root Markdown file, unless it is in
+// DOCS_NAMED_NOT_READ with the reason. If a build step ever needs a docs file,
+// take that path out of scripts/ci/docs-only.sh in the same commit.
+const DOCS_NAMED_NOT_READ = {
+  // READS: a citation map exported for the tests; the build never opens it.
+  'scripts/build-alternatives-pages.mjs': ['docs/reads/alternatives-facts-2026-09-13.md', 'docs/reads/monetization-competitors-2026-11-22.md'],
+};
+
+function buildChainFiles() {
+  const pkg = JSON.parse(read('package.json')).scripts;
+  const seen = new Set();
+  const files = new Set(['vite.config.js', 'vite.pg-mode.config.js', 'tailwind.config.js']);
+  const expand = (name) => {
+    if (seen.has(name) || !pkg[name]) return;
+    seen.add(name);
+    for (const m of pkg[name].matchAll(/npm run ([\w:-]+)/g)) expand(m[1]);
+    for (const m of pkg[name].matchAll(/node (scripts\/[\w./-]+\.(?:m?js))/g)) files.add(m[1]);
+  };
+  ['build', 'build:validate'].forEach(expand);
+  // Follow relative imports (static and dynamic) out of every file found.
+  const queue = [...files];
+  while (queue.length) {
+    const rel = queue.shift();
+    const src = read(rel);
+    for (const m of src.matchAll(/(?:from|import\(|require\()\s*['"](\.{1,2}\/[^'"]+)['"]/g)) {
+      let dep = path.join(path.dirname(rel), m[1]);
+      if (!/\.(m?js|jsx|json)$/.test(dep)) dep = ['.js', '.mjs', '/index.js'].map(e => dep + e).find(p => fs.existsSync(path.join(ROOT, p))) || dep;
+      if (!/\.(m?js)$/.test(dep) || files.has(dep) || !fs.existsSync(path.join(ROOT, dep))) continue;
+      files.add(dep);
+      queue.push(dep);
+    }
+  }
+  return [...files];
+}
+
+const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
+
+function docsPathsNamed(rel) {
+  const out = [];
+  for (const m of stripComments(read(rel)).matchAll(/(['"`])((?:\.\/)?(?:docs(?:\/[^'"`\s]*)?|[A-Za-z0-9_-]+\.md))\1/g)) {
+    const p = m[2].replace(/^\.\//, '');
+    if (docsOnly([p]) === 'true') out.push(p);
+  }
+  // path.join(ROOT, 'docs', …) and friends
+  for (const m of stripComments(read(rel)).matchAll(/join\([^)]*['"]docs['"]/g)) out.push(m[0]);
+  return out;
+}
+
+describe('a docs-only PR may skip the build only because the build reads no docs', () => {
+  const chain = buildChainFiles();
+
+  it('the walk finds the build chain (the generators, the data bundle, the vite configs)', () => {
+    expect(chain).toContain('scripts/build-alternatives-pages.mjs');
+    expect(chain).toContain('scripts/bundle-data.js');
+    expect(chain).toContain('scripts/build-company-pages.mjs');
+    expect(chain).toContain('vite.config.js');
+    expect(chain.length).toBeGreaterThan(30);
+  });
+
+  it('no build step names a path the docs-only predicate accepts', () => {
+    const hits = chain.flatMap(rel => docsPathsNamed(rel)
+      .filter(p => !(DOCS_NAMED_NOT_READ[rel] || []).includes(p))
+      .map(p => `${rel}: ${p}`));
+    expect(hits).toEqual([]);
+  });
+
+  it('the allowed names are still only named, never opened by the build', () => {
+    for (const [rel, paths] of Object.entries(DOCS_NAMED_NOT_READ)) {
+      const src = stripComments(read(rel));
+      expect(src).not.toMatch(/READS\[/);
+      for (const p of paths) expect(src).toContain(p);
+    }
+  });
+
+  it('Tailwind scans src/ only, never docs/ or the root', () => {
+    const tw = read('tailwind.config.js');
+    const content = tw.match(/content:\s*\[([^\]]*)\]/)[1];
+    expect(content).not.toMatch(/docs|\*\*\/\*\.md|'\.\/\*/);
+  });
+});
