@@ -43,7 +43,10 @@ export function evaluate(m, t = THRESHOLDS) {
       : `no ${DEPLOY_WORKFLOW} run has deployed them for more than ${t.strandedGraceMinutes} minutes`;
     out.push(`${m.strandedCommits} main commit(s) change the site but are not live (oldest ${String(m.oldestStranded).slice(0, 7)}) — ${why}. Production is on ${String(m.liveSha).slice(0, 7)}.`);
   }
-  if (m.smokeLastRuns.length >= t.smokeFailuresInARow && m.smokeLastRuns.slice(0, t.smokeFailuresInARow).every(c => c === 'failure')) {
+  // A cancelled run is a superseded one (smoke.yml cancels on a newer push,
+  // 2026-12-02), not a pass: it neither breaks nor extends a failure streak.
+  const smokeRuns = m.smokeLastRuns.filter(c => c !== 'cancelled' && c !== 'skipped');
+  if (smokeRuns.length >= t.smokeFailuresInARow && smokeRuns.slice(0, t.smokeFailuresInARow).every(c => c === 'failure')) {
     out.push(`The last ${t.smokeFailuresInARow} smoke runs failed.`);
   }
   return out;
@@ -173,7 +176,7 @@ async function collect(repo, token, now = new Date(), env = process.env) {
     ? strandedVerdict({ live, headSha, ...range, runs, now })
     : { strandedCommits: 0, strandedReason: null, oldestStranded: null };
 
-  const smoke = await gh(`/repos/${repo}/actions/workflows/smoke.yml/runs?status=completed&per_page=5`, token);
+  const smoke = await gh(`/repos/${repo}/actions/workflows/smoke.yml/runs?status=completed&per_page=15`, token);
   const smokeLastRuns = (smoke.workflow_runs || []).map(r => r.conclusion);
   return {
     prsLastHour: prs.total_count || 0,
