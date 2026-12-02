@@ -6405,6 +6405,60 @@ SELECT s.company_copy, count(*) people,
 FROM shown s GROUP BY 1 ORDER BY 1;
 ```
 
+## `india_checkout_completion`
+
+**Do India-priced people who click a plan pay?** Defined 2026-11-30 with the
+`indiaPayNow` flag (India pays now, no 7-day trial), before any data.
+Decision: docs/agent/fleet/orchestrator-decisions.md, 2026-11-30, "India
+gets a pay-now checkout with no trial".
+
+- **Population.** People (`coalesce(meta->>'aid', username)`) with a
+  `pro_checkout_clicked` whose `priceRegion = 'IN'`, first such click in the
+  window; the humans-only block of `scripts/scorecard-weekly.sql` (written
+  with `CASE WHEN` / `COALESCE`, never `WHERE NOT (a OR b)` — the NULL trap
+  in docs/reads/india-checkout-2026-11-28.md, "How it was read").
+- **Completed.** A `pro_purchase_completed` with `reason = 'stripe_webhook'`
+  for any username that person's client rows carry, within 24 h of the
+  first India click. `stripe_webhook` is the only money truth. Report
+  `pro_trial_started` separately: after the flip an India session cannot
+  start one, so a row there means the `INDIA_PAY_NOW` secret is not set (or
+  the function was not deployed with the gate).
+- **Window.** From the flip: the PR that sets `indiaPayNow: true` together
+  with the function secret `INDIA_PAY_NOW=true` (the build ships dark, both
+  halves off). If the secret lands later than the client flag, start at the
+  later of the two and say so.
+- **Baseline.** 0 of 10 India-priced people who reached a trial session,
+  2026-09-30 → 2026-11-28 (docs/reads/india-checkout-2026-11-28.md §2; that
+  read counted a trial start as a completion too).
+- **Read.** At 10 India-priced people after the window opens, or
+  flip + 28 days, whichever comes first. Under 5 people by 12-28 → UNREADABLE,
+  extend to 10 people.
+- **Secondary.** `pro_payment_failed {at_checkout: true}` per India person
+  (card declines now land on the session itself, on-session), and
+  `pro_checkout_returned.secondsAway`. Guardrail: the first India renewal at
+  day 30 — an `invoice.payment_failed` there is the off-session problem
+  again.
+
+```sql
+WITH clicks AS (
+  SELECT coalesce(m->>'aid', username) pid, min(created_at) at
+  FROM (SELECT username, created_at, (metadata #>> '{}')::jsonb m FROM pro_events
+        WHERE event = 'pro_checkout_clicked' AND created_at >= :since AND <humans only>) e
+  WHERE m->>'priceRegion' = 'IN'
+  GROUP BY 1
+), names AS (
+  SELECT DISTINCT coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, username
+  FROM pro_events WHERE created_at >= :since - interval '1 minute' AND username IS NOT NULL
+), paid AS (
+  SELECT username, created_at FROM pro_events
+  WHERE event = 'pro_purchase_completed' AND reason = 'stripe_webhook' AND created_at >= :since
+)
+SELECT count(*) india_clickers,
+       count(*) FILTER (WHERE EXISTS (
+         SELECT 1 FROM names n JOIN paid p ON p.username = n.username
+         WHERE n.pid = c.pid AND p.created_at BETWEEN c.at AND c.at + interval '24 hours')) completed
+FROM clicks c;
+```
 
 ## `pilot_activation`
 
