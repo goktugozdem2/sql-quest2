@@ -88,6 +88,53 @@ of the verifier and must never be rounded to `FLAT`.
   round to FLAT.
 - **Not walked:** a real return from Stripe Checkout (no checkout could be
   made in the build session). The flip PR walks one first.
+### India pays now, no trial (`indiaPayNow`, money, 2026-11-30)
+
+- **Claimed** 2026-11-30 · **Ships dark** (`indiaPayNow: false`; the
+  function's `INDIA_PAY_NOW` secret unset — off = today's trial for India,
+  by test) · **Live** on the flip PR, which sets the flag and the function
+  secret on the founder's written go · **Read** when 10 more India-priced
+  people have clicked a plan after the flip, or flip + 28 days, whichever
+  comes first.
+- **Go** not yet. The orchestrator decision 2026-11-30 under the founder's
+  delegation in chat ("hepsine sen karar ver",
+  docs/agent/fleet/orchestrator-decisions.md, "Supersedes (d) above: India
+  gets a pay-now checkout with no trial") built it; A1 REVISE on #499
+  (2026-12-01, docs/agent/fleet/decisions.md) held that it is not the
+  founder's written go on a money flag. Dark until that go.
+- **Change.** A person whose modal `priceRegion` is `IN` sees no "7 days
+  free" card copy and no trial terms ("Billed monthly" / "Billed yearly"),
+  the quota wall's headline drops the trial line, and the plan click asks
+  Stripe for no trial, so the session charges the card at once, on-session.
+  `pro_modal_shown.trialOffered` and `pro_checkout_clicked.trial` are false
+  for them. The function also turns an IN trial off (note
+  `india_pay_now`), whatever the client asks — but only while its secret
+  `INDIA_PAY_NOW` is `"true"` (supabase/functions/_shared/india-pay-now.ts),
+  so deploying the function and flipping the change are separate decisions. Default-region visitors: no
+  change. Pure half `payNowRegion` in src/utils/checkout-session.js; guards
+  tests/india-pay-now.test.js.
+- **Why** (docs/agent/fleet/scorecard-2026-W49.md;
+  docs/reads/india-checkout-2026-11-28.md). 0 of 10 India-priced people who
+  reached a trial session completed it, against 9 of 20 default-price. A
+  trial charges the card later, off-session; the one India card on record
+  failed both of its off-session charges (attempt 0, no retry). The one India
+  sale (2026-10-01, US$9) was a pay-now session.
+- **Metric** `india_checkout_completion` (metrics.md): India-priced people
+  with a `pro_checkout_clicked` → a `stripe_webhook`
+  `pro_purchase_completed` within 24 h, people.
+- **Baseline** 0 of 10 (session era 09-30 → 11-28, trial on).
+- **Target** ≥ 3 of the next 10 India-priced clickers.
+- **Falsification, stated in advance:** 0 of the next 10 → the trial was not
+  the blocker; try M-03 (a one-time India pass the buyer pays while present)
+  instead. 1–2 of 10 → MOVED; keep it and read the renewal below.
+- **Known limit.** A pay-now monthly subscription still renews off-session
+  on day 30, and that is the charge that failed for the one India card in
+  November. This change gets the first payment; it does not fix renewals.
+  Read the first India renewal by hand (`invoice.payment_failed` /
+  `pro_purchase_completed` around day 30); if it fails, that also points to
+  M-03.
+- **Confounds.** None planned for India-priced checkout in the read window; the
+  `freeQuotaHoldout` arms both see the same checkout.
 ### A named first question on the explainer and the Turkish page (C8 lever 3, 2026-12-02)
 
 - **Claimed** 2026-12-02 · **Shipped** on merge (static pages, no flag) ·
