@@ -8,21 +8,21 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-11-30, Monday run)
+### Today (G0, 2026-12-02, scheduled run)
 
-**At the last 30 days' pace 12-10 is missed**; the 12-03 call confirms.
-Three named money items wait on the founder: the 11-24 invoice link (sixth
-day), the failing $29 renewal (`too_expensive`), and India option 1. #474
-(company name in the 6-solve ask) is the one open build on L4.
+**The founder sent all 8 queued notes on 11-30**, the $29 note among them,
+before its retry. Payers / 30 d drop to 1 today. Two events land inside
+12-10: a Stripe-set trial is charged 12-02 04:02 UTC, and the $29 retry ran
+12-01 13:38. At most 3 payers are countable by 12-10 without a new
+purchase. Tomorrow's run makes the 12-03 call on B2's row.
 
 | | Value | As of | Source |
 |---|---|---|---|
-| First charges / 30 d | **2** (trial starts 6) on ~2,090 human visitors | 30 d to 2026-11-26 | B2 scorecard 11-27 |
-| Active subscribers | **4**, MRR $49.58; 1 of them failing renewal since 11-23 | 2026-11-27 / 11-29 | B2; E1 11-29 |
-| Purchases in A3's 11-29 window | 0 (1 checkout click) | 2026-11-29 | A3 |
-| Converted trial, charge open | 1 (India card), no Pro, not back since 11-25 | 2026-11-29 | A3 |
-| Days left | **70** (day 20 of 90) | | |
-| Next checkpoint | **2026-12-10: 4 payers / 30 d**, 10 days away, 3 short | | objectives.md |
+| Payers / 30 d | **1** from 12-02 (2 until the 11-02 monthly left the window) | 2026-12-02 | D2 W49, E1 |
+| Money 11-30 04:00 → 12-01 01:45 UTC | no trial, purchase, cancellation or failure | 2026-12-01 | E1 |
+| Charges due inside 12-10 | Stripe trial 12-02 04:02 UTC; $29 retry 12-01 13:38 UTC (outcome unread); 11-24 invoice open | 2026-12-01 | E1, A3 |
+| Days left | **68** (day 22 of 90) | | |
+| Next checkpoint | **2026-12-10: 4 payers / 30 d**, 8 days away | | objectives.md |
 
 ### The gap
 
@@ -124,6 +124,7 @@ a read date. G0 closes a bet only on its read.
 | 11 | Never promise the trial to someone who has already bought | L4 | #362 | no buyer sees a trial they cannot have | per PR | **merged 11-26** |
 | 13 | `freeQuota` 50/50 holdout on new visitors | L3 | #384 | returns and 6-in-7 up in the no-quota arm without money down | B1, halfway money 12-12, final 2027-01-02 | **merged 11-27; enrolling 11-28 → 12-25** |
 | 15 | Health Check: goal first, a roadmap back, company pages as the door | L1/L2 | #349 | company-door arrivals reach a plan | per PR | **merged 11-29; door needs `goalMeasure`** (A2) |
+| 16 | The 6-solve Pro ask names the person's company | L4 | #474, #495 | modal → plan for interview_company people up from 6% | per PR | **ON 12-01** (A2 walked 11-30) |
 | 14 | A runnable starter on desktop empty-editor opens, 50/50 | L2 | #402, #408 | open → first run up on desktop | per `runnable_starter_split` | **ON 11-27** |
 | 12 | `challenge_left`: how an open with no run ends | L2 (instrument) | #287 | the 45% open → no-run loss gets a reason | B1, after 7 days | **merged 11-26** |
 
@@ -170,6 +171,13 @@ a read date. G0 closes a bet only on its read.
 - **2026-11-30.** The first weekly section is written. A stop rule is set
   on the 11-24 customer's row: it is called lost on 12-03 if the link has
   not gone out.
+- **2026-12-01.** The GitHub MCP tools were retired. This PR is opened with
+  `gh api` REST, and the run is otherwise unchanged. D2's W49 scorecard
+  confirms payers / 30 d drops to 1 on 12-02.
+- **2026-12-02.** The founder's 11-30 send day cleared E1's queue: eight
+  notes went out about fifteen minutes apart, the $29 note before its
+  retry. The rows that stayed open are the ones that need Stripe
+  (India, W2, the invoice link) or a production write (A3-2).
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -187,6 +195,8 @@ a read date. G0 closes a bet only on its read.
 | 2026-11-28 | 2 first charges (30 d to 11-26) | 64 (11-22); 6-in-7 11.3% | six-solvers; the quota wall turns away heavy first sessions (holdout live) | 2 | 2 shipped (1 row partly), 1 dropped (`runSubmitNudge`), 1 not due | `2026-11-29.md` |
 | 2026-11-29 | 2 first charges (30 d to 11-26) | 64 (11-22); runners halved | volume: the Bing family via `/sql-exercises/`; money: India checkout 0 of 10 | 4 | 1 not done (founder, day 5), 1 not due | `2026-11-30.md` |
 | 2026-11-30 | 2 first charges (30 d to 11-26) | 64 (11-22) | money: three named people wait on the founder; L4 build #474 | 3 | 1 shipped (weekly), 2 not done (founder), 1 not due | `2026-12-01.md` |
+| 2026-12-01 | 2 (→ 1 on 12-02) | 64 (11-22); new six-solvers W48 20 | money: the failing $29 subscriber (retry today), three founder items | 4 | 1 shipped (#474 merged), 1 not done (founder), 1 not due | `2026-12-02.md` |
+| 2026-12-02 | 1 (from 12-02) | 64 (11-22) | money: two charges inside 12-10; the call is tomorrow | 3 | 2 shipped ($29 note, flag ON), 1 not done (founder), 1 due 12-03 | `2026-12-03.md` |
 
 ## Weekly
 

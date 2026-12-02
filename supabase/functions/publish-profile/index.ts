@@ -47,7 +47,7 @@
 // Env (already configured):
 //   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',

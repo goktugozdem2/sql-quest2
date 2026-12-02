@@ -50,10 +50,12 @@ import { RUN_SUBMIT_NUDGE_COPY, RUN_SUBMIT_NUDGE_KEY, RUN_SUBMIT_NUDGE_TEST_ID, 
 import { GOAL_PROFILE_KEY, GOAL_GATE_RECHECK_MS, GOAL_GATE_GOALS, TARGET_LEVELS, INDUSTRIES, DEADLINE_PRESETS, industryFor, isoDateInDays, isValidDeadline, missingFields, buildGoalProfile, goalProfileStatus, shouldShowGoalGate, prefillDraft, goalGateEventPayload, readGoalProfile, GOAL_GATE_MAX_DAYS_OUT } from './utils/goal-gate.js';
 import { PLACEMENT_TIERS, placementResult, placementEventPayload, readFirstRunPlacement, seedFloorsFor, seedFloorsFromReadiness, levelForReadiness, placementFromReadiness } from './utils/placement.js';
 import { QUESTIONS as READINESS_QUESTIONS, READINESS_SKILLS, READINESS_RECORD_KEY, companySkillWeights, scoreReadiness, summarizeScores, weakestSkills, readinessRecordFrom, readReadinessRecord } from './data/readiness-questions.js';
+import { companyReadinessAllowed, shownReadinessSummary, linkGoalHandoff } from './utils/health-check.js';
 import { paidWallFor, isColdStart, practiceSolves, previewSwapMatch } from './utils/paid-wall.js';
 import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-price.js';
 import { trialEndingLine } from './utils/trial-ending.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
+import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, clearPendingPilot, pilotAction, redeemPilotCode, isFinalPilotResult, pilotResultLine } from './utils/pilot-code.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
 import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
 import { expandStageChallenges, placementStartIndex as roadmapPlacementStartIndex } from './utils/roadmap.js';
@@ -9693,6 +9695,9 @@ function SQLQuest() {
       // ?interview= excluded for the same reason: its resolver starts guest
       // mode itself and lands on the Interview tab.
       || !!pendingInterviewRef.current
+      // ?pilot= (flag `pilotCodes`) excluded too: its resolver starts guest
+      // mode itself, then asks for an account.
+      || (window.FF?.feature?.('pilotCodes') === true && !!readPilotParam(window.location.search))
       // ?payment=success (Stripe payment-link redirect) excluded too: the
       // payment-success resolver needs to look up the STASHED purchasing
       // identity — minting a fresh guest here would orphan the buyer's Pro.
@@ -13139,6 +13144,9 @@ CRITICAL RULES:
   // The company's skill mix over the check's skills, or null → equal weights.
   const goalMeasureWeightsFor = (company) => {
     if (!company) return null;
+    // Under `healthCheck` the company number is the check's own rule: signed
+    // archetypes only (src/utils/health-check.js); off, today's mirror.
+    if (!companyReadinessAllowed(company, { healthCheck: ftbFlag('healthCheck') })) return null;
     const bank = window.challengesData || challenges || [];
     const w = companySkillWeights({ tags: window.challengeCompanies || {}, challenges: bank, name: company });
     return w.n > 0 ? { n: w.n, weights: w.weights } : null;
@@ -13151,7 +13159,7 @@ CRITICAL RULES:
     if (!rec) return null;
     const ctx = goalMeasureContext();
     const w = goalMeasureWeightsFor(ctx.company);
-    const summary = summarizeScores(rec.scores, w ? w.weights : null);
+    const summary = shownReadinessSummary(rec, { company: ctx.company, weights: w ? w.weights : null, healthCheck: ftbFlag('healthCheck') });
     return {
       stage: 'result', index: 0, correct: [], picked: null,
       result: { overall: summary.overall, weakest: summary.weakest, scores: rec.scores, answered: null },
@@ -13500,16 +13508,20 @@ CRITICAL RULES:
 
   // Off the start screen, a link goal completes the intake from the link and
   // opens the measure in the overlay; on it, the intake carries the goal.
+  // Under `healthCheck` alone (no `goalMeasure`), the check's plan link lands
+  // its date and role the same way and opens nothing else (linkGoalHandoff).
   useEffect(() => {
     const link = linkGoalRef.current;
-    if (!link || !goalMeasureOn() || !currentUser || !dbReady || isSessionLoading) return;
+    const handoff = linkGoalHandoff({ link, goalMeasure: goalMeasureOn(), healthCheck: ftbFlag('healthCheck') });
+    if (!handoff || !currentUser || !dbReady || isSessionLoading) return;
     if (currentChallenge || goalAsk) return;
-    if (showFirstRunStart || showIntake) return;   // the intake renders there with the goal pre-answered
+    if (showIntake) return;   // the intake renders there with the goal (and the check's date and role) pre-answered
+    if (handoff === 'measure' && showFirstRunStart) return;   // the measure follows the intake on the start screen
     linkGoalRef.current = null;
     if (!intakeRecord) {
       completeIntake({ goal: link.goal, goalSource: 'link', company: link.company, level: link.level, date: link.date || null, role: link.role || null });
     }
-    if (goalMeasureStatus) return;
+    if (handoff !== 'measure' || goalMeasureStatus) return;
     setGoalAsk({ stage: 'measure', source: 'link' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser, dbReady, isSessionLoading, currentChallenge, showFirstRunStart, showIntake, intakeRecord]);
@@ -26354,7 +26366,9 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       // Surface the SQL error through the diagnostic layer so users get
       // translated, actionable guidance instead of raw SQLite error text.
       try {
-        const errDiagnosis = (err && err.stateDiagnosis) || diagnoseResult(null, null, err.message);
+        // `dialectFunctionHints` (dark, A3 2026-11-30): a function from another
+        // engine (YEAR, DATEDIFF, DATE_TRUNC…) gets its SQLite form as the hint.
+        const errDiagnosis = (err && err.stateDiagnosis) || diagnoseResult(null, null, err.message, ftbFlag('dialectFunctionHints') ? { functionHints: true } : undefined);
         setChallengeDiagnosis(errDiagnosis);
         setDiagnosisCollapsed(false); // expand fresh diagnosis so user sees it
         // Error patterns (P1): a query that did not run is a habit too.
@@ -26544,6 +26558,103 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     setTimeout(() => openChallenge(target, { fromDeepLink: true }), 100);
     pendingChallengeRef.current = null; // consume once
   }, [isSessionLoading, currentUser]);
+  // ?pilot=<CODE> — a pilot seat code (2026-12-01, flag `pilotCodes`, dark).
+  // An institution's people get Pro for the code's term while it has seats
+  // (docs/plans/pilot-codes.md). The code is read at the first render, kept
+  // in localStorage and taken off the URL, so it survives creating an
+  // account or signing in; the resolver below follows the deep-link rule —
+  // a cold visitor gets guest mode and the effect RETURNS, a guest is asked
+  // for an account (or a sign-in), a registered account redeems through
+  // supabase/functions/redeem-pilot-code (the server grants; the client only
+  // shows what it answered). Pure half src/utils/pilot-code.js; guards
+  // tests/pilot-code.test.js. Above the early returns, like every hook.
+  const pilotCodesOn = window.FF?.feature?.('pilotCodes') === true;
+  const pilotLinkCodeRef = useRef((() => {
+    if (typeof window === 'undefined') return null;
+    return readPilotParam(window.location.search);
+  })());
+  // Whether this load came by the link (then the mount path left guest mode
+  // to this resolver — hasDeepLink); a code kept from an earlier visit waits.
+  const pilotFromLinkRef = useRef(pilotCodesOn && !!pilotLinkCodeRef.current);
+  const [pilotPending, setPilotPending] = useState(() => {
+    try { return readPendingPilot(localStorage, Date.now()); } catch (_) { return null; }
+  });
+  const [pilotNotice, setPilotNotice] = useState(null);
+  const pilotInFlightRef = useRef(false);
+  const pilotGuestStartedRef = useRef(false);
+  const pilotAskedRef = useRef(false);
+  useEffect(() => {
+    const code = pilotLinkCodeRef.current;
+    pilotLinkCodeRef.current = null;
+    if (!pilotCodesOn || !code) return;
+    try {
+      savePendingPilot(localStorage, code, Date.now());
+      window.history.replaceState({}, document.title, window.location.pathname + stripPilotParam(window.location.search) + window.location.hash);
+      setPilotPending(readPendingPilot(localStorage, Date.now()));
+    } catch (_) { /* private mode: nothing kept, nothing redeemed */ }
+    // Never the code itself: the code is the key to the seats.
+    trackActivationEvent('pilot_link_opened', {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const action = pilotAction({
+      flagOn: pilotCodesOn,
+      pending: pilotPending,
+      waitForSession: shouldWaitForSession({ isSessionLoading, currentUser, storage: typeof localStorage !== 'undefined' ? localStorage : null }),
+      currentUser,
+      isGuest,
+      inFlight: pilotInFlightRef.current,
+      fromLink: pilotFromLinkRef.current,
+    });
+    if (action === 'start_guest') {
+      if (!pilotGuestStartedRef.current) {
+        pilotGuestStartedRef.current = true;
+        startGuestMode();
+      }
+      return;
+    }
+    if (action === 'ask_account') {
+      if (!pilotAskedRef.current) {
+        pilotAskedRef.current = true;
+        setPilotNotice({ ...pilotResultLine({ ok: false, reason: 'account_required' }, getCurrentLang()), reason: 'account_required' });
+        // Tournament arm B holds every automatic sign-up ask while its ladder
+        // runs (walk fix B1) and releases it through triggerSignupPrompt; the
+        // line above still offers both ways to an account meanwhile.
+        if (pathUi.holdSignupAsks) pathHeldSignupRef.current = 'pilot';
+        else triggerSignupPrompt('pilot');
+      }
+      return;
+    }
+    if (action !== 'redeem') return;
+    pilotInFlightRef.current = true;
+    const username = currentUser;
+    const code = pilotPending.code;
+    (async () => {
+      const result = await redeemPilotCode({
+        fetchImpl: window.fetch.bind(window),
+        endpoint: `${window.SUPABASE_URL}/functions/v1/redeem-pilot-code`,
+        anonKey: window.SUPABASE_ANON_KEY,
+        code,
+        username,
+        token: sessionTokenFor(username),
+      });
+      pilotInFlightRef.current = false;
+      if (result.ok) {
+        // What the server wrote, shown now; the next load reads it back.
+        setUserProStatus(true);
+        setProType('pilot');
+        setProExpiry(result.proExpiry);
+        setProAutoRenew(false);
+      } else {
+        trackActivationEvent('pilot_redeem_failed', { reason: result.reason });
+      }
+      setPilotNotice({ ...pilotResultLine(result, getCurrentLang()), reason: result.ok ? 'ok' : result.reason });
+      if (isFinalPilotResult(result)) {
+        try { clearPendingPilot(localStorage); } catch (_) {}
+        setPilotPending(null);
+      }
+    })();
+  }, [pilotCodesOn, pilotPending, isSessionLoading, currentUser, isGuest]);
   // ?interview=<id> deep-link resolver (parked by the mount effect, same
   // pattern as ?challenge=). Lands on the Interview tab and hands the mock to
   // startInterview, which applies the Pro gate exactly as the card's Start
@@ -27095,7 +27206,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       const rec = readReadinessRecord(localStorage, { maxAgeDays: STATUS_CHECK_FRESH_DAYS });
       if (rec) {
         const w = goalMeasureWeightsFor(prepTarget.company);
-        readinessRecord = { overall: summarizeScores(rec.scores, w ? w.weights : null).overall, ageDays: rec.ageDays };
+        readinessRecord = { overall: shownReadinessSummary(rec, { company: prepTarget.company, weights: w ? w.weights : null, healthCheck: ftbFlag('healthCheck') }).overall, ageDays: rec.ageDays };
       }
     } catch (_) { readinessRecord = null; }
     return interviewStatusModel({
@@ -29825,19 +29936,27 @@ RULES:
       {paymentSuccessModal}
 
       {/* Guest Signup Prompt Modal */}
+      {/* The overlay scrolls and the card centres with my-auto (A2 live QA
+          2026-12-01): at 375x667 the pilot card is ~886 px tall and a
+          non-scrolling items-center overlay put "Continue as guest", its only
+          close control, below the screen. my-auto centres the card when it
+          fits and top-aligns it when it does not, so nothing is cut off at
+          either end. tests/signup-prompt-scroll.test.js */}
       {showSignupPrompt && pathLayerOk(pathSignupLayer) && (
-        <div data-layer={pathSignupLayer} className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => setShowSignupPrompt(false)}>
-          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md" onClick={e => e.stopPropagation()}>
+        <div data-layer={pathSignupLayer} data-testid="signup-prompt-overlay" className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-4 overflow-y-auto" onClick={() => setShowSignupPrompt(false)}>
+          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md my-auto" onClick={e => e.stopPropagation()}>
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
-                {signupPromptReason === 'pro_purchase' ? '👑' : signupPromptReason === 'first_challenge' ? '🎉' : '💪'}
+                {(signupPromptReason === 'pro_purchase' || signupPromptReason === 'pilot') ? '👑' : signupPromptReason === 'first_challenge' ? '🎉' : '💪'}
               </div>
               <h2 className="text-2xl font-bold text-[#F2F0EA] mb-2">
-                {signupPromptReason === 'pro_purchase' ? i18n_t('pro', 'payGuestSignupTitle') : signupPromptReason === 'first_challenge' ? 'Great job!' : (signupPromptReason === 'ai_limit' && ftbFlag('aiLimitAskCopy')) ? 'More AI help with a free account' : 'You\'re on fire!'}
+                {signupPromptReason === 'pro_purchase' ? i18n_t('pro', 'payGuestSignupTitle') : signupPromptReason === 'pilot' ? i18n_t('pilot', 'signupTitle') : signupPromptReason === 'first_challenge' ? 'Great job!' : (signupPromptReason === 'ai_limit' && ftbFlag('aiLimitAskCopy')) ? 'More AI help with a free account' : 'You\'re on fire!'}
               </h2>
               <p className="text-gray-300">
                 {signupPromptReason === 'pro_purchase'
                   ? i18n_t('pro', 'payGuestSignupBody')
+                  : signupPromptReason === 'pilot'
+                    ? i18n_t('pilot', 'signupBody')
                   : signupPromptReason === 'first_challenge'
                     ? 'You just solved your first challenge!'
                     : (signupPromptReason === 'ai_limit' && ftbFlag('aiLimitAskCopy'))
@@ -29961,7 +30080,21 @@ RULES:
               </button>
             </form>
             
+            {/* A pilot code (flag `pilotCodes`) may belong to someone who
+                already has an account and arrived signed out. */}
+            {signupPromptReason === 'pilot' && (
+              <button
+                type="button"
+                data-testid="pilot-signup-sign-in"
+                onClick={() => { setShowSignupPrompt(false); setAuthMode('login'); setShowAuth(true); }}
+                className="w-full mt-3 py-2 text-gray-300 hover:text-[#F2F0EA] text-sm underline underline-offset-2 transition-all"
+              >
+                {i18n_t('pilot', 'haveAccount')}
+              </button>
+            )}
             <button
+              type="button"
+              data-testid="signup-prompt-continue-guest"
               onClick={() => setShowSignupPrompt(false)}
               className="w-full mt-3 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm transition-all"
             >
@@ -34003,7 +34136,7 @@ RULES:
                   <div className="flex items-center justify-between mb-3">
                     <span style={{ color: '#8A8E99' }}>Plan</span>
                     <span style={{ color: '#FFE34D' }}>
-                      {proType === 'lifetime' ? 'Lifetime' : proType === 'annual' ? 'Annual' : 'Monthly'}
+                      {proType === 'lifetime' ? 'Lifetime' : proType === 'annual' ? 'Annual' : proType === 'pilot' ? 'Pilot' : 'Monthly'}
                     </span>
                   </div>
                   {proExpiry && (
@@ -34042,7 +34175,7 @@ RULES:
                 )}
 
                 {/* Cancel/Downgrade Info */}
-                {proType !== 'lifetime' && !proAutoRenew && (
+                {proType !== 'lifetime' && proType !== 'pilot' && !proAutoRenew && (
                   <div className="p-4 mb-6" style={{ background: 'rgba(255,176,32,0.08)', border: '1px solid rgba(255,176,32,0.3)', borderRadius: '6px' }}>
                     <p className="text-sm" style={{ color: '#FFB020' }}>
                       Your subscription will not renew. You'll have Pro access until {new Date(proExpiry).toLocaleDateString()}.
@@ -35121,7 +35254,7 @@ RULES:
                           <>
                             <span className="text-lg font-bold" style={{ color: '#FFE34D' }}>⭐ {i18n_t('common', 'pro')}</span>
                             <span className="px-2 py-0.5 rounded text-xs" style={{ background: 'rgba(255,227,77,0.15)', color: '#FFE34D' }}>
-                              {proType === 'lifetime' ? i18n_t('profile', 'planLifetime') : proType === 'annual' ? i18n_t('profile', 'planAnnual') : i18n_t('profile', 'planMonthly')}
+                              {proType === 'lifetime' ? i18n_t('profile', 'planLifetime') : proType === 'annual' ? i18n_t('profile', 'planAnnual') : proType === 'pilot' ? i18n_t('profile', 'planPilot') : i18n_t('profile', 'planMonthly')}
                             </span>
                           </>
                         ) : (
@@ -35144,7 +35277,7 @@ RULES:
                           ) : ''}
                         </div>
                       )}
-                      {userProStatus && proType !== 'lifetime' && (
+                      {userProStatus && proType !== 'lifetime' && proType !== 'pilot' && (
                         <div className="flex items-center gap-2 mt-2">
                           <span className="text-xs text-gray-500">{i18n_t('profile', 'autoRenewLabel')}</span>
                           <span className={`px-2 py-0.5 rounded text-xs ${proAutoRenew ? 'bg-green-500/20 text-green-400' : 'bg-gray-600 text-gray-400'}`}>
@@ -35642,6 +35775,23 @@ RULES:
             >
               {billingIssue.text}
             </a>
+          </div>
+        )}
+
+        {/* A pilot seat code's answer (2026-12-01, flag `pilotCodes`): one
+            plain line — "Pro is on until <date> — courtesy of <org>." or the
+            server's reason. A status, not an ask: no accent; green marks a
+            grant. A guest gets the two ways to an account beside it. */}
+        {pilotCodesOn && pilotNotice && (
+          <div data-testid="pilot-notice" role="status" className="mb-3 rounded-md px-4 py-2 text-sm flex flex-wrap items-center gap-x-3 gap-y-1" style={{ background: '#16181F', border: '1px solid #2A2E38', borderLeft: `3px solid ${pilotNotice.tone === 'ok' ? '#4ADE80' : '#8A8E99'}`, color: '#F2F0EA' }}>
+            <span>{pilotNotice.text}</span>
+            {pilotNotice.reason === 'account_required' && isGuest && (
+              <>
+                <button type="button" data-testid="pilot-create-account" onClick={() => { setSignupPromptReason('pilot'); setShowSignupPrompt(true); }} className="font-medium underline underline-offset-2" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'createAccount')}</button>
+                <button type="button" data-testid="pilot-sign-in" onClick={() => { setAuthMode('login'); setShowAuth(true); }} className="font-medium underline underline-offset-2" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'signIn')}</button>
+              </>
+            )}
+            <button type="button" aria-label="Dismiss" onClick={() => setPilotNotice(null)} className="ml-auto" style={{ color: '#8A8E99' }}>×</button>
           </div>
         )}
 

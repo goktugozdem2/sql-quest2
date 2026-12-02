@@ -1,14 +1,14 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-11-30",
+  "updated": "2026-12-02",
   "pages": {
     "/": {
-      "hash": "d07a06af84459079",
-      "lastmod": "2026-11-29"
+      "hash": "b5c9c4d1bdecce04",
+      "lastmod": "2026-11-30"
     },
     "/turkce-sql-ogren/": {
-      "hash": "fec849d65f2d45e5",
-      "lastmod": "2026-11-29"
+      "hash": "3f13863d1e62d251",
+      "lastmod": "2026-12-02"
     },
     "/finans-sql/": {
       "hash": "114dce5b85d4e00c",
@@ -55,12 +55,12 @@
       "lastmod": "2026-11-29"
     },
     "/capital-one-sql-interview/": {
-      "hash": "dd42b818dfa60301",
-      "lastmod": "2026-11-29"
+      "hash": "dd1d0b326261d7a5",
+      "lastmod": "2026-12-01"
     },
     "/wise-sql-interview/": {
-      "hash": "eb3b4f4dd87e2d8c",
-      "lastmod": "2026-11-29"
+      "hash": "f8c4512fb7f4b764",
+      "lastmod": "2026-12-01"
     },
     "/apple-sql-interview/": {
       "hash": "b39c1260899400e2",
@@ -147,28 +147,28 @@
       "lastmod": "2026-11-29"
     },
     "/sql-interview-prep/": {
-      "hash": "5754cfd826efc04c",
-      "lastmod": "2026-11-29"
+      "hash": "fcd2b5b0af73bbd8",
+      "lastmod": "2026-11-30"
     },
     "/learn-sql/": {
-      "hash": "e2e9f82afe5df7b5",
-      "lastmod": "2026-11-29"
+      "hash": "157256cc62854f11",
+      "lastmod": "2026-11-30"
     },
     "/for-teams/": {
       "hash": "a8cfdb3719e74414",
       "lastmod": "2026-11-27"
     },
     "/sql-cheat-sheet/": {
-      "hash": "992ed2ff715256bf",
-      "lastmod": "2026-11-29"
+      "hash": "3b6cd97eb7d927d4",
+      "lastmod": "2026-11-30"
     },
     "/sql-tutorial/": {
-      "hash": "b6f5c416d96d6ac7",
-      "lastmod": "2026-11-29"
+      "hash": "8befcf5c43f6ade1",
+      "lastmod": "2026-11-30"
     },
     "/learn-sql-for-beginners/": {
-      "hash": "d004e9ae09470f84",
-      "lastmod": "2026-11-29"
+      "hash": "711df50eabd8db14",
+      "lastmod": "2026-11-30"
     },
     "/sql-find-duplicates/": {
       "hash": "5682291b9ead3642",
@@ -183,8 +183,8 @@
       "lastmod": "2026-11-29"
     },
     "/sql-exercises/": {
-      "hash": "3c1bc72e625352a3",
-      "lastmod": "2026-11-29"
+      "hash": "b2c000cf92f53853",
+      "lastmod": "2026-11-30"
     },
     "/after-the-sql-course/": {
       "hash": "7524488ad210d401",
@@ -431,8 +431,8 @@
       "lastmod": "2026-11-27"
     },
     "/sql-query-explainer/": {
-      "hash": "8dfcfe8b42c6e483",
-      "lastmod": "2026-11-27"
+      "hash": "689f7733deaa5332",
+      "lastmod": "2026-12-02"
     },
     "/sql-query-optimizer/": {
       "hash": "4fbd0594890ddee4",
@@ -1504,103 +1504,103 @@
     },
     "/questions/monthly-spend-per-account/": {
       "hash": "9d2d4526bf7bdfcc",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/transaction-share-by-merchant-category/": {
       "hash": "ce7cf74d5ab715f8",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/signup-month-cohort-spend/": {
       "hash": "3dbd2300354e79f9",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/dormant-cards-no-transactions-in-the-last-14-days/": {
       "hash": "c2c1b3df97513fdc",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/top-3-merchants-per-category-by-spend/": {
       "hash": "4feba2927de24b1c",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/chargeback-rate-per-merchant/": {
       "hash": "d760f897a0078d40",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/ticket-size-mix-by-category/": {
       "hash": "b245d5a4d454f822",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/month-over-month-spend-growth-by-category/": {
       "hash": "3cc7b9c0b70a574d",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/peak-rolling-30-day-spend-per-account/": {
       "hash": "12226a665d072db0",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/first-to-second-transaction-latency/": {
       "hash": "14a9186e38695bf9",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/card-spend-by-country/": {
       "hash": "634c6bb564a7fb07",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/transactions-at-high-risk-merchants/": {
       "hash": "4b3b87b0b0f3e310",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/chargeback-reason-codes-resolved-and-still-open/": {
       "hash": "e3688586457dce98",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/spend-by-day-of-week/": {
       "hash": "a5da61f1c5a9ea8c",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/the-ledgers-first-week-day-by-day/": {
       "hash": "09ebf05c892ab71a",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/cardholders-who-have-never-disputed-a-charge/": {
       "hash": "eebe3e419622aca2",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/spend-and-disputes-per-cardholder-without-the-fan-out/": {
       "hash": "a256b97f4da26b5b",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/busiest-merchants-and-what-a-tie-does-to-the-rank/": {
       "hash": "42b8e3c5b1f818ea",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/each-merchants-share-of-its-category/": {
       "hash": "667b4f5bf78bd251",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/running-total-of-daily-card-spend/": {
       "hash": "f6cb4ff1f0073c0f",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/how-long-has-each-card-been-active/": {
       "hash": "30998efb9e0794ff",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/cards-that-never-spend-at-home/": {
       "hash": "6fe7c02270063c50",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/two-swipes-at-the-same-merchant-inside-a-day/": {
       "hash": "65acebdb4fedf058",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/disputed-spend-by-risk-tier-and-category/": {
       "hash": "d5636843059c94cc",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/how-concentrated-is-the-spend/": {
       "hash": "5dab5cb953161efe",
-      "lastmod": "2026-11-27"
+      "lastmod": "2026-12-01"
     },
     "/questions/card-spend-by-category-august-2026/": {
       "hash": "b20091e08fa35e57",

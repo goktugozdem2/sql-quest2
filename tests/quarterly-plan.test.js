@@ -86,7 +86,8 @@ describe('the release order is enforced by the code, not by memory', () => {
     // proAutoRenew false on a live subscription and deny it the grace window.
     expect(webhook).toMatch(/ONE_TIME_PLANS\s*=\s*new Set\(\["lifetime"\]\)/);
     expect(webhook).toContain('userData.proAutoRenew = !ONE_TIME_PLANS.has(planInfo.type)');
-    expect(proAccess).toMatch(/NON_RENEWING\s*=\s*\['trial'\]/);
+    // 'pilot' (2026-12-01) is a free seat with a fixed term, not a plan that bills.
+    expect(proAccess).toMatch(/NON_RENEWING\s*=\s*\['trial', 'pilot'\]/);
   });
 
   it('no trace of the one-time shape survives anywhere', () => {

@@ -6405,3 +6405,80 @@ SELECT s.company_copy, count(*) people,
 FROM shown s GROUP BY 1 ORDER BY 1;
 ```
 
+
+## `pilot_activation`
+
+**Do the people an institution hands a pilot code to take the seat and
+practise?** Defined 2026-12-01 in the PR that adds pilot seat codes
+(`pilotCodes`, dark), before any data. Decision row:
+docs/agent/fleet/orchestrator-decisions.md, 2026-11-30, "(a) P1 pilots as
+drafted". Runbook: docs/plans/pilot-codes.md.
+
+- **Unit.** One code (`public.pilot_codes`), i.e. one institution's pilot.
+  Never summed across codes: each has its own size and its own send date.
+- **Primary — seats taken.** `pilot_redemptions` rows for the code ÷
+  `pilot_codes.seats`, read **14 days after the code was sent** to the
+  institution (the send date is recorded in `docs/outreach/partners.md`; it
+  is not in the database). `pilot_redemptions` is the truth, service role
+  only. Never count `pro_events.pilot_redeemed` instead: `pro_events` takes
+  anon inserts.
+- **Secondary — practised.** Of the redeemed accounts, the share with at
+  least one `challenge_solved` in the 30 days after their own `redeemed_at`
+  (internal accounts out, shared filters), read 30 days after the 14-day
+  read.
+- **Funnel, for the "why" only.** `pilot_link_opened` (a browser that
+  opened `?pilot=`, no code in it) → `signup_prompt_shown {promptReason:
+  'pilot'}` → `signup_completed` → seat. `pilot_redeem_failed {reason}`
+  names every refusal the app showed (`full`, `expired`, `paid_pro` …).
+- **Guardrail.** Tutor spend: pilot accounts are Pro at the monthly cap
+  (50 a day). The decision row's rule: > 60% of a code's seats taken in its
+  first week, or the tutor budget alarm, caps new pilots at 20 seats.
+- **No baseline:** there has never been a pilot. The first two reads ARE
+  the baseline; the decision row expects about a third of seats.
+
+```sql
+-- seats taken per code (run with the service role)
+SELECT c.org, c.seats, count(r.username) AS redeemed,
+       round(100.0 * count(r.username) / c.seats, 1) AS pct_taken,
+       count(r.username) FILTER (WHERE r.redeemed_at < :sent_at + interval '14 days') AS redeemed_14d
+FROM pilot_codes c LEFT JOIN pilot_redemptions r USING (code)
+WHERE c.code = :code
+GROUP BY c.code, c.org, c.seats;
+
+-- practised within 30 days of their own redemption
+SELECT count(*) AS redeemed,
+       count(*) FILTER (WHERE EXISTS (
+         SELECT 1 FROM pro_events e
+         WHERE e.username = r.username AND e.event = 'challenge_solved'
+           AND e.created_at >= r.redeemed_at AND e.created_at < r.redeemed_at + interval '30 days'
+       )) AS solved_30d
+FROM pilot_redemptions r
+WHERE r.code = :code;
+```
+
+## `first_question_door`
+
+**Does a content page's named first question take its readers into a
+question?** Defined 2026-12-02 in the PR that names one on
+`/sql-query-explainer/` (challenge 168) and `/turkce-sql-ogren/` (challenge
+91), from C8's lever 3 (`docs/reads/c8-traffic-2026-12-02.md`). The company
+pages carry the same click (`cta_first_question`) and are read under
+`company_page_door`; this metric is for the non-company pages.
+
+- **Landing people.** Distinct `coalesce(aid, username)` whose first
+  `landing_view` in the window carries the page's `page` (the slug, no
+  slashes). Human by fleet README rule 2 — the person rules of Query 1 in
+  `scripts/scorecard-weekly.sql` (one matching row marks the whole browser).
+  Report Google landers (`landingSrc` `search:google…`) beside the total.
+- **Page → app.** The same person's `app_opened` within 1 hour of the
+  landing (the `company_page_door` M-02 shape).
+- **Clicked.** A `cta_first_question` row (`reason='landing'`) with the
+  same `page`.
+- **Opened the question.** The same person's `challenge_opened` with
+  `challengeId` = the named id within 1 hour of the click. This is the
+  headline count: people a week who reached the named question from the page.
+- **Ran / solved.** `challenge_first_run` within 24 hours and
+  `challenge_solved` within 7 days, on any challenge.
+- Never sum the two pages: each has its own audience and its own baseline.
+  Below 12 landing people on a page, report the counts and call the rate
+  UNREADABLE.

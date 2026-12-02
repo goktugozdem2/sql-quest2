@@ -30,7 +30,7 @@
 // We accept the floor-level noise as acceptable; tighten if it ever gets
 // abused.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',

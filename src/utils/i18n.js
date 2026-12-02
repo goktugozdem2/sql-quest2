@@ -483,7 +483,7 @@ const TRANSLATIONS = {
       viewReferralHub: 'View Referral Hub →',
       subscriptionTitle: '💳 Subscription',
       planFree: 'Free Plan',
-      planMonthly: 'Monthly', planAnnual: 'Annual', planLifetime: 'Lifetime',
+      planMonthly: 'Monthly', planAnnual: 'Annual', planLifetime: 'Lifetime', planPilot: 'Pilot',
       planValidForever: 'Valid forever',
       planRenewsOn: 'Renews on {date} ({n} days)',
       planExpiresOn: 'Expires on {date} ({n} days)',
@@ -1248,6 +1248,16 @@ const TRANSLATIONS = {
       pro: 'Pro',
       noPlan: 'no plan yet',
     },
+    // Pilot seat codes (2026-12-01, flag `pilotCodes`): the ask a guest
+    // meets after opening /app/?pilot=<CODE>. src/utils/pilot-code.js holds
+    // the result lines.
+    pilot: {
+      createAccount: 'Create a free account',
+      signIn: 'Sign in',
+      signupTitle: 'Your program gave you Pro',
+      signupBody: 'Pilot Pro goes on a signed-in account. Create a free account here, or sign in if you have one, and it turns on right away.',
+      haveAccount: 'Already have an account? Sign in',
+    },
     mockFeedback: {
       readTrap: 'Read this trap in detail →',
       timedOut: 'Time is up',
@@ -1658,7 +1668,7 @@ const TRANSLATIONS = {
       viewReferralHub: 'Davet Merkezi →',
       subscriptionTitle: '💳 Abonelik',
       planFree: 'Ücretsiz Plan',
-      planMonthly: 'Aylık', planAnnual: 'Yıllık', planLifetime: 'Ömür Boyu',
+      planMonthly: 'Aylık', planAnnual: 'Yıllık', planLifetime: 'Ömür Boyu', planPilot: 'Pilot',
       planValidForever: 'Süresiz geçerli',
       planRenewsOn: '{date} tarihinde yenilenir ({n} gün)',
       planExpiresOn: '{date} tarihinde sona erer ({n} gün)',
@@ -2339,6 +2349,13 @@ const TRANSLATIONS = {
       left: 'kaldı',
       pro: 'Pro',
       noPlan: 'henüz plan yok',
+    },
+    pilot: {
+      createAccount: 'Ücretsiz hesap aç',
+      signIn: 'Giriş yap',
+      signupTitle: 'Programınız size Pro verdi',
+      signupBody: 'Pilot Pro giriş yapılmış bir hesaba açılır. Burada ücretsiz bir hesap açın ya da hesabınız varsa giriş yapın; hemen açılır.',
+      haveAccount: 'Hesabınız var mı? Giriş yapın',
     },
     mockFeedback: {
       readTrap: 'Bu tuzağı detaylı oku →',
