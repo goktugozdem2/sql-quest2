@@ -11,6 +11,7 @@ import vm from 'node:vm';
 import Database from 'better-sqlite3';
 import { FOLLOWUPS, followupsBlock, withFollowups, levelLabel, setLabel } from '../scripts/company-followups.mjs';
 import { loadBank, facts } from '../scripts/build-company-pages.mjs';
+import { FIRST_SCREENS } from '../scripts/company-first-screen.mjs';
 
 const read = (rel) => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
@@ -132,7 +133,9 @@ describe('the challenge lists come from the live bank', () => {
   it('every linked challenge outside the Stripe set is waived by id in OFF_SET_LINKS, and only those', () => {
     const ids = new Set([...cfg.groups.flatMap(g => g.ids), ...cfg.ladder.map(s => s.app.id)]);
     const off = [...ids].filter(id => !inSet.has(id)).sort((a, b) => a - b);
-    expect(stripeOffSet().sort((a, b) => a - b)).toEqual(off);
+    // The waiver also holds the first screen's Debug item (2026-12-03), which
+    // is not this block's: it is FIRST_SCREENS.stripe.debugId.
+    expect(stripeOffSet().sort((a, b) => a - b)).toEqual([...off, FIRST_SCREENS.stripe.debugId].sort((a, b) => a - b));
     expect([...ids].filter(id => inSet.has(id)).length).toBeGreaterThanOrEqual(4);
   });
 
