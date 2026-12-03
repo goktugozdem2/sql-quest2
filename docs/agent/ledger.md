@@ -125,6 +125,43 @@ of the verifier and must never be rounded to `FLAT`.
   in the window; a Google core update. About 4 human landers a week on each page
   make every rate here small-n: report counts first.
 
+### the interview debrief: "What did they ask?" after the outcome click (`interviewDebrief`, R1, 2026-12-02)
+
+- **Claimed** 2026-12-02 · **Ships dark** (`interviewDebrief: false`; off =
+  the outcome door does what it did, by test) · **Live** on the flip
+  (flag-queue row 26), together with the founder's first run of
+  `interview-outcome-note` with `&debrief=1` · **Read** 2027-01-15.
+- **Change.** After the outcome door records `passed` or `failed`
+  (`?src=outcome_note&outcome=…`), one inline, skippable card on the screen
+  the person lands on: "What did they ask?" — a textarea (required; an
+  empty answer is not sent), the company read-only from
+  `prepTarget.company`, and the feedback widget's quote consent ("You can
+  quote this on SQL Quest without my name", default off, stamped when
+  ticked, no name). Sent through `submitFeedback` as kind
+  `interview_debrief`, trigger `outcome_note`, context {company, outcome,
+  daysSince} — never the date. Skip, close or send closes it for good for
+  that interview. The email, with `&debrief=1`, says the click is followed
+  by one optional question; "or just reply" stays. Pure half
+  src/utils/interview-debrief.js; guards tests/interview-debrief.test.js.
+- **Why.** Company pages may state a format only from a dated source, and
+  the only first-hand sources we have are the founder's inbox. A person who
+  just sat the screen is the best source there is; the email already asks
+  them to "reply and name the question", and nobody can quote a reply.
+- **Metric** `interview_debrief` (metrics.md): shown → submitted; submitted
+  with consent.
+- **Baseline** 0 — the kind does not exist; 0 `feedback` rows have ever
+  carried `quote_consent = true`; 0 `interview_outcome` rows and 0 outcome
+  notes sent (read 2026-12-02). Reach: 1 registered account has ever had a
+  date on record (44 have a company), so the card's audience is the date
+  capture's output, not this card's.
+- **Target** by 2027-01-15: at least 3 debriefs submitted, at least 1 of
+  them with consent; of people shown, ≥ 40% submit.
+- **Falsification, stated in advance:** 5 or more shown and 0 submitted →
+  the in-app question is the wrong place; turn the flag off and keep the
+  reply. Under 5 shown by the read → `UNREADABLE` (never FLAT): the
+  bottleneck is that almost nobody has a date on record, and the next work
+  is the date capture (`goalNoteDateAsk`, the intake), not this card.
+
 ### pilot seat codes: an institution's people get Pro by one link (`pilotCodes`, 2026-12-01)
 
 - **Claimed** 2026-12-01 · **Ships dark** (`pilotCodes: false`; off = no
