@@ -48,3 +48,7 @@ Three runs in a row found no email target for the money pages: every page about 
 2. **Maintained university guides with a team inbox** (MIT CAPD, Northwestern research computing); offer `/sql-exercises/`.
 3. Money-page targets only when one actually appears (a thread or list that names Capital One / Revolut prep).
 A linkable practice dataset is B3's item, not C3's (decision row 2026-11-28).
+
+## Run log
+
+- 2026-12-03: one run on the founder's ask during the pause (to 2026-12-14). 0 replies, 0 live links, 3 targets / 3 Gmail drafts (NYU Data Services, York Library, Penn Libraries guides → `/sql-exercises/`); type 1 found no educator with a published contact. Details: `docs/reads/backlinks-2026-12.md`.
