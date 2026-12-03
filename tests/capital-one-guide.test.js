@@ -80,7 +80,10 @@ describe('format lines are sourced, never Capital One\'s own words', () => {
     // R1's dossier is where the vendor read is recorded.
     const dossier = read('../docs/reads/companies/capital-one.md');
     expect(dossier).toContain('https://support.codesignal.com/hc/en-us/articles/4407377178647');
-    expect(dossier).toMatch(/70 minutes: 1 coding question \+ 14 quiz questions/);
+    // Refreshed 2026-12-02 from CodeSignal's own DAA documents: 15 items in
+    // 70 minutes, one of them the SQL task (1 coding + 14 quiz, as the page says).
+    expect(dossier).toMatch(/The DAA has three parts, 15 items, 70 minutes:\*\*/);
+    expect(dossier).toMatch(/\(1\) 6 quiz questions[^|]*\(2\) \*\*1 SQL coding task\*\*[^|]*\(3\) 8 quiz questions/);
   });
 
   it('the general-coding line quotes a source the page already cites', () => {
