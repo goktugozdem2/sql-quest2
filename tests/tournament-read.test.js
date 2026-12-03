@@ -106,7 +106,11 @@ describe('tournament-read.sql — source guards', () => {
 const LAUNCH = "timestamptz '2026-12-12 00:00+00'";
 const runnable = (q) => q.split(LAUNCH).join("(now() - interval '60 days')");
 const T0 = 40 * 24; // hours ago: every eligible person's t0
-const at = (hAfterT0, t0 = T0) => `now() - interval '${t0 - hAfterT0} hours'`;
+// Anchored to today's UTC midnight, not now(): second_7d compares UTC calendar
+// days, so with now() a run after 20:00 UTC pushed a2's t0 + 1..4 h solves
+// past midnight and counted them as a second day (CI red 2026-12-03 21:29).
+const DAY0 = "(date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')";
+const at = (hAfterT0, t0 = T0) => `${DAY0} - interval '${t0 - hAfterT0} hours'`;
 const row = (event, reason, username, when, meta) =>
   `('${event}', '${reason}', ${username ? `'${username}'` : 'null'}, ${when}, '${JSON.stringify(meta)}'::jsonb)`;
 const base = { tz: 'Europe/Berlin', landingSrc: 'search:bing' };
