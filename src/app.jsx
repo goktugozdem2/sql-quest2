@@ -43,6 +43,7 @@ import { MOBILE_RUN_BAR_STORAGE_KEY, MOBILE_RUN_BAR_TEST_ID, isNarrowTouch, isSh
 import { MOBILE_ONE_LAYER_STORAGE_KEY, MOBILE_ONE_LAYER_TEST_ID, ONE_LAYER_EXTRAS, isNarrowTouch as oneLayerNarrowTouch, mobileOneLayerDecision, oneLayerPick, oneLayerRelease } from './utils/mobile-one-layer.js';
 import { INTAKE_KEY, INTAKE_GOALS, INTAKE_ROLES, INTAKE_STEPS, INTAKE_COMPANIES, INTAKE_LEVELS, intakeStepsFor, intakeGoalFor, intakeGoalForIntent, nextIntakeStep, isIntakeStepRequired, isIntakeLevel, isValidIntakeDate, buildIntakeRecord, isIntakeComplete, readIntakeRecord, intakeEventPayload, newCoachGoalState, shouldShowIntake } from './utils/onboarding-intake.js';
 import { shouldArmGoalNoteDateAsk, shouldRenderGoalNoteDateAsk } from './utils/goal-note-date-ask.js';
+import { DEBRIEF_DONE_KEY, DEBRIEF_TEXT_MAX, debriefKey, readDoneKeys, addDoneKey, shouldArmDebrief, shouldRenderDebrief, canSubmitDebrief, buildDebriefSubmission, debriefShownEvent, debriefSubmittedEvent, debriefSkippedEvent } from './utils/interview-debrief.js';
 import { COMPANY_ASK_KEY, COMPANY_ASK_TEST_ID, COMPANY_ASK_UNDECIDED, companyAskDecision, normalizeCompanyAskRecord, matchCompanies, isCompanyAskAnswer } from './utils/company-ask.js';
 import { COMPANY_DIRECT_KEY, COMPANY_DIRECT_TEST_ID, companyDirectDecision, isCompanyListArrival } from './utils/company-direct.js';
 import { RUN_SUBMIT_NUDGE_COPY, RUN_SUBMIT_NUDGE_KEY, RUN_SUBMIT_NUDGE_TEST_ID, runSubmitNudgeDecision, runSubmitNudgeEligible, runSubmitNudgeKind } from './utils/run-submit-nudge.js';
@@ -6959,6 +6960,15 @@ function SQLQuest() {
   // email's `goal=interview` answer when no date is on record.
   const [goalNoteDateAsk, setGoalNoteDateAsk] = useState(null);
   const [goalNoteDateInput, setGoalNoteDateInput] = useState('');
+  // The interview debrief (flag interviewDebrief, 2026-12-02): null |
+  // { key, outcome, company, daysSince } — armed by the outcome door after a
+  // passed / failed click. The card's own fields: the answer, the quote
+  // consent (default OFF, stamped when ticked) and the send status.
+  const [interviewDebrief, setInterviewDebrief] = useState(null);
+  const [debriefText, setDebriefText] = useState('');
+  const [debriefConsent, setDebriefConsent] = useState(false);
+  const [debriefConsentAt, setDebriefConsentAt] = useState(null);
+  const [debriefStatus, setDebriefStatus] = useState('idle'); // idle | sending | sent | error
   // The goal gate (founder, 2026-09-25): goal, deadline, target level and
   // industry, all required, asked at every session start and on a ten-minute
   // tick until answered; asked again when the deadline passes. Browser
@@ -13417,6 +13427,14 @@ CRITICAL RULES:
         company: prepTarget.company || null, daysSince: until === null ? null : -until,
       });
       setPrepPreference({ date: null, outcome: { value: outcome, at: new Date().toISOString() } });
+      // The interview debrief (flag interviewDebrief, dark): after a passed or
+      // failed click, one inline card asks what came up. Armed here, with the
+      // date that just came off the record as the browser-local key (never an
+      // event field); src/utils/interview-debrief.js holds the rules.
+      const debriefDone = (() => { try { return localStorage.getItem(DEBRIEF_DONE_KEY); } catch (_) { return null; } })();
+      if (shouldArmDebrief({ flagOn: window.FF?.feature?.('interviewDebrief') === true, outcome, date: prepTarget.date, doneKeys: debriefDone })) {
+        setInterviewDebrief({ key: debriefKey({ outcome, date: prepTarget.date }), outcome, company: prepTarget.company || null, daysSince: until === null ? null : -until });
+      }
     } catch (_) {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -25501,7 +25519,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       flagOn: fbFlag('day2'), sessionRec: fbSessionRef.current,
       askedAt: (() => { try { return localStorage.getItem(FBP_DAY2_KEY); } catch (_) { return 'unreadable'; } })(),
       solvedCount: solvedChallenges.size, inTimedMock: fbInTimedMock(), challengeOpen: !!currentChallenge,
-      overlayOpen: !!(fbPrompt || showProModal || showFeedback || goalAsk || showIntake),
+      overlayOpen: !!(fbPrompt || showProModal || showFeedback || goalAsk || showIntake || interviewDebrief),
     });
     if (!ok) return;
     try { localStorage.setItem(FBP_DAY2_KEY, new Date().toISOString()); } catch (_) {}
@@ -27429,6 +27447,70 @@ RULES:
     trackActivationEvent('offer_ask_answered', { answer });
     setOfferAskOpen(false);
     if (answer === 'yes') setHiredStatus('outcome_link');
+  };
+
+  // ── The interview debrief (2026-12-02, flag interviewDebrief, dark) ──────
+  // "What did they ask?" — one inline, skippable card after the outcome
+  // door records passed / failed. Rendered only where it can be seen (never
+  // under the offer ask, the Pro modal, another prompt or the feedback box;
+  // never in a timed mock). Shown counts once, on sight, and spends the
+  // session's one ask (the feedback prompts' record), so exit_reason / day2
+  // never stack on it. The answer goes through submitFeedback (kind
+  // interview_debrief); events carry no message text. These hooks sit above
+  // the `showAuth` / `dbReady` early returns (CLAUDE.md fragile area 1).
+  const interviewDebriefVisible = shouldRenderDebrief({
+    flagOn: window.FF?.feature?.('interviewDebrief') === true,
+    armed: !!interviewDebrief,
+    inTimedMock: !!activeInterview && !interviewCompleted,
+    overlayOpen: !!(offerAskOpen || showProModal || showFeedback || (fbPrompt && fbPrompt.kind !== 'stuck')),
+    intakeOpen: !!showIntake,
+  });
+  const debriefShownRef = useRef(null);
+  useEffect(() => {
+    if (!interviewDebriefVisible || !interviewDebrief || debriefShownRef.current === interviewDebrief.key) return;
+    debriefShownRef.current = interviewDebrief.key;
+    try {
+      const rec = markPromptShown(fbSessionRef.current || fbTouchSession());
+      fbSessionRef.current = rec;
+      localStorage.setItem(FBP_SESSION_KEY, JSON.stringify(rec));
+    } catch (_) {}
+    trackActivationEvent('interview_debrief_shown', debriefShownEvent(interviewDebrief));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interviewDebriefVisible, interviewDebrief?.key]);
+  // Answered or skipped: this interview is never asked about again here.
+  const debriefMarkDone = (key) => {
+    try { localStorage.setItem(DEBRIEF_DONE_KEY, JSON.stringify(addDoneKey(localStorage.getItem(DEBRIEF_DONE_KEY), key))); } catch (_) {}
+  };
+  const debriefClear = () => {
+    setInterviewDebrief(null);
+    setDebriefText('');
+    setDebriefConsent(false);
+    setDebriefConsentAt(null);
+    setDebriefStatus('idle');
+  };
+  const skipInterviewDebrief = (via) => {
+    const d = interviewDebrief;
+    if (!d || debriefStatus === 'sending') return;
+    if (debriefStatus !== 'sent') trackActivationEvent('interview_debrief_skipped', debriefSkippedEvent({ ...d, via }));
+    debriefMarkDone(d.key);
+    debriefClear();
+  };
+  const submitInterviewDebrief = async () => {
+    const d = interviewDebrief;
+    if (!d || debriefStatus === 'sending' || debriefStatus === 'sent') return;
+    const sub = buildDebriefSubmission({ text: debriefText, company: d.company, outcome: d.outcome, daysSince: d.daysSince, quoteConsent: debriefConsent, quoteConsentAt: debriefConsentAt });
+    if (!sub) return;
+    setDebriefStatus('sending');
+    const ok = await submitFeedback(sub);
+    if (!ok) { setDebriefStatus('error'); return; }
+    trackActivationEvent('interview_debrief_submitted', debriefSubmittedEvent({ outcome: d.outcome, company: d.company, consent: sub.quoteConsent, length: sub.message.length }));
+    debriefMarkDone(d.key);
+    setDebriefStatus('sent');
+    // The thanks stays a moment, then the card goes for good.
+    setTimeout(() => {
+      setInterviewDebrief(cur => (cur && cur.key === d.key ? null : cur));
+      setDebriefText(''); setDebriefConsent(false); setDebriefConsentAt(null); setDebriefStatus('idle');
+    }, PROMPT_THANKS_MS);
   };
 
   // The render of the feature list, placed by `modalLayout` (defined beside
@@ -35878,6 +35960,87 @@ RULES:
             </div>
           );
         })()}
+
+        {/* The interview debrief (2026-12-02, flag interviewDebrief): after a
+            passed / failed click on the outcome note, one inline, skippable
+            card — "What did they ask?" — into the feedback table (kind
+            interview_debrief). Never a modal. The quote consent is the
+            widget's: its own line, default OFF, stamped when ticked, no name.
+            Surface colours; the accent only on Send, the primary CTA
+            (DESIGN.md). */}
+        {interviewDebriefVisible && (
+          <div data-testid="interview-debrief" role="region" aria-label={i18n_t('interviewDebrief', 'title')} className="mb-3 rounded-md px-4 py-3" style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}>
+            {debriefStatus === 'sent' ? (
+              <p className="text-sm" role="status" data-testid="interview-debrief-thanks">{i18n_t('interviewDebrief', 'thanks')}</p>
+            ) : (
+              <>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">{i18n_t('interviewDebrief', 'title')}</p>
+                    <p className="text-xs mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'sub')}</p>
+                  </div>
+                  <button type="button" aria-label="Close" data-testid="interview-debrief-close" onClick={() => skipInterviewDebrief('close')} className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 text-xl leading-none" style={{ color: '#8A8E99' }}>×</button>
+                </div>
+                {interviewDebrief?.company && (
+                  <p className="text-xs mt-2" data-testid="interview-debrief-company">
+                    <span style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'companyLabel')} </span>
+                    <span className="font-semibold">{interviewDebrief.company}</span>
+                  </p>
+                )}
+                <textarea
+                  data-testid="interview-debrief-text"
+                  aria-label={i18n_t('interviewDebrief', 'title')}
+                  value={debriefText}
+                  onChange={(e) => setDebriefText(e.target.value.slice(0, DEBRIEF_TEXT_MAX))}
+                  rows={4}
+                  placeholder={i18n_t('interviewDebrief', 'placeholder')}
+                  className="w-full rounded-md p-3 text-sm mt-2 resize-y outline-none"
+                  style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#F2F0EA' }}
+                />
+                <label className="flex items-start gap-2 mt-2 cursor-pointer select-none" data-testid="interview-debrief-consent">
+                  <input
+                    type="checkbox"
+                    checked={debriefConsent}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      setDebriefConsent(on);
+                      // The moment of consent, not of send; cleared on untick.
+                      setDebriefConsentAt(on ? new Date().toISOString() : null);
+                    }}
+                    className="mt-0.5 w-4 h-4 flex-shrink-0"
+                    style={{ accentColor: '#8A8E99' }}
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-xs">{i18n_t('interviewDebrief', 'consent')}</span>
+                    <span className="block text-[11px] mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'consentHelp')}</span>
+                  </span>
+                </label>
+                {debriefStatus === 'error' && <p className="text-xs mt-2" style={{ color: '#FF6B6B' }}>{i18n_t('interviewDebrief', 'error')}</p>}
+                <div className="flex flex-wrap items-center gap-2 mt-3">
+                  <button
+                    type="button"
+                    data-testid="interview-debrief-send"
+                    disabled={!canSubmitDebrief(debriefText) || debriefStatus === 'sending'}
+                    onClick={submitInterviewDebrief}
+                    className="min-h-[44px] px-4 py-2 text-sm font-bold transition disabled:opacity-40"
+                    style={{ background: '#FFE34D', color: '#0E0F13', borderRadius: '6px' }}
+                  >
+                    {debriefStatus === 'sending' ? i18n_t('interviewDebrief', 'sending') : i18n_t('interviewDebrief', 'send')}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="interview-debrief-skip"
+                    onClick={() => skipInterviewDebrief('skip')}
+                    className="min-h-[44px] px-2 py-2 text-xs underline underline-offset-2"
+                    style={{ color: '#8A8E99' }}
+                  >
+                    {i18n_t('interviewDebrief', 'skip')}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
 
         {/* The quota wall, inline (M-07, 2026-11-22; inline arm, a later hit
             the same day). Not a dialog: no overlay, nothing to swat. The
