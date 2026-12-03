@@ -32,9 +32,14 @@ permissions:
   contents: read
   issues: write
 
+# A newer push cancels the run it supersedes (2026-12-02, Actions minutes):
+# deploy-prod.yml deploys main's HEAD, so an older push's build may never be
+# served and its run would sit out the 10-minute wait-for-deploy ceiling, then
+# test the newer build anyway. Only a push cancels; a schedule or manual run
+# queues behind a running one and is never the cancelling side.
 concurrency:
   group: smoke
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'push' }}
 
 env:
   SMOKE_URL: https://sqlquest.app
@@ -59,7 +64,11 @@ jobs:
       - run: npm ci
 
       # A push that carried a schema or edge-function change is never rolled
-      # back by the bot — the front end may depend on it (plan §3).
+      # back by the bot — the front end may depend on it (plan §3). Since a
+      # newer push cancels an older run (concurrency above), the files of every
+      # commit on main from the last 90 minutes count too: a superseded push's
+      # supabase/ change must still block the rollback. Wider only — this can
+      # turn a rollback off, never on.
       - name: Did this push touch supabase/ or api/
         id: paths
         env:
@@ -74,6 +83,8 @@ jobs:
           else
             changed=$(git show --pretty=format: --name-only "$AFTER")
           fi
+          recent=$(git log --first-parent -m --since='90 minutes ago' --pretty=format: --name-only "$AFTER")
+          changed=$(printf '%s\n%s\n' "$changed" "$recent" | grep -v '^$' | sort -u || true)
           echo "$changed"
           if echo "$changed" | grep -Eq '^(supabase/|api/)'; then
             echo "backend_touched=true" >> "$GITHUB_OUTPUT"
