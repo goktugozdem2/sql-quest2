@@ -67,7 +67,7 @@ export const SOURCED_PAGES = {
   // "as described publicly in September 2026 … Revolut does not publish the
   // format". The registry entry is written and unsigned
   // (src/data/interview-archetypes.js, PENDING_INTERVIEW_ARCHETYPES).
-  'revolut-sql-interview': 'interviewquery guide synthesised from 27 candidate reports stamped Q3 2026, cited on the page',
+  'revolut-sql-interview': 'interviewquery guide synthesised from 27 candidate reports stamped Q3 2026, plus two dated first-hand accounts of the live round (PracHub, The Loop), cited on the page',
   // 2026-09-13: the seven pages generated from the company template
   // (scripts/build-company-pages.mjs). Every format row cites source keys that
   // resolve to a dated source in src/data/company-interviews.js, listed on the
