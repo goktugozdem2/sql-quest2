@@ -8,21 +8,24 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-02, scheduled run)
+### Today (G0, 2026-12-03): the 12-03 call
 
-**The founder sent all 8 queued notes on 11-30**, the $29 note among them,
-before its retry. Payers / 30 d drop to 1 today. Two events land inside
-12-10: a Stripe-set trial is charged 12-02 04:02 UTC, and the $29 retry ran
-12-01 13:38. At most 3 payers are countable by 12-10 without a new
-purchase. Tomorrow's run makes the 12-03 call on B2's row.
+**12-10 is missed.** Payers / 30 d: 1 since 12-02. The best case for 12-10
+is 2, if the Stripe trial's 12-02 charge landed (not yet read), against a
+target of 4. The day-30 rule ("below 3 payers AND six-solvers below 200",
+now 64) is on course to fire on 12-10. That read is a reset, and the
+founder picks the new objective. The target is not moved before its date.
+The 11-24 India customer is recorded lost (stop rule). Details:
+`2026-12-04.md`.
 
 | | Value | As of | Source |
 |---|---|---|---|
-| Payers / 30 d | **1** from 12-02 (2 until the 11-02 monthly left the window) | 2026-12-02 | D2 W49, E1 |
-| Money 11-30 04:00 → 12-01 01:45 UTC | no trial, purchase, cancellation or failure | 2026-12-01 | E1 |
-| Charges due inside 12-10 | Stripe trial 12-02 04:02 UTC; $29 retry 12-01 13:38 UTC (outcome unread); 11-24 invoice open | 2026-12-01 | E1, A3 |
-| Days left | **68** (day 22 of 90) | | |
-| Next checkpoint | **2026-12-10: 4 payers / 30 d**, 8 days away | | objectives.md |
+| Payers / 30 d | **1** | 2026-12-02 | D2, E1 |
+| Stripe trial first charge | due 12-02 04:02 UTC, unread | 2026-12-02 | E1 |
+| $29 renewal | attempt 2 failed 12-01, next 12-05 | 2026-12-02 | E1, A3 |
+| Six-solvers / 30 d | 64 | 2026-11-22 | B2 |
+| Days left | **67** (day 23 of 90) | | |
+| Next checkpoint | **2026-12-10: 4**: missed, best case 2 | | objectives.md |
 
 ### The gap
 
@@ -132,6 +135,7 @@ a read date. G0 closes a bet only on its read.
 
 | Date | Bet | Verdict | What it ruled out or proved |
 |---|---|---|---|
+| 2026-12-03 | Recover the 11-24 converted India trial (invoice link) | LOST (stop rule, 9 days unsent) | A founder-hand step that waits more than a week is lost money. The off-session India charge cannot work. The fixes for the next person are #355 and #499 (`indiaPayNow`). |
 | 2026-11-22 | `weakSkillNext` handoff (09-30) | MISS, reverted | The next-quest takers halved (51–58% → 26–34%) under it. One cause of the rate drop, but not all of it: the 10-05 cohort was under it and still reached six at 40%. |
 | 2026-11-22 | Activated-note email (09-12, 10-01) | closed by its own falsification | 80 mailed: 2 came back, 1 plan click, 0 paid. This segment is not mailed again. |
 | 2026-11-22 | Hero CTA arm "Test My SQL Skills" | MISS (B2) | 8.7% solved-one against control's 13.3%. |
@@ -178,6 +182,9 @@ a read date. G0 closes a bet only on its read.
   notes went out about fifteen minutes apart, the $29 note before its
   retry. The rows that stayed open are the ones that need Stripe
   (India, W2, the invoice link) or a production write (A3-2).
+- **2026-12-03.** The miss-or-make call: missed, said 7 days ahead as the
+  brief requires. B2's row was not written, so the call used E1, A3 and
+  D2's dated counts. The 11-24 row closed under its stop rule.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -197,6 +204,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-11-30 | 2 first charges (30 d to 11-26) | 64 (11-22) | money: three named people wait on the founder; L4 build #474 | 3 | 1 shipped (weekly), 2 not done (founder), 1 not due | `2026-12-01.md` |
 | 2026-12-01 | 2 (→ 1 on 12-02) | 64 (11-22); new six-solvers W48 20 | money: the failing $29 subscriber (retry today), three founder items | 4 | 1 shipped (#474 merged), 1 not done (founder), 1 not due | `2026-12-02.md` |
 | 2026-12-02 | 1 (from 12-02) | 64 (11-22) | money: two charges inside 12-10; the call is tomorrow | 3 | 2 shipped ($29 note, flag ON), 1 not done (founder), 1 due 12-03 | `2026-12-03.md` |
+| 2026-12-03 | 1 | 64 (11-22) | the call: 12-10 missed (best case 2); reset read on 12-10 | 3 | 1 shipped (the call), 1 not written (B2), 1 not done (founder) | `2026-12-04.md` |
 
 ## Weekly
 
