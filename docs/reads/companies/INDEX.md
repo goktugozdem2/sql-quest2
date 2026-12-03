@@ -19,7 +19,7 @@ Impressions / clicks: gsc_daily page slice, 28 days to 2026-11-21.
 
 | company | sector | dossier | confidence of the format | 28-day imp / clk | what is new / older read |
 |---|---|---|---|---|---|
-| Capital One | fintech | **2026-11-22** | high (DA screen shape) | 106 / 9 (+ blog 658 / 39) | CodeSignal's own help page: DAA = 70 min, 14 quiz + 1 coding, CSV in any tool, 200–600, retake 2× in 180 days; DS gets 4 Python tasks / 90 min; BA gets cases. Our mock is 12 + 2. |
+| Capital One | fintech | **2026-12-02** | high (DA screen = CodeSignal DAA, 6 quiz → 1 SQL → 8 quiz) | 106 / 9 (+ blog 658 / 39; to 11-21) | 12-02: CodeSignal's own DAA papers (Aug 2021 + brief): three parts, standard SQL (MySQL/PostgreSQL/MS SQL), stats items; a first-hand Capital One report (interview Oct 2025) matches item for item. Loop after the screen: data challenge + cases (3 DA reports). DS screen high (3 reports); BA no SQL (3). Help Center 403 to WebFetch. |
 | Revolut | fintech | **2026-11-30** | medium (four-question SQL round); high (a case round follows) | 157 / 21 (to 11-28) | 11-30: aced.io Senior DA (Jul 2026) makes "case after the SQL round" high; **new role variant, medium**: Ops Manager + BizOps take-homes with fraud SQL (PracHub Jul, aced Sep 2026); PracHub's second DA page is R3's round twice. Careers page 403. |
 | Stripe | fintech | **2026-11-22** | high (live SQL in DS/DA loops; DS take-home) | 69 / 4 | First dated sources: three candidate reports; HM first round; one-week DS take-home. The page can become sourced. 2026-11-23: + a reconciliation round reported by a candidate (2026-10, one report; low) → challenge 330. |
 | Wise | fintech | **2026-11-22** | high (analyst take-home, first-party) | 206 / 53 | wise.jobs documents the analyst case: 7 days, ~2 h, ≤ 3 h. No source for a "30-minute SQL interview". |
@@ -49,12 +49,12 @@ Impressions / clicks: gsc_daily page slice, 28 days to 2026-11-21.
 | TikTok | consumer | **2026-11-23** | high (SQL in the DS process); platform conflicting | 51 / 0 | Two reports (DS Jun 2026, DE Sep 2025): asked to **read or debug** an existing query. HackerRank (2025 guide) vs SQLPad (Prepfully). The page's "Data Analyst" role and HackerRank row each rest on one source; topic order has no counts. |
 | NVIDIA | datainfra | **2026-11-25** | none (no data-role report readable) | 27 / 0 | PracHub 30 / aced: engineering, QA, PM only. First-party: DS postings name SQL + Python, Databricks, Spark. Page meta, JSON-LD and hero say what NVIDIA "screens for" — unsourced (Tesla pattern). |
 | Databricks | datainfra | **2026-11-22** | first-party for SWE and SA (no SQL round named); none for DS/analyst | 84 / 4 | Databricks' April 2025 prep PDFs: SWE = CoderPad, 4–6 one-hour panels; SA = coding in Python/Scala DataFrames + presentation. No readable data-role report (1point3acres 403). Keep general; "Spark SQL" title is unsourced. |
-| Snowflake | datainfra | **2026-11-22** | first-party for engineering only (SQL not mentioned); none for analyst roles | 132 / 10 | Demand is dialect intent ("snowflake sql practice", all 11 clicks). Analyst reports are on Glassdoor/Blind/IQ, unreadable. Recommendation: no format section. |
+| Snowflake | datainfra | **2026-12-02** | first-party for engineering + all-roles process (no SQL named); low for DS; none for analyst SQL | 132 / 10 (to 11-21) | 12-02: Snowflake's AI rule (careers blog 2026-01-20: no AI on assessments/take-homes, one coding interview in person) and all-roles process (2025-01-01). **Correction:** "consecutive days" is DataDriven's practice item, not a reported question. One DS report (Oct 2025, live Streamlit + SQL); PracHub has 0 DA/DE reports. |
 | OpenAI | ailab | none | — | 22 / 4 | no read |
 | Anthropic | ailab | **2026-11-25** | high (DS recruiter screen = why Anthropic); none for a SQL round | 26 / 2 | First-party, dated: take-homes and live interviews without AI unless told (candidate AI guidance, 2025-07-10) — page-ready. 3 DS reports: CodeSignal coding OA (1), conversion rate from a dataset (1), AI-safety round (2); none describes SQL. |
 | Tesla | industrial | **2026-11-23** | low (nothing page-ready) | 74 / 3 | One DA report (Oct 2025): one SQL question (Fibonacci, recursive CTE), then a panel with a 10-min presentation. tesla.com 403, Glassdoor 403, IQ 429. Page meta/hero say what "Tesla screens for" with no source. |
 
-Money-page refresh 2026-11-30 (weekly since 11-25): Monzo (first dossier), Revolut, Amazon. Wise and Stripe are in open PRs #489 and #424; Capital One and Snowflake are next.
+Money-page refresh 2026-11-30 (weekly since 11-25): Monzo (first dossier), Revolut, Amazon. 2026-12-02: Capital One, Snowflake. Wise and Stripe next (Wise's #489 merged 2026-12-01; Stripe's #424 still open).
 
 Coverage on 2026-11-25: **23 of 34** with a dossier younger than 60 days (second batch: Plaid, Ramp, Morgan Stanley; third: Goldman Sachs, Amazon, Snowflake; fourth: Meta, Google, Shopify, Databricks; fifth: Tesla, TikTok, Apple, Bloomberg; sixth: Netflix, Airbnb, NVIDIA, Anthropic).
 
@@ -85,6 +85,32 @@ re-check monthly.
 7. **Re-tries for batch 4:** datainterview Google DA guide (429 ×2); 1point3acres Shopify and Databricks threads (403) — hand reads more likely to work.
 
 ## Run notes
+
+- **2026-12-02, weekly money-page refresh (Capital One, Snowflake).**
+  WebFetch and WebSearch only, plus plain curl GETs of first-party pages
+  that WebFetch had answered with 200 but rendered empty (Snowflake's
+  careers blog, Phenom), of a page WebFetch had already read (DataDriven,
+  to check wording), and of Snowflake's public Ashby job-board API. No
+  Apify, no other fetcher.
+  - **403:** support.codesignal.com (Help Center article 4407377178647) —
+    final for the run. CodeSignal's two DAA PDFs on discover.codesignal.com
+    (a different document set) answered 200 and carry more than the Help
+    Center page did.
+  - **429:** Interview Query (Snowflake data analyst guide; one fetch).
+  - **Not attempted:** Glassdoor, Blind, datainterview.com, 1point3acres.
+  - **Worked:** PracHub role filters (Capital One DA 4, DS 36, BA 8;
+    Snowflake DA 0, DE 0, DS 1), aced.io experience pages (its company
+    filter again lists other companies at the bottom), capitalonecareers.com,
+    careers.snowflake.com, discover.codesignal.com PDFs (WebFetch saves the
+    PDF; read it with Read).
+  - Lesson: a prep guide's runnable "X-style" example can look like a
+    reported question in a summary. Read the guide's own reported-question
+    list before counting a shape (it cost a wrong count on 11-22).
+  - Lesson: Phenom careers sites (Snowflake) put the article body and its
+    `originalPublishedDate` in the page HTML even when the rendered page is
+    empty.
+  - aced.io dates disagree between the list card and the page ("Oct 2024"
+    vs "2 years ago"); the dossier records both.
 
 - **2026-11-30, weekly money-page refresh (Monzo, Revolut, Amazon).**
   WebFetch and WebSearch only; Monzo's Greenhouse job-board API by plain

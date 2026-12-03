@@ -448,6 +448,62 @@
       "date": "2026-12-02T07:24:00Z",
       "by": "laptop-orchestrator",
       "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/time-series-sql-hardware-interviews/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:29:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/what-is-a-cte-in-sql/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:31:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/where-vs-having/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:32:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/window-functions-tutorial/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:33:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/practice-sql-no-setup/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:35:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-cte-vs-subquery/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:36:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-find-duplicates/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:38:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-interview-questions-data-analyst/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:39:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
     }
   ],
   "unrecorded": [
