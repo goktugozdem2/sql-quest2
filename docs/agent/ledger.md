@@ -1840,6 +1840,57 @@ of the verifier and must never be rounded to `FLAT`.
   result"; #282 dropped from the waiver passes under the old link regex and
   fails "the id is tagged to that company …" under the new one.
 
+### the Revolut page names the open half of the live round: "define it, then write it", from two dated accounts (C5)
+
+- **Claimed** 2026-12-02 · **Shipped** on merge (static page, no flag, no app change) · **Read** 2026-12-30 (28 d) and 2027-01-27 (56 d).
+- **Change** `/revolut-sql-interview/`'s sourced rounds section gets a fourth
+  card: the four-question live round as a dated candidate report describes
+  it (PracHub, interview Feb 2026, published 2026-08-25), three tables, two
+  questions with one answer and two open ones (judge a plan launch, then
+  query it; turn "suspicious" into rules, then query them), a case round
+  next; corroborated by Interview Query's The Loop (a report on another
+  candidate, published 2026-04-07, no interview date given: three tables,
+  four questions, watched live). Revised 12-02 after the Q1 FAIL: the page
+  no longer calls The Loop first-hand or dates its interview. Both re-fetched 2026-12-02 (200;
+  prachub.com is outside the cloud network, read through the Apify
+  fetcher). Shapes in our words; no length stated (IQ's own pages say 45
+  and 60). The intro and the Sources line name both accounts with URLs and
+  dates. Closes B6 routing S3 / R1-5 (`competitors-2026-11-30.md` §7, §8).
+- **Why this one:** rule 3 of the C5 run order. No open C5 PR carries a
+  REVISE or a Q1 FAIL (#424 is held, Stripe, inside the 3-day skip). The
+  customer asks in `customer-voice-2026-11-29.md` are Stripe's (skipped:
+  changed 11-29 by #464, which shipped the follow-up ladder) and product
+  adoption challenges (B3's lane). Wise and Capital One changed 12-01.
+  Revolut's Google position slid 4.5 → 8.0 and clicks 36 → 21 between the
+  11-22 and 11-30 dossier reads, while PracHub ranks on the query with this
+  very report; the page described the round without its open half, which is
+  the part our mock does not drill as written questions.
+- **Metric** `content_funnel`, page `revolut-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window, and the
+  step it should move, `app_opened` / `landing_people`; clicks
+  `cta_revolut_mock` and Pro modals with `linkSrc` `revolut-sql-interview`.
+- **Baseline** the page's 28-day `content_funnel` row to 2026-12-01, read by
+  the laptop from the Monday/Thursday mail (cloud run, no production data;
+  per-page numbers never go in the repo).
+- **Target** at 28 d: `app_opened` / `landing_people` and `cta_revolut_mock`
+  clicks per lander not below the baseline row, and Google page-slice
+  clicks back to ≥ 30 over 28 days (21 in the 11-30 read). At 56 d: ≥ 1
+  trial or purchase from a person whose first landing is this page.
+- **Falsification, written now:** Google clicks on the page slice under 21
+  at 28 d with impressions flat or up → the added sourcing does not win the
+  query back from experience pages; stop adding rows here and try the
+  question-led first screen instead. `cta_revolut_mock` clicks per lander
+  down ≥ 30% → the longer section pushed the mock CTA out of reach; move the
+  card below it. Under 50 landers at 28 d → noise, read at 56 d.
+- **Confound, stated:** a text change on a page whose position was already
+  moving; Google re-crawl timing decides when it can count. The free-quota
+  holdout and the open → first-run A/Bs meet the same people: split by arm.
+- **Guard** `tests/revolut-open-questions.test.js` (the card sits in the
+  sourced section; both sources cited with URL, dates and read date; no
+  round length; none of the source's question text). Breaks: a "45 minutes"
+  in the card and "Ultra" in place of "subscription" each failed their test
+  by name.
+
 ### a founder-led live mock — would people pay for it? (asked by hand)
 
 - **Claimed** 2026-11-22 · **Shipped** as 3 Gmail drafts, written by E1 at
