@@ -251,6 +251,55 @@ export const FIRST_SCREENS = {
     frame: () => 'Snowflake does not publish its SQL questions, and we could not read any report of its analyst round. Two dated reports from its data-engineering interviews name the shapes: an employee who earns more than their manager, a self-join on the manager id (<a href="https://datadriven.io/companies/snowflake/interview" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">DataDriven\'s Snowflake data engineer guide</a>, updated 23 Sep 2026, read 22 Nov 2026), and the employees on at least one project, without listing anyone twice (<a href="https://www.geeksforgeeks.org/?p=1054489" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">a 2023 campus report on GeeksforGeeks</a>, updated 31 Aug 2023, read 22 Nov 2026). Two reports are not a format. Both shapes meet at one trap: a join that repeats a row, and a count that believes it.',
     bugText: cfg => `Line ${cfg.bugLine}: the join makes one row per report, not one per manager. The data has 50 employees and 7 with no manager, so the other 43 are reports, and COUNT(*) counts every one of them. ${cfg.brokenAnswer} is the number of people who have a manager. The answer is ${cfg.fixAnswer}. Ask whether a person has at least one report, which never repeats a row:`,
   },
+  // Stripe (C5, 2026-12-03, B6 routing S6). An older page made sourced by
+  // SOURCED_FORMATS.stripe; the frame cites the Q4 2026 data-analyst report
+  // on Interview Query (iq-da-st), whose examples include merchants ranked by
+  // chargeback rate over the last 30 days, payments joined to disputes.
+  // "Start with" is #280, that shape on our card ledger, a free Medium; the
+  // hero button keeps JOIN with a Filter (its series is pinned). The debug
+  // query is the date window that example needs, and the trap it hides.
+  stripe: {
+    src: 'company-stripe',
+    dataset: 'finans_fraud',
+    sourceKey: 'iq-da-st',
+    firstId: 280,
+    firstLabel: 'Start with',
+    firstMeasures: 'payments joined to disputes, one chargeback rate per merchant. A Q4 2026 data-analyst report names that shape in a Stripe SQL round (sourced below).',
+    setLink: true,
+    // The app's Debug item on the same BETWEEN-on-a-timestamp bug, on logins.
+    debugId: 331,
+    debugSameBug: 'the same BETWEEN on a timestamp, on a week of logins',
+    trapSlug: 'sql-between-timestamp',
+    dataLabel: 'our synthetic card ledger',
+    ask: 'What share of April 2026\'s card transactions were later disputed, in percent?',
+    broken: [
+      'SELECT ROUND(100.0 * COUNT(c.chargeback_id) / COUNT(t.txn_id), 2) AS disputed_pct',
+      'FROM transactions t',
+      'LEFT JOIN chargebacks c ON c.txn_id = t.txn_id',
+      "WHERE t.txn_at BETWEEN '2026-04-01' AND '2026-04-30';",
+    ].join('\n'),
+    bugLine: 4,
+    fix: [
+      'SELECT ROUND(100.0 * COUNT(c.chargeback_id) / COUNT(t.txn_id), 2) AS disputed_pct',
+      'FROM transactions t',
+      'LEFT JOIN chargebacks c ON c.txn_id = t.txn_id',
+      "WHERE t.txn_at >= '2026-04-01' AND t.txn_at < '2026-05-01';",
+    ].join('\n'),
+    brokenAnswer: 3.51,
+    fixAnswer: 3.49,
+    facts: [
+      { text: '1,119 transactions', sql: "SELECT printf('%,d', COUNT(*)) || ' transactions' FROM transactions WHERE txn_at >= '2026-04-01' AND txn_at < '2026-05-01'", expect: '1,119 transactions' },
+      { text: '39 of them were disputed', sql: "SELECT COUNT(*) || ' of them were disputed' FROM chargebacks c JOIN transactions t ON t.txn_id = c.txn_id WHERE t.txn_at >= '2026-04-01' AND t.txn_at < '2026-05-01'", expect: '39 of them were disputed' },
+      { text: 'the 35 transactions made later that day', sql: "SELECT 'the ' || COUNT(*) || ' transactions made later that day' FROM transactions WHERE txn_at >= '2026-04-30' AND txn_at < '2026-05-01'", expect: 'the 35 transactions made later that day' },
+    ],
+    mock: {
+      id: 'metrics-case-round',
+      label: 'the Metrics & Case Round mock',
+      note: 'with the first 3 of its questions free. You define a metric, catch a wrong denominator, read a fraud rate while chargebacks are still arriving, then write the SQL for the metric. It is a general mock, not modelled on Stripe; it is the closest we have to the SQL-inside-a-metric-question the Stripe reports describe.',
+    },
+    frame: (src, name) => `One data-analyst candidate who interviewed at ${name} in Q4 2026 was asked for the merchants with the highest chargeback rates over the last 30 days, payments joined to disputes (<a href="#src-iq-da-st" style="color:#94a3b8;">${esc(src[0])}, ${esc(src[2])}</a>). One report is not a format. But every rate over a date window has the same weak spot: the window.`,
+    bugText: cfg => `Line ${cfg.bugLine}: BETWEEN with a bare end date. txn_at holds a full timestamp, so '2026-04-30' means midnight at the start of 30 April, and the 35 transactions made later that day drop out, one of them disputed. April has 1,119 transactions and 39 of them were disputed, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Close the window with a half-open range:`,
+  },
 };
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

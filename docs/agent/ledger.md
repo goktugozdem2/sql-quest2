@@ -1767,6 +1767,74 @@ of the verifier and must never be rounded to `FLAT`.
   its questions free" fails "is a real, general mock, sold as Pro, with its
   own free count".
 
+### the Stripe page becomes sourced: dated rows, a first screen on the reported shape, the closest Pro mock (C5)
+
+- **Claimed** 2026-12-03 · **Shipped** on merge (static page; the app's company view for Stripe reads "matched" instead of "general", no flag) · **Read** 2026-12-31 (28 d) and 2027-01-28 (56 d).
+- **Change** `/stripe-sql-interview/` gets a sourced format section from
+  `SOURCED_FORMATS.stripe` (`src/data/company-interviews.js`), built on the R1
+  dossier `docs/reads/companies/stripe.md` (2026-11-22) and re-read source by
+  source on 2026-12-03 (`docs/reads/companies/stripe-recheck-2026-12-03.md`).
+  Rows: live SQL in the DS and DA loops (three reports, Oct 2025 – Q4 2026);
+  a first conversation with a hiring or data-science manager (one guide's
+  candidate: 30–45 minutes, no coding); the metric comes first (two reports);
+  the DS take-home and its presentation; one Q4 2026 analyst round
+  (HackerRank, 45 minutes, ~25 for four SQL and metrics questions), worded
+  as one report; "Not stated here": the dialect and whether every team uses
+  the same tool and length. The case-round line under the rows links the
+  Metrics & Case Round mock. A first screen in `FIRST_SCREENS.stripe`: "Start
+  with" #280 Chargeback Rate Per Merchant (free Medium), the shape the Q4 2026
+  report names; the set (36: 4/14/18); readiness; the Pro line with the
+  closest mock; and "Debug this query": April's disputed share with BETWEEN
+  on a timestamp (3.51 broken, 3.49 right), linking Debug 331 and the trap
+  page. The FAQ (both copies) and the prep card stop denying a source.
+  Supersedes #424 (written before first screens moved into the generator).
+- **Why this one:** pick-order step 3, B6 routing S6
+  (`competitors-2026-11-30.md` §8): Stripe has the most competitors of the
+  seven and our page had no sourced section. Step 2 did not override it: the
+  only company request in `customer-voice-2026-11-29.md` is the Stripe user's,
+  and both of its asks were answered on this page by #464/#465/#467. Two of
+  the 12 trial-or-paid people in the 90 days to 11-26 first arrived through
+  `company:Stripe` (`funnel-by-segment-2026-11-26.md`).
+- **Metric** `content_funnel`, page `stripe-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window, and the
+  step it should move, `app_opened` / `landing_people`. Clicks
+  `cta_first_question`, `cta_first_set`, `cta_first_readiness`,
+  `cta_first_mock`, `cta_first_debug`, `cta_case_round`; arrivals with
+  `arrivalSrc` `company-stripe`.
+- **Baseline** the page's 28-day `content_funnel` row to 2026-12-03, read by
+  the laptop from the Monday/Thursday mail (cloud run, no production data;
+  per-page numbers never go in the repo).
+- **Target** at 28 d: ≥ 10% of landers click a `cta_first_*` link, and
+  `app_opened` / `landing_people` above the baseline row. At 56 d:
+  `trial_or_purchase` per 1,000 landers at or above the company-page prior
+  (23), and Google page-slice clicks not below the 28 days before the merge.
+- **Falsification, written now:** under 4% of landers click a first-screen
+  link at ≥ 100 landers → the block does not read as a first step; cut it to
+  "Start with" and the mock. App opens down at ≥ 100 landers → the page grew
+  too long; move the format table below the topic practice. Google clicks
+  down ≥ 30% on the page slice with impressions flat → the snippet suffered;
+  read `gsc_daily`. 0 trials or purchases at 56 d with ≥ 200 landers → the
+  page goes on the B4 kill-rule list. Under 50 landers at 28 d → noise, read
+  at 56 d.
+- **Confound, stated:** the payments-practice block (#464, merged 11-29) is
+  inside the same 28-day window; the app's company view for Stripe changes
+  the same day (`SOURCED_COMPANY_NAMES`). The open → first-run A/Bs, the
+  free-quota holdout and the tournament meet the same people: split by arms.
+- **Guard** `tests/stripe-sourced.test.js` (every source is a dossier row
+  and a row of the 12-03 re-check, read date on the page; interview dates as
+  the reports state them; HackerRank / 45 minutes only in the one-report
+  row; S5, S7, S11, "bug squash", a dialect, a frequency claim never on the
+  page; no denial left; #280 tagged and not Hard; the frame cites a source on
+  the page; the mock's free count is its own; every first-screen link carries
+  `src=company-stripe`). `tests/company-first-screen.test.js` runs the debug
+  query and every number on `finans_fraud`. Breaks caught: "on HackerRank"
+  in the take-home row fails "HackerRank and 45 minutes sit in one row…";
+  "interview Aug 2026" (the publish month) on S4 fails "a PracHub row's
+  interview date is the one the report states…"; `<= '2026-04-30'` in the
+  fix fails "stripe: broken answers 3.51, the fix 3.49…"; `firstId: 298`
+  fails "starts with #280…".
+- **Verdict** _pending_
+
 ### the Stripe page's payments practice: the bank's merchant and dispute questions, and a follow-up ladder (C5)
 
 - **Claimed** 2026-11-29 · **Shipped** on merge (static page, no flag) · **Read** 2026-12-27 (28 d) and 2027-01-24 (56 d).
@@ -1832,6 +1900,57 @@ of the verifier and must never be rounded to `FLAT`.
   solution fails "no ladder result (or the trap's) equals a reference
   result"; #282 dropped from the waiver passes under the old link regex and
   fails "the id is tagged to that company …" under the new one.
+
+### the Revolut page names the open half of the live round: "define it, then write it", from two dated accounts (C5)
+
+- **Claimed** 2026-12-02 · **Shipped** on merge (static page, no flag, no app change) · **Read** 2026-12-30 (28 d) and 2027-01-27 (56 d).
+- **Change** `/revolut-sql-interview/`'s sourced rounds section gets a fourth
+  card: the four-question live round as a dated candidate report describes
+  it (PracHub, interview Feb 2026, published 2026-08-25), three tables, two
+  questions with one answer and two open ones (judge a plan launch, then
+  query it; turn "suspicious" into rules, then query them), a case round
+  next; corroborated by Interview Query's The Loop (a report on another
+  candidate, published 2026-04-07, no interview date given: three tables,
+  four questions, watched live). Revised 12-02 after the Q1 FAIL: the page
+  no longer calls The Loop first-hand or dates its interview. Both re-fetched 2026-12-02 (200;
+  prachub.com is outside the cloud network, read through the Apify
+  fetcher). Shapes in our words; no length stated (IQ's own pages say 45
+  and 60). The intro and the Sources line name both accounts with URLs and
+  dates. Closes B6 routing S3 / R1-5 (`competitors-2026-11-30.md` §7, §8).
+- **Why this one:** rule 3 of the C5 run order. No open C5 PR carries a
+  REVISE or a Q1 FAIL (#424 is held, Stripe, inside the 3-day skip). The
+  customer asks in `customer-voice-2026-11-29.md` are Stripe's (skipped:
+  changed 11-29 by #464, which shipped the follow-up ladder) and product
+  adoption challenges (B3's lane). Wise and Capital One changed 12-01.
+  Revolut's Google position slid 4.5 → 8.0 and clicks 36 → 21 between the
+  11-22 and 11-30 dossier reads, while PracHub ranks on the query with this
+  very report; the page described the round without its open half, which is
+  the part our mock does not drill as written questions.
+- **Metric** `content_funnel`, page `revolut-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window, and the
+  step it should move, `app_opened` / `landing_people`; clicks
+  `cta_revolut_mock` and Pro modals with `linkSrc` `revolut-sql-interview`.
+- **Baseline** the page's 28-day `content_funnel` row to 2026-12-01, read by
+  the laptop from the Monday/Thursday mail (cloud run, no production data;
+  per-page numbers never go in the repo).
+- **Target** at 28 d: `app_opened` / `landing_people` and `cta_revolut_mock`
+  clicks per lander not below the baseline row, and Google page-slice
+  clicks back to ≥ 30 over 28 days (21 in the 11-30 read). At 56 d: ≥ 1
+  trial or purchase from a person whose first landing is this page.
+- **Falsification, written now:** Google clicks on the page slice under 21
+  at 28 d with impressions flat or up → the added sourcing does not win the
+  query back from experience pages; stop adding rows here and try the
+  question-led first screen instead. `cta_revolut_mock` clicks per lander
+  down ≥ 30% → the longer section pushed the mock CTA out of reach; move the
+  card below it. Under 50 landers at 28 d → noise, read at 56 d.
+- **Confound, stated:** a text change on a page whose position was already
+  moving; Google re-crawl timing decides when it can count. The free-quota
+  holdout and the open → first-run A/Bs meet the same people: split by arm.
+- **Guard** `tests/revolut-open-questions.test.js` (the card sits in the
+  sourced section; both sources cited with URL, dates and read date; no
+  round length; none of the source's question text). Breaks: a "45 minutes"
+  in the card and "Ultra" in place of "subscription" each failed their test
+  by name.
 
 ### a founder-led live mock — would people pay for it? (asked by hand)
 
