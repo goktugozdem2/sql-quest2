@@ -746,6 +746,9 @@ touch them.
   gave up leaves no row. Index still missing (`errors-2026-12-01.md`).
   2026-12-02: no failure (4 calls, 4 × 200). Too few calls to call it
   fixed. Index still missing (`errors-2026-12-02.md`).
+  2026-12-03 (day 12-02): a fifth person met it. One of 6 calls returned
+  500 at 03:57:41, a guest with 13 solves signing up. They got through on
+  a resubmit 3 s later. Index still missing (`errors-2026-12-03.md`).
 - **A3-3. `my-referral-stats` was never deployed (it has been in the repo
   since 05-02).** RESOLVED 2026-11-23 13:21 UTC (deployed; 5 POSTs answered
   200 on 11-24). The profile and the referral modal call it. The preflight
@@ -766,6 +769,8 @@ touch them.
   function returned 500 (pg_cron: "succeeded"). Nobody missed a mail.
   FOUNDER: `select cron.unschedule('trial-reminder-cron');` (save the
   `cron.job` row first, so it can be re-created).
+  2026-12-03 (day 12-02): 200 at 14:00, no timeout. The audience is still
+  empty, so the unschedule still stands (`errors-2026-12-03.md`).
 
 ## Errors — A3, 2026-11-30 (docs/reads/errors-2026-11-30.md)
 
