@@ -15,7 +15,8 @@
 // 2. Deploy this function
 // 3. Schedule it to run daily (e.g., 10am UTC)
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
+import { fetchAllRows, countByUsername } from '../_shared/email-history.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -450,19 +451,19 @@ Deno.serve(async (req) => {
     // skill_decay_lesson for the N1 experiment on 2026-07-20), so the ceiling
     // applies correctly to users mailed before this cap existed — no backfill,
     // no new field to drift out of sync.
-    const lifetimeSends = new Map<string, number>()
-    {
-      const { data: priorRows } = await supabase
-        .from('email_events')
-        .select('username')
-        .in('template', ['skill_decay', 'skill_decay_lesson'])
-        .eq('event', 'sent')
-        .limit(50000)
-      for (const row of (priorRows || [])) {
-        if (!row?.username) continue
-        lifetimeSends.set(row.username, (lifetimeSends.get(row.username) || 0) + 1)
-      }
-    }
+    //
+    // Read WHOLE, paged and ordered (../_shared/email-history.ts). Until
+    // 2026-11-30 this was one select asking for 50,000 rows, which PostgREST cuts
+    // at max-rows (1,000): from 10-18, the run after the table passed 1,000
+    // sends, people outside the slice read as 0 and 126 got a 4th–7th mail.
+    // A failed read throws, and the run sends nothing (fail closed).
+    const lifetimeSends = countByUsername(await fetchAllRows((from, to) => supabase
+      .from('email_events')
+      .select('username')
+      .in('template', ['skill_decay', 'skill_decay_lesson'])
+      .eq('event', 'sent')
+      .order('id', { ascending: true })
+      .range(from, to)))
 
     let sent = 0
     let skipped = 0
@@ -552,7 +553,7 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     })
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
+    return new Response(JSON.stringify({ error: (err as Error).message }), {
       status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     })
   }

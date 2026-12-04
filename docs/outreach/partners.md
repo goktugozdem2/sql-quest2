@@ -16,7 +16,10 @@ B2B or programme route exists, and the learners look like our buyers
 on one of those. **C** = weak fit, competitor, or pivoted.
 
 **What we offer today: a free cohort pilot** (Pro for one cohort, size
-stated, seats granted by hand, a short weekly note to the teacher). The seat
+stated, a short weekly note to the teacher). Seats are granted by a pilot
+code — one link the institution hands out, capped at the agreed size — from
+the day `pilotCodes` is live; how to create one and read it:
+`docs/plans/pilot-codes.md`. The seat
 price the founder picked on 2026-09-26 (Option B: $39 a seat for a 3-month
 cohort pass, 10-seat minimum) may be quoted once an organisation asks about
 paying (`orchestrator-decisions.md`, 2026-11-22); first notes offer the free
@@ -33,13 +36,16 @@ Rows marked *re-read 11-22* were opened again on their own site on
 
 | # | Organisation | Type | P | Why they fit (page, read) | Public route | Stage | Next step | Date |
 |---|---|---|---|---|---|---|---|---|
-| 1 | WBS Coding School (Berlin) | Bootcamp | **A** | Data Analytics bootcamp, SQL (MySQL); the "Extracting knowledge" module promises SQL interview prep. Cohorts in progress (Oct, Nov); next Dec 10, Jan 18, Feb 19, Mar 22 (listed "Group Closed"). Hiring page offers companies sessions with cohorts. wbscodingschool.com/data-analytics-bootcamp/ · /hire-tech-talent/ (*re-read 11-22*, fetched) | info@wbscodingschool.com (site footer) · /hire-tech-talent/ form | **sent (founder)** 11-22 | Watch for a reply (none by 11-24); do not write again | 2026-11-24 |
-| 2 | SPTech — São Paulo Tech School (Brazil) | College (undergrad + postgrad) | **A** | **Warm: its Moodle links to our `/challenges/joins/` page** — 10 people from `moodle.sptech.school`, 2026-09-29 → 11-07, all São Paulo time zone, 0 solves (`pro_events`, landing ref). ADS degree has "Banco de Dados" (sem. 1) and "Análise de Dados" (sem. 5); internship guaranteed from the 2nd semester; 2027.1 intake open. Press (snippet) names bank partners Itaú, Bradesco, Safra. sptech.school (*new 11-22*, fetched) | secretaria@sptech.school (student services; no partnerships page) | **sent (founder)** 11-22 | Watch for a reply (none by 11-24); do not write again | 2026-11-24 |
-| 25 | Turing College (EU, online) | Online school | **A** (was B) | Data Analytics: "SQL with BigQuery" in Module 1 ("Core data analyst toolkit"); a group starts **Dec 14**, applications close **Dec 7, 2026**; "HR and technical mock interviews" in career support. turingcollege.com/data-analytics (*re-read 11-23*, fetched) | Partnerships inbox listed on turingcollege.com/contacts | **sent (founder)** 11-23/24 | Watch for a reply (none by 11-24); do not write again | 2026-11-24 |
-| 5 | UCLA Anderson — MS Business Analytics | University programme | **A** | Fall #1: "SQL & Basic data Management" (MGMTMSA 402, 5 weeks) beside the 10-week "MSBA Career Curriculum" that builds "technical and case interviewing". anderson.ucla.edu/…/academics (*re-read 11-23*, fetched) | **Route found 11-23:** the "General inquiries" inbox on the MSBA contact-us page (11-22 said not found) | **sent (founder)** 11-23 | Only an admissions auto-reply (11-23, stale 2022 dates), no human reply by 11-24; do not write again | 2026-11-24 |
-| 23 | Coding Temple (USA) | Bootcamp (part-time, start anytime) | **A−** (was B) | Data Analytics, 4 months part-time; Module 03 "SQL with PostgreSQL" covers "JOINs, subqueries and CTEs"; FAQ: "mock technical and behavioral interviews"; page says "Last checked October 24, 2026". No cohorts ("start anytime"), so the pilot is the next 25 learners who reach Module 03. codingtemple.com/data-analytics/ (*re-read 11-23*, fetched) | General inbox in the site footer | **sent (founder)** 11-23 | Watch for a reply (none by 11-24); do not write again | 2026-11-24 |
-| 50 | neue fische (Germany) | Bootcamp (full-time, funded by Bildungsgutschein) | **A−** | Data Analytics bootcamp: Phase 6 "Internal Data Sourcing with SQL and Databases"; starts Berlin Nov 30, remote Dec 7, remote **Feb 1, 2027**; Career Service ("Career Compass") with interview coaching; learners are career switchers. neuefische.de/en/bootcamp/data-analytics (*new 11-24*, fetched; reviews stamped 17/11/26) | info@neuefische.de (legal notice; no companies page found) | draft ready | Founder sends (free pilot: one cohort, Feb 1 remote suggested, up to 30, three months; readiness test as placement) | 2026-11-24 |
-| 51 | University of Maryland Smith — MS Business Analytics | University programme (career office) | **A** | Fall 2026 admits take BUDT 703 "Database Management Systems" in the first fall, so they finish it as spring recruiting starts; the business master's career page lists J.P. Morgan, Citi, Morgan Stanley, PayPal, Freddie Mac among employers who hired Smith students (we have J.P. Morgan, Morgan Stanley, PayPal pages). networth.rhsmith.umd.edu/ms-business-analytics/curriculum-2026 · rhsmith.umd.edu/programs/business-masters/career (*new 11-24*, fetched) | smithocsquestions@umd.edu (Office of Career Services "General Inquiries", careers.rhsmith.umd.edu/directory/) | draft ready | Founder sends (free pilot: Fall 2026 MSBA class, up to 50, spring semester) | 2026-11-24 |
+| 1 | WBS Coding School (Berlin) | Bootcamp | **A** | Data Analytics bootcamp, SQL (MySQL); the "Extracting knowledge" module promises SQL interview prep. Cohorts in progress (Oct, Nov); next Dec 10, Jan 18, Feb 19, Mar 22 (listed "Group Closed"). Hiring page offers companies sessions with cohorts. wbscodingschool.com/data-analytics-bootcamp/ · /hire-tech-talent/ (*re-read 11-22*, fetched) | info@wbscodingschool.com (site footer) · /hire-tech-talent/ form | **sent (founder)** 11-22 | Watch for a reply (none by 12-02); do not write again | 2026-12-02 |
+| 2 | SPTech — São Paulo Tech School (Brazil) | College (undergrad + postgrad) | **A** | **Warm: its Moodle links to our `/challenges/joins/` page** — 10 people from `moodle.sptech.school`, 2026-09-29 → 11-07, all São Paulo time zone, 0 solves (`pro_events`, landing ref). ADS degree has "Banco de Dados" (sem. 1) and "Análise de Dados" (sem. 5); internship guaranteed from the 2nd semester; 2027.1 intake open. Press (snippet) names bank partners Itaú, Bradesco, Safra. sptech.school (*new 11-22*, fetched) | secretaria@sptech.school (student services; no partnerships page) | **sent (founder)** 11-22 | Watch for a reply (none by 12-02); do not write again | 2026-12-02 |
+| 25 | Turing College (EU, online) | Online school | **A** (was B) | Data Analytics: "SQL with BigQuery" in Module 1 ("Core data analyst toolkit"); a group starts **Dec 14**, applications close **Dec 7, 2026**; "HR and technical mock interviews" in career support. turingcollege.com/data-analytics (*re-read 11-23*, fetched) | Partnerships inbox listed on turingcollege.com/contacts | **sent (founder)** 11-23/24 | Watch for a reply (none by 12-02); do not write again | 2026-12-02 |
+| 5 | UCLA Anderson — MS Business Analytics | University programme | **A** | Fall #1: "SQL & Basic data Management" (MGMTMSA 402, 5 weeks) beside the 10-week "MSBA Career Curriculum" that builds "technical and case interviewing". anderson.ucla.edu/…/academics (*re-read 11-23*, fetched) | **Route found 11-23:** the "General inquiries" inbox on the MSBA contact-us page (11-22 said not found) | **sent (founder)** 11-23 | Only an admissions auto-reply (11-23, stale 2022 dates), nothing new by 12-02; do not write again | 2026-12-02 |
+| 23 | Coding Temple (USA) | Bootcamp (part-time, start anytime) | **A−** (was B) | Data Analytics, 4 months part-time; Module 03 "SQL with PostgreSQL" covers "JOINs, subqueries and CTEs"; FAQ: "mock technical and behavioral interviews"; page says "Last checked October 24, 2026". No cohorts ("start anytime"), so the pilot is the next 25 learners who reach Module 03. codingtemple.com/data-analytics/ (*re-read 11-23*, fetched) | General inbox in the site footer | **sent (founder)** 11-23 | Watch for a reply (none by 12-02); do not write again | 2026-12-02 |
+| 50 | neue fische (Germany) | Bootcamp (full-time, funded by Bildungsgutschein) | **A−** | Data Analytics bootcamp: Phase 6 "Internal Data Sourcing with SQL and Databases"; starts Berlin Nov 30, remote Dec 7, remote **Feb 1, 2027**; Career Service ("Career Compass") with interview coaching; learners are career switchers. neuefische.de/en/bootcamp/data-analytics (*new 11-24*, fetched; reviews stamped 17/11/26) | info@neuefische.de (legal notice; no companies page found) | **sent (founder)** 11-24 | Only the 11-24 Student Admissions auto-acknowledgement; no person by 12-02, so the route is the problem, not the pitch. *Route check 12-02:* the home page shows "For companies" in the nav with no link a fetcher can follow, `/en/companies` and `/en/for-companies` are 404, and the only published inboxes are study advice and internal jobs. No partnerships route; do not write again | 2026-12-02 |
+| 51 | University of Maryland Smith — MS Business Analytics | University programme (career office) | **A** | Fall 2026 admits take BUDT 703 "Database Management Systems" in the first fall, so they finish it as spring recruiting starts; the business master's career page lists J.P. Morgan, Citi, Morgan Stanley, PayPal, Freddie Mac among employers who hired Smith students (we have J.P. Morgan, Morgan Stanley, PayPal pages). networth.rhsmith.umd.edu/ms-business-analytics/curriculum-2026 · rhsmith.umd.edu/programs/business-masters/career (*new 11-24*, fetched) | smithocsquestions@umd.edu (Office of Career Services "General Inquiries", careers.rhsmith.umd.edu/directory/) | **sent (founder)** 11-24 | Watch for a reply (none by 12-02); do not write again | 2026-12-02 |
+| 52 | Upright Education (USA; runs co-branded university bootcamps) | Bootcamp provider for 25+ colleges | **A−** | Its 15-week Data Analytics course ("Python, SQL, Tableau") runs under college names, e.g. UMass Boston and Springfield Technical Community College, with "mock interviews" in career support; both college pages list cohorts **Dec 7, 2026** and **Jan 25, 2027** (online, evenings). One route reaches many cohorts of career switchers. uprighted.com · bootcamp.umb.edu/programs/data-analytics · bootcamp.stcc.edu/programs/data-analytics (*new 11-25*, fetched) | info@uprighted.com (uprighted.com/contact-us; the form asks for an institution) | **sent (founder)** 11-26 | Watch for a reply (none by 12-02); do not write again | 2026-12-02 |
+| 31 | Georgia Tech — MS Analytics (MSA Career Services) | University programme (career office) | **A−** (was B) | The MSA home page lists "Alumni & Employer-led Technical Interview Prep" and says MSA students receive "subscriptions to technical interview and coding resources", i.e. the office already provides interview tools; Career Services runs ~2-hour corporate-led "Tech Preps"; the Analytics Career Fair is "annually held in February" (early spring). No SQL course named on the pages read; class size not stated. analytics.gatech.edu · /inside-our-program/career-services · /employers/engagement-opportunities/hire-our-students (*re-read 11-30*, fetched) | msacareerservices@gatech.edu (the MSA Career Services inbox on the "Hire our students" page) | **sent (founder)** 12-01 | Watch for a reply (none by 12-02); do not write again | 2026-12-02 |
+| 54 | Fullstack Academy (USA; runs co-branded university bootcamps) | Bootcamp provider for 14+ universities | **A−** | Its Data Analytics Bootcamp runs under university names (Emory, LSU seen; partner page logos also show Virginia Tech, UT Dallas, Colorado State, San Diego and others). Emory page: Unit 2 "SQL: Data Acquisition and Manipulation" (JOINs, subqueries, window functions), 26 weeks part-time, cohort **Dec 15, 2026 – Jun 24, 2027**, apply by Dec 4; career support lists "Interview and assessment prep". Same shape as Upright: one route, many cohorts. bootcamp.emory.edu/programs/data-analytics · fullstackacademy.com/university-partners · /tuition-cohort-dates (*new 11-30*, fetched) | hello@fullstackacademy.com (site footer and contact page; the partner page itself has only a form) | **sent (founder)** 11-30 | Watch for a reply (none by 12-02); do not write again | 2026-12-02 |
 
 ## Qualified (A, next drafts)
 
@@ -52,6 +58,7 @@ Rows marked *re-read 11-22* were opened again on their own site on
 
 | # | Organisation | Type | P | Why they fit (page, read) | Public route | Stage | Next step | Date |
 |---|---|---|---|---|---|---|---|---|
+| 53 | HyperionDev (UK/ZA; runs co-branded university bootcamps) | Bootcamp provider | B | Delivers co-branded online bootcamps for UChicago, Imperial, Manchester, UNSW, ASU and others; the UChicago Data Science bootcamp ("partnering with online education provider HyperionDev") covers "Structured Query Language (SQL) to manage and integrate data" and "interview prep". No dated 2026/27 start that reads cleanly (one "05/08/2026"). hyperiondev.com · /for-partners/ · bootcamp.uchicago.edu/data-science/ (*new 11-30*, fetched) | Form only: /for-partners/ and /contact/ publish no inbox (checked for mailto) | found | Hold: form-only, and no clean cohort date. Revisit if a partnerships inbox appears | 2026-11-30 |
 | 6 | Le Wagon | Bootcamp | B (was A) | "2. SQL" module (48h, BigQuery); next online start Jan 18, 2027; 33,000 graduates. (*re-read 11-22*) | lewagon.com/contact (general form; the school-partner page has no form now) | qualified | Hold: a general form at a large company; September draft retired | 2026-11-22 |
 | 7 | TripleTen | Bootcamp | B (was A) | "Data collection and storage (SQL)", 2-week module; Cohort #65; "2,600+ grads employed". (*re-read 11-22*) | tripleten.com/universities/ (form) · /partners/ | qualified | Hold | 2026-11-22 |
 | 8 | Ironhack | Bootcamp | B (was A) | "SQL, Data Analytics & Statistics"; remote Nov 30 and Jan 18 starts. (*re-read 11-22*) | ironhack.com/us/enterprise/contact (form built for hiring) | qualified | Hold | 2026-11-22 |
@@ -76,18 +83,17 @@ before drafting to it.
 
 | # | Organisation | Type | P | Sept # | Stage | Next step | Date |
 |---|---|---|---|---|---|---|---|
-| 21 | Springboard | Bootcamp | B | 9 | qualified (snippet only, 403) | Re-read | 2026-09-26 |
+| 21 | Springboard | Bootcamp | B | 9 | qualified (snippet only, 403) | *Re-read 11-30:* still 403 to the fetcher. A snippet shows a $0 "Data Analytics Career Program" with Amazon, applications closed until Q1 2027 cohorts. Hold | 2026-11-30 |
 | 22 | CareerFoundry | Bootcamp | — | 10 | **lost** | *Re-read 11-24:* the site footer says CareerFoundry is ceasing operations. Drop | 2026-11-24 |
 | 24 | Per Scholas | Nonprofit bootcamp | C (was B) | 12 | found | *Re-read 11-23:* the data-analytics page says "There are no upcoming Data Analytics classes right now"; only a form and a phone number. Hold until a class is listed | 2026-11-23 |
 | 26 | 4Geeks Academy | Bootcamp | B | 14 | qualified | Re-read | 2026-09-26 |
 | 27 | Miuul (Türkiye) | Bootcamp | B | 15 | qualified (no route confirmed) | Re-read; Turkish segment | 2026-09-26 |
 | 28 | Codebasics (India) | Course business | B | 16 | qualified (no B2B route) | Re-read | 2026-09-26 |
-| 29 | Duke Fuqua — MQM: BA | University programme | B | 25 | qualified | Re-read | 2026-09-26 |
-| 30 | Northwestern — MS MLDS | University programme | B | 26 | qualified | Re-read | 2026-09-26 |
-| 31 | Georgia Tech — MS Analytics | University programme | B | 27 | qualified | Re-read | 2026-09-26 |
+| 29 | Duke Fuqua — MQM: BA | University programme | C (was B) | 25 | found | *Re-read 11-25:* the programme page names no SQL or database course and no interview prep; the only inbox shown is website feedback (contact form otherwise). Hold | 2026-11-25 |
+| 30 | Northwestern — MS MLDS | University programme | B | 26 | qualified | *Re-read 11-25:* cohort of 55–60, classes begin in September; no SQL course named, no interview prep on the page; mlds@northwestern.edu is the programme inbox. ML-leaning learners; hold | 2026-11-25 |
 | 32 | UT Austin McCombs — MSBA | University programme | B | 28 | qualified | Re-read | 2026-09-26 |
 | 33 | USC Marshall — MSBA | University programme | B | 29 | qualified (no careers inbox) | Re-read | 2026-09-26 |
-| 34 | Warwick Business School — MSc BA & AI | University programme | B | 30 | qualified | Re-read | 2026-09-26 |
+| 34 | Warwick Business School — MSc BA & AI | University programme | C (was B) | 30 | found | *Re-read 11-25:* SQL taught "alongside Python and R" with DataCamp materials (a competitor in the classroom); no SQL module; next listed start September 2027. Hold | 2026-11-25 |
 | 35 | Maven Analytics | Course business | B | 36 | qualified (sells seats itself) | Re-read | 2026-09-26 |
 | 36 | 365 Data Science | Course business | B | 37 | qualified (sells seats itself) | Re-read | 2026-09-26 |
 | 37 | DataTalks.Club | Community | B | 38 | qualified | Re-read (sponsor route) | 2026-09-26 |
@@ -118,6 +124,75 @@ before drafting to it.
   (UNC Kenan-Flagler) on 2026-10-04. Too thin for a row.
 
 ## Run log
+
+### 2026-12-02 (P1, replies first)
+
+- **Sends:** both 11-30 drafts are in Gmail Sent: Fullstack Academy
+  (row 54, 11-30) and Georgia Tech MSA career services (row 31, 12-01). Ten
+  organisations have been written to since 11-22.
+- **Replies:** 0 from a person across the ten threads (Gmail searched by
+  each organisation's domain from 11-30, plus bounces and auto-replies). No
+  new P1 auto-replies, no P1 bounces.
+- **neue fische route check (due 12-02):** no person answered the 11-24
+  note; the site shows no companies or partnerships route a fetcher can
+  reach (row 50). Marked do-not-write-again; the route, not the pitch, was
+  the problem there.
+- **`team_interest`:** 0 rows ever (read 12-02, aggregate only). The 12-22
+  check needs 3.
+- **No new drafts:** the week's two (Fullstack, Georgia Tech) were drafted
+  on 11-30, and the reduced cadence allows no more than 2 new targets a
+  week. Next new targets from 12-07.
+- **Pipeline by stage:** sent 10, draft ready 0, replied 0, call 0, pilot 0,
+  partners live 0, seats paid 0, lost 1.
+
+### 2026-11-30 (P1, weekly)
+
+- **Sends:** Upright Education (row 52) went out 11-26, so eight
+  organisations have been written to since 11-22.
+- **Replies:** 0 from a person across the eight threads (Gmail searched
+  from 11-24 by each organisation's domain, inbound and sent). No new
+  auto-replies on P1 threads, no bounces. neue fische's 11-24
+  acknowledgement still has no human follow-up; the 12-02 route check stands.
+- **`team_interest`:** 0 rows ever (read 11-30, aggregate only). The 12-22
+  check needs 3.
+- **New, qualified and drafted (2, the weekly cap):** Fullstack Academy
+  (row 54, A−), the second white-label provider after Upright: Emory's page
+  has a full SQL unit (JOINs to window functions) and a Dec 15 cohort;
+  Georgia Tech MS Analytics career services (row 31, B → A−): its own page
+  says students already get subscriptions to technical interview resources,
+  and the Analytics Career Fair is each February.
+- **Looked at, not drafted:** HyperionDev (row 53, form only); QuickStart
+  (cybersecurity only on the page read); LaunchCode (no data-analysis course
+  on the page now); Per Scholas still lists no Data Analytics class;
+  Springboard 403; UT Austin McCombs' page read was an exec-ed page with no
+  sessions (row 32 unchanged).
+- **Pipeline by stage:** sent 8, draft ready 2, replied 0, call 0, pilot 0,
+  partners live 0, seats paid 0, lost 1.
+
+### 2026-11-25 (P1)
+
+- **Sends:** the two 11-24 drafts are in Gmail Sent (neue fische, UMD Smith
+  career office), so seven organisations have been written to since 11-22.
+  The 11-29 stop rule does not trigger.
+- **Replies:** 0 from a person. neue fische's message reached its Student
+  Admissions team, whose no-reply address sent an acknowledgement saying a
+  person will answer; it is an applicant desk, not a partnerships one, so no
+  reply draft (a draft to a no-reply address goes nowhere). UCLA: nothing
+  after the 11-23 auto-reply. No P1 bounces.
+- **New, qualified and drafted (1):** Upright Education (row 52, A−), the
+  company behind co-branded Data Analytics bootcamps at 25+ colleges; one
+  route, many cohorts (Dec 7 and Jan 25 on the two college pages read).
+- **Re-read and lowered:** Duke MQM (row 29, C: no SQL course or interview
+  prep named; no inbox), Warwick MSc BA & AI (row 34, C: SQL taught with
+  DataCamp materials, next start Sept 2027). Northwestern MLDS (row 30)
+  stays B, hold.
+- **Looked at, not added:** Kodluyoruz (no 2026 data/SQL programme found;
+  the 2026 programme is cybersecurity); Miuul and Constructor Academy pages
+  render no text to a fetcher (Miuul stays row 27, unconfirmed);
+  UMN Carlson MSBA (403); UNC Kenan-Flagler has no stand-alone MSBA page
+  found (MBA concentrations only).
+- **Pipeline by stage:** sent 7, draft ready 1, replied 0, call 0, pilot 0,
+  partners live 0, seats paid 0, lost 1.
 
 ### 2026-11-24 (P1)
 

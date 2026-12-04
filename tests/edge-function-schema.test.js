@@ -51,9 +51,15 @@ const SCHEMA = {
     'archetype_name', 'archetype_emoji', 'ownership_hash', 'updated_at',
     'created_at',
   ],
+  // supabase/migrations/20260923100000_account_session_tokens.sql
+  account_sessions: ['username', 'token_hash', 'created_at', 'last_used_at'],
+  // supabase/migrations/20261201100000_pilot_codes.sql (not applied at merge;
+  // from the migration, not from information_schema)
+  pilot_codes: ['code', 'org', 'seats', 'term_days', 'expires_at', 'created_at'],
+  pilot_redemptions: ['code', 'username', 'redeemed_at', 'pro_expiry'],
 };
 
-const FUNCTIONS = ['track-referral', 'my-referral-stats', 'claim-referral-reward', 'referrals-summary'];
+const FUNCTIONS = ['track-referral', 'my-referral-stats', 'claim-referral-reward', 'referrals-summary', 'redeem-pilot-code'];
 
 // Walk from the `{` after .insert(/.update( to its matching `}` and read the
 // keys at depth 1. Regex alone cannot do this — the payloads nest.
@@ -97,7 +103,8 @@ function writesIn(src) {
 function selectsIn(src) {
   const out = [];
   for (const m of src.matchAll(/\.from\('([a-z_]+)'\)\s*\.select\('([^']*)'\)/g)) {
-    out.push({ table: m[1], cols: m[2].split(',').map(c => c.trim()).filter(c => c && c !== '*') });
+    // `data->proType` selects one key of the `data` column (PostgREST JSON path).
+    out.push({ table: m[1], cols: m[2].split(',').map(c => c.split('->')[0].trim()).filter(c => c && c !== '*') });
   }
   return out;
 }

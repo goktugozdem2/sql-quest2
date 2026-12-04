@@ -99,9 +99,33 @@ export function quotaWallCompanyLine(target, mockTitle = null) {
  * server has the last word: it answers `trial: false` and Stripe's page then
  * shows the amount due today.
  */
-export function trialOffered({ sessionsOn, trialOn, userData } = {}) {
+// A paid plan type on the record means the person has bought before (the
+// webhook writes proType on a purchase; a client trial writes 'trial'). The
+// server has refused them a trial since 2026-11-20 (#66), but the modal still
+// promised "7 days free" and Stripe's page then asked for money today: 3
+// lapsed payers on 2026-11-25. Promising nothing to them is the safe side.
+export const PAID_PLAN_TYPES = ['monthly', 'annual', 'lifetime'];
+
+// India pays now, with no trial (`indiaPayNow`, orchestrator decision
+// 2026-11-30 under the founder's delegation, "hepsine sen karar ver"). A
+// trial collects a card and charges it later, off-session; Indian card
+// mandates refuse that charge. 0 of 10 India-priced checkouts completed with
+// the trial on (W49 scorecard), and the one India card on record failed both
+// off-session charges; the one India sale (2026-10-01) was pay-now. So an
+// India-priced person is promised no "7 days free", and the click asks for
+// none. create-checkout-session drops an IN trial too, but only when its
+// INDIA_PAY_NOW secret is "true" (supabase/functions/_shared/india-pay-now.ts).
+// Dark until the founder's written go; the flip PR sets both.
+export const PAY_NOW_REGIONS = Object.freeze(['IN']);
+export function payNowRegion({ region, indiaPayNow } = {}) {
+  return indiaPayNow === true && PAY_NOW_REGIONS.includes(region);
+}
+
+export function trialOffered({ sessionsOn, trialOn, userData, region, indiaPayNow } = {}) {
   if (sessionsOn !== true || trialOn !== true) return false;
+  if (payNowRegion({ region, indiaPayNow })) return false;
   const d = userData && typeof userData === 'object' ? userData : {};
+  if (PAID_PLAN_TYPES.includes(d.proType)) return false;
   return !(d.proTrial === true || !!d.proTrialEnd);
 }
 
@@ -155,9 +179,11 @@ export function pickRegion(ctx = {}) {
 /**
  * Does this click ask Stripe for a trial? Only when BOTH flags are on (a
  * trial promised in the modal must travel on the session path — a Payment
- * Link carries no trial) and only for a subscription plan.
+ * Link carries no trial), only for a subscription plan, and never for an
+ * India-priced click while `indiaPayNow` is on (payNowRegion above).
  */
-export function wantsTrial({ sessionsOn, trialOn, plan } = {}) {
+export function wantsTrial({ sessionsOn, trialOn, plan, region, indiaPayNow } = {}) {
+  if (payNowRegion({ region, indiaPayNow })) return false;
   return sessionsOn === true && trialOn === true && CHECKOUT_PLANS.includes(plan);
 }
 

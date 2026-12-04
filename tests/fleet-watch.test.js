@@ -52,6 +52,11 @@ describe('fleet watch rules', () => {
     expect(evaluate({ ...healthy, smokeLastRuns: ['failure', 'failure', 'failure', 'success'] })).toHaveLength(1);
     expect(evaluate({ ...healthy, smokeLastRuns: ['failure', 'success', 'failure'] })).toEqual([]);
   });
+  it('a cancelled (superseded) smoke run neither breaks nor makes a failure streak (2026-12-02)', () => {
+    expect(evaluate({ ...healthy, smokeLastRuns: ['failure', 'cancelled', 'failure', 'cancelled', 'failure'] })).toHaveLength(1);
+    expect(evaluate({ ...healthy, smokeLastRuns: ['cancelled', 'cancelled', 'cancelled'] })).toEqual([]);
+    expect(evaluate({ ...healthy, smokeLastRuns: ['failure', 'cancelled', 'success', 'failure', 'failure'] })).toEqual([]);
+  });
   it('the deploy budget alerts above 20 in 24 h, not at 20 (target about 6)', () => {
     expect(THRESHOLDS.deploysPerDay).toBe(20);
     expect(evaluate({ ...healthy, deploysLast24h: 20 })).toEqual([]);

@@ -1,6 +1,8 @@
 # Wise — SQL interview dossier
 
 **Dossier date:** 2026-11-22 (R1, first run). **Refresh by:** 2027-01-21.
+**Re-checked:** 2026-12-01 (C5, Q1 item 9): every page row re-fetched, quotes
+in `wise-recheck-2026-12-01.md`. Corrections are marked "(12-01)" below.
 **Page:** `/wise-sql-interview/` — a general page ("no dated public source").
 
 ## Demand (gsc_daily / bing_stats, read 2026-11-22)
@@ -22,7 +24,7 @@ WebFetch unless marked Apify.
 | W2 | wise.jobs — Interviews and application process | https://wise.jobs/interviews-and-application-process | none | first-party | 200 |
 | W3 | wise.jobs — Analytics: Case Study | https://wise.jobs/analytics-case-study | none (linked blog posts up to 2026-10-27; footer © 2023) | first-party | 200 |
 | W4 | wise.jobs — Using AI in our recruitment process | https://wise.jobs/using-ai-in-our-wise-recruitment-process | none | first-party | 200 |
-| W7 | TransferWise Product Analyst job post (London), mirrored on startup.jobs | https://startup.jobs/product-analyst-transferwise-71219 | none; text says "TransferWise", "over 600 people" — old | first-party text, mirrored | Apify 200 (WebFetch 403) |
+| W7 | TransferWise Product Analyst job post (London), mirrored on startup.jobs | https://startup.jobs/product-analyst-transferwise-71219 | og:datePublished 2017-02-23 (12-01); text says "TransferWise", "over 600 people" — old | first-party text, mirrored | Apify 200 (WebFetch 403) |
 | W8 | Interview Query — Transferwise Data Scientist guide + one report ("Interviewed Q2 2026", AI-anonymised) | https://www.interviewquery.com/guides/transferwise-data-scientist | "Updated 5 months ago" on 2026-11-22 | prep guide + candidate report | Apify 200 |
 | W9 | Interview Query — Transferwise Data Analyst guide | https://www.interviewquery.com/prep-guides/transferwise-data-analyst | none | prep guide, no report count | Apify 200 |
 | W11 | Dataford — Wise Data Analyst guide | https://dataford.io/interview-guides/wise/data-analyst | updated 2026-10-08 | prep guide, cites nothing | Apify 200 |
@@ -44,17 +46,20 @@ interviewquery `/wise-data-analyst` slug (404).
 | fact | sources | confidence |
 |---|---|---|
 | A recruiter or phone call comes first. | W1, W2, W7, W9, W11, W12, W15 | **high** (first-party) |
-| Interviews default to Zoom; in person on request. | W1 | first-party, one page |
+| Interviews mostly run on Zoom; in person if you ask your recruiter. (12-01: W1 says "mostly", not "by default".) | W1 | first-party, one page |
 | The technical stage depends on the role — a case study, a take-home or a technical test, briefed by the recruiter. | W1 | first-party, one page |
 | **Analyst take-home case study: 7 days to return it, about 2 hours suggested, no more than 3 hours in total**; clean the data, explore it, 2–3 visuals, prioritised customer-centred recommendations, a concise write-up for mixed audiences; scored on analysis, problem solving and presentation. **No SQL or tool named.** | W3 (first-party); W7 (old: one-week take-home), W9, W11, W15 | **high** |
-| The take-home is defended / presented in the next interview. | W7, W4, W9, W15 | medium–high |
-| AI may be used on a take-home if you say so; fully AI-generated work and live AI prompters in video interviews are not allowed. | W4 | first-party, one page |
+| The take-home is defended / presented in the next interview. (12-01: W9 says only that questions tie to the take-home; W4 and W7 state the round.) | W4, W7, W15 | medium–high |
+| AI is encouraged on a take-home; be transparent about how you used it; fully AI-generated or uncredited work and live AI assistants/prompters in video interviews are prohibited. (12-01 wording.) | W4 | first-party, one page |
 | A separate SQL test or SQL round for analysts. | W16 (2023, role unstated), W9, W11, W12 | **low** — platform, length and live-vs-written not established |
 | Data Scientist: online behavioural assessment → long multi-part HackerRank (coding, probability/stats, a notebook EDA + model task) → one live, mostly non-technical final. The Q2 2026 candidate named no SQL section. | W8, W13 | medium |
 | **A ~30-minute SQL interview:** **no opened source describes one.** Every 30-minute round found is a recruiter / phone screen (W7, W14, W15; W17 for engineering). | — | do not state |
 | W15 claims Wise publishes no limit on the case and estimates 3–6 hours — **contradicted by W3**. | W3 vs W15 | W3 wins (first-party) |
 
 ## Topics reported
+
+(12-01: W9's body names none of these topics, only question titles; the page
+now counts W11, W12, W13 — see the re-check.)
 
 M = 4 data-role sources with SQL topic content (W9, W11, W12, W13), **all
 prep guides**:

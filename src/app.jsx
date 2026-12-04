@@ -1,6 +1,6 @@
 import { roundDownCount, bankCountLabel, companySetCount } from './utils/display-count.js';
 import { challengeTablePlan, challengeTableData } from './utils/challenge-datasets.js';
-import { SOURCED_COMPANY_NAMES } from './data/company-interviews.js';
+import { SOURCED_COMPANY_NAMES, SQL_PATTERN_LINKS as SQL_PATTERNS, PATTERN_FOR_MOCK_QUESTION } from './data/app-data-slices.js';
 import { withLocalAccountKeys as withLocalAccountKeysPure, isMissingServerSide, accountFunctionStatus } from './utils/account-access.js';
 import { tokenForUsername, writeSessionToken, clearSessionToken, ensureGuestSecret, clearGuestSecret, withToken, withCarry, endSessionBody, isGuestUsername, rpcBodyFallbacks, isSessionTokenRequired, sessionRefusalAction, RELOGIN_MESSAGE, markReloginPending, isReloginPending, clearReloginPending } from './utils/session-token.js';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
@@ -38,37 +38,44 @@ import { mergeProgress, hasProgress, isResumableGuest, GUEST_USER_KEY } from './
 import { companySetMatch } from './utils/company-set-match.js';
 import { buildPracticePlan, PLAN_MIN_SOLVES_FOR_SKILLS } from './utils/practice-plan.js';
 import { FIRST_SCREEN_STORAGE_KEY, firstScreenDecision } from './utils/first-screen.js';
-import { MOBILE_RUN_BAR_STORAGE_KEY, MOBILE_RUN_BAR_TEST_ID, isNarrowTouch, mobileRunBarDecision, runBarLabel, keyboardOffset } from './utils/mobile-run-bar.js';
+import { MOBILE_RUN_BAR_STORAGE_KEY, MOBILE_RUN_BAR_TEST_ID, isNarrowTouch, isShortViewport, mobileRunBarDecision, runBarLabel, keyboardOffset } from './utils/mobile-run-bar.js';
 
-import { MOBILE_ONE_LAYER_STORAGE_KEY, MOBILE_ONE_LAYER_TEST_ID, isNarrowTouch as oneLayerNarrowTouch, mobileOneLayerDecision, oneLayerPick, oneLayerRelease } from './utils/mobile-one-layer.js';
+import { MOBILE_ONE_LAYER_STORAGE_KEY, MOBILE_ONE_LAYER_TEST_ID, ONE_LAYER_EXTRAS, isNarrowTouch as oneLayerNarrowTouch, mobileOneLayerDecision, oneLayerPick, oneLayerRelease } from './utils/mobile-one-layer.js';
 import { INTAKE_KEY, INTAKE_GOALS, INTAKE_ROLES, INTAKE_STEPS, INTAKE_COMPANIES, INTAKE_LEVELS, intakeStepsFor, intakeGoalFor, intakeGoalForIntent, nextIntakeStep, isIntakeStepRequired, isIntakeLevel, isValidIntakeDate, buildIntakeRecord, isIntakeComplete, readIntakeRecord, intakeEventPayload, newCoachGoalState, shouldShowIntake } from './utils/onboarding-intake.js';
 import { shouldArmGoalNoteDateAsk, shouldRenderGoalNoteDateAsk } from './utils/goal-note-date-ask.js';
+import { DEBRIEF_DONE_KEY, DEBRIEF_TEXT_MAX, debriefKey, readDoneKeys, addDoneKey, shouldArmDebrief, shouldRenderDebrief, canSubmitDebrief, buildDebriefSubmission, debriefShownEvent, debriefSubmittedEvent, debriefSkippedEvent } from './utils/interview-debrief.js';
 import { COMPANY_ASK_KEY, COMPANY_ASK_TEST_ID, COMPANY_ASK_UNDECIDED, COMPANY_ASK_DATE_NONE, companyAskDecision, normalizeCompanyAskRecord, matchCompanies, isCompanyAskAnswer, companyAskDateDecision, interviewDateBounds, isValidInterviewDate, interviewDateEventPayload } from './utils/company-ask.js';
 import { COMPANY_DIRECT_KEY, COMPANY_DIRECT_TEST_ID, companyDirectDecision, isCompanyListArrival } from './utils/company-direct.js';
+import { RUN_SUBMIT_NUDGE_COPY, RUN_SUBMIT_NUDGE_KEY, RUN_SUBMIT_NUDGE_TEST_ID, runSubmitNudgeDecision, runSubmitNudgeEligible, runSubmitNudgeKind } from './utils/run-submit-nudge.js';
 import { GOAL_PROFILE_KEY, GOAL_GATE_RECHECK_MS, GOAL_GATE_GOALS, TARGET_LEVELS, INDUSTRIES, DEADLINE_PRESETS, industryFor, isoDateInDays, isValidDeadline, missingFields, buildGoalProfile, goalProfileStatus, shouldShowGoalGate, prefillDraft, goalGateEventPayload, readGoalProfile, GOAL_GATE_MAX_DAYS_OUT } from './utils/goal-gate.js';
 import { PLACEMENT_TIERS, placementResult, placementEventPayload, readFirstRunPlacement, seedFloorsFor, seedFloorsFromReadiness, levelForReadiness, placementFromReadiness } from './utils/placement.js';
 import { QUESTIONS as READINESS_QUESTIONS, READINESS_SKILLS, READINESS_RECORD_KEY, companySkillWeights, scoreReadiness, summarizeScores, weakestSkills, readinessRecordFrom, readReadinessRecord } from './data/readiness-questions.js';
+import { companyReadinessAllowed, shownReadinessSummary, linkGoalHandoff } from './utils/health-check.js';
 import { paidWallFor, isColdStart, practiceSolves, previewSwapMatch } from './utils/paid-wall.js';
 import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-price.js';
 import { trialEndingLine } from './utils/trial-ending.js';
+import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
+import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, clearPendingPilot, pilotAction, redeemPilotCode, isFinalPilotResult, pilotResultLine } from './utils/pilot-code.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
 import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
 import { expandStageChallenges, placementStartIndex as roadmapPlacementStartIndex } from './utils/roadmap.js';
 import { shouldEmitLockEvent, lockEventKey } from './utils/lock-events.js';
 import { shouldAskForReview, enabledReviewPlatforms, REVIEW_ASK_REASONS } from './utils/review-ask.js';
+import { milestoneCompanyCopy, milestoneCompanyEventMeta } from './utils/milestone-company-copy.js';
 import { eligibleTargets, findTarget, planTargets, findPlanTarget, companyReadiness, planToDate, daysUntil, readinessBucket, MIN_EVIDENCE_SOLVES, MIN_TAGGED_CHALLENGES, PREP_PLAN_STATUS, TARGET_KIND } from './utils/interview-prep.js';
 import { archetypeForCompany } from './data/interview-archetypes.js';
-import { PATTERN_FOR_MOCK_QUESTION, SQL_PATTERNS } from './data/sql-patterns.js';
 import { getPrimarySkeleton, getAllSkeletons } from './utils/skeletons.js';
 import { diagnoseResult, diagnosisShort, primaryHint, rowDiffSummary } from './utils/diagnose.js';
 import { formatSqlForDisplay } from './utils/sql-format.js';
 import { parseTutorContent } from './utils/tutor-render.js';
-import { sessionLoadingAtBoot, shouldWaitForSession } from './utils/session-boot.js';
+import { sessionLoadingAtBoot, shouldWaitForSession, isGuestSession } from './utils/session-boot.js';
+import { TUTOR_FREE_DAILY_LIMIT, TUTOR_PRO_DISPLAY_LIMIT, tutorDisplayLimit } from './utils/tutor-limits.js';
 import { SQLITE_TUTOR_RULES, mistakeStudyContext, buildMistakeContextBlock, mistakeOpeningPrompt, inlineOpenerMessage, diagnosisFixesLine, ladderRequestNumber } from './utils/tutor-context.js';
 import { buildUserSkill, pickNextBySkill, toCanonicalSkill, isLegacyMasteryRecord } from './utils/user-skill.js';
 import { classifyErrorPatterns, recordErrorPatterns, describeErrorPatterns, patternCount, emptyErrorStore } from './utils/error-patterns.js';
 import { isDebugChallenge, debugQuestionsOn, brokenQueryFor, debugEditorValue, emptyDebugStats, recordDebugSpot, recordDebugFix, debugStatsSummary, debugBugLine, withDebugLock, proModalReasonLabel, debugLockedAs } from './utils/debug-questions.js';
+import { coachDebugDoorOn, coachDebugDoorModel } from './utils/coach-debug-door.js';
 import { nudgeAllowed, nudgeHeaders, nudgeUsername, personalNudgeLines } from './utils/live-nudge.js';
 import { HIRED_INTENT, isHired, ticketLocked, shouldAskOffer } from './utils/post-hire.js';
 import { gradeTicket, ticketFeedback } from './utils/ticket-grade.js';
@@ -79,11 +86,18 @@ import { modalLayoutArm, plansFirst } from './utils/modal-layout.js';
 import { softGateReason, paywallMomentCopy, SOFT_GATE_ACTION_LABEL, SOFT_GATE_TOAST_MS, headerProCta } from './utils/paywall-moments.js';
 import { botSignals, botDecision } from './utils/bot-signals.js';
 import { bootTiming } from './utils/boot-timing.js';
+import { armWebVitals, isInternalUser } from './utils/web-vitals-report.js';
 import { starterHintFor, starterSqlFromHint } from './utils/starter-query.js';
+import { RUNNABLE_STARTER_KEY, RUNNABLE_STARTER_TEST_ID, isDesktopScreen, isEmptyEditorOpen, normalizeRunnableStarterRecord, runnableStarterDecision, runnableStarterText, isUntouchedStarter } from './utils/runnable-starter.js';
 import { dueRetrievals, pickRetrievalChallenge, recordRetrieval, dailyQuota, MAX_DUE_SHOWN } from './utils/spaced-retrieval.js';
 import { computeRecap, shouldShowRecap } from './utils/session-recap.js';
 import { getAnonId } from './utils/anon-id.js';
+import { FREE_QUOTA_HOLDOUT_KEY, FREE_QUOTA_HOLDOUT_TEST_ID, freeQuotaEnrolment, hasPriorAppUse, normalizeFreeQuotaRecord, freeQuotaEffective, freeQuotaEventStamp } from './utils/free-quota-holdout.js';
+import { TOURNAMENT_KEY, tournamentEnrolment, tournamentPriorAppUse, normalizeTournamentRecord, adoptAccountRecord, tournamentEffectiveArm, tournamentBehaviour, tournamentSupersedes, tournamentEventStamp, shouldAnnounceTournament, tournamentAssignedPayload, buildVisitorProfile, enrichTournamentProfile, normalizeVisitorProfile } from './utils/tournament.js';
+import { segmentOf, segmentEventStamp, nextSegmentRecord, pickSegmentProfile, SEGMENTS, SEGMENT_KEY, SEGMENT_PROFILE_KEY } from './utils/segment.js';
 import { quotaWallArm, quotaWallShowsModal, quotaInlineCopy, QUOTA_WALL_DAY_KEY } from './utils/quota-wall-inline.js';
+import { SINGLE_PATH_KEY, LADDER_LENGTH, TIER_KEYS, isPathArm, emptyPathState, normalizePathState, pathUiFlags, pathTabsOpen, sprintPlanMarks, sprintProbeRecord, ladderOutcome, ladderStuck, ladderOpen, ladderResolve, pickLadderQuestion, ladderQuestionNumber, roadmapProfileFor, composePathPlan, planProgress, nextPlanStep, planEnded, planShownPayload, logStepDone, pathWhyLines, companyFromSlug, startSprint, sprintDayModel, sprintTabsOpen, pathLayerSlot, pathLayerDecide, pathSessionTouch, PATH_LAYER_SETTLE_MS, PATH_USER_SIGNUP_REASONS, fitPlanToLength, pathProAskAllowed, PATH_PRO_ASKS_SPACED } from './utils/single-path.js';
+import { buildRoadmap } from './utils/personal-roadmap.js';
 import { classifyLandingSrc, LANDING_SRC_KEY } from './utils/landing-src.js';
 import { classifyQueryError } from './utils/query-error.js';
 import { computeSkillTrajectory, topActiveSkills } from './utils/skill-trajectory.js';
@@ -93,11 +107,14 @@ import { DRILL_SIZE, DRILL_TARGET, buildDrillQueue, challengeMatchesSkill, prior
 import { lintSQL } from './utils/sql-lint.js';
 import { resultsMatch, solutionRequiresOrder, sortRowsCanonical } from './utils/grade.js';
 import { normalizeAiMessages } from './utils/ai-tutor-client.js';
+import { buildFeedbackChallengeContext, feedbackEventContext } from './utils/feedback-context.js';
 import { FEEDBACK_PROMPT_FLAGS, FBP_SESSION_KEY, FBP_EXIT_DAY_KEY, FBP_STUCK_IDS_KEY, FBP_DAY2_KEY, FBP_EXIT_DONE_KEY, STUCK_NO_RUN_MS, PROMPT_THANKS_MS, EXIT_REASONS, promptDoneKey, mayRecordAnswer, markPromptAnswered, nextSessionRecord, markPromptShown, canShowExitReason, stuckTrigger, canShowStuck, canShowDay2, buildPromptSubmission, localDay } from './utils/feedback-prompts.js';
 import { t as i18n_t, getCurrentLang, setLang as i18n_setLang, subscribeLang, SUPPORTED_LANGS, localizeChallenge, localizeInterview, localizeQuestion } from './utils/i18n.js';
-import { buildWeeklyReport, detectMilestones } from './utils/weekly-report.js';
+import { buildWeeklyReport, detectMilestones, getIsoWeekStart, formatDate as formatWeekDate, entryTs as weekEntryTs } from './utils/weekly-report.js';
 import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory } from './utils/mock-interview.js';
+import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
+import { CHALLENGE_LEFT_EVENT, startOpen, noteTyped, noteFlag, leaveHowForView, shouldSendLeft, markSent, challengeLeftPayload } from './utils/challenge-left.js';
 
 // 2026-09-12 (founder's cleanup item 12): the sector deep-link parameter is
 // English on every link — ?sector=finance | real-estate | manufacturing |
@@ -107,12 +124,11 @@ import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.
 // parameter goes through canonicalSectorId, so the old spellings still
 // resolve here, and vercel.json 301s the three legacy links to the English
 // ones. tests/sector-param.test.js pins both halves.
-// The AI tutor's free-plan daily cap, as the server sets it
-// (supabase/functions/ai-tutor DAILY_LIMITS.free; tests/tutor-limit-claims.test.js
-// binds the two). Before 2026-11-22 the guest limit message read a
-// `DAILY_LIMITS` that exists only on the server: a ReferenceError at the
-// moment a guest met the cap.
-const TUTOR_FREE_DAILY_LIMIT = 20;
+// The AI tutor's daily caps (TUTOR_FREE_DAILY_LIMIT etc.) come from
+// src/utils/tutor-limits.js, bound to supabase/functions/ai-tutor
+// DAILY_LIMITS by tests/tutor-limit-claims.test.js. Before 2026-11-22 the
+// guest limit message read a `DAILY_LIMITS` that exists only on the server:
+// a ReferenceError at the moment a guest met the cap.
 
 const SECTOR_PARAM_ALIASES = {
   finance: 'finans', 'real-estate': 'gayrimenkul', realestate: 'gayrimenkul',
@@ -122,6 +138,127 @@ function canonicalSectorId(raw) {
   if (!raw) return null;
   const key = String(raw).toLowerCase().trim();
   return SECTOR_PARAM_ALIASES[key] || key;
+}
+
+// The localStorage keys exactly as the browser brought them, before any
+// module-load block below writes one (the holdout mints the aid). The
+// tournament's profile reads `landingBefore` from it: a landing page's
+// `sqlquest_aid` here means the person saw the site before the app.
+const BOOT_KEYS = (() => {
+  const keys = [];
+  try {
+    if (typeof localStorage !== 'undefined') for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+  } catch (_) { /* storage blocked */ }
+  return keys;
+})();
+
+// The free-quota holdout (2026-11-25, src/utils/free-quota-holdout.js):
+// decided HERE, at module load, before anything below writes a key — the
+// "has the app run in this browser before?" test reads the keys as the
+// browser brought them. A stored decision always wins (nobody is re-armed);
+// a browser with app state keeps the quota as `returning`. The component
+// reads FQ_HOLDOUT_RECORD through freeQuotaOn() and writeProEvent.
+let FQ_HOLDOUT_RECORD = null;
+if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+  try {
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem(FREE_QUOTA_HOLDOUT_KEY) || 'null'); } catch (_) { stored = null; }
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+    const flagOn = window.FF?.feature?.('freeQuotaHoldout') === true;
+    const decision = freeQuotaEnrolment({
+      flagOn,
+      record: stored,
+      aid: flagOn && !normalizeFreeQuotaRecord(stored) ? getAnonId() : null,
+      now: Date.now(),
+      priorAppUse: hasPriorAppUse(keys),
+    });
+    if (decision.write) localStorage.setItem(FREE_QUOTA_HOLDOUT_KEY, JSON.stringify(decision.write));
+    FQ_HOLDOUT_RECORD = decision.record;
+  } catch (_) { FQ_HOLDOUT_RECORD = null; }
+}
+
+// The first-session tournament (2026-11-26, src/utils/tournament.js, PR 1
+// of 4): decided HERE, right after the holdout and before anything below
+// writes a key, so "has the app run in this browser before?" reads the keys
+// as the browser brought them (the holdout's own key and this one are
+// ignored). A stored record always wins — nobody is re-armed. The component
+// reads TOURNAMENT_RECORD through tournamentArm() / tournamentBehaviourNow()
+// and writeProEvent; tournament_assigned fires once, after the session loads.
+// Profile first (founder, 2026-11-26): a new browser's profile is read here
+// from what is known before it does anything (buildVisitorProfile), it names
+// the stratum, and the arm is drawn inside the stratum.
+// This open's profile, from what is known before the person does anything
+// (the tournament's and the segment's one reader).
+function readBootProfile() {
+  const readLs = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  let readinessRecord = null;
+  try { readinessRecord = JSON.parse(readLs('sqlquest_readiness_v1') || 'null'); } catch (_) { readinessRecord = null; }
+  let country = null;
+  try { country = sessionStorage.getItem('sqlquest_geo_country'); } catch (_) { country = null; }
+  return buildVisitorProfile({
+    search: window.location.search,
+    referrer: typeof document !== 'undefined' ? document.referrer : '',
+    siteHost: window.location.hostname,
+    landingSrc: readLs(LANDING_SRC_KEY),
+    viewportWidth: window.innerWidth,
+    country,
+    navigatorLanguage: typeof navigator !== 'undefined' ? navigator.language : null,
+    tzOffsetEastMin: -new Date().getTimezoneOffset(),
+    bootKeys: BOOT_KEYS,
+    readinessRecord,
+  });
+}
+let TOURNAMENT_RECORD = null;
+if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+  try {
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem(TOURNAMENT_KEY) || 'null'); } catch (_) { stored = null; }
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
+    const flagOn = window.FF?.feature?.('firstSessionTournament') === true;
+    const deciding = flagOn && !normalizeTournamentRecord(stored);
+    const profile = deciding ? readBootProfile() : null;
+    const decision = tournamentEnrolment({
+      flagOn,
+      record: stored,
+      aid: deciding ? getAnonId() : null,
+      now: Date.now(),
+      priorAppUse: tournamentPriorAppUse(keys),
+      search: window.location.search,
+      pathname: window.location.pathname,
+      profile,
+    });
+    if (decision.write) localStorage.setItem(TOURNAMENT_KEY, JSON.stringify(decision.write));
+    TOURNAMENT_RECORD = decision.record;
+  } catch (_) { TOURNAMENT_RECORD = null; }
+}
+
+// The canonical segment (2026-11-27, src/utils/segment.js): a measurement,
+// on for everyone, whatever the tournament flag says. The first-open profile
+// is the tournament's when it stored one, else this module's own (stored
+// once, upgraded when a later open comes through an interview door). The
+// label is read here so the load's first event (app_opened) carries it; the
+// component recomputes it on every intent / prepTarget / goal change and
+// writeProEvent stamps SEGMENT_SEG on every row.
+let SEGMENT_PROFILE = null;
+let SEGMENT_SEG = null;
+if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+  try {
+    const tp = TOURNAMENT_RECORD && TOURNAMENT_RECORD.profile ? TOURNAMENT_RECORD.profile : null;
+    let stored = null;
+    try { stored = normalizeVisitorProfile(JSON.parse(localStorage.getItem(SEGMENT_PROFILE_KEY) || 'null')); } catch (_) { stored = null; }
+    const pick = pickSegmentProfile({ tournamentProfile: tp, stored, current: tp ? null : readBootProfile() });
+    if (pick.write) localStorage.setItem(SEGMENT_PROFILE_KEY, JSON.stringify(pick.write));
+    SEGMENT_PROFILE = pick.profile;
+    let prep = null;
+    try { prep = JSON.parse(localStorage.getItem('sqlquest_prep_target_v1') || 'null'); } catch (_) { prep = null; }
+    SEGMENT_SEG = segmentOf({ profile: SEGMENT_PROFILE, intent: localStorage.getItem('sqlquest_user_intent'), prepTarget: prep }).seg;
+    // The Coach goal and the account's answers load later: until they do, a
+    // browser that was already placed keeps its last label.
+    const last = localStorage.getItem(SEGMENT_KEY);
+    if (SEGMENT_SEG === 'unknown' && SEGMENTS.includes(last)) SEGMENT_SEG = last;
+  } catch (_) { SEGMENT_SEG = null; }
 }
 
 // Module-load URL-param capture. Two signals stick to localStorage so they
@@ -255,33 +392,19 @@ const Zap = getIcon('Zap');
 const Target = getIcon('Target');
 const AlertTriangle = getIcon('AlertTriangle');
 const Award = getIcon('Award');
-const Heart = getIcon('Heart');
 const Flame = getIcon('Flame');
 const Lock = getIcon('Lock');
-const Gift = getIcon('Gift');
 const Upload = getIcon('Upload');
 const Ship = getIcon('Ship');
 const Film = getIcon('Film');
-const Flower2 = getIcon('Flower2');
 const ShoppingCart = getIcon('ShoppingCart');
 const Users = getIcon('Users');
-const Table = getIcon('Table');
 const BarChart3 = getIcon('BarChart3');
-const User = getIcon('User');
 const LogOut = getIcon('LogOut');
-const Save = getIcon('Save');
-const History = getIcon('History');
-const Crown = getIcon('Crown');
-const Medal = getIcon('Medal');
 const Calendar = getIcon('Calendar');
 const Clock = getIcon('Clock');
-const Sun = getIcon('Sun');
 const Bell = getIcon('Bell');
-const Mail = getIcon('Mail');
-const MessageCircle = getIcon('MessageCircle');
 const Link = getIcon('Link');
-const Copy = getIcon('Copy');
-const Settings = getIcon('Settings');
 const AlertCircle = getIcon('AlertCircle');
 const Shield = getIcon('Shield');
 
@@ -434,17 +557,6 @@ const CheckoutOpeningLine = () => (
   </div>
 );
 
-const SQLHighlight = ({ code, className = '' }) => {
-  if (!code) return null;
-  return (
-    <pre className={`language-sql m-0 p-0 bg-transparent ${className}`}>
-      <code 
-        className="language-sql"
-        dangerouslySetInnerHTML={{ __html: highlightSQL(code) }} 
-      />
-    </pre>
-  );
-};
 
 // ============================================================================
 // Onboarding Tour — 6-step spotlight walkthrough for a user's first challenge.
@@ -872,32 +984,6 @@ const getAlternateFoundationTableName = (tableName) => (
   FOUNDATION_DATASET_OPTIONS.find(option => option.tableName !== tableName)?.tableName || 'orders'
 );
 
-const FIRST_RUN_GOALS = [
-  {
-    id: 'zero',
-    icon: '🌱',
-    title: 'Learn SQL from zero',
-    description: 'Start with one safe SELECT query.',
-  },
-  {
-    id: 'interview',
-    icon: '💼',
-    title: 'Prepare for interviews',
-    description: 'Build toward practical question patterns.',
-  },
-  {
-    id: 'business',
-    icon: '📊',
-    title: 'Practice business SQL',
-    description: 'Use SQL to answer product and data questions.',
-  },
-  {
-    id: 'weak-spots',
-    icon: '🎯',
-    title: 'Find weak spots',
-    description: 'Get a first signal for your Skillmap.',
-  },
-];
 
 const FIRST_RUN_LEVELS = [
   {
@@ -2343,10 +2429,15 @@ const ROADMAP_LESSONS_BY_ID = {
 // (debugQuestions): the gutter shows line numbers and a tap on one is the
 // optional "spot" step (onGutterClick receives the 1-based line); markLines
 // tints the spotted line. Every other editor passes none of them.
-const SQLEditor = ({ value, onChange, onKeyDown, placeholder, height = '10rem', disabled = false, className = '', lineNumbers = false, onGutterClick = null, markLines = null }) => {
+const SQLEditor = ({ value, onChange, onKeyDown, placeholder, height = '10rem', disabled = false, className = '', lineNumbers = false, onGutterClick = null, markLines = null, selectAllWhen = null }) => {
   const containerRef = useRef(null);
   const editorRef = useRef(null);
   const onChangeRef = useRef(onChange);
+  // `runnableStarter` (2026-11-26): while the editor holds exactly this text
+  // (the starter as placed), focusing it selects it all, so the first
+  // keystroke replaces the starter instead of writing beside it.
+  const selectAllWhenRef = useRef(selectAllWhen);
+  selectAllWhenRef.current = selectAllWhen;
   const onKeyDownRef = useRef(onKeyDown);
   const onGutterClickRef = useRef(onGutterClick);
   const isExternalUpdate = useRef(false);
@@ -2382,6 +2473,13 @@ const SQLEditor = ({ value, onChange, onKeyDown, placeholder, height = '10rem', 
 
     cm.on('keydown', (cm, e) => {
       if (onKeyDownRef.current) onKeyDownRef.current(e);
+    });
+
+    cm.on('focus', () => {
+      const t = selectAllWhenRef.current;
+      if (!t || cm.getValue() !== t) return;
+      // After CodeMirror's own mousedown placed the cursor.
+      setTimeout(() => { if (cm.getValue() === t) cm.execCommand('selectAll'); }, 0);
     });
 
     cm.on('gutterClick', (cm, line) => {
@@ -2633,24 +2731,6 @@ const updatePasswordWithToken = async (newPassword) => {
   return data;
 };
 
-// Resend verification email
-const resendVerificationEmail = async (email) => {
-  const client = getSupabaseClient();
-  if (!client) {
-    throw new Error('Supabase not configured');
-  }
-  
-  const { data, error } = await client.auth.resend({
-    type: 'signup',
-    email: email,
-    options: {
-      emailRedirectTo: window.location.origin + window.location.pathname + '?verified=true'
-    }
-  });
-  
-  if (error) throw error;
-  return data;
-};
 
 // Check if this is an email verification callback.
 // Supabase puts `type=signup|email` in different places depending on the
@@ -3247,6 +3327,9 @@ const challenges = window.challengesData || [];
 // The Debug items join `challenges` in src/data/debug-challenges.js only when
 // this is true; it also gates the Practice chip and the stats card.
 const DEBUG_QUESTIONS_ON = debugQuestionsOn(window.FEATURE_FLAGS);
+// The Coach's Debug door (orchestrator 2026-11-25): one card under the
+// next-step card. src/utils/coach-debug-door.js; ledger "the Coach's Debug door".
+const COACH_DEBUG_DOOR_ON = coachDebugDoorOn(window.FEATURE_FLAGS);
 
 // Merge company tags (id -> [companies]) from challenge-companies.js onto each challenge.
 // Single source of truth for "which companies ask this pattern" across the app.
@@ -3257,12 +3340,10 @@ const DEBUG_QUESTIONS_ON = debugQuestionsOn(window.FEATURE_FLAGS);
     c.companies = map[c.id] || [];
   }
 })();
-const skillTracks = window.skillTracksData || [];
 const levels = window.gameLevels || [{ name: 'Novice', minXP: 0 }];
 const achievements = window.gameAchievements || [];
 const dailyChallenges = window.dailyChallengesData || [];
 const mockInterviews = window.mockInterviewsData || [];
-const interviewCategories = window.interviewCategories || [];
 
 // ============ STATIC TOPIC EXPLANATIONS ============
 // Pre-written explanations for SQL concepts - shown instantly without AI call
@@ -4080,12 +4161,6 @@ const detectAllSqlConcepts = (sql) => {
   return [...new Set(concepts)]; // Remove duplicates
 };
 
-// Map difficulty strings to numeric values for comparison
-const difficultyOrder = {
-  'Easy': 1,
-  'Medium': 3,
-  'Hard': 5
-};
 
 // ---------------------------------------------------------------------------
 // Skill drill XP bonus — only constant not exported by src/utils/skill-drill.js
@@ -4157,63 +4232,7 @@ const checkIfStruggling = (dailyHistory) => {
   return { struggling: false };
 };
 
-// Get topic performance stats for weekly report
-const getTopicStats = (challengeAttempts, solvedChallenges, allChallenges) => {
-  const topicStats = {};
-  
-  // Initialize from all challenges
-  allChallenges.forEach(c => {
-    const topic = c.topic || detectSqlTopic(c.solution);
-    if (!topicStats[topic]) {
-      topicStats[topic] = { attempts: 0, successes: 0, challenges: [], solved: 0, total: 0 };
-    }
-    topicStats[topic].total++;
-    if (solvedChallenges.has(c.id)) {
-      topicStats[topic].solved++;
-    }
-  });
-  
-  // Add attempt data
-  challengeAttempts.forEach(a => {
-    const topic = a.topic;
-    if (!topicStats[topic]) {
-      topicStats[topic] = { attempts: 0, successes: 0, challenges: [], solved: 0, total: 0 };
-    }
-    topicStats[topic].attempts++;
-    if (a.success) topicStats[topic].successes++;
-  });
-  
-  // Calculate rates and sort
-  return Object.entries(topicStats)
-    .map(([topic, stats]) => ({
-      topic,
-      ...stats,
-      successRate: stats.attempts > 0 ? Math.round((stats.successes / stats.attempts) * 100) : (stats.solved > 0 ? 100 : 0),
-      coverage: stats.total > 0 ? Math.round((stats.solved / stats.total) * 100) : 0
-    }))
-    .sort((a, b) => b.successRate - a.successRate);
-};
 
-// Map topic to AI Tutor lesson index
-const getAiLessonForTopic = (topic) => {
-  const topicToLesson = {
-    'SELECT': 0,
-    'WHERE': 1,
-    'ORDER BY': 2,
-    'DISTINCT': 2,
-    'Aggregation': 3,
-    'GROUP BY': 4,
-    'GROUP BY & HAVING': 4,
-    'JOIN': 5,
-    'LEFT JOIN': 6,
-    'RIGHT JOIN': 6,
-    'FULL JOIN': 6,
-    'Subqueries': 7,
-    'CASE': 8,
-    'Window Functions': 9
-  };
-  return topicToLesson[topic] ?? 0;
-};
 
 // Generate Google Calendar link for daily reminder at 11:00 GMT+3
 const getGoogleCalendarLink = () => {
@@ -4394,45 +4413,6 @@ function PixelFlame({ active = true, size = 18 }) {
   );
 }
 
-// 8-bit Pixel XP Bar
-function XPBar({ current, max, level }) {
-  const pct = Math.min(((current - level.minXP) / (max - level.minXP)) * 100, 100);
-  const segments = 16;
-  const filledSegments = Math.round((pct / 100) * segments);
-  return (
-    <div className="w-full">
-      <div className="flex justify-between items-center text-xs mb-1">
-        <span className="font-bold text-purple-300" style={{ fontSize: '9px' }}>{level.name}</span>
-        <div className="flex items-center gap-1">
-          <PixelCoin size={12} />
-          <span className="text-yellow-300 font-bold" style={{ fontSize: '9px' }}>{current}</span>
-        </div>
-      </div>
-      <div style={{
-        height: '10px',
-        background: '#111827',
-        border: '2px solid #4b5563',
-        borderTopColor: '#6b7280',
-        borderLeftColor: '#6b7280',
-        borderRightColor: '#1f2937',
-        borderBottomColor: '#1f2937',
-        imageRendering: 'pixelated',
-        display: 'flex',
-      }}>
-        {Array.from({ length: segments }).map((_, i) => (
-          <div key={i} style={{
-            flex: 1,
-            height: '100%',
-            background: i < filledSegments
-              ? (i < filledSegments * 0.4 ? '#7c3aed' : i < filledSegments * 0.75 ? '#a855f7' : '#c084fc')
-              : 'transparent',
-            borderRight: i < segments - 1 ? '1px solid #111827' : 'none',
-          }} />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 // Floating XP Gain Animation
 // Milestone Share Bar - Auto-appears after key moments
@@ -4449,7 +4429,7 @@ function MilestoneShareBar({ content, onShare, onDismiss, referralUrl, bigTarget
   if (dismissed) return null;
   
   return (
-    <div className="sq-share-bar fixed bottom-4 left-1/2 z-50 w-full max-w-md px-4" style={{
+    <div data-layer="milestone_share" className="sq-share-bar fixed bottom-4 left-1/2 z-50 w-full max-w-md px-4" style={{
       transform: visible ? 'translate(-50%, 0)' : 'translate(-50%, 120%)',
       transition: 'transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1)',
     }}>
@@ -4605,7 +4585,7 @@ function LevelUpBanner({ levelName, onComplete }) {
   }, [onComplete]);
   
   return (
-    <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center">
+    <div data-layer="level_up" className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center">
       {/* Flash overlay */}
       <div className="absolute inset-0" style={{
         background: 'radial-gradient(circle, rgba(168,85,247,0.3) 0%, transparent 70%)',
@@ -4651,7 +4631,7 @@ function AchievementPopup({ achievement, onClose, bigTargets = false }) {
   const IconComponent = !isEmoji ? (iconMap[achievement.icon] || getIcon('Star')) : null;
   
   return (
-    <div className={bigTargets
+    <div data-layer="achievement" className={bigTargets
       ? 'fixed top-3 right-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg z-50 flex items-center gap-2 text-sm'
       : 'fixed top-3 right-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg animate-bounce z-50 flex items-center gap-2 text-sm'}>
       {isEmoji ? (
@@ -4862,7 +4842,7 @@ function FeedbackPromptCard({ kind, onSend, onSkip, compact = false, answered = 
   );
 }
 
-function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, initialTopic = null }) {
+function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, initialTopic = null, tutorLine = false, onTutor = null }) {
   const [message, setMessage] = React.useState('');
   const [contact, setContact] = React.useState('');
   const [topic, setTopic] = React.useState(null);
@@ -4988,6 +4968,22 @@ function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, 
                 );
               })}
             </div>
+            {/* IR-2 (flag feedbackContext): on a challenge, say where this box
+                goes and where help is. Muted text, the link in body text —
+                never the accent, which stays on Send (DESIGN.md). */}
+            {tutorLine && onTutor && (
+              <p className="text-xs mb-2" style={{ color: '#8A8E99' }} data-testid="feedback-tutor-line">
+                {i18n_t('feedback', 'tutorLineBefore')}
+                <button
+                  type="button"
+                  onClick={onTutor}
+                  className="underline font-semibold"
+                  style={{ color: '#F2F0EA' }}
+                  data-testid="feedback-tutor-link"
+                >{i18n_t('feedback', 'tutorLineLink')}</button>
+                {i18n_t('feedback', 'tutorLineAfter')}
+              </p>
+            )}
             <textarea
               ref={taRef}
               value={message}
@@ -5576,7 +5572,8 @@ function RadarPopToast({ pop, onClose, onShare, bigTargets = false }) {
 
   return (
     <div
-      className="fixed bottom-6 right-6 z-50 w-[320px] p-4 rounded-2xl bg-gray-900/95 backdrop-blur border border-yellow-400/30 shadow-2xl"
+      data-layer="radar_pop"
+      className="sq-radar-pop fixed bottom-6 right-6 z-50 w-[320px] p-4 rounded-2xl bg-gray-900/95 backdrop-blur border border-yellow-400/30 shadow-2xl"
       style={{ animation: 'radarPopIn 0.4s ease-out' }}
       role="status"
       aria-live="polite"
@@ -6178,11 +6175,6 @@ function SQLQuest() {
   const [showResetPassword, setShowResetPassword] = useState(false); // For password reset form after clicking email link
   const [newResetPassword, setNewResetPassword] = useState('');
   const [confirmResetPassword, setConfirmResetPassword] = useState('');
-  // Email verification state
-  const [showVerificationPending, setShowVerificationPending] = useState(false);
-  const [verificationEmail, setVerificationEmail] = useState('');
-  const [resendingVerification, setResendingVerification] = useState(false);
-  const [verificationResent, setVerificationResent] = useState(false);
   const [showSignupPrompt, setShowSignupPrompt] = useState(false);
   const [signupPromptReason, setSignupPromptReason] = useState('');
   const [guestActionsCount, setGuestActionsCount] = useState(0);
@@ -6294,11 +6286,7 @@ function SQLQuest() {
   // Admin password (change this to your desired admin password)
   const ADMIN_PASSWORD = 'adminadmin';
   
-  // API Key state
-  const [apiKey, setApiKey] = useState(() => localStorage.getItem('sqlquest_api_key') || '');
-  const [aiProvider, setAiProvider] = useState(() => localStorage.getItem('sqlquest_ai_provider') || 'claude'); // 'claude' or 'openai'
   const [showApiKeyModal, setShowApiKeyModal] = useState(false);
-  const [useAI, setUseAI] = useState(true); // AI always available via proxy
   const [aiDailyUsage, setAiDailyUsage] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('sqlquest_ai_daily') || '{}');
@@ -6370,8 +6358,6 @@ function SQLQuest() {
     try { const s = localStorage.getItem('sqlquest_ticket_log'); return s ? JSON.parse(s) : {}; } catch (_) { return {}; }
   });
   
-  // Mock Interview state
-  const [showInterviews, setShowInterviews] = useState(false);
   const [activeInterview, setActiveInterview] = useState(null);
   const [interviewQuestion, setInterviewQuestion] = useState(0);
   const [interviewQuery, setInterviewQuery] = useState('');
@@ -6576,6 +6562,12 @@ function SQLQuest() {
   // written and cleared by stripe-webhook only (server-owned). Set by
   // loadUserSession; read only by the billing line (src/utils/billing-issue.js).
   const [billingIssueRecord, setBillingIssueRecord] = useState(null);
+  // The first step after checkout (`proWelcomeStep`, src/utils/pro-welcome.js):
+  // `proWelcomeRecord` is `userData.proWelcome` — once shown, never again for
+  // this account (rides the autosave). `proWelcome` is the screen itself:
+  // null | { phase: 'switching' } | { phase: 'ready', account, step, signal }.
+  const [proWelcomeRecordState, setProWelcomeRecordState] = useState(null);
+  const [proWelcome, setProWelcome] = useState(null);
   const [showProModal, setShowProModal] = useState(false);
   // Collision catcher (2026-09-06, paywall-surfaces T2 / plan D-2). Replaces
   // the locked-Hard soft toast: null = closed, { challengeId } = open for the
@@ -6968,6 +6960,15 @@ function SQLQuest() {
   // email's `goal=interview` answer when no date is on record.
   const [goalNoteDateAsk, setGoalNoteDateAsk] = useState(null);
   const [goalNoteDateInput, setGoalNoteDateInput] = useState('');
+  // The interview debrief (flag interviewDebrief, 2026-12-02): null |
+  // { key, outcome, company, daysSince } — armed by the outcome door after a
+  // passed / failed click. The card's own fields: the answer, the quote
+  // consent (default OFF, stamped when ticked) and the send status.
+  const [interviewDebrief, setInterviewDebrief] = useState(null);
+  const [debriefText, setDebriefText] = useState('');
+  const [debriefConsent, setDebriefConsent] = useState(false);
+  const [debriefConsentAt, setDebriefConsentAt] = useState(null);
+  const [debriefStatus, setDebriefStatus] = useState('idle'); // idle | sending | sent | error
   // The goal gate (founder, 2026-09-25): goal, deadline, target level and
   // industry, all required, asked at every session start and on a ten-minute
   // tick until answered; asked again when the deadline passes. Browser
@@ -7029,8 +7030,8 @@ function SQLQuest() {
   // proExpiry, so the trial-ended UX can tell a lapsed trial from a stranger.
   // Kept under its old name because five call sites read it.
   const proLiveForOffer = userProStatus;
-  const AI_LIMIT_FREE = 20;
-  const AI_LIMIT_PRO = 50; // matches backend monthly tier; actual limit syncs from API response
+  const AI_LIMIT_FREE = TUTOR_FREE_DAILY_LIMIT;
+  const AI_LIMIT_PRO = TUTOR_PRO_DISPLAY_LIMIT; // backend monthly tier; actual limit syncs from API response
   const aiLimit = isPro ? AI_LIMIT_PRO : AI_LIMIT_FREE;
   const WARMUP_FREE_LIMIT = 15;
   const THIRTY_DAY_FREE_LIMIT = 10;
@@ -7042,7 +7043,19 @@ function SQLQuest() {
     try { if (window.__SQLQUEST_SMOKE__ === true) return false; } catch (_) {}
     try { return botSignals({ userAgent: navigator.userAgent, webdriver: navigator.webdriver }).hard; } catch (_) { return false; }
   };
-  const writeProEvent = (event, reason, metadata = {}) => {
+  const fqEventStamp = () => {
+    try { return freeQuotaEventStamp({ flagOn: window.FF?.feature?.('freeQuotaHoldout') === true, record: FQ_HOLDOUT_RECORD }); } catch (_) { return {}; }
+  };
+  // The first-session tournament's stamp (2026-11-26): `tArm` / `tArmV` on
+  // every row from an enrolled browser, the fqArm pattern — so the
+  // challenge_solved, first_challenge_solved, pro_modal_shown,
+  // pro_plan_clicked and pro_checkout_clicked rows the read splits all carry
+  // the arm. The read takes the arm from `tournament_assigned`; these only
+  // cross-check it (metrics.md, first_session_tournament).
+  const tEventStamp = () => {
+    try { return tournamentEventStamp({ flagOn: window.FF?.feature?.('firstSessionTournament') === true, record: TOURNAMENT_RECORD }); } catch (_) { return {}; }
+  };
+  const writeProEvent = (event, reason, metadata = {}, opts = {}) => {
     if (ANALYTICS_MUTED) {
       try { console.debug('[sqlquest] analytics muted on localhost:', event, reason, metadata); } catch (_) {}
       return;
@@ -7053,6 +7066,10 @@ function SQLQuest() {
     try {
       supabaseFetch('pro_events', {
         method: 'POST',
+        // An exit event (challenge_left) is written as the page goes away:
+        // keepalive lets the request outlive it. Not sendBeacon — PostgREST
+        // needs the apikey header, which a beacon cannot set.
+        ...(opts && opts.keepalive === true ? { keepalive: true } : {}),
         headers: { 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
         body: JSON.stringify({
           event,
@@ -7064,7 +7081,12 @@ function SQLQuest() {
           // can still be stitched to the rest of that browser's history.
           // username is deliberately left alone: the Aug 3 read compares
           // against the existing series and must not see a redefinition.
-          metadata: JSON.stringify({ ...metadata, aid: getAnonId() }),
+          // `fqArm` (2026-11-25): a browser enrolled in the free-quota
+          // holdout stamps its arm on EVERY row — the quota, paywall,
+          // checkout and trial rows the holdout's guardrails read included.
+          // `seg` / `segV` (2026-11-27): the canonical segment's LABEL on
+          // every row (src/utils/segment.js) — never its company or date.
+          metadata: JSON.stringify({ ...metadata, ...fqEventStamp(), ...tEventStamp(), ...segmentEventStamp(SEGMENT_SEG), aid: getAnonId() }),
           created_at: new Date().toISOString()
         })
       }).catch(() => {}); // fire and forget
@@ -7256,8 +7278,9 @@ function SQLQuest() {
   // purchase-user stash survives navigation.
   const checkoutStartedAtRef = useRef(0);
   // The 7-day trial (checkoutTrial, founder's Go 2026-10-01): offered when
-  // both checkout flags are on and this record has had no trial. The plan
-  // cards and the line under them read this; so does pro_modal_shown.
+  // both checkout flags are on and this record has had no trial — and never
+  // to an India-priced person while `indiaPayNow` is on (2026-11-30). The
+  // plan cards and the line under them read this; so does pro_modal_shown.
   const trialOfferOn = useMemo(() => {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || 'null'); } catch (_) { /* no record */ }
@@ -7265,8 +7288,10 @@ function SQLQuest() {
       sessionsOn: window.FF?.feature?.('checkoutSessions') === true,
       trialOn: window.FF?.feature?.('checkoutTrial') === true,
       userData: d,
+      region: priceRegion,
+      indiaPayNow: window.FF?.feature?.('indiaPayNow') === true,
     });
-  }, [currentUser, showProModal]);
+  }, [currentUser, showProModal, priceRegion]);
   // The Pro modal's order (2026-10-08, PLAN item 2): plans first or today's
   // order, half of browsers by aid when `modalPlansFirst` is on.
   // src/utils/modal-layout.js; guards tests/modal-layout.test.js.
@@ -7304,7 +7329,7 @@ function SQLQuest() {
     // Server-created session (checkoutSessions) or the Payment Link. A
     // fallback re-enters with linkFallback and does not count a second click.
     const sessionsOn = !opts.linkFallback && window.FF?.feature?.('checkoutSessions') === true;
-    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan });
+    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true });
     if (!opts.linkFallback) {
       trackActivationEvent('pro_checkout_clicked', { plan, email: email || null, modalReason: proModalReasonLabel(proModalReason), patternSlug: proModalReason?.patternSlug || null, linkSrc: proModalReason?.linkSrc || null, priceRegion, via: sessionsOn ? 'session' : 'link', trial });
     }
@@ -7497,7 +7522,9 @@ function SQLQuest() {
         // resumed when its blob holds progress.
         solvedCount: Number.isFinite(metadata.solvedCount) ? metadata.solvedCount : solvedChallenges.size,
         attemptCount: challengeAttempts.length,
-        isGuest: !!isGuest,
+        // An event that passes its own isGuest keeps it (2026-11-27), as
+        // solvedCount above: app_opened computes it with isGuestSession().
+        isGuest: typeof metadata.isGuest === 'boolean' ? metadata.isGuest : !!isGuest,
       };
       // Bot signals (2026-10-07): a known crawler fingerprint is written and
       // stamped `bot`, so reads can drop it and a false positive is never
@@ -7515,7 +7542,7 @@ function SQLQuest() {
       const decision = botDecision(signals);
       if (decision.stamp) payload.bot = decision.stamp;
       if (event === 'app_opened' && signals) Object.assign(payload, { wd: signals.wd, uaBot: signals.uaBot, langs: signals.langs });
-      writeProEvent(event, 'activation_funnel', payload);
+      writeProEvent(event, 'activation_funnel', payload, { keepalive: options.keepalive === true });
     } catch (_) {}
   };
 
@@ -7879,7 +7906,26 @@ function SQLQuest() {
   // show a real error instead of pretending it sent — the entire point of this
   // channel is that a message doesn't silently disappear, which is exactly
   // what the support@sqlquest.app mailto has been doing (no MX on the domain).
+  // IR-2 (E2, 2026-11-23, flag `feedbackContext`): the challenge the widget
+  // was opened on — id, the last query (cut to ~1,000 characters) and the last
+  // diagnosis kind — or null off a challenge screen. A plain function, not a
+  // hook: it reads state at the moment it is called (open, render, submit).
+  // src/utils/feedback-context.js holds the rules.
+  const feedbackChallengeCtxNow = () => buildFeedbackChallengeContext({
+    flagOn: ftbFlag('feedbackContext'),
+    activeTab,
+    practiceSubTab,
+    challenge: currentChallenge,
+    inMock: !!activeInterview,
+    query: challengeQuery,
+    diagnosis: challengeDiagnosis,
+    status: challengeStatus,
+  });
+
   const submitFeedback = async ({ message, contact, topic, quoteConsent, quoteName, quoteConsentAt, kind = 'open', trigger = null, promptContext = null }) => {
+    // Only the widget itself ('open') carries the challenge context; the
+    // asked prompts bring their own promptContext.
+    const fbChallengeCtx = (kind || 'open') === 'open' ? feedbackChallengeCtxNow() : null;
     const payload = {
       username: currentUser || 'guest',
       message,
@@ -7902,6 +7948,7 @@ function SQLQuest() {
         kind: kind || 'open',
         trigger: trigger || null,
         ...(promptContext || {}),
+        ...(fbChallengeCtx || {}),
         solvedCount: solvedChallenges.size,
         isGuest: !!isGuest,
         isPro: !!isPro,
@@ -7946,6 +7993,9 @@ function SQLQuest() {
         // pro_events is a behavioural table; the quotable content stays in
         // the feedback table, which anon cannot read back out.
         quoteConsent: quoteConsent === true,
+        // IR-2: the challenge id and diagnosis kind, never the query — the
+        // query stays in the feedback row, which anon cannot read back.
+        ...feedbackEventContext(fbChallengeCtx),
       });
       return true;
     } catch (e) {
@@ -8002,6 +8052,8 @@ function SQLQuest() {
         modalLayout,
         // Free-tier boundary M3: did this ask lead with a date, and how far.
         ...deadlineEventMeta(proModalReason),
+        // The 6-solve ask named the person's company (companyMilestoneCopy).
+        ...milestoneCompanyEventMeta(proModalReason),
         // A locked Debug item reads reason `debug_lock`; this keeps the wall
         // underneath it (free_quota, hard_challenge, …), null otherwise.
         lockedAs: debugLockedAs(proModalReason),
@@ -8010,7 +8062,7 @@ function SQLQuest() {
   }, [showProModal]);
 
   // Funnel denominator: one app_opened per browser per day, fired once the
-  // session settles so username/isGuest are accurate. De-dupe key is
+  // session settles so a restored account's username is accurate. De-dupe key is
   // browser-scoped (NOT user-scoped) — guests get a fresh guest_<ts> name
   // every load, so a per-user key would fire on every reload.
   useEffect(() => {
@@ -8019,10 +8071,45 @@ function SQLQuest() {
       const today = new Date().toISOString().slice(0, 10);
       if (localStorage.getItem('sqlquest_app_opened_day') === today) return;
       localStorage.setItem('sqlquest_app_opened_day', today);
+      // isGuest is not the state (2026-11-27): a cold visitor's first render
+      // is settled before startGuestMode() runs, so the state said false on
+      // 11,763 of 11,764 rows. Guest = not signed in to an account
+      // (isGuestSession, src/utils/session-boot.js).
       trackActivationEvent('app_opened', {
         returning: !!localStorage.getItem('sqlquest_user'),
+        isGuest: isGuestSession({ currentUser, isGuest }),
         // Real-user boot timing (src/utils/boot-timing.js, metric app_boot).
         ...bootTiming({ perf: window.performance, nav: navigator, win: window }),
+      });
+    } catch (_) {}
+  }, [isSessionLoading]);
+
+  // Real-user page speed (metric web_vitals, src/utils/web-vitals-report.js):
+  // once the session has settled, load /web-vitals.js at the first idle
+  // moment and write one web_vital per metric for this document. Bots (hard
+  // or soft signal), localhost and internal accounts load nothing. The ref
+  // keeps a report that lands minutes later (LCP/CLS wait for a page hide)
+  // on the current trackActivationEvent, not the first render's closure.
+  const trackActivationEventRef = useRef(null);
+  trackActivationEventRef.current = trackActivationEvent;
+  useEffect(() => {
+    if (isSessionLoading) return;
+    try {
+      const w = window.innerWidth;
+      const viewport = w ? `${w < 768 ? 'mobile' : w < 1024 ? 'tablet' : 'desktop'}:${w}x${window.innerHeight}` : null;
+      let landingSrc = null;
+      try { landingSrc = localStorage.getItem(LANDING_SRC_KEY) || null; } catch (_) {}
+      let tz = null;
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (_) {}
+      const decision = botDecision(botSignals({
+        userAgent: navigator.userAgent, webdriver: navigator.webdriver, languages: navigator.languages,
+        viewport, landingSrc, tz,
+      }));
+      armWebVitals({
+        win: window,
+        doc: document,
+        blocked: ANALYTICS_MUTED || hardBotBrowser() || !decision.write || !!decision.stamp || isInternalUser(currentUser),
+        send: payload => { try { trackActivationEventRef.current('web_vital', { ...payload, page: 'app' }); } catch (_) {} },
       });
     } catch (_) {}
   }, [isSessionLoading]);
@@ -8045,13 +8132,16 @@ function SQLQuest() {
     } catch (_) {}
   }, [currentUser]);
 
-  // Sync AI daily limit when pro status changes
+  // Sync the shown AI daily limit with the plan, and with guest vs account
+  // (2026-11-28): a guest is capped at 5 by the server, not 20
+  // (src/utils/tutor-limits.js). The server's `usage` replaces it on answer.
+  const aiDisplayLimit = tutorDisplayLimit({ pro: isPro, currentUser, isGuest, isSessionLoading });
   useEffect(() => {
     setAiDailyUsage(prev => {
-      const newLimit = isPro ? AI_LIMIT_PRO : AI_LIMIT_FREE;
+      const newLimit = aiDisplayLimit;
       return { ...prev, limit: newLimit, remaining: Math.max(0, newLimit - prev.used) };
     });
-  }, [isPro]);
+  }, [aiDisplayLimit]);
   const [interviewHistory, setInterviewHistory] = useState(() => {
     if (!currentUser) return [];
     const userData = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || '{}');
@@ -8065,8 +8155,6 @@ function SQLQuest() {
   const [db, setDb] = useState(null);
   const sqlCtorRef = useRef(null);
   const [dbReady, setDbReady] = useState(false);
-  const [currentDataset, setCurrentDataset] = useState('titanic');
-  const [customTables, setCustomTables] = useState({});
   const [query, setQuery] = useState('');
   const [results, setResults] = useState({ columns: [], rows: [], error: null });
   // Default tab: 'guide' (Coach). Switched from 'quests' (Practice list)
@@ -8269,9 +8357,17 @@ function SQLQuest() {
   const [challengeResult, setChallengeResult] = useState({ columns: [], rows: [], error: null });
   const [challengeRunAt, setChallengeRunAt] = useState(null); // Timestamp of last Run click — used as React key to retrigger flash animation
   const [challengeRunMs, setChallengeRunMs] = useState(null); // Query duration in ms — shown to user as "Ran in Xms" confirmation
+  // Run is not Submit (src/utils/run-submit-nudge.js, flag `runSubmitNudge`):
+  // { challengeId, kind: 'match' | 'check' } after a zero-solve person's Run in
+  // the `nudge` arm. Declared here, far above the showAuth / dbReady returns.
+  const [runSubmitNudge, setRunSubmitNudge] = useState(null);
   const [challengeExpected, setChallengeExpected] = useState({ columns: [], rows: [] });
   const [challengeStatus, setChallengeStatus] = useState(null);
   const [challengeStarterHint, setChallengeStarterHint] = useState(null);
+  // `runnableStarter` (desktop A/B, 2026-11-26, src/utils/runnable-starter.js):
+  // the exact text the `starter` arm put in the editor on this open, or null.
+  // Declared here, far above the showAuth / dbReady returns.
+  const [challengeRunnableStarter, setChallengeRunnableStarter] = useState(null);
   // A deep link to a locked Hard swapped for a free Hard preview (2026-11-22,
   // src/utils/paid-wall.js previewSwapMatch): the note above the problem.
   const [deepLinkSwapNote, setDeepLinkSwapNote] = useState(null);
@@ -8427,7 +8523,6 @@ function SQLQuest() {
       return validIds.includes(raw) ? raw : null;
     } catch { return null; }
   });
-  const fileInputRef = useRef(null);
 
   // Persist filter state across refreshes — paired with the useState
   // initializers above. Cheap writes; localStorage is sync but tiny.
@@ -8735,7 +8830,6 @@ function SQLQuest() {
   const [warmupResult, setWarmupResult] = useState(null); // null, 'correct', 'wrong'
   const [insightAnswer, setInsightAnswer] = useState(null);
   const [insightResult, setInsightResult] = useState(null);
-  const [showExplanation, setShowExplanation] = useState(false);
   const [coreCompleted, setCoreCompleted] = useState(false);
   const [completedDailyChallenges, setCompletedDailyChallenges] = useState({}); // { "2024-01-17": true }
   const [dailyStreak, setDailyStreak] = useState(0);
@@ -8786,7 +8880,6 @@ function SQLQuest() {
   const [dailyAnswerShown, setDailyAnswerShown] = useState(false);
   const [dailySolveTime, setDailySolveTime] = useState(null); // final solve time
   const [showWeeklyReport, setShowWeeklyReport] = useState(false);
-  const [weakTopicForTutor, setWeakTopicForTutor] = useState(null); // Topic to practice in AI Tutor
   const [studyingTopic, setStudyingTopic] = useState(null); // Currently studying a specific topic (from interview review)
   // The mock mistake a study session is about (src/utils/tutor-context.js):
   // query, reference solution, diagnosis, the rows lost or added, dataset.
@@ -8872,7 +8965,6 @@ function SQLQuest() {
   const [roadmapLessonCompletions, setRoadmapLessonCompletions] = useState(new Set());
   const [foundationPractice, setFoundationPractice] = useState(() => loadSavedFoundationPracticeState() || createFoundationPracticeState(null));
   const foundationAwardedRef = useRef(new Set());
-  const [showSqlSandbox, setShowSqlSandbox] = useState(true);
   const [sandboxQuery, setSandboxQuery] = useState('');
   const [sandboxResult, setSandboxResult] = useState({ columns: [], rows: [], error: null });
   const [comprehensionCount, setComprehensionCount] = useState(0);
@@ -8931,7 +9023,6 @@ function SQLQuest() {
   }, [selectedExerciseLesson]);
   const [exerciseQuery, setExerciseQuery] = useState('');
   const [exerciseResult, setExerciseResult] = useState({ columns: [], rows: [], error: null });
-  const [exerciseExpectedResult, setExerciseExpectedResult] = useState({ columns: [], rows: [] });
   const [showExerciseResult, setShowExerciseResult] = useState(false);
   const [completedExercises, setCompletedExercises] = useState(new Set()); // format: "lessonId-exerciseIndex"
 
@@ -8948,9 +9039,44 @@ function SQLQuest() {
   // or trigger the legacy welcome modal.
   // A person who said they got the job is never a first-run user: the
   // placement quiz is interview-prep's door, not theirs (First 90 Days).
+  // ── Tournament arm B — the single path (2026-11-26) ───────────────────
+  // docs/plans/first-session-tournament-2026-11-26.md §3, pure half in
+  // src/utils/single-path.js. `pathUi` holds EVERY switch the arm flips in
+  // this file; outside a built arm B (control, an unbuilt arm, the flag off,
+  // not enrolled) every switch is false and the product is today's, byte for
+  // byte (tests/single-path.test.js pins each call site). Computed here,
+  // above the first-run shell it extends; the hooks sit above the `showAuth` /
+  // `dbReady` early returns (CLAUDE.md fragile area 1).
+  const pathAccountCreatedAt = useMemo(() => {
+    if (!currentUser || isGuest) return null;
+    try {
+      const blob = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || 'null');
+      return blob && blob.createdAt != null ? blob.createdAt : null;
+    } catch (_) { return null; }
+  }, [currentUser, isGuest, isSessionLoading]);
+  const pathBehaviour = (() => {
+    try {
+      if (window.FF?.feature?.('firstSessionTournament') !== true) return null;
+      const b = tournamentBehaviour(tournamentEffectiveArm({
+        flagOn: true,
+        record: TOURNAMENT_RECORD,
+        signedIn: !!currentUser && !isGuest,
+        accountCreatedAt: pathAccountCreatedAt,
+        intent: getUserIntent(),
+      }));
+      return isPathArm(b) ? b : null;
+    } catch (_) { return null; }
+  })();
+  const [pathState, setPathState] = useState(() => {
+    try { return normalizePathState(JSON.parse(localStorage.getItem(SINGLE_PATH_KEY) || 'null')); } catch (_) { return emptyPathState(); }
+  });
+  const pathStateRef = useRef(pathState);
+  pathStateRef.current = pathState;
+  const pathUi = pathUiFlags({ behaviour: pathBehaviour, state: pathState, hasChallenge: !!currentChallenge });
   const isFirstRunUser = !firstRunCompleted && solvedChallenges.size === 0 && !isHired(intentRecord);
   const showFirstRunStart = isFirstRunUser && !currentChallenge && activeTab === 'guide';
-  const showFirstRunSimpleShell = isFirstRunUser;
+  // Arm B keeps the first-run shell until its ladder ends (plan §3.1 B1).
+  const showFirstRunSimpleShell = isFirstRunUser || pathUi.extendShell;
   const activeFoundationsLessonForShell = foundationsRoadmapLessonId
     ? FOUNDATIONS_ROADMAP_LESSONS[String(foundationsRoadmapLessonId)]
     : null;
@@ -8964,7 +9090,8 @@ function SQLQuest() {
     onStartScreen: showFirstRunStart && !showZeroSqlLesson,
     record: intakeRecord,
   });
-  const showPrimaryLearningTabs = true;
+  // Arm B: no tab row until the ladder ends (plan §3.5).
+  const showPrimaryLearningTabs = !pathUi.hideTabs;
   const showLegacyActivityShortcuts = false;
   const showLegacyPrimaryNav = false;
   const showPracticeSubtabs = false;
@@ -9561,6 +9688,9 @@ function SQLQuest() {
       // ?interview= excluded for the same reason: its resolver starts guest
       // mode itself and lands on the Interview tab.
       || !!pendingInterviewRef.current
+      // ?pilot= (flag `pilotCodes`) excluded too: its resolver starts guest
+      // mode itself, then asks for an account.
+      || (window.FF?.feature?.('pilotCodes') === true && !!readPilotParam(window.location.search))
       // ?payment=success (Stripe payment-link redirect) excluded too: the
       // payment-success resolver needs to look up the STASHED purchasing
       // identity — minting a fresh guest here would orphan the buyer's Pro.
@@ -9612,6 +9742,26 @@ function SQLQuest() {
       }, 500);
     }
   }, [currentUser, isGuest, isSessionLoading]);
+
+  // The canonical segment (src/utils/segment.js, 2026-11-27): recomputed at
+  // open and on every intent / prepTarget / Coach-goal change. These hooks
+  // sit above the `if (showAuth)` / `if (!dbReady) return` early returns
+  // (CLAUDE.md fragile area 1). SEGMENT_SEG feeds writeProEvent's stamp; the
+  // record rides the save as `userData.segment = { seg, at, v }`.
+  const [segmentRecord, setSegmentRecord] = useState(null);
+  useEffect(() => {
+    let seg;
+    try {
+      seg = segmentOf({
+        profile: SEGMENT_PROFILE, intent: intentRecord?.goal || null, prepTarget,
+        goal: coachState?.goalId || null, solves: solvedChallenges.size, mastery: skillMastery,
+        proStatus: userProStatus, priceRegion, level: firstRunLevel || null,
+      }).seg;
+    } catch (_) { return; }
+    SEGMENT_SEG = seg;
+    try { localStorage.setItem(SEGMENT_KEY, seg); } catch (_) {}
+    setSegmentRecord(prev => nextSegmentRecord(prev, seg));
+  }, [currentUser, intentRecord?.goal, prepTarget.company, prepTarget.date, coachState?.goalId]);
 
   // Save user progress whenever key stats change.
   // Guests are NOT excluded. They used to be (`!isGuest`), which combined
@@ -9667,13 +9817,24 @@ function SQLQuest() {
           ...(goalProfile ? { goalProfile } : {}),   // the goal gate's answers (goal, deadline, target level, industry)
           ...((companyAskRecord.arm || companyAskRecord.asks) ? { companyAsk: companyAskRecord } : {}),   // the company ask: arm, asks, answer
           intent: intentRecord,     // the declared goal { goal, source, at } — 'exploring' included, so the server can tell asked from never-asked
+          // The canonical segment's label (src/utils/segment.js); `at` is
+          // when it last CHANGED, so the stored one is kept while it holds.
+          ...(segmentRecord ? { segment: nextSegmentRecord(existingData?.segment || null, segmentRecord.seg) } : {}),
           readiness: readinessRecord, // the ten-question check / readiness test result, the public page's shape
+          // The first-session tournament's record (src/utils/tournament.js): an
+          // enrolled person's arm rides the account, so a second device keeps it.
+          ...(TOURNAMENT_RECORD && TOURNAMENT_RECORD.status === 'enrolled' ? { tournament: TOURNAMENT_RECORD } : {}),
+          // Tournament arm B's ladder and plan (src/utils/single-path.js) ride
+          // the account too; nobody outside the arm writes the field.
+          ...(pathUi.active ? { singlePath: pathState } : {}),
           // The countdown / intake target rides the save from STATE, not only
           // from setPrepPreference's direct write: this effect re-reads the
           // record (cloud-first for a guest) and re-spreads it, so a field
           // written only on the local blob a moment earlier was being dropped
           // on the next autosave — measured in the preview on 2026-09-12.
           ...((prepTarget.company || prepTarget.date) ? { prepTarget } : {}),
+          // The first step after checkout: shown once per account (pro-welcome.js).
+          ...(proWelcomeRecordState ? { proWelcome: proWelcomeRecordState } : {}),
           goalsPromptDismissedAt,   // one-time dismiss timestamp for opt-in pop-up
           dismissedNotifs: [...dismissedNotifs], // persisted so dismissals stick across sessions
           loginCalendar,
@@ -9728,7 +9889,7 @@ function SQLQuest() {
         saveUserData(currentUser, userData);
       })();
     }
-  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, speedRunHistory, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, dailyRewardClaimedDate]);
+  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, speedRunHistory, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, proWelcomeRecordState, dailyRewardClaimedDate, pathState, segmentRecord]);
 
 
   // True when the URL signals explicit content intent — user clicked a
@@ -10555,7 +10716,6 @@ function SQLQuest() {
     if (!currentUser || isGuest) return;
     const notifs = [];
     const now = new Date();
-    const today = getTodayString();
 
     // 1. Streak ending warning — highest priority when active
     if (streak > 2 && !isDailyCompleted && now.getHours() >= 18) {
@@ -10953,7 +11113,10 @@ function SQLQuest() {
 
   const startInterview = (interview, forceNew = false, opts = {}) => {
     saveLastActivity('interview', `Interview: ${interview.title || interview.company}`, 'trials', null);
-    if (!interview.isFree && !userProStatus) {
+    // A mock with free leading questions (the Metrics & Case Round,
+    // src/utils/case-round.js) starts for everyone; a free person gets the
+    // free questions as their own run, which ends on the Pro modal.
+    if (!canStartMock(interview, userProStatus)) {
       trackLockReached('interview', {
         interviewId: interview.id || null,
         company: interview.company || null,
@@ -10999,13 +11162,15 @@ function SQLQuest() {
       setShowProModal(true);
       return;
     }
+    interview = mockRunFor(interview, userProStatus).interview;
     
     // Check for saved progress (unless forcing new)
-    if (!forceNew && savedInterviewProgress && savedInterviewProgress.interviewId === interview.id) {
+    if (!forceNew && canResumeProgress(savedInterviewProgress, interview)) {
       // Resume from saved progress
       trackActivationEvent('interview_started', {
         interviewId: interview.id, company: interview.company || null,
         difficulty: interview.difficulty || null, isFree: !!interview.isFree, resumed: true,
+        preview: !!interview.previewOf,
       });
       setActiveInterview(interview);
       setInterviewQuestion(savedInterviewProgress.questionIndex);
@@ -11034,6 +11199,7 @@ function SQLQuest() {
     trackActivationEvent('interview_started', {
       interviewId: interview.id, company: interview.company || null,
       difficulty: interview.difficulty || null, isFree: !!interview.isFree, resumed: false,
+      preview: !!interview.previewOf,
     });
     setActiveInterview(interview);
     setInterviewQuestion(0);
@@ -11067,7 +11233,7 @@ function SQLQuest() {
   
   // Start Practice Mode - no timer, unlimited hints, can see solutions
   const startPracticeMode = (interview) => {
-    if (!interview.isFree && !userProStatus) {
+    if (!canStartMock(interview, userProStatus)) {
       trackLockReached('interview', {
         interviewId: interview.id || null,
         company: interview.company || null,
@@ -11080,6 +11246,7 @@ function SQLQuest() {
       setShowProModal(true);
       return;
     }
+    interview = mockRunFor(interview, userProStatus).interview;
     
     setActiveInterview(interview);
     setInterviewQuestion(0);
@@ -11342,6 +11509,9 @@ function SQLQuest() {
       diagnosis: mockMistakeDiagnosis(answer, { diagnose: diagnoseResult, hint: primaryHint, rows: rowDiffSummary }),
       isPracticeMode: practiceMode,
       patternSlug: isCorrect ? null : (PATTERN_FOR_MOCK_QUESTION[currentQ.id] || null),
+      // A written question that carries its reference and grading notes
+      // (the Metrics & Case Round) shows them right after the verdict.
+      gradingNotes: localizeQuestion(currentQ, lang).gradingNotes || currentQ.gradingNotes || null,
       pendingAnswers: newAnswers, // captured here so completeInterview gets the
                                    // right list when the user clicks Finish
     });
@@ -11372,6 +11542,29 @@ function SQLQuest() {
       }
     } else {
       completeInterview(finalAnswers);
+      // The free part of a previewed mock is done: the rest is Pro. The
+      // results stay on screen under the modal, so the score is not lost.
+      const endReason = previewEndReason(activeInterview, { solvedCount: solvedChallenges.size });
+      if (endReason) {
+        trackLockReached('interview', {
+          interviewId: activeInterview.id || null,
+          company: activeInterview.company || null,
+          difficulty: activeInterview.difficulty || null,
+          wall: 'case_round',
+          freeCount: endReason.freeCount,
+          total: endReason.total,
+        });
+        // Never sell before the first solve (tests/paid-wall.test.js): a
+        // person who got all of the free questions wrong meets the
+        // cold-start route instead. A correct answer in THIS run counts —
+        // the history that feeds practiceSolveCount has not re-rendered yet
+        // (the test7 trap: 4/4 on a mock, told "you haven't solved anything").
+        const solvedInRun = finalAnswers.some(a => a && a.correct);
+        if (solvedInRun || !openColdStartInstead()) {
+          setProModalReason(endReason);
+          setShowProModal(true);
+        }
+      }
     }
   };
 
@@ -11388,7 +11581,9 @@ function SQLQuest() {
     
     const totalScore = finalAnswers.reduce((sum, a) => sum + a.score, 0);
     const maxScore = activeInterview.questions.reduce((sum, q) => sum + q.points, 0);
-    const passed = (totalScore / maxScore * 100) >= activeInterview.passingScore;
+    // A preview (the free questions of a mock, src/utils/case-round.js) is
+    // never a pass: the mock was not sat.
+    const passed = !activeInterview.previewOf && (totalScore / maxScore * 100) >= activeInterview.passingScore;
     trackActivationEvent('interview_completed', {
       interviewId: activeInterview.id, company: activeInterview.company || null,
       passed, percentage: maxScore ? Math.round(totalScore / maxScore * 100) : 0,
@@ -11444,7 +11639,8 @@ function SQLQuest() {
       questionsTotal: finalAnswers.length,
       questionResults: finalAnswers,
       mistakes, // Store mistakes for study
-      studiedMistakes: [] // Track which mistakes user has studied
+      studiedMistakes: [], // Track which mistakes user has studied
+      preview: activeInterview.previewOf ? { ...activeInterview.previewOf } : undefined,
     };
     
     setInterviewResults(results);
@@ -11642,54 +11838,8 @@ Reply in 2–3 sentences, plain text, no headings: first whether the approach wo
     try { trackActivationEvent('interview_approach_feedback', { interviewId: activeInterview.id, questionId: q.id, chars: text.length, ok: !!reply }); } catch (_) {}
   };
 
-  const canAccessInterview = (interview) => {
-    return interview.isFree || userProStatus;
-  };
+  const canAccessInterview = (interview) => canStartMock(interview, userProStatus);
   
-  // Study a mistake with AI Tutor
-  const studyMistakeWithAI = (mistake, resultId) => {
-    // One path for studying a mock mistake (2026-09-19): the session that
-    // opens on the query and keeps it in context. The studied-mark below
-    // still records which result the mistake came from.
-    // Mark mistake as studied
-    if (currentUser && resultId) {
-      const userData = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || '{}');
-      const history = userData.interviewHistory || [];
-      const resultIndex = history.findIndex(r => r.id === resultId);
-      if (resultIndex >= 0) {
-        if (!history[resultIndex].studiedMistakes) {
-          history[resultIndex].studiedMistakes = [];
-        }
-        if (!history[resultIndex].studiedMistakes.includes(mistake.questionTitle)) {
-          history[resultIndex].studiedMistakes.push(mistake.questionTitle);
-        }
-        userData.interviewHistory = history;
-        saveUserData(currentUser, userData);
-        setInterviewHistory(history);
-      }
-    }
-    
-    // Navigate to AI Tutor with the mistake
-    setShowInterviewReview(null);
-    if (mistake && mistake.questionType !== 'mcq') { studyTopicWithAI(mistake.questionTitle, mistake); return; }
-    setActiveTab('guide');
-
-    // Find relevant lesson based on concepts
-    const concept = mistake.concepts?.[0] || 'SELECT';
-    const lessonIndex = getAiLessonForTopic(concept);
-    setCurrentAiLesson(lessonIndex);
-    setAiLessonPhase('intro');
-    // MCQ mistakes are prose, not SQL — wrapping an option in a ```sql fence
-    // makes the tutor reason about syntax that was never there.
-    const isMcqMistake = mistake.questionType === 'mcq';
-    const fence = (text) => (isMcqMistake ? text : `\`\`\`sql\n${text}\n\`\`\``);
-    setAiMessages([{
-      role: 'assistant',
-      content: isMcqMistake
-        ? `**You missed this one — let's fix that.**\n\n**Question:** ${mistake.questionTitle}\n\n${mistake.questionDescription?.replace(/\*\*(.*?)\*\*/g, '**$1**')}\n\n**You picked:** ${mistake.userQuery || '(No answer submitted)'}\n\n**Correct answer:** ${mistake.correctSolution}\n\n${mistake.explanation || ''}\n\nThis one is about ${mistake.concepts?.join(', ')}. **Before I go further** — can you say, in your own words, what made the option you picked wrong? Then I'll fill in the gaps.`
-        : `**You missed this one — let's fix that.**\n\n**Question:** ${mistake.questionTitle}\n\n${mistake.questionDescription?.replace(/\*\*(.*?)\*\*/g, '**$1**')}\n\n**Your answer:**\n${fence(mistake.userQuery || '(No answer submitted)')}\n\n**Correct solution:**\n${fence(formatSqlForDisplay(mistake.correctSolution))}\n\n**What went wrong:**\n${(() => { const dx = mistake.diagnosis || mockMistakeDiagnosis({ ...mistake, correct: false }, { diagnose: diagnoseResult, hint: primaryHint, rows: rowDiffSummary }); return mistake.userQuery ? `${dx?.sentence || 'Your result did not match the expected output.'}${dx?.hint ? ` ${dx.hint}` : ''} Compare your answer to the solution — can you spot where they part?` : `You didn't submit an answer. No worries — let's break the solution down so you own this concept.`; })()}\n\nThe solution uses ${mistake.concepts?.join(', ')}. ${mistake.hints?.[0] || ''}\n\n**Before I explain further** — look at the correct solution above. Can you describe in your own words why each part is needed? Give it a try, then I'll fill in the gaps.`
-    }]);
-  };
 
   // Study a topic/concept with AI tutor (for clickable topic badges)
   // Uses a multi-step interactive flow for fast responses and high engagement
@@ -12034,37 +12184,6 @@ CRITICAL RULES:
     );
   };
 
-  // --- Tiny date helpers used by backfillWeeklyReports + a few render
-  // sites that decide week boundaries. Kept local so the inline mirror
-  // cleanup didn't take them down with the rest of the body. Same
-  // semantics as src/utils/weekly-report.js's getIsoWeekStart / formatDate
-  // / entryTs but private here. Don't grow this — if a fourth caller
-  // appears, factor up to a util.
-  const _wrGetWeekStart = (date) => {
-    const d = new Date(date);
-    d.setHours(0, 0, 0, 0);
-    const day = d.getDay();
-    const mondayOffset = day === 0 ? -6 : 1 - day;
-    d.setDate(d.getDate() + mondayOffset);
-    return d;
-  };
-  const _wrGetWeekEnd = (date) => {
-    const start = _wrGetWeekStart(date);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 7);
-    return end;
-  };
-  const _wrFormatDate = (d) => {
-    const dd = new Date(d);
-    return `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`;
-  };
-  const _wrEntryTs = (e) => {
-    if (!e) return 0;
-    if (e.timestamp) return typeof e.timestamp === 'number' ? e.timestamp : new Date(e.timestamp).getTime();
-    if (e.date) { const d = new Date(e.date); return isNaN(d.getTime()) ? 0 : d.getTime(); }
-    return 0;
-  };
-
   // --- Weekly Report (thin closure wrappers around src/utils/weekly-report.js) ---
   // The inline implementation was retired; both helpers now delegate to the
   // imported pure functions, capturing component state for the parameters.
@@ -12232,6 +12351,419 @@ CRITICAL RULES:
   // that is absent reads OFF here. src/utils/free-tier-boundary.js decides
   // what each one means; this file only decides when.
   const ftbFlag = (name) => window.FF?.feature?.(name) === true;
+  // The free-quota holdout (2026-11-25, founder's written go): a browser
+  // enrolled in `holdout` reads `freeQuota` OFF — no wall, no counter, the
+  // pre-09-26 in-app wording — and everything else stays as it is. EVERY
+  // `freeQuota` read in this file goes through freeQuotaOn(); a bare
+  // freeQuotaOn() would give a holdout person the wall back
+  // (tests/free-quota-holdout.test.js). An account created before the
+  // window keeps the quota on any browser (createdAt from its local blob).
+  const fqAccountCreatedAt = useMemo(() => {
+    if (!currentUser || isGuest) return null;
+    try {
+      const blob = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || 'null');
+      return blob && blob.createdAt != null ? blob.createdAt : null;
+    } catch (_) { return null; }
+  }, [currentUser, isGuest, isSessionLoading]);
+  const freeQuotaOn = () => freeQuotaEffective({
+    quotaFlagOn: ftbFlag('freeQuota'),
+    holdoutFlagOn: ftbFlag('freeQuotaHoldout'),
+    record: FQ_HOLDOUT_RECORD,
+    signedIn: !!currentUser && !isGuest,
+    accountCreatedAt: fqAccountCreatedAt,
+  });
+  // `free_quota_arm_assigned {arm}` — once per browser, on the open that
+  // enrolled it (the module-load block above decided; this only announces).
+  useEffect(() => {
+    const rec = FQ_HOLDOUT_RECORD;
+    if (!rec || rec.status !== 'enrolled' || rec.announced) return;
+    if (!ftbFlag('freeQuotaHoldout')) return;
+    trackActivationEvent('free_quota_arm_assigned', { testId: FREE_QUOTA_HOLDOUT_TEST_ID, arm: rec.arm, firstOpenAt: new Date(rec.firstOpenAt).toISOString() });
+    FQ_HOLDOUT_RECORD = { ...rec, announced: true };
+    try { localStorage.setItem(FREE_QUOTA_HOLDOUT_KEY, JSON.stringify(FQ_HOLDOUT_RECORD)); } catch (_) { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // The first-session tournament (2026-11-26, PR 1 of 4; plan
+  // docs/plans/first-session-tournament-2026-11-26.md). The module-load
+  // block decided the record; these read it.
+  //   tournamentArm()          — the arm this person is IN (null outside:
+  //                              flag off, not enrolled, an account older
+  //                              than this browser's assignment, `hired`).
+  //   tournamentBehaviourNow() — the arm whose behaviour to run. B and D are
+  //                              not built yet, so they run A_control here.
+  //   tournamentSupersedesNow() — a built challenger replaces the four
+  //                              first-session A/Bs (plan §2.3); never in PR 1.
+  // Later arm PRs read tournamentBehaviourNow(). Hooks sit above the
+  // `showAuth` / `dbReady` early returns (CLAUDE.md fragile area 1).
+  const tournamentArm = () => {
+    try {
+      return tournamentEffectiveArm({
+        flagOn: ftbFlag('firstSessionTournament'),
+        record: TOURNAMENT_RECORD,
+        signedIn: !!currentUser && !isGuest,
+        accountCreatedAt: fqAccountCreatedAt,
+        intent: getUserIntent(),
+      });
+    } catch (_) { return null; }
+  };
+  const tournamentBehaviourNow = () => tournamentBehaviour(tournamentArm());
+  const tournamentSupersedesNow = () => tournamentSupersedes(tournamentArm());
+  // `tournament_assigned` — once per browser, after the session settles (so
+  // username and isGuest are right, as app_opened), on the open that
+  // enrolled it. trackActivationEvent adds viewport, landingSrc, arrivalSrc.
+  useEffect(() => {
+    if (isSessionLoading) return;
+    if (!shouldAnnounceTournament({ flagOn: ftbFlag('firstSessionTournament'), record: TOURNAMENT_RECORD })) return;
+    // /api/geo/ may have answered by now: fill the profile's country (never
+    // the stratum, which was decided at the first open).
+    try { TOURNAMENT_RECORD = enrichTournamentProfile(TOURNAMENT_RECORD, { country: sessionStorage.getItem('sqlquest_geo_country') }); } catch (_) { /* keep the record */ }
+    const payload = tournamentAssignedPayload(TOURNAMENT_RECORD);
+    if (!payload) return;
+    TOURNAMENT_RECORD = { ...TOURNAMENT_RECORD, announced: true };
+    try { localStorage.setItem(TOURNAMENT_KEY, JSON.stringify(TOURNAMENT_RECORD)); } catch (_) { /* ignore */ }
+    trackActivationEvent('tournament_assigned', payload);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSessionLoading]);
+
+  // ── Tournament arm B — the ladder and the plan (2026-11-26) ────────────
+  // Plan: docs/plans/first-session-tournament-2026-11-26.md §3; pure half
+  // src/utils/single-path.js; the roadmap is buildRoadmap
+  // (src/utils/personal-roadmap.js). Everything below runs only when
+  // `pathUi.active` (a built arm B, flag on); hooks sit above the `showAuth`
+  // / `dbReady` early returns (CLAUDE.md fragile area 1). Events:
+  // tournament_ladder_step, tournament_plan_shown, tournament_plan_step_done
+  // (metrics.md `plan_steps_done_7d`, `single_path_split`).
+  const [pathTick, setPathTick] = useState(0);
+  const [pathHighlight, setPathHighlight] = useState(false);
+  const [pathLeveled, setPathLeveled] = useState(false);
+  const [pathWhyOpen, setPathWhyOpen] = useState(false);
+  const [pathStepsOpen, setPathStepsOpen] = useState(false);
+  // The layers held on the ladder stay held until the next challenge opens,
+  // then the first shows alone and the rest drop (the mobileOneLayer rule).
+  const [pathHeldRelease, setPathHeldRelease] = useState(false);
+  // Arm D's sprint screen: the company pick (or null = ask) and the search.
+  const [pathSprintPick, setPathSprintPick] = useState(null);
+  const [pathSprintAsk, setPathSprintAsk] = useState(false);
+  const [pathSprintQuery, setPathSprintQuery] = useState('');
+  // Walk fix B1: a sign-up prompt that is not the guest ladder's (the tutor's
+  // guest limit) is held here while the ladder runs.
+  const pathHeldSignupRef = useRef(null);
+  // Arm D's level probe (walk fix D1): when the open plan step was opened.
+  const pathOpenedRef = useRef(null);
+  const pathSave = (next) => {
+    pathStateRef.current = next;
+    setPathState(next);
+    try { localStorage.setItem(SINGLE_PATH_KEY, JSON.stringify(next)); } catch (_) { /* best effort */ }
+  };
+  const pathEvent = (event, payload = {}) => trackActivationEvent(event, { arm: pathUi.arm, ...payload });
+  // Orchestrator decision (2026-11-27): in the first session, at most one
+  // automatic Pro ask in any 3 consecutive solves (pathProAskAllowed). True →
+  // ask, and it is recorded; false → skipped, and the caller leaves its
+  // once-key unwritten so the ask can come back in a later session. Outside
+  // the arms' first session: always true (today's behaviour).
+  const pathProAskOk = (reason, solves) => {
+    if (!pathUi.layerQueue) return true;
+    const cur = pathStateRef.current;
+    if (!pathProAskAllowed({ reason, solves, lastAt: cur.proAskAt, skipped: cur.proAskSkipped })) {
+      if (!(cur.proAskSkipped || []).includes(reason)) {
+        pathSave({ ...cur, proAskSkipped: [...(cur.proAskSkipped || []), reason] });
+        pathEvent('tournament_pro_ask_spaced', { reason, solves, lastAt: cur.proAskAt });
+      }
+      return false;
+    }
+    if (PATH_PRO_ASKS_SPACED.includes(reason)) pathSave({ ...cur, proAskAt: solves });
+    return true;
+  };
+  // The arm's first session (walk fix round 2): touched at load, at every
+  // challenge open and solve; it ends at the first hour away
+  // (pathSessionTouch), and with it the one-layer queue (`pathUi.layerQueue`).
+  useEffect(() => {
+    if (!pathUi.active || isSessionLoading || !currentUser || !dbReady) return;
+    const cur = pathStateRef.current;
+    const next = pathSessionTouch(cur, Date.now());
+    if (next.sessionLastAt !== cur.sessionLastAt || next.firstSessionEndedAt !== cur.firstSessionEndedAt) {
+      pathSave({ ...cur, sessionLastAt: next.sessionLastAt, firstSessionEndedAt: next.firstSessionEndedAt });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathUi.active, isSessionLoading, currentUser, dbReady, currentChallenge?.id, solvedChallenges.size]);
+  const pathMocksDone = () => new Set((interviewHistory || []).map(h => h && h.interviewId).filter(Boolean));
+  // Pro-only for this person now: the roadmap's own mark, or the company-set
+  // gate of the company view they are in (a `?company=` arrival walls the
+  // set's fourth question even where the roadmap counted a tagged set free).
+  const pathStepProOnly = (st) => {
+    if (isPro || !st) return false;
+    if (st.proOnly) return true;
+    if (st.kind !== 'challenge' || !companyFilter) return false;
+    const c = challenges.find(x => x.id === st.challengeId);
+    // Only a set authored for the company is walled (#420): the key rides
+    // along now so either merge order stays green.
+    return !!c && companySetGate({ flagOn: ftbFlag('companySetGate'), isPro, companyFilter, authored: companyHasAuthoredSet(companyFilter), challenge: c, scoped: companyScopedChallenges(), solved: solvedChallenges }).gated;
+  };
+  const pathCtx = () => ({ solved: solvedChallenges, mocksDone: pathMocksDone(), isProOnly: pathStepProOnly });
+  // The roadmap for this person, frozen as the plan (N stays put).
+  // `lead` (arm D): steps that must come first — the company link's opened
+  // question (walk fix D2), then the two the level was read from (D1).
+  const pathBuildPlan = (state, solvedSet, { lead = [] } = {}) => {
+    try {
+      const visitor = TOURNAMENT_RECORD && TOURNAMENT_RECORD.profile ? TOURNAMENT_RECORD.profile : null;
+      const roadmap = buildRoadmap(
+        roadmapProfileFor({ arm: pathUi.arm, visitor, state, solvedIds: solvedSet, isPro, companies: INTAKE_COMPANIES }),
+        challenges,
+        { companyMap: window.challengeCompanies || {}, mocks: mockInterviews, goals: window.coachGoals || [], quotaOn: freeQuotaOn(), companySetGateOn: ftbFlag('companySetGate'), lead },
+      );
+      const plan = composePathPlan({ roadmap, ladder: state.ladder, lead, solved: solvedSet, solvedCount: solvedSet.size, quotaOn: freeQuotaOn() && !isPro, now: Date.now() });
+      // Arm D: say where the level came from — assumed (the why-line says so,
+      // the first two steps measure it), the readiness band, or the probe.
+      return pathUi.sprint ? sprintPlanMarks(plan, { visitor, state }) : plan;
+    } catch (e) {
+      console.warn('single path: plan not built', e);
+      return null;
+    }
+  };
+  // The ladder ends (B4): the tier is a first-run placement (the Coach never
+  // asks again), the plan is built and shown, the tab row comes back.
+  const pathFinishLadder = (state, solvedSet) => {
+    const levelId = state.ladder.levelId || 'brand-new';
+    pathEvent('placement_completed', { source: 'ladder', levelId, tier: PLACEMENT_TIERS[levelId] || null, outcomes: state.ladder.outcomes });
+    try {
+      setFirstRunLevel(levelId);
+      localStorage.setItem(FIRST_RUN_LEVEL_KEY, levelId);
+      suppressLegacyOnboardingForPlacement(levelId, { source: 'first_run_ladder' });
+    } catch (_) { /* the plan still builds */ }
+    const plan = pathBuildPlan(state, solvedSet);
+    // The tab row does NOT come back here: the plan line stays the only
+    // navigation for the first PLAN_FOCUS_STEPS plan steps (walk fix B3,
+    // pathRevealTabs below).
+    const next = { ...state, plan };
+    pathSave(next);
+    if (plan) {
+      const { k } = planProgress(plan, { solved: solvedSet, mocksDone: pathMocksDone() });
+      pathEvent('tournament_plan_shown', planShownPayload(plan, { arm: pathUi.arm, k }));
+    }
+    setPathLeveled(true);
+    setPathHeldRelease(true);
+    setPathHighlight(true);
+    setTimeout(() => setPathHighlight(false), 3000);
+    // Walk fix B1: the sign-up / save prompts held on the ladder — at most ONE
+    // is asked now, by today's guest ladder on the real solve total, else the
+    // one a tutor limit held.
+    if (isGuest) {
+      const held = pathHeldSignupRef.current;
+      pathHeldSignupRef.current = null;
+      if (!guestSaveAskAfterSolve(solvedSet.size) && held) setTimeout(() => triggerSignupPrompt(held), 1500);
+    }
+  };
+  // Walk fix B3: the tab row (and the guest banner) come back once, on the
+  // first of: PLAN_FOCUS_STEPS plan steps done (`plan_steps`), "All steps"
+  // (`all_steps`), or no free step left to open (`plan_end`).
+  const pathRevealTabs = (trigger, state = pathStateRef.current, solves = solvedChallenges.size) => {
+    // B reveals only after its ladder; D (no ladder) once its sprint is set.
+    if (!pathUi.active || state.tabsOpenedAt || (pathUi.sprint ? !state.sprint : !state.ladder.done)) return state;
+    const now = Date.now();
+    const next = { ...state, tabsOpenedAt: now };
+    pathSave(next);
+    const assignedAt = TOURNAMENT_RECORD && TOURNAMENT_RECORD.assignedAt;
+    pathEvent('tournament_tabs_revealed', { trigger, solves, secsSinceAssigned: assignedAt ? Math.round((now - assignedAt) / 1000) : null });
+    return next;
+  };
+  const pathOpenChallenge = (c) => {
+    if (!c) return;
+    setActiveTab('quests');
+    setPracticeSubTab('challenges');
+    openChallenge(c, { openedFrom: 'tournament_path' });
+  };
+  // "Next question →": the ladder's next question, in its own order.
+  const pathOpenLadderNext = () => {
+    const state = pathStateRef.current;
+    const pick = pickLadderQuestion(state, challenges, { solved: solvedChallenges, isLocked: c => isContentLocked('challenge', c) });
+    if (pick) { pathOpenChallenge(pick); return; }
+    // Nothing left on any rung: the ladder ends on what it has.
+    pathFinishLadder(normalizePathState({ ...state, ladder: { ...state.ladder, done: true, current: null } }), solvedChallenges);
+  };
+  // "Next →" / "Next in your plan →": the plan's next step that is not Pro.
+  // A quota-gated step is opened, not skipped — that is today's quota wall,
+  // with the plan's line in its slot.
+  const pathOpenNext = (from) => {
+    const plan = pathStateRef.current.plan;
+    if (!plan) return;
+    const hit = nextPlanStep(plan, pathCtx());
+    const { k, n } = planProgress(plan, pathCtx());
+    pathEvent('tournament_path_next', { from, k, n, index: hit ? hit.index + 1 : null, target: hit ? (hit.step.kind === 'mock' ? `mock:${hit.step.mockId}` : hit.step.challengeId) : null });
+    // Nothing free left to open: the tabs come back (the Practice tab is the road).
+    if (!hit) { pathRevealTabs('plan_end'); return; }
+    if (hit.step.kind === 'mock') {
+      const mock = mockInterviews.find(m => m.id === hit.step.mockId);
+      if (!mock) return;
+      setCurrentChallenge(null);
+      setActiveTab('trials');
+      setTimeout(() => startInterview(mock), 50);
+      return;
+    }
+    pathOpenChallenge(challenges.find(x => x.id === hit.step.challengeId));
+  };
+  // B3: "This one's a step up" — set aside, one rung down.
+  const pathStepDown = (trigger) => {
+    const state = pathStateRef.current;
+    const cur = state.ladder.current;
+    if (!cur) return;
+    const now = Date.now();
+    const { state: next, step } = ladderResolve(state, {
+      challengeId: cur.challengeId, outcome: 'stuck', secs: cur.openedAt ? (now - cur.openedAt) / 1000 : null,
+      wrongs: wrongAttemptCount, hint: !!(showChallengeHint || showChallengeStructure), now,
+    });
+    if (!step) return;
+    pathSave(next);
+    pathEvent('tournament_ladder_step', { ...step, trigger });
+    if (next.ladder.done) {
+      pathFinishLadder(next, solvedChallenges);
+      setTimeout(() => pathOpenNext('ladder_end'), 50);
+      return;
+    }
+    pathOpenLadderNext();
+  };
+  // A first solve on the path (from submitChallenge).
+  const pathOnSolve = (challenge, newSolved, { wrongs = 0, hint = false } = {}) => {
+    const state = pathStateRef.current;
+    const now = Date.now();
+    if (pathUi.ladderActive) {
+      const cur = state.ladder.current;
+      if (!cur || cur.challengeId !== challenge.id) return;
+      const secs = cur.openedAt ? (now - cur.openedAt) / 1000 : null;
+      const outcome = ladderOutcome({ solved: true, wrongs, hint, secs, rung: cur.rung });
+      const { state: next, step } = ladderResolve(state, { challengeId: challenge.id, outcome, secs, wrongs, hint, now });
+      if (!step) return;
+      pathSave(next);
+      pathEvent('tournament_ladder_step', { ...step, trigger: null });
+      if (next.ladder.done) pathFinishLadder(next, newSolved);
+      return;
+    }
+    const plan = state.plan;
+    if (!plan) return;
+    const index = plan.steps.findIndex(st => st.kind === 'challenge' && st.challengeId === challenge.id);
+    if (index < 0 || state.doneLog.some(d => String(d.id) === String(challenge.id))) return;
+    let next = logStepDone(state, { id: challenge.id, day: getTodayString() });
+    // Arm D, no readiness band: the first two plan steps solved are read with
+    // the ladder's thresholds; at the second the plan is re-laid from the
+    // measured level, those two leading it (walk fix D1).
+    let replanned = null;
+    if (pathUi.sprint) {
+      const visitor = TOURNAMENT_RECORD && TOURNAMENT_RECORD.profile ? TOURNAMENT_RECORD.profile : null;
+      const opened = pathOpenedRef.current;
+      const secs = opened && opened.id === challenge.id ? (now - opened.at) / 1000 : null;
+      const probed = sprintProbeRecord(next, { visitor, challenge, wrongs, hint, secs });
+      next = probed.state;
+      if (probed.levelId) {
+        replanned = pathBuildPlan(next, newSolved, { lead: next.sprint.probe.map(o => o.challengeId) });
+        // N stays what the header said (round 2): re-ordered and re-levelled
+        // within the same length; only if that is impossible does it change,
+        // and the why-line says so.
+        if (replanned) replanned = fitPlanToLength(replanned, plan.length, { previous: plan, solved: newSolved, solvedCount: newSolved.size, quotaOn: freeQuotaOn() && !isPro });
+        if (replanned) next = { ...next, plan: replanned };
+        pathEvent('tournament_sprint_level', { levelId: probed.levelId, outcomes: next.sprint.probe });
+      }
+    }
+    pathSave(next);
+    const { k, n } = planProgress(next.plan || plan, { solved: newSolved, mocksDone: pathMocksDone() });
+    pathEvent('tournament_plan_step_done', { challengeId: challenge.id, stepIndex: index + 1, k, n, wallAt: plan.wallAt, day: getTodayString() });
+    if (replanned) pathEvent('tournament_plan_shown', { ...planShownPayload(replanned, { arm: pathUi.arm, k, recompute: true }) });
+    // The tab row comes back — B: at the PLAN_FOCUS_STEPS-th plan step (walk
+    // fix B3); D: once the first day's count is done, or at the first solve
+    // of day 2.
+    if (!next.tabsOpenedAt && pathTabsOpen(next, { arm: pathUi.arm })) pathRevealTabs(pathUi.sprint ? 'sprint_day' : 'plan_steps', next, newSolved.size);
+  };
+  // The plan-end card's button: today's modal, reason `plan_end` (founder's go, 2026-11-26).
+  const pathSeePro = () => {
+    const { k, n } = planProgress(pathStateRef.current.plan, pathCtx());
+    setProModalReason({ type: 'plan_end', k, n, solvedCount: solvedChallenges.size, arm: pathUi.arm });
+    setShowProModal(true);
+  };
+  // "{k} of {N} done — the rest of your plan is Pro." (the quota wall's line slot, the plan-end card).
+  const pathWallLine = () => {
+    const st = pathStateRef.current;
+    const { k, n } = planProgress(st.plan, pathCtx());
+    // Arm D with a company: the sprint's version (founder's go, 2026-11-26).
+    const day = pathUi.sprint && st.sprint && st.sprint.company ? sprintDayModel(st, { today: getTodayString() }) : null;
+    if (day) return i18n_t('tournamentPath', 'sprintWall', { d: day.day, D: day.total, company: st.sprint.company });
+    return i18n_t('tournamentPath', 'wall', { k, n });
+  };
+  // Arm D: the sprint is set (two taps, each skippable). The company goes to
+  // prepTarget.company through its writer; the length stays in the sprint's
+  // own field — never prepTarget.date (deadlineOffer would lead the
+  // milestone modal with "N days to your interview", and the outcome note
+  // would ask about an interview nobody named).
+  const pathFinishSprint = ({ company = null, companySource = null, goal = null, days = null, daysSource = null } = {}) => {
+    const now = Date.now();
+    const sprint = startSprint({ company, companySource, goal, days, daysSource, today: getTodayString(), now });
+    if (!sprint) return;
+    if (company) setPrepPreference({ company });
+    const base = { ...pathStateRef.current, sprint };
+    // A company link opens the company's question 1 (the direct arm's
+    // resolver) — it IS the plan's step 1, so the header, the open question
+    // and the plan agree (walk fix D2).
+    const co = companyFilter && company === companyFilter && solvedChallenges.size === 0 ? companyBannerNext() : null;
+    const plan = pathBuildPlan(base, solvedChallenges, { lead: co ? [co.id] : [] });
+    pathSave({ ...base, plan });
+    pathEvent('tournament_sprint_set', { company: sprint.company, companySource: sprint.companySource, goal: sprint.goal, days: sprint.days, daysSource: sprint.daysSource, planKind: plan && plan.profile ? plan.profile.targetKind || plan.profile.scope : null });
+    if (plan) {
+      const { k } = planProgress(plan, { solved: solvedChallenges, mocksDone: pathMocksDone() });
+      pathEvent('tournament_plan_shown', planShownPayload(plan, { arm: pathUi.arm, k }));
+    }
+    setPathSprintPick(null);
+    setPathSprintAsk(false);
+    // A company link opens the company's question 1 (the direct arm's
+    // resolver); everyone else the plan's first step.
+    setTimeout(() => {
+      if (co) pathOpenChallenge(co);
+      else pathOpenNext('sprint_start');
+    }, 50);
+  };
+  const pathSprintShownRef = useRef(false);
+  useEffect(() => {
+    if (!pathUi.sprintSetup || pathSprintShownRef.current) return;
+    pathSprintShownRef.current = true;
+    pathEvent('tournament_sprint_shown', { doorCompany: (TOURNAMENT_RECORD && TOURNAMENT_RECORD.profile && TOURNAMENT_RECORD.profile.company) || null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathUi.sprintSetup]);
+  // Question 1 (and every ladder question after a reload) opens by itself:
+  // no start screen, no menu. A content link's resolver opens question 1
+  // itself (the deep-link rule: start guest mode, return, open next run).
+  useEffect(() => {
+    if (!pathUi.ladderActive || isSessionLoading || !currentUser || !dbReady || currentChallenge) return;
+    const st = pathStateRef.current;
+    if (hasContentDeepLink && !st.ladder.current && !st.ladder.outcomes.length) return;
+    const curId = st.ladder.current ? st.ladder.current.challengeId : null;
+    const cur = curId != null ? challenges.find(c => c.id === curId) : null;
+    if (cur && !solvedChallenges.has(cur.id)) { pathOpenChallenge(cur); return; }
+    pathOpenLadderNext();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathUi.ladderActive, isSessionLoading, currentUser, dbReady, !!currentChallenge]);
+  // After the ladder, while the tab row is still hidden, the plan's next step
+  // opens by itself — the plan line is the only navigation (walk fix B3).
+  // Never over a mock, which runs on the Interview tab.
+  useEffect(() => {
+    if (!pathUi.active || pathUi.ladderActive || !pathUi.hideTabs || !pathState.plan || isSessionLoading || !currentUser || !dbReady || currentChallenge) return;
+    if (activeTab === 'trials') return;
+    pathOpenNext('resume');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathUi.active, pathUi.ladderActive, pathUi.hideTabs, !!pathState.plan, isSessionLoading, currentUser, dbReady, !!currentChallenge, activeTab]);
+  // B3's timer: re-render every 15 s while a ladder question is open and unsolved.
+  useEffect(() => {
+    if (!pathUi.ladderActive || !currentChallenge || challengeStatus === 'success') return undefined;
+    const t = setInterval(() => setPathTick(x => x + 1), 15000);
+    return () => clearInterval(t);
+  }, [pathUi.ladderActive, currentChallenge?.id, challengeStatus]);
+  // The plan-end card, once per plan.
+  const pathEndShownRef = useRef(false);
+  useEffect(() => {
+    if (!pathUi.showPlanLine || !pathState.plan || pathEndShownRef.current) return;
+    try {
+      if (!planEnded(pathState.plan, pathCtx())) return;
+      pathEndShownRef.current = true;
+      const { k, n } = planProgress(pathState.plan, pathCtx());
+      pathEvent('tournament_plan_end_shown', { k, n });
+    } catch (_) { /* never block the render */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathUi.showPlanLine, pathState.plan, solvedChallenges, interviewHistory, isPro]);
   // Paywall moments (PLAN item 3): the Pro modal's own copy for the reasons
   // that had none (the 30-day path, the daily, a locked mock, the Interview
   // tab) and an honest Hard line. null = the modal's existing chain decides.
@@ -12601,6 +13133,9 @@ CRITICAL RULES:
   // The company's skill mix over the check's skills, or null → equal weights.
   const goalMeasureWeightsFor = (company) => {
     if (!company) return null;
+    // Under `healthCheck` the company number is the check's own rule: signed
+    // archetypes only (src/utils/health-check.js); off, today's mirror.
+    if (!companyReadinessAllowed(company, { healthCheck: ftbFlag('healthCheck') })) return null;
     const bank = window.challengesData || challenges || [];
     const w = companySkillWeights({ tags: window.challengeCompanies || {}, challenges: bank, name: company });
     return w.n > 0 ? { n: w.n, weights: w.weights } : null;
@@ -12613,7 +13148,7 @@ CRITICAL RULES:
     if (!rec) return null;
     const ctx = goalMeasureContext();
     const w = goalMeasureWeightsFor(ctx.company);
-    const summary = summarizeScores(rec.scores, w ? w.weights : null);
+    const summary = shownReadinessSummary(rec, { company: ctx.company, weights: w ? w.weights : null, healthCheck: ftbFlag('healthCheck') });
     return {
       stage: 'result', index: 0, correct: [], picked: null,
       result: { overall: summary.overall, weakest: summary.weakest, scores: rec.scores, answered: null },
@@ -12893,6 +13428,14 @@ CRITICAL RULES:
         company: prepTarget.company || null, daysSince: until === null ? null : -until,
       });
       setPrepPreference({ date: null, outcome: { value: outcome, at: new Date().toISOString() } });
+      // The interview debrief (flag interviewDebrief, dark): after a passed or
+      // failed click, one inline card asks what came up. Armed here, with the
+      // date that just came off the record as the browser-local key (never an
+      // event field); src/utils/interview-debrief.js holds the rules.
+      const debriefDone = (() => { try { return localStorage.getItem(DEBRIEF_DONE_KEY); } catch (_) { return null; } })();
+      if (shouldArmDebrief({ flagOn: window.FF?.feature?.('interviewDebrief') === true, outcome, date: prepTarget.date, doneKeys: debriefDone })) {
+        setInterviewDebrief({ key: debriefKey({ outcome, date: prepTarget.date }), outcome, company: prepTarget.company || null, daysSince: until === null ? null : -until });
+      }
     } catch (_) {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -12931,10 +13474,26 @@ CRITICAL RULES:
       }
       const level = params.get('level');
       const effectiveGoal = intakeGoalForIntent(intent) || goalId;
-      linkGoalRef.current = { goal: effectiveGoal, company: companyFilter || null, level: isIntakeLevel(level) ? level : null, src };
+      // The SQL Interview Health Check (2026-11-25) asks the goal, the role
+      // and the date before its questions; its plan link arrives here with
+      // `src=readiness`, and the record it wrote carries the person's own
+      // answers. They complete the intake the way the intake would, so the
+      // Coach and the countdown start from what the person already said.
+      // Behind `healthCheck` (dark, PR #349): off, the door is today's —
+      // date and role stay null.
+      let checkDate = null;
+      let checkRole = null;
+      if (src === 'readiness' && ftbFlag('healthCheck')) {
+        try {
+          const rec = JSON.parse(localStorage.getItem('sqlquest_readiness_v1') || 'null');
+          if (rec && isValidIntakeDate(rec.date, Date.now())) checkDate = rec.date;
+          if (rec && INTAKE_ROLES.includes(rec.intakeRole)) checkRole = rec.intakeRole;
+        } catch (_) {}
+      }
+      linkGoalRef.current = { goal: effectiveGoal, company: companyFilter || null, level: isIntakeLevel(level) ? level : null, src, date: checkDate, role: checkRole };
       if (companyFilter && !prepTarget.company) setPrepPreference({ company: companyFilter });
       if (!intakeRecord) {
-        const draft = { goal: effectiveGoal, goalSource: 'link', company: effectiveGoal === 'interview' ? (companyFilter || null) : null, level: effectiveGoal === 'interview' && isIntakeLevel(level) ? level : null, date: null, role: null };
+        const draft = { goal: effectiveGoal, goalSource: 'link', company: effectiveGoal === 'interview' ? (companyFilter || null) : null, level: effectiveGoal === 'interview' && isIntakeLevel(level) ? level : null, date: checkDate, role: checkRole };
         let next = nextIntakeStep('goal', effectiveGoal);
         if (next === 'company' && draft.company) next = nextIntakeStep('company', effectiveGoal);
         setIntakeDraft(draft);
@@ -12946,16 +13505,20 @@ CRITICAL RULES:
 
   // Off the start screen, a link goal completes the intake from the link and
   // opens the measure in the overlay; on it, the intake carries the goal.
+  // Under `healthCheck` alone (no `goalMeasure`), the check's plan link lands
+  // its date and role the same way and opens nothing else (linkGoalHandoff).
   useEffect(() => {
     const link = linkGoalRef.current;
-    if (!link || !goalMeasureOn() || !currentUser || !dbReady || isSessionLoading) return;
+    const handoff = linkGoalHandoff({ link, goalMeasure: goalMeasureOn(), healthCheck: ftbFlag('healthCheck') });
+    if (!handoff || !currentUser || !dbReady || isSessionLoading) return;
     if (currentChallenge || goalAsk) return;
-    if (showFirstRunStart || showIntake) return;   // the intake renders there with the goal pre-answered
+    if (showIntake) return;   // the intake renders there with the goal (and the check's date and role) pre-answered
+    if (handoff === 'measure' && showFirstRunStart) return;   // the measure follows the intake on the start screen
     linkGoalRef.current = null;
     if (!intakeRecord) {
-      completeIntake({ goal: link.goal, goalSource: 'link', company: link.company, level: link.level, date: null, role: null });
+      completeIntake({ goal: link.goal, goalSource: 'link', company: link.company, level: link.level, date: link.date || null, role: link.role || null });
     }
-    if (goalMeasureStatus) return;
+    if (handoff !== 'measure' || goalMeasureStatus) return;
     setGoalAsk({ stage: 'measure', source: 'link' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser, dbReady, isSessionLoading, currentChallenge, showFirstRunStart, showIntake, intakeRecord]);
@@ -13363,6 +13926,243 @@ CRITICAL RULES:
     setCompanyAsk(null);
   };
 
+
+  // ── Tournament arm B's screens (plan §3.1 B1–B6) ────────────────────────
+  // Rendered only under `pathUi.*` switches; DESIGN.md tokens; the accent is
+  // on the one primary button only.
+  const renderPathLadderLine = () => {
+    const q = ladderQuestionNumber(pathState);
+    return (
+      <p data-testid="path-ladder-line" className="mb-3 text-sm" style={{ color: '#8A8E99' }}>
+        <span className="hidden sm:inline">{i18n_t('tournamentPath', 'ladderLine', { q, n: LADDER_LENGTH })}</span>
+        <span className="sm:hidden">{i18n_t('tournamentPath', 'ladderLineShort', { q, n: LADDER_LENGTH })}</span>
+      </p>
+    );
+  };
+  const renderPathStepDown = () => {
+    const cur = pathState.ladder.current;
+    if (!currentChallenge || !cur || cur.challengeId !== currentChallenge.id || challengeStatus === 'success') return null;
+    const secs = cur.openedAt ? (Date.now() - cur.openedAt) / 1000 : 0;
+    if (!ladderStuck({ wrongs: wrongAttemptCount, secs, rung: cur.rung })) return null;
+    const trigger = wrongAttemptCount >= 3 ? 'wrongs' : 'timer';
+    return (
+      <button type="button" data-testid="path-step-down" data-tick={pathTick} onClick={() => pathStepDown(trigger)}
+        className="text-sm underline underline-offset-2 text-left" style={{ color: '#8A8E99' }}>
+        {i18n_t('tournamentPath', 'stepDown')}
+      </button>
+    );
+  };
+  const renderPathPlanEnd = () => (
+    <div data-testid="path-plan-end" className="mt-2 flex flex-wrap items-center gap-3">
+      <p className="text-sm font-medium" style={{ color: '#F2F0EA' }}>{pathWallLine()}</p>
+      <button type="button" data-testid="path-see-pro" onClick={pathSeePro}
+        className="px-3 py-1.5 rounded-lg text-xs font-bold" style={{ background: '#FFE34D', color: '#0E0F13' }}>
+        {i18n_t('tournamentPath', 'seePro')}
+      </button>
+    </div>
+  );
+  // Arm D's sprint screen (plan §4): company in one tap (or the door's),
+  // then the length in one tap; each skippable. A full screen over the app,
+  // under the feedback button; Log in stays reachable.
+  const renderPathSprintSetup = () => {
+    const visitor = TOURNAMENT_RECORD && TOURNAMENT_RECORD.profile ? TOURNAMENT_RECORD.profile : null;
+    const door = companyFromSlug(visitor && visitor.company, INTAKE_COMPANIES)
+      || (companyFilter && INTAKE_COMPANIES.includes(companyFilter) ? companyFilter : null);
+    const pick = pathSprintPick || (!pathSprintAsk && door ? { company: door, companySource: 'door', goal: 'interview' } : null);
+    const notSureGoal = visitor && visitor.interviewTarget ? 'interview' : 'learning';
+    const chip = { background: '#1F222B', border: '1px solid #2A2E38', borderRadius: '6px', color: '#F2F0EA' };
+    const muted = { color: '#8A8E99' };
+    const matches = matchCompanies(pathSprintQuery);
+    const choose = (company, companySource, goal) => setPathSprintPick({ company, companySource, goal });
+    const finish = (days, daysSource) => pathFinishSprint({ ...pick, days, daysSource });
+    return (
+      <div data-testid="path-sprint-screen" className="fixed inset-0 overflow-y-auto" style={{ zIndex: 9000, background: '#0E0F13', color: '#F2F0EA' }}>
+        <div className="max-w-xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between mb-8">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white" style={{ background: '#7c3aed' }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+              </div>
+              <span className="font-bold text-sm">SQL Quest</span>
+            </div>
+            {isGuest && <a href="/app/?signin=1" className="px-3 py-1.5 rounded-lg text-xs font-bold" style={chip}>{i18n_t('practice', 'logIn')}</a>}
+          </div>
+          <p className="text-xs font-bold uppercase tracking-wider" style={muted}>{i18n_t('tournamentPath', 'sprintEyebrow')}</p>
+          <p className="text-sm mt-1 mb-6" style={muted}>{i18n_t('tournamentPath', 'sprintSub')}</p>
+          {!pick ? (
+            <div data-testid="path-sprint-company">
+              <label htmlFor="path-sprint-input" className="block text-lg font-bold">{i18n_t('companyAsk', 'question')}</label>
+              <input id="path-sprint-input" type="text" autoComplete="off" value={pathSprintQuery} placeholder={i18n_t('companyAsk', 'placeholder')}
+                onChange={e => setPathSprintQuery(e.target.value)}
+                onKeyDown={e => { if (e.key === 'Enter' && pathSprintQuery.trim() && matches[0]) { e.preventDefault(); choose(matches[0], 'tap', 'interview'); } }}
+                className="mt-3 w-full px-3 py-2.5 text-sm" style={chip} />
+              {pathSprintQuery.trim() && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {matches.length ? matches.map(c => (
+                    <button key={c} type="button" data-sprint-company={c} onClick={() => choose(c, 'tap', 'interview')} className="px-3 py-1.5 text-sm font-semibold" style={chip}>{c}</button>
+                  )) : <span className="text-xs" style={muted}>{i18n_t('companyAsk', 'noMatch')}</span>}
+                </div>
+              )}
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <button type="button" data-testid="path-sprint-undecided" onClick={() => choose(null, 'undecided', notSureGoal)} className="px-3 py-2 text-sm font-semibold" style={chip}>{i18n_t('companyAsk', 'undecided')}</button>
+                <button type="button" data-testid="path-sprint-learning" onClick={() => choose(null, 'learning', 'learning')} className="px-3 py-2 text-sm font-semibold" style={chip}>{i18n_t('tournamentPath', 'sprintLearning')}</button>
+                <button type="button" data-testid="path-sprint-skip-company" onClick={() => choose(null, 'skipped', notSureGoal)} className="px-2 py-2 text-xs underline" style={muted}>{i18n_t('tournamentPath', 'sprintSkip')}</button>
+              </div>
+            </div>
+          ) : (
+            <div data-testid="path-sprint-length">
+              <p className="text-lg font-bold">{pick.company ? i18n_t('tournamentPath', 'sprintLengthQCompany', { company: pick.company }) : i18n_t('tournamentPath', 'sprintLengthQ')}</p>
+              {pick.company && (
+                <button type="button" data-testid="path-sprint-change" onClick={() => { setPathSprintPick(null); setPathSprintAsk(true); }} className="mt-1 text-xs underline" style={muted}>
+                  {i18n_t('tournamentPath', 'sprintChange')}
+                </button>
+              )}
+              <div className="mt-4 grid grid-cols-3 gap-2">
+                <button type="button" data-testid="path-sprint-7" onClick={() => finish(7, 'tap')} className="px-3 py-3 text-sm font-semibold" style={chip}>{i18n_t('tournamentPath', 'sprint7')}</button>
+                <button type="button" data-testid="path-sprint-14" onClick={() => finish(14, 'tap')} className="px-3 py-3 text-sm font-semibold" style={chip}>{i18n_t('tournamentPath', 'sprint14')}</button>
+                <button type="button" data-testid="path-sprint-nodate" onClick={() => finish(null, 'no_date')} className="px-3 py-3 text-sm font-semibold" style={chip}>{i18n_t('tournamentPath', 'sprintNoDate')}</button>
+              </div>
+              <button type="button" data-testid="path-sprint-skip-length" onClick={() => finish(null, 'skipped')} className="mt-3 px-2 py-2 text-xs underline" style={muted}>{i18n_t('tournamentPath', 'sprintSkip')}</button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+  const pathTierName = (levelId) => i18n_t('tournamentPath', TIER_KEYS[levelId] || 'tierFoundations');
+  // After a solve: ONE button (B2 on the ladder, B5 on the plan).
+  const renderPathVerdictNext = () => {
+    if (!currentChallenge) return null;
+    const st = pathState;
+    if (pathUi.sprint && !st.sprint) {
+      // Arm D after a link's question: the sprint comes next.
+      return (
+        <div className="mb-3" data-testid="path-verdict-next">
+          <button type="button" data-testid="path-sprint-set-up" onClick={() => { setCurrentChallenge(null); setActiveTab('guide'); }}
+            className="w-full py-2.5 text-sm font-bold rounded-lg" style={{ background: '#FFE34D', color: '#0E0F13' }}>
+            {i18n_t('tournamentPath', 'sprintSetUp')}
+          </button>
+        </div>
+      );
+    }
+    if (pathUi.ladderActive) {
+      return (
+        <div className="mb-3" data-testid="path-verdict-next">
+          <button type="button" data-testid="path-next-question" onClick={pathOpenLadderNext}
+            className="w-full py-2.5 text-sm font-bold rounded-lg" style={{ background: '#FFE34D', color: '#0E0F13' }}>
+            {i18n_t('tournamentPath', 'nextQuestion')}
+          </button>
+        </div>
+      );
+    }
+    if (!st.plan) return null;
+    const last = st.ladder.outcomes[st.ladder.outcomes.length - 1];
+    const justEnded = !!(last && last.challengeId === currentChallenge.id);
+    const ctx = pathCtx();
+    const { k, n } = planProgress(st.plan, ctx);
+    return (
+      <div className="mb-3" data-testid="path-verdict-next">
+        {justEnded && (
+          <div className="mb-3 rounded-lg px-3 py-2" data-testid="path-level-card" style={{ background: '#1F222B', border: '1px solid #2A2E38' }}>
+            <p className="text-sm font-bold" style={{ color: '#F2F0EA' }}>{i18n_t('tournamentPath', 'levelTitle', { tier: pathTierName(st.ladder.levelId) })}</p>
+            <p className="text-xs mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('tournamentPath', 'levelWhy')} · {i18n_t('tournamentPath', 'planLine', { n, k })}</p>
+          </div>
+        )}
+        {planEnded(st.plan, ctx) ? renderPathPlanEnd() : k >= n ? (
+          <p className="text-sm" style={{ color: '#8A8E99' }}>{i18n_t('tournamentPath', 'planDone', { k, n })}</p>
+        ) : (
+          <button type="button" data-testid="path-next-in-plan" onClick={() => pathOpenNext('verdict')}
+            className="w-full py-2.5 text-sm font-bold rounded-lg" style={{ background: '#FFE34D', color: '#0E0F13' }}>
+            {i18n_t('tournamentPath', 'nextInPlan')}
+          </button>
+        )}
+      </div>
+    );
+  };
+  // B5: the plan line, on every tab, every session.
+  const renderPathPlanLine = () => {
+    const plan = pathState.plan;
+    if (!plan) return null;
+    const ctx = pathCtx();
+    const { k, n } = planProgress(plan, ctx);
+    const ended = planEnded(plan, ctx);
+    const why = pathWhyLines(plan, getCurrentLang());
+    const chip = { background: '#1F222B', border: '1px solid #2A2E38', borderRadius: '6px', color: '#F2F0EA' };
+    // Arm D: "Day d of D · n today" and the day-by-day strip.
+    const day = pathUi.sprint && pathState.sprint ? sprintDayModel(pathState, { today: getTodayString() }) : null;
+    return (
+      <div data-testid="path-plan-line" data-highlight={pathHighlight ? 'on' : 'off'} className="mb-3 rounded-lg px-4 py-3 transition-colors"
+        style={{ background: '#16181F', border: `1px solid ${pathHighlight ? '#F2F0EA' : '#2A2E38'}`, color: '#F2F0EA' }}>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          {pathLeveled && pathState.ladder.levelId && (
+            <span className="text-xs" style={{ color: '#8A8E99' }} data-testid="path-plan-level">{i18n_t('tournamentPath', 'levelTitle', { tier: pathTierName(pathState.ladder.levelId) })}</span>
+          )}
+          {day ? (
+            <span className="text-sm font-medium" data-testid="path-sprint-line">
+              {i18n_t('tournamentPath', day.leftToday === 0 ? 'sprintLineDone' : (pathState.sprint.company ? 'sprintLineCompany' : 'sprintLine'),
+                { d: day.day, D: day.total, n: day.leftToday === 0 ? day.daily : day.leftToday, company: pathState.sprint.company })}
+              <span className="ml-2 text-xs" style={{ color: '#8A8E99' }}>{k}/{n}</span>
+            </span>
+          ) : (<>
+          <span className="text-sm font-medium hidden sm:inline">{i18n_t('tournamentPath', 'planLine', { n, k })}</span>
+          <span className="text-sm font-medium sm:hidden">{i18n_t('tournamentPath', 'planLineShort', { n, k })}</span>
+          </>)}
+          {!ended && k < n && (
+            <button type="button" data-testid="path-plan-next" onClick={() => pathOpenNext('line')} className="px-3 py-1.5 text-xs font-semibold" style={chip}>
+              {i18n_t('tournamentPath', 'next')}
+            </button>
+          )}
+          <span className="ml-auto flex items-center gap-3">
+            <button type="button" data-testid="path-why-toggle" onClick={() => setPathWhyOpen(v => !v)} className="text-xs underline underline-offset-2" style={{ color: '#8A8E99' }}>
+              {i18n_t('tournamentPath', 'whyToggle')}
+            </button>
+            <button type="button" data-testid="path-steps-toggle" onClick={() => { setPathStepsOpen(v => !v); if (!pathUi.sprint) pathRevealTabs('all_steps'); }} className="text-xs underline underline-offset-2" style={{ color: '#8A8E99' }}>
+              {i18n_t('tournamentPath', 'stepsToggle')}
+            </button>
+          </span>
+        </div>
+        {day && (
+          <div className="mt-2 flex gap-1" data-testid="path-day-strip" aria-hidden="true">
+            {day.days.map(x => (
+              <span key={x.day} className="h-1.5 flex-1 rounded-full" title={`${x.day}`}
+                style={{ background: x.met ? '#4ADE80' : x.today ? '#F2F0EA' : '#2A2E38', opacity: x.past && !x.met ? 0.5 : 1 }} />
+            ))}
+          </div>
+        )}
+        {ended && renderPathPlanEnd()}
+        {pathWhyOpen && (
+          <ul className="mt-2 space-y-1 text-xs" style={{ color: '#8A8E99' }} data-testid="path-why">
+            {why.map((w, i) => <li key={i}>{w}</li>)}
+          </ul>
+        )}
+        {pathStepsOpen && (
+          <ol className="mt-3 grid gap-1 sm:grid-cols-2 text-xs" data-testid="path-steps">
+            {plan.steps.map((st, i) => {
+              const isMock = st.kind === 'mock';
+              const c = isMock ? null : challenges.find(x => x.id === st.challengeId);
+              const m = isMock ? mockInterviews.find(x => x.id === st.mockId) : null;
+              const title = isMock ? i18n_t('tournamentPath', 'mockStep', { title: (m && m.title) || st.mockId }) : (c ? c.title : `#${st.challengeId}`);
+              const done = isMock ? ctx.mocksDone.has(st.mockId) : solvedChallenges.has(st.challengeId);
+              return (
+                <li key={`${st.kind}-${st.challengeId || st.mockId}`} className="flex items-center gap-2 min-w-0" data-step-pro={pathStepProOnly(st) ? 'true' : 'false'}>
+                  <span className="tabular-nums w-6 shrink-0 text-right" style={{ color: '#8A8E99' }}>{i + 1}</span>
+                  <span className="truncate" style={{ color: done ? '#8A8E99' : '#F2F0EA', textDecoration: done ? 'line-through' : 'none' }}>{title}</span>
+                  {c && <span className="shrink-0" style={{ color: '#8A8E99' }}>{c.difficulty}</span>}
+                  {pathStepProOnly(st) && (
+                    <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold" data-testid="path-step-pro" style={{ border: '1px solid #2A2E38', color: '#8A8E99' }}>
+                      {i18n_t('tournamentPath', 'pro')}
+                    </span>
+                  )}
+                  {done && <span className="shrink-0" style={{ color: '#4ADE80' }}>✓</span>}
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </div>
+    );
+  };
+
   const renderCompanyAsk = () => {
     if (!companyAsk || !currentChallenge || companyAsk.challengeId !== currentChallenge.id) return null;
     // mobileOneLayer arm `one`: the line (and its date follow-up) is the
@@ -13611,7 +14411,6 @@ CRITICAL RULES:
     const optionStyle = { background: '#1F222B', border: '1px solid #2A2E38', borderRadius: '6px', color: '#F2F0EA' };
     const hoverOn = e => { e.currentTarget.style.borderColor = '#8A8E99'; };
     const hoverOff = e => { e.currentTarget.style.borderColor = '#2A2E38'; };
-    const goalKey = { interview: 'goalInterview', job: 'goalJob', general: 'goalGeneral' };
     const roleKey = { analyst: 'roleAnalyst', data_scientist: 'roleDataScientist', engineer: 'roleEngineer', product: 'roleProduct', student: 'roleStudent', other: 'roleOther' };
     return (
       <div data-onboarding="first-run-intake" data-intake-step={intakeStep}>
@@ -16903,13 +17702,13 @@ CRITICAL RULES:
   // already in weeklyReports. Idempotent. Safe to call repeatedly on load.
   const backfillWeeklyReports = () => {
     const allTs = [
-      ...(dailyChallengeHistory || []).map(_wrEntryTs),
-      ...(challengeAttempts || []).map(_wrEntryTs),
-      ...(interviewHistory || []).map(_wrEntryTs),
+      ...(dailyChallengeHistory || []).map(weekEntryTs),
+      ...(challengeAttempts || []).map(weekEntryTs),
+      ...(interviewHistory || []).map(weekEntryTs),
     ].filter(t => t > 0);
     if (allTs.length === 0) return;
 
-    const currentWeekStart = _wrGetWeekStart(new Date());
+    const currentWeekStart = getIsoWeekStart(new Date());
     const stored = new Set((weeklyReports || []).map(r => r.weekStart));
     const updated = [...(weeklyReports || [])];
 
@@ -16932,9 +17731,9 @@ CRITICAL RULES:
       milestoneHarvest.push(...ms);
     }
 
-    let cursor = _wrGetWeekStart(new Date(Math.min(...allTs)));
+    let cursor = getIsoWeekStart(new Date(Math.min(...allTs)));
     while (cursor.getTime() < currentWeekStart.getTime()) {
-      const weekStartStr = _wrFormatDate(cursor);
+      const weekStartStr = formatWeekDate(cursor);
       if (!stored.has(weekStartStr)) {
         const prior = updated
           .slice()
@@ -17299,7 +18098,6 @@ CRITICAL RULES:
     
     // Analyze completed interviews
     const completedIds = new Set(interviewHistory.map(h => h.interviewId));
-    const passedIds = new Set(interviewHistory.filter(h => h.passed).map(h => h.interviewId));
     const failedInterviews = interviewHistory.filter(h => !h.passed);
     
     // Focus areas: attempted misses net of correct answers, per concept
@@ -17840,6 +18638,29 @@ CRITICAL RULES:
           try { localStorage.setItem(COMPANY_ASK_KEY, JSON.stringify(merged)); } catch (_) {}
         }
       }
+      // The first-session tournament: the account's own record wins over this
+      // browser's (the person was armed first there; never re-armed).
+      if (userData.tournament) {
+        try {
+          const adopted = adoptAccountRecord({ browserRecord: TOURNAMENT_RECORD, accountRecord: userData.tournament });
+          if (adopted.write && adopted.record) {
+            TOURNAMENT_RECORD = adopted.record;
+            localStorage.setItem(TOURNAMENT_KEY, JSON.stringify(adopted.record));
+          }
+        } catch (_) { /* keep this browser's record */ }
+      }
+      // Tournament arm B: the account's ladder and plan win over this
+      // browser's (the guest's when the account has none — it rode the merge).
+      if (userData.singlePath && typeof userData.singlePath === 'object') {
+        try {
+          const acct = normalizePathState(userData.singlePath);
+          if (acct.ladder.outcomes.length || acct.ladder.current || acct.plan) {
+            pathStateRef.current = acct;
+            setPathState(acct);
+            localStorage.setItem(SINGLE_PATH_KEY, JSON.stringify(acct));
+          }
+        } catch (_) { /* keep this browser's */ }
+      }
       // Goal gate profile: the newer of the account's and this browser's wins,
       // so a goal set as a guest five minutes ago survives a sign-in and a goal
       // set on another device arrives here.
@@ -17892,6 +18713,7 @@ CRITICAL RULES:
       // M-01: whatever the plan says — a failed first charge after a trial
       // can leave proStatus false while the invoice is still payable.
       setBillingIssueRecord(userData.billingIssue && typeof userData.billingIssue === 'object' ? userData.billingIssue : null);
+      setProWelcomeRecordState(proWelcomeSeen(userData.proWelcome) ? userData.proWelcome : null);
       if (userData.proStatus === true) {
         const access = resolveProAccess(userData);
         setUserProStatus(access.isPro);
@@ -18461,7 +19283,25 @@ CRITICAL RULES:
   const oneLayerTop = oneLayerOn
     ? oneLayerPick({ active: oneLayerActive, hold: oneLayerHold, modalOpen: !!(showProModal || showSignupPrompt) })
     : null;
-  const oneLayerOk = (id) => !oneLayerOn || oneLayerTop === id;
+  // Tournament arm B: no achievement / level-up / Skillmap / share / streak
+  // layer until the ladder ends (plan §3.1 B2); the asks keep today's rule.
+  // Tournament arms B / D, first session: the path queue decides instead
+  // (pathLayerOk below; walk fix round 2).
+  const oneLayerOk = (id) => (pathUi.layerQueue ? pathLayerOk(id) : ((pathUi.holdLayers || pathHeldRelease) && ONE_LAYER_EXTRAS.includes(id) ? false : (!oneLayerOn || oneLayerTop === id)));
+  useEffect(() => {
+    if (!currentChallenge || !pathHeldRelease) return;
+    setPathHeldRelease(false);
+    const { drop } = oneLayerRelease([
+      showAchievement && 'achievement', showLevelUp && 'level_up', radarPop && 'radar_pop',
+      milestoneShare && 'milestone_share', streakCardPending && 'streak_card',
+    ].filter(Boolean));
+    if (drop.includes('achievement')) setShowAchievement(null);
+    if (drop.includes('level_up')) setShowLevelUp(null);
+    if (drop.includes('radar_pop')) setRadarPop(null);
+    if (drop.includes('milestone_share')) setMilestoneShare(null);
+    if (drop.includes('streak_card')) setStreakCardPending(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentChallenge?.id]);
   // The next challenge open is the natural pause: release the hold, keep the
   // first held layer, drop the rest for the session. Also re-reads the arm,
   // so a person assigned earlier gets the rule from their next solve on.
@@ -18760,12 +19600,6 @@ CRITICAL RULES:
     playSound('click');
   };
   
-  const generateShareText = (result) => {
-    return getShareContent('interview', result).text;
-  };
-  const shareToTwitter = (result) => shareToplatform('twitter', 'interview', result);
-  const shareToLinkedIn = (result) => shareToplatform('linkedin', 'interview', result);
-  const copyShareLink = (result) => shareToplatform('copy', 'interview', result);
 
   // ============ CERTIFICATES ============
   const openCertificateModal = (result) => {
@@ -19506,751 +20340,11 @@ CRITICAL RULES:
   // ============ SHAREABLE ASSETS FUNCTIONS ============
   // Note: showShareModal state is declared at the top with other state variables
   
-  // Generate Progress Card HTML (for social sharing)
-  const generateProgressCardHTML = () => {
-    const completedDays = Object.values(challengeProgress).filter(p => p?.completed).length;
-    const totalScore = Object.values(challengeProgress).reduce((sum, p) => sum + (p?.score || 0), 0);
-    const progressPercent = Math.round((completedDays / 30) * 100);
-    
-    return `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="UTF-8">
-        <meta property="og:title" content="My SQL Quest Progress">
-        <meta property="og:description" content="I've completed ${completedDays}/30 days of the SQL Master Challenge!">
-        <meta property="og:image" content="https://sql-quest2.vercel.app/og-progress.png">
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { 
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-          }
-          .card {
-            width: 600px;
-            background: linear-gradient(145deg, #1e1e3f 0%, #2d2d5a 100%);
-            border-radius: 24px;
-            padding: 40px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-            border: 2px solid rgba(147, 51, 234, 0.3);
-          }
-          .header {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 30px;
-          }
-          .logo { font-size: 48px; }
-          .title { color: #fff; font-size: 28px; font-weight: 800; }
-          .subtitle { color: #9ca3af; font-size: 14px; }
-          .user-section {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 30px;
-            padding: 20px;
-            background: rgba(147, 51, 234, 0.1);
-            border-radius: 16px;
-            border: 1px solid rgba(147, 51, 234, 0.2);
-          }
-          .avatar {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, #9333ea 0%, #c026d3 100%);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            color: white;
-            font-weight: bold;
-          }
-          .user-info { flex: 1; }
-          .username { color: #fff; font-size: 24px; font-weight: 700; }
-          .level { color: #a855f7; font-size: 14px; }
-          .progress-section { margin-bottom: 30px; }
-          .progress-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 12px;
-          }
-          .progress-label { color: #9ca3af; font-size: 14px; }
-          .progress-value { color: #a855f7; font-size: 14px; font-weight: 600; }
-          .progress-bar {
-            height: 12px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 6px;
-            overflow: hidden;
-          }
-          .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #9333ea 0%, #c026d3 50%, #f472b6 100%);
-            border-radius: 6px;
-            width: ${progressPercent}%;
-          }
-          .stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-            margin-bottom: 30px;
-          }
-          .stat {
-            background: rgba(255,255,255,0.05);
-            padding: 20px;
-            border-radius: 16px;
-            text-align: center;
-          }
-          .stat-icon { font-size: 24px; margin-bottom: 8px; }
-          .stat-value { color: #fff; font-size: 28px; font-weight: 800; }
-          .stat-label { color: #9ca3af; font-size: 12px; }
-          .footer {
-            text-align: center;
-            padding-top: 20px;
-            border-top: 1px solid rgba(255,255,255,0.1);
-          }
-          .cta { color: #a855f7; font-size: 16px; font-weight: 600; }
-          .url { color: #6b7280; font-size: 14px; margin-top: 8px; }
-        </style>
-      </head>
-      <body>
-        <div class="card">
-          <div class="header">
-            <div class="logo"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-            <div>
-              <div class="title">SQL Quest</div>
-              <div class="subtitle">30-Day SQL Master Challenge</div>
-            </div>
-          </div>
-          
-          <div class="user-section">
-            <div class="avatar">${(currentUser || 'U')[0].toUpperCase()}</div>
-            <div class="user-info">
-              <div class="username">${currentUser || 'SQL Learner'}</div>
-              <div class="level">Level ${Math.floor(xp / 100) + 1} SQL Developer</div>
-            </div>
-          </div>
-          
-          <div class="progress-section">
-            <div class="progress-header">
-              <span class="progress-label">Challenge Progress</span>
-              <span class="progress-value">${completedDays}/30 Days (${progressPercent}%)</span>
-            </div>
-            <div class="progress-bar">
-              <div class="progress-fill"></div>
-            </div>
-          </div>
-          
-          <div class="stats">
-            <div class="stat">
-              <div class="stat-icon">🔥</div>
-              <div class="stat-value">${streak}</div>
-              <div class="stat-label">Day Streak</div>
-            </div>
-            <div class="stat">
-              <div class="stat-icon">⚡</div>
-              <div class="stat-value">${totalScore}</div>
-              <div class="stat-label">Total XP</div>
-            </div>
-            <div class="stat">
-              <div class="stat-icon">✅</div>
-              <div class="stat-value">${completedDays * 5}</div>
-              <div class="stat-label">Questions Solved</div>
-            </div>
-          </div>
-          
-          <div class="footer">
-            <div class="cta">Join me in learning SQL! 🚀</div>
-            <div class="url">sql-quest2.vercel.app</div>
-          </div>
-        </div>
-      </body>
-      </html>
-    `;
-  };
 
-  // Generate Day Completion Card
-  const generateDayCompletionCardHTML = (dayNumber) => {
-    const dayData = thirtyDayData.days?.find(d => d.day === dayNumber);
-    const dayProgress = challengeProgress[`day${dayNumber}`];
-    
-    return `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { 
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-          }
-          .card {
-            width: 500px;
-            background: linear-gradient(145deg, #1e1e3f 0%, #2d2d5a 100%);
-            border-radius: 24px;
-            padding: 40px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-            text-align: center;
-            border: 2px solid rgba(34, 197, 94, 0.3);
-          }
-          .celebration { font-size: 64px; margin-bottom: 20px; }
-          .title { color: #22c55e; font-size: 32px; font-weight: 800; margin-bottom: 8px; }
-          .day-title { color: #fff; font-size: 24px; font-weight: 600; margin-bottom: 20px; }
-          .concepts {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 30px;
-          }
-          .concept {
-            background: rgba(147, 51, 234, 0.2);
-            color: #a855f7;
-            padding: 6px 16px;
-            border-radius: 20px;
-            font-size: 14px;
-          }
-          .score-box {
-            background: rgba(34, 197, 94, 0.1);
-            border: 1px solid rgba(34, 197, 94, 0.3);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 30px;
-          }
-          .score-value { color: #22c55e; font-size: 48px; font-weight: 800; }
-          .score-label { color: #9ca3af; font-size: 14px; }
-          .user {
-            color: #fff;
-            font-size: 18px;
-            margin-bottom: 8px;
-          }
-          .footer {
-            color: #6b7280;
-            font-size: 14px;
-          }
-          .brand { color: #a855f7; font-weight: 600; }
-        </style>
-      </head>
-      <body>
-        <div class="card">
-          <div class="celebration">🎉</div>
-          <div class="title">Day ${dayNumber} Complete!</div>
-          <div class="day-title">${dayData?.title || 'SQL Challenge'}</div>
-          <div class="concepts">
-            ${(dayData?.concepts || ['SQL']).map(c => `<span class="concept">${c}</span>`).join('')}
-          </div>
-          <div class="score-box">
-            <div class="score-value">+${dayProgress?.score || 0} XP</div>
-            <div class="score-label">Points Earned</div>
-          </div>
-          <div class="user">${currentUser || 'SQL Learner'}</div>
-          <div class="footer">Learning SQL with <span class="brand">SQL Quest</span></div>
-        </div>
-      </body>
-      </html>
-    `;
-  };
 
-  // Generate Streak Badge
-  const generateStreakBadgeHTML = () => {
-    // Dynamic theming based on streak level
-    const streakTier = streak >= 100 ? 'legendary' : streak >= 30 ? 'master' : streak >= 14 ? 'expert' : streak >= 7 ? 'rising' : 'starter';
-    
-    const themes = {
-      legendary: {
-        emoji: '👑',
-        title: 'LEGENDARY',
-        gradient: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%)',
-        glow: '#fbbf24',
-        particles: '🌟',
-        bgGradient: 'linear-gradient(135deg, #1a1a2e 0%, #2d1f0f 50%, #1a1a2e 100%)'
-      },
-      master: {
-        emoji: '🏆',
-        title: 'MASTER',
-        gradient: 'linear-gradient(135deg, #a855f7 0%, #9333ea 50%, #7c3aed 100%)',
-        glow: '#a855f7',
-        particles: '✨',
-        bgGradient: 'linear-gradient(135deg, #1a1a2e 0%, #1e1040 50%, #1a1a2e 100%)'
-      },
-      expert: {
-        emoji: '🔥',
-        title: 'ON FIRE',
-        gradient: 'linear-gradient(135deg, #f87171 0%, #ef4444 50%, #dc2626 100%)',
-        glow: '#ef4444',
-        particles: '🔥',
-        bgGradient: 'linear-gradient(135deg, #1a1a2e 0%, #2d1a1a 50%, #1a1a2e 100%)'
-      },
-      rising: {
-        emoji: '⚡',
-        title: 'RISING STAR',
-        gradient: 'linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%)',
-        glow: '#3b82f6',
-        particles: '⚡',
-        bgGradient: 'linear-gradient(135deg, #1a1a2e 0%, #1a2540 50%, #1a1a2e 100%)'
-      },
-      starter: {
-        emoji: '✨',
-        title: 'GETTING STARTED',
-        gradient: 'linear-gradient(135deg, #34d399 0%, #10b981 50%, #059669 100%)',
-        glow: '#10b981',
-        particles: '💫',
-        bgGradient: 'linear-gradient(135deg, #1a1a2e 0%, #1a2e2a 50%, #1a1a2e 100%)'
-      }
-    };
-    
-    const theme = themes[streakTier];
-    const completedDays = Object.values(challengeProgress).filter(p => p?.completed).length;
-    
-    return `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="UTF-8">
-        <meta property="og:title" content="${streak} Day Streak on SQL Quest!">
-        <meta property="og:description" content="${currentUser || 'A learner'} is on a ${streak} day streak learning SQL!">
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
-          
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          
-          body { 
-            font-family: 'Inter', sans-serif;
-            background: ${theme.bgGradient};
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-          }
-          
-          /* Animated background particles */
-          .particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            overflow: hidden;
-          }
-          
-          .particle {
-            position: absolute;
-            font-size: 24px;
-            animation: float 6s ease-in-out infinite;
-            opacity: 0.6;
-          }
-          
-          @keyframes float {
-            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
-            10% { opacity: 0.6; }
-            90% { opacity: 0.6; }
-            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
-          }
-          
-          .card {
-            width: 500px;
-            background: linear-gradient(145deg, rgba(30, 30, 63, 0.95) 0%, rgba(45, 45, 90, 0.95) 100%);
-            border-radius: 32px;
-            padding: 48px;
-            box-shadow: 
-              0 0 0 2px rgba(255,255,255,0.1),
-              0 25px 80px rgba(0,0,0,0.5),
-              0 0 100px ${theme.glow}40;
-            text-align: center;
-            position: relative;
-            backdrop-filter: blur(20px);
-          }
-          
-          /* Animated border glow */
-          .card::before {
-            content: '';
-            position: absolute;
-            top: -3px;
-            left: -3px;
-            right: -3px;
-            bottom: -3px;
-            background: ${theme.gradient};
-            border-radius: 34px;
-            z-index: -1;
-            animation: borderGlow 3s ease-in-out infinite;
-          }
-          
-          @keyframes borderGlow {
-            0%, 100% { opacity: 0.7; filter: blur(2px); }
-            50% { opacity: 1; filter: blur(4px); }
-          }
-          
-          .header {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 32px;
-          }
-          
-          .logo { font-size: 32px; }
-          .brand { 
-            font-size: 20px; 
-            font-weight: 700; 
-            color: #fff;
-            letter-spacing: -0.5px;
-          }
-          
-          .badge-container {
-            position: relative;
-            width: 200px;
-            height: 200px;
-            margin: 0 auto 32px;
-          }
-          
-          /* Rotating ring */
-          .ring {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            border: 4px solid transparent;
-            border-top-color: ${theme.glow};
-            border-right-color: ${theme.glow}80;
-            animation: spin 3s linear infinite;
-          }
-          
-          @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-          }
-          
-          .badge {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            width: calc(100% - 20px);
-            height: calc(100% - 20px);
-            background: linear-gradient(145deg, #1a1a3a 0%, #252550 100%);
-            border-radius: 50%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 
-              inset 0 4px 20px rgba(0,0,0,0.3),
-              0 0 40px ${theme.glow}30;
-          }
-          
-          .emoji { 
-            font-size: 48px; 
-            margin-bottom: 4px;
-            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
-            animation: bounce 2s ease-in-out infinite;
-          }
-          
-          @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
-          }
-          
-          .streak-value { 
-            background: ${theme.gradient};
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            font-size: 56px; 
-            font-weight: 900;
-            line-height: 1;
-            text-shadow: 0 4px 20px ${theme.glow}40;
-          }
-          
-          .streak-label { 
-            color: #9ca3af; 
-            font-size: 14px; 
-            font-weight: 700; 
-            letter-spacing: 3px;
-            margin-top: 4px;
-          }
-          
-          .tier-badge {
-            display: inline-block;
-            background: ${theme.gradient};
-            color: white;
-            padding: 8px 24px;
-            border-radius: 50px;
-            font-size: 14px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 20px ${theme.glow}40;
-          }
-          
-          .user-section {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 16px;
-            padding: 20px;
-            background: rgba(255,255,255,0.03);
-            border-radius: 16px;
-            margin-bottom: 24px;
-          }
-          
-          .avatar {
-            width: 48px;
-            height: 48px;
-            background: ${theme.gradient};
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            font-weight: 800;
-            color: white;
-          }
-          
-          .user-info { text-align: left; }
-          .username { color: #fff; font-size: 18px; font-weight: 700; }
-          .user-subtitle { color: #6b7280; font-size: 13px; }
-          
-          .stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            margin-bottom: 24px;
-          }
-          
-          .stat {
-            background: rgba(255,255,255,0.03);
-            padding: 16px 8px;
-            border-radius: 12px;
-          }
-          
-          .stat-value { 
-            color: #fff; 
-            font-size: 24px; 
-            font-weight: 800; 
-          }
-          .stat-label { 
-            color: #6b7280; 
-            font-size: 11px; 
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-          }
-          
-          .footer {
-            padding-top: 20px;
-            border-top: 1px solid rgba(255,255,255,0.1);
-          }
-          
-          .cta { 
-            color: ${theme.glow}; 
-            font-size: 16px; 
-            font-weight: 700;
-            margin-bottom: 8px;
-          }
-          
-          .hashtags { 
-            color: #6b7280; 
-            font-size: 13px; 
-          }
-        </style>
-      </head>
-      <body>
-        <!-- Floating particles -->
-        <div class="particles">
-          <div class="particle" style="left: 8%; animation-delay: 0s; animation-duration: 5s;">${theme.particles}</div>
-          <div class="particle" style="left: 16%; animation-delay: 1s; animation-duration: 6s;">${theme.particles}</div>
-          <div class="particle" style="left: 25%; animation-delay: 2s; animation-duration: 4.5s;">${theme.particles}</div>
-          <div class="particle" style="left: 33%; animation-delay: 0.5s; animation-duration: 5.5s;">${theme.particles}</div>
-          <div class="particle" style="left: 42%; animation-delay: 3s; animation-duration: 7s;">${theme.particles}</div>
-          <div class="particle" style="left: 50%; animation-delay: 1.5s; animation-duration: 4s;">${theme.particles}</div>
-          <div class="particle" style="left: 58%; animation-delay: 2.5s; animation-duration: 6.5s;">${theme.particles}</div>
-          <div class="particle" style="left: 67%; animation-delay: 0.8s; animation-duration: 5.2s;">${theme.particles}</div>
-          <div class="particle" style="left: 75%; animation-delay: 3.5s; animation-duration: 4.8s;">${theme.particles}</div>
-          <div class="particle" style="left: 83%; animation-delay: 1.2s; animation-duration: 6.2s;">${theme.particles}</div>
-          <div class="particle" style="left: 92%; animation-delay: 2.2s; animation-duration: 5.8s;">${theme.particles}</div>
-          <div class="particle" style="left: 100%; animation-delay: 4s; animation-duration: 7.5s;">${theme.particles}</div>
-        </div>
-        
-        <div class="card">
-          <div class="header">
-            <div class="logo"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-            <div class="brand">SQL Quest</div>
-          </div>
-          
-          <div class="badge-container">
-            <div class="ring"></div>
-            <div class="badge">
-              <div class="emoji">${theme.emoji}</div>
-              <div class="streak-value">${streak}</div>
-              <div class="streak-label">DAY STREAK</div>
-            </div>
-          </div>
-          
-          <div class="tier-badge">${theme.title}</div>
-          
-          <div class="user-section">
-            <div class="avatar">${(currentUser || 'U')[0].toUpperCase()}</div>
-            <div class="user-info">
-              <div class="username">${currentUser || 'SQL Learner'}</div>
-              <div class="user-subtitle">Level ${Math.floor(xp / 100) + 1} SQL Developer</div>
-            </div>
-          </div>
-          
-          <div class="stats">
-            <div class="stat">
-              <div class="stat-value">${xp.toLocaleString()}</div>
-              <div class="stat-label">Total XP</div>
-            </div>
-            <div class="stat">
-              <div class="stat-value">${completedDays}</div>
-              <div class="stat-label">Days Done</div>
-            </div>
-            <div class="stat">
-              <div class="stat-value">${solvedChallenges.size}</div>
-              <div class="stat-label">Solved</div>
-            </div>
-          </div>
-          
-          <div class="footer">
-            <div class="cta">Join me in learning SQL! 🚀</div>
-            <div class="hashtags">sql-quest2.vercel.app | #SQLQuest #${streak}DayStreak</div>
-          </div>
-        </div>
-      </body>
-      </html>
-    `;
-  };
 
-  // Generate Achievement Badge
-  const generateAchievementBadgeHTML = (achievementId) => {
-    const achievements = {
-      'first_query': { icon: '🎯', name: 'First Query', desc: 'Ran your first SQL query' },
-      'perfect_10': { icon: '💯', name: 'Perfect 10', desc: 'Completed 10 challenges' },
-      'week_warrior': { icon: '⚔️', name: 'Week Warrior', desc: '7-day streak achieved' },
-      'sql_master_30': { icon: '🏆', name: 'SQL Master', desc: 'Completed 30-Day Challenge' },
-      'speed_demon': { icon: '⚡', name: 'Speed Demon', desc: 'Solved in under 30 seconds' },
-      'hint_free': { icon: '🧠', name: 'No Hints Needed', desc: 'Perfect score without hints' },
-    };
-    const achievement = achievements[achievementId] || { icon: '🏅', name: 'Achievement', desc: 'Unlocked!' };
-    
-    return `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap');
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { 
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          }
-          .badge-card {
-            width: 400px;
-            background: linear-gradient(145deg, #1e1e3f 0%, #2d2d5a 100%);
-            border-radius: 24px;
-            padding: 40px;
-            text-align: center;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-            border: 2px solid rgba(245, 158, 11, 0.4);
-          }
-          .icon { font-size: 80px; margin-bottom: 16px; }
-          .name { color: #f59e0b; font-size: 28px; font-weight: 800; margin-bottom: 8px; }
-          .desc { color: #9ca3af; font-size: 16px; margin-bottom: 24px; }
-          .unlocked {
-            background: rgba(245, 158, 11, 0.1);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            border-radius: 12px;
-            padding: 12px 24px;
-            color: #f59e0b;
-            font-weight: 600;
-            display: inline-block;
-          }
-          .user { color: #fff; font-size: 18px; margin-top: 20px; }
-          .brand { color: #6b7280; font-size: 14px; margin-top: 8px; }
-        </style>
-      </head>
-      <body>
-        <div class="badge-card">
-          <div class="icon">${achievement.icon}</div>
-          <div class="name">${achievement.name}</div>
-          <div class="desc">${achievement.desc}</div>
-          <div class="unlocked">✓ Achievement Unlocked</div>
-          <div class="user">${currentUser || 'SQL Learner'}</div>
-          <div class="brand">SQL Quest</div>
-        </div>
-      </body>
-      </html>
-    `;
-  };
 
-  // Download shareable card as HTML
-  const downloadShareCard = (type, data = null) => {
-    let html, filename;
-    
-    switch(type) {
-      case 'progress':
-        html = generateProgressCardHTML();
-        filename = 'SQL_Quest_Progress.html';
-        break;
-      case 'day':
-        html = generateDayCompletionCardHTML(data || currentChallengeDay?.day || 1);
-        filename = `SQL_Quest_Day_${data || currentChallengeDay?.day || 1}_Complete.html`;
-        break;
-      case 'streak':
-        html = generateStreakBadgeHTML();
-        filename = `SQL_Quest_${streak}_Day_Streak.html`;
-        break;
-      case 'achievement':
-        html = generateAchievementBadgeHTML(data || 'first_query');
-        filename = `SQL_Quest_Achievement_${data || 'badge'}.html`;
-        break;
-      case 'certificate':
-        html = generate30DayCertificateHTML();
-        filename = 'SQL_Quest_30_Day_Certificate.html';
-        break;
-      default:
-        html = generateProgressCardHTML();
-        filename = 'SQL_Quest_Share.html';
-    }
-    
-    const blob = new Blob([html], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    playSound('success');
-  };
 
-  // Copy share text to clipboard
-  const copyShareText = (type) => {
-    const content = getShareContent(type === 'progress' ? 'general' : type, 
-      type === 'day' ? { day: currentChallengeDay?.day, title: currentChallengeDay?.concepts?.join(', ') } : null
-    );
-    navigator.clipboard.writeText(content.text);
-    playSound('click');
-    alert('Share text copied to clipboard!');
-  };
 
   // ============ GUEST MODE FUNCTIONS ============
   // Which guest identity this browser already holds, if it is worth resuming:
@@ -20369,6 +20463,8 @@ CRITICAL RULES:
     setProExpiry(null);
     setProAutoRenew(false);
     setBillingIssueRecord(null);
+    setProWelcomeRecordState(null);
+    setProWelcome(null);
     setShowAuth(false);
     suppressSoundsRef.current = false;
     if (preserveFoundationResume && resumeLessonId) {
@@ -20457,6 +20553,36 @@ CRITICAL RULES:
       // gives it a denominator.
       trackActivationEvent('signup_prompt_shown', { promptReason: reason });
     }
+  };
+
+  // The guest ladder's one ask after a solve, on the guest's real total.
+  // Returns true when it asked something. Called from submitChallenge, and
+  // once at the end of tournament arm B's ladder (which holds it until then).
+  const guestSaveAskAfterSolve = (solvedTotal) => {
+    const accountRung = ftbFlag('signupAskAtThree') ? 3 : 10;
+    const asked = readGuestAskLadder();
+    if (solvedTotal >= accountRung && !asked.account) {
+      markGuestAsk('account');
+      setTimeout(() => triggerSignupPrompt(accountRung === 3 ? 'third_solve' : 'first_challenge'), 1500);
+      return true;
+    }
+    if (solvedTotal >= 3 && !softEmailCaptured && !asked.email && !asked.account) {
+      // (2026-11-22) Once the account has been asked for — at 3 with
+      // signupAskAtThree — the email-only ask is the same question
+      // again, one solve later; it is skipped.
+      markGuestAsk('email');
+      setTimeout(() => {
+        if (!softEmailCaptured) setShowSoftEmailCapture(true);
+      }, 1500);
+      return true;
+    }
+    if (solvedTotal >= 10 && solvedTotal > accountRung && asked.account && solvedTotal % 5 === 0) {
+      // Re-asks start at 10 whichever rung asked first, so moving the
+      // rung to 3 does not add a nudge at 5 (2026-11-22).
+      setTimeout(() => triggerSignupPrompt('progress'), 1500);
+      return true;
+    }
+    return false;
   };
 
   // The guest blob this browser holds, when it holds real progress.
@@ -21167,6 +21293,8 @@ CRITICAL RULES:
     setProExpiry(null);
     setProAutoRenew(false);
     setBillingIssueRecord(null);
+    setProWelcomeRecordState(null);
+    setProWelcome(null);
     // Reset performance tracking
     setChallengeAttempts([]);
     setDailyChallengeHistory([]);
@@ -21760,21 +21888,6 @@ Adapt based on this student's level — but ALWAYS stay direct and code-first:`;
     try { localStorage.setItem('sqlquest_ticket_log', JSON.stringify(ticketLog)); } catch (_) {}
   }, [ticketLog]);
   
-  // Get skill level for a topic (for display)
-  const getSkillLevel = (skillName) => {
-    const skill = skillMastery[skillName];
-    if (!skill) return { level: 1, stars: '⭐', label: 'Novice' };
-    
-    const labels = ['Novice', 'Beginner', 'Intermediate', 'Advanced', 'Master'];
-    const stars = '⭐'.repeat(skill.level);
-    
-    return {
-      level: skill.level,
-      stars,
-      label: labels[skill.level - 1] || 'Novice',
-      successRate: skill.totalAttempts > 0 ? Math.round((skill.correctCount / skill.totalAttempts) * 100) : 0
-    };
-  };
 
   const callAI = async (messages, systemPrompt, phase = null) => {
     // AI is available for both logged-in users and guests
@@ -21857,9 +21970,17 @@ Do NOT force the sector if the user asks a generic question (e.g. "what does GRO
         localStorage.setItem('sqlquest_ai_daily', JSON.stringify({ date: today, used: data.used, plan: data.plan }));
 
         if (data.plan === 'guest') {
-          // Guest hit limit — prompt sign-up for more calls
-          setSignupPromptReason('ai_limit');
-          setShowSignupPrompt(true);
+          // Guest hit limit — prompt sign-up for more calls. Through
+          // triggerSignupPrompt so the ask is counted (`signup_prompt_shown
+          // {promptReason:'ai_limit'}`); until 2026-11-27 it opened the modal
+          // directly, with no event, under the "You're on fire!" copy — shown
+          // to a stuck guest with 0 solves (A3, docs/reads/errors-2026-11-27.md).
+          // The ai_limit title/body is dark behind `aiLimitAskCopy`; for a guest
+          // the modal opens exactly as before, only the event is new.
+          // Tournament arm B holds it while the ladder runs (walk fix B1); the
+          // held ask is released through triggerSignupPrompt too.
+          if (pathUi.holdSignupAsks) pathHeldSignupRef.current = 'ai_limit';
+          else triggerSignupPrompt('ai_limit');
           return `**AI Limit Reached**\n\nCreate a free account to get ${TUTOR_FREE_DAILY_LIMIT} AI tutor calls per day!`;
         }
         if (data.plan === 'free') {
@@ -21902,27 +22023,6 @@ Do NOT force the sector if the user asks a generic question (e.g. "what does GRO
     }
   };
 
-  // Save API key handler
-  const saveApiKey = (key, provider = null) => {
-    if (key && (key.startsWith('sk-ant-') || key.startsWith('sk-'))) {
-      // Auto-detect provider from key format
-      const detectedProvider = key.startsWith('sk-ant-') ? 'claude' : 'openai';
-      const finalProvider = provider || detectedProvider;
-      
-      setApiKey(key);
-      setAiProvider(finalProvider);
-      setUseAI(true);
-      localStorage.setItem('sqlquest_api_key', key);
-      localStorage.setItem('sqlquest_ai_provider', finalProvider);
-      setShowApiKeyModal(false);
-    } else if (key === '') {
-      setApiKey('');
-      setUseAI(false);
-      localStorage.removeItem('sqlquest_api_key');
-      localStorage.removeItem('sqlquest_ai_provider');
-      setShowApiKeyModal(false);
-    }
-  };
 
 
   // Load pre-written lesson content from external file
@@ -22362,10 +22462,6 @@ If correct: confirm the key insight in 1 sentence. If wrong: explain the core id
   };
 
   const generateStudyResponse = async (userMessage, topic) => {
-    // Get the initial explanation that was shown to the user
-    const initialExplanation = aiMessages.length > 0 && aiMessages[0].role === 'assistant' 
-      ? aiMessages[0].content 
-      : '';
     
     // Build the system prompt for study mode — keep responses SHORT for fast interaction
     const studySystemPrompt = `You are a sharp, direct SQL tutor helping a student master "${topic}".
@@ -22635,11 +22731,6 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
       }
       // Mastery fallback: count user messages in mastery phase. If 2+ attempts without [RESULT:mastery], auto-complete
       if (newPhase === 'mastery' && !isResultMastery) {
-        const masteryUserMsgs = aiMessages.filter((m, i) => {
-          // Count user messages that came after the mastery phase started
-          // We check messages after the last phase transition to mastery
-          return m.role === 'user';
-        });
         // Find how many user messages occurred during mastery by checking from the end
         let masteryAttempts = 0;
         for (let i = aiMessages.length - 1; i >= 0; i--) {
@@ -22968,75 +23059,6 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     }
   };
 
-  // Submit exercise answer
-  const submitExercise = () => {
-    if (!query.trim() || !db) return;
-    
-    const lesson = aiLessons[currentAiLesson];
-    const currentExercise = lesson.exercises[exerciseIndex];
-    
-    try {
-      // Run user's query
-      const userResult = db.exec(query);
-
-      // Run expected query
-      const expectedResult = db.exec(currentExercise.sql);
-
-      // Compare results (order counts only if the solution has ORDER BY)
-      const isCorrect = resultsMatch(
-        userResult.length > 0 ? userResult[0].values : [],
-        expectedResult.length > 0 ? expectedResult[0].values : [],
-        currentExercise.sql,
-        expectedResult.length > 0 ? expectedResult[0].columns : []
-      );
-      
-      setAiUserResult(userResult.length > 0 
-        ? { columns: userResult[0].columns, rows: userResult[0].values, error: null }
-        : { columns: [], rows: [], error: null });
-      setResults(userResult.length > 0 
-        ? { columns: userResult[0].columns, rows: userResult[0].values, error: null }
-        : { columns: [], rows: [], error: null });
-      setShowAiComparison(true);
-      setExerciseAttempted(true);
-      
-      if (isCorrect) {
-        const newCorrect = exerciseCorrect + 1;
-        setExerciseCorrect(newCorrect);
-        addToHistory(query, true, 'ai-exercise');
-        
-        // Check if all exercises complete
-        if (exerciseIndex >= 4) {
-          // All 5 exercises done!
-          setXP(prev => prev + 250);
-          setCompletedAiLessons(prev => new Set([...prev, lesson.id]));
-          setAiLessonCompletions(prev => ({ ...prev, [lesson.id]: new Date().toISOString() }));
-          addToHistory(`Completed AI Lesson: ${lesson.title}`, true, 'ai-learning');
-          setAiLessonPhase('complete');
-          
-          // Add congratulation message
-          setAiMessages(prev => [...prev, { 
-            role: "assistant", 
-            content: `🎉 CONGRATULATIONS! You've completed all 5 exercises perfectly!\n\nYou've mastered "${lesson.title}" and earned 250 XP!\n\n${currentAiLesson < aiLessons.length - 1 ? "Ready for the next lesson? Click 'Next Lesson' to continue your SQL journey!" : "Amazing! You've completed all lessons in SQL Quest!"}`
-          }]);
-        } else {
-          // Move to next exercise
-          setExerciseIndex(prev => prev + 1);
-          setExerciseAttempted(false);
-          setQuery('');
-          setAiUserResult({ columns: [], rows: [], error: null });
-          setResults({ columns: [], rows: [], error: null });
-          setShowAiComparison(false);
-        }
-      } else {
-        addToHistory(query, false, 'ai-exercise');
-      }
-    } catch (err) {
-      setResults({ columns: [], rows: [], error: err.message });
-      setAiUserResult({ columns: [], rows: [], error: err.message });
-      setShowAiComparison(true);
-      addToHistory(query, false, 'ai-exercise');
-    }
-  };
 
   useEffect(() => {
     const initSQL = async () => {
@@ -23159,16 +23181,6 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   const stateLoadedTables = (challenge) => challengeTablePlan(challenge, publicDatasets)
     .flatMap(step => step.tables || Object.keys(publicDatasets[step.dataset]?.tables || {}));
 
-  const selectDataset = (key) => {
-    setCurrentDataset(key);
-    if (db) {
-      loadDataset(db, key);
-      const newUsed = new Set([...datasetsUsed, key]);
-      setDatasetsUsed(newUsed);
-      if (newUsed.size >= 3 && !unlockedAchievements.has('data_explorer')) unlockAchievement('data_explorer');
-    }
-    setQuery(''); setResults({ columns: [], rows: [], error: null });
-  };
 
   const unlockAchievement = (id) => {
     if (unlockedAchievements.has(id)) return;
@@ -23341,7 +23353,6 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
 
     // Weekend warrior (check if practiced on both Sat and Sun this week)
     const today = new Date();
-    const dayOfWeek = today.getDay();
     if (loginCalendar && !unlockedAchievements.has('weekend_warrior')) {
       // Check last 7 days for both Saturday (6) and Sunday (0)
       const lastWeekDates = [];
@@ -23536,142 +23547,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     };
   };
 
-  const runQuery = (customQuery, context = 'practice') => {
-    const q = customQuery || query;
-    if (!db || !q.trim()) return null;
-    try {
-      // Challenges whose ANSWER mutates data (INSERT/UPDATE/DELETE) must start
-      // from a clean dataset on every run. loadDataset only runs when a
-      // challenge is opened, so without this a correct UPDATE grades right the
-      // first time and wrong the second: the rows it targeted no longer match.
-      // Verified in the live engine — `UPDATE ... RETURNING id` returned [1,2]
-      // then [] on an immediate re-run. Opt-in per challenge so the free
-      // sandbox keeps its build-up-state behaviour.
-      if (currentChallenge?.mutates && currentChallenge?.dataset) {
-        loadChallengeDatasets(db, currentChallenge);
-      }
-      const result = db.exec(q);
-      setResults(result.length ? { columns: result[0].columns, rows: result[0].values, error: null, smartError: null } : { columns: [], rows: [], error: null, smartError: null });
-      setQueryCount(prev => {
-        const newCount = prev + 1;
-        if (!unlockedAchievements.has('first_query')) unlockAchievement('first_query');
-        if (newCount >= 50 && !unlockedAchievements.has('query_50')) unlockAchievement('query_50');
-        if (newCount >= 100 && !unlockedAchievements.has('query_100')) unlockAchievement('query_100');
-        if (newCount >= 250 && !unlockedAchievements.has('query_250')) unlockAchievement('query_250');
-        if (newCount >= 500 && !unlockedAchievements.has('query_500')) unlockAchievement('query_500');
-        return newCount;
-      });
-      if (q.toLowerCase().includes('group by') && q.toLowerCase().includes('having') && !unlockedAchievements.has('analyst')) unlockAchievement('analyst');
 
-      // Track JOIN usage for join_master achievement
-      const qLower = q.toLowerCase();
-      if (qLower.includes(' join ')) {
-        const joinCount = (parseInt(localStorage.getItem('sqlquest_join_count') || '0')) + 1;
-        localStorage.setItem('sqlquest_join_count', joinCount.toString());
-        if (joinCount >= 20 && !unlockedAchievements.has('join_master')) unlockAchievement('join_master');
-      }
-
-      // Track subquery usage for subquery_ninja achievement
-      if (qLower.includes('select') && (qLower.match(/select/g) || []).length >= 2) {
-        const subqueryCount = (parseInt(localStorage.getItem('sqlquest_subquery_count') || '0')) + 1;
-        localStorage.setItem('sqlquest_subquery_count', subqueryCount.toString());
-        if (subqueryCount >= 10 && !unlockedAchievements.has('subquery_ninja')) unlockAchievement('subquery_ninja');
-      }
-
-      // === SQL Mastery achievements (inline) ===
-      // Track aggregate functions used
-      const aggFuncs = ['count(', 'sum(', 'avg(', 'min(', 'max('];
-      const usedAggs = JSON.parse(localStorage.getItem('sqlquest_agg_funcs') || '[]');
-      aggFuncs.forEach(fn => { if (qLower.includes(fn) && !usedAggs.includes(fn)) usedAggs.push(fn); });
-      localStorage.setItem('sqlquest_agg_funcs', JSON.stringify(usedAggs));
-      if (usedAggs.length >= 5 && !unlockedAchievements.has('aggregate_ace')) unlockAchievement('aggregate_ace');
-
-      // Window function
-      if (qLower.includes(' over(') || qLower.includes(' over (')) {
-        if (!unlockedAchievements.has('window_watcher')) unlockAchievement('window_watcher');
-      }
-
-      // CTE
-      if (qLower.trimStart().startsWith('with ') && qLower.includes(' as ') && qLower.includes('select')) {
-        if (!unlockedAchievements.has('cte_craftsman')) unlockAchievement('cte_craftsman');
-      }
-
-      // CASE WHEN
-      if (qLower.includes('case') && qLower.includes('when') && qLower.includes('then')) {
-        if (!unlockedAchievements.has('case_closed')) unlockAchievement('case_closed');
-      }
-
-      // UNION
-      if (qLower.includes(' union ')) {
-        if (!unlockedAchievements.has('union_builder')) unlockAchievement('union_builder');
-      }
-
-      // Nested queries (3+ SELECT levels)
-      if ((qLower.match(/select/g) || []).length >= 4) {
-        if (!unlockedAchievements.has('nested_master')) unlockAchievement('nested_master');
-      }
-
-      // Multi-join (3+ JOINs in one query)
-      const joinMatches = qLower.match(/\bjoin\b/g) || [];
-      if (joinMatches.length >= 3 && !unlockedAchievements.has('multi_join')) unlockAchievement('multi_join');
-
-      // Schema inspection
-      if (qLower.includes('.tables') || qLower.includes('pragma table_info') || qLower.includes('pragma_table_info') || qLower.includes('sqlite_master')) {
-        if (!unlockedAchievements.has('schema_sleuth')) unlockAchievement('schema_sleuth');
-      }
-
-      // Track tables queried for table_tourist
-      const tableMatches = qLower.match(/\bfrom\s+(\w+)/g) || [];
-      const queriedTables = JSON.parse(localStorage.getItem('sqlquest_queried_tables') || '[]');
-      tableMatches.forEach(m => { const t = m.replace(/^from\s+/, '').trim(); if (!queriedTables.includes(t)) queriedTables.push(t); });
-      localStorage.setItem('sqlquest_queried_tables', JSON.stringify(queriedTables));
-      if (queriedTables.length >= 10 && !unlockedAchievements.has('table_tourist')) unlockAchievement('table_tourist');
-
-      // Midnight grinder (midnight to 5am)
-      const runHour = new Date().getHours();
-      if (runHour >= 0 && runHour < 5 && !unlockedAchievements.has('midnight_grind')) unlockAchievement('midnight_grind');
-
-      // Marathon session tracking
-      if (!window._sqlquestSessionStart) window._sqlquestSessionStart = Date.now();
-      const sessionMinutes = (Date.now() - window._sqlquestSessionStart) / 60000;
-      if (sessionMinutes >= 60 && !unlockedAchievements.has('marathon_session')) unlockAchievement('marathon_session');
-      
-      addToHistory(q, true, context);
-      return { success: true, result };
-    } catch (err) {
-      const smartError = analyzeQueryError(err.message, q);
-      setResults({ columns: [], rows: [], error: err.message, smartError });
-      addToHistory(q, false, context);
-      // Track error count for battle_scarred achievement
-      const errorCount = (parseInt(localStorage.getItem('sqlquest_error_count') || '0')) + 1;
-      localStorage.setItem('sqlquest_error_count', errorCount.toString());
-      if (errorCount >= 50 && !unlockedAchievements.has('error_50')) unlockAchievement('error_50');
-      return { success: false, error: err.message, smartError };
-    }
-  };
-
-  const handleCSVUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file || !db) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      try {
-        const lines = ev.target.result.split('\n').filter(l => l.trim());
-        const headers = lines[0].split(',').map(h => h.trim().replace(/[^a-zA-Z0-9_]/g, '_').toLowerCase());
-        const data = lines.slice(1).map(line => { const vals = []; let cur = '', inQ = false; for (const c of line) { if (c === '"') inQ = !inQ; else if (c === ',' && !inQ) { vals.push(cur.trim()); cur = ''; } else cur += c; } vals.push(cur.trim()); return vals; });
-        const tableName = file.name.replace(/\.csv$/i, '').replace(/[^a-zA-Z0-9_]/g, '_').toLowerCase();
-        db.run(`DROP TABLE IF EXISTS ${tableName}`);
-        db.run(`CREATE TABLE ${tableName} (${headers.map(h => `${h} TEXT`).join(', ')})`);
-        const ph = headers.map(() => '?').join(', ');
-        data.forEach(row => { if (row.length === headers.length) db.run(`INSERT INTO ${tableName} VALUES (${ph})`, row); });
-        setCustomTables(prev => ({ ...prev, [tableName]: { columns: headers, rowCount: data.length } }));
-        setQuery(`SELECT * FROM ${tableName} LIMIT 10`);
-        if (!unlockedAchievements.has('csv_master')) unlockAchievement('csv_master');
-        alert(`✅ Uploaded "${tableName}" with ${data.length} rows!`);
-      } catch (err) { alert('CSV Error: ' + err.message); }
-    };
-    reader.readAsText(file);
-  };
 
   // Daily Challenge functions
   const openDailyChallenge = () => {
@@ -23681,6 +23557,14 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     const challenge = getTodaysChallenge(difficultyToUse);
     if (!challenge || !db) return;
     setShowDailyChallenge(true);
+    // The daily's own events (2026-11-27, metric daily_challenge_use):
+    // `date` is the daily's own day (11:00 GMT+3 reset), `difficulty` the
+    // tier it opens on, `state` fresh | resumed | done.
+    trackActivationEvent('daily_challenge_opened', {
+      date: todayString,
+      difficulty: difficultyToUse || null,
+      state: isDailyCompleted ? 'done' : savedProgress ? 'resumed' : 'fresh',
+    });
     
     if (isDailyCompleted) {
       // Already completed - show completion screen
@@ -23759,6 +23643,13 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
       );
 
       if (dailyCorrect) {
+        // The core SQL is right (the warm-up and insight steps are not the
+        // solve). `practice`: today's daily was already completed.
+        trackActivationEvent('daily_challenge_solved', {
+          date: todayString,
+          difficulty: activeDailyDifficulty || null,
+          practice: isDailyCompleted || isDailyPracticeMode,
+        });
         setDailyChallengeStatus('success');
         setCoreCompleted(true);
         // Stop timer immediately when correct answer is submitted
@@ -23853,13 +23744,20 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   // null when nothing in the set opens — the banner then shows no button.
   const companyBannerNext = () => {
     if (!companyFilter) return null;
-    if (quotaGate({ flagOn: ftbFlag('freeQuota'), isPro, solvedCount: solvedChallenges.size, alreadySolved: false }).gated) return null;
+    if (quotaGate({ flagOn: freeQuotaOn(), isPro, solvedCount: solvedChallenges.size, alreadySolved: false }).gated) return null;
     const scoped = companyScopedChallenges();
-    return pickNextChallenge(scoped, c =>
+    const opens = c =>
       !solvedChallenges.has(c.id)
       && !isContentLocked('challenge', c)
-      && !companySetGate({ flagOn: ftbFlag('companySetGate'), isPro, companyFilter, challenge: c, scoped, solved: solvedChallenges }).gated
-    );
+      && !companySetGate({ flagOn: ftbFlag('companySetGate'), isPro, companyFilter, authored: companyHasAuthoredSet(companyFilter), challenge: c, scoped, solved: solvedChallenges }).gated;
+    // Start in the set's first three (difficulty, then id) — the question the
+    // company page's hero button names (companyFirstQuestion). Until
+    // 2026-11-26 the gate walled every set past three, so this was implied;
+    // now a topical set opens past three and the banner carries on into it
+    // once the first three are done, instead of showing no button.
+    const firstThree = ftbFlag('companySetGate') ? companySetFreeIds(scoped) : null;
+    return (firstThree && pickNextChallenge(scoped, c => firstThree.has(c.id) && opens(c)))
+      || pickNextChallenge(scoped, opens);
   };
 
   // The free three of a company's set under `companySetGate`, else null —
@@ -23895,7 +23793,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   // spent the FREE_SOLVE_QUOTA solves. Every surface that says something is
   // "free" to open reads this, so none of them offers a free preview or a
   // "free" set the quota wall will then refuse.
-  const freeQuotaSpent = () => quotaGate({ flagOn: ftbFlag('freeQuota'), isPro, solvedCount: solvedChallenges.size }).gated;
+  const freeQuotaSpent = () => quotaGate({ flagOn: freeQuotaOn(), isPro, solvedCount: solvedChallenges.size }).gated;
 
   // The title of the mock that belongs to a company (via the interview-prep
   // registry), or null. Never invents one: a company without a mock gets no
@@ -23913,6 +23811,8 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   // a signed archetype (its mock named) or a tagged set. Stamped on the
   // free_quota reason so the modal and pro_modal_shown read the same thing.
   const quotaWallCompany = () => {
+    // Tournament arm B: the wall speaks to the plan (founder's go, 2026-11-26).
+    if (pathUi.active && pathStateRef.current.plan) return { company: null, kind: 'plan', line: pathWallLine() };
     if (window.FF?.feature?.('quotaWallCompany') !== true) return null;
     try {
       const target = prepTarget?.company ? findPlanTarget(prepTarget.company, challenges, window.challengeCompanies || {}, mockInterviews) : null;
@@ -24031,7 +23931,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     const n = solvedChallenges.size;
     // Tier 10 steps aside while the free quota is on — the wall one open
     // later is the ask (src/utils/free-tier-boundary.js milestoneTier).
-    const tier = milestoneTier(n, { quotaOn: ftbFlag('freeQuota') });
+    const tier = milestoneTier(n, { quotaOn: freeQuotaOn() });
     if (!tier) return;
     // Guests get a fresh guest_<timestamp> identity on every load, so a
     // user-scoped key never dedupes for them — they'd meet the modal every
@@ -24047,7 +23947,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // skips that tier, which the 25 and 50 tiers recover.
     const guestKey = `sqlquest_promo_${tier}solves_guest`;
     const userKey = `sqlquest_promo_${tier}solves_${currentUser}`;
-    if (!localStorage.getItem(guestKey) && !localStorage.getItem(userKey)) {
+    if (!localStorage.getItem(guestKey) && !localStorage.getItem(userKey) && pathProAskOk('milestone_solves', n)) {
       // 2026-09-12 (free-tier boundary M3, `deadlineOffer`): a person whose
       // date — the intake's, or the countdown card's — is inside 45 days is
       // asked about THAT: the days, and what stands between them and it.
@@ -24062,6 +23962,14 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
         hardCount: challenges.filter(c => c.difficulty === 'Hard' && !c.freePreview).length,
         mockTitle: companyMockTitle(deadlineCompany),
       });
+      // 2026-11-29 (`companyMilestoneCopy`, founder's go): at 6 solves a
+      // person with a company plan target is told how much of THAT set is
+      // done and what of it is Pro. Null otherwise: today's modal.
+      let companyCopy = null;
+      try {
+        const target = ftbFlag('companyMilestoneCopy') && prepTarget?.company ? findPlanTarget(prepTarget.company, challenges, window.challengeCompanies || {}, mockInterviews) : null;
+        companyCopy = milestoneCompanyCopy({ flagOn: !!target, tier, target, bank: challenges, solvedIds: solvedChallenges, quotaOn: freeQuotaOn(), quota: FREE_SOLVE_QUOTA, companyGateOn: ftbFlag('companySetGate'), mockTitle: target?.kind === TARGET_KIND.ARCHETYPE ? companyMockTitle(target.company) : null, lang });
+      } catch (_) { companyCopy = null; }
       const milestoneReason = {
         type: 'milestone_solves',
         solvedCount: n,
@@ -24069,6 +23977,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
         // genuinely new prompt from one that was always going to fire.
         staleProRecovered: userProStatus && !proLiveForOffer,
         ...(deadline ? { deadline } : {}),
+        ...(companyCopy ? { companyCopy } : {}),
       };
       // Founder's plan, item 1 (2026-09-12): the ask arrives WITH the sixth
       // solve — same render as "Accepted" — but after the celebration has
@@ -24095,7 +24004,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     if (quietAskDecision({ flagOn: ftbFlag('quietEarlyAsks'), reason: 'milestone_streak', solvedCount: solvedChallenges.size }) !== 'show') return;
     if (dailyStreak >= 5) {
       const key = `sqlquest_promo_streak5_${currentUser}`;
-      if (!localStorage.getItem(key)) {
+      if (!localStorage.getItem(key) && pathProAskOk('milestone_streak', solvedChallenges.size)) {
         setProModalReason({ type: 'milestone_streak', topic: dailyStreak });
         setShowProModal(true);
         localStorage.setItem(key, '1');
@@ -24141,6 +24050,104 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   // it; every existing call site is unchanged and sends no key, which the read
   // treats as organic. No new event — a separate hard_preview_opened would
   // duplicate challenge_opened (plan §Measurement).
+  // `runnableStarter` (2026-11-26): decide the arm at an empty-editor open.
+  // Assigns once per browser on a desktop screen and fires
+  // `runnable_starter_assigned`; returns { arm, assign, prefill }.
+  const runnableStarterOpen = (challenge, savedQuery) => {
+    let desktop = false;
+    try {
+      desktop = isDesktopScreen({ width: window.innerWidth, finePointer: !!window.matchMedia?.('(pointer: fine)')?.matches });
+    } catch (_) { desktop = false; }
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem(RUNNABLE_STARTER_KEY) || 'null'); } catch (_) { stored = null; }
+    const decision = runnableStarterDecision({
+      // A built tournament challenger replaces this test (plan §2.3).
+      flagOn: ftbFlag('runnableStarter') && !tournamentSupersedesNow(),
+      desktop,
+      emptyOpen: isEmptyEditorOpen({ challenge, savedQuery, solvedCount: solvedChallenges.size, debugItem: false }),
+      stored,
+      aid: getAnonId(),
+    });
+    if (decision.assign) {
+      try { localStorage.setItem(RUNNABLE_STARTER_KEY, JSON.stringify({ arm: decision.arm, at: Date.now() })); } catch (_) { /* ignore */ }
+      let viewport = null;
+      try { viewport = `desktop:${window.innerWidth}x${window.innerHeight}`; } catch (_) { viewport = null; }
+      trackActivationEvent('runnable_starter_assigned', { arm: decision.arm, test: RUNNABLE_STARTER_TEST_ID, challengeId: challenge.id, viewport });
+    }
+    return decision;
+  };
+  // The person's runnableStarter arm while the flag is on, else null.
+  const runnableStarterArmNow = () => {
+    if (!ftbFlag('runnableStarter')) return null;
+    try { return normalizeRunnableStarterRecord(JSON.parse(localStorage.getItem(RUNNABLE_STARTER_KEY) || 'null')).arm; } catch (_) { return null; }
+  };
+  // ── challenge_left (2026-11-24) ─────────────────────────────────────────
+  // One event per challenge open, sent when the person leaves it without a
+  // run or a submit: back to the list or another app tab (`navigate`), the
+  // browser tab hidden or closed (`hidden`), another challenge opened over it
+  // (`switch`). Counts and flags only — never the query text. Rules in
+  // src/utils/challenge-left.js; metric `open_to_run_exit`. Guests and
+  // accounts alike. Hooks sit here, above the `showAuth` / `dbReady` early
+  // returns (CLAUDE.md fragile area 1).
+  const chLeftRef = useRef(null);
+  const chViewRef = useRef(null);
+  const chLeftNote = (flag) => { chLeftRef.current = noteFlag(chLeftRef.current, flag); };
+  const chLeftSend = (how) => {
+    const open = chLeftRef.current;
+    if (!shouldSendLeft(open, how)) return;
+    chLeftRef.current = markSent(open);
+    trackActivationEvent(CHALLENGE_LEFT_EVENT, challengeLeftPayload(open, { how, now: Date.now(), width: typeof window !== 'undefined' ? window.innerWidth : null }), { keepalive: true });
+  };
+  const chLeftSendRef = useRef(chLeftSend);
+  chLeftSendRef.current = chLeftSend;
+  // The challenge page on screen: the Practice tab's Challenges view with a
+  // challenge open. `currentChallenge` alone outlives a switch to another tab.
+  const chLeftView = (currentChallenge && activeTab === 'quests' && practiceSubTab === 'challenges') ? currentChallenge.id : null;
+  chViewRef.current = chLeftView;
+  const chLeftBegin = (id) => {
+    const prev = chLeftRef.current;
+    if (prev && !prev.sent && String(prev.challengeId) === String(id)) return; // the same page, still open
+    if (prev) chLeftSend('switch');
+    let next = startOpen(id, Date.now());
+    if (chViewRef.current != null && String(chViewRef.current) === String(id)) next = noteFlag(next, 'seen');
+    chLeftRef.current = next;
+  };
+  useEffect(() => {
+    const open = chLeftRef.current;
+    if (!open) return;
+    if (chLeftView != null && String(chLeftView) === String(open.challengeId)) { chLeftNote('seen'); return; }
+    const how = leaveHowForView(open, chLeftView);
+    if (how) chLeftSend(how);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chLeftView]);
+  useEffect(() => {
+    const onScreen = () => chViewRef.current != null && !!chLeftRef.current;
+    const onVis = () => { if (document.visibilityState === 'hidden' && onScreen()) chLeftSendRef.current('hidden'); };
+    const onPageHide = () => { if (onScreen()) chLeftSendRef.current('hidden'); };
+    // The person's own scroll (wheel, touch drag, page keys), never the app's
+    // programmatic scroll to the editor.
+    const onScroll = () => { if (onScreen() && !chLeftRef.current.scrolled) chLeftNote('scrolled'); };
+    const onKey = (e) => {
+      if (!['PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('.CodeMirror, input, textarea, select, [contenteditable="true"]')) return;
+      onScroll();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('wheel', onScroll, { passive: true });
+    window.addEventListener('touchmove', onScroll, { passive: true });
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('visibilitychange', onVis);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('wheel', onScroll);
+      window.removeEventListener('touchmove', onScroll);
+      window.removeEventListener('keydown', onKey);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const openChallenge = (challenge, opts = {}) => {
     if (isContentLocked('challenge', challenge)) {
       trackLockReached('challenge_hard', {
@@ -24247,10 +24254,16 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // `paidWallFor` is not consulted: this wall exists only with a company
     // filter and only for the non-cold — `wall: 'company_set'` is its own
     // value in the series (metrics.md carries the discontinuity note).
+    // Amended 2026-09-20, enforced 2026-11-26: only a set AUTHORED for the
+    // company (Capital One, Revolut) is walled; Stripe's, Amazon's and every
+    // other tagged set stay on the general free quota.
     const setGate = companySetGate({
       flagOn: ftbFlag('companySetGate'),
       isPro,
       companyFilter,
+      // Only a set authored for the company is walled (2026-09-20 decision,
+      // enforced here from 2026-11-26) — a topical set keeps the 10-solve quota.
+      authored: companyHasAuthoredSet(companyFilter),
       challenge,
       scoped: companyScopedChallenges(),
       solved: solvedChallenges,
@@ -24286,7 +24299,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // other wall: the lock row, the cold-start diversion (moot at ten solves,
     // kept for the guard), then the ask. `wall: 'free_quota'` is its own
     // value in the series (metrics.md, quota_wall).
-    const quota = quotaGate({ flagOn: ftbFlag('freeQuota'), isPro, solvedCount: solvedChallenges.size, alreadySolved: solvedChallenges.has(challenge.id) });
+    const quota = quotaGate({ flagOn: freeQuotaOn(), isPro, solvedCount: solvedChallenges.size, alreadySolved: solvedChallenges.has(challenge.id) });
     if (quota.gated) {
       const quotaModal = quotaWallModalNow();
       trackLockReached('challenge_quota', {
@@ -24312,6 +24325,9 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     setFoundationsRoadmapLessonId(null);
     setFoundationPractice(createFoundationPracticeState(null));
     setCurrentChallenge(challenge);
+    // Tournament arm B: the first open of a ladder question starts its clock.
+    if (pathUi.ladderActive && !solvedChallenges.has(challenge.id)) pathSave(ladderOpen(pathStateRef.current, challenge, Date.now()));
+    if (pathUi.sprint && !solvedChallenges.has(challenge.id)) pathOpenedRef.current = { id: challenge.id, at: Date.now() };
     // Content-quality denominator: without opened-events, "opened but never
     // attempted" (a scary/unclear problem statement) is invisible — we only
     // saw solves and attempts. Open→attempt→solve per challenge is the full
@@ -24324,6 +24340,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
       // Present only on the three preview surfaces — see the note above.
       ...(opts && opts.openedFrom ? { openedFrom: opts.openedFrom } : {}),
     });
+    chLeftBegin(challenge.id);
     if (solvedChallenges.size === 0 && challengeAttempts.length === 0) {
       trackActivationEvent('first_challenge_started', {
         challengeId: challenge.id,
@@ -24335,6 +24352,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // For new users with no saved query, show a starter hint
     const savedQuery = challengeQueries[challenge.id] || '';
     setChallengeStarterHint(null);
+    setChallengeRunnableStarter(null);
     if (!(opts && opts.openedFrom === 'deeplink_swap')) setDeepLinkSwapNote(null);
     // A Debug item opens on the AI's query — only when no draft is saved —
     // and never takes the first-run starter branches below.
@@ -24349,7 +24367,27 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
       // it (founder QA 2026-09-19, item 21). It disappears on the first key.
       const mainTable = challenge.tables?.[0] || 'table_name';
       setChallengeStarterHint(starterHintFor(mainTable));
-      setChallengeQuery('');
+      // `runnableStarter` (desktop A/B, 2026-11-26): in the `starter` arm the
+      // editor opens on real, runnable text — a comment line, then
+      // SELECT * FROM <first table> LIMIT 5; — instead of the grey
+      // placeholder. The arm is assigned once, at the first such open on a
+      // desktop screen; control keeps the placeholder above.
+      const rs = runnableStarterOpen(challenge, savedQuery);
+      // Tournament arm B supersedes the test and runs the `starter` arm's behaviour.
+      if (rs.prefill || pathUi.starterPrefill) {
+        const text = runnableStarterText(mainTable, lang);
+        setChallengeRunnableStarter(text);
+        setChallengeQuery(text);
+      } else {
+        setChallengeQuery('');
+      }
+    } else if (!savedQuery && pathUi.starterPrefill && !solvedChallenges.has(challenge.id)) {
+      // Tournament arm B: every later ladder and plan question opens on the
+      // runnable starter too (plan §3.1 B1), selected on focus while untouched.
+      const text = runnableStarterText(challenge.tables?.[0] || 'table_name', lang);
+      setChallengeStarterHint(null);
+      setChallengeRunnableStarter(text);
+      setChallengeQuery(text);
     } else {
       setChallengeQuery(savedQuery);
     }
@@ -24512,15 +24550,6 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     openChallenge(starter);
   };
 
-  const selectFirstRunGoal = (goalId) => {
-    setFirstRunGoal(goalId);
-    const track = firstRunLevel ? getFirstRunTrack(goalId, firstRunLevel) : null;
-    if (track) setFirstRunTrack(track.trackId);
-    try {
-      localStorage.setItem(FIRST_RUN_GOAL_KEY, goalId);
-      if (track) localStorage.setItem(FIRST_RUN_TRACK_KEY, track.trackId);
-    } catch (_) { /* ignore */ }
-  };
 
   const getFirstRunTrack = (goalId = firstRunGoal || 'zero', levelId = firstRunLevel || 'brand-new') => {
     const normalizedGoal = FIRST_RUN_PATHS[goalId] ? goalId : 'zero';
@@ -24754,7 +24783,8 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
       deepLink = ['challenge', 'lesson', 'mock', 'interview', 'goal', 'outcome'].some(k => q.has(k)) || q.get('pro') === '1';
     } catch (_) { /* ignore */ }
     const decision = firstScreenDecision({
-      flagOn: !!window.FF?.feature('firstScreenChallenge'),
+      // A built tournament challenger replaces this test (plan §2.3).
+      flagOn: !!window.FF?.feature('firstScreenChallenge') && !tournamentSupersedesNow(),
       onStartScreen: showFirstRunStart && !deepLink,
       showingOtherStep: showZeroSqlLesson || showIntake || showGoalMeasureOnStart,
       levelChosen: !!firstRunLevel,
@@ -24780,6 +24810,28 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   // returns (CLAUDE.md fragile area 1). Nothing here focuses the editor.
   const [mobileRunBarShown, setMobileRunBarShown] = useState(false);
   const [runBarKeyboardOffset, setRunBarKeyboardOffset] = useState(0);
+  // A short landscape viewport (isShortViewport) keeps today's sticky bar in
+  // the bar arm: the fixed bar took ~88 of ~165 pt with the keyboard up and
+  // hid the line being typed (iOS Simulator walk, 2026-11-24). Re-read on
+  // resize / rotation while a challenge is open; the arm never changes.
+  const [runBarShortViewport, setRunBarShortViewport] = useState(() => {
+    try { return isShortViewport({ innerWidth: window.innerWidth, innerHeight: window.innerHeight }); } catch (_) { return false; }
+  });
+  useEffect(() => {
+    if (!currentChallenge) return undefined;
+    const update = () => {
+      try {
+        setRunBarShortViewport(isShortViewport({ innerWidth: window.innerWidth, innerHeight: window.innerHeight }));
+      } catch (_) { /* ignore */ }
+    };
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('orientationchange', update);
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', update);
+    };
+  }, [currentChallenge?.id]);
   useEffect(() => {
     if (!currentChallenge) return;
     let narrowTouch = false;
@@ -24792,17 +24844,20 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     let stored = null;
     try { stored = JSON.parse(localStorage.getItem(MOBILE_RUN_BAR_STORAGE_KEY) || 'null'); } catch (_) { stored = null; }
     const decision = mobileRunBarDecision({
-      flagOn: ftbFlag('mobileRunBar'),
+      // A built tournament challenger replaces this test (plan §2.3).
+      flagOn: ftbFlag('mobileRunBar') && !tournamentSupersedesNow(),
       narrowTouch,
       stored,
       aid: getAnonId(),
+      shortViewport: runBarShortViewport,
     });
     if (decision.assign) {
       try { localStorage.setItem(MOBILE_RUN_BAR_STORAGE_KEY, JSON.stringify({ arm: decision.arm, at: Date.now() })); } catch (_) { /* ignore */ }
       trackActivationEvent('mobile_run_bar_assigned', { arm: decision.arm, test: MOBILE_RUN_BAR_TEST_ID, challengeId: currentChallenge.id });
     }
-    setMobileRunBarShown(decision.show);
-  }, [currentChallenge?.id]);
+    // Tournament arm B supersedes the test and runs its `bar` arm on a phone.
+    setMobileRunBarShown(decision.show || (pathUi.fixedRunBar && narrowTouch && !runBarShortViewport));
+  }, [currentChallenge?.id, runBarShortViewport]);
   useEffect(() => {
     if (!mobileRunBarShown) { setRunBarKeyboardOffset(0); return undefined; }
     const vv = typeof window !== 'undefined' ? window.visualViewport : null;
@@ -24879,6 +24934,8 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     if (solvedChallenges.has(currentChallenge.id)) return;
     if (showOnboardingTour) return;
     if (hasContentDeepLink) return;
+    // Tournament arm B: four questions in, the plan line says what to do next.
+    if (pathUi.active) return;
     try {
       if (typeof window === 'undefined') return;
       if (localStorage.getItem('sqlquest_onboarding_v1')) return;
@@ -24894,6 +24951,8 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   useEffect(() => {
     if (challengeStatus !== 'success') return;
     if (solvedChallenges.size !== 1) return; // only after the very first solve
+    // Tournament arm B: no tour prompt in the first session (walk fix B2).
+    if (pathUi.suppressTour) return;
     try {
       if (localStorage.getItem('sqlquest_app_tour_v1')) return;
     } catch (_) { return; }
@@ -25212,6 +25271,7 @@ HINT PROGRESSION (based on conversation length):
     setInlineAiInput('');
     setInlineAiLoading(false);
     setShowInlineAiHelp(true);
+    chLeftNote('hintOpened');
     trackActivationEvent('inline_help_opened', { challengeId: challenge?.id ?? null, opener: dx ? 'diagnosis' : (q ? 'query' : 'empty'), hasDiagnosis: !!dx });
     setTimeout(() => {
       try {
@@ -25226,6 +25286,31 @@ HINT PROGRESSION (based on conversation length):
       // HAVING clause (found 2026-10-03, challenge 107). inlineOpenerMessage.
       setTimeout(() => sendInlineAiMessage(inlineOpenerMessage(ftbFlag('socraticLadder')), { silent: true }), 0);
     }
+  };
+
+  // IR-2: the 💬 widget's "tutor" link. Closes the widget and opens the same
+  // inline Help the challenge page's Help button opens; if Help is already
+  // open it only scrolls there, so a conversation in progress is not reset.
+  const openTutorFromFeedback = () => {
+    const ctx = feedbackChallengeCtxNow();
+    trackActivationEvent('feedback_tutor_redirect', {
+      ...feedbackEventContext(ctx),
+      challengeStatus: ctx ? ctx.challengeStatus : null,
+      helpWasOpen: !!showInlineAiHelp,
+    });
+    setShowFeedback(false);
+    setReviewFeedbackTopic(null);
+    if (!ctx || !currentChallenge) return;
+    if (showInlineAiHelp) {
+      setTimeout(() => {
+        try {
+          const el = document.querySelector('[data-testid="inline-ai-help"]');
+          if (el) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + el.getBoundingClientRect().top - 80)));
+        } catch (_) {}
+      }, 60);
+      return;
+    }
+    openInlineAiHelp(currentChallenge, challengeQuery);
   };
 
   // Send a follow-up message in the inline AI help panel
@@ -25309,12 +25394,17 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   if (currentChallenge && challengeOpenedAtRef.current.id !== currentChallenge.id) {
     challengeOpenedAtRef.current = { id: currentChallenge.id, at: Date.now() };
   }
-  const markChallengeFirstRun = (via) => {
+  // `starterArm` (2026-11-26): the person's `runnableStarter` arm, null when
+  // not in the test. `starterUntouched`: a Submit of the starter text exactly
+  // as placed (the `starter` arm), graded wrong — metric runnable_starter_split.
+  const markChallengeFirstRun = (via, extra = {}) => {
     const id = currentChallenge?.id;
+    // A run or a submit on this open: challenge_left never fires for it.
+    if (chLeftRef.current && id != null && String(chLeftRef.current.challengeId) === String(id)) chLeftNote('ran');
     if (id == null || firstRunSentRef.current.has(id)) return;
     firstRunSentRef.current.add(id);
     const at = challengeOpenedAtRef.current.id === id ? challengeOpenedAtRef.current.at : 0;
-    trackActivationEvent('challenge_first_run', { challengeId: id, via, secondsOpen: at ? Math.round((Date.now() - at) / 1000) : null });
+    trackActivationEvent('challenge_first_run', { challengeId: id, via, secondsOpen: at ? Math.round((Date.now() - at) / 1000) : null, starterArm: runnableStarterArmNow(), ...extra });
   };
 
   // ── Feedback capture points 2-4 (E2, 2026-11-22) ─────────────────────────
@@ -25381,6 +25471,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   // 2 — exit_reason: called by dismissProModal after the plans have closed.
   const maybeAskExitReason = (via, checkoutPending) => {
     if (fbPrompt) return;
+    // Tournament arms B / D: never in the first session (walk fix round 2).
+    if (pathUi.layerQueue) return;
     const ok = canShowExitReason({
       flagOn: fbFlag('exit_reason'), closedVia: via, planClicked: proModalPlanClickedRef.current,
       checkoutPending: !!checkoutPending, solvedCount: solvedChallenges.size, inTimedMock: fbInTimedMock(),
@@ -25424,6 +25516,67 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     if (trig) fbTryStuck(trig);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wrongAttemptCount, challengeStatus]);
+  // ── Tournament arms B / D: ONE layer at a time for the whole first session ──
+  // (walk fix round 2, 2026-11-26; pure half pathLayerDecide in
+  // src/utils/single-path.js). Priority: the Pro / plan_end ask (and a modal
+  // the person opened) > the save / sign-up ask > achievement > the archetype
+  // card > the survey (never). One per solve; the rest that solve raises are
+  // dropped, never stacked. Off for everyone else (`pathUi.layerQueue`).
+  // These hooks sit above the `showAuth` / `dbReady` early returns.
+  const [pathLayerSlotNow, setPathLayerSlotNow] = useState(() => pathLayerSlot('open'));
+  const pathLayerSettleRef = useRef(null);
+  const pathSignupLayer = PATH_USER_SIGNUP_REASONS.includes(signupPromptReason) ? 'user_modal' : 'signup_prompt';
+  const pathLayerActive = pathUi.layerQueue ? [
+    showProModal && 'pro_modal',
+    showSignupPrompt && pathSignupLayer,
+    showSoftEmailCapture && 'soft_email',
+    showIntentAsk && 'intent_ask',
+    showAchievement && 'achievement',
+    showLevelUp && 'level_up',
+    milestonePopup && 'milestone_toast',
+    milestoneShare && 'milestone_share',
+    (streakCardPending || streakCardOpen === 'auto') && 'streak_card',
+    radarPop && 'radar_pop',
+    fbPrompt && fbPrompt.kind !== 'stuck' && 'feedback_prompt',
+  ].filter(Boolean) : [];
+  const pathLayer = pathUi.layerQueue ? pathLayerDecide({ active: pathLayerActive, slot: pathLayerSlotNow, holdExtras: pathUi.holdLayers }) : null;
+  const pathLayerOk = (id) => !pathLayer || pathLayer.show === id;
+  // A correct submit opens the solve's slot: nothing but the Pro ask until the
+  // solve's asks have landed (they fire 1.5–1.8 s after it).
+  const pathLayerAtSolve = () => {
+    if (!pathUi.layerQueue) return;
+    setPathLayerSlotNow(pathLayerSlot('settle'));
+    if (pathLayerSettleRef.current) clearTimeout(pathLayerSettleRef.current);
+    pathLayerSettleRef.current = setTimeout(() => setPathLayerSlotNow(sl => (sl.phase === 'settle' ? { ...sl, phase: 'pick' } : sl)), PATH_LAYER_SETTLE_MS);
+  };
+  // A challenge open is a new moment: a fresh slot.
+  useEffect(() => {
+    if (!pathUi.layerQueue || !currentChallenge) return;
+    if (pathLayerSettleRef.current) clearTimeout(pathLayerSettleRef.current);
+    setPathLayerSlotNow(pathLayerSlot('open'));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentChallenge?.id]);
+  // Keep the slot, and drop what lost it (the Pro ask and a modal the person
+  // opened are never in `drop`).
+  const pathLayerKey = pathLayer ? `${pathLayerActive.join(',')}|${pathLayer.drop.join(',')}` : '';
+  useEffect(() => {
+    if (!pathLayer) return;
+    if (pathLayer.slot !== pathLayerSlotNow) setPathLayerSlotNow(pathLayer.slot);
+    const d = pathLayer.drop;
+    if (!d.length) return;
+    if (d.includes('signup_prompt')) setShowSignupPrompt(false);
+    if (d.includes('soft_email')) setShowSoftEmailCapture(false);
+    if (d.includes('intent_ask')) setShowIntentAsk(false);
+    if (d.includes('achievement')) setShowAchievement(null);
+    if (d.includes('level_up')) setShowLevelUp(null);
+    if (d.includes('milestone_toast')) setMilestonePopup(null);
+    if (d.includes('milestone_share')) setMilestoneShare(null);
+    if (d.includes('streak_card')) { setStreakCardPending(false); setStreakCardOpen(o => (o === 'auto' ? null : o)); }
+    if (d.includes('radar_pop')) setRadarPop(null);
+    if (d.includes('feedback_prompt')) setFbPrompt(null);
+    trackActivationEvent('tournament_layer_dropped', { arm: pathUi.arm, dropped: d, shown: pathLayer.show, solves: solvedChallenges.size });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathLayerKey, pathLayerSlotNow]);
   // 4 — day2: the second session's first screen, once ever, one attempt per load.
   const fbDay2TriedRef = useRef(false);
   useEffect(() => {
@@ -25433,7 +25586,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       flagOn: fbFlag('day2'), sessionRec: fbSessionRef.current,
       askedAt: (() => { try { return localStorage.getItem(FBP_DAY2_KEY); } catch (_) { return 'unreadable'; } })(),
       solvedCount: solvedChallenges.size, inTimedMock: fbInTimedMock(), challengeOpen: !!currentChallenge,
-      overlayOpen: !!(fbPrompt || showProModal || showFeedback || goalAsk || showIntake),
+      overlayOpen: !!(fbPrompt || showProModal || showFeedback || goalAsk || showIntake || interviewDebrief),
     });
     if (!ok) return;
     try { localStorage.setItem(FBP_DAY2_KEY, new Date().toISOString()); } catch (_) {}
@@ -25458,6 +25611,10 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       sql = starter;
       via = 'starter';
       setChallengeQuery(starter);
+    } else if (isUntouchedStarter(sql, challengeRunnableStarter)) {
+      // The `starter` arm's text, run as placed: the same act as Run on the
+      // control arm's placeholder, so the same `via`.
+      via = 'starter';
     }
     markChallengeFirstRun(via);
     // Track execution time so user gets "Ran in Xms" confirmation.
@@ -25491,13 +25648,50 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       setChallengeRunMs(duration);
       setChallengeStatus(null);
       addToHistory(sql, true, 'challenge');
+      noteRunSubmitNudge(result.length > 0 ? result[0].values : [], null);
     } catch (err) {
       setChallengeResult({ columns: [], rows: [], error: err.message });
       setChallengeRunAt(Date.now());
       setChallengeRunMs(Math.round(performance.now() - startTime));
       setChallengeStatus(null);
       addToHistory(sql, false, 'challenge');
+      noteRunSubmitNudge([], err.message);
     }
+  };
+
+  // Run is not Submit (2026-11-23, ledger "Run is not Submit"). After a Run
+  // that returned rows, for a person with zero solves on a challenge they
+  // have not solved: assign the arm once (both arms, so the read has a
+  // denominator) and, in the `nudge` arm, put one line in the output panel
+  // saying Submit is what completes it. Compared with the same grader as
+  // Submit (resultsMatch); the shown line never grades anything itself.
+  const noteRunSubmitNudge = (rows, error) => {
+    const cid = currentChallenge?.id ?? null;
+    const eligible = runSubmitNudgeEligible({
+      flagOn: window.FF?.feature?.('runSubmitNudge') === true,
+      solvedCount: solvedChallenges.size,
+      challengeSolved: cid != null && solvedChallenges.has(cid),
+      hasRows: Array.isArray(rows) && rows.length > 0,
+      error,
+      mutates: !!currentChallenge?.mutates,
+    });
+    if (!eligible) { setRunSubmitNudge(null); return; }
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem(RUN_SUBMIT_NUDGE_KEY) || 'null'); } catch (_) { stored = null; }
+    const decision = runSubmitNudgeDecision({ eligible, stored, aid: getAnonId() });
+    if (!decision.arm) { setRunSubmitNudge(null); return; }
+    if (decision.assign) {
+      try { localStorage.setItem(RUN_SUBMIT_NUDGE_KEY, JSON.stringify({ arm: decision.arm, at: Date.now() })); } catch (_) { /* ignore */ }
+      trackActivationEvent('run_submit_nudge_assigned', { testId: RUN_SUBMIT_NUDGE_TEST_ID, arm: decision.arm, challengeId: cid });
+    }
+    if (!decision.show) { setRunSubmitNudge(null); return; }
+    let matches = false;
+    try {
+      matches = challengeExpected.rows.length > 0 && resultsMatch(rows, challengeExpected.rows, currentChallenge.solution, challengeExpected.columns);
+    } catch (_) { matches = false; }
+    const kind = runSubmitNudgeKind(matches);
+    setRunSubmitNudge({ challengeId: cid, kind });
+    trackActivationEvent('run_submit_nudge_shown', { testId: RUN_SUBMIT_NUDGE_TEST_ID, kind, challengeId: cid });
   };
 
   // ── PostgreSQL mode (spike) ─────────────────────────────────────────────
@@ -25565,7 +25759,11 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     // before the person has written a line). 2026-11-22.
     if (db && currentChallenge && !challengeQuery.trim() && starterSqlFromHint(challengeStarterHint)) { runChallengeQuery(); return; }
     if (!db || !challengeQuery.trim() || !currentChallenge) return;
-    markChallengeFirstRun('submit');
+    setRunSubmitNudge(null);
+    // The `starter` arm's text submitted as placed is graded like any query —
+    // and can never be a solve (forced wrong below).
+    const starterUntouched = isUntouchedStarter(challengeQuery, challengeRunnableStarter);
+    markChallengeFirstRun('submit', starterUntouched ? { starterUntouched: true } : {});
     setChallengeSubmitAt(Date.now());
     try {
       // For a SELECT challenge, running the user's query then the solution on
@@ -25607,6 +25805,9 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
           expectedResultData.length ? expectedResultData[0].columns : []
         );
       }
+      // `runnableStarter`: the untouched starter is never a solve, whatever
+      // the rows (tests/runnable-starter.test.js runs it over the bank).
+      if (starterUntouched) isSuccess = false;
       const isFirstTry = !solvedChallenges.has(currentChallenge.id);
       
       // Track this attempt. `topics` fans credit across every skill the
@@ -25661,6 +25862,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         setStuckAsk(null);
         setShowAiNudge(false);
         armOneLayerAtSolve(currentChallenge.id);
+        pathLayerAtSolve();
         addToHistory(challengeQuery, true, `challenge #${currentChallenge.id} ✓`);
         // First-session warm-up momentum: count distinct challenges solved
         // this session (re-solves don't inflate the goal). Fire an event the
@@ -25816,6 +26018,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
             // all difficulties (useless for content-quality calibration).
             firstTry: !challengeAttempts.some(a => a.challengeId === currentChallenge.id),
           });
+          // Tournament arm B: the ladder's outcome, or a plan step done.
+          if (pathUi.active) pathOnSolve(currentChallenge, newSolved, { wrongs: wrongAttemptCount, hint: !!(showChallengeHint || showChallengeStructure) });
           if (newSolved.size === 1) {
             trackActivationEvent('first_challenge_solved', {
               challengeId: currentChallenge.id,
@@ -25828,7 +26032,10 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
             // Browser-scoped key on purpose: guest usernames rotate per
             // load, so a user-scoped key would re-fire every session.
             try {
-              if (!localStorage.getItem('sqlquest_intent_asked')) {
+              if (pathUi.suppressAsks) {
+                // Arm B asks nothing until its ladder ends ("seçenek tanımadan").
+                trackActivationEvent('intent_ask_suppressed', { by: 'single_path' });
+              } else if (!localStorage.getItem('sqlquest_intent_asked')) {
                 setTimeout(() => {
                   // The company ask (ask arm) is this solve's one question;
                   // the intent modal would be a second, and it covers the line.
@@ -25946,24 +26153,9 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
           if (isGuest) {
             const solvedTotal = newSolved.size;
             setGuestActionsCount(solvedTotal);
-            const accountRung = ftbFlag('signupAskAtThree') ? 3 : 10;
-            const asked = readGuestAskLadder();
-            if (solvedTotal >= accountRung && !asked.account) {
-              markGuestAsk('account');
-              setTimeout(() => triggerSignupPrompt(accountRung === 3 ? 'third_solve' : 'first_challenge'), 1500);
-            } else if (solvedTotal >= 3 && !softEmailCaptured && !asked.email && !asked.account) {
-              // (2026-11-22) Once the account has been asked for — at 3 with
-              // signupAskAtThree — the email-only ask is the same question
-              // again, one solve later; it is skipped.
-              markGuestAsk('email');
-              setTimeout(() => {
-                if (!softEmailCaptured) setShowSoftEmailCapture(true);
-              }, 1500);
-            } else if (solvedTotal >= 10 && solvedTotal > accountRung && asked.account && solvedTotal % 5 === 0) {
-              // Re-asks start at 10 whichever rung asked first, so moving the
-              // rung to 3 does not add a nudge at 5 (2026-11-22).
-              setTimeout(() => triggerSignupPrompt('progress'), 1500);
-            }
+            // Tournament arm B: nothing is asked on the ladder; the ladder's
+            // end asks at most one (pathFinishLadder, walk fix B1).
+            if (!pathUi.holdSignupAsks) guestSaveAskAfterSolve(solvedTotal);
           }
 
           // Satisfy-first-then-ask: solving the LAST free question in a
@@ -25986,7 +26178,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
               solvedNow.add(currentChallenge.id);
               const allFreeSolved = free.length > 0 && free.every(c => solvedNow.has(c.id));
               const onceKey = `sqlquest_company_complete_${companyFilter}`;
-              if (allFreeSolved && !localStorage.getItem(onceKey)) {
+              if (allFreeSolved && !localStorage.getItem(onceKey) && pathProAskOk('company_set_complete', solvedNow.size)) {
                 localStorage.setItem(onceKey, '1');
                 setTimeout(() => {
                   setProModalReason({
@@ -26150,7 +26342,9 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       // Surface the SQL error through the diagnostic layer so users get
       // translated, actionable guidance instead of raw SQLite error text.
       try {
-        const errDiagnosis = (err && err.stateDiagnosis) || diagnoseResult(null, null, err.message);
+        // `dialectFunctionHints` (dark, A3 2026-11-30): a function from another
+        // engine (YEAR, DATEDIFF, DATE_TRUNC…) gets its SQLite form as the hint.
+        const errDiagnosis = (err && err.stateDiagnosis) || diagnoseResult(null, null, err.message, ftbFlag('dialectFunctionHints') ? { functionHints: true } : undefined);
         setChallengeDiagnosis(errDiagnosis);
         setDiagnosisCollapsed(false); // expand fresh diagnosis so user sees it
         // Error patterns (P1): a query that did not run is a habit too.
@@ -26340,6 +26534,103 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     setTimeout(() => openChallenge(target, { fromDeepLink: true }), 100);
     pendingChallengeRef.current = null; // consume once
   }, [isSessionLoading, currentUser]);
+  // ?pilot=<CODE> — a pilot seat code (2026-12-01, flag `pilotCodes`, dark).
+  // An institution's people get Pro for the code's term while it has seats
+  // (docs/plans/pilot-codes.md). The code is read at the first render, kept
+  // in localStorage and taken off the URL, so it survives creating an
+  // account or signing in; the resolver below follows the deep-link rule —
+  // a cold visitor gets guest mode and the effect RETURNS, a guest is asked
+  // for an account (or a sign-in), a registered account redeems through
+  // supabase/functions/redeem-pilot-code (the server grants; the client only
+  // shows what it answered). Pure half src/utils/pilot-code.js; guards
+  // tests/pilot-code.test.js. Above the early returns, like every hook.
+  const pilotCodesOn = window.FF?.feature?.('pilotCodes') === true;
+  const pilotLinkCodeRef = useRef((() => {
+    if (typeof window === 'undefined') return null;
+    return readPilotParam(window.location.search);
+  })());
+  // Whether this load came by the link (then the mount path left guest mode
+  // to this resolver — hasDeepLink); a code kept from an earlier visit waits.
+  const pilotFromLinkRef = useRef(pilotCodesOn && !!pilotLinkCodeRef.current);
+  const [pilotPending, setPilotPending] = useState(() => {
+    try { return readPendingPilot(localStorage, Date.now()); } catch (_) { return null; }
+  });
+  const [pilotNotice, setPilotNotice] = useState(null);
+  const pilotInFlightRef = useRef(false);
+  const pilotGuestStartedRef = useRef(false);
+  const pilotAskedRef = useRef(false);
+  useEffect(() => {
+    const code = pilotLinkCodeRef.current;
+    pilotLinkCodeRef.current = null;
+    if (!pilotCodesOn || !code) return;
+    try {
+      savePendingPilot(localStorage, code, Date.now());
+      window.history.replaceState({}, document.title, window.location.pathname + stripPilotParam(window.location.search) + window.location.hash);
+      setPilotPending(readPendingPilot(localStorage, Date.now()));
+    } catch (_) { /* private mode: nothing kept, nothing redeemed */ }
+    // Never the code itself: the code is the key to the seats.
+    trackActivationEvent('pilot_link_opened', {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const action = pilotAction({
+      flagOn: pilotCodesOn,
+      pending: pilotPending,
+      waitForSession: shouldWaitForSession({ isSessionLoading, currentUser, storage: typeof localStorage !== 'undefined' ? localStorage : null }),
+      currentUser,
+      isGuest,
+      inFlight: pilotInFlightRef.current,
+      fromLink: pilotFromLinkRef.current,
+    });
+    if (action === 'start_guest') {
+      if (!pilotGuestStartedRef.current) {
+        pilotGuestStartedRef.current = true;
+        startGuestMode();
+      }
+      return;
+    }
+    if (action === 'ask_account') {
+      if (!pilotAskedRef.current) {
+        pilotAskedRef.current = true;
+        setPilotNotice({ ...pilotResultLine({ ok: false, reason: 'account_required' }, getCurrentLang()), reason: 'account_required' });
+        // Tournament arm B holds every automatic sign-up ask while its ladder
+        // runs (walk fix B1) and releases it through triggerSignupPrompt; the
+        // line above still offers both ways to an account meanwhile.
+        if (pathUi.holdSignupAsks) pathHeldSignupRef.current = 'pilot';
+        else triggerSignupPrompt('pilot');
+      }
+      return;
+    }
+    if (action !== 'redeem') return;
+    pilotInFlightRef.current = true;
+    const username = currentUser;
+    const code = pilotPending.code;
+    (async () => {
+      const result = await redeemPilotCode({
+        fetchImpl: window.fetch.bind(window),
+        endpoint: `${window.SUPABASE_URL}/functions/v1/redeem-pilot-code`,
+        anonKey: window.SUPABASE_ANON_KEY,
+        code,
+        username,
+        token: sessionTokenFor(username),
+      });
+      pilotInFlightRef.current = false;
+      if (result.ok) {
+        // What the server wrote, shown now; the next load reads it back.
+        setUserProStatus(true);
+        setProType('pilot');
+        setProExpiry(result.proExpiry);
+        setProAutoRenew(false);
+      } else {
+        trackActivationEvent('pilot_redeem_failed', { reason: result.reason });
+      }
+      setPilotNotice({ ...pilotResultLine(result, getCurrentLang()), reason: result.ok ? 'ok' : result.reason });
+      if (isFinalPilotResult(result)) {
+        try { clearPendingPilot(localStorage); } catch (_) {}
+        setPilotPending(null);
+      }
+    })();
+  }, [pilotCodesOn, pilotPending, isSessionLoading, currentUser, isGuest]);
   // ?interview=<id> deep-link resolver (parked by the mount effect, same
   // pattern as ?challenge=). Lands on the Interview tab and hands the mock to
   // startInterview, which applies the Pro gate exactly as the card's Start
@@ -26530,7 +26821,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     try { record = JSON.parse(localStorage.getItem(COMPANY_DIRECT_KEY) || 'null'); } catch (_) { record = null; }
     const next = companyFilter ? companyBannerNext() : null;
     const decision = companyDirectDecision({
-      flagOn: window.FF?.feature?.('companyDirectOpen') === true,
+      // A built tournament challenger replaces this test (plan §2.3).
+      flagOn: window.FF?.feature?.('companyDirectOpen') === true && !tournamentSupersedesNow(),
       arrival: !!companyFilter,
       aid: getAnonId(),
       record,
@@ -26543,7 +26835,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         testId: COMPANY_DIRECT_TEST_ID, arm: decision.arm, company: companyFilter, nextId: next ? next.id : null,
       }, { onceKey: 'company_direct_assigned' });
     }
-    if (decision.open && next) {
+    // Tournament arm B supersedes the test and runs its `direct` arm (plan §3.4).
+    if ((decision.open || (pathUi.companyDirect && solvedChallenges.size === 0)) && next) {
       setTimeout(() => openChallenge(next, { openedFrom: 'company_direct' }), 100);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -26614,6 +26907,11 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       setVerifyState('notfound');
     }
   };
+  // proWelcomeStep: the payment-return poll owns this load's welcome (so the
+  // no-param path below never shows it a second time), and the checkout
+  // breadcrumb's time when the account came back already Pro.
+  const proWelcomeReturnRef = useRef(false);
+  const proWelcomeMarkerAtRef = useRef(null);
   const pendingPaymentSuccessRef = useRef((() => {
     if (typeof window === 'undefined') return false;
     try { return new URLSearchParams(window.location.search).get('payment') === 'success'; } catch (_) { return false; }
@@ -26633,6 +26931,13 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     try { stashed = localStorage.getItem('sqlquest_purchase_user') || null; } catch (_) { /* ignore */ }
     const target = currentUser || stashed;
     if (!target) return; // nothing to resolve against — webhook still activates server-side
+    // The first step after checkout (`proWelcomeStep`): a registered account
+    // back in its own session gets the welcome flow — "switching on" while
+    // the webhook is in flight, then the one next step. Pro is shown only
+    // from the server's record (the poll below); this code grants nothing.
+    // A guest buyer keeps today's modal (its job is the account).
+    const welcomeOn = window.FF?.feature?.('proWelcomeStep') === true && !!currentUser && !isGuest && target === currentUser;
+    if (welcomeOn) proWelcomeReturnRef.current = true;
     let attempts = 0;
     let cancelled = false;
     const poll = async () => {
@@ -26647,15 +26952,29 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
           setProAutoRenew(!!fresh.proAutoRenew);
           setStripeTrialEnd(fresh.proTrial === true && fresh.proTrialEnd ? fresh.proTrialEnd : null);
           setShowProModal(false);
-          setPaymentSuccessState('activated');
-          try { playSound('levelup'); setShowConfetti(true); } catch (_) { /* ignore */ }
+          const welcomeNow = welcomeOn && shouldShowProWelcome({
+            flagOn: window.FF?.feature?.('proWelcomeStep') === true, registered: true, account: fresh,
+            record: proWelcomeRecordState, signal: PRO_WELCOME_SIGNAL.PAYMENT_RETURN, now: Date.now(),
+          });
+          if (welcomeNow) {
+            setProWelcome({ phase: 'ready', account: fresh, signal: PRO_WELCOME_SIGNAL.PAYMENT_RETURN });
+          } else {
+            if (welcomeOn) setProWelcome(null);
+            setPaymentSuccessState('activated');
+            try { playSound('levelup'); setShowConfetti(true); } catch (_) { /* ignore */ }
+          }
           try { localStorage.removeItem('sqlquest_purchase_user'); } catch (_) { /* ignore */ }
           trackActivationEvent(fresh.proTrial === true ? 'pro_trial_started' : 'pro_purchase_completed', { plan: fresh.proType || 'unknown', source: 'redirect_return' });
           return;
         }
       } catch (_) { /* transient fetch failure — keep polling */ }
+      // Not granted yet: say so, never claim it (proWelcomeStep only).
+      if (welcomeOn && attempts < 6) setProWelcome(p => (p && p.phase === 'ready') ? p : { phase: 'switching' });
       if (attempts < 6) setTimeout(poll, 2000);
-      else setPaymentSuccessState('pending'); // webhook lag — the pending screen offers the recovery button
+      else {
+        if (welcomeOn) setProWelcome(null);
+        setPaymentSuccessState('pending'); // webhook lag — the pending screen offers the recovery button
+      }
     };
     poll();
     return () => { cancelled = true; };
@@ -26683,7 +27002,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     } catch (_) { return; }
     if (!marker || !marker.at) return;
     // Already Pro? The purchase landed; the webhook logged it. Nothing to report.
-    if (userProStatus) return;
+    // (proWelcomeStep reads the breadcrumb's time: back from checkout, now Pro.)
+    if (userProStatus) { proWelcomeMarkerAtRef.current = marker.at; return; }
     const secondsAway = Math.round((Date.now() - marker.at) / 1000);
     // The one-hour cut-off used to drop EVERYTHING, which threw away the only
     // case worth catching. `left` comes from pagehide and does not decay: if
@@ -26706,6 +27026,101 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         : (secondsAway < 5 ? 'instant_bounce' : 'left_checkout'),
     });
   }, [isSessionLoading, userProStatus]);
+
+  // ── The first step after checkout (`proWelcomeStep`, dark) ──────────────
+  // src/utils/pro-welcome.js decides; tests/pro-welcome.test.js guards. These
+  // hooks sit above the `if (showAuth)` / `if (!dbReady) return` early
+  // returns (CLAUDE.md fragile area 1). Nothing here writes a plan field:
+  // Pro is read from the server's record, never granted by the client.
+  //
+  // The no-param return: the person came back without ?payment=success (a
+  // closed tab, another device) — the checkout breadcrumb says they clicked a
+  // plan in the last 24 h, or a Stripe trial started in the last 24 h. Only
+  // then is the account re-read, and the welcome shown on what it says.
+  useEffect(() => {
+    if (window.FF?.feature?.('proWelcomeStep') !== true) return undefined;
+    if (isSessionLoading || !currentUser || isGuest || !userProStatus) return undefined;
+    if (proWelcomeReturnRef.current || pendingPaymentSuccessRef.current) return undefined;
+    if (proWelcome || paymentSuccessState || activeInterview) return undefined;
+    if (proWelcomeSeen(proWelcomeRecordState)) return undefined;
+    const cheap = proWelcomeSignal({
+      markerAt: proWelcomeMarkerAtRef.current,
+      account: stripeTrialEnd ? { proTrial: true, proTrialEnd: stripeTrialEnd } : null,
+      now: Date.now(),
+    });
+    if (!cheap) return undefined;
+    let cancelled = false;
+    (async () => {
+      let fresh = null;
+      try { fresh = await loadUserData(currentUser, false); } catch (_) { return; }
+      if (cancelled || !fresh) return;
+      const now = Date.now();
+      const signal = proWelcomeSignal({ markerAt: proWelcomeMarkerAtRef.current, account: fresh, now });
+      if (!shouldShowProWelcome({ flagOn: window.FF?.feature?.('proWelcomeStep') === true, registered: true, account: fresh, record: proWelcomeRecordState, signal, now })) return;
+      setProWelcome(p => p || { phase: 'ready', account: fresh, signal });
+    })();
+    return () => { cancelled = true; };
+  }, [isSessionLoading, currentUser, isGuest, userProStatus, stripeTrialEnd, proWelcomeRecordState]);
+
+  // The one next step, from the person's own record, frozen the first time
+  // the screen is shown (so it does not move under them).
+  const proWelcomeStepFor = () => {
+    try {
+      const target = prepTarget?.company ? findPlanTarget(prepTarget.company, challenges, window.challengeCompanies || {}, mockInterviews) : null;
+      const step = pickProWelcomeStep({
+        prepTarget, target, bank: challenges, mocks: mockInterviews, solved: solvedChallenges,
+        attempts: challengeAttempts, userSkill: skillMastery, order: SQL_ROADMAP_CHALLENGE_ORDER,
+        interviewHistory, now: Date.now(),
+      });
+      const ch = step.challengeId != null ? challenges.find(c => c.id === step.challengeId) : null;
+      const mock = step.mockId ? mockInterviews.find(m => m.id === step.mockId) : null;
+      return { ...step, title: ch ? ch.title : null, mockTitle: mock ? mock.title : null };
+    } catch (_) { return { kind: PRO_WELCOME_KIND.PLAN }; }
+  };
+  useEffect(() => {
+    if (!proWelcome || proWelcome.phase !== 'ready' || proWelcome.step) return;
+    const step = proWelcomeStepFor();
+    const now = Date.now();
+    setProWelcome(p => (p && p.phase === 'ready' && !p.step) ? { ...p, step } : p);
+    setProWelcomeRecordState(proWelcomeRecord({ nextKind: step.kind, signal: proWelcome.signal, now }));
+    trackActivationEvent('pro_welcome_shown', proWelcomeShownMeta({ account: proWelcome.account, region: priceRegion, step, signal: proWelcome.signal }));
+  }, [proWelcome?.phase, !!proWelcome?.step]);
+
+  const proWelcomeNext = () => {
+    const step = proWelcome?.step || { kind: PRO_WELCOME_KIND.PLAN };
+    trackActivationEvent('pro_welcome_clicked', { nextKind: step.kind, choice: 'next' });
+    setProWelcome(null);
+    if ((step.kind === PRO_WELCOME_KIND.COMPANY_MOCK || step.kind === PRO_WELCOME_KIND.TIMED_MOCK) && step.mockId) {
+      const mock = mockInterviews.find(m => m.id === step.mockId);
+      if (mock) {
+        setCurrentChallenge(null);
+        setActiveTab('trials');
+        setTimeout(() => startInterview(mock), 50);
+        return;
+      }
+    }
+    if (step.challengeId != null) {
+      const ch = (window.challengesData || challenges || []).find(c => c.id === step.challengeId);
+      if (ch) {
+        setActiveTab('quests');
+        setPracticeSubTab('challenges');
+        setTimeout(() => openChallenge(ch), 50);
+        return;
+      }
+    }
+    setCurrentChallenge(null);
+    setActiveTab('guide');
+  };
+  const proWelcomePlan = () => {
+    trackActivationEvent('pro_welcome_clicked', { nextKind: proWelcome?.step?.kind || PRO_WELCOME_KIND.PLAN, choice: 'plan' });
+    setProWelcome(null);
+    setCurrentChallenge(null);
+    setActiveTab('guide');
+  };
+  const proWelcomeClose = () => {
+    if (proWelcome && proWelcome.phase === 'ready') trackActivationEvent('pro_welcome_closed', { nextKind: proWelcome.step?.kind || PRO_WELCOME_KIND.PLAN });
+    setProWelcome(null);
+  };
 
   useEffect(() => {
     // Detect XP gain and show floating animation — earned XP only, never a
@@ -26735,7 +27150,6 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     // when the restored XP is 0 or lands in the same level as before.
     xpRestoreRef.current = false;
   }, [currentLevel.name, xp, isSessionLoading]);
-  const dataset = publicDatasets[currentDataset];
 
   // Payment Success Modal — landing spot for the Stripe payment-link redirect.
   // Hoisted to a const because it must render on BOTH the auth-screen early
@@ -26806,6 +27220,54 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       </div>
     </div>
   ) : null;
+
+  // The first step after checkout (`proWelcomeStep`): one skippable screen,
+  // never a wall. Rendered beside paymentSuccessModal on both the auth-screen
+  // early return and the main app. The accent is on the primary CTA only
+  // (DESIGN.md); the rest is surface, text and muted text.
+  const proWelcomeModal = proWelcome ? (() => {
+    if (proWelcome.phase === 'switching') {
+      const sw = proWelcomeSwitchingCopy(lang);
+      return (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-testid="pro-welcome-switching">
+          <div className="w-full max-w-md rounded-xl p-6 text-center" style={{ background: '#16181F', border: '1px solid #2A2E38' }} role="status" aria-live="polite">
+            <h2 className="text-xl font-bold mb-2" style={{ color: '#F2F0EA' }}>{sw.headline}</h2>
+            <p className="text-sm" style={{ color: '#8A8E99' }}>{sw.body}</p>
+          </div>
+        </div>
+      );
+    }
+    if (proWelcome.phase !== 'ready' || !proWelcome.step) return null;
+    const copy = proWelcomeCopy({ step: proWelcome.step, account: proWelcome.account, prices: planPrices(priceRegion), lang });
+    const isPlanOnly = proWelcome.step.kind === PRO_WELCOME_KIND.PLAN;
+    return (
+      <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-testid="pro-welcome">
+        <div className="relative w-full max-w-md rounded-xl p-6" style={{ background: '#16181F', border: '1px solid #2A2E38' }} role="dialog" aria-modal="true" aria-labelledby="pro-welcome-title">
+          <button type="button" aria-label="Close" data-testid="pro-welcome-close" onClick={proWelcomeClose} className="absolute top-3 right-3 text-sm" style={{ color: '#8A8E99' }}>✕</button>
+          <h2 id="pro-welcome-title" className="text-2xl font-bold mb-2 pr-6" style={{ color: '#F2F0EA' }}>{copy.headline}</h2>
+          <p className="text-sm mb-3" style={{ color: '#F2F0EA' }}>{copy.have}</p>
+          {copy.trialLine && (
+            <p className="text-xs mb-4" data-testid="pro-welcome-trial" style={{ color: '#8A8E99' }}>{copy.trialLine}</p>
+          )}
+          <div className="rounded-lg p-4 mb-4" style={{ background: '#1F222B', border: '1px solid #2A2E38' }}>
+            <p className="text-xs uppercase tracking-wide mb-1" style={{ color: '#8A8E99' }}>{copy.first}</p>
+            <p className="text-sm" style={{ color: '#F2F0EA' }} data-testid="pro-welcome-next-line">{copy.line}</p>
+          </div>
+          <button type="button" data-testid="pro-welcome-next" onClick={isPlanOnly ? proWelcomePlan : proWelcomeNext} className="w-full py-3 rounded-lg font-bold mb-2" style={{ background: '#FFE34D', color: '#0E0F13' }}>
+            {copy.cta}
+          </button>
+          {!isPlanOnly && (
+            <button type="button" data-testid="pro-welcome-plan" onClick={proWelcomePlan} className="w-full py-2 rounded-lg text-sm font-medium mb-1" style={{ background: 'transparent', color: '#F2F0EA', border: '1px solid #2A2E38' }}>
+              {copy.plan}
+            </button>
+          )}
+          <button type="button" data-testid="pro-welcome-later" onClick={proWelcomeClose} className="w-full py-2 text-sm" style={{ color: '#8A8E99' }}>
+            {copy.close}
+          </button>
+        </div>
+      </div>
+    );
+  })() : null;
 
   // Auth Screen
   // The target, the readiness and the plan, computed once for the two
@@ -26890,7 +27352,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       const rec = readReadinessRecord(localStorage, { maxAgeDays: STATUS_CHECK_FRESH_DAYS });
       if (rec) {
         const w = goalMeasureWeightsFor(prepTarget.company);
-        readinessRecord = { overall: summarizeScores(rec.scores, w ? w.weights : null).overall, ageDays: rec.ageDays };
+        readinessRecord = { overall: shownReadinessSummary(rec, { company: prepTarget.company, weights: w ? w.weights : null, healthCheck: ftbFlag('healthCheck') }).overall, ageDays: rec.ageDays };
       }
     } catch (_) { readinessRecord = null; }
     return interviewStatusModel({
@@ -27054,13 +27516,77 @@ RULES:
     if (answer === 'yes') setHiredStatus('outcome_link');
   };
 
+  // ── The interview debrief (2026-12-02, flag interviewDebrief, dark) ──────
+  // "What did they ask?" — one inline, skippable card after the outcome
+  // door records passed / failed. Rendered only where it can be seen (never
+  // under the offer ask, the Pro modal, another prompt or the feedback box;
+  // never in a timed mock). Shown counts once, on sight, and spends the
+  // session's one ask (the feedback prompts' record), so exit_reason / day2
+  // never stack on it. The answer goes through submitFeedback (kind
+  // interview_debrief); events carry no message text. These hooks sit above
+  // the `showAuth` / `dbReady` early returns (CLAUDE.md fragile area 1).
+  const interviewDebriefVisible = shouldRenderDebrief({
+    flagOn: window.FF?.feature?.('interviewDebrief') === true,
+    armed: !!interviewDebrief,
+    inTimedMock: !!activeInterview && !interviewCompleted,
+    overlayOpen: !!(offerAskOpen || showProModal || showFeedback || (fbPrompt && fbPrompt.kind !== 'stuck')),
+    intakeOpen: !!showIntake,
+  });
+  const debriefShownRef = useRef(null);
+  useEffect(() => {
+    if (!interviewDebriefVisible || !interviewDebrief || debriefShownRef.current === interviewDebrief.key) return;
+    debriefShownRef.current = interviewDebrief.key;
+    try {
+      const rec = markPromptShown(fbSessionRef.current || fbTouchSession());
+      fbSessionRef.current = rec;
+      localStorage.setItem(FBP_SESSION_KEY, JSON.stringify(rec));
+    } catch (_) {}
+    trackActivationEvent('interview_debrief_shown', debriefShownEvent(interviewDebrief));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interviewDebriefVisible, interviewDebrief?.key]);
+  // Answered or skipped: this interview is never asked about again here.
+  const debriefMarkDone = (key) => {
+    try { localStorage.setItem(DEBRIEF_DONE_KEY, JSON.stringify(addDoneKey(localStorage.getItem(DEBRIEF_DONE_KEY), key))); } catch (_) {}
+  };
+  const debriefClear = () => {
+    setInterviewDebrief(null);
+    setDebriefText('');
+    setDebriefConsent(false);
+    setDebriefConsentAt(null);
+    setDebriefStatus('idle');
+  };
+  const skipInterviewDebrief = (via) => {
+    const d = interviewDebrief;
+    if (!d || debriefStatus === 'sending') return;
+    if (debriefStatus !== 'sent') trackActivationEvent('interview_debrief_skipped', debriefSkippedEvent({ ...d, via }));
+    debriefMarkDone(d.key);
+    debriefClear();
+  };
+  const submitInterviewDebrief = async () => {
+    const d = interviewDebrief;
+    if (!d || debriefStatus === 'sending' || debriefStatus === 'sent') return;
+    const sub = buildDebriefSubmission({ text: debriefText, company: d.company, outcome: d.outcome, daysSince: d.daysSince, quoteConsent: debriefConsent, quoteConsentAt: debriefConsentAt });
+    if (!sub) return;
+    setDebriefStatus('sending');
+    const ok = await submitFeedback(sub);
+    if (!ok) { setDebriefStatus('error'); return; }
+    trackActivationEvent('interview_debrief_submitted', debriefSubmittedEvent({ outcome: d.outcome, company: d.company, consent: sub.quoteConsent, length: sub.message.length }));
+    debriefMarkDone(d.key);
+    setDebriefStatus('sent');
+    // The thanks stays a moment, then the card goes for good.
+    setTimeout(() => {
+      setInterviewDebrief(cur => (cur && cur.key === d.key ? null : cur));
+      setDebriefText(''); setDebriefConsent(false); setDebriefConsentAt(null); setDebriefStatus('idle');
+    }, PROMPT_THANKS_MS);
+  };
+
   // The render of the feature list, placed by `modalLayout` (defined beside
   // trialOfferOn): above the plans (control, today) or below them.
   const renderProFeatureList = (className) => (
                 <div className={className} data-testid="pro-feature-list" style={{ background: '#1F222B', borderRadius: '6px' }}>
                   <p className="text-xs mb-3 font-medium uppercase tracking-wider" style={{ color: '#8A8E99' }}>What you get with Pro:</p>
                   <div className="grid grid-cols-2 gap-3">
-                    {(ftbFlag('freeQuota') ? [`Keep solving past your ${FREE_SOLVE_QUOTA} free — all ${bankCountLabel(challenges.length) || challenges.length} challenges open`] : []).concat(['learning', 'job_ready'].includes(getUserIntent()) ? [
+                    {(freeQuotaOn() ? [`Keep solving past your ${FREE_SOLVE_QUOTA} free — all ${bankCountLabel(challenges.length) || challenges.length} challenges open`] : []).concat(['learning', 'job_ready'].includes(getUserIntent()) ? [
                       'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; the daily cap lifted',
                       'Build the 30-day habit — full streak path, no Pro paywall mid-week',
                       '200+ warm-up questions — micro-drills for daily fluency',
@@ -27207,6 +27733,7 @@ RULES:
     return (
       <div className="min-h-screen bg-[#0E0F13] flex items-center justify-center p-4">
         {paymentSuccessModal}
+        {proWelcomeModal}
         {/* Admin Panel Modal - accessible even when not logged in */}
         {showAdminPanel && (
           <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={closeAdminPanel}>
@@ -27887,7 +28414,7 @@ RULES:
       {/* Capture points 2 and 4 (exit_reason, day2): a card above the 💬
           button, never a modal and never over the plans. Stuck renders on the
           challenge page instead. */}
-      {fbPrompt && fbPrompt.kind !== 'stuck' && !showProModal && (
+      {fbPrompt && fbPrompt.kind !== 'stuck' && !showProModal && pathLayerOk('feedback_prompt') && (
         <div className="fixed left-4 right-4 bottom-20 z-40 sm:left-auto sm:right-4 sm:w-[380px] shadow-lg" data-feedback-prompt-slot="global">
           <FeedbackPromptCard key={`${fbPrompt.kind}-${fbPrompt.trigger}`} kind={fbPrompt.kind} answered={!!fbPrompt.answered} onSend={fbSendPrompt} onSkip={fbSkipPrompt} />
         </div>
@@ -27906,6 +28433,10 @@ RULES:
         initialTopic={reviewFeedbackTopic}
         onClose={() => { setShowFeedback(false); setReviewFeedbackTopic(null); }}
         onSubmit={submitFeedback}
+        // IR-2: the "goes to the founder / the tutor answers now" line, only
+        // when the widget is open on a challenge screen (feedbackContext).
+        tutorLine={showFeedback && !!feedbackChallengeCtxNow()}
+        onTutor={openTutorFromFeedback}
       />
       {radarPop && oneLayerOk('radar_pop') && <RadarPopToast
         bigTargets={oneLayerOn}
@@ -27953,7 +28484,7 @@ RULES:
           first solve. Style follows DESIGN.md: surface #16181F, 1px #2A2E38,
           radius lg (10), Fraunces for the one line of display type, the
           accent only on the claim button and the XP, and 🔥 the only emoji. */}
-      {streakCardOpen && currentUser && !isGuest && (
+      {streakCardOpen && currentUser && !isGuest && (streakCardOpen !== 'auto' || pathLayerOk('streak_card')) && (
         <div
           data-testid="streak-card"
           role="dialog"
@@ -29475,7 +30006,7 @@ RULES:
           soft email capture. Every answer (including "just exploring") is
           recorded so segmentation has no silent-dismissal blind spot. */}
       {showIntentAsk && !showSoftEmailCapture && oneLayerOk('intent_ask') && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(14,15,19,0.8)' }}>
+        <div data-layer="intent_ask" className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(14,15,19,0.8)' }}>
           <div className="w-full max-w-md p-6" style={{ background: '#16181F', border: '1px solid #2A2E38', borderRadius: '10px' }}>
             <h3 className="text-lg font-semibold mb-1" style={{ color: '#F2F0EA' }}>One quick question</h3>
             <p className="text-sm mb-4" style={{ color: '#8A8E99' }}>What brings you to SQL Quest? Your answer shapes what we recommend next.</p>
@@ -29517,7 +30048,7 @@ RULES:
         </div>
       )}
       {showSoftEmailCapture && oneLayerOk('soft_email') && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-3 sm:p-4" onClick={() => { setShowSoftEmailCapture(false); setSoftEmailCaptured(true); }}>
+        <div data-layer="soft_email" className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-3 sm:p-4" onClick={() => { setShowSoftEmailCapture(false); setSoftEmailCaptured(true); }}>
           <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-5 sm:p-6 w-full max-w-md overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="text-center mb-5">
               <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl sm:text-3xl">
@@ -29595,24 +30126,35 @@ RULES:
       {/* Payment Success Modal — hoisted const so it also renders on the
           auth-screen early return (guest buyers land there). */}
       {paymentSuccessModal}
+      {proWelcomeModal}
 
       {/* Guest Signup Prompt Modal */}
-      {showSignupPrompt && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => setShowSignupPrompt(false)}>
-          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md" onClick={e => e.stopPropagation()}>
+      {/* The overlay scrolls and the card centres with my-auto (A2 live QA
+          2026-12-01): at 375x667 the pilot card is ~886 px tall and a
+          non-scrolling items-center overlay put "Continue as guest", its only
+          close control, below the screen. my-auto centres the card when it
+          fits and top-aligns it when it does not, so nothing is cut off at
+          either end. tests/signup-prompt-scroll.test.js */}
+      {showSignupPrompt && pathLayerOk(pathSignupLayer) && (
+        <div data-layer={pathSignupLayer} data-testid="signup-prompt-overlay" className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-4 overflow-y-auto" onClick={() => setShowSignupPrompt(false)}>
+          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md my-auto" onClick={e => e.stopPropagation()}>
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
-                {signupPromptReason === 'pro_purchase' ? '👑' : signupPromptReason === 'first_challenge' ? '🎉' : '💪'}
+                {(signupPromptReason === 'pro_purchase' || signupPromptReason === 'pilot') ? '👑' : signupPromptReason === 'first_challenge' ? '🎉' : '💪'}
               </div>
               <h2 className="text-2xl font-bold text-[#F2F0EA] mb-2">
-                {signupPromptReason === 'pro_purchase' ? i18n_t('pro', 'payGuestSignupTitle') : signupPromptReason === 'first_challenge' ? 'Great job!' : 'You\'re on fire!'}
+                {signupPromptReason === 'pro_purchase' ? i18n_t('pro', 'payGuestSignupTitle') : signupPromptReason === 'pilot' ? i18n_t('pilot', 'signupTitle') : signupPromptReason === 'first_challenge' ? 'Great job!' : (signupPromptReason === 'ai_limit' && ftbFlag('aiLimitAskCopy')) ? 'More AI help with a free account' : 'You\'re on fire!'}
               </h2>
               <p className="text-gray-300">
                 {signupPromptReason === 'pro_purchase'
                   ? i18n_t('pro', 'payGuestSignupBody')
+                  : signupPromptReason === 'pilot'
+                    ? i18n_t('pilot', 'signupBody')
                   : signupPromptReason === 'first_challenge'
                     ? 'You just solved your first challenge!'
-                    : `You've earned ${xp} XP and solved ${solvedChallenges.size} challenges!`}
+                    : (signupPromptReason === 'ai_limit' && ftbFlag('aiLimitAskCopy'))
+                      ? `Guest AI help is used up for today. A free account gets ${TUTOR_FREE_DAILY_LIMIT} tutor calls a day.`
+                      : `You've earned ${xp} XP and solved ${solvedChallenges.size} challenges!`}
               </p>
             </div>
             
@@ -29731,7 +30273,21 @@ RULES:
               </button>
             </form>
             
+            {/* A pilot code (flag `pilotCodes`) may belong to someone who
+                already has an account and arrived signed out. */}
+            {signupPromptReason === 'pilot' && (
+              <button
+                type="button"
+                data-testid="pilot-signup-sign-in"
+                onClick={() => { setShowSignupPrompt(false); setAuthMode('login'); setShowAuth(true); }}
+                className="w-full mt-3 py-2 text-gray-300 hover:text-[#F2F0EA] text-sm underline underline-offset-2 transition-all"
+              >
+                {i18n_t('pilot', 'haveAccount')}
+              </button>
+            )}
             <button
+              type="button"
+              data-testid="signup-prompt-continue-guest"
               onClick={() => setShowSignupPrompt(false)}
               className="w-full mt-3 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm transition-all"
             >
@@ -30062,15 +30618,6 @@ RULES:
                 // and displayed +50 XP even though the user actually received 0.
                 const xpEarned = todayHistory.xpEarned ?? 50;
                 
-                // Calculate score breakdown
-                const scoreBreakdown = {
-                  warmup: warmupCorrect ? 10 : 0,
-                  core: wasAnswerShown ? 0 : (wasHintUsed ? 30 : 40),
-                  insight: insightCorrect === true ? 10 : (insightCorrect === false ? 0 : 0),
-                  speed: wasFast ? 5 : 0
-                };
-                const totalPossible = 65;
-                const scorePercent = Math.round((xpEarned / totalPossible) * 100);
                 
                 // Concepts to study (based on the challenge topic)
                 const relatedConcepts = {
@@ -30950,8 +31497,8 @@ RULES:
 
                   // Within-week concept breakdown (not covered by the pure function; local compute).
                   const recentDaily = (dailyChallengeHistory || []).filter(d => {
-                    const ts = _wrEntryTs(d);
-                    const startMs = _wrGetWeekStart(new Date()).getTime();
+                    const ts = weekEntryTs(d);
+                    const startMs = getIsoWeekStart(new Date()).getTime();
                     const endMs = startMs + 7 * 24 * 60 * 60 * 1000;
                     return ts >= startMs && ts < endMs;
                   });
@@ -32142,6 +32689,11 @@ RULES:
                 <p className="text-sm text-gray-300 leading-relaxed">{interviewFeedback.explanation}</p>
               </div>
             )}
+            {interviewFeedback.gradingNotes && (
+              <div className="text-left bg-gray-800/60 border border-gray-700 rounded-lg p-3 mb-4" data-testid="interview-grading-notes">
+                <p className="text-sm text-gray-300 leading-relaxed">{interviewFeedback.gradingNotes}</p>
+              </div>
+            )}
             {/* The SQL trap page for this question's trap (2026-09-25). New
                 tab: a timed mock must not be lost to a click. */}
             {!interviewFeedback.correct && interviewFeedback.patternSlug && (
@@ -32172,7 +32724,9 @@ RULES:
                 {interviewResults.passed ? '🎉' : '💪'}
               </div>
               <h2 className={`text-3xl font-bold ${interviewResults.passed ? 'text-green-400' : 'text-yellow-400'}`}>
-                {interviewResults.passed ? 'Interview Passed!' : 'Keep Practicing!'}
+                {interviewResults.preview
+                  ? `The free ${interviewResults.preview.free} are done`
+                  : interviewResults.passed ? 'Interview Passed!' : 'Keep Practicing!'}
               </h2>
               <p className="text-gray-400 mt-2">{activeInterview?.title}</p>
             </div>
@@ -33045,8 +33599,8 @@ RULES:
           new tour, creating three overlapping onboarding UIs at once. */}
 
       {/* Milestone Popup */}
-      {milestonePopup && (
-        <div className={`fixed top-20 left-1/2 -translate-x-1/2 z-50 ${milestonePopup.action ? '' : 'animate-bounce'}`}>
+      {milestonePopup && pathLayerOk('milestone_toast') && (
+        <div data-layer="milestone_toast" className={`fixed top-20 left-1/2 -translate-x-1/2 z-50 ${milestonePopup.action ? '' : 'animate-bounce'}`}>
           <div className="bg-gradient-to-r from-yellow-900/90 to-orange-900/90 rounded-xl border-2 border-yellow-500/50 px-6 py-4 shadow-2xl flex items-center gap-4">
             <span className="text-4xl">{milestonePopup.emoji}</span>
             <div>
@@ -33116,7 +33670,7 @@ RULES:
                   {isLastDay ? 'Pro trial ends today' : `${daysLeft} days left in your Pro trial`}
                 </p>
                 <p className="text-xs opacity-80 mt-0.5 truncate">
-                  {ftbFlag('freeQuota')
+                  {freeQuotaOn()
                     ? `Unsolved challenges past your ${FREE_SOLVE_QUOTA} free solves, the Hard set, mock interviews, and the tutor beyond the free daily cap will lock without Pro.`
                     : 'Hard challenges, sector tracks, mock interviews, and the tutor beyond the free daily cap will lock without Pro.'}
                 </p>
@@ -33218,6 +33772,7 @@ RULES:
       {renderOfferAsk()}
       {showProModal && (
         <div
+          data-layer="pro_modal"
           className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4"
           onClick={() => dismissProModal('backdrop')}
           onKeyDown={e => { if (e.key === 'Escape') dismissProModal('escape'); }}
@@ -33246,10 +33801,14 @@ RULES:
                           : proModalReason.deadline.daysOut === 1
                             ? 'One day to your interview.'
                             : `${proModalReason.deadline.daysOut} days to your interview.`)
+                      : proModalReason.type === 'milestone_solves' && proModalReason.companyCopy
+                      ? proModalReason.companyCopy.headline
                       : proModalReason.type === 'milestone_solves'
                       ? 'You\'re cooking.'
                       : proModalReason.type === 'company_set'
                       ? `${proModalReason.topic}'s set: three free, the rest is Pro.`
+                      : proModalReason.type === 'case_round'
+                      ? `${proModalReason.freeCount} free, ${Math.max(0, (proModalReason.total || 0) - (proModalReason.freeCount || 0))} to go.`
                       : proModalReason.type === 'free_quota'
                       ? quotaWallHeadline(proModalReason.quota, trialOfferOn)
                       : proModalReason.type === 'coach_mock'
@@ -33292,6 +33851,11 @@ RULES:
                     // with the date the person gave us and names what stands
                     // between them and it. No feature list; that is below.
                     <div className="mt-3" data-testid="pro-modal-deadline">
+                      {proModalReason.companyCopy && (
+                        <p className="font-medium mb-2" style={{ color: '#F2F0EA' }} data-testid="milestone-company-copy">
+                          {proModalReason.companyCopy.headline} {proModalReason.companyCopy.line}
+                        </p>
+                      )}
                       <p className="font-medium" style={{ color: '#F2F0EA' }}>
                         {proModalReason.solvedCount} solved. Here is what is still between you and {proModalReason.deadline.company ? `the ${proModalReason.deadline.company} screen` : 'the interview'}.
                       </p>
@@ -33303,7 +33867,7 @@ RULES:
                     </div>
                   ) : proModalReason.type === 'milestone_solves' ? (
                     <div className="mt-3">
-                      <p className="font-medium" style={{ color: '#F2F0EA' }}>{proModalReason.solvedCount} challenges solved.</p>
+                      <p className="font-medium" style={{ color: '#F2F0EA' }} data-testid={proModalReason.companyCopy ? 'milestone-company-copy' : undefined}>{proModalReason.companyCopy ? proModalReason.companyCopy.line : `${proModalReason.solvedCount} challenges solved.`}</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {['learning', 'job_ready'].includes(getUserIntent())
                           ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor without the free tier\'s daily cap the moment you\'re stuck, the full 30-day path, and 200+ warm-ups that turn practice into fluency.'
@@ -33346,7 +33910,7 @@ RULES:
                     <div className="mt-3">
                       <p className="font-medium" style={{ color: '#F2F0EA' }}>Welcome back to Free.</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
-                        {ftbFlag('freeQuota')
+                        {freeQuotaOn()
                           ? `The Coach, Skillmap, daily streak, lessons, warm-ups and every challenge you've solved stay yours. Past ${FREE_SOLVE_QUOTA} free challenge solves, the rest of the bank, the Hard set, mock interviews and the AI tutor without the free tier's daily cap are Pro. Pick up Pro to keep going where you left off.`
                           : 'The Coach, Skillmap, daily streak, and your first ~75 challenges stay yours forever. But Hard challenges, sector tracks, mock interviews, and the AI tutor without the free tier\'s daily cap are now locked. Pick up Pro to keep going where you left off.'}
                       </p>
@@ -33363,6 +33927,17 @@ RULES:
                         The first {proModalReason.freeCount} are free to try. The other {Math.max(0, (proModalReason.setSize || 0) - (proModalReason.freeCount || 0))}
                         {proModalReason.mockTitle ? ` — and the ${proModalReason.mockTitle} — ` : ' '}
                         open with Pro: the set, ranked the way {proModalReason.topic} asks it. Everything you have solved stays yours.
+                      </p>
+                    </div>
+                  ) : proModalReason.type === 'case_round' ? (
+                    // The Metrics & Case Round (2026-11-22): the free
+                    // questions are sat, the rest of the round is Pro.
+                    <div className="mt-3" data-testid="pro-modal-case-round">
+                      <p className="font-medium" style={{ color: '#F2F0EA' }}>
+                        You sat the first {proModalReason.freeCount} of the {proModalReason.topic || 'case round'}.
+                      </p>
+                      <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
+                        The other {Math.max(0, (proModalReason.total || 0) - (proModalReason.freeCount || 0))} open with Pro: LTV, CAC and CPA, a fraud rate while chargebacks are still arriving, saying a result to someone who does not write SQL, then the SQL for the metrics you defined. Your score on the first {proModalReason.freeCount} stays yours.
                       </p>
                     </div>
                   ) : proModalReason.type === 'free_quota' ? (
@@ -33736,7 +34311,7 @@ RULES:
                   <div className="flex items-center justify-between mb-3">
                     <span style={{ color: '#8A8E99' }}>Plan</span>
                     <span style={{ color: '#FFE34D' }}>
-                      {proType === 'lifetime' ? 'Lifetime' : proType === 'annual' ? 'Annual' : 'Monthly'}
+                      {proType === 'lifetime' ? 'Lifetime' : proType === 'annual' ? 'Annual' : proType === 'pilot' ? 'Pilot' : 'Monthly'}
                     </span>
                   </div>
                   {proExpiry && (
@@ -33775,7 +34350,7 @@ RULES:
                 )}
 
                 {/* Cancel/Downgrade Info */}
-                {proType !== 'lifetime' && !proAutoRenew && (
+                {proType !== 'lifetime' && proType !== 'pilot' && !proAutoRenew && (
                   <div className="p-4 mb-6" style={{ background: 'rgba(255,176,32,0.08)', border: '1px solid rgba(255,176,32,0.3)', borderRadius: '6px' }}>
                     <p className="text-sm" style={{ color: '#FFB020' }}>
                       Your subscription will not renew. You'll have Pro access until {new Date(proExpiry).toLocaleDateString()}.
@@ -34854,7 +35429,7 @@ RULES:
                           <>
                             <span className="text-lg font-bold" style={{ color: '#FFE34D' }}>⭐ {i18n_t('common', 'pro')}</span>
                             <span className="px-2 py-0.5 rounded text-xs" style={{ background: 'rgba(255,227,77,0.15)', color: '#FFE34D' }}>
-                              {proType === 'lifetime' ? i18n_t('profile', 'planLifetime') : proType === 'annual' ? i18n_t('profile', 'planAnnual') : i18n_t('profile', 'planMonthly')}
+                              {proType === 'lifetime' ? i18n_t('profile', 'planLifetime') : proType === 'annual' ? i18n_t('profile', 'planAnnual') : proType === 'pilot' ? i18n_t('profile', 'planPilot') : i18n_t('profile', 'planMonthly')}
                             </span>
                           </>
                         ) : (
@@ -34877,7 +35452,7 @@ RULES:
                           ) : ''}
                         </div>
                       )}
-                      {userProStatus && proType !== 'lifetime' && (
+                      {userProStatus && proType !== 'lifetime' && proType !== 'pilot' && (
                         <div className="flex items-center gap-2 mt-2">
                           <span className="text-xs text-gray-500">{i18n_t('profile', 'autoRenewLabel')}</span>
                           <span className={`px-2 py-0.5 rounded text-xs ${proAutoRenew ? 'bg-green-500/20 text-green-400' : 'bg-gray-600 text-gray-400'}`}>
@@ -35113,12 +35688,15 @@ RULES:
           </div>
           {showSimpleLearningShell && (
             <div className="ml-auto flex items-center gap-2">
+              {/* Tournament arm B: no step label; the ladder line says where you are. */}
+              {!pathUi.active && (
               <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-200">
                 {showFoundationsFocusShell
                   ? activeFoundationsLessonForShell.eyebrow.replace(/^Foundations\s+/i, '').replace(/^lesson/i, 'Lesson')
                   : activeTab === 'quests' ? 'Challenges'
                   : currentChallenge ? 'Step 2 of 2' : 'Step 1 of 2'}
               </span>
+              )}
             </div>
           )}
           
@@ -35375,6 +35953,23 @@ RULES:
           </div>
         )}
 
+        {/* A pilot seat code's answer (2026-12-01, flag `pilotCodes`): one
+            plain line — "Pro is on until <date> — courtesy of <org>." or the
+            server's reason. A status, not an ask: no accent; green marks a
+            grant. A guest gets the two ways to an account beside it. */}
+        {pilotCodesOn && pilotNotice && (
+          <div data-testid="pilot-notice" role="status" className="mb-3 rounded-md px-4 py-2 text-sm flex flex-wrap items-center gap-x-3 gap-y-1" style={{ background: '#16181F', border: '1px solid #2A2E38', borderLeft: `3px solid ${pilotNotice.tone === 'ok' ? '#4ADE80' : '#8A8E99'}`, color: '#F2F0EA' }}>
+            <span>{pilotNotice.text}</span>
+            {pilotNotice.reason === 'account_required' && isGuest && (
+              <>
+                <button type="button" data-testid="pilot-create-account" onClick={() => { setSignupPromptReason('pilot'); setShowSignupPrompt(true); }} className="font-medium underline underline-offset-2" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'createAccount')}</button>
+                <button type="button" data-testid="pilot-sign-in" onClick={() => { setAuthMode('login'); setShowAuth(true); }} className="font-medium underline underline-offset-2" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'signIn')}</button>
+              </>
+            )}
+            <button type="button" aria-label="Dismiss" onClick={() => setPilotNotice(null)} className="ml-auto" style={{ color: '#8A8E99' }}>×</button>
+          </div>
+        )}
+
         {/* Interview-first status strip (2026-09-18): WHO · WHEN · WHERE I AM ·
             HOW FAR. Under the header, above the tab strip, on every tab — the
             first thing an interview person sees. Outside <header> by design:
@@ -35432,6 +36027,87 @@ RULES:
             </div>
           );
         })()}
+
+        {/* The interview debrief (2026-12-02, flag interviewDebrief): after a
+            passed / failed click on the outcome note, one inline, skippable
+            card — "What did they ask?" — into the feedback table (kind
+            interview_debrief). Never a modal. The quote consent is the
+            widget's: its own line, default OFF, stamped when ticked, no name.
+            Surface colours; the accent only on Send, the primary CTA
+            (DESIGN.md). */}
+        {interviewDebriefVisible && (
+          <div data-testid="interview-debrief" role="region" aria-label={i18n_t('interviewDebrief', 'title')} className="mb-3 rounded-md px-4 py-3" style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}>
+            {debriefStatus === 'sent' ? (
+              <p className="text-sm" role="status" data-testid="interview-debrief-thanks">{i18n_t('interviewDebrief', 'thanks')}</p>
+            ) : (
+              <>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">{i18n_t('interviewDebrief', 'title')}</p>
+                    <p className="text-xs mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'sub')}</p>
+                  </div>
+                  <button type="button" aria-label="Close" data-testid="interview-debrief-close" onClick={() => skipInterviewDebrief('close')} className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 text-xl leading-none" style={{ color: '#8A8E99' }}>×</button>
+                </div>
+                {interviewDebrief?.company && (
+                  <p className="text-xs mt-2" data-testid="interview-debrief-company">
+                    <span style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'companyLabel')} </span>
+                    <span className="font-semibold">{interviewDebrief.company}</span>
+                  </p>
+                )}
+                <textarea
+                  data-testid="interview-debrief-text"
+                  aria-label={i18n_t('interviewDebrief', 'title')}
+                  value={debriefText}
+                  onChange={(e) => setDebriefText(e.target.value.slice(0, DEBRIEF_TEXT_MAX))}
+                  rows={4}
+                  placeholder={i18n_t('interviewDebrief', 'placeholder')}
+                  className="w-full rounded-md p-3 text-sm mt-2 resize-y outline-none"
+                  style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#F2F0EA' }}
+                />
+                <label className="flex items-start gap-2 mt-2 cursor-pointer select-none" data-testid="interview-debrief-consent">
+                  <input
+                    type="checkbox"
+                    checked={debriefConsent}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      setDebriefConsent(on);
+                      // The moment of consent, not of send; cleared on untick.
+                      setDebriefConsentAt(on ? new Date().toISOString() : null);
+                    }}
+                    className="mt-0.5 w-4 h-4 flex-shrink-0"
+                    style={{ accentColor: '#8A8E99' }}
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-xs">{i18n_t('interviewDebrief', 'consent')}</span>
+                    <span className="block text-[11px] mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'consentHelp')}</span>
+                  </span>
+                </label>
+                {debriefStatus === 'error' && <p className="text-xs mt-2" style={{ color: '#FF6B6B' }}>{i18n_t('interviewDebrief', 'error')}</p>}
+                <div className="flex flex-wrap items-center gap-2 mt-3">
+                  <button
+                    type="button"
+                    data-testid="interview-debrief-send"
+                    disabled={!canSubmitDebrief(debriefText) || debriefStatus === 'sending'}
+                    onClick={submitInterviewDebrief}
+                    className="min-h-[44px] px-4 py-2 text-sm font-bold transition disabled:opacity-40"
+                    style={{ background: '#FFE34D', color: '#0E0F13', borderRadius: '6px' }}
+                  >
+                    {debriefStatus === 'sending' ? i18n_t('interviewDebrief', 'sending') : i18n_t('interviewDebrief', 'send')}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="interview-debrief-skip"
+                    onClick={() => skipInterviewDebrief('skip')}
+                    className="min-h-[44px] px-2 py-2 text-xs underline underline-offset-2"
+                    style={{ color: '#8A8E99' }}
+                  >
+                    {i18n_t('interviewDebrief', 'skip')}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
 
         {/* The quota wall, inline (M-07, 2026-11-22; inline arm, a later hit
             the same day). Not a dialog: no overlay, nothing to swat. The
@@ -35581,12 +36257,16 @@ RULES:
           </div>
         )}
 
+        {/* Tournament arm B: the plan line on every tab, every session (B5). */}
+        {pathUi.showPlanLine && renderPathPlanLine()}
+        {/* Tournament arm D: the sprint screen first (plan §4). */}
+        {pathUi.sprintSetup && renderPathSprintSetup()}
         {showPrimaryLearningTabs && (
           <>
             <div
               data-primary-learning-tabs="true"
               data-primary-learning-shell={showFoundationsFocusShell || showLessonAdjacentChallengesShell ? 'lesson-one' : 'default'}
-              className={`mb-4 grid ${showInterviewNav ? 'grid-cols-3' : 'grid-cols-2'} gap-2 rounded-xl border border-slate-700 bg-slate-950/75 p-1.5`}
+              className={`mb-4 grid ${showInterviewNav ? 'grid-cols-[repeat(3,minmax(min-content,1fr))] sm:grid-cols-3' : 'grid-cols-2'} gap-1 sm:gap-2 rounded-xl border border-slate-700 bg-slate-950/75 p-1.5`}
             >
               <button
                 type="button"
@@ -35595,13 +36275,13 @@ RULES:
                   setActiveTab('guide');
                   setCurrentChallenge(null);
                 }}
-                className={`min-h-[54px] rounded-lg px-3 py-2 text-left transition-all ${
+                className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                   activeTab !== 'quests' && activeTab !== 'trials'
                     ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
                     : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-[#F2F0EA]'
                 }`}
               >
-                <span className="flex items-center justify-between gap-2">
+                <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <span className="text-sm font-bold">Learning Path</span>
                   <span className="hidden rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-200 sm:inline">
                     Recommended
@@ -35618,13 +36298,13 @@ RULES:
                   setPracticeSubTab('challenges');
                   setActiveTab('quests');
                 }}
-                className={`min-h-[54px] rounded-lg px-3 py-2 text-left transition-all ${
+                className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                   activeTab === 'quests'
                     ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
                     : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-[#F2F0EA]'
                 }`}
               >
-                <span className="flex items-center justify-between gap-2">
+                <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <span className="text-sm font-bold">Challenges</span>
                   <span className="rounded-full border border-slate-600 bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-slate-300">
                     {challenges.length}
@@ -35641,13 +36321,13 @@ RULES:
                     setCurrentChallenge(null);
                     setActiveTab('trials');
                   }}
-                  className={`min-h-[54px] rounded-lg px-3 py-2 text-left transition-all ${
+                  className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                     activeTab === 'trials'
                       ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
                       : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-[#F2F0EA]'
                   }`}
                 >
-                  <span className="flex items-center justify-between gap-2">
+                  <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <span className="text-sm font-bold">{i18n_t('nav', 'interview')}</span>
                     <span className="rounded-full border border-slate-600 bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-slate-300">
                       {mockInterviews.length}
@@ -35666,7 +36346,7 @@ RULES:
         )}
 
         {/* Guest Mode Banner */}
-        {isGuest && !showSimpleLearningShell && (
+        {isGuest && !showSimpleLearningShell && !pathUi.hideGuestBanner && (
           <div data-guest-mode-banner="true" className="mb-4 p-3 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-500/30 rounded-xl flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-yellow-500/20 rounded-lg flex items-center justify-center">
@@ -35704,7 +36384,9 @@ RULES:
             Copy is intentionally still English-only, matching what shipped
             before — translating the first-run shell is its own change with its
             own TR review, and this commit is about the layout. */}
-        {showFirstRunSimpleShell && currentChallenge && (
+        {/* Tournament arm B: one grey line replaces the first-run banner (B1). */}
+        {pathUi.ladderActive && currentChallenge && renderPathLadderLine()}
+        {showFirstRunSimpleShell && currentChallenge && !pathUi.active && (
           <div className="mb-3 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-3">
             {/* Label and actions, not label + prose + actions. A flex-1
                 paragraph between two fixed-width items gets crushed into a
@@ -36313,6 +36995,9 @@ RULES:
                   countdown / quota / retrieval flags. Pure half:
                   src/utils/practice-plan.js. */}
               {(() => {
+                // Tournament arms B / D: the path line is this person's plan;
+                // never a second one beside it (walk fixes D3 and B round 2).
+                if (pathUi.hideCoachPlan) return null;
                 const bank = window.challengesData || challenges || [];
                 const plan = buildPracticePlan({
                   company: prepTarget.company || companyFilter || null,
@@ -36374,16 +37059,103 @@ RULES:
                       ))}
                     </div>
                     <p className="mt-3 text-xs" style={{ color: '#8A8E99' }} data-testid="plan-remaining">
-                      {i18n_t('plan', ftbFlag('freeQuota') ? 'remainingQuota' : 'remaining', { done: plan.solvedInScope, total: plan.totalInScope })}
+                      {i18n_t('plan', freeQuotaOn() ? 'remainingQuota' : 'remaining', { done: plan.solvedInScope, total: plan.totalInScope })}
                     </p>
                   </div>
                 );
               })()}
 
+              {/* ── The Debug door (coachDebugDoor, orchestrator 2026-11-25) ──
+                  One card: "Fix a query an AI wrote". It sits right under
+                  "Your plan" and above the roadmap, NOT under the goal's
+                  next-step card as first specified: that slot measured
+                  2,369-2,752 px down at 1024x900 (below the 1,354 px
+                  roadmap and Focus Tracks), deeper than the Practice chip
+                  that got 0 clicks at ~940 px. Here it is at ~500 px.
+                  The pick is curriculum-ordered and prefers an item the person
+                  may open (the same lock tests openChallenge applies); the
+                  click always goes through openChallenge, so a locked pick
+                  meets the wall exactly as any open does. Hidden for a hired
+                  person (First 90 Days owns their Coach), before the first
+                  solve, and once all Debug items are solved. Secondary
+                  styling: the next-step card holds the Coach's one accent CTA. */}
+              {(() => {
+                const door = coachDebugDoorModel({
+                  doorOn: COACH_DEBUG_DOOR_ON,
+                  debugOn: DEBUG_QUESTIONS_ON,
+                  challenges,
+                  solved: solvedChallenges,
+                  solveCount: solvedChallenges.size,
+                  order: SQL_ROADMAP_CHALLENGE_ORDER,
+                  isLocked: c => isContentLocked('challenge', c) || freeQuotaSpent(),
+                  hired,
+                });
+                if (!door) return null;
+                const doorCh = door.challenge;
+                const doorTitle = localizeChallenge(doorCh, resolveLang()).title;
+                return (
+                  <div
+                    className="rounded-xl p-4 mb-4"
+                    style={{ background: '#16181F', border: '1px solid #2A2E38' }}
+                    data-testid="coach-debug-door"
+                    ref={(el) => {
+                      if (!el) return;
+                      try {
+                        const k = 'sqlquest_debug_door_shown_' + new Date().toISOString().slice(0, 10);
+                        if (sessionStorage.getItem(k)) return;
+                        sessionStorage.setItem(k, '1');
+                        trackActivationEvent('coach_debug_door_shown', { challengeId: doorCh.id, locked: door.locked, solvedInSet: door.solved, setSize: door.total });
+                      } catch (_) {}
+                    }}
+                  >
+                    <p lang={getCurrentLang()} className="text-[11px] uppercase tracking-wider mb-1" style={{ color: '#8A8E99' }}>{i18n_t('coach', 'debugDoorEyebrow')}</p>
+                    <p className="text-base font-bold" style={{ color: '#F2F0EA' }}>{i18n_t('coach', 'debugDoorTitle')}</p>
+                    <p className="text-xs mt-1" style={{ color: '#8A8E99' }}>{i18n_t('coach', 'debugDoorWhy')}</p>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-xs min-w-0" style={{ color: '#8A8E99' }}>
+                        <span style={{ color: '#F2F0EA' }}>{doorTitle}</span>
+                        {' · '}{doorCh.difficulty}
+                        {door.locked ? <span data-testid="coach-debug-door-locked">{' · '}{i18n_t('coach', 'debugDoorLocked')}</span> : null}
+                      </p>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          data-testid="coach-debug-door-all"
+                          onClick={() => {
+                            trackActivationEvent('coach_debug_door_clicked', { challengeId: null, target: 'see_all' });
+                            setDebugFilter(true);
+                            setActiveTab('quests');
+                            setPracticeSubTab('challenges');
+                          }}
+                          className="text-xs underline"
+                          style={{ color: '#8A8E99' }}
+                        >
+                          {i18n_t('coach', 'debugDoorSeeAll', { n: door.total })}
+                        </button>
+                        <button
+                          type="button"
+                          data-testid="coach-debug-door-open"
+                          onClick={() => {
+                            trackActivationEvent('coach_debug_door_clicked', { challengeId: doorCh.id, target: 'item', locked: door.locked });
+                            setActiveTab('quests');
+                            setPracticeSubTab('challenges');
+                            setTimeout(() => openChallenge(doorCh, { openedFrom: 'coach_debug_door' }), 50);
+                          }}
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap"
+                          style={{ background: '#1F222B', border: '1px solid #2A2E38', color: '#F2F0EA' }}
+                        >
+                          {i18n_t('coach', 'debugDoorCTA')}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
               {renderSqlRoadmap()}
               {renderFoundationsRoadmapLesson()}
 
-              {!coachState?.goalId && (
+              {/* Tournament arms B / D: the plan is the goal — no picker beside it (walk fix round 2). */}
+              {!coachState?.goalId && !pathUi.hideGoalPicker && (
                 <div ref={(el) => {
                   // The picker actually rendered — the moment the funnel's
                   // middle step becomes observable. Ref callback rather than
@@ -36460,7 +37232,9 @@ RULES:
                   Added 2026-04-22 at Elena's request: she wanted to master
                   these skills before going Pro. Tracks expose free-preview
                   Hard challenges (freePreview flag) so non-Pro users get a
-                  real taste of advanced content. */}
+                  real taste of advanced content. Tournament arms B / D:
+                  hidden beside the plan (walk fix round 2). */}
+              {!pathUi.hideGoalPicker && (
               <div className="bg-black/30 rounded-xl border border-gray-700 p-5 mb-4">
                 <div className="flex items-center gap-2 mb-2">
                   <span className="text-2xl">🎯</span>
@@ -36587,6 +37361,7 @@ RULES:
                   );
                 })}
               </div>
+              )}
 
               {activeGoal && (
                 <div className="bg-gradient-to-br from-purple-500/10 to-cyan-500/10 rounded-xl border border-purple-500/30 p-5 mb-4">
@@ -37293,7 +38068,7 @@ RULES:
                   users never learn Pro exists (5 modal impressions/week). */}
               {!userProStatus && (
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-[#2A2E38] bg-[#16181F] px-4 py-2.5 mb-4">
-                  <p className="text-xs text-gray-400 truncate">{i18n_t('pro', ftbFlag('freeQuota') ? 'coachStripLineQuota' : 'coachStripLine', { quota: FREE_SOLVE_QUOTA })}</p>
+                  <p className="text-xs text-gray-400 truncate">{i18n_t('pro', freeQuotaOn() ? 'coachStripLineQuota' : 'coachStripLine', { quota: FREE_SOLVE_QUOTA })}</p>
                   <button
                     onClick={() => { setProModalReason({ type: ftbFlag('paywallMoments') ? 'coach_strip' : 'generic', topic: null, solvedCount: ftbFlag('paywallMoments') ? solvedChallenges.size : 0 }); setShowProModal(true); }}
                     className="text-xs font-bold text-[#FFE34D] hover:underline whitespace-nowrap"
@@ -39067,7 +39842,7 @@ RULES:
                               if (freeSolved === 0) {
                                 // Under the quota "N free" would promise more than
                                 // FREE_SOLVE_QUOTA solves; say what is open and what the quota is.
-                                if (ftbFlag('freeQuota')) {
+                                if (freeQuotaOn()) {
                                   return `${free.length} open on the free tier + ${proCount} Pro challenges below, ranked by difficulty. Your first ${FREE_SOLVE_QUOTA} challenge solves are free — pick any one to start, no signup required.`;
                                 }
                                 return `${free.length} free + ${proCount} Pro challenges below, ranked by difficulty. Pick any one to start — no signup required.`;
@@ -39134,7 +39909,7 @@ RULES:
                               <span className="text-sm text-gray-400">
                                 {i18n_t('challenges', 'solvedCount', { n: scopeSolved, total: scopeTotal })}
                                 {companyFilter ? ` ${companyFilter}` : ''}
-                                {ftbFlag('freeQuota') && !isPro ? (
+                                {freeQuotaOn() && !isPro ? (
                                   <span data-testid="free-quota-counter"> · {Math.min(solvedChallenges.size, FREE_SOLVE_QUOTA)} of {FREE_SOLVE_QUOTA} free solves used</span>
                                 ) : null}
                               </span>
@@ -39712,11 +40487,12 @@ RULES:
                       const isStarted = !isSolved && startedIds.has(c.id);
                       // Free-tier boundary M1: in a company view under
                       // `companySetGate`, everything past the free three that
-                      // is not already solved wears the same lock as a Hard.
+                      // is not already solved wears the same lock as a Hard —
+                      // in an authored set's view only (Capital One, Revolut).
                       const isLocked = isContentLocked('challenge', c)
-                        || companySetGate({ flagOn: ftbFlag('companySetGate'), isPro, companyFilter, challenge: c, scoped: companyScopedChallenges(), solved: solvedChallenges }).gated;
+                        || companySetGate({ flagOn: ftbFlag('companySetGate'), isPro, companyFilter, authored: companyHasAuthoredSet(companyFilter), challenge: c, scoped: companyScopedChallenges(), solved: solvedChallenges }).gated;
                       // Free quota (`freeQuota`): past ten solves every unsolved row wears the lock too.
-                      const isQuotaLocked = quotaGate({ flagOn: ftbFlag('freeQuota'), isPro, solvedCount: solvedChallenges.size, alreadySolved: isSolved }).gated;
+                      const isQuotaLocked = quotaGate({ flagOn: freeQuotaOn(), isPro, solvedCount: solvedChallenges.size, alreadySolved: isSolved }).gated;
                       // A free Hard preview, shown to someone it is a preview
                       // FOR. Pro users never see the tag or the blue border.
                       const isPreview = !isPro && isFreePreview(c) && !isQuotaLocked;
@@ -40167,7 +40943,7 @@ RULES:
                             {showChallengeStructure ? `🙈 ${i18n_t('practice', 'hideStructure')}` : `🧩 ${i18n_t('practice', 'showStructure')}`}
                           </button>
                         )}
-                        <button onClick={() => { if (!showChallengeHint && currentChallenge) trackActivationEvent('challenge_hint_opened', { challengeId: currentChallenge.id, difficulty: currentChallenge.difficulty }); setShowChallengeHint(!showChallengeHint); }} className="text-sm text-yellow-400 hover:text-yellow-300">
+                        <button onClick={() => { if (!showChallengeHint) chLeftNote('hintOpened'); if (!showChallengeHint && currentChallenge) trackActivationEvent('challenge_hint_opened', { challengeId: currentChallenge.id, difficulty: currentChallenge.difficulty }); setShowChallengeHint(!showChallengeHint); }} className="text-sm text-yellow-400 hover:text-yellow-300">
                           {showChallengeHint ? `🙈 ${i18n_t('practice', 'hideHint')}` : `💡 ${i18n_t('practice', 'showHint')}`}
                         </button>
                       </div>
@@ -40281,9 +41057,10 @@ RULES:
                     <div data-scroll-target="challenge-editor">
                       <SQLEditor
                         value={challengeQuery}
-                        onChange={val => updateChallengeQuery(val)}
+                        onChange={val => { chLeftRef.current = noteTyped(chLeftRef.current, challengeQuery, val); updateChallengeQuery(val); }}
                         onKeyDown={(e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); submitChallenge(); }}}
                         placeholder={challengeStarterHint || i18n_t('practice', 'editorPlaceholder')}
+                        selectAllWhen={challengeRunnableStarter}
                         height={isDebugChallenge(currentChallenge) ? '18rem' : '14rem'}
                         lineNumbers={isDebugChallenge(currentChallenge)}
                         className={isDebugChallenge(currentChallenge) ? 'sql-cm-debug' : ''}
@@ -40298,6 +41075,13 @@ RULES:
                         markLines={isDebugChallenge(currentChallenge) && (debugStats.spots || {})[String(currentChallenge.id)] ? [(debugStats.spots || {})[String(currentChallenge.id)].line] : null}
                       />
                     </div>
+                    {/* `runnableStarter` (2026-11-26): one grey line in the
+                        `starter` arm while the editor holds the starter as
+                        placed and nothing has run yet. Body type, no accent
+                        (DESIGN.md). */}
+                    {isUntouchedStarter(challengeQuery, challengeRunnableStarter) && !firstRunSentRef.current.has(currentChallenge.id) && (
+                      <p data-testid="runnable-starter-line" className="mt-2 text-sm text-gray-400">{i18n_t('practice', 'runnableStarterLine')}</p>
+                    )}
                     
                     {/* Sticky on mobile, normal flow from md up.
 
@@ -40450,7 +41234,7 @@ RULES:
                             // Free quota (`freeQuota`): once this solve spends the
                             // quota the other previews are locked — never say "N
                             // more are free" then; the last-one line reads true.
-                            const quotaNowSpent = quotaGate({ flagOn: ftbFlag('freeQuota'), isPro, solvedCount: solvedNow.size }).gated;
+                            const quotaNowSpent = quotaGate({ flagOn: freeQuotaOn(), isPro, solvedCount: solvedNow.size }).gated;
                             const remaining = (counts.previewUnsolved === 0 || quotaNowSpent)
                               ? i18n_t('paywall', 'winRemainingLast')
                               : counts.previewUnsolved === 1
@@ -40479,7 +41263,10 @@ RULES:
                               the loop that turns 1 solve into the 3+ that
                               predict activation. Accent (yellow) reserved for
                               the win state per DESIGN.md. */}
+                          {/* Tournament arm B: one button after a solve (B2 / B5). */}
+                          {pathUi.active && renderPathVerdictNext()}
                           {(() => {
+                            if (pathUi.suppressNextStrip) return null;
                             const n = sessionSolvedIds.size;
                             if (n > WARMUP_GOAL) return null;
                             const done = n >= WARMUP_GOAL;
@@ -40517,7 +41304,7 @@ RULES:
                           })()}
                           {/* After the first solve, offer a quick opt-in tour of the
                               rest of the app (Coach, Interview, Board, Profile). */}
-                          {showAppTourBadge && (
+                          {showAppTourBadge && !pathUi.suppressTour && (
                             <div className="mb-3 p-3 rounded-lg border border-yellow-400/60 bg-yellow-400/10 flex items-center gap-3 animate-pulse">
                               <span className="text-2xl">💡</span>
                               <div className="flex-1 min-w-0">
@@ -40547,7 +41334,7 @@ RULES:
                               </button>
                             </div>
                           )}
-                          {renderCompanyAsk()}
+                          {!pathUi.suppressAsks && renderCompanyAsk()}
                           {/* Review ask (2026-09-07). A CARD, not a modal, and
                               it renders HERE — in the post-solve success
                               panel, above "what's next" — for two reasons.
@@ -40598,7 +41385,7 @@ RULES:
                               below it shows one primary "Next quest" action with
                               the reason, and three competing buttons next to it
                               were the choice that stalled people after a win. */}
-                          {!nextChallengeRec && (
+                          {!nextChallengeRec && !pathUi.suppressNextStrip && (
                           <div className="border-t border-green-500/20 pt-3">
                             <p className="text-xs text-gray-500 uppercase font-bold mb-2">{i18n_t('practice', 'whatsNext')}</p>
                             <div className="flex flex-wrap gap-2">
@@ -40661,6 +41448,8 @@ RULES:
                       Fires once per challenge, on the 3rd WRONG answer —
                       syntax errors are excluded by construction, since the
                       'error' status never increments wrongAttemptCount. */}
+                  {/* Tournament arm B: stuck on a ladder question → one rung down (B3). */}
+                  {pathUi.ladderActive && renderPathStepDown()}
                   {challengeStatus === 'wrong' && wrongAttemptCount >= 3 && stuckAsk !== 'dismissed' && (
                     <div className="rounded-xl p-4" style={{ background: '#16181F', border: '1px solid #2A2E38' }}>
                       {stuckAsk === 'answered' ? (
@@ -41008,15 +41797,19 @@ RULES:
                         )}
                       </div>
 
-                      {/* Input */}
-                      <div className="flex gap-2">
+                      {/* Input. Wraps on a phone (A2, 2026-11-25): an <input>
+                          keeps its ~196 px intrinsic width in a flex row, so
+                          with "Show me the answer" and Send beside it the row
+                          ran to 456 px and a 375 px page scrolled sideways.
+                          The input keeps at least 12rem; the buttons wrap. */}
+                      <div className="flex flex-wrap gap-2" data-testid="inline-tutor-input-row">
                         <input
                           type="text"
                           value={inlineAiInput}
                           onChange={e => setInlineAiInput(e.target.value)}
                           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendInlineAiMessage(); }}}
                           placeholder="Ask about this challenge..."
-                          className="flex-1 px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-sm text-[#F2F0EA] placeholder-gray-500 focus:outline-none focus:border-purple-500"
+                          className="flex-1 min-w-[12rem] px-3 py-2 bg-gray-800 border border-gray-600 rounded-lg text-sm text-[#F2F0EA] placeholder-gray-500 focus:outline-none focus:border-purple-500"
                           disabled={inlineAiLoading}
                         />
                         {ftbFlag('socraticLadder') && (
@@ -41056,6 +41849,12 @@ RULES:
                           <span className="text-xs text-gray-400 whitespace-nowrap">✓ Ran in {challengeRunMs}ms</span>
                         )}
                       </div>
+                      {/* Run is not Submit — the `nudge` arm only (ledger "Run is not Submit"). */}
+                      {runSubmitNudge && runSubmitNudge.challengeId === currentChallenge?.id && !challengeStatus && !challengeResult.error && (
+                        <p data-testid="run-submit-nudge" className={`mb-3 pb-3 border-b border-[#2A2E38] text-sm ${runSubmitNudge.kind === 'match' ? 'text-green-300' : 'text-gray-300'}`}>
+                          {RUN_SUBMIT_NUDGE_COPY[runSubmitNudge.kind]}
+                        </p>
+                      )}
                       <ResultsTable columns={challengeResult.columns} rows={challengeResult.rows} error={challengeResult.error} />
                     </div>
                   )}
@@ -41164,7 +41963,7 @@ RULES:
                   )}
 
                   {/* Next challenge recommendation after success */}
-                  {challengeStatus === 'success' && nextChallengeRec && (
+                  {challengeStatus === 'success' && nextChallengeRec && !pathUi.suppressNextStrip && (
                     <div className="p-4 rounded-xl border border-teal-500/30 bg-teal-500/8">
                       <p className="text-xs font-bold text-teal-400 uppercase tracking-wider mb-2">⚡ Next quest</p>
                       <div className="flex items-center justify-between gap-3">
@@ -41775,7 +42574,6 @@ RULES:
               {(() => { const shownMocks = mockInterviews.filter(interview => {
                 if (interviewTarget.mock && interview.id === interviewTarget.mock.id) return false; // pinned above
                 const hasPassed = interviewHistory.some(h => h.interviewId === interview.id && h.passed);
-                const hasAttempted = interviewHistory.some(h => h.interviewId === interview.id);
                 
                 switch (interviewFilter) {
                   case 'easy':
@@ -41792,7 +42590,13 @@ RULES:
                     return true;
                 }
               });
-              const orderedMocks = [...shownMocks.filter(i => i.sourced), ...shownMocks.filter(i => !i.sourced)];
+              // A mock with free leading questions (the Metrics & Case Round)
+              // opens the general section: it is the one a free person can start.
+              const orderedMocks = [
+                ...shownMocks.filter(i => i.sourced),
+                ...shownMocks.filter(i => !i.sourced && freePreviewCount(i) > 0),
+                ...shownMocks.filter(i => !i.sourced && freePreviewCount(i) === 0),
+              ];
               return orderedMocks.map((interview, mockIdx) => {
                 const canAccess = canAccessInterview(interview);
                 const completedCount = interviewHistory.filter(h => h.interviewId === interview.id).length;
@@ -41838,6 +42642,11 @@ RULES:
                           {interview.isFree && (
                             <span className="px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-xs font-medium">
                               {i18n_t('interviewList', 'badgeFree')}
+                            </span>
+                          )}
+                          {!interview.isFree && !userProStatus && freePreviewCount(interview) > 0 && (
+                            <span className="px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-xs font-medium" data-testid="mock-badge-first-free">
+                              {i18n_t('interviewList', 'badgeFirstFree', { n: freePreviewCount(interview) })}
                             </span>
                           )}
                           {!interview.isFree && !canAccess && (

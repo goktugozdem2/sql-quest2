@@ -3,6 +3,12 @@
 // Dry run: GET /functions/v1/interview-outcome-note?dry=1 — resolves the
 // audience, renders both wordings for the first candidate, sends nothing.
 // Smaller batch: ?limit=5 (only ever lowers the cap).
+// In-app debrief wording: ?debrief=1 — pass it only once the app's
+// `interviewDebrief` flag is on (src/data/feature-flags.js). It changes one
+// line: after a pass or a miss the click is followed by one optional
+// question in the app (what came up, and whether we may quote it without
+// the person's name); "or just reply" stays the fallback. Without it, the
+// words are the ones before 2026-12-02.
 // NOT scheduled. The founder runs it; sending is a decision, not a default.
 //
 // The one question after the date (2026-09-19). The interview chain is
@@ -40,7 +46,8 @@
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, SENDER_SECRET.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
+import { fetchAllRows } from '../_shared/email-history.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -176,10 +183,26 @@ const LINKS = `${outcomeLink('passed', 'It went well')} &nbsp;·&nbsp; ${outcome
 
 const P = 'font-size: 15px; line-height: 1.8;'
 
+// The line after the links, per wording. `on` is used with ?debrief=1 (the
+// app's `interviewDebrief` flag is on, so a passed / failed click lands on
+// one optional question); `off` is the wording before 2026-12-02. A reply
+// stays the fallback in all four.
+const AFTER_LINKS = {
+  A: {
+    off: 'The click is enough. A pass closes the plan; a miss keeps it open from where you are; a moved date gets a new countdown once you put the new one in. If you can spare one more line, hit reply and tell me which question came up — that is the one thing I cannot see from here.',
+    on: 'The click is enough. A pass closes the plan; a miss keeps it open from where you are; a moved date gets a new countdown once you put the new one in. After a pass or a miss, the app asks you one optional question: what came up, and whether we may quote it without your name. Or just reply and tell me which question came up — that is the one thing I cannot see from here.',
+  },
+  B: {
+    off: 'One click and the app knows what to do next: a pass closes the plan, a miss keeps it open, a moved date waits for the new one. And if a particular question decided it, reply and name it; it lands in my inbox, not a queue.',
+    on: 'One click and the app knows what to do next: a pass closes the plan, a miss keeps it open, a moved date waits for the new one. After a pass or a miss it asks one optional question: what came up, and whether we may quote it without your name. You can skip it. Or just reply and name the question; it lands in my inbox, not a queue.',
+  },
+} as const
+
 export type OutcomeNote = { company: string | null; date: string; daysSince: number }
 
-function renderBody(args: { username: string; note: OutcomeNote; variant: Variant }): string {
+function renderBody(args: { username: string; note: OutcomeNote; variant: Variant; debrief?: boolean }): string {
   const { username, note, variant } = args
+  const after = AFTER_LINKS[variant][args.debrief === true ? 'on' : 'off']
   const where = note.company ? `the ${esc(note.company)} screen` : 'your interview'
   const body = variant === 'A'
     ? `
@@ -187,14 +210,14 @@ function renderBody(args: { username: string; note: OutcomeNote; variant: Varian
       <p style="${P}">You put a date in SQL Quest, and by that date ${where} was ${agoWord(note.daysSince)}. I am writing this myself to the few people who had a date; it is one question, and the answer is a click.</p>
       <p style="${P}"><strong>How did it go?</strong></p>
       <p style="${P}">${LINKS}</p>
-      <p style="${P}">The click is enough. A pass closes the plan; a miss keeps it open from where you are; a moved date gets a new countdown once you put the new one in. If you can spare one more line, hit reply and tell me which question came up — that is the one thing I cannot see from here.</p>
+      <p style="${P}">${after}</p>
       <p style="${P}">I won't send another one of these about this date.</p>`
     : `
       <p style="${P}">Hi ${esc(username)},</p>
       <p style="${P}">This is not a sequence. There are only a handful of people with a date in SQL Quest, and yours says ${where} was ${agoWord(note.daysSince)}, so I am asking each of you the same thing by hand.</p>
       <p style="${P}"><strong>How did it go?</strong></p>
       <p style="${P}">${LINKS}</p>
-      <p style="${P}">One click and the app knows what to do next: a pass closes the plan, a miss keeps it open, a moved date waits for the new one. And if a particular question decided it, reply and name it; it lands in my inbox, not a queue.</p>
+      <p style="${P}">${after}</p>
       <p style="${P}">You will not get a second one of these about this date.</p>`
   return `
     <div style="font-family: -apple-system, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #1f2937;">${body}
@@ -223,6 +246,8 @@ Deno.serve(async (req) => {
     )
     const url = new URL(req.url)
     const dry = url.searchParams.get('dry') === '1'
+    // The in-app debrief wording (see the header). Only ever '1' turns it on.
+    const debrief = url.searchParams.get('debrief') === '1'
     const limitParam = Number(url.searchParams.get('limit'))
     // ?limit= only ever lowers the cap.
     const cap = Number.isFinite(limitParam) && limitParam > 0 ? Math.min(MAX_PER_RUN, Math.floor(limitParam)) : MAX_PER_RUN
@@ -243,12 +268,18 @@ Deno.serve(async (req) => {
       .range(0, 4999)
     if (error) throw error
 
+    // Every email_events read below is read WHOLE (../_shared/email-history.ts):
+    // a single select is cut at PostgREST's max-rows (1,000), which is how
+    // skill-decay's 3-send ceiling failed from 2026-10-18. A failed read throws
+    // and the run sends nothing.
     // (7) this template's own history, by the date it asked about.
-    const { data: ownRows } = await supabase
+    const ownRows = await fetchAllRows((from, to) => supabase
       .from('email_events')
       .select('username, meta')
       .eq('template', TEMPLATE)
       .eq('event', 'sent')
+      .order('id', { ascending: true })
+      .range(from, to))
     const askedFor = new Set<string>()
     for (const r of (ownRows || [])) {
       const d = r?.meta?.date
@@ -257,11 +288,13 @@ Deno.serve(async (req) => {
 
     // (8) anyone mailed by ANY campaign in the last QUIET_HOURS waits.
     const quietSince = new Date(now - QUIET_HOURS * 3600000).toISOString()
-    const { data: recent } = await supabase
+    const recent = await fetchAllRows((from, to) => supabase
       .from('email_events')
       .select('username')
       .eq('event', 'sent')
       .gte('created_at', quietSince)
+      .order('id', { ascending: true })
+      .range(from, to))
     const recentlyMailed = new Set((recent || []).map((r: any) => r.username).filter(Boolean))
 
     type Candidate = { username: string; email: string; userData: any; note: OutcomeNote; variant: Variant }
@@ -296,7 +329,7 @@ Deno.serve(async (req) => {
     if (dry) {
       const first = batch[0]
       return new Response(JSON.stringify({
-        dry: true, template: TEMPLATE, candidates: audience.length, batch: batch.length, cap,
+        dry: true, template: TEMPLATE, candidates: audience.length, batch: batch.length, cap, debrief,
         window: { minDaysAfter: MIN_DAYS_AFTER, maxDaysAfter: MAX_DAYS_AFTER }, skipped, skippedWhy,
         preview: batch.map(c => ({
           username: c.username, company: c.note.company, daysSince: c.note.daysSince, variant: c.variant,
@@ -305,11 +338,11 @@ Deno.serve(async (req) => {
         sample: first ? {
           subject: subjectFor(first.username, first.note.company),
           variant: first.variant,
-          html: renderBody({ username: first.username, note: first.note, variant: first.variant }),
+          html: renderBody({ username: first.username, note: first.note, variant: first.variant, debrief }),
         } : null,
         variants: first ? {
-          A: renderBody({ username: first.username, note: first.note, variant: 'A' }),
-          B: renderBody({ username: first.username, note: first.note, variant: 'B' }),
+          A: renderBody({ username: first.username, note: first.note, variant: 'A', debrief }),
+          B: renderBody({ username: first.username, note: first.note, variant: 'B', debrief }),
         } : null,
       }, null, 2), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
     }
@@ -318,11 +351,11 @@ Deno.serve(async (req) => {
     for (const c of batch) {
       const unsubToken = await ensureUnsubToken(supabase, c.username, c.userData)
       const subject = subjectFor(c.username, c.note.company)
-      const html = renderBody({ username: c.username, note: c.note, variant: c.variant })
+      const html = renderBody({ username: c.username, note: c.note, variant: c.variant, debrief })
       const ok = await sendAndLog(supabase, RESEND_API_KEY!, {
         to: c.email, username: c.username, template: TEMPLATE, subject, html,
         unsub: unsubLink(unsubToken), replyTo: REPLY_TO,
-        meta: { company: c.note.company, date: c.note.date, daysSince: c.note.daysSince, variant: c.variant },
+        meta: { company: c.note.company, date: c.note.date, daysSince: c.note.daysSince, variant: c.variant, debrief },
       })
       if (!ok) { failed++; continue }
       sent++
@@ -337,7 +370,7 @@ Deno.serve(async (req) => {
         event: 'outcome_note_sent',
         username: c.username,
         reason: 'email',
-        metadata: { company: c.note.company, daysSince: c.note.daysSince, variant: c.variant },
+        metadata: { company: c.note.company, daysSince: c.note.daysSince, variant: c.variant, debrief },
       })
       if (evErr) console.error('outcome_note_sent insert failed', c.username, evErr.message)
     }

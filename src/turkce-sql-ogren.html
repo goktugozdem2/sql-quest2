@@ -118,7 +118,6 @@
   {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    "inLanguage": "tr",
     "name": "SQL Quest — Sektörel Pratik Track'ları",
     "description": "Gerçek public dataset'ler üzerinde sektör bazlı SQL pratiği. FAANG interview prep'i tamamlayan, sektörünüzün gerçek schema'sıyla pratik fırsatı.",
     "itemListElement": [
@@ -133,7 +132,7 @@
           "inLanguage": "tr",
           "provider": { "@type": "Organization", "name": "SQL Quest" },
           "isAccessibleForFree": true,
-          "courseMode": "online"
+          "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online" }
         }
       },
       {
@@ -147,7 +146,7 @@
           "inLanguage": "tr",
           "provider": { "@type": "Organization", "name": "SQL Quest" },
           "isAccessibleForFree": true,
-          "courseMode": "online"
+          "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online" }
         }
       },
       {
@@ -161,7 +160,7 @@
           "inLanguage": "tr",
           "provider": { "@type": "Organization", "name": "SQL Quest" },
           "isAccessibleForFree": true,
-          "courseMode": "online"
+          "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online" }
         }
       }
     ]
@@ -172,7 +171,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,600;1,9..144,800&family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}::selection{background:#FFE34D;color:#0E0F13}html{scroll-behavior:smooth}body{background:#0E0F13;color:#F2F0EA;font-family:'Geist','Geist Sans',sans-serif;overflow-x:hidden;font-feature-settings:"tnum" 1}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}::selection{background:#FFE34D;color:#0E0F13}html{scroll-padding-top:80px}@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}body{background:#0E0F13;color:#F2F0EA;font-family:'Geist','Geist Sans',sans-serif;overflow-x:hidden;font-feature-settings:"tnum" 1}
     @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}@keyframes gradient-shift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}@keyframes pulse-glow{0%,100%{opacity:.4}50%{opacity:.8}}
     .fd{font-family:'Fraunces','Times New Roman',serif;font-style:italic;letter-spacing:-0.02em}.fm{font-family:'JetBrains Mono','Fira Code',monospace}
     .nav{position:fixed;top:0;left:0;right:0;z-index:100;transition:all .25s}.nav.s{background:rgba(14,15,19,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(242,240,234,.06)}.ni{max-width:1200px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}.nl{display:flex;align-items:center;gap:24px}.nl a:not(.btn){color:#8A8E99;text-decoration:none;font-size:14px;font-weight:500;transition:color .2s}.nl a:not(.btn):hover{color:#F2F0EA}
@@ -223,6 +222,7 @@
       <a href="/app/?lang=tr" class="btn bp">Hemen Başla — Ücretsiz</a>
       <a href="#neden" class="btn bo">Coach nasıl çalışıyor ↓</a>
     </div>
+    <p style="margin:22px auto 0;max-width:680px;font-size:15px;line-height:1.7;color:#94a3b8;animation:fadeUp .6s .45s both;"><strong style="color:#e2e8f0;">İlk soru:</strong> <a href="/app/?lang=tr&amp;challenge=91&amp;src=turkce-sql-ogren" data-track="cta_first_question" style="color:#c084fc;">İlk Sorgun</a> (Easy): tek bir SELECT ile bir tablonun ilk 10 satırını getir. Tarayıcında çalışır, ücretsiz, kayıt yok.</p>
     <div class="pills" style="animation:fadeUp .6s .5s both;">
       <div class="pill"><span class="pdot"></span><div><p style="font-size:13px;font-weight:700;color:#e2e8f0;">Türkçe açıklama</p><p style="font-size:11px;color:#8b98ab;">Hata varsa Türkçe anlatır</p></div></div>
       <div class="pill"><span class="pdot"></span><div><p style="font-size:13px;font-weight:700;color:#e2e8f0;">Kişisel Coach</p><p style="font-size:11px;color:#8b98ab;">Skill radar'a göre yönlendirir</p></div></div>
@@ -336,7 +336,7 @@
     <h2 class="st fd">Senin sektörünün <span class="gt">gerçek verisiyle.</span></h2>
     <p style="font-size:15px;color:#94a3b8;margin-top:16px;max-width:680px;margin:16px auto 0;line-height:1.7;">Generic passengers/movies tabloları yerine real bank, real estate, real industrial data. Mülakatta seni asıl soracakları schema'lar — industry pro 30 saniyede tanır.</p>
   </div>
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px;">
     <a href="/finans-sql/" style="display:block;background:rgba(10,10,25,.6);border:1px solid rgba(16,185,129,.3);border-radius:14px;padding:24px 22px;text-decoration:none;transition:all .3s">
       <div style="font-size:32px;margin-bottom:10px;">🏦</div>
       <h3 class="fd" style="font-size:18px;font-weight:800;color:#10b981;margin-bottom:8px;">Finans & Bankacılık</h3>
