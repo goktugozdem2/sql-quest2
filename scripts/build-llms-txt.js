@@ -334,6 +334,7 @@ export const ENTRY_POINTS = [
 // Every path must be on the sitemap, or the build fails. Where no page answers
 // a prompt squarely, the line names the closest page and says what it holds —
 // never more (docs/reads/geo-2026-11-22.md lists those as page gaps for C2).
+const SIGNED_MEMBERS = COMMITTED_ARCHETYPES.flatMap(a => a.members);
 export const BUYER_QUESTIONS = [
   { panel: 1, q: 'What is the best website to practice SQL for data analyst interviews?', paths: ['/best-sql-practice-sites/', '/sql-interview-questions-data-analyst/'],
     a: 'Five practice sites reviewed side by side, SQL Quest among them and disclosed as ours, and analyst interview questions by experience level.' },
@@ -355,8 +356,10 @@ export const BUYER_QUESTIONS = [
     a: 'The rounds candidates report, with dated sources, a tagged practice set on a neobank ledger and a timed mock.' },
   { panel: 10, q: 'Where can I practice SQL for a Meta data scientist interview?', paths: ['/meta-sql-interview/'],
     a: 'Meta-tagged practice problems on product-analytics tables.' },
-  { panel: 11, q: 'Where can I take a timed SQL mock interview online?', paths: ['/sql-mock-interview/', '/capital-one-sql-interview/', '/revolut-sql-interview/'],
-    a: 'A timed SQL mock in the browser: one clock, a limit per question, your rows checked and a score at the end. One mock is free; the company mocks (Capital One, Revolut) are Pro.' },
+  // The company mocks are the signed members' (the committed registry, so a
+  // flag flip or its rollback rewrites this line with `npm run build`).
+  { panel: 11, q: 'Where can I take a timed SQL mock interview online?', paths: ['/sql-mock-interview/', ...SIGNED_MEMBERS.map(m => `/${m.pageSlug}-sql-interview/`)],
+    a: `A timed SQL mock in the browser: one clock, a limit per question, your rows checked and a score at the end. One mock is free; the company mocks (${SIGNED_MEMBERS.map(m => m.company).join(', ')}) are Pro.` },
   { panel: 12, q: 'How do I find my weak areas in SQL?', paths: ['/sql-interview-readiness-test/', '/sql-quiz/'],
     a: 'Ten questions, no signup: a Skillmap across the nine skills and the one to fix first; or a five-minute adaptive level quiz.' },
   { panel: 13, q: 'Is there a 2-week SQL interview prep plan?', paths: ['/sql-interview-prep-plan/', '/sql-interview-prep/'],
@@ -404,6 +407,13 @@ export function featuredCompanyList(companies, mockCompanies = archetypeMemberCo
   return lines.join('\n');
 }
 
+/** "A", "A and B", "A, B and C" — a third signed member (Stripe, 2026-12-04)
+ *  read "Capital One and Revolut and Stripe". */
+export function andList(names) {
+  const a = [...names];
+  return a.length < 3 ? a.join(' and ') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+}
+
 export function templateValues(facts, generatedOn) {
   return {
     generatedOn,
@@ -429,7 +439,7 @@ export function templateValues(facts, generatedOn) {
     buyerQuestions: buyerQuestionList(facts.pages),
     featuredCompanyList: featuredCompanyList(facts.companies),
     companySetFreeCount: COMPANY_SET_FREE_COUNT,
-    signedCompanySets: archetypeMemberCompanies(COMMITTED_ARCHETYPES).join(' and '),
+    signedCompanySets: andList(archetypeMemberCompanies(COMMITTED_ARCHETYPES)),
     companyPageCount: facts.companies.length,
     taggedCompanyCount: facts.companies.filter(c => c.taggedChallenges > 0).length,
     companies: facts.companies.map(c => c.name).join(', '),
