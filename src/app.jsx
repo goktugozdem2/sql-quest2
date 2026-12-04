@@ -43,6 +43,7 @@ import { MOBILE_RUN_BAR_STORAGE_KEY, MOBILE_RUN_BAR_TEST_ID, isNarrowTouch, isSh
 import { MOBILE_ONE_LAYER_STORAGE_KEY, MOBILE_ONE_LAYER_TEST_ID, ONE_LAYER_EXTRAS, isNarrowTouch as oneLayerNarrowTouch, mobileOneLayerDecision, oneLayerPick, oneLayerRelease } from './utils/mobile-one-layer.js';
 import { INTAKE_KEY, INTAKE_GOALS, INTAKE_ROLES, INTAKE_STEPS, INTAKE_COMPANIES, INTAKE_LEVELS, intakeStepsFor, intakeGoalFor, intakeGoalForIntent, nextIntakeStep, isIntakeStepRequired, isIntakeLevel, isValidIntakeDate, buildIntakeRecord, isIntakeComplete, readIntakeRecord, intakeEventPayload, newCoachGoalState, shouldShowIntake } from './utils/onboarding-intake.js';
 import { shouldArmGoalNoteDateAsk, shouldRenderGoalNoteDateAsk } from './utils/goal-note-date-ask.js';
+import { DEBRIEF_DONE_KEY, DEBRIEF_TEXT_MAX, debriefKey, readDoneKeys, addDoneKey, shouldArmDebrief, shouldRenderDebrief, canSubmitDebrief, buildDebriefSubmission, debriefShownEvent, debriefSubmittedEvent, debriefSkippedEvent } from './utils/interview-debrief.js';
 import { COMPANY_ASK_KEY, COMPANY_ASK_TEST_ID, COMPANY_ASK_UNDECIDED, companyAskDecision, normalizeCompanyAskRecord, matchCompanies, isCompanyAskAnswer } from './utils/company-ask.js';
 import { COMPANY_DIRECT_KEY, COMPANY_DIRECT_TEST_ID, companyDirectDecision, isCompanyListArrival } from './utils/company-direct.js';
 import { RUN_SUBMIT_NUDGE_COPY, RUN_SUBMIT_NUDGE_KEY, RUN_SUBMIT_NUDGE_TEST_ID, runSubmitNudgeDecision, runSubmitNudgeEligible, runSubmitNudgeKind } from './utils/run-submit-nudge.js';
@@ -53,6 +54,7 @@ import { companyReadinessAllowed, shownReadinessSummary, linkGoalHandoff } from 
 import { paidWallFor, isColdStart, practiceSolves, previewSwapMatch } from './utils/paid-wall.js';
 import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-price.js';
 import { trialEndingLine } from './utils/trial-ending.js';
+import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
 import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, clearPendingPilot, pilotAction, redeemPilotCode, isFinalPilotResult, pilotResultLine } from './utils/pilot-code.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
@@ -6560,6 +6562,12 @@ function SQLQuest() {
   // written and cleared by stripe-webhook only (server-owned). Set by
   // loadUserSession; read only by the billing line (src/utils/billing-issue.js).
   const [billingIssueRecord, setBillingIssueRecord] = useState(null);
+  // The first step after checkout (`proWelcomeStep`, src/utils/pro-welcome.js):
+  // `proWelcomeRecord` is `userData.proWelcome` — once shown, never again for
+  // this account (rides the autosave). `proWelcome` is the screen itself:
+  // null | { phase: 'switching' } | { phase: 'ready', account, step, signal }.
+  const [proWelcomeRecordState, setProWelcomeRecordState] = useState(null);
+  const [proWelcome, setProWelcome] = useState(null);
   const [showProModal, setShowProModal] = useState(false);
   // Collision catcher (2026-09-06, paywall-surfaces T2 / plan D-2). Replaces
   // the locked-Hard soft toast: null = closed, { challengeId } = open for the
@@ -6952,6 +6960,15 @@ function SQLQuest() {
   // email's `goal=interview` answer when no date is on record.
   const [goalNoteDateAsk, setGoalNoteDateAsk] = useState(null);
   const [goalNoteDateInput, setGoalNoteDateInput] = useState('');
+  // The interview debrief (flag interviewDebrief, 2026-12-02): null |
+  // { key, outcome, company, daysSince } — armed by the outcome door after a
+  // passed / failed click. The card's own fields: the answer, the quote
+  // consent (default OFF, stamped when ticked) and the send status.
+  const [interviewDebrief, setInterviewDebrief] = useState(null);
+  const [debriefText, setDebriefText] = useState('');
+  const [debriefConsent, setDebriefConsent] = useState(false);
+  const [debriefConsentAt, setDebriefConsentAt] = useState(null);
+  const [debriefStatus, setDebriefStatus] = useState('idle'); // idle | sending | sent | error
   // The goal gate (founder, 2026-09-25): goal, deadline, target level and
   // industry, all required, asked at every session start and on a ten-minute
   // tick until answered; asked again when the deadline passes. Browser
@@ -7260,8 +7277,9 @@ function SQLQuest() {
   // purchase-user stash survives navigation.
   const checkoutStartedAtRef = useRef(0);
   // The 7-day trial (checkoutTrial, founder's Go 2026-10-01): offered when
-  // both checkout flags are on and this record has had no trial. The plan
-  // cards and the line under them read this; so does pro_modal_shown.
+  // both checkout flags are on and this record has had no trial — and never
+  // to an India-priced person while `indiaPayNow` is on (2026-11-30). The
+  // plan cards and the line under them read this; so does pro_modal_shown.
   const trialOfferOn = useMemo(() => {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || 'null'); } catch (_) { /* no record */ }
@@ -7269,8 +7287,10 @@ function SQLQuest() {
       sessionsOn: window.FF?.feature?.('checkoutSessions') === true,
       trialOn: window.FF?.feature?.('checkoutTrial') === true,
       userData: d,
+      region: priceRegion,
+      indiaPayNow: window.FF?.feature?.('indiaPayNow') === true,
     });
-  }, [currentUser, showProModal]);
+  }, [currentUser, showProModal, priceRegion]);
   // The Pro modal's order (2026-10-08, PLAN item 2): plans first or today's
   // order, half of browsers by aid when `modalPlansFirst` is on.
   // src/utils/modal-layout.js; guards tests/modal-layout.test.js.
@@ -7308,7 +7328,7 @@ function SQLQuest() {
     // Server-created session (checkoutSessions) or the Payment Link. A
     // fallback re-enters with linkFallback and does not count a second click.
     const sessionsOn = !opts.linkFallback && window.FF?.feature?.('checkoutSessions') === true;
-    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan });
+    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true });
     if (!opts.linkFallback) {
       trackActivationEvent('pro_checkout_clicked', { plan, email: email || null, modalReason: proModalReasonLabel(proModalReason), patternSlug: proModalReason?.patternSlug || null, linkSrc: proModalReason?.linkSrc || null, priceRegion, via: sessionsOn ? 'session' : 'link', trial });
     }
@@ -9812,6 +9832,8 @@ function SQLQuest() {
           // written only on the local blob a moment earlier was being dropped
           // on the next autosave — measured in the preview on 2026-09-12.
           ...((prepTarget.company || prepTarget.date) ? { prepTarget } : {}),
+          // The first step after checkout: shown once per account (pro-welcome.js).
+          ...(proWelcomeRecordState ? { proWelcome: proWelcomeRecordState } : {}),
           goalsPromptDismissedAt,   // one-time dismiss timestamp for opt-in pop-up
           dismissedNotifs: [...dismissedNotifs], // persisted so dismissals stick across sessions
           loginCalendar,
@@ -9866,7 +9888,7 @@ function SQLQuest() {
         saveUserData(currentUser, userData);
       })();
     }
-  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, speedRunHistory, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, dailyRewardClaimedDate, pathState, segmentRecord]);
+  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, speedRunHistory, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, proWelcomeRecordState, dailyRewardClaimedDate, pathState, segmentRecord]);
 
 
   // True when the URL signals explicit content intent — user clicked a
@@ -13405,6 +13427,14 @@ CRITICAL RULES:
         company: prepTarget.company || null, daysSince: until === null ? null : -until,
       });
       setPrepPreference({ date: null, outcome: { value: outcome, at: new Date().toISOString() } });
+      // The interview debrief (flag interviewDebrief, dark): after a passed or
+      // failed click, one inline card asks what came up. Armed here, with the
+      // date that just came off the record as the browser-local key (never an
+      // event field); src/utils/interview-debrief.js holds the rules.
+      const debriefDone = (() => { try { return localStorage.getItem(DEBRIEF_DONE_KEY); } catch (_) { return null; } })();
+      if (shouldArmDebrief({ flagOn: window.FF?.feature?.('interviewDebrief') === true, outcome, date: prepTarget.date, doneKeys: debriefDone })) {
+        setInterviewDebrief({ key: debriefKey({ outcome, date: prepTarget.date }), outcome, company: prepTarget.company || null, daysSince: until === null ? null : -until });
+      }
     } catch (_) {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -18621,6 +18651,7 @@ CRITICAL RULES:
       // M-01: whatever the plan says — a failed first charge after a trial
       // can leave proStatus false while the invoice is still payable.
       setBillingIssueRecord(userData.billingIssue && typeof userData.billingIssue === 'object' ? userData.billingIssue : null);
+      setProWelcomeRecordState(proWelcomeSeen(userData.proWelcome) ? userData.proWelcome : null);
       if (userData.proStatus === true) {
         const access = resolveProAccess(userData);
         setUserProStatus(access.isPro);
@@ -19260,6 +19291,7 @@ CRITICAL RULES:
         skillLevels: calculateSkillLevelsFromPerformance(),
         solvedIds: solvedChallenges,
         daysLeft: daysUntil(prepTarget.date, Date.now()),
+        isPro,
       });
       if (plan.today.length) ch = bank.find(c => c.id === plan.today[0].id) || null;
     } catch (_) { /* fall through to the curriculum */ }
@@ -20365,6 +20397,8 @@ CRITICAL RULES:
     setProExpiry(null);
     setProAutoRenew(false);
     setBillingIssueRecord(null);
+    setProWelcomeRecordState(null);
+    setProWelcome(null);
     setShowAuth(false);
     suppressSoundsRef.current = false;
     if (preserveFoundationResume && resumeLessonId) {
@@ -21193,6 +21227,8 @@ CRITICAL RULES:
     setProExpiry(null);
     setProAutoRenew(false);
     setBillingIssueRecord(null);
+    setProWelcomeRecordState(null);
+    setProWelcome(null);
     // Reset performance tracking
     setChallengeAttempts([]);
     setDailyChallengeHistory([]);
@@ -23653,13 +23689,16 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // 2026-11-26 the gate walled every set past three, so this was implied;
     // now a topical set opens past three and the banner carries on into it
     // once the first three are done, instead of showing no button.
-    const firstThree = ftbFlag('companySetGate') ? companySetFreeIds(scoped) : null;
+    const firstThree = ftbFlag('companySetGate') ? companySetFreeIds(scoped, companyFilter) : null;
     return (firstThree && pickNextChallenge(scoped, c => firstThree.has(c.id) && opens(c)))
       || pickNextChallenge(scoped, opens);
   };
 
   // The free three of a company's set under `companySetGate`, else null —
   // callers fall back to "everything not Hard-locked", today's meaning.
+  // From 2026-12-04 they are the first three of the set AUTHORED for the
+  // company (companySetFreeIds with the company): Revolut 300/301/303, not
+  // 275/277/300 from Capital One's ledger.
   //
   // 2026-09-20 (founder QA round 5, item 5): the gate only applies where the
   // set was AUTHORED for that company — a signed archetype member (today
@@ -23683,7 +23722,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   );
   const companyGateFreeIds = () => (
     ftbFlag('companySetGate') && companyFilter && !isPro && companyHasAuthoredSet(companyFilter)
-      ? companySetFreeIds(companyScopedChallenges())
+      ? companySetFreeIds(companyScopedChallenges(), companyFilter)
       : null
   );
 
@@ -25484,7 +25523,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       flagOn: fbFlag('day2'), sessionRec: fbSessionRef.current,
       askedAt: (() => { try { return localStorage.getItem(FBP_DAY2_KEY); } catch (_) { return 'unreadable'; } })(),
       solvedCount: solvedChallenges.size, inTimedMock: fbInTimedMock(), challengeOpen: !!currentChallenge,
-      overlayOpen: !!(fbPrompt || showProModal || showFeedback || goalAsk || showIntake),
+      overlayOpen: !!(fbPrompt || showProModal || showFeedback || goalAsk || showIntake || interviewDebrief),
     });
     if (!ok) return;
     try { localStorage.setItem(FBP_DAY2_KEY, new Date().toISOString()); } catch (_) {}
@@ -26805,6 +26844,11 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       setVerifyState('notfound');
     }
   };
+  // proWelcomeStep: the payment-return poll owns this load's welcome (so the
+  // no-param path below never shows it a second time), and the checkout
+  // breadcrumb's time when the account came back already Pro.
+  const proWelcomeReturnRef = useRef(false);
+  const proWelcomeMarkerAtRef = useRef(null);
   const pendingPaymentSuccessRef = useRef((() => {
     if (typeof window === 'undefined') return false;
     try { return new URLSearchParams(window.location.search).get('payment') === 'success'; } catch (_) { return false; }
@@ -26824,6 +26868,13 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     try { stashed = localStorage.getItem('sqlquest_purchase_user') || null; } catch (_) { /* ignore */ }
     const target = currentUser || stashed;
     if (!target) return; // nothing to resolve against — webhook still activates server-side
+    // The first step after checkout (`proWelcomeStep`): a registered account
+    // back in its own session gets the welcome flow — "switching on" while
+    // the webhook is in flight, then the one next step. Pro is shown only
+    // from the server's record (the poll below); this code grants nothing.
+    // A guest buyer keeps today's modal (its job is the account).
+    const welcomeOn = window.FF?.feature?.('proWelcomeStep') === true && !!currentUser && !isGuest && target === currentUser;
+    if (welcomeOn) proWelcomeReturnRef.current = true;
     let attempts = 0;
     let cancelled = false;
     const poll = async () => {
@@ -26838,15 +26889,29 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
           setProAutoRenew(!!fresh.proAutoRenew);
           setStripeTrialEnd(fresh.proTrial === true && fresh.proTrialEnd ? fresh.proTrialEnd : null);
           setShowProModal(false);
-          setPaymentSuccessState('activated');
-          try { playSound('levelup'); setShowConfetti(true); } catch (_) { /* ignore */ }
+          const welcomeNow = welcomeOn && shouldShowProWelcome({
+            flagOn: window.FF?.feature?.('proWelcomeStep') === true, registered: true, account: fresh,
+            record: proWelcomeRecordState, signal: PRO_WELCOME_SIGNAL.PAYMENT_RETURN, now: Date.now(),
+          });
+          if (welcomeNow) {
+            setProWelcome({ phase: 'ready', account: fresh, signal: PRO_WELCOME_SIGNAL.PAYMENT_RETURN });
+          } else {
+            if (welcomeOn) setProWelcome(null);
+            setPaymentSuccessState('activated');
+            try { playSound('levelup'); setShowConfetti(true); } catch (_) { /* ignore */ }
+          }
           try { localStorage.removeItem('sqlquest_purchase_user'); } catch (_) { /* ignore */ }
           trackActivationEvent(fresh.proTrial === true ? 'pro_trial_started' : 'pro_purchase_completed', { plan: fresh.proType || 'unknown', source: 'redirect_return' });
           return;
         }
       } catch (_) { /* transient fetch failure — keep polling */ }
+      // Not granted yet: say so, never claim it (proWelcomeStep only).
+      if (welcomeOn && attempts < 6) setProWelcome(p => (p && p.phase === 'ready') ? p : { phase: 'switching' });
       if (attempts < 6) setTimeout(poll, 2000);
-      else setPaymentSuccessState('pending'); // webhook lag — the pending screen offers the recovery button
+      else {
+        if (welcomeOn) setProWelcome(null);
+        setPaymentSuccessState('pending'); // webhook lag — the pending screen offers the recovery button
+      }
     };
     poll();
     return () => { cancelled = true; };
@@ -26874,7 +26939,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     } catch (_) { return; }
     if (!marker || !marker.at) return;
     // Already Pro? The purchase landed; the webhook logged it. Nothing to report.
-    if (userProStatus) return;
+    // (proWelcomeStep reads the breadcrumb's time: back from checkout, now Pro.)
+    if (userProStatus) { proWelcomeMarkerAtRef.current = marker.at; return; }
     const secondsAway = Math.round((Date.now() - marker.at) / 1000);
     // The one-hour cut-off used to drop EVERYTHING, which threw away the only
     // case worth catching. `left` comes from pagehide and does not decay: if
@@ -26897,6 +26963,101 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         : (secondsAway < 5 ? 'instant_bounce' : 'left_checkout'),
     });
   }, [isSessionLoading, userProStatus]);
+
+  // ── The first step after checkout (`proWelcomeStep`, dark) ──────────────
+  // src/utils/pro-welcome.js decides; tests/pro-welcome.test.js guards. These
+  // hooks sit above the `if (showAuth)` / `if (!dbReady) return` early
+  // returns (CLAUDE.md fragile area 1). Nothing here writes a plan field:
+  // Pro is read from the server's record, never granted by the client.
+  //
+  // The no-param return: the person came back without ?payment=success (a
+  // closed tab, another device) — the checkout breadcrumb says they clicked a
+  // plan in the last 24 h, or a Stripe trial started in the last 24 h. Only
+  // then is the account re-read, and the welcome shown on what it says.
+  useEffect(() => {
+    if (window.FF?.feature?.('proWelcomeStep') !== true) return undefined;
+    if (isSessionLoading || !currentUser || isGuest || !userProStatus) return undefined;
+    if (proWelcomeReturnRef.current || pendingPaymentSuccessRef.current) return undefined;
+    if (proWelcome || paymentSuccessState || activeInterview) return undefined;
+    if (proWelcomeSeen(proWelcomeRecordState)) return undefined;
+    const cheap = proWelcomeSignal({
+      markerAt: proWelcomeMarkerAtRef.current,
+      account: stripeTrialEnd ? { proTrial: true, proTrialEnd: stripeTrialEnd } : null,
+      now: Date.now(),
+    });
+    if (!cheap) return undefined;
+    let cancelled = false;
+    (async () => {
+      let fresh = null;
+      try { fresh = await loadUserData(currentUser, false); } catch (_) { return; }
+      if (cancelled || !fresh) return;
+      const now = Date.now();
+      const signal = proWelcomeSignal({ markerAt: proWelcomeMarkerAtRef.current, account: fresh, now });
+      if (!shouldShowProWelcome({ flagOn: window.FF?.feature?.('proWelcomeStep') === true, registered: true, account: fresh, record: proWelcomeRecordState, signal, now })) return;
+      setProWelcome(p => p || { phase: 'ready', account: fresh, signal });
+    })();
+    return () => { cancelled = true; };
+  }, [isSessionLoading, currentUser, isGuest, userProStatus, stripeTrialEnd, proWelcomeRecordState]);
+
+  // The one next step, from the person's own record, frozen the first time
+  // the screen is shown (so it does not move under them).
+  const proWelcomeStepFor = () => {
+    try {
+      const target = prepTarget?.company ? findPlanTarget(prepTarget.company, challenges, window.challengeCompanies || {}, mockInterviews) : null;
+      const step = pickProWelcomeStep({
+        prepTarget, target, bank: challenges, mocks: mockInterviews, solved: solvedChallenges,
+        attempts: challengeAttempts, userSkill: skillMastery, order: SQL_ROADMAP_CHALLENGE_ORDER,
+        interviewHistory, now: Date.now(),
+      });
+      const ch = step.challengeId != null ? challenges.find(c => c.id === step.challengeId) : null;
+      const mock = step.mockId ? mockInterviews.find(m => m.id === step.mockId) : null;
+      return { ...step, title: ch ? ch.title : null, mockTitle: mock ? mock.title : null };
+    } catch (_) { return { kind: PRO_WELCOME_KIND.PLAN }; }
+  };
+  useEffect(() => {
+    if (!proWelcome || proWelcome.phase !== 'ready' || proWelcome.step) return;
+    const step = proWelcomeStepFor();
+    const now = Date.now();
+    setProWelcome(p => (p && p.phase === 'ready' && !p.step) ? { ...p, step } : p);
+    setProWelcomeRecordState(proWelcomeRecord({ nextKind: step.kind, signal: proWelcome.signal, now }));
+    trackActivationEvent('pro_welcome_shown', proWelcomeShownMeta({ account: proWelcome.account, region: priceRegion, step, signal: proWelcome.signal }));
+  }, [proWelcome?.phase, !!proWelcome?.step]);
+
+  const proWelcomeNext = () => {
+    const step = proWelcome?.step || { kind: PRO_WELCOME_KIND.PLAN };
+    trackActivationEvent('pro_welcome_clicked', { nextKind: step.kind, choice: 'next' });
+    setProWelcome(null);
+    if ((step.kind === PRO_WELCOME_KIND.COMPANY_MOCK || step.kind === PRO_WELCOME_KIND.TIMED_MOCK) && step.mockId) {
+      const mock = mockInterviews.find(m => m.id === step.mockId);
+      if (mock) {
+        setCurrentChallenge(null);
+        setActiveTab('trials');
+        setTimeout(() => startInterview(mock), 50);
+        return;
+      }
+    }
+    if (step.challengeId != null) {
+      const ch = (window.challengesData || challenges || []).find(c => c.id === step.challengeId);
+      if (ch) {
+        setActiveTab('quests');
+        setPracticeSubTab('challenges');
+        setTimeout(() => openChallenge(ch), 50);
+        return;
+      }
+    }
+    setCurrentChallenge(null);
+    setActiveTab('guide');
+  };
+  const proWelcomePlan = () => {
+    trackActivationEvent('pro_welcome_clicked', { nextKind: proWelcome?.step?.kind || PRO_WELCOME_KIND.PLAN, choice: 'plan' });
+    setProWelcome(null);
+    setCurrentChallenge(null);
+    setActiveTab('guide');
+  };
+  const proWelcomeClose = () => {
+    if (proWelcome && proWelcome.phase === 'ready') trackActivationEvent('pro_welcome_closed', { nextKind: proWelcome.step?.kind || PRO_WELCOME_KIND.PLAN });
+    setProWelcome(null);
+  };
 
   useEffect(() => {
     // Detect XP gain and show floating animation — earned XP only, never a
@@ -26996,6 +27157,54 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       </div>
     </div>
   ) : null;
+
+  // The first step after checkout (`proWelcomeStep`): one skippable screen,
+  // never a wall. Rendered beside paymentSuccessModal on both the auth-screen
+  // early return and the main app. The accent is on the primary CTA only
+  // (DESIGN.md); the rest is surface, text and muted text.
+  const proWelcomeModal = proWelcome ? (() => {
+    if (proWelcome.phase === 'switching') {
+      const sw = proWelcomeSwitchingCopy(lang);
+      return (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-testid="pro-welcome-switching">
+          <div className="w-full max-w-md rounded-xl p-6 text-center" style={{ background: '#16181F', border: '1px solid #2A2E38' }} role="status" aria-live="polite">
+            <h2 className="text-xl font-bold mb-2" style={{ color: '#F2F0EA' }}>{sw.headline}</h2>
+            <p className="text-sm" style={{ color: '#8A8E99' }}>{sw.body}</p>
+          </div>
+        </div>
+      );
+    }
+    if (proWelcome.phase !== 'ready' || !proWelcome.step) return null;
+    const copy = proWelcomeCopy({ step: proWelcome.step, account: proWelcome.account, prices: planPrices(priceRegion), lang });
+    const isPlanOnly = proWelcome.step.kind === PRO_WELCOME_KIND.PLAN;
+    return (
+      <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-testid="pro-welcome">
+        <div className="relative w-full max-w-md rounded-xl p-6" style={{ background: '#16181F', border: '1px solid #2A2E38' }} role="dialog" aria-modal="true" aria-labelledby="pro-welcome-title">
+          <button type="button" aria-label="Close" data-testid="pro-welcome-close" onClick={proWelcomeClose} className="absolute top-3 right-3 text-sm" style={{ color: '#8A8E99' }}>✕</button>
+          <h2 id="pro-welcome-title" className="text-2xl font-bold mb-2 pr-6" style={{ color: '#F2F0EA' }}>{copy.headline}</h2>
+          <p className="text-sm mb-3" style={{ color: '#F2F0EA' }}>{copy.have}</p>
+          {copy.trialLine && (
+            <p className="text-xs mb-4" data-testid="pro-welcome-trial" style={{ color: '#8A8E99' }}>{copy.trialLine}</p>
+          )}
+          <div className="rounded-lg p-4 mb-4" style={{ background: '#1F222B', border: '1px solid #2A2E38' }}>
+            <p className="text-xs uppercase tracking-wide mb-1" style={{ color: '#8A8E99' }}>{copy.first}</p>
+            <p className="text-sm" style={{ color: '#F2F0EA' }} data-testid="pro-welcome-next-line">{copy.line}</p>
+          </div>
+          <button type="button" data-testid="pro-welcome-next" onClick={isPlanOnly ? proWelcomePlan : proWelcomeNext} className="w-full py-3 rounded-lg font-bold mb-2" style={{ background: '#FFE34D', color: '#0E0F13' }}>
+            {copy.cta}
+          </button>
+          {!isPlanOnly && (
+            <button type="button" data-testid="pro-welcome-plan" onClick={proWelcomePlan} className="w-full py-2 rounded-lg text-sm font-medium mb-1" style={{ background: 'transparent', color: '#F2F0EA', border: '1px solid #2A2E38' }}>
+              {copy.plan}
+            </button>
+          )}
+          <button type="button" data-testid="pro-welcome-later" onClick={proWelcomeClose} className="w-full py-2 text-sm" style={{ color: '#8A8E99' }}>
+            {copy.close}
+          </button>
+        </div>
+      </div>
+    );
+  })() : null;
 
   // Auth Screen
   // The target, the readiness and the plan, computed once for the two
@@ -27244,6 +27453,70 @@ RULES:
     if (answer === 'yes') setHiredStatus('outcome_link');
   };
 
+  // ── The interview debrief (2026-12-02, flag interviewDebrief, dark) ──────
+  // "What did they ask?" — one inline, skippable card after the outcome
+  // door records passed / failed. Rendered only where it can be seen (never
+  // under the offer ask, the Pro modal, another prompt or the feedback box;
+  // never in a timed mock). Shown counts once, on sight, and spends the
+  // session's one ask (the feedback prompts' record), so exit_reason / day2
+  // never stack on it. The answer goes through submitFeedback (kind
+  // interview_debrief); events carry no message text. These hooks sit above
+  // the `showAuth` / `dbReady` early returns (CLAUDE.md fragile area 1).
+  const interviewDebriefVisible = shouldRenderDebrief({
+    flagOn: window.FF?.feature?.('interviewDebrief') === true,
+    armed: !!interviewDebrief,
+    inTimedMock: !!activeInterview && !interviewCompleted,
+    overlayOpen: !!(offerAskOpen || showProModal || showFeedback || (fbPrompt && fbPrompt.kind !== 'stuck')),
+    intakeOpen: !!showIntake,
+  });
+  const debriefShownRef = useRef(null);
+  useEffect(() => {
+    if (!interviewDebriefVisible || !interviewDebrief || debriefShownRef.current === interviewDebrief.key) return;
+    debriefShownRef.current = interviewDebrief.key;
+    try {
+      const rec = markPromptShown(fbSessionRef.current || fbTouchSession());
+      fbSessionRef.current = rec;
+      localStorage.setItem(FBP_SESSION_KEY, JSON.stringify(rec));
+    } catch (_) {}
+    trackActivationEvent('interview_debrief_shown', debriefShownEvent(interviewDebrief));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interviewDebriefVisible, interviewDebrief?.key]);
+  // Answered or skipped: this interview is never asked about again here.
+  const debriefMarkDone = (key) => {
+    try { localStorage.setItem(DEBRIEF_DONE_KEY, JSON.stringify(addDoneKey(localStorage.getItem(DEBRIEF_DONE_KEY), key))); } catch (_) {}
+  };
+  const debriefClear = () => {
+    setInterviewDebrief(null);
+    setDebriefText('');
+    setDebriefConsent(false);
+    setDebriefConsentAt(null);
+    setDebriefStatus('idle');
+  };
+  const skipInterviewDebrief = (via) => {
+    const d = interviewDebrief;
+    if (!d || debriefStatus === 'sending') return;
+    if (debriefStatus !== 'sent') trackActivationEvent('interview_debrief_skipped', debriefSkippedEvent({ ...d, via }));
+    debriefMarkDone(d.key);
+    debriefClear();
+  };
+  const submitInterviewDebrief = async () => {
+    const d = interviewDebrief;
+    if (!d || debriefStatus === 'sending' || debriefStatus === 'sent') return;
+    const sub = buildDebriefSubmission({ text: debriefText, company: d.company, outcome: d.outcome, daysSince: d.daysSince, quoteConsent: debriefConsent, quoteConsentAt: debriefConsentAt });
+    if (!sub) return;
+    setDebriefStatus('sending');
+    const ok = await submitFeedback(sub);
+    if (!ok) { setDebriefStatus('error'); return; }
+    trackActivationEvent('interview_debrief_submitted', debriefSubmittedEvent({ outcome: d.outcome, company: d.company, consent: sub.quoteConsent, length: sub.message.length }));
+    debriefMarkDone(d.key);
+    setDebriefStatus('sent');
+    // The thanks stays a moment, then the card goes for good.
+    setTimeout(() => {
+      setInterviewDebrief(cur => (cur && cur.key === d.key ? null : cur));
+      setDebriefText(''); setDebriefConsent(false); setDebriefConsentAt(null); setDebriefStatus('idle');
+    }, PROMPT_THANKS_MS);
+  };
+
   // The render of the feature list, placed by `modalLayout` (defined beside
   // trialOfferOn): above the plans (control, today) or below them.
   const renderProFeatureList = (className) => (
@@ -27397,6 +27670,7 @@ RULES:
     return (
       <div className="min-h-screen bg-[#0E0F13] flex items-center justify-center p-4">
         {paymentSuccessModal}
+        {proWelcomeModal}
         {/* Admin Panel Modal - accessible even when not logged in */}
         {showAdminPanel && (
           <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={closeAdminPanel}>
@@ -29789,11 +30063,18 @@ RULES:
       {/* Payment Success Modal — hoisted const so it also renders on the
           auth-screen early return (guest buyers land there). */}
       {paymentSuccessModal}
+      {proWelcomeModal}
 
       {/* Guest Signup Prompt Modal */}
+      {/* The overlay scrolls and the card centres with my-auto (A2 live QA
+          2026-12-01): at 375x667 the pilot card is ~886 px tall and a
+          non-scrolling items-center overlay put "Continue as guest", its only
+          close control, below the screen. my-auto centres the card when it
+          fits and top-aligns it when it does not, so nothing is cut off at
+          either end. tests/signup-prompt-scroll.test.js */}
       {showSignupPrompt && pathLayerOk(pathSignupLayer) && (
-        <div data-layer={pathSignupLayer} className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => setShowSignupPrompt(false)}>
-          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md" onClick={e => e.stopPropagation()}>
+        <div data-layer={pathSignupLayer} data-testid="signup-prompt-overlay" className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-4 overflow-y-auto" onClick={() => setShowSignupPrompt(false)}>
+          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md my-auto" onClick={e => e.stopPropagation()}>
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
                 {(signupPromptReason === 'pro_purchase' || signupPromptReason === 'pilot') ? '👑' : signupPromptReason === 'first_challenge' ? '🎉' : '💪'}
@@ -29942,6 +30223,8 @@ RULES:
               </button>
             )}
             <button
+              type="button"
+              data-testid="signup-prompt-continue-guest"
               onClick={() => setShowSignupPrompt(false)}
               className="w-full mt-3 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm transition-all"
             >
@@ -35682,6 +35965,87 @@ RULES:
           );
         })()}
 
+        {/* The interview debrief (2026-12-02, flag interviewDebrief): after a
+            passed / failed click on the outcome note, one inline, skippable
+            card — "What did they ask?" — into the feedback table (kind
+            interview_debrief). Never a modal. The quote consent is the
+            widget's: its own line, default OFF, stamped when ticked, no name.
+            Surface colours; the accent only on Send, the primary CTA
+            (DESIGN.md). */}
+        {interviewDebriefVisible && (
+          <div data-testid="interview-debrief" role="region" aria-label={i18n_t('interviewDebrief', 'title')} className="mb-3 rounded-md px-4 py-3" style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}>
+            {debriefStatus === 'sent' ? (
+              <p className="text-sm" role="status" data-testid="interview-debrief-thanks">{i18n_t('interviewDebrief', 'thanks')}</p>
+            ) : (
+              <>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">{i18n_t('interviewDebrief', 'title')}</p>
+                    <p className="text-xs mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'sub')}</p>
+                  </div>
+                  <button type="button" aria-label="Close" data-testid="interview-debrief-close" onClick={() => skipInterviewDebrief('close')} className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 text-xl leading-none" style={{ color: '#8A8E99' }}>×</button>
+                </div>
+                {interviewDebrief?.company && (
+                  <p className="text-xs mt-2" data-testid="interview-debrief-company">
+                    <span style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'companyLabel')} </span>
+                    <span className="font-semibold">{interviewDebrief.company}</span>
+                  </p>
+                )}
+                <textarea
+                  data-testid="interview-debrief-text"
+                  aria-label={i18n_t('interviewDebrief', 'title')}
+                  value={debriefText}
+                  onChange={(e) => setDebriefText(e.target.value.slice(0, DEBRIEF_TEXT_MAX))}
+                  rows={4}
+                  placeholder={i18n_t('interviewDebrief', 'placeholder')}
+                  className="w-full rounded-md p-3 text-sm mt-2 resize-y outline-none"
+                  style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#F2F0EA' }}
+                />
+                <label className="flex items-start gap-2 mt-2 cursor-pointer select-none" data-testid="interview-debrief-consent">
+                  <input
+                    type="checkbox"
+                    checked={debriefConsent}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      setDebriefConsent(on);
+                      // The moment of consent, not of send; cleared on untick.
+                      setDebriefConsentAt(on ? new Date().toISOString() : null);
+                    }}
+                    className="mt-0.5 w-4 h-4 flex-shrink-0"
+                    style={{ accentColor: '#8A8E99' }}
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-xs">{i18n_t('interviewDebrief', 'consent')}</span>
+                    <span className="block text-[11px] mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'consentHelp')}</span>
+                  </span>
+                </label>
+                {debriefStatus === 'error' && <p className="text-xs mt-2" style={{ color: '#FF6B6B' }}>{i18n_t('interviewDebrief', 'error')}</p>}
+                <div className="flex flex-wrap items-center gap-2 mt-3">
+                  <button
+                    type="button"
+                    data-testid="interview-debrief-send"
+                    disabled={!canSubmitDebrief(debriefText) || debriefStatus === 'sending'}
+                    onClick={submitInterviewDebrief}
+                    className="min-h-[44px] px-4 py-2 text-sm font-bold transition disabled:opacity-40"
+                    style={{ background: '#FFE34D', color: '#0E0F13', borderRadius: '6px' }}
+                  >
+                    {debriefStatus === 'sending' ? i18n_t('interviewDebrief', 'sending') : i18n_t('interviewDebrief', 'send')}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="interview-debrief-skip"
+                    onClick={() => skipInterviewDebrief('skip')}
+                    className="min-h-[44px] px-2 py-2 text-xs underline underline-offset-2"
+                    style={{ color: '#8A8E99' }}
+                  >
+                    {i18n_t('interviewDebrief', 'skip')}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
         {/* The quota wall, inline (M-07, 2026-11-22; inline arm, a later hit
             the same day). Not a dialog: no overlay, nothing to swat. The
             primary button opens the same modal by the person's own click;
@@ -36579,6 +36943,7 @@ RULES:
                   skillLevels: calculateSkillLevelsFromPerformance(),
                   solvedIds: solvedChallenges,
                   daysLeft: daysUntil(prepTarget.date, Date.now()),
+                  isPro,
                 });
                 if (!plan.today.length) return null;
                 const openPlanItem = (item) => {

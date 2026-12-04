@@ -46,6 +46,16 @@ the subscription to `past_due` / `unpaid` / … — `status`, `from_status`),
 `pro_refunded`, `pro_access_revoked`. (A referral's conversion goes to the
 `referrals` table as `event_type = 'pro_conversion'`, not to `pro_events`.)
 
+The first step after checkout (flag `proWelcomeStep`, dark from
+2026-12-01; client, `src/utils/pro-welcome.js`): a registered account back
+from checkout whose server record says Pro sees one skippable screen with
+one next step. `pro_welcome_shown {trial, region, nextKind, signal}` —
+`nextKind` is `company_mock` / `company_question` / `timed_mock` /
+`hard_question` / `plan`, `signal` is `payment_return` / `checkout_marker` /
+`fresh_trial`; `pro_welcome_clicked {nextKind, choice: next | plan}`;
+`pro_welcome_closed {nextKind}`. Never a price or a card. Read with metric
+`pro_welcome` (docs/agent/metrics.md).
+
 **Legacy duplicates — do not mix series.** `modal_shown` and `click_monthly`
 / `click_annual` / `click_quarterly` (reason = the modal's reason) are older
 copies of stages 1 and 2, still written. Use the `pro_*` events; the legacy

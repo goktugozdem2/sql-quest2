@@ -169,7 +169,10 @@ describe('M2 + M5 · the interview-prep goal meets the wall at step 4', () => {
   it('names the company\'s own Pro mock when one exists, else the generic interview mock, never a free one', () => {
     expect(pickProMockId(mocks, 'Capital One')).toBe('capital-one-codesignal');
     expect(pickProMockId(mocks, 'capital one ')).toBe('capital-one-codesignal');
-    expect(pickProMockId(mocks, 'Stripe')).toBe(DEFAULT_PRO_MOCK_ID);
+    // 2026-12-04: Stripe has its own Pro mock now (stripe-payments-screen);
+    // a company with none still gets the generic one.
+    expect(pickProMockId(mocks, 'Stripe')).toBe('stripe-payments-screen');
+    expect(pickProMockId(mocks, 'Snowflake')).toBe(DEFAULT_PRO_MOCK_ID);
     expect(pickProMockId(mocks, null)).toBe(DEFAULT_PRO_MOCK_ID);
     expect(mocks.find(m => m.id === DEFAULT_PRO_MOCK_ID).isFree).toBe(false);
     expect(pickProMockId([{ id: FREE_MOCK_ID, isFree: true }], 'General')).toBeNull();

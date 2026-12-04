@@ -176,6 +176,12 @@
 //   Stripe — guides and one Blind thread describe a CoderPad SQL round and a
 //     take-home report inside a five-round loop; no duration, no count, no
 //     table shape. Tags: `ecommerce` 27, `finans_fraud` 6.
+//     LATER: the 2026-12-03 re-read (docs/reads/companies/stripe.md) gave
+//     three dated candidate reports with live SQL and named question shapes,
+//     still with no format. The data was authored (`finans_payments`), the
+//     twelve challenges (360-371) and the practice-screen mock written, and
+//     Göktuğ SIGNED Stripe on 2026-12-04 (chat: "Stripe için başlat") — dark
+//     behind `stripeInterviewSet`; see `payments-platform-analyst`.
 //   Wise — a HackerRank screen of three tasks (an algorithm question, one SQL
 //     join/aggregation query, a REST filtering task) per one guide, i.e. an
 //     engineering screen with one SQL item; nothing analyst-specific. Tags:
@@ -188,11 +194,18 @@
 // Glassdoor / Blind reports in a browser, write the dated digest, and author
 // the ledger the screen runs on.
 /**
- * THE REGISTRY. Two archetypes, one member each (Capital One 2026-09-08,
- * Revolut 2026-09-12) — and that is asserted by a
- * test, so growing it is a deliberate, reviewed diff rather than a drift.
+ * THE REGISTRY, AS SIGNED. Three archetypes, one member each (Capital One
+ * 2026-09-08, Revolut 2026-09-12, Stripe 2026-12-04) — and that is asserted
+ * by a test, so growing it is a deliberate, reviewed diff rather than a drift.
+ *
+ * A member may carry `flag`: signed, but dark until that feature flag is on
+ * (Stripe, `stripeInterviewSet`, 2026-12-04). Membership walls the company's
+ * set past its free three under `companySetGate` and opens the prep flow, so
+ * a new member goes live by a flag flip, not by a merge. Every reader that
+ * decides what a PERSON sees goes through `INTERVIEW_ARCHETYPES` below (the
+ * live registry); the validators and the registry tests read this one.
  */
-export const INTERVIEW_ARCHETYPES = Object.freeze([
+export const SIGNED_INTERVIEW_ARCHETYPES = Object.freeze([
   Object.freeze({
     id: 'card-payments-analyst',
     label: 'Card and payments analyst screen',
@@ -319,7 +332,61 @@ export const INTERVIEW_ARCHETYPES = Object.freeze([
       }),
     ]),
   }),
+  Object.freeze({
+    // Kept short on purpose: this module ships in public/app.js. The long
+    // form is the dossier, docs/reads/companies/stripe.md, and the ledger.
+    id: 'payments-platform-analyst',
+    label: 'Payments platform analyst screen',
+    dataset: 'finans_payments',
+    claim:
+      "Payments platforms screen analysts on a merchant ledger (charges with a status and "
+      + "decline code, refunds, disputes, fees, payouts): daily approval share, dispute rate "
+      + "per merchant over a window, a metric chosen and defended.",
+    whyThisDataset:
+      "Authored: finans_fraud has no declines, refunds, fees or payouts, and finans_neobank "
+      + "is a consumer bank. Stripe's set is ids 360-371.",
+    excludesOnDataset: "none",
+    members: Object.freeze([
+      Object.freeze({
+        company: 'Stripe',
+        pageSlug: 'stripe',
+        declaredOn: '2026-12-04',
+        declaredBy: 'Göktuğ',
+        // Dark until FEATURE_FLAGS.features.stripeInterviewSet is true.
+        flag: 'stripeInterviewSet',
+        screenSource:
+          "Candidate reports Oct 2025 to Q4 2026, re-read 3 Dec 2026: live SQL in Stripe's data "
+          + "loops; a Q4 2026 analyst report names daily approval share and merchants by 30-day "
+          + "chargeback rate. No format is stated; Stripe does not publish one. Full "
+          + "citations: src/stripe-sql-interview.html.",
+        shapeNote: "Status and decline_code on every charge; disputes, refunds, fees, payouts. Checked 2026-12-04.",
+      }),
+    ]),
+  }),
 ]);
+
+// The browser's flag reader: FEATURE_FLAGS lives on window (src/data/
+// feature-flags.js, loaded in data.js before app.js). In Node there is no
+// window, so a flagged member reads as dark — the page generators pass the
+// committed value instead (scripts/committed-archetypes.mjs).
+const browserFlag = (name) => { try { return globalThis.window?.FF?.feature?.(name) === true; } catch (_) { return false; } };
+
+/**
+ * The registry as a person meets it: each archetype with only its live
+ * members (a member with no `flag` always is; a flagged one when
+ * `isOn(flag) === true`), and archetypes left with none dropped.
+ */
+export function liveArchetypes(isOn = browserFlag, archetypes = SIGNED_INTERVIEW_ARCHETYPES) {
+  return Object.freeze(archetypes
+    .map(a => Object.freeze({ ...a, members: a.members.filter(m => !m.flag || isOn(m.flag) === true) }))
+    .filter(a => a.members.length > 0));
+}
+
+/**
+ * THE LIVE REGISTRY — what the app, the prep flow and the company-set gate
+ * read. Computed once at load from the flags already on the page.
+ */
+export const INTERVIEW_ARCHETYPES = liveArchetypes();
 
 /**
  * PENDING — the waiting room for the next member. Empty since 2026-09-12:

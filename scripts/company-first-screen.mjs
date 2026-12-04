@@ -199,7 +199,10 @@ export const FIRST_SCREENS = {
     bugText: () => 'Lines 4 and 8: the inner query averages per user, and line 2 then averages those averages. A user with one exchange weighs as much as a user with ten, so the answer is an average per customer, not per exchange. PLN users made 30 completed exchanges: the query says 0.65, the real average fee is 1.07. Average the exchanges directly:',
   },
 
-  // Snowflake (C5, 2026-11-28). An older, general page: no sourced format, so
+  // Snowflake (C5, 2026-11-28; mock note corrected 2026-12-04: the 12-02
+  // dossier found consecutive-day activity is DataDriven's own practice item,
+  // not one of its candidate-reported questions, so the note no longer ties
+  // that shape to the reports). An older, general page: no sourced format, so
   // no sourceKey; the frame cites the two dated reports in
   // docs/reads/companies/snowflake.md (S3, S4), pinned by its own test. The
   // dossier read no analyst-round source, so the page still states no format.
@@ -246,10 +249,62 @@ export const FIRST_SCREENS = {
     mock: {
       id: 'faang-sql-interview',
       label: 'the Hard SQL Interview mock',
-      note: '50 minutes, five written questions, including the second-highest salary and customers who ordered on consecutive days. It is a general mock, not modelled on Snowflake; it is the closest we have to the ranking and consecutive-day shapes the reports describe.',
+      note: '50 minutes, five written questions, including the second-highest salary and customers who ordered on consecutive days. It is a general mock, not modelled on Snowflake. Its second-highest salary question is the ranking shape both readable reports name; the consecutive-day question is general practice, not a reported Snowflake question.',
     },
     frame: () => 'Snowflake does not publish its SQL questions, and we could not read any report of its analyst round. Two dated reports from its data-engineering interviews name the shapes: an employee who earns more than their manager, a self-join on the manager id (<a href="https://datadriven.io/companies/snowflake/interview" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">DataDriven\'s Snowflake data engineer guide</a>, updated 23 Sep 2026, read 22 Nov 2026), and the employees on at least one project, without listing anyone twice (<a href="https://www.geeksforgeeks.org/?p=1054489" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">a 2023 campus report on GeeksforGeeks</a>, updated 31 Aug 2023, read 22 Nov 2026). Two reports are not a format. Both shapes meet at one trap: a join that repeats a row, and a count that believes it.',
     bugText: cfg => `Line ${cfg.bugLine}: the join makes one row per report, not one per manager. The data has 50 employees and 7 with no manager, so the other 43 are reports, and COUNT(*) counts every one of them. ${cfg.brokenAnswer} is the number of people who have a manager. The answer is ${cfg.fixAnswer}. Ask whether a person has at least one report, which never repeats a row:`,
+  },
+  // Stripe (C5, 2026-12-03, B6 routing S6). An older page made sourced by
+  // SOURCED_FORMATS.stripe; the frame cites the Q4 2026 data-analyst report
+  // on Interview Query (iq-da-st), whose examples include merchants ranked by
+  // chargeback rate over the last 30 days, payments joined to disputes.
+  // "Start with" is #280, that shape on our card ledger, a free Medium; the
+  // hero button keeps JOIN with a Filter (its series is pinned). The debug
+  // query is the date window that example needs, and the trap it hides.
+  stripe: {
+    src: 'company-stripe',
+    dataset: 'finans_fraud',
+    sourceKey: 'iq-da-st',
+    firstId: 280,
+    firstLabel: 'Start with',
+    firstMeasures: 'payments joined to disputes, one chargeback rate per merchant. A Q4 2026 data-analyst report names that shape in a Stripe SQL round (sourced below).',
+    setLink: true,
+    // The app's Debug item on the same BETWEEN-on-a-timestamp bug, on logins.
+    debugId: 331,
+    debugSameBug: 'the same BETWEEN on a timestamp, on a week of logins',
+    trapSlug: 'sql-between-timestamp',
+    dataLabel: 'our synthetic card ledger',
+    ask: 'What share of April 2026\'s card transactions were later disputed, in percent?',
+    broken: [
+      'SELECT ROUND(100.0 * COUNT(c.chargeback_id) / COUNT(t.txn_id), 2) AS disputed_pct',
+      'FROM transactions t',
+      'LEFT JOIN chargebacks c ON c.txn_id = t.txn_id',
+      "WHERE t.txn_at BETWEEN '2026-04-01' AND '2026-04-30';",
+    ].join('\n'),
+    bugLine: 4,
+    fix: [
+      'SELECT ROUND(100.0 * COUNT(c.chargeback_id) / COUNT(t.txn_id), 2) AS disputed_pct',
+      'FROM transactions t',
+      'LEFT JOIN chargebacks c ON c.txn_id = t.txn_id',
+      "WHERE t.txn_at >= '2026-04-01' AND t.txn_at < '2026-05-01';",
+    ].join('\n'),
+    brokenAnswer: 3.51,
+    fixAnswer: 3.49,
+    facts: [
+      { text: '1,119 transactions', sql: "SELECT printf('%,d', COUNT(*)) || ' transactions' FROM transactions WHERE txn_at >= '2026-04-01' AND txn_at < '2026-05-01'", expect: '1,119 transactions' },
+      { text: '39 of them were disputed', sql: "SELECT COUNT(*) || ' of them were disputed' FROM chargebacks c JOIN transactions t ON t.txn_id = c.txn_id WHERE t.txn_at >= '2026-04-01' AND t.txn_at < '2026-05-01'", expect: '39 of them were disputed' },
+      { text: 'the 35 transactions made later that day', sql: "SELECT 'the ' || COUNT(*) || ' transactions made later that day' FROM transactions WHERE txn_at >= '2026-04-30' AND txn_at < '2026-05-01'", expect: 'the 35 transactions made later that day' },
+    ],
+    // 2026-12-04: the Stripe mock (signed archetype, dark behind
+    // `stripeInterviewSet`; the mock is in the bank either way). Its question
+    // shapes are sourced; its length and count are ours, and the note says so.
+    mock: {
+      id: 'stripe-payments-screen',
+      label: 'the Stripe practice screen',
+      note: 'four written SQL and metrics questions in 30 minutes on our synthetic payments ledger: approval rate, dispute rate by value, refund rate and repeat customers, each with a denominator to get right. The question shapes come from the reports cited below; the length and the count are our choice, not Stripe\'s format.',
+    },
+    frame: (src, name) => `One data-analyst candidate who interviewed at ${name} in Q4 2026 was asked for the merchants with the highest chargeback rates over the last 30 days, payments joined to disputes (<a href="#src-iq-da-st" style="color:#94a3b8;">${esc(src[0])}, ${esc(src[2])}</a>). One report is not a format. But every rate over a date window has the same weak spot: the window.`,
+    bugText: cfg => `Line ${cfg.bugLine}: BETWEEN with a bare end date. txn_at holds a full timestamp, so '2026-04-30' means midnight at the start of 30 April, and the 35 transactions made later that day drop out, one of them disputed. April has 1,119 transactions and 39 of them were disputed, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Close the window with a half-open range:`,
   },
 };
 
