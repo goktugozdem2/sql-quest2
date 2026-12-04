@@ -35,7 +35,7 @@
 // the short-set copy breaks are noted at their describe.
 
 import { describe, it, expect } from 'vitest';
-import { COMMITTED_ARCHETYPES } from '../scripts/committed-archetypes.mjs';
+import { COMMITTED_ARCHETYPES, committedFlag } from '../scripts/committed-archetypes.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -145,7 +145,8 @@ describe('the live bank', () => {
     // dark — the rollback state (flag off).
     expect(ids(companySetFreeIds(scoped, 'Stripe'))).toEqual([174, 175, 176]);
     // The committed flags (what the pages are built from, and what the app reads in a browser).
-    expect(ids(companySetFreeIds(scoped, 'Stripe', COMMITTED_ARCHETYPES))).toEqual([360, 361, 362]);
+    expect(ids(companySetFreeIds(scoped, 'Stripe', COMMITTED_ARCHETYPES)))
+      .toEqual(committedFlag('stripeInterviewSet') ? [360, 361, 362] : [174, 175, 176]);
     // The registry as signed.
     expect(ids(companySetFreeIds(scoped, 'Stripe', SIGNED_INTERVIEW_ARCHETYPES))).toEqual([360, 361, 362]);
     // A fixture top-up adds only the ids the bank lacks; a duplicate of a

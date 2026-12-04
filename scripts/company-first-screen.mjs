@@ -33,7 +33,7 @@ import { freeSolvesLabel } from '../src/utils/display-count.js';
 import { COMPANY_INTERVIEWS, SOURCED_FORMATS } from '../src/data/company-interviews.js';
 import { archetypeForCompany } from '../src/data/interview-archetypes.js';
 import { companySetFreeIds } from '../src/utils/free-tier-boundary.js';
-import { COMMITTED_ARCHETYPES } from './committed-archetypes.mjs';
+import { COMMITTED_ARCHETYPES, committedFlag } from './committed-archetypes.mjs';
 
 /** The page data for a key: a generated page's entry, an older page's sourced
  *  format, or (an older general page, Wise) just the name its config carries. */
@@ -318,7 +318,7 @@ const codeBlock = (sql, markLine = 0) => `<pre class="fm" style="margin:14px 0 0
 }</pre>`;
 
 /** The block for one company, or '' when it has none. `f` is the page's facts(). */
-export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITTED_ARCHETYPES) {
+export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITTED_ARCHETYPES, gateOn = committedFlag('companySetGate')) {
   const cfg = FIRST_SCREENS[key];
   if (!cfg || !d || !f || !f.first) return '';
   const src = cfg.sourceKey ? d.sources && d.sources[cfg.sourceKey] : null;
@@ -327,10 +327,11 @@ export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITT
   const door = encodeURIComponent(cfg.src);
   const name = esc(d.name);
   const lockedHard = f.hard - f.previews;
-  // A signed set (the committed registry): the company view frees its first
-  // few and Pro opens the rest, Easy and Medium included — not only the Hard
-  // past the previews (2026-12-04, the Stripe flip).
-  const signedFree = archetypeForCompany(d.name, archetypes) ? companySetFreeIds(f.ordered || [], d.name, archetypes).size : 0;
+  // A signed set (the committed registry) under the company-set gate (the
+  // committed `companySetGate`): the company view frees its first few and Pro
+  // opens the rest, Easy and Medium included — not only the Hard past the
+  // previews (2026-12-04, the Stripe flip). Gate off: nothing is walled there.
+  const signedFree = gateOn && archetypeForCompany(d.name, archetypes) ? companySetFreeIds(f.ordered || [], d.name, archetypes).size : 0;
   const first = cfg.firstId ? (f.ordered || []).find(c => c.id === cfg.firstId) : f.first;
   if (!first) throw new Error(`[first-screen] ${key}: first question ${cfg.firstId} is not in the ${d.name} set`);
   const q1 = `/app/?challenge=${first.id}&amp;src=${door}`;

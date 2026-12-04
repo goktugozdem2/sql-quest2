@@ -145,11 +145,14 @@ describe('the registry — Stripe signed 2026-12-04, dark until the flag flips',
     expect(st.challengeIds).toEqual([360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371]);
   });
 
-  it('is live: the committed flag is on, and the committed registry carries Stripe', () => {
+  // Read from the committed flag, not asserted on: "flag false + build" is the
+  // rollback, and it must leave this file green (2026-12-04 review of #554).
+  const ON = committedFlag('stripeInterviewSet');
+
+  it('the committed flag decides the committed registry; Node\'s default reads a flagged member as dark', () => {
     const flags = readFileSync(here('../src/data/feature-flags.js'), 'utf8');
-    expect(flags).toMatch(/\n\s*stripeInterviewSet: true,/);
-    expect(committedFlag('stripeInterviewSet')).toBe(true);
-    expect(archetypeMemberCompanies(COMMITTED_ARCHETYPES)).toEqual(['Capital One', 'Revolut', 'Stripe']);
+    expect(flags).toMatch(/\n\s*stripeInterviewSet: (true|false),/);
+    expect(archetypeMemberCompanies(COMMITTED_ARCHETYPES)).toEqual(ON ? ['Capital One', 'Revolut', 'Stripe'] : ['Capital One', 'Revolut']);
     // Node has no window.FF, so the default (browser) registry reads every
     // flagged member as dark here; in the app the same flag turns it on.
     expect(archetypeMemberCompanies(INTERVIEW_ARCHETYPES)).toEqual(['Capital One', 'Revolut']);
@@ -157,29 +160,32 @@ describe('the registry — Stripe signed 2026-12-04, dark until the flag flips',
     expect(findTarget('Stripe', bank(), map(), win.mockInterviewsData)).toBeNull();
     // A flag reader that says yes is all it takes.
     expect(archetypeForCompany('stripe', ALL_LIVE)?.member.company).toBe('Stripe');
-    expect(archetypeForCompany('stripe', COMMITTED_ARCHETYPES)?.member.company).toBe('Stripe');
+    expect(!!archetypeForCompany('stripe', COMMITTED_ARCHETYPES)).toBe(ON);
     expect(liveArchetypes(n => n === 'somethingElse').map(a => a.id)).toEqual(['card-payments-analyst', 'neobank-analyst']);
     // committedFlag's edge cases: tests/committed-flag.test.js.
     expect(committedFlag('stripeInterviewSet', '\n    stripeInterviewSet: true,\n')).toBe(true);
     expect(committedFlag('stripeInterviewSet', '\n    stripeInterviewSet: false,\n')).toBe(false);
   });
 
-  it('the page says the signed line, and the rollback (flag off) would say the matched one', () => {
+  it('the page says the line the committed flag decides, in the sentence and the FAQ', () => {
     const name = 'Stripe';
-    const signed = practiceSentence({ slug: 'stripe', name, bank: '300+' });
+    const signed = practiceSentence({ slug: 'stripe', name, bank: '300+', archetypes: ALL_LIVE });
     expect(signed).toMatch(/A Stripe set written for their reported screen/);
     expect(signed).toMatch(/the first 3 are free to try/);
     const dark = practiceSentence({ slug: 'stripe', name, bank: '300+', archetypes: liveArchetypes(() => false) });
     expect(dark).toMatch(/matched to the topics candidates report for Stripe/);
+    expect(practiceSentence({ slug: 'stripe', name, bank: '300+' })).toBe(ON ? signed : dark);
     const html = readFileSync(here('../src/stripe-sql-interview.html'), 'utf8');
-    expect(html).toContain('data-practice-kind="archetype"');
-    expect(html).toContain(signed);
+    expect(html).toContain(`data-practice-kind="${ON ? 'archetype' : 'sourced'}"`);
+    expect(html).toContain(ON ? signed : dark);
     expect(html).toMatch(/Sources:/);
     expect(html).toMatch(/Stripe does not publish the format/);
     expect(html).toContain('/app/?interview=stripe-payments-screen&amp;src=stripe');
     expect(html).toContain('/app/?interview=stripe-payments-screen&amp;src=company-stripe');
     // the FAQ (JSON-LD and the visible array) says what the gate does
-    expect(html.match(/the first 3 of the 12 written for its reported screen are free to try/g)).toHaveLength(2);
-    expect(html).not.toMatch(/pick them from the Easy and Medium challenges in this set/);
+    const signedFaq = /the first 3 of the 12 written for its reported screen are free to try/g;
+    const quotaFaq = /pick them from the Easy and Medium challenges in this set/g;
+    expect((html.match(ON ? signedFaq : quotaFaq) || [])).toHaveLength(2);
+    expect(html).not.toMatch(ON ? quotaFaq : signedFaq);
   });
 });

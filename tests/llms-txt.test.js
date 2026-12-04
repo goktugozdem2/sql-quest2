@@ -128,6 +128,14 @@ describe('counts match the bank (recomputed independently)', () => {
   // gate reads and the signed sets' free three — and is bound to the flags in
   // both states: never a count of free challenges once the quota is on, never
   // the quota before it.
+  it('the timed-mock answer names the signed members\' mocks from the committed registry', () => {
+    const members = COMMITTED_ARCHETYPES.flatMap(a => a.members);
+    const b = BUYER_QUESTIONS.find(x => x.q === 'Where can I take a timed SQL mock interview online?');
+    expect(b.a).toContain(`the company mocks (${members.map(m => m.company).join(', ')}) are Pro`);
+    expect(b.paths).toEqual(['/sql-mock-interview/', ...members.map(m => `/${m.pageSlug}-sql-interview/`)]);
+    expect(text).toContain(`the company mocks (${members.map(m => m.company).join(', ')}) are Pro`);
+  });
+
   it('lists names the way a sentence does', () => {
     expect(andList(['Capital One'])).toBe('Capital One');
     expect(andList(['Capital One', 'Revolut'])).toBe('Capital One and Revolut');

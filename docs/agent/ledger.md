@@ -95,7 +95,9 @@ of the verifier and must never be rounded to `FLAT`.
   offer say the Stripe mock is a practice screen, not Stripe's format (A2's
   flip blocker); a company-walled row no longer says "Free preview"; the Stripe
   page names 360 as question 1 and its FAQ and first screen say the free three.
-  Rollback: `stripeInterviewSet: false` + `npm run build`.
+  Rollback: set `stripeInterviewSet: false`, `npm run build`, commit the pages (the Stripe page, its FAQ included, and llms.txt are
+  written from the committed flag; the tests read it — simulated green on
+  2026-12-04).
 ### the streak reminder arrives at the person's own 18:00 (A3, 2026-12-04)
 
 - **Claimed** 2026-12-04 · **Ships** with `supabase functions deploy

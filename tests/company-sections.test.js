@@ -31,10 +31,12 @@ import path from 'node:path';
 import { SOURCED_SLUGS, SKIP_UNTIL_READ, practiceSentence, withTopicPractice, loadBank, facts } from '../scripts/build-company-pages.mjs';
 import { readCompanyPages } from '../scripts/build-llms-txt.js';
 import { archetypeForCompany as archetypeForCompanyLive } from '../src/data/interview-archetypes.js';
-import { COMMITTED_ARCHETYPES } from '../scripts/committed-archetypes.mjs';
+import { COMMITTED_ARCHETYPES, committedFlag } from '../scripts/committed-archetypes.mjs';
 // The pages are built from the COMMITTED flags (scripts/committed-archetypes.mjs);
 // in Node the default registry leaves every flagged member dark.
 const archetypeForCompany = name => archetypeForCompanyLive(name, COMMITTED_ARCHETYPES);
+// Stripe is signed on the pages exactly when its flag is committed on.
+const SIGNED_KEYS = ['capital-one', 'revolut', ...(committedFlag('stripeInterviewSet') ? ['stripe'] : [])];
 import { t, setLang } from '../src/utils/i18n.js';
 import { COMPANY_SET_FREE_COUNT } from '../src/utils/display-count.js';
 
@@ -64,9 +66,9 @@ describe('the page set this file binds', () => {
     expect(SKIPPED).toEqual([]);
   });
 
-  it('the signed archetypes are Capital One, Revolut and Stripe (`stripeInterviewSet` on 2026-12-04), and nobody else', () => {
+  it('the signed archetypes are Capital One, Revolut and — with `stripeInterviewSet` committed on — Stripe, and nobody else', () => {
     const signed = PAGES.filter(p => archetypeForCompany(p.name)).map(p => p.key).sort();
-    expect(signed).toEqual(['capital-one', 'revolut', 'stripe']);
+    expect(signed).toEqual(SIGNED_KEYS);
   });
 });
 
@@ -124,7 +126,7 @@ describe('the one honest sentence under "Topic practice"', () => {
         expect(n, `${p.file}: only a signed archetype may say the set was written for the company`).toBe(0);
       }
     }
-    expect(LIVE.filter(p => archetypeForCompany(p.name)).map(p => p.key).sort()).toEqual(['capital-one', 'revolut', 'stripe']);
+    expect(LIVE.filter(p => archetypeForCompany(p.name)).map(p => p.key).sort()).toEqual(SIGNED_KEYS);
   });
 
   it('every page carries the sentence the generator would write, and it matches the app\'s copy', () => {
