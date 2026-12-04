@@ -27,6 +27,28 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### the streak reminder arrives at the person's own 18:00 (A3, 2026-12-04)
+
+- **Claimed** 2026-12-04 · **Ships** with `supabase functions deploy
+  streak-reminder` (the founder runs it) · **Read** deploy + 28 days.
+- **Change.** `streak-reminder` reads each person's zone from their newest
+  activation event. The map was the newest 1,000 activation rows, which on
+  12-03 reached back ~19 h, so a person who practised yesterday morning was
+  missing by their own evening and was mailed on the UTC fallback. It is
+  now every activation row of the last 48 h, read in pages (everyone the job
+  can mail practised on their local yesterday, ≤ 42 h ago).
+  `tests/streak-reminder-tz-window.test.js`.
+- **Why** (`docs/reads/errors-2026-12-04.md`): 28 of 93 `streak_save`
+  sends in the 30 days to 12-04 (23 people) went at 18:00 UTC to people whose
+  latest stamped zone is not UTC-like — 23:30 in India, noon in Chicago.
+- **Metric** none registered in `docs/agent/metrics.md` (a check, not a
+  funnel metric; the verdict would read `UNDEFINED`). The check: share of
+  `streak_save` `sent` rows at 18:00 UTC whose person's latest
+  `activation_funnel` tz is not UTC/London/Lisbon/Dublin/Reykjavik/Abidjan.
+  **Baseline** 28 / 93 (30%). **Target** 0 after the deploy, a person who
+  never stamped a zone aside. **Falsification:** any such send after the
+  deploy whose person had an activation row with a zone in the 48 h before.
+
 ### India pays now, no trial (`indiaPayNow`, money, 2026-11-30)
 
 - **Claimed** 2026-11-30 · **Ships dark** (`indiaPayNow: false`; the
