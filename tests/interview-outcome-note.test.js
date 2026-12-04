@@ -102,10 +102,10 @@ describe('interview-outcome-note: the one question after the date', () => {
 
   it('logs the sent row with resend_id and the product-side event without the date', () => {
     expect(fn).toContain("event: ok ? 'sent' : 'send_failed', resend_id: resendId");
-    expect(fn).toContain('meta: { company: c.note.company, date: c.note.date, daysSince: c.note.daysSince, variant: c.variant }');
+    expect(fn).toContain('meta: { company: c.note.company, date: c.note.date, daysSince: c.note.daysSince, variant: c.variant, debrief }');
     expect(fn).toContain("event: 'outcome_note_sent'");
     expect(fn).toContain("reason: 'email'");
-    expect(fn).toContain('metadata: { company: c.note.company, daysSince: c.note.daysSince, variant: c.variant }');
+    expect(fn).toContain('metadata: { company: c.note.company, daysSince: c.note.daysSince, variant: c.variant, debrief }');
     expect(fn).toContain('outcomeNoteFor: c.note.date');
   });
 

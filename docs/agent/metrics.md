@@ -6460,6 +6460,72 @@ SELECT count(*) india_clickers,
 FROM clicks c;
 ```
 
+## `pro_welcome`
+
+**Do new Pro accounts start a Pro item in their first 24 hours?** Defined
+2026-12-01 in the PR that adds the flag (`proWelcomeStep`, dark), before
+any data. Ledger: "the first step after checkout".
+
+- **Population.** New Pro accounts: a username's FIRST `pro_trial_started`,
+  or its first `pro_purchase_completed` without `after_trial = true`
+  (`reason = 'stripe_webhook'`, the only money truth), in the window.
+  Internal usernames out (`^(test|qa_|fabletest|linktest|internalroutine|
+  sqlquest$|elena$)`). Webhook rows are real Stripe events, so the bot
+  filters do not apply; the client rows are joined by username.
+- **Primary.** Share of those accounts with a Pro item opened within 24 h
+  of the webhook row: `challenge_opened` whose `challengeId` is a Hard that
+  is not a free preview (11, 23, 24, 30, 50, 86 on 2026-12-01 — re-read
+  `freePreview` from src/data/challenges.js) or in a signed archetype set
+  (Capital One 275–284, Revolut 300–311), or `interview_started` with
+  `isFree` and `preview` false.
+- **Secondary.** `pro_welcome_shown` / `pro_welcome_clicked` by `nextKind`
+  and `choice` (rows exist only after the flip).
+- **Guardrails.** (1) cancellation scheduled within 24 h of the start
+  (`pro_trial_cancelled` with `scheduled = true`, by username); (2) trial →
+  paid on day 7 (`pro_purchase_completed {after_trial: true}`) among trials
+  whose `trial_end` has passed.
+- **Baseline** (60 days to 2026-12-01): primary 4 / 11 (36%); any practice
+  in 24 h 9 / 11; cancellation scheduled ≤ 24 h 2 / 11; trial → paid on
+  day 7 1 / 9 matured.
+- **Design.** Before/after on the dated flip (merge time in flag-queue row
+  23), not an A/B: about 5 new Pro accounts a month. Under 8 accounts in
+  the read window → UNREADABLE.
+- **Confounds.** `checkoutTrial`, regional prices, `indiaPayNow` (#499, if
+  merged) and any company-door change move WHO buys; report the door and
+  region next to the rate.
+
+```sql
+WITH starts AS (
+  SELECT DISTINCT ON (username) username, event, created_at t0
+  FROM pro_events
+  WHERE reason = 'stripe_webhook' AND created_at >= :since AND created_at < :until
+    AND username IS NOT NULL
+    AND username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    AND (event = 'pro_trial_started'
+      OR (event = 'pro_purchase_completed'
+          AND coalesce(((metadata #>> '{}')::jsonb)->>'after_trial', 'false') <> 'true'))
+  ORDER BY username, created_at
+), client AS (
+  SELECT username, event, created_at, (metadata #>> '{}')::jsonb md FROM pro_events
+  WHERE created_at >= :since AND coalesce(reason, '') <> 'stripe_webhook'
+    AND username IN (SELECT username FROM starts)
+)
+SELECT count(*) AS new_pro,
+  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM client c WHERE c.username = s.username
+    AND c.created_at BETWEEN s.t0 AND s.t0 + interval '24 hours'
+    AND ((c.event = 'challenge_opened'
+          AND (((c.md->>'difficulty') = 'Hard' AND (c.md->>'challengeId')::int NOT IN (11,23,24,30,50,86))
+               OR (c.md->>'challengeId')::int BETWEEN 275 AND 284
+               OR (c.md->>'challengeId')::int BETWEEN 300 AND 311))
+      OR (c.event = 'interview_started' AND coalesce(c.md->>'isFree', 'false') = 'false'
+          AND coalesce(c.md->>'preview', 'false') = 'false')))) AS pro_item_24h,
+  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM pro_events x WHERE x.username = s.username
+    AND x.reason = 'stripe_webhook' AND x.event = 'pro_trial_cancelled'
+    AND ((x.metadata #>> '{}')::jsonb)->>'scheduled' = 'true'
+    AND x.created_at BETWEEN s.t0 AND s.t0 + interval '24 hours')) AS cancel_scheduled_24h
+FROM starts s;
+```
+
 ## `pilot_activation`
 
 **Do the people an institution hands a pilot code to take the seat and
@@ -6536,3 +6602,66 @@ pages carry the same click (`cta_first_question`) and are read under
 - Never sum the two pages: each has its own audience and its own baseline.
   Below 12 landing people on a page, report the counts and call the rate
   UNREADABLE.
+
+## `interview_debrief`
+
+**Do the people who tell us how the screen went also tell us what it
+asked — and let us quote it?** Defined 2026-12-02 in the PR that adds the
+card (`interviewDebrief`, dark), before any data (lane R1: our own users as
+the first-hand source for company interview research).
+
+Events (none carries the answer's words or the interview date — the words
+stay in the `feedback` row, which anon cannot read back):
+- `interview_debrief_shown {outcome, hasCompany, daysSince}` — once per
+  arrival, when the card is on screen (never under the offer ask or the Pro
+  modal, never in a timed mock). Armed only by the outcome door
+  (`interview_outcome {source:'link'}`) on `passed` / `failed`.
+- `interview_debrief_submitted {outcome, hasCompany, consent, length}` —
+  `consent` is the quote box (default off), `length` a bucket
+  (`1-49` · `50-199` · `200-499` · `500+`).
+- `interview_debrief_skipped {outcome, hasCompany, via: skip|close}`.
+- The row itself: `feedback` with `context->>'kind' = 'interview_debrief'`,
+  `context->>'trigger' = 'outcome_note'`, `context->>'company'`,
+  `quote_consent` / `quote_consent_at` (null unless ticked). This table is
+  the truth for "submitted" and "consented"; the event is the funnel.
+
+**Primary:** shown → submitted, people (`coalesce(aid, username)`).
+**Secondary:** submitted with `quote_consent is true` — the count of
+quotable first-hand reports, by company. Internal accounts, `metadata.bot`
+and the fleet README rule 2 fingerprints are out.
+
+Traps:
+- The denominator is tiny by construction: the card needs a click on the
+  outcome note, which needs a date on record. On 2026-12-02 one registered
+  account had ever had a date (`users.data.prepTarget.date`; 44 had a
+  company) and the note had never been sent. Report counts; below 5 shown,
+  call the rate UNREADABLE.
+- A consent is per row, stamped when the box was ticked. Never treat a
+  person's earlier consent (the widget's) as covering a debrief row.
+- If #374's `outcomeDebriefAsk` also ships, its `outcome_debrief` kind is a
+  different question ("what do you wish you had practised"); never sum the
+  two kinds.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, event, created_at,
+         (metadata #>> '{}')::jsonb m
+  from pro_events
+  where username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+    and created_at >= :from and created_at < :to + interval '1 day'
+    and event in ('interview_debrief_shown', 'interview_debrief_submitted', 'interview_debrief_skipped')
+)
+select count(distinct pid) filter (where event = 'interview_debrief_shown')     as shown,
+       count(distinct pid) filter (where event = 'interview_debrief_submitted') as submitted,
+       count(distinct pid) filter (where event = 'interview_debrief_submitted' and m->>'consent' = 'true') as submitted_consent,
+       count(distinct pid) filter (where event = 'interview_debrief_skipped')   as skipped
+from ev;
+
+-- the rows (service role): what came up, by company, quotable or not
+select created_at::date, context->>'company' as company, context->>'outcome' as outcome,
+       quote_consent, char_length(message) as len
+from feedback
+where context->>'kind' = 'interview_debrief' and created_at >= :from
+order by created_at;
+```
