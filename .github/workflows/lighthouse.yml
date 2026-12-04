@@ -12,22 +12,35 @@
 #
 # Reports stay private: upload target is `filesystem`, kept as a workflow
 # artifact. temporary-public-storage is never used (its reports are public).
+# When (2026-12-02, Actions minutes before the repo goes private): daily at
+# 04:10 UTC on main's HEAD — the commit deploy-prod.yml ships — plus by hand.
+# It no longer runs on every PR that touches src/, scripts/ or public/: that
+# was 253 runs at ~8 billed minutes in 14 days, the largest line on the bill.
+# It still runs on a PR that changes the gate itself (lighthouserc.json, the
+# baseline, scripts/lighthouse/**, this file), so a baseline edit is proven
+# before it merges. main is built and served exactly as before (not fetched
+# from https://sqlquest.app), so the numbers stay comparable with the
+# baseline. A scheduled failure opens or comments one issue labelled
+# `lighthouse`: no PR shows the result any more, so the issue is the signal.
+#
 # tests/lighthouse-ci.test.js pins all of the above.
 name: Lighthouse
 
 on:
+  schedule:
+    - cron: '10 4 * * *'
+  workflow_dispatch:
   pull_request:
     branches: [main]
     paths:
-      - 'src/**'
-      - 'scripts/**'
-      - 'public/**'
       - 'lighthouserc.json'
+      - 'scripts/lighthouse/**'
+      - 'scripts/lighthouse-baseline.txt'
       - '.github/workflows/lighthouse.yml'
-  workflow_dispatch:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: lighthouse-${{ github.ref }}
@@ -61,3 +74,25 @@ jobs:
           path: lhci-reports/
           retention-days: 14
           if-no-files-found: warn
+
+      - name: Report a scheduled failure as an issue
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          title="Lighthouse daily run failed"
+          gh label create lighthouse --color 5319E7 --description "Daily Lighthouse CI (lighthouse.yml)" 2>/dev/null || true
+          {
+            echo "Run: $RUN_URL ($(date -u +%Y-%m-%dT%H:%MZ)), main at ${GITHUB_SHA}."
+            echo "A NEW failure is a regression merged since the last green run; a STALE line means a page was fixed — delete it from scripts/lighthouse-baseline.txt."
+            echo
+            if [ -f lhci-reports/summary.md ]; then head -c 60000 lhci-reports/summary.md; else echo "No summary: the job failed before the gate ran. Read the run log."; fi
+          } > lighthouse-report.md
+          existing=$(gh issue list --label lighthouse --state open --search "\"$title\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file lighthouse-report.md
+          else
+            gh issue create --title "$title" --label lighthouse --body-file lighthouse-report.md
+          fi

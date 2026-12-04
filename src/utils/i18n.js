@@ -1295,6 +1295,23 @@ const TRANSLATIONS = {
       approachNote: 'A live round is judged on the explanation too. Saved with your answer.',
       approachReview: 'Your explanations',
     },
+    // The interview debrief (flag interviewDebrief, 2026-12-02): one inline
+    // card after a passed / failed click on the outcome note. The consent
+    // line is its own, default off, and offers nothing in exchange
+    // (src/utils/interview-debrief.js).
+    interviewDebrief: {
+      title: 'What did they ask?',
+      sub: 'The question or task, in your own words. Even a rough version helps the next person preparing for the same screen.',
+      placeholder: 'e.g. "Monthly active users from an events table, then the share who bought within 7 days."',
+      companyLabel: 'Interview:',
+      consent: 'You can quote this on SQL Quest without my name',
+      consentHelp: 'Off by default. Nothing changes in your account either way.',
+      send: 'Send',
+      sending: 'Sending…',
+      skip: 'Skip',
+      thanks: 'Thank you. The founder reads every one of these himself.',
+      error: 'It did not send. Try again in a moment.',
+    },
     authErrors: {
       resetSessionFailed: 'We could not start the password reset. Open the link from the email again; if it keeps failing, request a new one with "Forgot password".',
       resetLinkExpired: 'This password reset link has expired or was already used. Request a new one with "Forgot password".',
@@ -2404,6 +2421,19 @@ const TRANSLATIONS = {
       approachLoading: 'Okunuyor…',
       approachNote: 'Canlı turda anlatım da değerlendirilir. Cevabınla birlikte kaydedilir.',
       approachReview: 'Anlatımların',
+    },
+    interviewDebrief: {
+      title: 'Ne sordular?',
+      sub: 'Soruyu ya da görevi kendi cümlelerinle yaz. Kabaca bile olsa, aynı mülakata hazırlanan bir sonraki kişiye yardımı olur.',
+      placeholder: 'ör. "Bir events tablosundan aylık aktif kullanıcılar, sonra 7 gün içinde satın alanların oranı."',
+      companyLabel: 'Mülakat:',
+      consent: 'Bunu SQL Quest\'te adımı vermeden alıntılayabilirsin',
+      consentHelp: 'Varsayılan olarak kapalı. İşaretlesen de işaretlemesen de hesabında hiçbir şey değişmez.',
+      send: 'Gönder',
+      sending: 'Gönderiliyor…',
+      skip: 'Geç',
+      thanks: 'Teşekkürler. Kurucu bunların her birini kendisi okuyor.',
+      error: 'Gönderilemedi. Birazdan tekrar dene.',
     },
     authErrors: {
       resetSessionFailed: 'Şifre sıfırlama oturumu kurulamadı. Linki email\'den tekrar tıkla; eğer aynı hata sürerse "Şifremi unuttum" ile yeni bir link iste.',

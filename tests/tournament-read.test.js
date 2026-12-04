@@ -106,7 +106,12 @@ describe('tournament-read.sql — source guards', () => {
 const LAUNCH = "timestamptz '2026-12-12 00:00+00'";
 const runnable = (q) => q.split(LAUNCH).join("(now() - interval '60 days')");
 const T0 = 40 * 24; // hours ago: every eligible person's t0
-const at = (hAfterT0, t0 = T0) => `now() - interval '${t0 - hAfterT0} hours'`;
+// Every time is anchored to 06:00 UTC of today, never to now(): second_7d
+// compares UTC calendar days, so a now()-relative t0 put a person's "+3 h"
+// on the next day whenever the suite ran after ~21:00 UTC, and query 1
+// read 100 instead of 66.7 (main CI, 2026-12-03 21:29 UTC).
+const ANCHOR = "(date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC' + interval '6 hours')";
+const at = (hAfterT0, t0 = T0) => `${ANCHOR} - interval '${t0 - hAfterT0} hours'`;
 const row = (event, reason, username, when, meta) =>
   `('${event}', '${reason}', ${username ? `'${username}'` : 'null'}, ${when}, '${JSON.stringify(meta)}'::jsonb)`;
 const base = { tz: 'Europe/Berlin', landingSrc: 'search:bing' };

@@ -338,6 +338,21 @@ window.FEATURE_FLAGS = {
     // webhook — check the first `pro_trial_started` by hand. Ledger: "a
     // 7-day trial at checkout"; `false` restores pay-now.
     checkoutTrial: true,
+    // India pays now, with no trial (orchestrator decision 2026-11-30 —
+    // docs/agent/fleet/orchestrator-decisions.md, "India gets a pay-now
+    // checkout with no trial"). A `priceRegion` IN person sees no "7 days
+    // free" card and no trial terms, and the click asks Stripe for no trial
+    // (payNowRegion in src/utils/checkout-session.js). Why: 0 of 10
+    // India-priced checkouts completed with the trial on (W49 scorecard) — a
+    // trial needs a later off-session charge, which Indian card mandates
+    // refuse. Everyone else keeps the trial. MONEY FLAG: dark until the
+    // founder's written go (A1 REVISE on #499, 2026-12-01). The flip PR sets
+    // this flag AND the function secret INDIA_PAY_NOW=true, which is what
+    // makes create-checkout-session drop an IN trial
+    // (supabase/functions/_shared/india-pay-now.ts); unset, a deploy of the
+    // function changes nothing. Ledger: "India pays now, no trial"; metric
+    // `india_checkout_completion`.
+    indiaPayNow: false,
 
     // ── The Pro modal: plans above the fold (2026-10-08, PLAN item 2) ────
     // A/B by aid (src/utils/modal-layout.js): `plans_first` shows the plan
@@ -794,6 +809,32 @@ window.FEATURE_FLAGS = {
     // src/utils/pilot-code.js; ledger "pilot seat codes"; metric
     // pilot_activation.
     pilotCodes: false,
+
+    // ── The first step after checkout (2026-12-01) ────────────────────────
+    // A registered person back from Stripe Checkout (?payment=success, or the
+    // plan-click breadcrumb / a trial started in the last 24 h, and the
+    // SERVER record says Pro) sees one skippable screen: what Pro opens, for
+    // a trial the end date + price + "cancel from Manage plan", and ONE next
+    // step from their record (the company's mock or first Pro question, a
+    // timed mock before a date, else a Hard on their strongest skill). While
+    // the webhook is in flight: "Pro is being switched on…". Once per
+    // account (`userData.proWelcome`). No price, plan, trial or gate change;
+    // never grants Pro. src/utils/pro-welcome.js; tests/pro-welcome.test.js.
+    // Events pro_welcome_shown / _clicked / _closed. DARK on merge; flips in
+    // its own PR (flag-queue row 25). Ledger "the first step after
+    // checkout"; metric pro_welcome.
+    proWelcomeStep: false,
+
+    // The interview debrief (2026-12-02, lane R1). After a `passed` or
+    // `failed` click on the interview-outcome-note link, one inline,
+    // skippable card asks "What did they ask?" with the quote-consent box
+    // (default off) and writes a feedback row (kind interview_debrief,
+    // trigger outcome_note). Activation, not money: no price, plan, trial or
+    // gate. DARK — flag-queue row 26. src/utils/interview-debrief.js; ledger
+    // "the interview debrief"; metric interview_debrief. When it flips, the
+    // founder runs interview-outcome-note with `&debrief=1` so the email says
+    // the one question follows.
+    interviewDebrief: false,
   },
 };
 
