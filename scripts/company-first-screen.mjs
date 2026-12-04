@@ -31,6 +31,9 @@
 
 import { freeSolvesLabel } from '../src/utils/display-count.js';
 import { COMPANY_INTERVIEWS, SOURCED_FORMATS } from '../src/data/company-interviews.js';
+import { archetypeForCompany } from '../src/data/interview-archetypes.js';
+import { companySetFreeIds } from '../src/utils/free-tier-boundary.js';
+import { COMMITTED_ARCHETYPES, committedFlag } from './committed-archetypes.mjs';
 
 /** The page data for a key: a generated page's entry, an older page's sourced
  *  format, or (an older general page, Wise) just the name its config carries. */
@@ -315,7 +318,7 @@ const codeBlock = (sql, markLine = 0) => `<pre class="fm" style="margin:14px 0 0
 }</pre>`;
 
 /** The block for one company, or '' when it has none. `f` is the page's facts(). */
-export function firstScreenBlock(key, f, d = pageData(key)) {
+export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITTED_ARCHETYPES, gateOn = committedFlag('companySetGate')) {
   const cfg = FIRST_SCREENS[key];
   if (!cfg || !d || !f || !f.first) return '';
   const src = cfg.sourceKey ? d.sources && d.sources[cfg.sourceKey] : null;
@@ -324,6 +327,11 @@ export function firstScreenBlock(key, f, d = pageData(key)) {
   const door = encodeURIComponent(cfg.src);
   const name = esc(d.name);
   const lockedHard = f.hard - f.previews;
+  // A signed set (the committed registry) under the company-set gate (the
+  // committed `companySetGate`): the company view frees its first few and Pro
+  // opens the rest, Easy and Medium included — not only the Hard past the
+  // previews (2026-12-04, the Stripe flip). Gate off: nothing is walled there.
+  const signedFree = gateOn && archetypeForCompany(d.name, archetypes) ? companySetFreeIds(f.ordered || [], d.name, archetypes).size : 0;
   const first = cfg.firstId ? (f.ordered || []).find(c => c.id === cfg.firstId) : f.first;
   if (!first) throw new Error(`[first-screen] ${key}: first question ${cfg.firstId} is not in the ${d.name} set`);
   const q1 = `/app/?challenge=${first.id}&amp;src=${door}`;
@@ -339,7 +347,7 @@ export function firstScreenBlock(key, f, d = pageData(key)) {
     <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.firstLabel || 'Question 1')}:</strong> <a href="${q1}" data-track="cta_first_question" style="color:#c084fc;">${esc(first.title)}</a> (${esc(first.difficulty)}): ${esc(cfg.firstMeasures)}</p>${cfg.setLink ? `
     <p style="${row}"><strong style="color:#e2e8f0;">The set:</strong> <a href="${set}" data-track="cta_first_set" style="color:#c084fc;">all ${f.n} ${name}-tagged challenges in the app</a> (${f.easy ? `${f.easy} Easy, ` : ''}${f.medium} Medium, ${f.hard} Hard), picked because their SQL matches the shapes the sources report, not questions ${name} has asked.</p>` : ''}
     <p style="${row}"><strong style="color:#e2e8f0;">Readiness:</strong> <a href="${readiness}" data-track="cta_first_readiness" style="color:#c084fc;">the ${name} readiness test</a>, ten questions, no sign-up, scored against this set's skill mix.</p>
-    <p style="${row}border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this interview:</strong> ${cfg.proText ? cfg.proText(f, name) : `the ${lockedHard} Hard questions in this set past the free preview, all ${esc(f.bank)} questions without the stop at ${esc(freeSolvesLabel())}, and the full mock interview bank.`}${mock ? ` Closest to this interview: <a href="${mock}" data-track="cta_first_mock" style="color:#c084fc;">${esc(cfg.mock.label)} (Pro)</a>, ${esc(cfg.mock.note)}` : ''}</p>
+    <p style="${row}border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this interview:</strong> ${cfg.proText ? cfg.proText(f, name) : `${signedFree ? `the other ${f.n - signedFree} questions of the ${f.n} in the ${name} set (its first ${signedFree} are free)` : `the ${lockedHard} Hard questions in this set past the free preview`}, all ${esc(f.bank)} questions without the stop at ${esc(freeSolvesLabel())}, and the full mock interview bank.`}${mock ? ` Closest to this interview: <a href="${mock}" data-track="cta_first_mock" style="color:#c084fc;">${esc(cfg.mock.label)} (Pro)</a>, ${esc(cfg.mock.note)}` : ''}</p>
   </div>
 
   <div data-first-screen-debug="true" style="margin-top:28px;max-width:820px;padding:20px 22px;border:1px solid rgba(124,58,237,.22);border-radius:14px;background:rgba(124,58,237,.05);">

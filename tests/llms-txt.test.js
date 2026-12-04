@@ -24,8 +24,10 @@ import os from 'node:os';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { buildLlmsTxt, ENTRY_POINTS, FEATURED_COMPANIES, BUYER_QUESTIONS } from '../scripts/build-llms-txt.js';
+import { buildLlmsTxt, ENTRY_POINTS, FEATURED_COMPANIES, BUYER_QUESTIONS, andList } from '../scripts/build-llms-txt.js';
 import { lintLlmsTxt, parseLlmsTxt } from '../scripts/llms-txt-spec.mjs';
+import { COMMITTED_ARCHETYPES } from '../scripts/committed-archetypes.mjs';
+import { archetypeMemberCompanies } from '../src/data/interview-archetypes.js';
 import { CANONICAL_SKILLS } from '../src/utils/skill-calc.js';
 import { bankCountLabel, freeTierSentence } from '../src/utils/display-count.js';
 import { FREE_SOLVE_QUOTA, COMPANY_SET_FREE_COUNT } from '../src/utils/free-tier-boundary.js';
@@ -134,6 +136,21 @@ describe('counts match the bank (recomputed independently)', () => {
   // gate reads and the signed sets' free three — and is bound to the flags in
   // both states: never a count of free challenges once the quota is on, never
   // the quota before it.
+  it('the timed-mock answer names the signed members\' mocks from the committed registry', () => {
+    const members = COMMITTED_ARCHETYPES.flatMap(a => a.members);
+    const b = BUYER_QUESTIONS.find(x => x.q === 'Where can I take a timed SQL mock interview online?');
+    expect(b.a).toContain(`the company mocks (${members.map(m => m.company).join(', ')}) are Pro`);
+    expect(b.paths).toEqual(['/sql-mock-interview/', ...members.map(m => `/${m.pageSlug}-sql-interview/`)]);
+    expect(text).toContain(`the company mocks (${members.map(m => m.company).join(', ')}) are Pro`);
+  });
+
+  it('lists names the way a sentence does', () => {
+    expect(andList(['Capital One'])).toBe('Capital One');
+    expect(andList(['Capital One', 'Revolut'])).toBe('Capital One and Revolut');
+    expect(andList(['Capital One', 'Revolut', 'Stripe'])).toBe('Capital One, Revolut and Stripe');
+    expect(text).not.toMatch(/ and [A-Z][a-z]+ and /);
+  });
+
   it('states the free tier the flags describe', () => {
     const { freeQuota, companySetGate } = freeTierFlags();
     const free = facts.freeChallengeCount;
@@ -144,7 +161,10 @@ describe('counts match the bank (recomputed independently)', () => {
     } else {
       expect(text).not.toContain(`${FREE_SOLVE_QUOTA} free challenge solves`);
     }
-    if (companySetGate) expect(text).toContain(`Capital One and Revolut company sets the first ${COMPANY_SET_FREE_COUNT} are free to try`);
+    // The signed sets as the committed flags decide them (Stripe from 2026-12-04).
+    const signed = archetypeMemberCompanies(COMMITTED_ARCHETYPES);
+    expect(signed).toContain('Capital One');
+    if (companySetGate) expect(text).toContain(`In the ${andList(signed)} company sets the first ${COMPANY_SET_FREE_COUNT} are free to try`);
     else expect(text).not.toMatch(/company sets the first \d+ are free/);
   });
 

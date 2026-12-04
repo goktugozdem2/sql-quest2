@@ -103,7 +103,7 @@ Each comparison page quotes competitor prices and features from that site's own 
 
 **Pricing**
 
-- **Free** (no account needed to start): the Coach and placement check, 10 challenge solves (any Easy or Medium, or a Hard preview; sector tracks included), the lessons, the warm-ups, the daily challenge, Skillmap, daily streaks, weekly report, basic mock interviews, and a daily allowance of AI tutor calls. Solved challenges stay open. In the Capital One and Revolut company sets the first 3 are free to try, and they count toward the 10.
+- **Free** (no account needed to start): the Coach and placement check, 10 challenge solves (any Easy or Medium, or a Hard preview; sector tracks included), the lessons, the warm-ups, the daily challenge, Skillmap, daily streaks, weekly report, basic mock interviews, and a daily allowance of AI tutor calls. Solved challenges stay open. In the Capital One, Revolut and Stripe company sets the first 3 are free to try, and they count toward the 10.
 - **Pro**: $29/month or $99/year. Opens every challenge past the free solves — all 300+, including all 90 Hard challenges — the full Mock Interview bank, AI tutor access without the free tier's daily cap, all Daily difficulties, the full Warm-Up bank, the 30-Day Challenge, and priority support. Payment via Stripe, cancel anytime, progress is kept either way.
 - **Refunds**: 7-day full refund on Monthly and Annual. Full terms: https://sqlquest.app/refund/
 
@@ -138,7 +138,7 @@ SQL Quest is built for people who want to pass their SQL interviews and get the 
 - [Is there a SQL practice site with an AI tutor that explains my mistakes?](https://sqlquest.app/): In the app a wrong query gets a diagnosis that names the gap (missing rows, wrong values, wrong grain), and the AI tutor reads that diagnosis before it answers; the second page explains why a fixed expected result matters when an AI explains your SQL. Also: https://sqlquest.app/vs-chatgpt/
 - [How do I prepare for a Revolut data analyst SQL interview?](https://sqlquest.app/revolut-sql-interview/): The rounds candidates report, with dated sources, a tagged practice set on a neobank ledger and a timed mock.
 - [Where can I practice SQL for a Meta data scientist interview?](https://sqlquest.app/meta-sql-interview/): Meta-tagged practice problems on product-analytics tables.
-- [Where can I take a timed SQL mock interview online?](https://sqlquest.app/sql-mock-interview/): A timed SQL mock in the browser: one clock, a limit per question, your rows checked and a score at the end. One mock is free; the company mocks (Capital One, Revolut) are Pro. Also: https://sqlquest.app/capital-one-sql-interview/ , https://sqlquest.app/revolut-sql-interview/
+- [Where can I take a timed SQL mock interview online?](https://sqlquest.app/sql-mock-interview/): A timed SQL mock in the browser: one clock, a limit per question, your rows checked and a score at the end. One mock is free; the company mocks (Capital One, Revolut, Stripe) are Pro. Also: https://sqlquest.app/capital-one-sql-interview/ , https://sqlquest.app/revolut-sql-interview/ , https://sqlquest.app/stripe-sql-interview/
 - [How do I find my weak areas in SQL?](https://sqlquest.app/sql-interview-readiness-test/): Ten questions, no signup: a Skillmap across the nine skills and the one to fix first; or a five-minute adaptive level quiz. Also: https://sqlquest.app/sql-quiz/
 - [Is there a 2-week SQL interview prep plan?](https://sqlquest.app/sql-interview-prep-plan/): A 2-week plan, day by day: one of the nine SQL skills a day with questions linked for each, a readiness test first and a timed mock near the end; the interview hub has every company page. Also: https://sqlquest.app/sql-interview-prep/
 - [Where do I practice SQL after a bootcamp, to get interview-ready?](https://sqlquest.app/after-bootcamp/): For bootcamp graduates: interview-level questions and the Coach that finds the gap the course left.
@@ -149,7 +149,7 @@ SQL Quest is built for people who want to pass their SQL interviews and get the 
 - [Capital One](https://sqlquest.app/capital-one-sql-interview/): 25 tagged challenges, a set authored for it (the first 3 free to try) and a timed mock screen (Pro)
 - [Revolut](https://sqlquest.app/revolut-sql-interview/): 38 tagged challenges, a set authored for it (the first 3 free to try) and a timed mock screen (Pro)
 - [Wise](https://sqlquest.app/wise-sql-interview/): 16 tagged challenges
-- [Stripe](https://sqlquest.app/stripe-sql-interview/): 48 tagged challenges
+- [Stripe](https://sqlquest.app/stripe-sql-interview/): 48 tagged challenges, a set authored for it (the first 3 free to try) and a timed mock screen (Pro)
 - [PayPal](https://sqlquest.app/paypal-sql-interview/): 16 tagged challenges
 - [Monzo](https://sqlquest.app/monzo-sql-interview/): 16 tagged challenges
 - [Chime](https://sqlquest.app/chime-sql-interview/): 16 tagged challenges
