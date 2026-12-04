@@ -90,8 +90,7 @@ export function companySetOrder(scoped) {
  * registry, so a flagged member (Stripe, #549) counts once its flag is on.
  */
 export function companyAuthoredSet(scoped, company, archetypes) {
-  const hit = archetypeForCompany(company, archetypes);
-  const dataset = hit && typeof hit.archetype?.dataset === 'string' ? hit.archetype.dataset : '';
+  const dataset = archetypeForCompany(company, archetypes)?.archetype?.dataset;
   if (!dataset) return [];
   return (Array.isArray(scoped) ? scoped : []).filter(c => c && c.dataset === dataset);
 }
@@ -104,7 +103,10 @@ export function companyAuthoredSet(scoped, company, archetypes) {
  */
 export function companySetFreeIds(scoped, company = null, archetypes) {
   const authored = company ? companyAuthoredSet(scoped, company, archetypes) : [];
-  return new Set(companySetOrder(authored.length ? authored : scoped).slice(0, COMPANY_SET_FREE_COUNT).map(c => c.id));
+  // Deduped by id: the bank can hold a challenge twice (an HMR reload
+  // appends sector-challenges.js again), and a duplicate must not take a slot.
+  const ids = [...new Set(companySetOrder(authored.length ? authored : scoped).map(c => c.id))];
+  return new Set(ids.slice(0, COMPANY_SET_FREE_COUNT));
 }
 
 function idSet(solved) {

@@ -4858,7 +4858,15 @@ that needs its own path — the current rule is written down in the handler.
     ones; `setPosition` stays the place in the whole tagged list, so a
     `company_set` row with `setPosition` 1–3 for Revolut is new from this
     merge (before it, 1–3 never walled). Capital One rows do not move.
-  - **Read** 2027-01-08 (merge + ~5 weeks; Revolut arrivals are few),
+  - **The plan card follows the gate (review of #552).** `buildPracticePlan`
+    keeps, for a non-Pro person, only what a signed company's view opens
+    (the free three + anything solved): Revolut's Today 275/277/300 →
+    300/301/303; Capital One's warm Today 276/278/288 → 276/277 (278 and 288
+    were walled in its view too), and its "N a day" now divides 3, not 19;
+    Stripe's Today becomes 360/361/362 at its flip (its card-ledger leads are
+    walled). Watch `plan_item_started` for Capital One / Revolut targets: a
+    free person who has solved the three now sees no plan card.
+  - **Read** 2027-01-01 (merge + 28 days, the ledger's rule),
     Revolut arrivals only, by `aid`, before/after the merge date: first
     solve on an authored question (300-311) among those who solve
     anything, set-wall reach, plan click after the wall.
@@ -4870,7 +4878,7 @@ that needs its own path — the current rule is written down in the handler.
     payment in the window → the card-ledger warm-ups were doing on-ramp
     work the Medium 301/303 cannot; put a neobank Easy in front (author
     one) rather than revert. n < 15 Revolut arrivals → UNREADABLE,
-    extend to 2027-02-08.
+    extend 28 days to 2027-01-29.
 
 ### the interview-prep goal meets the wall at step 4 (free-tier boundary M2)
 

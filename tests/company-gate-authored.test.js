@@ -28,7 +28,11 @@
 // "the first 3 of the 38", "every 'first N of the M' …" failed on
 // revolut-sql-interview; with app.jsx's companyGateFreeIds call dropping
 // `companyFilter`, "both free-id call sites in app.jsx pass the company"
-// failed.
+// failed. After the review (same day): with the dedupe in companySetFreeIds
+// removed, "Stripe (#549, merged dark) …" failed (a doubled 360 took two
+// slots); with the guide's end button back on "Monthly Spend Per Account",
+// "'Revolut question 1' is the curriculum-first of the free three" failed;
+// the short-set copy breaks are noted at their describe.
 
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
@@ -37,8 +41,10 @@ import { fileURLToPath } from 'node:url';
 import {
   COMPANY_SET_FREE_COUNT, companyAuthoredSet, companySetFreeIds, companySetGate, companySetOrder,
 } from '../src/utils/free-tier-boundary.js';
-import { INTERVIEW_ARCHETYPES, archetypeForCompany } from '../src/data/interview-archetypes.js';
-import { loadBank } from '../scripts/build-company-pages.mjs';
+import { INTERVIEW_ARCHETYPES, SIGNED_INTERVIEW_ARCHETYPES, archetypeForCompany } from '../src/data/interview-archetypes.js';
+import { loadBank, practiceSentence, freeSetAnswer } from '../scripts/build-company-pages.mjs';
+import { companyFirstQuestion } from '../src/utils/company-first-question.js';
+import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -131,12 +137,21 @@ describe('the live bank', () => {
     }
   });
 
-  it('Stripe, signed on finans_payments, would free its own first three; on main it is unchanged', () => {
+  it('Stripe (#549, merged dark): its signed set frees 360, 361, 362; while the flag is off, unchanged', () => {
     const scoped = tagged('Stripe');
     expect(ids(companySetFreeIds(scoped))).toEqual([174, 175, 176]);
-    expect(ids(companySetFreeIds(scoped, 'Stripe'))).toEqual([174, 175, 176]); // not signed on main
-    const withSet = [...scoped, C(360, 'Easy', 'finans_payments'), C(361, 'Medium', 'finans_payments'), C(362, 'Medium', 'finans_payments'), C(368, 'Hard', 'finans_payments')];
+    expect(ids(companySetFreeIds(scoped, 'Stripe'))).toEqual([174, 175, 176]); // stripeInterviewSet off: not live
+    // The registry as signed — what the live one becomes when the flag flips.
+    expect(ids(companySetFreeIds(scoped, 'Stripe', SIGNED_INTERVIEW_ARCHETYPES))).toEqual([360, 361, 362]);
+    // A fixture top-up adds only the ids the bank lacks; a duplicate of a
+    // real row must never take a free slot (review of #552, item 2).
+    const want = [C(360, 'Easy', 'finans_payments'), C(361, 'Medium', 'finans_payments'), C(362, 'Medium', 'finans_payments'), C(368, 'Hard', 'finans_payments')];
+    const have = new Set(scoped.map(c => c.id));
+    const withSet = [...scoped, ...want.filter(c => !have.has(c.id))];
     expect(ids(companySetFreeIds(withSet, 'Stripe', WITH_STRIPE))).toEqual([360, 361, 362]);
+    const doubled = [...withSet, ...want];
+    expect(ids(companySetFreeIds(doubled, 'Stripe', WITH_STRIPE))).toEqual([360, 361, 362]);
+    expect(companySetFreeIds(doubled, 'Stripe', WITH_STRIPE).size).toBe(COMPANY_SET_FREE_COUNT);
   });
 
   it('a company that is not signed keeps the whole set\'s first three', () => {
@@ -174,5 +189,48 @@ describe('the app and the pages say the same free three', () => {
         }
       }
     }
+  });
+});
+
+// Review of #552, item 3: the Revolut guide called 275 "question 1" and sent
+// readers into the company view, where 275 is walled. Every "Revolut question
+// 1" title on it is the banner's pick from the authored free three.
+describe('the Revolut guide names the question the company view opens', () => {
+  it('"Revolut question 1" is the curriculum-first of the free three', () => {
+    const pick = companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: tagged('Revolut'), setGateOn: true, company: 'Revolut' });
+    expect(pick.id).toBe(300);
+    const html = read('src/blog/revolut-data-analyst-sql-screen.html');
+    const named = [...html.matchAll(/Revolut question 1[,:] ([^<→]+?)\s*(?:<|→)/g)].map(m => m[1].trim());
+    expect(named.length).toBeGreaterThanOrEqual(2);
+    for (const t of named) expect(t).toBe(pick.title);
+  });
+});
+
+// Review of #552, item 4: a signed set with fewer than three authored
+// challenges frees fewer, and the page says the real number. Proven by a
+// deliberate break: with `signedFreeCount` returning COMPANY_SET_FREE_COUNT
+// always, both tests below failed ("first 3" where the gate frees 2 and 1).
+describe('the page states the real free count of a short authored set', () => {
+  const REG = [{ id: 'fixture', dataset: 'acme_ledger', members: [{ company: 'Acme' }] }];
+  const generic = [C(1, 'Easy', 'ecommerce'), C(2, 'Easy', 'ecommerce'), C(3, 'Medium', 'ecommerce')];
+  const f = (ordered) => ({ ordered, n: ordered.length, bank: '300+', previews: 0 });
+
+  it('two authored: the gate frees 2 and both sentences say 2', () => {
+    const scoped = [...generic, C(50, 'Easy', 'acme_ledger'), C(51, 'Medium', 'acme_ledger')];
+    expect(ids(companySetFreeIds(scoped, 'Acme', REG))).toEqual([50, 51]);
+    expect(practiceSentence({ slug: 'acme', name: 'Acme', bank: '300+', archetypes: REG, scoped }))
+      .toMatch(/In the app's Acme set the first 2 are free to try\.$/);
+    expect(freeSetAnswer({ name: 'Acme' }, f(scoped), REG))
+      .toMatch(/^In the app's Acme set the first 2 are free to try, and they count toward/);
+  });
+
+  it('one authored: "the first one is free", "it counts"; three or more: "the first 3"', () => {
+    const one = [...generic, C(50, 'Easy', 'acme_ledger')];
+    expect(practiceSentence({ slug: 'acme', name: 'Acme', bank: '300+', archetypes: REG, scoped: one }))
+      .toMatch(/the first one is free to try\.$/);
+    expect(freeSetAnswer({ name: 'Acme' }, f(one), REG)).toMatch(/the first one is free to try, and it counts toward/);
+    const four = [...one, C(51, 'Easy', 'acme_ledger'), C(52, 'Medium', 'acme_ledger'), C(53, 'Medium', 'acme_ledger')];
+    expect(practiceSentence({ slug: 'acme', name: 'Acme', bank: '300+', archetypes: REG, scoped: four }))
+      .toMatch(/the first 3 are free to try\.$/);
   });
 });

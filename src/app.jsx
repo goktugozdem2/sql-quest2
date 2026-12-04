@@ -19291,6 +19291,7 @@ CRITICAL RULES:
         skillLevels: calculateSkillLevelsFromPerformance(),
         solvedIds: solvedChallenges,
         daysLeft: daysUntil(prepTarget.date, Date.now()),
+        isPro,
       });
       if (plan.today.length) ch = bank.find(c => c.id === plan.today[0].id) || null;
     } catch (_) { /* fall through to the curriculum */ }
@@ -36942,6 +36943,7 @@ RULES:
                   skillLevels: calculateSkillLevelsFromPerformance(),
                   solvedIds: solvedChallenges,
                   daysLeft: daysUntil(prepTarget.date, Date.now()),
+                  isPro,
                 });
                 if (!plan.today.length) return null;
                 const openPlanItem = (item) => {
