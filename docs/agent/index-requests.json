@@ -392,6 +392,174 @@
       "date": "2026-12-01T00:37:00Z",
       "by": "laptop-orchestrator",
       "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/aggregation/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:10:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/subqueries/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:12:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/learn-sql-for-beginners/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:14:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/learn-sql/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:16:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-cheat-sheet/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:18:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-tutorial/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:20:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/sql-joins-explained/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:22:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/sql-running-total/",
+      "engine": "gsc",
+      "date": "2026-12-02T07:24:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/time-series-sql-hardware-interviews/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:29:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/what-is-a-cte-in-sql/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:31:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/where-vs-having/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:32:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/window-functions-tutorial/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:33:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/practice-sql-no-setup/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:35:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-cte-vs-subquery/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:36:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-find-duplicates/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:38:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-interview-questions-data-analyst/",
+      "engine": "gsc",
+      "date": "2026-12-03T07:39:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/turkce-sql-ogren/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:28:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/best-sql-practice-sites/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:29:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:30:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/case-when/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:31:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/date-functions/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:32:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/joins/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:33:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/null-handling/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:34:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/ranking-functions/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:35:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
     }
   ],
   "unrecorded": [

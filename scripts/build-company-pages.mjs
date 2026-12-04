@@ -337,7 +337,7 @@ export const SOURCED_SLUGS = new Set([
   ...Object.keys(SOURCED_FORMATS), // older pages given a sourced format section
 
   'capital-one', // dated Blind reports 2021-2025 + prep guides Aug 2025 - Feb 2026
-  'revolut',     // interviewquery guide, 27 candidate reports stamped Q3 2026
+  'revolut',     // interviewquery guide (27 reports, Q3 2026) + PracHub Feb 2026 and The Loop Apr 2026 accounts (re-read 2026-12-02)
 ]);
 
 export function provenanceBlock({ slug, name }) {
@@ -367,7 +367,9 @@ export function withSourcedFormat(html, slug) {
   let at = out.indexOf('<section id="topics"');
   if (at < 0) at = out.indexOf('<section id="questions"');
   if (at < 0) return out;
-  const block = `<!-- company-format:start -->\n${formatSection(d, { accessed: d.accessed || '14 Sep 2026', role: d.role })}\n<!-- company-format:end -->\n`;
+  // `slug` lets an older page carry the case-round line too, when its entry
+  // has `caseRound` (Stripe, 2026-12-03); an entry without one gets nothing.
+  const block = `<!-- company-format:start -->\n${formatSection(d, { accessed: d.accessed || '14 Sep 2026', role: d.role, slug })}\n<!-- company-format:end -->\n`;
   return out.slice(0, at) + block + out.slice(at);
 }
 

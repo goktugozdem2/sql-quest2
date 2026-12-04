@@ -8,21 +8,20 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-01, scheduled run)
+### Today (G0, 2026-12-04, scheduled run)
 
-**Payers / 30 d fall to 1 on 12-02** (the 11-02 monthly leaves the window).
-W48: 0 first charges. **Deadline today:** the failing $29 subscriber's next
-Stripe retry is 12-01 13:38 UTC, and E1's note is unsent. `companyMilestoneCopy`
-(#474) is merged and still off.
+**2 payers / 30 d:** the Stripe-set trial converted to $29 monthly on 12-02
+(E1). The 12-10 call stands: missed, best case 2 plus any first purchase in
+6 days. An India-priced, interview-target clicker with 40 solves went to the
+trial path on 12-02, because `indiaPayNow` is still off, and left Stripe.
 
 | | Value | As of | Source |
 |---|---|---|---|
-| Payers / 30 d | **2**, falling to **1** on 12-02 | 2026-11-30 | D2 `scorecard-2026-W49.md` |
-| W48 money | 0 first charges, 2 trial starts, 5 checkout clickers, 31 modal | week to 11-29 | D2 |
-| New six-solvers (W48) | 20 (W47: 14), within noise | week to 11-29 | D2 |
-| Active subscribers | 4, MRR $49.58; 1 failing renewal (retry 12-01 13:38 UTC); 1 duplicate (W2) | 2026-11-30 | B2, A3 |
-| Days left | **69** (day 21 of 90) | | |
-| Next checkpoint | **2026-12-10: 4 payers / 30 d**, 9 days away, needs 3 new payments | | objectives.md |
+| Payers / 30 d | **2** (11-21 annual; 12-02 monthly after trial) | 2026-12-03 | E1 |
+| $29 renewal | next retry 12-05 13:38 UTC | 2026-12-03 | E1 |
+| India clicks on the trial path since #499 | 1 (12-02, left after ~10 min) | 2026-12-03 | E1 |
+| Days left | **66** (day 24 of 90) | | |
+| Next checkpoint | **2026-12-10: 4**: missed, best case 2 | | objectives.md |
 
 ### The gap
 
@@ -124,7 +123,7 @@ a read date. G0 closes a bet only on its read.
 | 11 | Never promise the trial to someone who has already bought | L4 | #362 | no buyer sees a trial they cannot have | per PR | **merged 11-26** |
 | 13 | `freeQuota` 50/50 holdout on new visitors | L3 | #384 | returns and 6-in-7 up in the no-quota arm without money down | B1, halfway money 12-12, final 2027-01-02 | **merged 11-27; enrolling 11-28 → 12-25** |
 | 15 | Health Check: goal first, a roadmap back, company pages as the door | L1/L2 | #349 | company-door arrivals reach a plan | per PR | **merged 11-29; door needs `goalMeasure`** (A2) |
-| 16 | The 6-solve Pro ask names the person's company | L4 | #474 | modal → plan for interview_company people up from 6% | per PR | **merged 11-30; flag off** (12-02 row 3) |
+| 16 | The 6-solve Pro ask names the person's company | L4 | #474, #495 | modal → plan for interview_company people up from 6% | per PR | **ON 12-01** (A2 walked 11-30) |
 | 14 | A runnable starter on desktop empty-editor opens, 50/50 | L2 | #402, #408 | open → first run up on desktop | per `runnable_starter_split` | **ON 11-27** |
 | 12 | `challenge_left`: how an open with no run ends | L2 (instrument) | #287 | the 45% open → no-run loss gets a reason | B1, after 7 days | **merged 11-26** |
 
@@ -132,6 +131,7 @@ a read date. G0 closes a bet only on its read.
 
 | Date | Bet | Verdict | What it ruled out or proved |
 |---|---|---|---|
+| 2026-12-03 | Recover the 11-24 converted India trial (invoice link) | LOST (stop rule, 9 days unsent) | A founder-hand step that waits more than a week is lost money. The off-session India charge cannot work. The fixes for the next person are #355 and #499 (`indiaPayNow`). |
 | 2026-11-22 | `weakSkillNext` handoff (09-30) | MISS, reverted | The next-quest takers halved (51–58% → 26–34%) under it. One cause of the rate drop, but not all of it: the 10-05 cohort was under it and still reached six at 40%. |
 | 2026-11-22 | Activated-note email (09-12, 10-01) | closed by its own falsification | 80 mailed: 2 came back, 1 plan click, 0 paid. This segment is not mailed again. |
 | 2026-11-22 | Hero CTA arm "Test My SQL Skills" | MISS (B2) | 8.7% solved-one against control's 13.3%. |
@@ -174,6 +174,16 @@ a read date. G0 closes a bet only on its read.
 - **2026-12-01.** The GitHub MCP tools were retired. This PR is opened with
   `gh api` REST, and the run is otherwise unchanged. D2's W49 scorecard
   confirms payers / 30 d drops to 1 on 12-02.
+- **2026-12-02.** The founder's 11-30 send day cleared E1's queue: eight
+  notes went out about fifteen minutes apart, the $29 note before its
+  retry. The rows that stayed open are the ones that need Stripe
+  (India, W2, the invoice link) or a production write (A3-2).
+- **2026-12-03.** The miss-or-make call: missed, said 7 days ahead as the
+  brief requires. B2's row was not written, so the call used E1, A3 and
+  D2's dated counts. The 11-24 row closed under its stop rule.
+- **2026-12-04.** The Stripe trial converted, the first after-trial
+  conversion since the 11-21 annual. `indiaPayNow` is the one money action
+  left before 12-10, and its cost is now a named person, not a rate.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -192,6 +202,9 @@ a read date. G0 closes a bet only on its read.
 | 2026-11-29 | 2 first charges (30 d to 11-26) | 64 (11-22); runners halved | volume: the Bing family via `/sql-exercises/`; money: India checkout 0 of 10 | 4 | 1 not done (founder, day 5), 1 not due | `2026-11-30.md` |
 | 2026-11-30 | 2 first charges (30 d to 11-26) | 64 (11-22) | money: three named people wait on the founder; L4 build #474 | 3 | 1 shipped (weekly), 2 not done (founder), 1 not due | `2026-12-01.md` |
 | 2026-12-01 | 2 (→ 1 on 12-02) | 64 (11-22); new six-solvers W48 20 | money: the failing $29 subscriber (retry today), three founder items | 4 | 1 shipped (#474 merged), 1 not done (founder), 1 not due | `2026-12-02.md` |
+| 2026-12-02 | 1 (from 12-02) | 64 (11-22) | money: two charges inside 12-10; the call is tomorrow | 3 | 2 shipped ($29 note, flag ON), 1 not done (founder), 1 due 12-03 | `2026-12-03.md` |
+| 2026-12-03 | 1 | 64 (11-22) | the call: 12-10 missed (best case 2); reset read on 12-10 | 3 | 1 shipped (the call), 1 not written (B2), 1 not done (founder) | `2026-12-04.md` |
+| 2026-12-04 | 2 | 64 (11-22) | money: `indiaPayNow` still off (one India click lost to the trial path) | 3 | 1 half (trial read), 1 not done (founder), 1 due 12-10 | `2026-12-05.md` |
 
 ## Weekly
 

@@ -178,12 +178,13 @@ describe('the Snowflake first screen', () => {
 
   it('the frame cites only the dossier\'s dated sources, and states no format', () => {
     const dossier = read('../docs/reads/companies/snowflake.md');
-    expect(dossier).toMatch(/\| S3 \| DataDriven: Snowflake data engineer interview guide \| https:\/\/datadriven\.io\/companies\/snowflake\/interview \| last updated 2026-09-23 \|/);
-    expect(dossier).toMatch(/\| S4 \| GeeksforGeeks: Snowflake campus interview[^|]*\| https:\/\/www\.geeksforgeeks\.org\/\?p=1054489 \| last updated 2023-08-31 \|/);
-    expect(dossier).toMatch(/Read 2026-11-22 with WebFetch/);
-    expect(dossier).toMatch(/\*\*Earns more than the manager \(S3\)\.\*\*/);
-    expect(dossier).toMatch(/employees on at least one\s+project \(S4\)/);
-    expect(dossier).toMatch(/Ranking: nth \/ third-highest value — 2 of 2 \(S3, S4\)/);
+    // Dossier refreshed 2026-12-02: S3 re-read (publish date unchanged), S4
+    // carried from the 11-22 read the page cites; the two shapes keep their source.
+    expect(dossier).toMatch(/\| S3 \| DataDriven — Snowflake data engineer interview guide \| https:\/\/datadriven\.io\/companies\/snowflake\/interview \| last updated 2026-09-23/);
+    expect(dossier).toMatch(/### Carried from 2026-11-22[\s\S]*?\| S4 \| GeeksforGeeks — Snowflake campus interview[^|]*\| https:\/\/www\.geeksforgeeks\.org\/\?p=1054489 \| last updated 2023-08-31 \|/);
+    expect(dossier).toMatch(/\*\*Earns more than the manager \(S3\)/);
+    expect(dossier).toMatch(/\*\*Employees on at least one\s+project[^*]*\(S4\)\.\*\*/);
+    expect(dossier).toMatch(/Ranking: nth \/ second-highest value — 2 of 3 \([^)]*S3[^)]*S4\)/);
     const t = text(block);
     expect(t).toContain("DataDriven's Snowflake data engineer guide, updated 23 Sep 2026, read 22 Nov 2026");
     expect(t).toContain('a 2023 campus report on GeeksforGeeks, updated 31 Aug 2023, read 22 Nov 2026');

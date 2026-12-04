@@ -20,7 +20,8 @@ export const SOURCED_COMPANY_NAMES = new Set([
   "Meta",
   "Apple",
   "Wise",
-  "Shopify"
+  "Shopify",
+  "Stripe"
 ]);
 
 // The trap pages as the app reads them: slug, short name, mock reference(s)
