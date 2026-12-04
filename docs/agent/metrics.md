@@ -6460,6 +6460,72 @@ SELECT count(*) india_clickers,
 FROM clicks c;
 ```
 
+## `pro_welcome`
+
+**Do new Pro accounts start a Pro item in their first 24 hours?** Defined
+2026-12-01 in the PR that adds the flag (`proWelcomeStep`, dark), before
+any data. Ledger: "the first step after checkout".
+
+- **Population.** New Pro accounts: a username's FIRST `pro_trial_started`,
+  or its first `pro_purchase_completed` without `after_trial = true`
+  (`reason = 'stripe_webhook'`, the only money truth), in the window.
+  Internal usernames out (`^(test|qa_|fabletest|linktest|internalroutine|
+  sqlquest$|elena$)`). Webhook rows are real Stripe events, so the bot
+  filters do not apply; the client rows are joined by username.
+- **Primary.** Share of those accounts with a Pro item opened within 24 h
+  of the webhook row: `challenge_opened` whose `challengeId` is a Hard that
+  is not a free preview (11, 23, 24, 30, 50, 86 on 2026-12-01 — re-read
+  `freePreview` from src/data/challenges.js) or in a signed archetype set
+  (Capital One 275–284, Revolut 300–311), or `interview_started` with
+  `isFree` and `preview` false.
+- **Secondary.** `pro_welcome_shown` / `pro_welcome_clicked` by `nextKind`
+  and `choice` (rows exist only after the flip).
+- **Guardrails.** (1) cancellation scheduled within 24 h of the start
+  (`pro_trial_cancelled` with `scheduled = true`, by username); (2) trial →
+  paid on day 7 (`pro_purchase_completed {after_trial: true}`) among trials
+  whose `trial_end` has passed.
+- **Baseline** (60 days to 2026-12-01): primary 4 / 11 (36%); any practice
+  in 24 h 9 / 11; cancellation scheduled ≤ 24 h 2 / 11; trial → paid on
+  day 7 1 / 9 matured.
+- **Design.** Before/after on the dated flip (merge time in flag-queue row
+  23), not an A/B: about 5 new Pro accounts a month. Under 8 accounts in
+  the read window → UNREADABLE.
+- **Confounds.** `checkoutTrial`, regional prices, `indiaPayNow` (#499, if
+  merged) and any company-door change move WHO buys; report the door and
+  region next to the rate.
+
+```sql
+WITH starts AS (
+  SELECT DISTINCT ON (username) username, event, created_at t0
+  FROM pro_events
+  WHERE reason = 'stripe_webhook' AND created_at >= :since AND created_at < :until
+    AND username IS NOT NULL
+    AND username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    AND (event = 'pro_trial_started'
+      OR (event = 'pro_purchase_completed'
+          AND coalesce(((metadata #>> '{}')::jsonb)->>'after_trial', 'false') <> 'true'))
+  ORDER BY username, created_at
+), client AS (
+  SELECT username, event, created_at, (metadata #>> '{}')::jsonb md FROM pro_events
+  WHERE created_at >= :since AND coalesce(reason, '') <> 'stripe_webhook'
+    AND username IN (SELECT username FROM starts)
+)
+SELECT count(*) AS new_pro,
+  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM client c WHERE c.username = s.username
+    AND c.created_at BETWEEN s.t0 AND s.t0 + interval '24 hours'
+    AND ((c.event = 'challenge_opened'
+          AND (((c.md->>'difficulty') = 'Hard' AND (c.md->>'challengeId')::int NOT IN (11,23,24,30,50,86))
+               OR (c.md->>'challengeId')::int BETWEEN 275 AND 284
+               OR (c.md->>'challengeId')::int BETWEEN 300 AND 311))
+      OR (c.event = 'interview_started' AND coalesce(c.md->>'isFree', 'false') = 'false'
+          AND coalesce(c.md->>'preview', 'false') = 'false')))) AS pro_item_24h,
+  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM pro_events x WHERE x.username = s.username
+    AND x.reason = 'stripe_webhook' AND x.event = 'pro_trial_cancelled'
+    AND ((x.metadata #>> '{}')::jsonb)->>'scheduled' = 'true'
+    AND x.created_at BETWEEN s.t0 AND s.t0 + interval '24 hours')) AS cancel_scheduled_24h
+FROM starts s;
+```
+
 ## `pilot_activation`
 
 **Do the people an institution hands a pilot code to take the seat and

@@ -8,23 +8,19 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-03): the 12-03 call
+### Today (G0, 2026-12-04, scheduled run)
 
-**12-10 is missed.** Payers / 30 d: 1 since 12-02. The best case for 12-10
-is 2, if the Stripe trial's 12-02 charge landed (not yet read), against a
-target of 4. The day-30 rule ("below 3 payers AND six-solvers below 200",
-now 64) is on course to fire on 12-10. That read is a reset, and the
-founder picks the new objective. The target is not moved before its date.
-The 11-24 India customer is recorded lost (stop rule). Details:
-`2026-12-04.md`.
+**2 payers / 30 d:** the Stripe-set trial converted to $29 monthly on 12-02
+(E1). The 12-10 call stands: missed, best case 2 plus any first purchase in
+6 days. An India-priced, interview-target clicker with 40 solves went to the
+trial path on 12-02, because `indiaPayNow` is still off, and left Stripe.
 
 | | Value | As of | Source |
 |---|---|---|---|
-| Payers / 30 d | **1** | 2026-12-02 | D2, E1 |
-| Stripe trial first charge | due 12-02 04:02 UTC, unread | 2026-12-02 | E1 |
-| $29 renewal | attempt 2 failed 12-01, next 12-05 | 2026-12-02 | E1, A3 |
-| Six-solvers / 30 d | 64 | 2026-11-22 | B2 |
-| Days left | **67** (day 23 of 90) | | |
+| Payers / 30 d | **2** (11-21 annual; 12-02 monthly after trial) | 2026-12-03 | E1 |
+| $29 renewal | next retry 12-05 13:38 UTC | 2026-12-03 | E1 |
+| India clicks on the trial path since #499 | 1 (12-02, left after ~10 min) | 2026-12-03 | E1 |
+| Days left | **66** (day 24 of 90) | | |
 | Next checkpoint | **2026-12-10: 4**: missed, best case 2 | | objectives.md |
 
 ### The gap
@@ -185,6 +181,9 @@ a read date. G0 closes a bet only on its read.
 - **2026-12-03.** The miss-or-make call: missed, said 7 days ahead as the
   brief requires. B2's row was not written, so the call used E1, A3 and
   D2's dated counts. The 11-24 row closed under its stop rule.
+- **2026-12-04.** The Stripe trial converted, the first after-trial
+  conversion since the 11-21 annual. `indiaPayNow` is the one money action
+  left before 12-10, and its cost is now a named person, not a rate.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -205,6 +204,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-01 | 2 (→ 1 on 12-02) | 64 (11-22); new six-solvers W48 20 | money: the failing $29 subscriber (retry today), three founder items | 4 | 1 shipped (#474 merged), 1 not done (founder), 1 not due | `2026-12-02.md` |
 | 2026-12-02 | 1 (from 12-02) | 64 (11-22) | money: two charges inside 12-10; the call is tomorrow | 3 | 2 shipped ($29 note, flag ON), 1 not done (founder), 1 due 12-03 | `2026-12-03.md` |
 | 2026-12-03 | 1 | 64 (11-22) | the call: 12-10 missed (best case 2); reset read on 12-10 | 3 | 1 shipped (the call), 1 not written (B2), 1 not done (founder) | `2026-12-04.md` |
+| 2026-12-04 | 2 | 64 (11-22) | money: `indiaPayNow` still off (one India click lost to the trial path) | 3 | 1 half (trial read), 1 not done (founder), 1 due 12-10 | `2026-12-05.md` |
 
 ## Weekly
 
