@@ -30,10 +30,12 @@ import { summarizeScores } from '../data/readiness-questions.js';
  * Off: any named company (today's readiness test and its app mirror; the
  * caller still needs a tagged set to weight by). On: signed archetypes only.
  */
-export function companyReadinessAllowed(company, { healthCheck = false } = {}) {
+export function companyReadinessAllowed(company, { healthCheck = false, archetypes } = {}) {
   if (typeof company !== 'string' || company.trim().length === 0) return false;
   if (!healthCheck) return true;
-  return !!archetypeForCompany(company);
+  // `archetypes`: the page generator passes the registry as the committed
+  // flags decide it; the app leaves it out and gets the live one.
+  return !!archetypeForCompany(company, archetypes);
 }
 
 const sameCompany = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();

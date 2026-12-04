@@ -27,6 +27,60 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### Stripe: the third interview-prep member (`stripeInterviewSet`, signed 2026-12-04)
+
+- **Claimed** 2026-12-04 · **Signed** by Göktuğ in chat on 2026-12-04
+  ("Stripe için başlat") · **Ships dark** (`stripeInterviewSet: false`; off =
+  today's product, plus twelve new challenges and one new Pro mock in the
+  bank) · **Flip** its own PR — money-adjacent, because under
+  `companySetGate` the Stripe company view then frees the first 3 and walls
+  the rest for non-Pro · **Read** flip + 28 days.
+- **Change.** A new archetype `payments-platform-analyst` on an authored
+  merchant ledger (`finans_payments`: merchants, charges with a status and a
+  decline_code, refunds, disputes, fees, payouts; scripts/generate-payments-
+  ledger.js, seed 20261204), member Stripe, `declaredBy: 'Göktuğ'`,
+  `flag: 'stripeInterviewSet'`. Twelve challenges 360-371 (1 Easy, 7 Medium,
+  4 Hard), tagged Stripe only, written from the dated reports' shapes (a
+  day's approval and decline share; merchants by dispute rate over 30 days;
+  a metric chosen and defended; reconciliation). The Pro mock
+  `stripe-payments-screen`: a practice screen, four written SQL and metrics
+  questions in 30 minutes — our length and count, said as ours; no source
+  describes multiple choice, so it has none. The Stripe page gets the mock
+  line; its "written for their reported screen" set line and the "first 3
+  free" FAQ come with the flip (the generators read the committed flag,
+  scripts/committed-archetypes.mjs). Guards: tests/stripe-mock.test.js,
+  tests/challenges-360-371.test.js, tests/payments-ledger.test.js.
+- **Live now, not dark:** the twelve challenges are in the bank (Stripe's
+  tagged set grows 36 → 48, the Stripe page says 48), and a Stripe-targeted
+  plan step names the Stripe mock instead of the generic one
+  (`pickProMockId` keys on the mock's company).
+- **Metric** `interview_prep_funnel` (docs/agent/metrics.md), split by
+  `company` and **never summed**: the Stripe rows are a new series born on
+  the flip date. This is the pre-registered "a new value in `company`,
+  stop and look" trigger, third firing.
+- **Baseline** 0 for `company = 'Stripe'`, structurally: while the flag is
+  off Stripe is not offerable (`findTarget` returns null), so no prep card
+  carries it. Not measured from production by this session (no data
+  access); the flip PR reads the Stripe company-page arrivals of the prior
+  28 days as the denominator's context.
+- **Target** within 28 days of the flip: at least 5 distinct people with
+  `prep_target_set` company 'Stripe', and at least 2 of them with
+  `prep_plan_item_opened`.
+- **Falsification** fewer than 2 people open a Stripe plan item while 5 or
+  more set the target → MISS: the prep flow does not carry a Stripe person
+  past the card; look at the free three (see the open question) before
+  anything else. Fewer than 5 set the target → UNREADABLE, not FLAT.
+  Guardrail, read the same day: Stripe-tagged solves per Stripe company-view
+  arrival must not fall by more than half against the 28 days before the
+  flip (the wall moved under them); if it does, the flag goes off.
+- **Open question for the flip.** The app's Stripe set is every Stripe tag
+  (48), and the gate's free three are the set's first three by difficulty
+  then id: 174, 175, 176 (generic JOIN warm-ups on `ecommerce`), not
+  360-362. Revolut's free three have the same shape (275, 277, 300). The
+  Stripe six lead questions (company-plan-leads.js, 280-298 on
+  `finans_fraud`) are not on the archetype's dataset, so the archetype
+  target set (360-371) carries none of them after the flip.
+
 ### the first step after checkout (`proWelcomeStep`, 2026-12-01)
 
 - **Claimed** 2026-12-01 · **Ships dark** (`proWelcomeStep: false`; off =

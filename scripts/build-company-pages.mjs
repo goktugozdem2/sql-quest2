@@ -46,6 +46,10 @@ import { SKILL_TO_RADAR, mapTopicToSkill, CANONICAL_SKILLS } from '../src/utils/
 import { isFreePreview } from '../src/utils/challenge-order.js';
 import { bankCountLabel, FREE_SOLVE_QUOTA, COMPANY_SET_FREE_COUNT } from '../src/utils/display-count.js';
 import { archetypeForCompany } from '../src/data/interview-archetypes.js';
+// Signed AND live by the committed flags — a dark member (Stripe until
+// `stripeInterviewSet` flips) is not yet a signed set on the page.
+import { COMMITTED_ARCHETYPES } from './committed-archetypes.mjs';
+const signedSet = name => archetypeForCompany(name, COMMITTED_ARCHETYPES);
 import { t as i18nT, setLang } from '../src/utils/i18n.js';
 import { companyFirstQuestion, companyHeroCtaText } from '../src/utils/company-first-question.js';
 import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
@@ -266,8 +270,8 @@ const qslug = id => {
 //     say two paragraphs under a note that says no source exists.
 //
 // The first two come from src/utils/i18n.js so page and app cannot drift.
-export function practiceSentence({ slug, name, bank }) {
-  if (archetypeForCompany(name)) {
+export function practiceSentence({ slug, name, bank, archetypes = COMMITTED_ARCHETYPES }) {
+  if (archetypeForCompany(name, archetypes)) {
     return `${i18nT('practice', 'companySetSourced', { company: name })} In the app's ${name} set the first ${COMPANY_SET_FREE_COUNT} are free to try.`;
   }
   if (SOURCED_SLUGS.has(slug)) return i18nT('practice', 'companySetMatched', { company: name });
@@ -283,7 +287,7 @@ export function topicPracticeBlock({ slug, name, dist, ordered = [], bank }) {
 <section id="topic-practice" data-section="topic-practice" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec" style="padding:48px 24px;">
   <span class="sl">Topic practice</span>
   <h2 class="st fd">Every challenge in the ${esc(name)} set, by topic</h2>
-  <p data-practice-kind="${archetypeForCompany(name) ? 'archetype' : SOURCED_SLUGS.has(slug) ? 'sourced' : 'general'}" style="font-size:15px;color:#94a3b8;margin:14px 0 22px;max-width:760px;line-height:1.75;">${esc(practiceSentence({ slug, name, bank }))}</p>
+  <p data-practice-kind="${signedSet(name) ? 'archetype' : SOURCED_SLUGS.has(slug) ? 'sourced' : 'general'}" style="font-size:15px;color:#94a3b8;margin:14px 0 22px;max-width:760px;line-height:1.75;">${esc(practiceSentence({ slug, name, bank }))}</p>
   <p data-dialect="note" style="font-size:13px;color:#8b98ab;margin:0 0 16px;max-width:760px;line-height:1.7;">${esc(DIALECT_SENTENCE)}</p>
   <p data-crosslink="topics" style="margin:0 0 16px;max-width:760px;padding:16px 20px;border:1px solid rgba(124,58,237,.25);border-radius:12px;background:rgba(124,58,237,.06);font-size:14px;line-height:1.8;color:#94a3b8;">Drill the skills the ${esc(name)} set leans on, one at a time: ${links.join(' · ')} — or browse every <a href="/sql-exercises/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL practice question</a>.</p>${qs.length ? `
   <p data-crosslink="questions" style="margin:0;max-width:760px;padding:0 20px;font-size:13px;line-height:1.9;color:#8b98ab;">Every question in the ${esc(name)} set, one page each with the schema and a hint: ${qs.join(' · ')}.</p>` : ''}
@@ -430,7 +434,7 @@ ${rows}
     </tbody>
   </table></div>
   <ol style="list-style:none;margin-top:18px;font-size:12px;color:#8b98ab;line-height:1.6;">${list}</ol>
-  <p style="font-size:12px;color:#5b6577;margin-top:10px;">${esc(sentence)} Accessed ${esc(accessed)}.</p>${slug && d.caseRound ? `\n${caseRoundLine(d, slug)}` : ''}
+  <p style="font-size:12px;color:#5b6577;margin-top:10px;">${esc(sentence)} Accessed ${esc(accessed)}.</p>${slug && d.caseRound ? `\n${caseRoundLine(d, slug)}` : ''}${slug && d.mock ? `\n${mockLine(d, slug)}` : ''}
 </div></section>`;
 }
 
@@ -477,6 +481,28 @@ export function caseRoundLine(d, slug, mock) {
 <!-- case-round:end -->`;
 }
 
+/**
+ * The company's own Pro mock under the sourced rows (2026-12-04, Stripe).
+ * `d.mock = { id, text, cta }`; the id must be a mock in the bank keyed to
+ * this company, or the build fails — a link to a mock that is not there, or
+ * is another company's, is a claim the page cannot keep.
+ */
+let bankMocks;
+export function mockLine(d, slug, mocks) {
+  if (!d || !d.mock) return '';
+  const all = mocks || (bankMocks ||= (() => {
+    const ctx = { window: {}, console: { log() {}, warn() {} } };
+    vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/data/mock-interviews.js'), 'utf8'), ctx);
+    return ctx.window.mockInterviewsData || [];
+  })());
+  const m = all.find(x => x.id === d.mock.id);
+  if (!m || m.company !== d.name) throw new Error(`[company-pages] ${d.name}: mock ${d.mock.id} is not a ${d.name} mock in src/data/mock-interviews.js`);
+  return `<!-- company-mock:start -->
+  <p data-section="company-mock" style="font-size:14px;color:#94a3b8;margin-top:14px;max-width:760px;line-height:1.75;padding:14px 18px;border:1px solid rgba(124,58,237,.22);border-left:3px solid #7c3aed;border-radius:10px;background:rgba(124,58,237,.05);">${esc(d.mock.text)} <a href="/app/?interview=${encodeURIComponent(m.id)}&amp;src=${slug}" data-track="cta_company_mock" style="color:#c084fc;font-weight:600;">${esc(d.mock.cta)} · Pro →</a></p>
+<!-- company-mock:end -->`;
+}
+
 export function breadcrumbLd(slug, name) {
   return {
     '@context': 'https://schema.org',
@@ -495,9 +521,9 @@ export function breadcrumbLd(slug, name) {
 // only for a signed company set (archetypeForCompany) — the first
 // COMPANY_SET_FREE_COUNT of that set in the company view. Never a count of
 // "free challenges": under the quota there is none.
-export function freeSetAnswer(d, f) {
+export function freeSetAnswer(d, f, archetypes = COMMITTED_ARCHETYPES) {
   const previews = f.previews ? ` or its ${f.previews} Hard preview${f.previews === 1 ? '' : 's'}` : '';
-  const signed = !!archetypeForCompany(d.name);
+  const signed = !!archetypeForCompany(d.name, archetypes);
   const lead = signed
     ? `In the app's ${d.name} set the first ${COMPANY_SET_FREE_COUNT} are free to try, and they count toward your ${FREE_SOLVE_QUOTA} free challenge solves.`
     : `Your first ${FREE_SOLVE_QUOTA} challenge solves are free, with no signup — pick them from this set's Easy and Medium challenges${previews}.`;

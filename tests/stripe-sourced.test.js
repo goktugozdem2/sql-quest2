@@ -154,13 +154,24 @@ describe('the first screen', () => {
     }
   });
 
-  it('the closest mock exists, the link says Pro, and its free count is the mock\'s own', () => {
+  // 2026-12-04: the closest mock is Stripe's own practice screen (the third
+  // interview-prep member). It is Pro with no free questions, so the note
+  // promises none, and it says the length and the count are ours.
+  it('the Stripe practice screen: Pro, no free questions promised, our length and count said as ours', () => {
     const m = loadMocks().find(x => x.id === cfg.mock.id);
     expect(m, cfg.mock.id).toBeTruthy();
-    expect(cfg.mock.note).toContain(`the first ${m.freeQuestionCount} of its questions free`);
-    expect(cfg.mock.note).toContain('not modelled on Stripe');
+    expect(m.company).toBe('Stripe');
+    expect(m.isFree).toBe(false);
+    expect(m.freeQuestionCount || 0).toBe(0);
+    expect(cfg.mock.note).not.toMatch(/\bfree\b/i);
+    expect(cfg.mock.note).toContain('the length and the count are our choice, not Stripe\'s format');
+    expect(cfg.mock.note).toContain(`${m.questionsCount === 4 ? 'four' : m.questionsCount} written SQL and metrics questions in ${m.totalTime / 60} minutes`);
     const t = text(firstScreenBlock('stripe', f));
     expect(t).toContain(`${cfg.mock.label} (Pro)`);
     expect(t).not.toMatch(/\$\d|unlimited/i);
+    for (const [where, html] of PAGES) {
+      expect(html, where).toContain('href="/app/?interview=stripe-payments-screen&amp;src=stripe"');
+      expect(text(html), where).toContain('Start the Stripe practice screen · Pro');
+    }
   });
 });

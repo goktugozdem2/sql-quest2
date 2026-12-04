@@ -2972,7 +2972,11 @@ Traps, stated before the first read:
   a member** — go and read that diff before reading the funnel. **It appeared
   on 2026-09-12: Revolut**, signed by Göktuğ, on the `finans_neobank` ledger
   with the `revolut-analytics-screen` mock — a second archetype, not a change
-  to Capital One's set. Split every read on `company` from that date. (The old bar
+  to Capital One's set. Split every read on `company` from that date. **A third
+  value, Stripe, was signed on 2026-12-04** (`payments-platform-analyst` on the
+  authored `finans_payments` ledger, mock `stripe-payments-screen`) but ships
+  dark behind `stripeInterviewSet`: it can appear in this column only from the
+  flip date, and that date — not the signature — starts its series. (The old bar
   had the property that co-tagging the target set for a second issuer removed
   the *first* company too, which would have shown up here as the column going
   empty rather than gaining a value. That failure mode no longer exists.)
