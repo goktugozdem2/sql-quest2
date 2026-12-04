@@ -33931,8 +33931,10 @@ RULES:
                       </p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {proModalReason.minutes && proModalReason.questions
-                          ? `${proModalReason.minutes} minutes, ${proModalReason.questions} questions, timed and scored — sit the screen before you sit the screen. `
-                          : 'A timed, scored sitting — sit the screen before you sit the screen. '}
+                          ? `${proModalReason.minutes} minutes, ${proModalReason.questions} questions, timed and scored`
+                          : 'A timed, scored sitting'}
+                        {/* A practice screen (Stripe's) says so instead of "the screen" (2026-12-04). */}
+                        {(cl => cl ? `. ${cl} ` : ' — sit the screen before you sit the screen. ')(mockLine(mockInterviews.find(i => i.title === proModalReason.mockTitle), 'clockLine'))}
                         Pro opens it and every other mock, plus the Hard set. Everything you have solved stays yours.
                       </p>
                     </div>
@@ -33944,7 +33946,7 @@ RULES:
                         {proModalReason.topic || 'This mock'} is Pro.
                       </p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
-                        A timed, scored sitting — the way the real round is asked. Pro opens every mock, and the Hard set your path is built from. Or set it aside on the Coach and keep going free.
+                        {`A timed, scored sitting${(cl => cl ? `. ${cl}` : ' — the way the real round is asked.')(mockLine(mockInterviews.find(i => i.title === proModalReason.topic), 'clockLine'))} Pro opens every mock, and the Hard set your path is built from. Or set it aside on the Coach and keep going free.`}
                       </p>
                     </div>
                   ) : proModalReason.type === 'company_set_complete' ? (
@@ -37523,7 +37525,7 @@ RULES:
                                 {isCurriculumMock
                                   ? (mockLocked
                                       ? 'This mock is Pro. Sit it under a timer, scored — or set it aside and keep going free.'
-                                      : `${minutes ?? '—'} minutes under a timer, scored. The way the real round is asked.`)
+                                      : `${minutes ?? '—'} minutes under a timer, scored. ${mockLine(mock, 'clockLine') || 'The way the real round is asked.'}`)
                                   : i18n_t('interviewPrep', 'coachMockReason', { n: minutes ?? '—' })}
                               </p>
                               {!isCurriculumMock && (
@@ -40356,7 +40358,11 @@ RULES:
                     // view. The catcher and the win line already read the bank;
                     // the three surfaces must agree for the same user. `rows`
                     // is for the on-screen sort only.
-                    const hardListMode = !isPro && difficultyFilter === 'hard';
+                    // Not in a gated company view (2026-12-04 review of #554):
+                    // there the gate walls previews past the free three, so
+                    // "N … are free previews — the unlocked rows on top" sat
+                    // above walled rows. No banner, no previews-first sort.
+                    const hardListMode = !isPro && difficultyFilter === 'hard' && !companyGateFreeIds();
                     const rows = hardListMode
                       ? filtered.slice().sort(makeChallengeComparator(SQL_ROADMAP_CHALLENGE_ORDER, { previewsFirst: true }))
                       : filtered;

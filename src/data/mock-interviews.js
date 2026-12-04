@@ -2115,11 +2115,15 @@ window.mockInterviewsData = [
     // blocker): the Interview tab's target pin reads `pinSub`, the prep card
     // and the Coach's mock offer read `formatLine`, each before its
     // sourced-format copy (Capital One's, Revolut's). Every mock that says
-    // "not {company}'s format" carries all four: tests/practice-screen-copy.test.js.
+    // "not {company}'s format" carries all five: tests/practice-screen-copy.test.js.
     pinSub: 'A practice screen, not Stripe\'s format: the question shapes come from candidate reports, the length and the count are ours. Everything below is general practice.',
     pinSub_tr: 'Bir pratik eleme, Stripe\'ın formatı değil: soru şekilleri aday aktarımlarından, süre ve soru sayısı bizim. Aşağıdakiler genel pratik.',
     formatLine: 'This mock is our practice screen, not Stripe\'s format. SQL Quest is not affiliated with Stripe, and the result measures our own material.',
     formatLine_tr: 'Bu mock bizim pratik elememiz, Stripe\'ın formatı değil. SQL Quest Stripe ile bağlantılı değildir; sonuç kendi materyalimizi ölçer.',
+    // English only, like the three surfaces that read it (the curriculum mock
+    // step, the `coach_mock` and `mock_link` Pro modals): instead of "the way
+    // the real round is asked" / "sit the screen before you sit the screen".
+    clockLine: 'Our practice screen, not Stripe\'s format: the reported shapes under a clock.',
     role_tr: 'Data Analyst',
     skills: ['Metric Definition', 'Conditional Aggregation', 'JOINs', 'Fan-out', 'CTEs', 'HAVING'],
     questions: [

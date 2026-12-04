@@ -336,6 +336,20 @@ describe('the free quota — ten solves, then Pro (founder, 2026-09-12, item 2)'
     expect(app.slice(at, pill)).toMatch(/\{isPreview && \(\s*<span[^>]*>\s*\{$/);
   });
 
+  // 2026-12-04 (review of #554): in a signed company view the Hard filter's
+  // banner said "N of the 90 Hard challenges are free previews — the unlocked
+  // rows on top" above rows the company gate walls. Hard-list mode (banner +
+  // previews-first sort) is off wherever companyGateFreeIds() is non-null.
+  it('the Hard-list preview banner never shows in a gated company view', () => {
+    const app = read('../src/app.jsx');
+    expect(app).toMatch(/const hardListMode = !isPro && difficultyFilter === 'hard' && !companyGateFreeIds\(\);/);
+    // the banner and the previews-first sort both hang off hardListMode only
+    expect(app).toMatch(/const rows = hardListMode\n\s+\? filtered\.slice\(\)\.sort\(makeChallengeComparator\(SQL_ROADMAP_CHALLENGE_ORDER, \{ previewsFirst: true \}\)\)/);
+    expect(app).toMatch(/const showPreviewBanner = !!previewCounts && /);
+    // companyGateFreeIds is non-null exactly in a gated, authored company view
+    expect(app).toMatch(/const companyGateFreeIds = \(\) => \(\n\s+ftbFlag\('companySetGate'\) && companyFilter && !isPro && companyHasAuthoredSet\(companyFilter\)/);
+  });
+
   it('item 1 (live): the sixth-solve ask waits for the celebration, once-keys written at once', () => {
     const app = read('../src/app.jsx');
     const at = app.indexOf('const milestoneReason = {');
