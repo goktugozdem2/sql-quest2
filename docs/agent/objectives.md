@@ -100,6 +100,69 @@ a plan, 0 trialled or paid. Its rule fired: **this segment is not mailed
 again** — the ~56 not yet reached included (sending is the founder's call;
 this records the evidence).
 
+### Day 23, the row the 12-03 call asked for (B2, read 2026-12-03 11:19 UTC)
+
+G0's plan for 12-03 (row 1) asked for this row before its call; the call
+(`docs/agent/goal/2026-12-04.md`) was made without it. Same definitions as
+the day-0 read above. Money is `reason='stripe_webhook'` rows in
+`pro_events` only, people by username, internal usernames out. Six-solvers
+are `reach_6_rate`'s `solved_6` on the full exclusion block of
+`scripts/scorecard-weekly.sql` (every rule of the fleet README's rule 2).
+Re-read on that block, the two earlier windows give 75 of 281 (to 11-10)
+and 64 of 231 (to 11-22 09:29Z) against the 72 of 279 and 64 of 229 written
+above, so the series is one series. The agent cannot open Stripe; where a
+state needs Stripe, the row says so.
+
+| | **2026-12-03 (day 23)** | 2026-11-22 (day 12) | 2026-11-10 (day 0) |
+|---|---|---|---|
+| Payers / 30 d | **2** (11-21 annual $99 after a trial; 12-02 monthly $29 after a trial). The 11-02 monthly left the window 12-02 12:15Z. | 3, then 2 | 2 |
+| Gross in the window | US$128 | US$157 | US$58 |
+| Six-solvers / 30 d | **81** (of 257 who solved one, 31.5%) | 64 (of 229, 28%) | 72 (of 279, 26%) |
+| Payers ÷ six-solvers | 2.5% | 4.7% (3.1% on 2) | 2.8% |
+| Active paying subscribers (`users.data`, scorecard Query 3) | **4** (3 annual, 1 monthly), MRR US$49.58 | 5 (3 annual, 2 monthly) | 4 |
+| Trials in flight | 1, set to cancel, ends 12-04 11:36Z with no charge | 1 live + 1 cancelled | 0 |
+
+**The Stripe-set trial's first charge: paid.** The trial started 11-25
+04:02Z. The subscription went `trialing` → `active` at 12-02 04:02:53Z and
+`pro_purchase_completed` (monthly, US$29, `after_trial`) landed at 12-02
+05:04:06Z. She is a new payer inside the 12-10 window. Her path, from her
+own events: Google → a company page → the six-solve ask → trial → paid. That
+is the mechanism this objective was decomposed on.
+
+**The $29 renewal: still failing, not lost yet.** Attempt 1 failed 11-23
+17:38Z and attempt 2 failed 12-01 13:38:57Z (`charge_state` retrying,
+`will_retry` true). The next attempt is 12-05 13:38:42Z. No success, no
+revoke and no cancellation row since. He is not among the 4 active: his
+`proExpiry` passed on 11-22. A renewal is never a new payer; if the 12-05
+attempt lands, active subscribers go to 5.
+
+**The 11-02 monthly: no row after the purchase.** Its subscription's period
+ended 11-27 03:27Z (the webhook's own status row). Since 11-02 there is no
+renewal, failure or cancellation row for it, and its `proExpiry` passed on
+12-02 12:15Z, which is why it is out of the 4. The last
+`pro_renewal_completed` row in the table, for anyone, is dated 10-01.
+**Whether this subscription renewed, was cancelled or is unbilled cannot be
+read from here**; it is one look in Stripe → Subscriptions. The count of
+active monthlies stayed at 1 only because the 12-02 payer arrived on the day
+this one fell out.
+
+**Which factor is short.** Six-solvers, still, by about 4×: ten payers at
+today's 2.5–4.7% needs ~210–400 a month and there are 81. It is the first
+rise of the series (72 → 64 → 81), with both halves up: people who solved
+anything 229 → 257, and the 1 → 6 share 28% → 31.5%. One read, not a trend;
+the pre-registered 1 → 6 test reads 12-13 (B1).
+
+**What this changes in the 12-03 call.** The call read 1 payer and a best
+case of 2 for 12-10. Counted today: **2 in hand inside the 12-10 window**
+(11-21 annual, 12-02 monthly), so **4 needs two more first purchases by
+12-10**. No trial in flight can supply one: the only live trial is set to
+cancel on 12-04, and a seven-day trial started after 12-03 is charged after
+12-10. The last 30 days produced 2. The miss stands, by 2 instead of 3.
+The day-30 rule ("below 3 payers AND six-solvers / 30 d below 200") has both
+halves true on today's numbers (2; 81). **One more purchase before 12-10
+makes the payer half false**, and then the rule that applies is "payers
+converting, six-solvers flat". Read it as written on 12-10, not before.
+
 ### What 10 decomposes into
 
 The one mechanism we have watched sell is a person reaching their sixth
@@ -119,6 +182,7 @@ solve in a first session and being asked (objectives O1, "Correction,
 |---|---|---|
 | 2026-11-10 (day 0) | measure → **2** (read 11-22, above) | six-solvers / 30 d **72**, active subscribers **4** |
 | 2026-11-22 (day 12, extra) | **3** (2 from 16:37Z) | six-solvers **64**, active subscribers **5** |
+| 2026-12-03 (day 23, extra) | **2** (2 inside the 12-10 window) | six-solvers **81**, active subscribers **4**; the 12-02 trial charge paid, the $29 renewal retries 12-05 |
 | **2026-12-10** (day 30) | **4** | six-solvers / 30 d, quota wall → paid |
 | **2027-01-09** (day 60) | **6** | same, plus first-month churn |
 | **2027-02-08** (day 90) | **10** | same |
