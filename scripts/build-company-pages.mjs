@@ -46,6 +46,7 @@ import { SKILL_TO_RADAR, mapTopicToSkill, CANONICAL_SKILLS } from '../src/utils/
 import { isFreePreview } from '../src/utils/challenge-order.js';
 import { bankCountLabel, FREE_SOLVE_QUOTA, COMPANY_SET_FREE_COUNT } from '../src/utils/display-count.js';
 import { archetypeForCompany } from '../src/data/interview-archetypes.js';
+import { companySetFreeIds } from '../src/utils/free-tier-boundary.js';
 // Signed AND live by the committed flags — a dark member (Stripe until
 // `stripeInterviewSet` flips) is not yet a signed set on the page.
 import { COMMITTED_ARCHETYPES } from './committed-archetypes.mjs';
@@ -187,7 +188,9 @@ export function facts(bank, name) {
     previews: tagged.filter(c => c.difficulty === 'Hard' && isFreePreview(c)).length,
     bank: bankCountLabel(bank.byId.size),
     easy: by('Easy'), medium: by('Medium'), hard: by('Hard'), dist, ordered,
-    first: companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: tagged, setGateOn: COMPANY_SET_GATE_ON }),
+    // `company`: a signed company's first question comes from its authored set,
+    // the same free three the app's company view opens (2026-12-04).
+    first: companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: tagged, setGateOn: COMPANY_SET_GATE_ON, company: name }),
   };
 }
 
@@ -270,9 +273,20 @@ const qslug = id => {
 //     say two paragraphs under a note that says no source exists.
 //
 // The first two come from src/utils/i18n.js so page and app cannot drift.
-export function practiceSentence({ slug, name, bank, archetypes = COMMITTED_ARCHETYPES }) {
+// How many of a signed set the company view frees, said as the gate decides
+// it: the free ids of the AUTHORED set (companySetFreeIds), which are fewer
+// than COMPANY_SET_FREE_COUNT only when fewer were written (review of #552,
+// item 4). Without the set (`scoped` null) the count is the constant.
+export function signedFreeCount(name, scoped, archetypes = COMMITTED_ARCHETYPES) {
+  return Array.isArray(scoped) ? companySetFreeIds(scoped, name, archetypes).size : COMPANY_SET_FREE_COUNT;
+}
+export function firstFreePhrase(n) {
+  return n === 1 ? 'the first one is free to try' : `the first ${n} are free to try`;
+}
+
+export function practiceSentence({ slug, name, bank, archetypes = COMMITTED_ARCHETYPES, scoped = null }) {
   if (archetypeForCompany(name, archetypes)) {
-    return `${i18nT('practice', 'companySetSourced', { company: name })} In the app's ${name} set the first ${COMPANY_SET_FREE_COUNT} are free to try.`;
+    return `${i18nT('practice', 'companySetSourced', { company: name })} In the app's ${name} set ${firstFreePhrase(signedFreeCount(name, scoped, archetypes))}.`;
   }
   if (SOURCED_SLUGS.has(slug)) return i18nT('practice', 'companySetMatched', { company: name });
   return i18nT('practice', 'companySetGeneral', { company: name, bank });
@@ -287,7 +301,7 @@ export function topicPracticeBlock({ slug, name, dist, ordered = [], bank }) {
 <section id="topic-practice" data-section="topic-practice" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec" style="padding:48px 24px;">
   <span class="sl">Topic practice</span>
   <h2 class="st fd">Every challenge in the ${esc(name)} set, by topic</h2>
-  <p data-practice-kind="${signedSet(name) ? 'archetype' : SOURCED_SLUGS.has(slug) ? 'sourced' : 'general'}" style="font-size:15px;color:#94a3b8;margin:14px 0 22px;max-width:760px;line-height:1.75;">${esc(practiceSentence({ slug, name, bank }))}</p>
+  <p data-practice-kind="${signedSet(name) ? 'archetype' : SOURCED_SLUGS.has(slug) ? 'sourced' : 'general'}" style="font-size:15px;color:#94a3b8;margin:14px 0 22px;max-width:760px;line-height:1.75;">${esc(practiceSentence({ slug, name, bank, scoped: ordered }))}</p>
   <p data-dialect="note" style="font-size:13px;color:#8b98ab;margin:0 0 16px;max-width:760px;line-height:1.7;">${esc(DIALECT_SENTENCE)}</p>
   <p data-crosslink="topics" style="margin:0 0 16px;max-width:760px;padding:16px 20px;border:1px solid rgba(124,58,237,.25);border-radius:12px;background:rgba(124,58,237,.06);font-size:14px;line-height:1.8;color:#94a3b8;">Drill the skills the ${esc(name)} set leans on, one at a time: ${links.join(' · ')} — or browse every <a href="/sql-exercises/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL practice question</a>.</p>${qs.length ? `
   <p data-crosslink="questions" style="margin:0;max-width:760px;padding:0 20px;font-size:13px;line-height:1.9;color:#8b98ab;">Every question in the ${esc(name)} set, one page each with the schema and a hint: ${qs.join(' · ')}.</p>` : ''}
@@ -525,7 +539,7 @@ export function freeSetAnswer(d, f, archetypes = COMMITTED_ARCHETYPES) {
   const previews = f.previews ? ` or its ${f.previews} Hard preview${f.previews === 1 ? '' : 's'}` : '';
   const signed = !!archetypeForCompany(d.name, archetypes);
   const lead = signed
-    ? `In the app's ${d.name} set the first ${COMPANY_SET_FREE_COUNT} are free to try, and they count toward your ${FREE_SOLVE_QUOTA} free challenge solves.`
+    ? `In the app's ${d.name} set ${firstFreePhrase(signedFreeCount(d.name, f.ordered, archetypes))}, and ${signedFreeCount(d.name, f.ordered, archetypes) === 1 ? 'it counts' : 'they count'} toward your ${FREE_SOLVE_QUOTA} free challenge solves.`
     : `Your first ${FREE_SOLVE_QUOTA} challenge solves are free, with no signup — pick them from this set's Easy and Medium challenges${previews}.`;
   return `${lead} Pro ($29/mo or $99/yr) opens all ${f.n}, and the rest of the ${f.bank} bank. Everything runs in the browser, and the readiness check on this page needs no account.`;
 }

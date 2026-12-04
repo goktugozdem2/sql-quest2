@@ -3745,6 +3745,13 @@ Baseline 30 days to 2026-09-12: 169 company arrivals, 45 solved anything,
 21 reached six (12.4%), 19 hit any wall, 2 clicked, 0 paid. All-time
 purchases attributed to a company arrival: 1 (2026-07-22, `company:Amazon`).
 
+**Discontinuity 2026-12-04 (merge of `fix/company-gate-authored-free-three`):**
+a signed company's free three are the first three of its AUTHORED set (the
+tags on its archetype dataset), not of every tagged challenge. Revolut's
+change from 275/277/300 to 300/301/303, so Revolut `company_set` rows with
+`setPosition` 1–3 (275, 277) exist only after that date; Capital One's free
+three did not change. Split Revolut reads at the merge; never pool across it.
+
 Shared trap: the payment-geography finding (docs/plans/free-tier-boundary-
 2026-09-12.md §3) — of the seven non-US people who ever reached Stripe, none
 paid, and the Stripe dashboard (checked 2026-09-12) shows no failed or

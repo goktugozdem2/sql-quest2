@@ -4839,6 +4839,47 @@ that needs its own path — the current rule is written down in the handler.
   decline).
 - **Verdict** **MOVED, guardrail breached** (read 2026-11-22, 09-26 → 11-21, bots out): 293 company arrivals, **40 reached the set wall (13.7%, target ≥ 10%)**, **6 of them clicked (15%, target ≥ 8%)**, 3 company arrivals trialled or paid (target ≥ 1). **Guardrail: company-arrival reach-6 = 17 / 293 = 5.8%**, below the 8% line and the 12.4% baseline (whose denominator still held unstamped crawlers, so the true fall is larger). Not the falsification (that needs no purchase as well), but the cost is real and confounded with the 10-solve quota that flipped the same night. Next: split reach-6 by whether the person ever met the set wall, before touching either gate.
 
+- **Addendum 2026-12-04 — the free three come from the AUTHORED set**
+  (founder's go in chat, "öneriyorsan yap"; PR
+  `fix/company-gate-authored-free-three`). In a signed company's view the
+  free three were the first three of every challenge TAGGED with it, by
+  difficulty then id. Revolut's 38 tagged hold 12 written for it
+  (300-311, `finans_neobank`), so its free three were **275 and 277 from
+  Capital One's card ledger, then 300**, and its page hero named 275.
+  Now `companySetFreeIds(scoped, company)` takes the first three of the
+  tags on the member's archetype dataset (`companyAuthoredSet`):
+  Revolut **300, 301, 303**; Capital One 275, 276, 277 (unchanged, all 25
+  tagged are authored); Stripe 360, 361, 362 once #549's
+  `stripeInterviewSet` is on (174, 175, 176 otherwise). Non-signed
+  companies and the general list are unchanged; solved stays solved; the
+  wall still covers everything else in the view. `companySetGate` is ON.
+  - **What moves:** on `company_set_wall`, Revolut arrivals now meet the
+    wall on the card-ledger Easy ones (275, 277) and open the neobank
+    ones; `setPosition` stays the place in the whole tagged list, so a
+    `company_set` row with `setPosition` 1–3 for Revolut is new from this
+    merge (before it, 1–3 never walled). Capital One rows do not move.
+  - **The plan card follows the gate (review of #552).** `buildPracticePlan`
+    keeps, for a non-Pro person, only what a signed company's view opens
+    (the free three + anything solved): Revolut's Today 275/277/300 →
+    300/301/303; Capital One's warm Today 276/278/288 → 276/277 (278 and 288
+    were walled in its view too), and its "N a day" now divides 3, not 19;
+    Stripe's Today becomes 360/361/362 at its flip (its card-ledger leads are
+    walled). Watch `plan_item_started` for Capital One / Revolut targets: a
+    free person who has solved the three now sees no plan card.
+  - **Read** 2027-01-01 (merge + 28 days, the ledger's rule),
+    Revolut arrivals only, by `aid`, before/after the merge date: first
+    solve on an authored question (300-311) among those who solve
+    anything, set-wall reach, plan click after the wall.
+  - **Target** ≥ 2/3 of Revolut arrivals' first solves in the view land
+    on 300-311 (before: the free three led with two card-ledger Easy
+    ones).
+  - **Falsification, stated in advance:** Revolut-arrival reach-6 below
+    its 30 days before the merge, with no Revolut-arrival trial or
+    payment in the window → the card-ledger warm-ups were doing on-ramp
+    work the Medium 301/303 cannot; put a neobank Easy in front (author
+    one) rather than revert. n < 15 Revolut arrivals → UNREADABLE,
+    extend 28 days to 2027-01-29.
+
 ### the interview-prep goal meets the wall at step 4 (free-tier boundary M2)
 
 - **Claimed** 2026-09-12 · **Flips** 2026-10-12 by scheduled task, after the

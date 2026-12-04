@@ -19291,6 +19291,7 @@ CRITICAL RULES:
         skillLevels: calculateSkillLevelsFromPerformance(),
         solvedIds: solvedChallenges,
         daysLeft: daysUntil(prepTarget.date, Date.now()),
+        isPro,
       });
       if (plan.today.length) ch = bank.find(c => c.id === plan.today[0].id) || null;
     } catch (_) { /* fall through to the curriculum */ }
@@ -23688,13 +23689,16 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // 2026-11-26 the gate walled every set past three, so this was implied;
     // now a topical set opens past three and the banner carries on into it
     // once the first three are done, instead of showing no button.
-    const firstThree = ftbFlag('companySetGate') ? companySetFreeIds(scoped) : null;
+    const firstThree = ftbFlag('companySetGate') ? companySetFreeIds(scoped, companyFilter) : null;
     return (firstThree && pickNextChallenge(scoped, c => firstThree.has(c.id) && opens(c)))
       || pickNextChallenge(scoped, opens);
   };
 
   // The free three of a company's set under `companySetGate`, else null —
   // callers fall back to "everything not Hard-locked", today's meaning.
+  // From 2026-12-04 they are the first three of the set AUTHORED for the
+  // company (companySetFreeIds with the company): Revolut 300/301/303, not
+  // 275/277/300 from Capital One's ledger.
   //
   // 2026-09-20 (founder QA round 5, item 5): the gate only applies where the
   // set was AUTHORED for that company — a signed archetype member (today
@@ -23718,7 +23722,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   );
   const companyGateFreeIds = () => (
     ftbFlag('companySetGate') && companyFilter && !isPro && companyHasAuthoredSet(companyFilter)
-      ? companySetFreeIds(companyScopedChallenges())
+      ? companySetFreeIds(companyScopedChallenges(), companyFilter)
       : null
   );
 
@@ -36939,6 +36943,7 @@ RULES:
                   skillLevels: calculateSkillLevelsFromPerformance(),
                   solvedIds: solvedChallenges,
                   daysLeft: daysUntil(prepTarget.date, Date.now()),
+                  isPro,
                 });
                 if (!plan.today.length) return null;
                 const openPlanItem = (item) => {
