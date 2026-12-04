@@ -3344,6 +3344,10 @@ const levels = window.gameLevels || [{ name: 'Novice', minXP: 0 }];
 const achievements = window.gameAchievements || [];
 const dailyChallenges = window.dailyChallengesData || [];
 const mockInterviews = window.mockInterviewsData || [];
+// A mock's own line in the current language (`pinSub`, `formatLine`): a
+// practice screen (Stripe's) says what it is instead of the sourced-format
+// copy. The words live with the mock in data.js (2026-12-04).
+const mockLine = (m, k) => m && (m[k + '_' + getCurrentLang()] || m[k]);
 
 // ============ STATIC TOPIC EXPLANATIONS ============
 // Pre-written explanations for SQL concepts - shown instantly without AI call
@@ -5201,7 +5205,7 @@ function ReviewAskCard({ solves, platform, onShown, onReview, onPrivateNote, onC
  * score/XP value — the one place DESIGN.md permits it on this card.
  */
 function InterviewPrepCard({
-  targets, target, dateValue, readiness, plan, minEvidenceSolves, minTagged, mockMinutes,
+  targets, target, dateValue, readiness, plan, minEvidenceSolves, minTagged, mockMinutes, formatLine,
   onTargetChange, onDateChange, onClear, onOpenItem, onShown,
 }) {
   // One impression event per mount, like ReviewAskCard: if this is on screen
@@ -5351,7 +5355,7 @@ function InterviewPrepCard({
                 {i18n_t('interviewPrep', 'whatItIs', { company, n: readiness.parts.coverage.total })}
               </p>
               <p className="text-[11px] mt-1" style={{ color: '#8A8E99' }}>
-                {i18n_t('interviewPrep', 'notAffiliated', { company })}
+                {formatLine || i18n_t('interviewPrep', 'notAffiliated', { company })}
               </p>
               <div className="mt-3">
                 <Part
@@ -28279,6 +28283,7 @@ RULES:
                     minEvidenceSolves={MIN_EVIDENCE_SOLVES}
                     minTagged={MIN_TAGGED_CHALLENGES}
                     mockMinutes={mock ? Math.round((mock.totalTime || 0) / 60) : null}
+                    formatLine={mockLine(mock, 'formatLine')}
                     onTargetChange={(company) => {
                       setPrepPreference({ company });
                       trackActivationEvent('prep_target_set', {
@@ -37523,7 +37528,7 @@ RULES:
                               </p>
                               {!isCurriculumMock && (
                                 <p className="text-[11px] text-gray-500 mt-1">
-                                  {i18n_t('interviewPrep', 'coachMockWhat', { company: company || '' })}
+                                  {mockLine(mock, 'formatLine') || i18n_t('interviewPrep', 'coachMockWhat', { company: company || '' })}
                                 </p>
                               )}
                             </div>
@@ -42416,7 +42421,7 @@ RULES:
                   <div className="text-xs font-bold uppercase tracking-wide text-purple-300 mb-1">
                     🎯 {i18n_t('interview', 'targetPinTitle', { company: interviewTarget.company })}
                   </div>
-                  <p className="text-xs text-gray-400 mb-3">{i18n_t('interview', moreMocks.length > 0 ? 'targetPinSubMore' : 'targetPinSub')}</p>
+                  <p className="text-xs text-gray-400 mb-3">{mockLine(m, 'pinSub') || i18n_t('interview', moreMocks.length > 0 ? 'targetPinSubMore' : 'targetPinSub')}</p>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
                       <h3 className="text-lg font-bold">{im.title}</h3>

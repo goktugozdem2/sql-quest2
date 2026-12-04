@@ -2111,6 +2111,15 @@ window.mockInterviewsData = [
     description: 'A practice screen, not Stripe\'s format: four written SQL and metrics questions in 30 minutes on a synthetic payments ledger (merchants, charges, refunds, disputes, fees). Candidate reports describe SQL and metrics questions where choosing the metric is the hard part; these are approval rate, dispute rate by value, refund rate and repeat customers, each with its denominator to get right. The length and the count are ours. Stripe does not publish the format of its rounds, and this mock is not affiliated with or endorsed by Stripe.',
     title_tr: 'Stripe Data Analyst — SQL ve Metrik Pratik Elemesi',
     description_tr: 'Bir pratik eleme, Stripe\'ın formatı değil: sentetik bir ödeme defterinde (işyerleri, ödemeler, iadeler, itirazlar, ücretler) 30 dakikada dört yazılı SQL ve metrik sorusu. Aday aktarımları, zor kısmın metriği seçmek olduğu SQL ve metrik sorularını anlatıyor; buradakiler onay oranı, tutara göre itiraz oranı, iade oranı ve tekrar eden müşteriler, her birinde doğru kurulması gereken bir payda var. Süre ve soru sayısı bizim seçimimiz. Stripe turlarının formatını yayımlamaz ve bu mock Stripe ile bağlantılı ya da onun onaylı değildir.',
+    // A practice screen's own lines in the app (2026-12-04, A2's flip
+    // blocker): the Interview tab's target pin reads `pinSub`, the prep card
+    // and the Coach's mock offer read `formatLine`, each before its
+    // sourced-format copy (Capital One's, Revolut's). Every mock that says
+    // "not {company}'s format" carries all four: tests/practice-screen-copy.test.js.
+    pinSub: 'A practice screen, not Stripe\'s format: the question shapes come from candidate reports, the length and the count are ours. Everything below is general practice.',
+    pinSub_tr: 'Bir pratik eleme, Stripe\'ın formatı değil: soru şekilleri aday aktarımlarından, süre ve soru sayısı bizim. Aşağıdakiler genel pratik.',
+    formatLine: 'This mock is our practice screen, not Stripe\'s format. SQL Quest is not affiliated with Stripe, and the result measures our own material.',
+    formatLine_tr: 'Bu mock bizim pratik elememiz, Stripe\'ın formatı değil. SQL Quest Stripe ile bağlantılı değildir; sonuç kendi materyalimizi ölçer.',
     role_tr: 'Data Analyst',
     skills: ['Metric Definition', 'Conditional Aggregation', 'JOINs', 'Fan-out', 'CTEs', 'HAVING'],
     questions: [
