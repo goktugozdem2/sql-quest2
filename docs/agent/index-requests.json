@@ -504,6 +504,62 @@
       "date": "2026-12-03T07:39:00Z",
       "by": "laptop-orchestrator",
       "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/turkce-sql-ogren/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:28:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/best-sql-practice-sites/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:29:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:30:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/case-when/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:31:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/date-functions/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:32:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/joins/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:33:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/null-handling/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:34:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/ranking-functions/",
+      "engine": "gsc",
+      "date": "2026-12-04T09:35:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
     }
   ],
   "unrecorded": [
