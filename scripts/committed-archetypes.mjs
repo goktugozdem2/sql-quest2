@@ -11,9 +11,14 @@ import { liveArchetypes } from '../src/data/interview-archetypes.js';
 
 const FLAGS = fs.readFileSync(path.join(path.resolve(import.meta.dirname, '..'), 'src/data/feature-flags.js'), 'utf8');
 
-/** true when `name: true,` is the committed value in feature-flags.js. */
+/**
+ * true when the committed value of `name` in feature-flags.js is `true`.
+ * A key at the start of a line (so `// name: true` in a comment and
+ * `otherName: true` never count), quoted or not, any spacing around the
+ * colon, with or without a trailing comma (the last key of a block has none).
+ */
 export function committedFlag(name, src = FLAGS) {
-  return new RegExp(`\\n\\s*${name}:\\s*true,`).test(src);
+  return new RegExp(`^[ \\t]*(['"]?)${name}\\1[ \\t]*:[ \\t]*true(?![\\w$])`, 'm').test(src);
 }
 
 export const COMMITTED_ARCHETYPES = liveArchetypes(name => committedFlag(name));

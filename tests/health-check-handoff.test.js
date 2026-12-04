@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { companyReadinessAllowed, shownReadinessSummary, linkGoalHandoff } from '../src/utils/health-check.js';
 import { archetypeMemberCompanies } from '../src/data/interview-archetypes.js';
+import { COMMITTED_ARCHETYPES } from '../scripts/committed-archetypes.mjs';
 import {
   READINESS_SKILLS, READINESS_ROLES, companySkillWeights, summarizeScores, applyRoleWeights, equalWeights, readReadinessRecord,
 } from '../src/data/readiness-questions.js';
@@ -24,7 +25,11 @@ const app = fs.readFileSync(path.join(ROOT, 'src/app.jsx'), 'utf8');
 const DATA = buildData();
 const bank = loadBank();
 const all = [...bank.byId.values()];
-const SIGNED = archetypeMemberCompanies();
+// The registry as the committed flags decide it: the page is built from it,
+// and the app in a browser reads the same flags (Node has no window.FF, so
+// the default registry would leave a flagged member — Stripe — dark).
+const SIGNED = archetypeMemberCompanies(COMMITTED_ARCHETYPES);
+const allowedAsApp = (name, opts = {}) => companyReadinessAllowed(name, { ...opts, archetypes: COMMITTED_ARCHETYPES });
 
 // The app's own goalMeasureWeightsFor, run with the page's bank and a flag.
 const weightsFnSrc = (() => {
@@ -35,7 +40,7 @@ const weightsFnSrc = (() => {
 const appWeightsFor = (company, healthCheck) => new Function(
   'window', 'challenges', 'companySkillWeights', 'companyReadinessAllowed', 'ftbFlag',
   `${weightsFnSrc}\nreturn goalMeasureWeightsFor;`,
-)({ challengesData: all, challengeCompanies: bank.tags }, all, companySkillWeights, companyReadinessAllowed, n => n === 'healthCheck' && healthCheck)(company);
+)({ challengesData: all, challengeCompanies: bank.tags }, all, companySkillWeights, allowedAsApp, n => n === 'healthCheck' && healthCheck)(company);
 
 describe('A. the check\'s app door does not depend on goalMeasure', () => {
   const checkLink = { goal: 'interview', company: 'Stripe', level: null, src: 'readiness', date: '2026-12-20', role: 'analyst' };
@@ -80,9 +85,9 @@ describe('A. the check\'s app door does not depend on goalMeasure', () => {
 describe('B. one rule for the company number on the page and in the app', () => {
   it('off: today — any named company may be weighted; on: signed archetypes only', () => {
     expect(SIGNED.length).toBeGreaterThan(0);
-    for (const name of ['Stripe', 'Wise', 'Coinbase', ...SIGNED]) expect(companyReadinessAllowed(name), name).toBe(true);
-    for (const name of SIGNED) expect(companyReadinessAllowed(name.toUpperCase(), { healthCheck: true }), name).toBe(true);
-    for (const name of ['Stripe', 'Wise', 'Coinbase', 'Amazon']) expect(companyReadinessAllowed(name, { healthCheck: true }), name).toBe(false);
+    for (const name of ['Monzo', 'Wise', 'Coinbase', ...SIGNED]) expect(allowedAsApp(name), name).toBe(true);
+    for (const name of SIGNED) expect(allowedAsApp(name.toUpperCase(), { healthCheck: true }), name).toBe(true);
+    for (const name of ['Monzo', 'Wise', 'Coinbase', 'Amazon']) expect(allowedAsApp(name, { healthCheck: true }), name).toBe(false);
     expect(companyReadinessAllowed('', { healthCheck: true })).toBe(false);
     expect(companyReadinessAllowed(null)).toBe(false);
   });
