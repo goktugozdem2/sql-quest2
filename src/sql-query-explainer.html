@@ -62,6 +62,7 @@ select{background:#0b0b1a;color:#cbd5e1;border:1px solid rgba(255,255,255,.12);b
     <span class="note">Runs in your browser. Your query is not sent anywhere.</span>
   </div>
   <div class="res" id="out" aria-live="polite"></div>
+  <p style="margin-top:16px;padding:12px 0;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">Try one yourself:</strong> <a href="/app/?challenge=168&amp;src=sql-query-explainer" data-track="cta_first_question" style="color:#c084fc;">Your First Window Function</a> (Easy): one value computed across rows and shown next to each row, the idea ROW_NUMBER and RANK are built on. It runs in the browser, free, no sign-up.</p>
 
   <h2 class="fd">What it explains</h2>
   <div class="rules"><div><h3>The order the database runs it</h3><p>FROM and joins, then WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT — not the order it is written.</p></div><div><h3>Each CTE on its own</h3><p>Every WITH step is explained separately, top to bottom, the way the main query reads them.</p></div><div><h3>Joins and what they keep</h3><p>Which rows an INNER, LEFT, RIGHT, FULL or CROSS join keeps, and the fan-out warning when a join can repeat rows.</p></div><div><h3>Window functions</h3><p>What OVER, PARTITION BY and the ORDER BY inside it do, and how ROW_NUMBER, RANK and DENSE_RANK differ on ties.</p></div><div><h3>CASE, COALESCE, subqueries</h3><p>Conditional values, NULL defaults, and when a subquery runs once per row.</p></div></div>

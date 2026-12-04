@@ -125,6 +125,13 @@ describe('the Snowflake first screen', () => {
     const t = text(block);
     expect(t).toContain('the Hard SQL Interview mock (Pro), 50 minutes, five written questions, including the second-highest salary and customers who ordered on consecutive days');
     expect(t).toContain('It is a general mock, not modelled on Snowflake');
+    // 2026-12-04 (dossier correction of 12-02): consecutive-day activity is
+    // not a reported Snowflake question, so the block never ties it to the
+    // reports, and it says so where the mock holds it.
+    expect(t).not.toMatch(/consecutive-day shapes? the reports/i);
+    const tied = t.split(/[.;]/).filter(c => /consecutive/i.test(c) && /report/i.test(c) && !/not a reported/i.test(c));
+    expect(tied, 'a clause ties consecutive days to the Snowflake reports').toEqual([]);
+    expect(t).toContain('the consecutive-day question is general practice, not a reported Snowflake question');
     expect(block).toContain(`/app/?interview=${MOCK_ID}&amp;src=${DOOR}`);
   });
 
@@ -178,12 +185,13 @@ describe('the Snowflake first screen', () => {
 
   it('the frame cites only the dossier\'s dated sources, and states no format', () => {
     const dossier = read('../docs/reads/companies/snowflake.md');
-    expect(dossier).toMatch(/\| S3 \| DataDriven: Snowflake data engineer interview guide \| https:\/\/datadriven\.io\/companies\/snowflake\/interview \| last updated 2026-09-23 \|/);
-    expect(dossier).toMatch(/\| S4 \| GeeksforGeeks: Snowflake campus interview[^|]*\| https:\/\/www\.geeksforgeeks\.org\/\?p=1054489 \| last updated 2023-08-31 \|/);
-    expect(dossier).toMatch(/Read 2026-11-22 with WebFetch/);
-    expect(dossier).toMatch(/\*\*Earns more than the manager \(S3\)\.\*\*/);
-    expect(dossier).toMatch(/employees on at least one\s+project \(S4\)/);
-    expect(dossier).toMatch(/Ranking: nth \/ third-highest value — 2 of 2 \(S3, S4\)/);
+    // Dossier refreshed 2026-12-02: S3 re-read (publish date unchanged), S4
+    // carried from the 11-22 read the page cites; the two shapes keep their source.
+    expect(dossier).toMatch(/\| S3 \| DataDriven — Snowflake data engineer interview guide \| https:\/\/datadriven\.io\/companies\/snowflake\/interview \| last updated 2026-09-23/);
+    expect(dossier).toMatch(/### Carried from 2026-11-22[\s\S]*?\| S4 \| GeeksforGeeks — Snowflake campus interview[^|]*\| https:\/\/www\.geeksforgeeks\.org\/\?p=1054489 \| last updated 2023-08-31 \|/);
+    expect(dossier).toMatch(/\*\*Earns more than the manager \(S3\)/);
+    expect(dossier).toMatch(/\*\*Employees on at least one\s+project[^*]*\(S4\)\.\*\*/);
+    expect(dossier).toMatch(/Ranking: nth \/ second-highest value — 2 of 3 \([^)]*S3[^)]*S4\)/);
     const t = text(block);
     expect(t).toContain("DataDriven's Snowflake data engineer guide, updated 23 Sep 2026, read 22 Nov 2026");
     expect(t).toContain('a 2023 campus report on GeeksforGeeks, updated 31 Aug 2023, read 22 Nov 2026');

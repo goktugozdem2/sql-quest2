@@ -26,7 +26,7 @@ import {
 import { INTAKE_ROLES, intakeGoalFor } from '../src/utils/onboarding-intake.js';
 import { CANONICAL_SKILLS } from '../src/utils/skill-calc.js';
 import { SQL_PATTERNS } from '../src/data/sql-patterns.js';
-import { INTERVIEW_ARCHETYPES } from '../src/data/interview-archetypes.js';
+import { COMMITTED_ARCHETYPES } from '../scripts/committed-archetypes.mjs';
 import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
 import { makeChallengeComparator } from '../src/utils/challenge-order.js';
 import { buildData, render, renderHealthCheck, inlineFn, TRAP_FOR_SKILL, ARCHETYPE_MOCKS, ARCHETYPE_SLUGS } from '../scripts/build-readiness-test.mjs';
@@ -178,7 +178,9 @@ describe('4. the page data: archetype numbers, curriculum order, honest Pro flag
   const data = DATA;
   const bank = loadBank();
   it('only the signed archetype companies carry a readiness number and a company mock', () => {
-    const signed = INTERVIEW_ARCHETYPES.flatMap(a => a.members.map(m => m.pageSlug));
+    // The page is built from the COMMITTED flags (a dark member, Stripe until
+    // `stripeInterviewSet` flips, is not signed on the page yet).
+    const signed = COMMITTED_ARCHETYPES.flatMap(a => a.members.map(m => m.pageSlug));
     expect([...ARCHETYPE_SLUGS].sort()).toEqual(signed.sort());
     expect(Object.keys(ARCHETYPE_MOCKS).sort()).toEqual(signed.sort());
     const mocks = read('src/data/mock-interviews.js');

@@ -7,8 +7,8 @@ status: reduced
 cadence: "weekly, the seven money pages only, since 2026-11-25"
 metric: undefined  # TODO: register priority companies with a dossier < 60 days; facts cited by C1 or B3 in docs/agent/metrics.md
 writes_code: false
-version: 1.0.0
-last_changed: 2026-11-26
+version: 1.1.0
+last_changed: 2026-12-02
 ---
 # R1 — Company interview research (what each important company actually asks)
 
@@ -51,12 +51,20 @@ Founder, 2026-11-22: "bütün önemli şirketlerin interview sorularını araşt
 
 ## Sources, and the rules for them
 
-- Usable sources:
-  - the company's own careers and engineering pages (first);
-  - Glassdoor and Blind interview reports, where they can be read without signing in;
-  - Reddit, LeetCode Discuss and Medium posts by candidates;
-  - YouTube video titles and descriptions;
-  - the companies' assessment-vendor pages.
+- Usable sources, strongest first (founder, 2026-12-02):
+  1. **The company's own words.** Careers and engineering pages, and the **candidate prep guides** many employers publish (an interview-prep page, a "what to expect" PDF linked from a careers site, a recruiter-sent guide that is public on the web). Record the URL, the publish or last-updated date if shown, and the read date.
+  2. **The company's open job postings**, read from the applicant-tracking system's public board feed:
+     - Greenhouse: `https://boards-api.greenhouse.io/v1/boards/<board>/jobs?content=true`
+     - Lever: `https://api.lever.co/v0/postings/<company>?mode=json`
+     - Ashby: `https://api.ashbyhq.com/posting-api/job-board/<board>`
+     - Workday: only where the careers site's own JSON endpoint is public and robots.txt allows it.
+     Find the board name on the company's careers page; never guess past a 404. Filter to analyst, data science, data engineering and BI roles. Save a **dated snapshot of counts only** in `docs/reads/companies/<slug>-postings-<date>.md`: how many postings were read, and how many name SQL, a dialect (Snowflake, BigQuery, Redshift, T-SQL, PostgreSQL, Spark SQL), window functions, CTEs, Python, a BI tool, or an assessment platform. Keep the posting URLs and titles, never the full text (copyright). A page may then say "N of the M <Company> analyst postings open on <date> name <thing>": that is a dated count of documents R1 read, not a claim about how often anything is asked.
+  3. **SQL Quest's own users.** From `interviewDebrief` (dark until flipped): feedback rows with `kind='interview_debrief'`, read on the laptop through the read-only Supabase MCP. **Only rows with `quote_consent = true` may reach a dossier**, and then paraphrased as a question shape. Cite them as "SQL Quest user, first-hand, interview <month year>", and never with a username, email, name or the message verbatim. Rows without consent are an internal signal for B3 (what the bank lacks) only. Customer data never enters the repo.
+  4. **Assessment-vendor documents.** CodeSignal, HackerRank, Karat, Codility, TestGorilla: their published format papers, sample tests and technical briefs. A vendor fact applies to a company only when candidate reports tie that company to that vendor's test.
+  5. **First-hand candidate reports with dates.** Reddit (r/datascience, r/analytics, r/SQL, r/cscareerquestions and the company's own subreddit), LeetCode Discuss, Medium and Substack, LinkedIn posts, and YouTube titles and descriptions. Glassdoor and Blind count only where they can be read without signing in.
+  6. **Bootcamp and university career services.** Through P1's partners, an interview debrief they share with permission. Cite the program, never a student.
+- **Every report row says, separately:** the publish date, the interview date (only if the source states it), and whether it is first-hand or retold (A0, PR #518, 2026-12-02).
+- **Demand is not a source.** GSC and Bing queries, and what AI assistants answer (G1), tell R1 what to research next; they are never cited for a fact.
 - **A fact seen only in a search snippet is not a source** (CLAUDE.md). Open the page.
 - Never sign in, never get past a paywall, never collect personal data about candidates. Usernames stay out.
 - Respect robots.txt and each site's terms. If a site refuses automated reads, use another source.
@@ -75,3 +83,4 @@ Founder, 2026-11-22: "bütün önemli şirketlerin interview sorularını araşt
 ## Changelog
 
 - 1.0.0 (2026-11-26) — versioned for the skills loop: front-matter added.
+- 1.1.0 (2026-12-02) — sources ranked; job-posting board feeds (dated counts only), employer prep guides, SQL Quest users' consented debriefs (`interviewDebrief`), vendor documents, career-service debriefs; publish date vs interview date vs first-hand on every row (founder, 2026-12-02).

@@ -43,6 +43,7 @@ import { CANONICAL_SKILLS } from '../src/utils/skill-calc.js';
 import { isFreePreview } from '../src/utils/challenge-order.js';
 import { bankCountLabel, freeTierSentence, FREE_SOLVE_QUOTA, COMPANY_SET_FREE_COUNT } from '../src/utils/display-count.js';
 import { archetypeMemberCompanies } from '../src/data/interview-archetypes.js';
+import { COMMITTED_ARCHETYPES } from './committed-archetypes.mjs';
 import SKELETONS from '../src/utils/skeletons.js';
 import { llmsEntryPoint } from './build-debug-pages.mjs';
 
@@ -401,7 +402,7 @@ export function entryPointList(pages) {
   }).join('\n');
 }
 
-export function featuredCompanyList(companies, mockCompanies = archetypeMemberCompanies()) {
+export function featuredCompanyList(companies, mockCompanies = archetypeMemberCompanies(COMMITTED_ARCHETYPES)) {
   const byName = new Map(companies.map(c => [c.name, c]));
   const lines = [];
   for (const name of FEATURED_COMPANIES) {
@@ -442,7 +443,7 @@ export function templateValues(facts, generatedOn) {
     buyerQuestions: buyerQuestionList(facts.pages),
     featuredCompanyList: featuredCompanyList(facts.companies),
     companySetFreeCount: COMPANY_SET_FREE_COUNT,
-    signedCompanySets: archetypeMemberCompanies().join(' and '),
+    signedCompanySets: archetypeMemberCompanies(COMMITTED_ARCHETYPES).join(' and '),
     companyPageCount: facts.companies.length,
     taggedCompanyCount: facts.companies.filter(c => c.taggedChallenges > 0).length,
     companies: facts.companies.map(c => c.name).join(', '),

@@ -636,6 +636,42 @@ export const SOURCED_FORMATS = {
       'prachub-shop-apr26': ['PracHub — Shopify Data Scientist onsite: a data-viz case, a marketplace case and the Life Story (candidate report, interview Apr 2026)', 'https://prachub.com/interview-experiences/shopify-data-scientist-interview-experience-data-viz-case-app-store-marketplace-case-and-life-story', '25 Aug 2026'],
     },
   },
+  // 2026-12-03 (C5, B6 routing S6): Stripe becomes a sourced page on the R1
+  // dossier docs/reads/companies/stripe.md (2026-11-22). Every source below
+  // was re-read on 3 Dec 2026 (Apify; prachub.com, interviewquery.com and
+  // aced.io do not resolve from the cloud's own fetcher). Supersedes #424,
+  // which was written before first screens moved into the generator (#434).
+  // Not stated as a format: the tool, a round length, a question count, a
+  // dialect (one report each, or none), a "bug squash" round (snippet only),
+  // and the reconciliation round reported to us privately (S11, n = 1). The
+  // one live analyst round we could read in full is worded as one report.
+  stripe: {
+    name: 'Stripe',
+    role: 'Data Scientist and Data Analyst',
+    accessed: '3 Dec 2026',
+    format: [
+      ['Where the SQL sits', 'Three candidate reports put SQL written live in the data loops: a data-scientist technical screen over Zoom (interview October 2025), a data-scientist case round with the SQL inside it (October 2025), and a data-analyst round of SQL and metrics questions (Q4 2026).', ['prachub-etl-st', 'prachub-onsite-st', 'iq-da-st']],
+      ['First round', 'Candidates describe a first conversation with a hiring manager or data-science manager about their background, past projects and why Stripe. One data-scientist guide reports a candidate who put it at 30 to 45 minutes with no coding.', ['prachub-onsite-st', 'prachub-terrific-st', 'iq-ds-st', 'iq-da-st']],
+      ['The metric comes first', 'Two reports say the SQL itself was not the hard part. In one, 80% of the time went into designing the metric and explaining why it looked abnormal; in the other, the hard part was choosing a metric that made sense for the business problem and explaining why.', ['prachub-onsite-st', 'iq-da-st']],
+      ['Data scientist take-home', 'Data-scientist candidates describe a take-home after the first rounds and a presentation of it later. One report gives a week to finish it, with 4 to 6 hours suggested, three questions and SQL or Python allowed; another, an open-ended prediction task meant to take under six hours.', ['prachub-takehome-st', 'prachub-onsite-st', 'prachub-terrific-st', 'aced-st']],
+      ['One analyst round, as reported', 'One data-analyst candidate (interviewed Q4 2026) describes a 45-minute round on HackerRank with about 25 minutes for four SQL and metrics questions, then data-intuition questions. That is one report, not a rule for every team.', ['iq-da-st']],
+      ['Not stated here', 'The SQL dialect, and whether every team uses the same tool, length and question count: no more than one report we could read states each, so this page does not state them as the format.', []],
+    ],
+    sources: {
+      'prachub-etl-st': ['PracHub — Stripe Data Scientist: a SQL ETL case study under time pressure (candidate report, interview Oct 2025)', 'https://prachub.com/interview-experiences/stripe-data-scientist-interview-experience-sql-etl-case-study-under-time-pressure', 'published 25 Aug 2026; read 3 Dec 2026'],
+      'prachub-takehome-st': ['PracHub — Stripe Data Scientist: a phone screen, then a three-question take-home in under a week (candidate report, interview Oct 2025)', 'https://prachub.com/interview-experiences/stripe-data-scientist-interview-experience-phone-screen-then-a-three-question-take-home-under-a-week', 'published 25 Aug 2026; read 3 Dec 2026'],
+      'prachub-onsite-st': ['PracHub — Stripe Data Scientist: rejected for "not detailed enough" after a full onsite loop (candidate report, interview Oct 2025)', 'https://prachub.com/interview-experiences/stripe-data-scientist-interview-experience-rejected-for-not-detailed-enough-after-a-full-onsite-loop', 'published 25 Aug 2026; read 3 Dec 2026'],
+      'prachub-terrific-st': ['PracHub — Stripe Data Scientist: "terrific", then a rejection (candidate report, interview Nov 2025)', 'https://prachub.com/interview-experiences/stripe-data-scientist-interview-experience-the-interviewer-kept-calling-it-terrific-then-came-the-rejection', 'published 25 Aug 2026; read 3 Dec 2026'],
+      'iq-da-st': ['Interview Query — Stripe Data Analyst interview guide, with a candidate report (interviewed Q4 2026)', 'https://www.interviewquery.com/interview-guides/stripe-data-analyst', 'updated 20 Nov 2026; read 3 Dec 2026'],
+      'iq-ds-st': ['Interview Query — Stripe Data Scientist interview guide (candidate reports, Q4 2026)', 'https://www.interviewquery.com/interview-guides/stripe-data-scientist', 'updated 22 Nov 2026; read 3 Dec 2026'],
+      'aced-st': ['aced.io (formerly Exponent) — Stripe interview process guide (prep guide)', 'https://www.aced.io/blog/stripe-interview-process', 'shown as "last updated 2 months ago" on 3 Dec 2026'],
+    },
+    // The line under the rows (caseRoundLine): the closest Pro mock, ours.
+    caseRound: { note: 'Two candidate reports put the SQL inside a metric question, one in a data-scientist case round and one in a data-analyst round of SQL and metrics questions.', sources: ['prachub-onsite-st', 'iq-da-st'] },
+    // The company's own Pro mock (2026-12-04), under the rows (mockLine in
+    // scripts/build-company-pages.mjs). `text` says what is ours.
+    mock: { id: 'stripe-payments-screen', text: 'Practise the reported shapes under a clock: our 30-minute practice screen, four written SQL and metrics questions on a synthetic payments ledger. The shapes come from the reports above; the length and the count are ours, not Stripe\'s format.', cta: 'Start the Stripe practice screen' },
+  },
 };
 
 // Every company with a dated source for its own process — the two registries
