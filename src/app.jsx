@@ -33868,7 +33868,7 @@ RULES:
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         The first {proModalReason.freeCount} are free to try. The other {Math.max(0, (proModalReason.setSize || 0) - (proModalReason.freeCount || 0))}
                         {proModalReason.mockTitle ? ` — and the ${proModalReason.mockTitle} — ` : ' '}
-                        open with Pro: the set, ranked the way {proModalReason.topic} asks it. Everything you have solved stays yours.
+                        open with Pro. Everything you have solved stays yours.
                       </p>
                     </div>
                   ) : proModalReason.type === 'case_round' ? (
@@ -33958,7 +33958,7 @@ RULES:
                         {proModalReason.gate
                           // Free-tier boundary M1: under the gate the rest of the
                           // set is not "Hard" — it is the set. Say what is true.
-                          ? `You've proven you're close. The other ${proModalReason.hardCount} in the ${proModalReason.topic} set${proModalReason.mockTitle ? `, and the ${proModalReason.mockTitle},` : ''} open with Pro — ranked the way ${proModalReason.topic} asks them.`
+                          ? `You've proven you're close. The other ${proModalReason.hardCount} in the ${proModalReason.topic} set${proModalReason.mockTitle ? `, and the ${proModalReason.mockTitle},` : ''} open with Pro.`
                           : `You've proven you're close. The remaining ${proModalReason.hardCount} are Hard — the recursive CTEs, window functions, and multi-step pipelines the actual ${proModalReason.topic} screen tests. Pro opens all of them, plus mock interview pressure mode, for the final push.`}
                       </p>
                     </div>
@@ -39777,7 +39777,7 @@ RULES:
                                 const p = companySetProgress({ scoped, solved: solvedChallenges, freeIds: gateIds });
                                 const mockLine = companyMockTitle(companyFilter) ? ` and the ${companyMockTitle(companyFilter)}` : '';
                                 if (p.allFreeSolved) {
-                                  return `Free set complete — ${p.freeSolved} of ${p.freeCount} solved. The other ${p.proCount}${mockLine} open with Pro, ranked the way ${companyFilter} asks them.`;
+                                  return `Free set complete — ${p.freeSolved} of ${p.freeCount} solved. The other ${p.proCount}${mockLine} open with Pro.`;
                                 }
                                 return `${p.freeCount} of ${companyFilter}'s ${p.setSize} are free to try — ${p.freeSolved} of ${p.freeCount} solved. The rest${mockLine} open with Pro.`;
                               }
