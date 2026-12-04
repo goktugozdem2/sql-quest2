@@ -27,6 +27,67 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### the first step after checkout (`proWelcomeStep`, 2026-12-01)
+
+- **Claimed** 2026-12-01 · **Ships dark** (`proWelcomeStep: false`; off =
+  today's "Pro is active" modal, byte for byte) · **Flip** its own PR
+  (flag-queue row 25) after a real checkout return has been walked ·
+  **Read** flip + 60 days (before/after on the dated flip — not an A/B).
+- **Go** delegated to the fleet by the founder, chat 2026-11-30 ("hepsine
+  sen karar ver"). Money-adjacent: shown only after a checkout the server
+  has confirmed; no price, plan, trial, gate or checkout change.
+- **Change.** A registered person back from Stripe Checkout
+  (`?payment=success`; or, without it, the plan-click breadcrumb inside 24 h
+  or a Stripe trial that started inside 24 h) whose SERVER record grants
+  Pro sees one skippable screen: what Pro opens (no "unlimited"); for a
+  trial, the end date and the price after it in one line, and "cancel
+  before then from Manage plan and you pay nothing" (what `TRIAL_TERMS`
+  says at checkout); ONE next step from their record — the company's mock
+  (Capital One, Revolut) or the first Pro question of their company's set
+  (`findPlanTarget`), else a timed Pro mock when an interview date is ahead,
+  else a Hard on their strongest solved skill (curriculum order); a quiet
+  "Go to my plan" and a close. While the webhook has not landed: "Pro is
+  being switched on…", then today's pending screen after six polls — Pro is
+  never claimed before the server grants it. Once per account
+  (`userData.proWelcome`). A guest buyer keeps today's modal (its job is the
+  account). Events `pro_welcome_shown {trial, region, nextKind, signal}`,
+  `pro_welcome_clicked {nextKind, choice}`, `pro_welcome_closed`. Pure half
+  `src/utils/pro-welcome.js`; guards `tests/pro-welcome.test.js`.
+- **Why** (docs/reads/funnel-2026-12-01.md §4; payers / 30 d is 2 against
+  O2's 10): on 2026-11-27 a trial scheduled its cancellation 3 minutes after
+  starting; an annual first charge after a trial failed five times. Every
+  purchase is a first-session decision, and the person then lands back on
+  whatever they were looking at, with nothing naming the Pro thing they
+  bought.
+- **Metric** `pro_welcome` (metrics.md). **Primary:** of new Pro accounts
+  (first `pro_trial_started`, or a first `pro_purchase_completed` without
+  `after_trial`, `stripe_webhook`, internal usernames out), the share that
+  open a Pro item within 24 h of that row (`challenge_opened` on a Hard that
+  is not a free preview or on a Capital One / Revolut set id, or
+  `interview_started` on a non-free, non-preview mock).
+- **Baseline** (60 days to 2026-12-01, read-only Supabase MCP): **4 of 11**
+  (36%). 9 of 11 practised anything in those 24 h. All 11 started with a
+  trial. **n is tiny: one person moves the rate by 9 points.**
+- **Guardrails, baseline:** cancellation scheduled within 24 h of the start
+  (`pro_trial_cancelled {scheduled: true}`) **2 of 11** (the 10-06 trial
+  after ~2 h, the 11-27 trial after 3 min; 5 of 11 scheduled one at some
+  point). Trial → paid on day 7 (`pro_purchase_completed {after_trial:
+  true}`): **1 of 9** matured trials (11-25 and 11-27 had not matured).
+  Note against the hypothesis, stated now: of the 4 who opened a Pro item,
+  3 later scheduled a cancellation, and the one trial that paid on day 7
+  practised nothing in its first 24 h. The baseline does not show that
+  opening a Pro item keeps a trial; this claim tests whether the screen
+  moves the first number, and the guardrails say whether it costs money.
+- **Target** ≥ 60% of new Pro accounts open a Pro item within 24 h, with
+  the scheduled-within-24 h cancellation share not above the baseline 18%.
+- **Falsification, stated in advance:** 3 or more of the first 8 new Pro
+  accounts after the flip schedule a cancellation within 24 h, or any
+  dispute or refund that names the screen → flag off the same day. At
+  flip + 60 days, primary ≤ 36% → MISS, delete the screen. Fewer than 8 new
+  Pro accounts in the 60 days → UNREADABLE; extend 60 days once, never
+  round to FLAT.
+- **Not walked:** a real return from Stripe Checkout (no checkout could be
+  made in the build session). The flip PR walks one first.
 ### India pays now, no trial (`indiaPayNow`, money, 2026-11-30)
 
 - **Claimed** 2026-11-30 · **Ships dark** (`indiaPayNow: false`; the
