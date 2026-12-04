@@ -957,6 +957,17 @@ touch them.
   The 11-28 "clean links" reply went out redirected. Until fixed, E1
   drafts carry no URLs (titles, or a named button). Not a repo change:
   the connector, or the founder pastes links in Gmail.
+- **FB-2026-12-04-1. The main screen is too busy; a returning learner
+  could not tell where to start.** `day2` feedback (row 27, screen
+  `quests`, 7 solves at the time, intent learning, no Coach goal, back
+  after four weeks): too many sections on the main dashboard, unclear
+  where to start. The same session showed the goal picker and the debug
+  door on open, then CLS 0.38–0.54 and LCP 6.0 s (poor) on the app.
+  Start (A4 / B5): with no active goal, lead with one next step (the
+  curriculum's next unsolved challenge, or the goal picker alone) and fold
+  the rest below it; read `day2` rows for the same theme before building.
+  E1's reply says it is "on my list"; when it ships, E1 drafts the "you
+  asked, it's live" note.
 
 ## E1, 2026-11-30 — an outward-email cap that does not hold
 
