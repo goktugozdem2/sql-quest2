@@ -951,7 +951,9 @@ describe('mocks: company claims only where sourced', () => {
   const blocks = mocksSrc.split(/\n {2}\{\n {4}(?:\/\/[^\n]*\n {4})*id: '/).slice(1).map(b => ({ id: b.slice(0, b.indexOf("'")), body: b }));
   const head = b => b.body.slice(0, b.body.indexOf('questions:') > 0 ? b.body.indexOf('questions:') : 1500);
   const code = b => head(b).split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
-  const SOURCED = ['capital-one-codesignal', 'capital-one-live-sql', 'revolut-analytics-screen'];
+  // 2026-12-04: the Stripe practice screen — its question shapes cite the dated
+  // Stripe reports; its length and count are ours, and its copy says so.
+  const SOURCED = ['capital-one-codesignal', 'capital-one-live-sql', 'revolut-analytics-screen', 'stripe-payments-screen'];
 
   it('exactly the sourced mocks carry sourced: true', () => {
     const flagged = blocks.filter(b => /\n\s*sourced: true,/.test(code(b))).map(b => b.id).sort();
