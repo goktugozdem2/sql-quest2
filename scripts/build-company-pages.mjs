@@ -190,7 +190,10 @@ export function facts(bank, name) {
     easy: by('Easy'), medium: by('Medium'), hard: by('Hard'), dist, ordered,
     // `company`: a signed company's first question comes from its authored set,
     // the same free three the app's company view opens (2026-12-04).
-    first: companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: tagged, setGateOn: COMPANY_SET_GATE_ON, company: name }),
+    // `archetypes`: the COMMITTED registry, never the default — in Node the
+    // default leaves every flagged member dark, so the Stripe page named 174
+    // while the app, flag on, frees 360 (#549 review).
+    first: companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: tagged, setGateOn: COMPANY_SET_GATE_ON, company: name, archetypes: COMMITTED_ARCHETYPES }),
   };
 }
 
