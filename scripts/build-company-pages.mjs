@@ -183,7 +183,9 @@ export function facts(bank, name) {
     previews: tagged.filter(c => c.difficulty === 'Hard' && isFreePreview(c)).length,
     bank: bankCountLabel(bank.byId.size),
     easy: by('Easy'), medium: by('Medium'), hard: by('Hard'), dist, ordered,
-    first: companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: tagged, setGateOn: COMPANY_SET_GATE_ON }),
+    // `company`: a signed company's first question comes from its authored set,
+    // the same free three the app's company view opens (2026-12-04).
+    first: companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: tagged, setGateOn: COMPANY_SET_GATE_ON, company: name }),
   };
 }
 

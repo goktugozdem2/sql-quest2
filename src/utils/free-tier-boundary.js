@@ -25,6 +25,8 @@
 //
 // Nothing here reads a clock, storage, or the window.
 
+import { archetypeForCompany } from '../data/interview-archetypes.js';
+
 /** M1: how many of a company's set are free to try in the company view. */
 export const COMPANY_SET_FREE_COUNT = 3;
 /** M3: a date this far out or nearer is a deadline the offer may speak to. */
@@ -56,8 +58,11 @@ const DIFF = { Easy: 0, Medium: 1, Hard: 2 };
 
 /**
  * The order a company view lists its set in: difficulty first, then id —
- * the same comparator the Practice tab uses under a company filter, so the
- * "first three" the gate frees are the first three the person sees.
+ * the same comparator the Practice tab uses under a company filter. Over an
+ * authored set it is also the set's own order (the roadmap and the Pro
+ * welcome read it the same way), so a signed company's free three are the
+ * first three of the set written for it; where its tags reach past that set
+ * (Revolut's 38 hold 12 authored), they are not the top three rows.
  */
 export function companySetOrder(scoped) {
   return (Array.isArray(scoped) ? scoped.filter(Boolean) : []).slice().sort((a, b) => {
@@ -68,9 +73,38 @@ export function companySetOrder(scoped) {
   });
 }
 
-/** The ids of the first `n` challenges of the set, in the set's order. */
-export function companySetFreeIds(scoped, n = COMPANY_SET_FREE_COUNT) {
-  return new Set(companySetOrder(scoped).slice(0, Math.max(0, n)).map(c => c.id));
+/**
+ * The part of a company's tagged set that was AUTHORED for it: the challenges
+ * on its archetype's own dataset, for a signed archetype member — the same
+ * rule as `eligibleTargets` in interview-prep.js (membership decides WHO, the
+ * company's tags on the archetype's dataset decide WHICH). [] for any company
+ * that is not a signed member, and for a member with nothing in `scoped` on
+ * that dataset.
+ *
+ * Why it exists (2026-12-04, founder's go): the tags cast wider than the set.
+ * Revolut's view lists 38 tagged challenges and only 300-311 were written for
+ * its screen, so the set's first three by difficulty were 275 and 277 (Capital
+ * One's card ledger) and 300; Stripe's would have been the JOIN warm-ups 174,
+ * 175, 176 instead of 360-362. `archetypes` is injectable for tests and for a
+ * Node caller that reads the committed flags; the default is the live
+ * registry, so a flagged member (Stripe, #549) counts once its flag is on.
+ */
+export function companyAuthoredSet(scoped, company, archetypes) {
+  const hit = archetypeForCompany(company, archetypes);
+  const dataset = hit && typeof hit.archetype?.dataset === 'string' ? hit.archetype.dataset : '';
+  if (!dataset) return [];
+  return (Array.isArray(scoped) ? scoped : []).filter(c => c && c.dataset === dataset);
+}
+
+/**
+ * The ids of the free three of the set, in the set's order. For a signed
+ * company they are the first three of its AUTHORED set (`companyAuthoredSet`);
+ * for any other company, or a member whose authored part is not in `scoped`,
+ * the first three of the whole set — today's behaviour.
+ */
+export function companySetFreeIds(scoped, company = null, archetypes) {
+  const authored = company ? companyAuthoredSet(scoped, company, archetypes) : [];
+  return new Set(companySetOrder(authored.length ? authored : scoped).slice(0, COMPANY_SET_FREE_COUNT).map(c => c.id));
 }
 
 function idSet(solved) {
@@ -97,17 +131,22 @@ function idSet(solved) {
  * pages promise only the general 10-solve quota. Anything but `true`
  * (missing, false, undefined) is ungated, so a call site that forgets the
  * argument fails open, never into a wall the copy does not describe.
+ *
+ * The free three are `companySetFreeIds(scoped, companyFilter)`: for a signed
+ * member, the first three of its authored set (2026-12-04). Everything else
+ * in the company view — the authored rest and the other tagged challenges —
+ * meets the wall. `position` stays the challenge's place in the whole set.
  */
-export function companySetGate({ flagOn = false, isPro = false, companyFilter = null, authored = false, challenge = null, scoped = [], solved = null } = {}) {
+export function companySetGate({ flagOn = false, isPro = false, companyFilter = null, authored = false, challenge = null, scoped = [], solved = null, archetypes } = {}) {
   const none = { gated: false };
   if (!flagOn || isPro || !companyFilter || !challenge) return none;
   if (authored !== true) return none;
   const ordered = companySetOrder(scoped);
   const position = ordered.findIndex(c => c.id === challenge.id);
   if (position < 0) return none;
-  if (position < COMPANY_SET_FREE_COUNT) return none;
+  const freeIds = companySetFreeIds(ordered, companyFilter, archetypes);
+  if (freeIds.has(challenge.id)) return none;
   if (idSet(solved).has(challenge.id)) return none;
-  const freeIds = new Set(ordered.slice(0, COMPANY_SET_FREE_COUNT).map(c => c.id));
   return {
     gated: true,
     position: position + 1,

@@ -101,7 +101,7 @@ describe('every company page names its question 1', () => {
       const challenge = byTitle.get(named[2]);
       expect(challenge, `${f}: "${named[2]}" is not a challenge title in the bank`).toBeTruthy();
       const scoped = bank.filter(c => c.companies.includes(company));
-      const pick = companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped, setGateOn: COMPANY_SET_GATE_ON });
+      const pick = companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped, setGateOn: COMPANY_SET_GATE_ON, company });
       expect(pick, f).not.toBeNull();
       expect(challenge.id, `${f}: names #${challenge.id}, the banner opens #${pick.id} "${pick.title}"`).toBe(pick.id);
       expect(challenge.difficulty === 'Hard' && !challenge.freePreview, `${f}: a locked Hard`).toBe(false);
