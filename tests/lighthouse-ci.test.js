@@ -78,10 +78,31 @@ describe('lighthouserc.json', () => {
 describe('.github/workflows/lighthouse.yml', () => {
   const wf = read('.github/workflows/lighthouse.yml');
 
-  it('runs on pull requests touching src/, scripts/ or public/, and by hand', () => {
-    expect(wf).toMatch(/pull_request:/);
-    for (const p of ["'src/**'", "'scripts/**'", "'public/**'"]) expect(wf).toContain(p);
-    expect(wf).toMatch(/workflow_dispatch:/);
+  // 2026-12-02: daily on main instead of on every site PR (253 runs × ~8
+  // billed minutes in 14 days, before the repo goes private on GitHub Pro).
+  it('runs daily on main and by hand; on a PR only when the gate itself changes', () => {
+    const on = wf.slice(wf.indexOf('\non:'), wf.indexOf('\npermissions:'));
+    expect(on).toMatch(/schedule:\s*\n\s+- cron: '\d+ \d+ \* \* \*'/);
+    expect(on.match(/- cron:/g), 'once a day, not more').toHaveLength(1);
+    expect(on).toMatch(/workflow_dispatch:/);
+    const pr = on.slice(on.indexOf('pull_request:'));
+    const paths = [...pr.matchAll(/^\s+- '([^']+)'/gm)].map(m => m[1]).sort();
+    expect(paths).toEqual([
+      '.github/workflows/lighthouse.yml',
+      'lighthouserc.json',
+      'scripts/lighthouse-baseline.txt',
+      'scripts/lighthouse/**',
+    ]);
+    // The cut: an ordinary site PR no longer pays for a Lighthouse run.
+    for (const p of ["'src/**'", "'scripts/**'", "'public/**'"]) expect(on).not.toContain(p);
+  });
+
+  it('a scheduled failure is reported as one issue, since no PR shows it', () => {
+    const step = wf.slice(wf.indexOf('Report a scheduled failure as an issue'));
+    expect(step).toMatch(/if: failure\(\) && github\.event_name == 'schedule'/);
+    expect(step).toContain('--label lighthouse');
+    expect(step).toContain('gh issue comment "$existing"');
+    expect(wf).toMatch(/permissions:\s*\n\s+contents: read\s*\n\s+issues: write\s*\n/);
   });
 
   it('builds, runs the gate for both presets, and keeps the reports as an artifact', () => {
