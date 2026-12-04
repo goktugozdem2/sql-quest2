@@ -125,6 +125,13 @@ describe('the Snowflake first screen', () => {
     const t = text(block);
     expect(t).toContain('the Hard SQL Interview mock (Pro), 50 minutes, five written questions, including the second-highest salary and customers who ordered on consecutive days');
     expect(t).toContain('It is a general mock, not modelled on Snowflake');
+    // 2026-12-04 (dossier correction of 12-02): consecutive-day activity is
+    // not a reported Snowflake question, so the block never ties it to the
+    // reports, and it says so where the mock holds it.
+    expect(t).not.toMatch(/consecutive-day shapes? the reports/i);
+    const tied = t.split(/[.;]/).filter(c => /consecutive/i.test(c) && /report/i.test(c) && !/not a reported/i.test(c));
+    expect(tied, 'a clause ties consecutive days to the Snowflake reports').toEqual([]);
+    expect(t).toContain('the consecutive-day question is general practice, not a reported Snowflake question');
     expect(block).toContain(`/app/?interview=${MOCK_ID}&amp;src=${DOOR}`);
   });
 
