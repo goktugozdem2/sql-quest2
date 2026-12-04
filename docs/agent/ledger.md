@@ -80,6 +80,27 @@ of the verifier and must never be rounded to `FLAT`.
   Stripe six lead questions (company-plan-leads.js, 280-298 on
   `finans_fraud`) are not on the archetype's dataset, so the archetype
   target set (360-371) carries none of them after the flip.
+### the streak reminder arrives at the person's own 18:00 (A3, 2026-12-04)
+
+- **Claimed** 2026-12-04 · **Ships** with `supabase functions deploy
+  streak-reminder` (the founder runs it) · **Read** deploy + 28 days.
+- **Change.** `streak-reminder` reads each person's zone from their newest
+  activation event. The map was the newest 1,000 activation rows, which on
+  12-03 reached back ~19 h, so a person who practised yesterday morning was
+  missing by their own evening and was mailed on the UTC fallback. It is
+  now every activation row of the last 48 h, read in pages (everyone the job
+  can mail practised on their local yesterday, ≤ 42 h ago).
+  `tests/streak-reminder-tz-window.test.js`.
+- **Why** (`docs/reads/errors-2026-12-04.md`): 28 of 93 `streak_save`
+  sends in the 30 days to 12-04 (23 people) went at 18:00 UTC to people whose
+  latest stamped zone is not UTC-like — 23:30 in India, noon in Chicago.
+- **Metric** none registered in `docs/agent/metrics.md` (a check, not a
+  funnel metric; the verdict would read `UNDEFINED`). The check: share of
+  `streak_save` `sent` rows at 18:00 UTC whose person's latest
+  `activation_funnel` tz is not UTC/London/Lisbon/Dublin/Reykjavik/Abidjan.
+  **Baseline** 28 / 93 (30%). **Target** 0 after the deploy, a person who
+  never stamped a zone aside. **Falsification:** any such send after the
+  deploy whose person had an activation row with a zone in the 48 h before.
 
 ### the first step after checkout (`proWelcomeStep`, 2026-12-01)
 
@@ -1924,6 +1945,60 @@ of the verifier and must never be rounded to `FLAT`.
   interview date is the one the report states…"; `<= '2026-04-30'` in the
   fix fails "stripe: broken answers 3.51, the fix 3.49…"; `firstId: 298`
   fails "starts with #280…".
+- **Verdict** _pending_
+
+### the Snowflake first screen stops tying consecutive days to the reports (C5)
+
+- **Claimed** 2026-12-04 · **Shipped** on merge (static page, one sentence; no flag, no app change) · **Read** 2027-01-01 (28 d) and 2027-01-29 (56 d).
+- **Change** the Pro line on `/snowflake-sql-interview/`'s first screen
+  (`FIRST_SCREENS.snowflake.mock.note`, `scripts/company-first-screen.mjs`)
+  said the Hard SQL Interview mock was "the closest we have to the ranking
+  and consecutive-day shapes the reports describe". The R1 dossier of 12-02
+  (`docs/reads/companies/snowflake.md`, "What changed", item 2) corrected
+  that: consecutive-day activity is DataDriven's own practice item, not one
+  of its candidate-reported questions, and no other readable source names
+  it. The note now says the mock's second-highest salary question is the
+  ranking shape both readable reports name, and that its consecutive-day
+  question is general practice, not a reported Snowflake question. Nothing
+  else on the page moves.
+- **Why this one:** pick-order step 3, B6 routing S7
+  (`competitors-2026-11-30.md` §8). Step 2 did not override it: the only
+  company request in `customer-voice-2026-11-29.md` is the Stripe user's,
+  answered on the Stripe page. A false sourcing sentence on a money page is
+  the first thing to fix on it.
+- **Not shipped, and why:** S7's other half, one FAQ answer on QUALIFY in
+  our own words, and the dossier's one page-ready first-party fact (S7,
+  Snowflake's AI rule, 2026-01-20). Both need a source re-fetched on the
+  day, and this cloud run's network refused every host it needed:
+  docs.snowflake.com, careers.snowflake.com, datadriven.io and
+  www.geeksforgeeks.org (proxy 403 on curl, DNS refusal on WebFetch,
+  2026-12-04). Queued for a run that can fetch them. The frame's two
+  existing citations (DataDriven, GeeksforGeeks, "read 22 Nov 2026") are
+  unchanged and were not re-dated, because they could not be re-read.
+- **Metric** `content_funnel`, page `snowflake-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window, and the
+  step it should move, `cta_first_mock` clicks per lander. Arrivals with
+  `arrivalSrc` `company-snowflake`.
+- **Baseline** the page's 28-day `content_funnel` row to 2026-12-03, read by
+  the laptop from the Monday/Thursday mail (cloud run, no production data;
+  per-page numbers never go in the repo).
+- **Target** honesty, not lift: `cta_first_mock` per lander within ±30% of
+  the baseline at 28 d (the sentence is a correction, not a pitch), and
+  `trial_or_purchase` per 1,000 landers not below the baseline at 56 d.
+- **Falsification, written now:** `cta_first_mock` per lander down ≥ 50% at
+  ≥ 100 landers → the corrected sentence reads as a reason not to open the
+  mock; shorten it to the first clause and keep the correction. Under 50
+  landers at 28 d → noise, read at 56 d. The page's demand is mostly
+  dialect intent (dossier, `gsc_daily` 11-22), so 0 trials at 56 d with
+  ≥ 300 landers puts it on the B4 kill-rule list, as S7 foresaw.
+- **Confound, stated:** none on this page in the window from C5; the open →
+  first-run A/Bs, the free-quota holdout and the tournament meet the same
+  people: split by arms.
+- **Guard** `tests/snowflake-first-screen.test.js`, "the mock line says only
+  what the mock holds": no clause ties "consecutive" to "report" unless it
+  says "not a reported", and the corrected sentence is present. Break
+  caught: restoring the old note ("… the ranking and consecutive-day shapes
+  the reports describe.") fails that test by name; restored, 11/11 pass.
 - **Verdict** _pending_
 
 ### the Stripe page's payments practice: the bank's merchant and dispute questions, and a follow-up ladder (C5)

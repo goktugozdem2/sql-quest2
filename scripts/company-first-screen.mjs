@@ -199,7 +199,10 @@ export const FIRST_SCREENS = {
     bugText: () => 'Lines 4 and 8: the inner query averages per user, and line 2 then averages those averages. A user with one exchange weighs as much as a user with ten, so the answer is an average per customer, not per exchange. PLN users made 30 completed exchanges: the query says 0.65, the real average fee is 1.07. Average the exchanges directly:',
   },
 
-  // Snowflake (C5, 2026-11-28). An older, general page: no sourced format, so
+  // Snowflake (C5, 2026-11-28; mock note corrected 2026-12-04: the 12-02
+  // dossier found consecutive-day activity is DataDriven's own practice item,
+  // not one of its candidate-reported questions, so the note no longer ties
+  // that shape to the reports). An older, general page: no sourced format, so
   // no sourceKey; the frame cites the two dated reports in
   // docs/reads/companies/snowflake.md (S3, S4), pinned by its own test. The
   // dossier read no analyst-round source, so the page still states no format.
@@ -246,7 +249,7 @@ export const FIRST_SCREENS = {
     mock: {
       id: 'faang-sql-interview',
       label: 'the Hard SQL Interview mock',
-      note: '50 minutes, five written questions, including the second-highest salary and customers who ordered on consecutive days. It is a general mock, not modelled on Snowflake; it is the closest we have to the ranking and consecutive-day shapes the reports describe.',
+      note: '50 minutes, five written questions, including the second-highest salary and customers who ordered on consecutive days. It is a general mock, not modelled on Snowflake. Its second-highest salary question is the ranking shape both readable reports name; the consecutive-day question is general practice, not a reported Snowflake question.',
     },
     frame: () => 'Snowflake does not publish its SQL questions, and we could not read any report of its analyst round. Two dated reports from its data-engineering interviews name the shapes: an employee who earns more than their manager, a self-join on the manager id (<a href="https://datadriven.io/companies/snowflake/interview" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">DataDriven\'s Snowflake data engineer guide</a>, updated 23 Sep 2026, read 22 Nov 2026), and the employees on at least one project, without listing anyone twice (<a href="https://www.geeksforgeeks.org/?p=1054489" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">a 2023 campus report on GeeksforGeeks</a>, updated 31 Aug 2023, read 22 Nov 2026). Two reports are not a format. Both shapes meet at one trap: a join that repeats a row, and a count that believes it.',
     bugText: cfg => `Line ${cfg.bugLine}: the join makes one row per report, not one per manager. The data has 50 employees and 7 with no manager, so the other 43 are reports, and COUNT(*) counts every one of them. ${cfg.brokenAnswer} is the number of people who have a manager. The answer is ${cfg.fixAnswer}. Ask whether a person has at least one report, which never repeats a row:`,
