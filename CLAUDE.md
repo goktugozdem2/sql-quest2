@@ -1448,6 +1448,25 @@ Replaced by `intakeAfterFirstSolve`; `goalGate: false`, the component kept for t
   company and never sum the rows. A Revolut arrival with a named target now
   gets the prep flow (readiness, day plan, mock offer) Capital One's did.
 
+### Stripe — the third interview-prep member (signed 2026-12-04, DARK)
+
+- `payments-platform-analyst` on `finans_payments` (an authored merchant
+  ledger: merchants, charges with status + decline_code, refunds, disputes,
+  fees, payouts; `scripts/generate-payments-ledger.js`, seed 20261204), member
+  Stripe, `declaredBy: 'Göktuğ'`, `flag: 'stripeInterviewSet'` (off). Set
+  360-371 (Stripe-only tags), mock `stripe-payments-screen` (Pro, four written
+  questions in 30 minutes — our length and count, a "practice screen", never
+  Stripe's format; no MCQ, no source describes any).
+- **`SIGNED_INTERVIEW_ARCHETYPES` vs `INTERVIEW_ARCHETYPES`:** the first is the
+  registry as signed (validators, registry tests); the second is the LIVE one
+  (a flagged member only when its flag is on) and is what every default reads.
+  Node has no window, so page generators read the committed flag through
+  `scripts/committed-archetypes.mjs` — a flip is one line plus `npm run build`.
+- The flip is money-adjacent (the company-set gate walls Stripe's set past its
+  first three). Ledger: "Stripe: the third interview-prep member".
+  Guards: tests/stripe-mock.test.js, tests/challenges-360-371.test.js,
+  tests/payments-ledger.test.js.
+
 ### P2 — retention (2026-09-12)
 
 - **Spaced retrieval** (`src/utils/spaced-retrieval.js`): weak canonical

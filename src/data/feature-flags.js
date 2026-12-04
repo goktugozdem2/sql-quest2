@@ -815,6 +815,20 @@ window.FEATURE_FLAGS = {
     // founder runs interview-outcome-note with `&debrief=1` so the email says
     // the one question follows.
     interviewDebrief: false,
+    // Stripe, the third interview-prep member (signed by Göktuğ 2026-12-04,
+    // chat: "Stripe için başlat"; src/data/interview-archetypes.js,
+    // `payments-platform-analyst`). ON: Stripe is a signed archetype in the
+    // app — the prep flow (readiness, day plan, the `stripe-payments-screen`
+    // mock), the "written for their reported screen" set line, and, under
+    // `companySetGate`, the Stripe company view frees the first 3 of the set
+    // and walls the rest for non-Pro (money-adjacent: needs the founder's
+    // flip). OFF: today's product; the twelve challenges (360-371) and the
+    // Pro mock are in the bank either way. The company page and the
+    // readiness page are rebuilt from the committed value
+    // (scripts/committed-archetypes.mjs), so the flip PR runs `npm run build`.
+    // Ledger: "Stripe: the third interview-prep member"; metric
+    // interview_prep_funnel, split by company, never summed.
+    stripeInterviewSet: false,
   },
 };
 

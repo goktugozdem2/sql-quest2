@@ -2972,7 +2972,11 @@ Traps, stated before the first read:
   a member** — go and read that diff before reading the funnel. **It appeared
   on 2026-09-12: Revolut**, signed by Göktuğ, on the `finans_neobank` ledger
   with the `revolut-analytics-screen` mock — a second archetype, not a change
-  to Capital One's set. Split every read on `company` from that date. (The old bar
+  to Capital One's set. Split every read on `company` from that date. **A third
+  value, Stripe, was signed on 2026-12-04** (`payments-platform-analyst` on the
+  authored `finans_payments` ledger, mock `stripe-payments-screen`) but ships
+  dark behind `stripeInterviewSet`: it can appear in this column only from the
+  flip date, and that date — not the signature — starts its series. (The old bar
   had the property that co-tagging the target set for a second issuer removed
   the *first* company too, which would have shown up here as the column going
   empty rather than gaining a value. That failure mode no longer exists.)
@@ -3740,6 +3744,13 @@ filter and keep solving; if they do not, this number says so.
 Baseline 30 days to 2026-09-12: 169 company arrivals, 45 solved anything,
 21 reached six (12.4%), 19 hit any wall, 2 clicked, 0 paid. All-time
 purchases attributed to a company arrival: 1 (2026-07-22, `company:Amazon`).
+
+**Discontinuity 2026-12-04 (merge of `fix/company-gate-authored-free-three`):**
+a signed company's free three are the first three of its AUTHORED set (the
+tags on its archetype dataset), not of every tagged challenge. Revolut's
+change from 275/277/300 to 300/301/303, so Revolut `company_set` rows with
+`setPosition` 1–3 (275, 277) exist only after that date; Capital One's free
+three did not change. Split Revolut reads at the merge; never pool across it.
 
 Shared trap: the payment-geography finding (docs/plans/free-tier-boundary-
 2026-09-12.md §3) — of the seven non-US people who ever reached Stripe, none
