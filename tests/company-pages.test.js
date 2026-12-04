@@ -67,7 +67,7 @@ export const SOURCED_PAGES = {
   // "as described publicly in September 2026 … Revolut does not publish the
   // format". The registry entry is written and unsigned
   // (src/data/interview-archetypes.js, PENDING_INTERVIEW_ARCHETYPES).
-  'revolut-sql-interview': 'interviewquery guide synthesised from 27 candidate reports stamped Q3 2026, cited on the page',
+  'revolut-sql-interview': 'interviewquery guide synthesised from 27 candidate reports stamped Q3 2026, plus two dated first-hand accounts of the live round (PracHub, The Loop), cited on the page',
   // 2026-09-13: the seven pages generated from the company template
   // (scripts/build-company-pages.mjs). Every format row cites source keys that
   // resolve to a dated source in src/data/company-interviews.js, listed on the
@@ -108,6 +108,10 @@ export const SOURCED_PAGES = {
   // 2026-11-30 (C5): docs/reads/companies/wise.md — Wise's own careers pages
   // (stages, the analytics take-home: 7 days, about 2 h, at most 3 h) + prep guides.
   'wise-sql-interview': "Wise's own careers pages (stages, the analytics take-home case, AI rules; read 22 Nov 2026), an older TransferWise analyst post, four prep guides (Oct-Nov 2026); no SQL test tool or length sourced and the page says so",
+  // 2026-12-03 (C5, B6 routing S6): docs/reads/companies/stripe.md — the high
+  // and medium rows, every source re-read 3 Dec 2026; the one analyst round
+  // with a tool and a length is worded as one report.
+  'stripe-sql-interview': 'PracHub DS candidate reports (interviews Oct - Nov 2025), Interview Query DA and DS guides with Q4 2026 reports, aced.io guide; read 3 Dec 2026; no dialect sourced and the page says so',
 };
 
 // ---------------------------------------------------------------------------
@@ -390,7 +394,10 @@ export const OFF_SET_LINKS = {
   // block (scripts/company-followups.mjs) links the bank's merchant, dispute
   // and activation challenges by topic. These are not Stripe-tagged; the
   // block marks the tagged ones "Stripe set" and says the rest are outside it.
-  'stripe-sql-interview': [276, 279, 287, 290, 291, 274, 277, 303, 284, 282],
+  // 2026-12-03 (C5): + 331, the first screen's debug item (Debug 331, the
+  // same BETWEEN on a timestamp); its button line says "from our Debug set".
+  // tests/company-followups.test.js parses this line: keep it on one line.
+  'stripe-sql-interview': [276, 279, 287, 290, 291, 274, 277, 303, 284, 282, 331],
 };
 // What each page says about its off-set links (the waiver holds only while it does).
 export const OFF_SET_NOTE = {

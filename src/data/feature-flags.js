@@ -789,6 +789,32 @@ window.FEATURE_FLAGS = {
     // src/utils/pilot-code.js; ledger "pilot seat codes"; metric
     // pilot_activation.
     pilotCodes: false,
+
+    // ── The first step after checkout (2026-12-01) ────────────────────────
+    // A registered person back from Stripe Checkout (?payment=success, or the
+    // plan-click breadcrumb / a trial started in the last 24 h, and the
+    // SERVER record says Pro) sees one skippable screen: what Pro opens, for
+    // a trial the end date + price + "cancel from Manage plan", and ONE next
+    // step from their record (the company's mock or first Pro question, a
+    // timed mock before a date, else a Hard on their strongest skill). While
+    // the webhook is in flight: "Pro is being switched on…". Once per
+    // account (`userData.proWelcome`). No price, plan, trial or gate change;
+    // never grants Pro. src/utils/pro-welcome.js; tests/pro-welcome.test.js.
+    // Events pro_welcome_shown / _clicked / _closed. DARK on merge; flips in
+    // its own PR (flag-queue row 25). Ledger "the first step after
+    // checkout"; metric pro_welcome.
+    proWelcomeStep: false,
+
+    // The interview debrief (2026-12-02, lane R1). After a `passed` or
+    // `failed` click on the interview-outcome-note link, one inline,
+    // skippable card asks "What did they ask?" with the quote-consent box
+    // (default off) and writes a feedback row (kind interview_debrief,
+    // trigger outcome_note). Activation, not money: no price, plan, trial or
+    // gate. DARK — flag-queue row 26. src/utils/interview-debrief.js; ledger
+    // "the interview debrief"; metric interview_debrief. When it flips, the
+    // founder runs interview-outcome-note with `&debrief=1` so the email says
+    // the one question follows.
+    interviewDebrief: false,
   },
 };
 

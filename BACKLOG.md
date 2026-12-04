@@ -482,6 +482,91 @@ are in #489 / #424 and were not touched.
   aggregation), and hours worked per day from in/out badge events (pair
   events, bucket by day). The bank has neither.
 
+### Money-page refresh, 2026-12-02: Capital One, Snowflake
+
+Dossiers: `capital-one.md`, `snowflake.md` (both refreshed; 11-22 was the
+first). Every Capital One line stays "as candidates report it" or "as the
+vendor describes its own test" — never Capital One's own statement.
+
+- **C5 / C1 — Capital One page: the format box can name the three parts.**
+  The box still says "around 14 to 15 questions … plus one or a few written
+  SQL questions" and is dated "September 2026". CodeSignal's own documents
+  (paper "Data Analytics Skills Evaluation Framework", published Aug 2021,
+  and its technical brief, on discover.codesignal.com, read 12-02) describe
+  the DAA as 70 minutes, 15 items in three parts: 6 quiz questions on one
+  CSV table → **1 SQL coding task** (10–20 lines) → 8 quiz questions on 3–5
+  CSV tables. A first-hand Capital One senior data-analyst report (PracHub,
+  interview Oct 2025, published 2026-08-25) describes exactly that order.
+  Cite the vendor with "does not name Capital One" and the report as one
+  candidate's account; keep "Capital One does not publish the format". Do
+  not state the report's point weights (one report).
+- **C1 — Capital One page + blog: the dialect answer.** The CSV quiz items
+  can be done in any tool (vendor; Blind Feb 2022). The one SQL task is
+  "standard SQL"; the vendor's brief lists MySQL, PostgreSQL and Microsoft
+  SQL. This answers the Bing query "does capital one codesignal allow
+  sql?" as a FAQ line. The app runs SQLite; the existing dialect sentence
+  (`src/utils/dialect-notes.js`) covers the gap.
+- **C5 — Capital One page + blog: say that some items are statistics.**
+  The vendor's third part includes t-tests and p-values; the Oct 2025
+  candidate's last two items were confidence intervals. Our page, blog and
+  mock are SQL only — say so in one line, so a candidate does not meet the
+  stats items cold.
+- **C5 — Capital One page: the mock's "proportion" sentence is now wrong.**
+  The page says the mock runs "in the proportion candidates describe — 12
+  multiple-choice … then 2 written SQL"; the mock's description in
+  `src/data/mock-interviews.js` says "in that proportion". The vendor and
+  the Oct 2025 report say 14 + 1, with the SQL task in the middle. Fix the
+  words now ("close to the reported shape: theirs is 14 quiz + 1 SQL, ours
+  12 + 2"); changing the mock itself is the next line.
+- **B3 / FOUNDER — the Capital One mock's split and order.** Ours: 12 MCQ
+  in 48 min, then 2 written SQL in 22. Reported: 6 quiz → 1 SQL → 8 quiz,
+  the SQL item reported (once) as worth three quiz items, and a statistics
+  item or two at the end. The 12 + 2 split was the founder's QA call
+  (2026-09-19); a re-order or a stats item needs his go.
+- **C1 — Capital One page: one line on what follows the screen.** Three
+  first-hand DA reports (PracHub, two "reported Jul 2026", published
+  2026-09-04; aced.io, interview ~Oct 2024) describe a data challenge with a
+  presentation, then case interviews and a Power Day — high that it
+  exists, round counts vary. Only one of them (P4 in the dossier) puts SQL inside a later
+  interview, so the page's "Then the harder half: a 60-minute live-round
+  mock" must stay framed as our practice, not as a reported round.
+- **C1 — Capital One page: the role line is now high on both sides.** Data
+  scientists: CodeSignal Data Science Assessment, 4 Python tasks in 90
+  minutes (3 first-hand reports: Aug 2026, May 2026, ~May 2026). Business
+  analysts: the online test is graph reading, percentages and maths, and
+  three BA reports name no SQL (PracHub Jul 2026; aced.io ×2, 2026).
+- **B3 — the best-fit range join (no challenge has it).** The vendor's own
+  sample SQL task: each item goes into the smallest container that fits on
+  every dimension, then count by container type — a join on inequalities,
+  keep the best match per row, then group. R1 found no challenge that does
+  this (21 and 26 join on inequalities for pairs). Write our own on
+  `finans_fraud`, e.g. each transaction's tightest fee or risk band by
+  amount bounds; never reuse CodeSignal's sample.
+- **C5 — Snowflake first screen: drop "consecutive-day" from what the
+  reports describe.** `scripts/company-first-screen.mjs` (the Snowflake
+  mock note) says the Hard SQL Interview mock is "the closest we have to the
+  ranking and consecutive-day shapes the reports describe". Read in full on
+  12-02, DataDriven's consecutive-days query is its own "Snowflake-style"
+  practice item, not one of its six candidate-reported questions (R1's
+  11-22 count was wrong). Say "the ranking shape the reports describe" and
+  keep the consecutive-days question as a fact about the mock;
+  `tests/snowflake-first-screen.test.js` / `company-first-screen.test.js`
+  may pin the sentence.
+- **C1 — Snowflake page: one first-party FAQ line, the AI rule.**
+  Snowflake's careers blog (published 2026-01-20): AI is fine for
+  preparation, not permitted on application answers, written assessments,
+  take-homes or technical exercises; coding interviews run without any
+  coding or AI assistant, and one coding interview is held in person. Not
+  a SQL-round claim, so the page stays general. Optional second line from
+  Snowflake's own "Navigating the Data Slopes" (2025-01-01): a 30–45 min
+  first screen, and assignments (a deck, a writing task, a small project)
+  for some roles.
+- **Snowflake — no format section, unchanged.** PracHub has 0 Snowflake
+  data-analyst and 0 data-engineer reports; the one analyst report
+  (aced.io, ~Jan 2024, not first-hand) is behavioural only; the one DS
+  report (Oct 2025) is a live Streamlit build with SQL + Python — low.
+  Interview Query 429 again.
+
 ## SEO sentinel — S1, 2026-11-22 (docs/reads/seo-sentinel-2026-11.md)
 
 - **C1 — RED: Bing index at 1.94 × the sitemap (`in_index` 833 vs 429
@@ -746,6 +831,9 @@ touch them.
   gave up leaves no row. Index still missing (`errors-2026-12-01.md`).
   2026-12-02: no failure (4 calls, 4 × 200). Too few calls to call it
   fixed. Index still missing (`errors-2026-12-02.md`).
+  2026-12-03 (day 12-02): a fifth person met it. One of 6 calls returned
+  500 at 03:57:41, a guest with 13 solves signing up. They got through on
+  a resubmit 3 s later. Index still missing (`errors-2026-12-03.md`).
 - **A3-3. `my-referral-stats` was never deployed (it has been in the repo
   since 05-02).** RESOLVED 2026-11-23 13:21 UTC (deployed; 5 POSTs answered
   200 on 11-24). The profile and the referral modal call it. The preflight
@@ -766,6 +854,8 @@ touch them.
   function returned 500 (pg_cron: "succeeded"). Nobody missed a mail.
   FOUNDER: `select cron.unschedule('trial-reminder-cron');` (save the
   `cron.job` row first, so it can be re-created).
+  2026-12-03 (day 12-02): 200 at 14:00, no timeout. The audience is still
+  empty, so the unschedule still stands (`errors-2026-12-03.md`).
 
 ## Errors — A3, 2026-11-30 (docs/reads/errors-2026-11-30.md)
 
