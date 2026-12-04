@@ -844,6 +844,27 @@ touch them.
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
 
+## Errors — A3, 2026-12-04 (docs/reads/errors-2026-12-04.md)
+
+- **A3-9. `streak-reminder` mails ~30% of people at the wrong hour.**
+  - The zone map was the newest 1,000 activation rows (~19 h on 12-03), so
+    a person who practised yesterday morning got the UTC fallback.
+  - 28 of 93 sends in 30 days (23 people) went at 18:00 UTC to non-UTC
+    zones.
+  - Fix in #546 (a 48 h window, paged). FOUNDER after merge:
+    `supabase functions deploy streak-reminder`.
+- **`content_funnel` view is not in production.** The Content funnel
+  workflow has 404'd on all 3 runs (11-26, 11-30, 12-04). FOUNDER:
+  `supabase db query --linked -f supabase/migrations/20261122160000_content_funnel_view.sql`,
+  then the probe `supabase/manual/20261122_content_funnel_view_probe.sql`.
+  The ledger read is 12-10.
+- **A person wrote (day-2 ask, 12-03):** the main dashboard is "busy",
+  there are too many sections, and it is unclear where to start.
+  - Who: a registered learner with 7 solves, from Bing → the subqueries
+    topic page, on desktop. No contact, so E1 has nothing to reply to.
+  - For A4 / B5: one verbatim, not a count. Read it next to the first-run
+    and second-session numbers before changing any layout.
+
 ## Errors — A3, 2026-12-02 (docs/reads/errors-2026-12-02.md)
 
 - **A3-8. `trial-reminder-cron` scans `users` daily for an audience that
@@ -957,6 +978,17 @@ touch them.
   The 11-28 "clean links" reply went out redirected. Until fixed, E1
   drafts carry no URLs (titles, or a named button). Not a repo change:
   the connector, or the founder pastes links in Gmail.
+- **FB-2026-12-04-1. The main screen is too busy; a returning learner
+  could not tell where to start.** `day2` feedback (row 27, screen
+  `quests`, 7 solves at the time, intent learning, no Coach goal, back
+  after four weeks): too many sections on the main dashboard, unclear
+  where to start. The same session showed the goal picker and the debug
+  door on open, then CLS 0.38–0.54 and LCP 6.0 s (poor) on the app.
+  Start (A4 / B5): with no active goal, lead with one next step (the
+  curriculum's next unsolved challenge, or the goal picker alone) and fold
+  the rest below it; read `day2` rows for the same theme before building.
+  E1's reply says it is "on my list"; when it ships, E1 drafts the "you
+  asked, it's live" note.
 
 ## E1, 2026-11-30 — an outward-email cap that does not hold
 
