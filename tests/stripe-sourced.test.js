@@ -21,6 +21,8 @@ import { SOURCED_FORMATS, SOURCED_COMPANY_NAMES } from '../src/data/company-inte
 import { SOURCED_SLUGS, loadBank, facts } from '../scripts/build-company-pages.mjs';
 import { FIRST_SCREENS, firstScreenBlock } from '../scripts/company-first-screen.mjs';
 import { isFreePreview } from '../src/utils/challenge-order.js';
+import { liveArchetypes } from '../src/data/interview-archetypes.js';
+import { pageData } from '../scripts/company-first-screen.mjs';
 
 const here = rel => fileURLToPath(new URL(rel, import.meta.url));
 const read = rel => readFileSync(here(rel), 'utf8');
@@ -150,8 +152,22 @@ describe('the first screen', () => {
     expect(links.length).toBeGreaterThanOrEqual(4);
     for (const l of links) expect(l).toContain('src=company-stripe');
     for (const [where, html] of PAGES) {
-      expect(html, where).toMatch(/data-track="cta_hero_primary">Solve Stripe question 1 now: JOIN with a Filter/);
+      // `stripeInterviewSet` on (2026-12-04): question 1 is the authored set's
+      // first, 360 — the one the app's Stripe view opens (was 174, JOIN with a Filter).
+      expect(html, where).toMatch(/data-track="cta_hero_primary">Solve Stripe question 1 now: Failed Charges by Decline Code — free, no sign-up</);
     }
+  });
+
+  // 2026-12-04, the flip: in a signed set the company view frees three and Pro
+  // opens the rest, Easy and Medium included. "the 17 Hard questions past the
+  // free preview" undersold what is walled there; the line says the set.
+  it('the first screen\'s Pro line follows the committed registry (signed: the set past its free three)', () => {
+    const on = text(firstScreenBlock('stripe', f));
+    expect(on).toContain(`Pro, for this interview: the other ${f.n - 3} questions of the ${f.n} in the Stripe set (its first 3 are free)`);
+    expect(on).not.toMatch(/Hard questions in this set past the free preview/);
+    const dark = text(firstScreenBlock('stripe', f, pageData('stripe'), liveArchetypes(() => false)));
+    expect(dark).toContain(`Pro, for this interview: the ${f.hard - f.previews} Hard questions in this set past the free preview`);
+    for (const [where, html] of PAGES) expect(text(html), where).toContain(`the other ${f.n - 3} questions of the ${f.n} in the Stripe set (its first 3 are free)`);
   });
 
   // 2026-12-04: the closest mock is Stripe's own practice screen (the third

@@ -404,6 +404,13 @@ export function featuredCompanyList(companies, mockCompanies = archetypeMemberCo
   return lines.join('\n');
 }
 
+/** "A", "A and B", "A, B and C" — a third signed member (Stripe, 2026-12-04)
+ *  read "Capital One and Revolut and Stripe". */
+export function andList(names) {
+  const a = [...names];
+  return a.length < 3 ? a.join(' and ') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
+}
+
 export function templateValues(facts, generatedOn) {
   return {
     generatedOn,
@@ -429,7 +436,7 @@ export function templateValues(facts, generatedOn) {
     buyerQuestions: buyerQuestionList(facts.pages),
     featuredCompanyList: featuredCompanyList(facts.companies),
     companySetFreeCount: COMPANY_SET_FREE_COUNT,
-    signedCompanySets: archetypeMemberCompanies(COMMITTED_ARCHETYPES).join(' and '),
+    signedCompanySets: andList(archetypeMemberCompanies(COMMITTED_ARCHETYPES)),
     companyPageCount: facts.companies.length,
     taggedCompanyCount: facts.companies.filter(c => c.taggedChallenges > 0).length,
     companies: facts.companies.map(c => c.name).join(', '),

@@ -1448,12 +1448,13 @@ Replaced by `intakeAfterFirstSolve`; `goalGate: false`, the component kept for t
   company and never sum the rows. A Revolut arrival with a named target now
   gets the prep flow (readiness, day plan, mock offer) Capital One's did.
 
-### Stripe — the third interview-prep member (signed 2026-12-04, DARK)
+### Stripe — the third interview-prep member (signed 2026-12-04, ON 2026-12-04)
 
 - `payments-platform-analyst` on `finans_payments` (an authored merchant
   ledger: merchants, charges with status + decline_code, refunds, disputes,
   fees, payouts; `scripts/generate-payments-ledger.js`, seed 20261204), member
-  Stripe, `declaredBy: 'Göktuğ'`, `flag: 'stripeInterviewSet'` (off). Set
+  Stripe, `declaredBy: 'Göktuğ'`, `flag: 'stripeInterviewSet'` (ON from
+  2026-12-04, founder's go "öneriyorsan yap"; rollback = false + build). Set
   360-371 (Stripe-only tags), mock `stripe-payments-screen` (Pro, four written
   questions in 30 minutes — our length and count, a "practice screen", never
   Stripe's format; no MCQ, no source describes any).
@@ -1462,6 +1463,13 @@ Replaced by `intakeAfterFirstSolve`; `goalGate: false`, the component kept for t
   (a flagged member only when its flag is on) and is what every default reads.
   Node has no window, so page generators read the committed flag through
   `scripts/committed-archetypes.mjs` — a flip is one line plus `npm run build`.
+  **A generator or a test that asks "is X signed?" passes
+  `COMMITTED_ARCHETYPES`**, never the Node default (which reads every flagged
+  member as dark): the Stripe page named 174 as question 1 that way.
+- A practice-screen mock carries its own app lines (`pinSub`, `formatLine`,
+  EN + `_tr`, in data.js); the Interview tab's pin, the prep card and the
+  Coach's mock offer read them before the sourced-format copy, which stays
+  Capital One's and Revolut's (tests/practice-screen-copy.test.js).
 - The flip is money-adjacent (the company-set gate walls Stripe's set past its
   first three). Ledger: "Stripe: the third interview-prep member".
   Guards: tests/stripe-mock.test.js, tests/challenges-360-371.test.js,

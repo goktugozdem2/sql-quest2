@@ -80,6 +80,22 @@ of the verifier and must never be rounded to `FLAT`.
   Stripe six lead questions (company-plan-leads.js, 280-298 on
   `finans_fraud`) are not on the archetype's dataset, so the archetype
   target set (360-371) carries none of them after the flip.
+  **Answered by #552** (merged 2026-12-04): a signed company's free three
+  come from its authored set — Stripe's are 360, 361, 362, and the plan card's
+  Today is the same three (A2 walked the flag-on preview, 2026-12-04).
+- **Flipped** `stripeInterviewSet: true` in PR `flip/stripe-interview-set`,
+  on the founder's written go in chat 2026-12-04 ("öneriyorsan yap",
+  answering the orchestrator's recommendation to flip after #549 merged and
+  A2 walked it). The flip date is the merge (UTC); for a 2026-12-04 merge:
+  **Guardrail read** (Stripe-tagged solves per Stripe company-view arrival vs
+  the 28 days before) at flip + 7 d = **2026-12-11** and again with the claim;
+  **Read** flip + 28 d = **2027-01-01**; a follow-up read at flip + 56 d =
+  **2027-01-29** only if 2027-01-01 is UNREADABLE (fewer than 5 targets).
+  Shipped with it: the Interview tab's pin, the prep card and the Coach's mock
+  offer say the Stripe mock is a practice screen, not Stripe's format (A2's
+  flip blocker); a company-walled row no longer says "Free preview"; the Stripe
+  page names 360 as question 1 and its FAQ and first screen say the free three.
+  Rollback: `stripeInterviewSet: false` + `npm run build`.
 ### the streak reminder arrives at the person's own 18:00 (A3, 2026-12-04)
 
 - **Claimed** 2026-12-04 · **Ships** with `supabase functions deploy

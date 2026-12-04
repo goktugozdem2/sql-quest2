@@ -35,6 +35,7 @@
 // the short-set copy breaks are noted at their describe.
 
 import { describe, it, expect } from 'vitest';
+import { COMMITTED_ARCHETYPES } from '../scripts/committed-archetypes.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -137,11 +138,15 @@ describe('the live bank', () => {
     }
   });
 
-  it('Stripe (#549, merged dark): its signed set frees 360, 361, 362; while the flag is off, unchanged', () => {
+  it('Stripe (#549; `stripeInterviewSet` on 2026-12-04): its signed set frees 360, 361, 362; with the flag off, 174, 175, 176', () => {
     const scoped = tagged('Stripe');
     expect(ids(companySetFreeIds(scoped))).toEqual([174, 175, 176]);
-    expect(ids(companySetFreeIds(scoped, 'Stripe'))).toEqual([174, 175, 176]); // stripeInterviewSet off: not live
-    // The registry as signed — what the live one becomes when the flag flips.
+    // Node has no window.FF: the default registry reads a flagged member as
+    // dark — the rollback state (flag off).
+    expect(ids(companySetFreeIds(scoped, 'Stripe'))).toEqual([174, 175, 176]);
+    // The committed flags (what the pages are built from, and what the app reads in a browser).
+    expect(ids(companySetFreeIds(scoped, 'Stripe', COMMITTED_ARCHETYPES))).toEqual([360, 361, 362]);
+    // The registry as signed.
     expect(ids(companySetFreeIds(scoped, 'Stripe', SIGNED_INTERVIEW_ARCHETYPES))).toEqual([360, 361, 362]);
     // A fixture top-up adds only the ids the bank lacks; a duplicate of a
     // real row must never take a free slot (review of #552, item 2).

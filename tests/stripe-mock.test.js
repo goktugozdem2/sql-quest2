@@ -1,14 +1,15 @@
 // Stripe — the third interview-prep member (signed by Göktuğ 2026-12-04,
-// chat: "Stripe için başlat"), dark behind `stripeInterviewSet`.
+// chat: "Stripe için başlat"), behind `stripeInterviewSet` — ON from
+// 2026-12-04 (founder's go: "öneriyorsan yap").
 //
 // Mirrors tests/revolut-mock.test.js. The mock keyed to the exact name runs
 // on the payments ledger and nothing else; it is four WRITTEN questions,
 // because no dated Stripe source describes multiple choice; it is labelled a
 // practice screen whose length and count are ours; every reference number
 // its grading notes quote is what the data says. Then the registry: Stripe
-// is signed and every validator check passes on the live bank, but the
-// member is dark — the live registry, the committed pages and the app's
-// gate all leave Stripe where it was until the flag flips.
+// is signed and every validator check passes on the live bank, and the
+// committed flag is on — the committed pages and (in a browser, through
+// window.FF) the app's registry and gate carry Stripe. Rollback is the flag.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -144,33 +145,41 @@ describe('the registry — Stripe signed 2026-12-04, dark until the flag flips',
     expect(st.challengeIds).toEqual([360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371]);
   });
 
-  it('is dark: the flag is off, and the live and committed registries leave Stripe out', () => {
+  it('is live: the committed flag is on, and the committed registry carries Stripe', () => {
     const flags = readFileSync(here('../src/data/feature-flags.js'), 'utf8');
-    expect(flags).toMatch(/\n\s*stripeInterviewSet: false,/);
-    expect(committedFlag('stripeInterviewSet')).toBe(false);
+    expect(flags).toMatch(/\n\s*stripeInterviewSet: true,/);
+    expect(committedFlag('stripeInterviewSet')).toBe(true);
+    expect(archetypeMemberCompanies(COMMITTED_ARCHETYPES)).toEqual(['Capital One', 'Revolut', 'Stripe']);
+    // Node has no window.FF, so the default (browser) registry reads every
+    // flagged member as dark here; in the app the same flag turns it on.
     expect(archetypeMemberCompanies(INTERVIEW_ARCHETYPES)).toEqual(['Capital One', 'Revolut']);
-    expect(archetypeMemberCompanies(COMMITTED_ARCHETYPES)).toEqual(['Capital One', 'Revolut']);
     expect(archetypeForCompany('Stripe')).toBeNull();
     expect(findTarget('Stripe', bank(), map(), win.mockInterviewsData)).toBeNull();
     // A flag reader that says yes is all it takes.
     expect(archetypeForCompany('stripe', ALL_LIVE)?.member.company).toBe('Stripe');
+    expect(archetypeForCompany('stripe', COMMITTED_ARCHETYPES)?.member.company).toBe('Stripe');
     expect(liveArchetypes(n => n === 'somethingElse').map(a => a.id)).toEqual(['card-payments-analyst', 'neobank-analyst']);
-    // committedFlag reads `name: true,` and nothing else.
+    // committedFlag's edge cases: tests/committed-flag.test.js.
     expect(committedFlag('stripeInterviewSet', '\n    stripeInterviewSet: true,\n')).toBe(true);
     expect(committedFlag('stripeInterviewSet', '\n    stripeInterviewSet: false,\n')).toBe(false);
   });
 
-  it('the page says what is true today, and the signed line is one flip away', () => {
+  it('the page says the signed line, and the rollback (flag off) would say the matched one', () => {
     const name = 'Stripe';
-    expect(practiceSentence({ slug: 'stripe', name, bank: '300+' })).toMatch(/matched to the topics candidates report for Stripe/);
-    const signed = practiceSentence({ slug: 'stripe', name, bank: '300+', archetypes: ALL_LIVE });
+    const signed = practiceSentence({ slug: 'stripe', name, bank: '300+' });
     expect(signed).toMatch(/A Stripe set written for their reported screen/);
     expect(signed).toMatch(/the first 3 are free to try/);
+    const dark = practiceSentence({ slug: 'stripe', name, bank: '300+', archetypes: liveArchetypes(() => false) });
+    expect(dark).toMatch(/matched to the topics candidates report for Stripe/);
     const html = readFileSync(here('../src/stripe-sql-interview.html'), 'utf8');
-    expect(html).toContain('data-practice-kind="sourced"');
+    expect(html).toContain('data-practice-kind="archetype"');
+    expect(html).toContain(signed);
     expect(html).toMatch(/Sources:/);
     expect(html).toMatch(/Stripe does not publish the format/);
     expect(html).toContain('/app/?interview=stripe-payments-screen&amp;src=stripe');
     expect(html).toContain('/app/?interview=stripe-payments-screen&amp;src=company-stripe');
+    // the FAQ (JSON-LD and the visible array) says what the gate does
+    expect(html.match(/the first 3 of the 12 written for its reported screen are free to try/g)).toHaveLength(2);
+    expect(html).not.toMatch(/pick them from the Easy and Medium challenges in this set/);
   });
 });

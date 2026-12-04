@@ -828,7 +828,10 @@ window.FEATURE_FLAGS = {
     // (scripts/committed-archetypes.mjs), so the flip PR runs `npm run build`.
     // Ledger: "Stripe: the third interview-prep member"; metric
     // interview_prep_funnel, split by company, never summed.
-    stripeInterviewSet: false,
+    // ON 2026-12-04 — founder's written go in chat ("öneriyorsan yap"), after
+    // #549 and #552 merged and A2 walked them (docs/reads/live-qa-2026-12-04.md).
+    // Rollback: false here, then `npm run build`.
+    stripeInterviewSet: true,
   },
 };
 
