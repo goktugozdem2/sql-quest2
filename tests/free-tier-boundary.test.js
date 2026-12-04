@@ -311,11 +311,29 @@ describe('the free quota — ten solves, then Pro (founder, 2026-09-12, item 2)'
     const spent = app.lastIndexOf('if (freeQuotaSpent()) {', catcher);
     expect(spent).toBeGreaterThan(-1);
     expect(catcher - spent).toBeLessThan(400);
-    expect(app).toMatch(/const isPreview = !isPro && isFreePreview\(c\) && !isQuotaLocked;/);
+    expect(app).toMatch(/const isPreview = !isPro && isFreePreview\(c\) && !isQuotaLocked && !isLocked;/);
     expect(app).toMatch(/&& !\(freeQuotaSpent\(\) && previewCounts\.previewUnsolved > 0\)/);
     expect(app).toMatch(/!isPro && freePreviewCount > 0 && !freeQuotaSpent\(\) &&/);
     expect(app).toMatch(/if \(freeQuotaSpent\(\)\) \{\n\s+const solvedHere/);
     expect(app).toMatch(/freeQuotaOn\(\) \? 'coachStripLineQuota' : 'coachStripLine'/);
+  });
+
+  // 2026-12-04 (A2): in a signed company's view a free-preview Hard past
+  // the free three wore "🔒 Pro" AND "Free preview", then met the wall
+  // (Revolut 11, 24; Stripe, flag on, 11, 24, 30, 50, 86). A row the
+  // company-set gate walls is not a preview: the pill, the blue border and
+  // the `preview_list` stamp all read isPreview, and isPreview reads isLocked.
+  it('a row the company-set gate walls never says "Free preview"', () => {
+    const app = read('../src/app.jsx');
+    const at = app.indexOf('const isPreview = !isPro && isFreePreview(c)');
+    expect(at).toBeGreaterThan(-1);
+    const row = app.slice(app.lastIndexOf('rows.map((c, idx) => {', at), at + 200);
+    // isLocked carries the company-set gate, and is decided before isPreview
+    expect(row).toMatch(/const isLocked = isContentLocked\('challenge', c\)\n\s+\|\| companySetGate\(\{[^\n]*\}\)\.gated;/);
+    expect(row.slice(row.indexOf('const isPreview'))).toMatch(/^const isPreview = [^;]*&& !isLocked;/);
+    // and the pill renders only from isPreview
+    const pill = app.indexOf("i18n_t('paywall', 'previewPill')", at);
+    expect(app.slice(at, pill)).toMatch(/\{isPreview && \(\s*<span[^>]*>\s*\{$/);
   });
 
   it('item 1 (live): the sixth-solve ask waits for the celebration, once-keys written at once', () => {

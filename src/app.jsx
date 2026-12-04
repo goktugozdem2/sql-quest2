@@ -40433,7 +40433,9 @@ RULES:
                       const isQuotaLocked = quotaGate({ flagOn: freeQuotaOn(), isPro, solvedCount: solvedChallenges.size, alreadySolved: isSolved }).gated;
                       // A free Hard preview, shown to someone it is a preview
                       // FOR. Pro users never see the tag or the blue border.
-                      const isPreview = !isPro && isFreePreview(c) && !isQuotaLocked;
+                      // A row a company set walls is not one (A2 2026-12-04:
+                      // "🔒 Pro" beside "Free preview" on Revolut's 11 and 24).
+                      const isPreview = !isPro && isFreePreview(c) && !isQuotaLocked && !isLocked;
                       const diffColor = c.difficulty === 'Easy' ? 'text-green-400' : c.difficulty === 'Medium' ? 'text-yellow-400' : 'text-red-400';
                       // Localized title + description for the card. Filter
                       // logic above runs against raw English fields, so id /
