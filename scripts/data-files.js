@@ -21,6 +21,7 @@ export const dataFiles = [
   'finans-data.js',
   'finans-fraud-data.js',
   'neobank-data.js',
+  'payments-data.js',
   'gayrimenkul-data.js',
   'uretim-data.js',
   'sector-challenges.js',

@@ -1590,5 +1590,43 @@ window.challengeCompanies = {
   ],
   "271": [
     "PayPal"
+  ],
+  // 2026-12-04: the Stripe archetype's set on finans_payments (360-371),
+  // signed by Göktuğ (src/data/interview-archetypes.js). Stripe only.
+  "360": [
+    "Stripe"
+  ],
+  "361": [
+    "Stripe"
+  ],
+  "362": [
+    "Stripe"
+  ],
+  "363": [
+    "Stripe"
+  ],
+  "364": [
+    "Stripe"
+  ],
+  "365": [
+    "Stripe"
+  ],
+  "366": [
+    "Stripe"
+  ],
+  "367": [
+    "Stripe"
+  ],
+  "368": [
+    "Stripe"
+  ],
+  "369": [
+    "Stripe"
+  ],
+  "370": [
+    "Stripe"
+  ],
+  "371": [
+    "Stripe"
   ]
 };

@@ -38,6 +38,10 @@ const OFF = [
   // 2026-11-22: a practice set, not a live round; its written items show
   // grading notes after submit instead.
   'metrics-case-round',
+  // 2026-12-04: the Stripe practice screen — written items with grading
+  // notes, like the case round; the box stays only where a live round
+  // grades the reasoning, and no source says this one does.
+  'stripe-payments-screen',
 ];
 
 describe('the box is a per-question flag', () => {

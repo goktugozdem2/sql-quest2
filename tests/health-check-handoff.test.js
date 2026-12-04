@@ -127,6 +127,6 @@ describe('B. one rule for the company number on the page and in the app', () => 
     expect(app).not.toMatch(/summarizeScores\(rec\.scores/);
     expect(app.match(/shownReadinessSummary\(rec, \{ company: [^,]+, weights: w \? w\.weights : null, healthCheck: ftbFlag\('healthCheck'\) \}\)/g) || []).toHaveLength(2);
     const page = fs.readFileSync(path.join(ROOT, 'scripts/build-readiness-test.mjs'), 'utf8');
-    expect(page).toContain('const archetype = companyReadinessAllowed(name, { healthCheck: true });');
+    expect(page).toContain('const archetype = companyReadinessAllowed(name, { healthCheck: true, archetypes: COMMITTED_ARCHETYPES });');
   });
 });

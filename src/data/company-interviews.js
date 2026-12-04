@@ -668,6 +668,9 @@ export const SOURCED_FORMATS = {
     },
     // The line under the rows (caseRoundLine): the closest Pro mock, ours.
     caseRound: { note: 'Two candidate reports put the SQL inside a metric question, one in a data-scientist case round and one in a data-analyst round of SQL and metrics questions.', sources: ['prachub-onsite-st', 'iq-da-st'] },
+    // The company's own Pro mock (2026-12-04), under the rows (mockLine in
+    // scripts/build-company-pages.mjs). `text` says what is ours.
+    mock: { id: 'stripe-payments-screen', text: 'Practise the reported shapes under a clock: our 30-minute practice screen, four written SQL and metrics questions on a synthetic payments ledger. The shapes come from the reports above; the length and the count are ours, not Stripe\'s format.', cta: 'Start the Stripe practice screen' },
   },
 };
 

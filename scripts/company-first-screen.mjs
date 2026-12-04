@@ -295,10 +295,13 @@ export const FIRST_SCREENS = {
       { text: '39 of them were disputed', sql: "SELECT COUNT(*) || ' of them were disputed' FROM chargebacks c JOIN transactions t ON t.txn_id = c.txn_id WHERE t.txn_at >= '2026-04-01' AND t.txn_at < '2026-05-01'", expect: '39 of them were disputed' },
       { text: 'the 35 transactions made later that day', sql: "SELECT 'the ' || COUNT(*) || ' transactions made later that day' FROM transactions WHERE txn_at >= '2026-04-30' AND txn_at < '2026-05-01'", expect: 'the 35 transactions made later that day' },
     ],
+    // 2026-12-04: the Stripe mock (signed archetype, dark behind
+    // `stripeInterviewSet`; the mock is in the bank either way). Its question
+    // shapes are sourced; its length and count are ours, and the note says so.
     mock: {
-      id: 'metrics-case-round',
-      label: 'the Metrics & Case Round mock',
-      note: 'with the first 3 of its questions free. You define a metric, catch a wrong denominator, read a fraud rate while chargebacks are still arriving, then write the SQL for the metric. It is a general mock, not modelled on Stripe; it is the closest we have to the SQL-inside-a-metric-question the Stripe reports describe.',
+      id: 'stripe-payments-screen',
+      label: 'the Stripe practice screen',
+      note: 'four written SQL and metrics questions in 30 minutes on our synthetic payments ledger: approval rate, dispute rate by value, refund rate and repeat customers, each with a denominator to get right. The question shapes come from the reports cited below; the length and the count are our choice, not Stripe\'s format.',
     },
     frame: (src, name) => `One data-analyst candidate who interviewed at ${name} in Q4 2026 was asked for the merchants with the highest chargeback rates over the last 30 days, payments joined to disputes (<a href="#src-iq-da-st" style="color:#94a3b8;">${esc(src[0])}, ${esc(src[2])}</a>). One report is not a format. But every rate over a date window has the same weak spot: the window.`,
     bugText: cfg => `Line ${cfg.bugLine}: BETWEEN with a bare end date. txn_at holds a full timestamp, so '2026-04-30' means midnight at the start of 30 April, and the 35 transactions made later that day drop out, one of them disputed. April has 1,119 transactions and 39 of them were disputed, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Close the window with a half-open range:`,
