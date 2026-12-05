@@ -7,7 +7,7 @@ metric, and a run history in the ledger. How the loop works: README, "The
 skills loop". Sources: the briefs' front-matter, `runs/*.jsonl`, `papercuts.md`.
 
 **30 skills** — 24 active, 4 reduced, 2 paused.
-Ledger as of **2026-12-05**: 193 runs, 115 merged PRs, 2496 minutes over 130 timed runs, 16.0M tokens.
+Ledger as of **2026-12-05**: 194 runs, 115 merged PRs, 2521 minutes over 131 timed runs, 16.0M tokens.
 Papercuts: 5 open, 5 fixed.
 
 "Runs in 28 d" counts 2026-11-08 → 2026-12-05. "Merged PRs" counts distinct merged PRs over the whole ledger. A metric of `undefined` has no entry in `docs/agent/metrics.md` yet (TODO in the brief).
@@ -36,7 +36,7 @@ Papercuts: 5 open, 5 fixed.
 | [C8](C8-traffic-sources.md) | Traffic sources (where people come from) | active | laptop | daily (after 15:00 UTC); fuller read on Mondays | orchestrator | 1.0.0 | undefined | 2026-12-05 | 8 | 3 | 1 |
 | [D2](D2-retro.md) | Weekly retro | active | laptop | weekly (Mon) | orchestrator | 1.0.0 | `purchases` | 2026-11-23 | 1 | 1 | 0 |
 | [D3](D3-improve.md) | Improve the fleet from its results | active | laptop | weekly (Mon, after D2); monthly meta check | orchestrator | 1.0.0 | `purchases` | — | 0 | 0 | 0 |
-| [E1](E1-customers.md) | Customer satisfaction | active | laptop | daily | orchestrator | 1.0.0 | `outreach_replies` | 2026-12-04 | 13 | 1 | 0 |
+| [E1](E1-customers.md) | Customer satisfaction | active | laptop | daily | orchestrator | 1.0.0 | `outreach_replies` | 2026-12-05 | 14 | 1 | 0 |
 | [E2](E2-voice.md) | Voice of the customer (feedback capture and tracking) | active | laptop | daily read; weekly synthesis (Sun) | orchestrator | 1.0.0 | `feedback_capture`, `feedback_loop` | 2026-11-23 | 2 | 1 | 0 |
 | [G0](G0-goal.md) | Goal owner | active | cloud | daily (06:47 Europe/Istanbul) | cloud-A0 | 1.0.0 | `purchases` | — | 0 | 0 | 0 |
 | [G1](G1-geo.md) | GEO (generative engine optimization): being found by AI tools | active | laptop | weekly (Wed); Perplexity monthly via the founder | orchestrator | 1.0.0 | `ai_mention_share`, `ai_landings_month` | 2026-12-02 | 3 | 3 | 0 |
