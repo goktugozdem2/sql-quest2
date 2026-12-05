@@ -1965,6 +1965,63 @@ of the verifier and must never be rounded to `FLAT`.
   fails "starts with #280…".
 - **Verdict** _pending_
 
+### the Amazon first screen lays out the reported round, in order (C5)
+
+- **Claimed** 2026-12-05 · **Shipped** on merge (static page, one row in the first screen; no flag, no app change) · **Read** 2027-01-02 (28 d) and 2027-01-30 (56 d).
+- **Change** `/amazon-sql-interview/`'s first screen gets one row under
+  "Start with": "The reported round, in order". It links the three SQL
+  problems of the 60-minute BIE round reported to us by email
+  (`docs/reads/amazon-bie-candidate-report-2026-10-21.md`, re-read today) as
+  the bank's own challenges on our data, in the candidate's order: 131
+  (Medium), 317 (Medium), 318 (Hard, Pro), then the rolling-window follow-up
+  319 (Hard, Pro). Before, 317–319 sat only as cards on Days 8, 11 and 12 of
+  the plan, far below the hero. Config `FIRST_SCREENS.amazon.round`
+  (`scripts/company-first-screen.mjs`); the generator wrote the page. Clicks
+  carry `data-track="cta_round_question"` and `src=company-amazon`.
+- **Why this one:** pick order step 4. No open C5 PR (step 1); the newest E1
+  read (#558, 12-05) has no request about Monzo, Amazon or Wise (step 2);
+  B6 has nothing open for C5 (step 3). Among the three eligible pages, Wise
+  has the most landings but changed 12-01 and sits under the M-02 (12-20)
+  and C1 (12-28) reads (`c8-traffic-2026-12-02.md` §3); a change now spoils
+  both. Amazon is next by landings (baseline 1.1 human a day against
+  Monzo's 0.4, `c8-traffic-2026-11-25.md` §4) with no trial in the recent
+  reads; its one money event is a 10-09 payer's renewal (C8 12-04).
+- **Not shipped, and why:** the R1 dossier's page-ready rows
+  (`docs/reads/companies/amazon.md`, 11-30): three reports for "three SQL
+  problems", three BIE reports for visualisation, and Amazon's outcome
+  timings. Each cites a source that must be re-fetched on the day. This
+  run's network refused atoz.amazon and prachub.com (proxy 403 on curl, DNS
+  refusal on WebFetch, 2026-12-05), and a third-party fetch route was
+  declined. Queued for a run that can fetch them. Nothing cited on the page
+  was re-dated.
+- **Metric** `content_funnel`, page `amazon-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window, and the
+  step it should move, landers who open a challenge from the first screen
+  (`cta_first_question` + `cta_round_question` clicks per lander).
+- **Baseline** the page's 28-day `content_funnel` row to 2026-12-04, read by
+  the laptop from the Monday/Thursday mail (cloud run, no production data;
+  per-page numbers never go in the repo).
+- **Target** first-screen challenge clicks per lander up ≥ 30% at 28 d, and
+  `trial_or_purchase` per 1,000 landers above the baseline at 56 d (the
+  round row puts two Pro Hards one tap from the hero).
+- **Falsification, written now:** first-screen clicks per lander not up at
+  ≥ 60 landers at 28 d → the row is read past; cut it to the three links.
+  `cta_first_question` clicks down ≥ 30% with total clicks flat → the row
+  only splits the same intent; keep one of the two. At ~1 human lander a day
+  the 28-day read is likely under 50 landers: then it is noise, read at
+  56 d, and say so.
+- **Confound, stated:** none from C5 on this page in the window; the open →
+  first-run A/Bs, the free-quota holdout and the tournament (12-12) meet the
+  same people: split by arms.
+- **Guard** `tests/company-first-screen.test.js`, "the reported round row
+  links the three problems in the report's order…": the ids are 131, 317,
+  318 then 319, each Amazon-tagged; the report names the problems in that
+  order and maps them to those ids; the row lists them in that order, marks
+  Pro exactly where the app walls a Hard, and names no method. Break caught:
+  swapping 317 and 318 in `round.ids` fails it by name (and the idempotence
+  test); restored, 27/27 pass.
+- **Verdict** _pending_
+
 ### the Snowflake first screen stops tying consecutive days to the reports (C5)
 
 - **Claimed** 2026-12-04 · **Shipped** on merge (static page, one sentence; no flag, no app change) · **Read** 2027-01-01 (28 d) and 2027-01-29 (56 d).
