@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-04",
+  "updated": "2026-12-05",
   "pages": {
     "/": {
       "hash": "2c0992714ac5eab2",
@@ -32,15 +32,15 @@
     },
     "/amazon-sql-interview/": {
       "hash": "171dd7a339b66d7a",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/netflix-sql-interview/": {
       "hash": "a68c31ab5fc9e044",
       "lastmod": "2026-11-29"
     },
     "/stripe-sql-interview/": {
-      "hash": "c7bbe1e028bfa20a",
-      "lastmod": "2026-12-04"
+      "hash": "e663fd67c3a28584",
+      "lastmod": "2026-12-05"
     },
     "/plaid-sql-interview/": {
       "hash": "395091bf7a4fe17f",
@@ -52,15 +52,15 @@
     },
     "/revolut-sql-interview/": {
       "hash": "9737bb496d440aa1",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/capital-one-sql-interview/": {
       "hash": "6dc564c5fd45ee6b",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/wise-sql-interview/": {
       "hash": "9b1cc9aa903cf5e5",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/apple-sql-interview/": {
       "hash": "b39c1260899400e2",
@@ -80,7 +80,7 @@
     },
     "/shopify-sql-interview/": {
       "hash": "8f1195663b82b9db",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/spotify-sql-interview/": {
       "hash": "ab730c94688a3046",
@@ -88,7 +88,7 @@
     },
     "/jpmorgan-sql-interview/": {
       "hash": "6b4f781a2d6cf994",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/snowflake-sql-interview/": {
       "hash": "94bc3d76f6bf8003",
@@ -108,7 +108,7 @@
     },
     "/fraud-analytics-sql/": {
       "hash": "3ad6b521def7bdfa",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/vs-datalemur/": {
       "hash": "1783d956eae102c5",
@@ -148,7 +148,7 @@
     },
     "/sql-interview-prep/": {
       "hash": "94d54f12ddfd07d0",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/learn-sql/": {
       "hash": "ed23ae1d278fb47a",
@@ -248,7 +248,7 @@
     },
     "/blog/": {
       "hash": "c05f84de164eca5d",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/blog/faang-sql-interview-guide/": {
       "hash": "7f8d2c791bbcae6a",
@@ -272,7 +272,7 @@
     },
     "/blog/sql-for-fraud-analytics/": {
       "hash": "fd55439e9d40772d",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/blog/sql-group-by-tutorial/": {
       "hash": "f21768a09bf23fbd",
@@ -312,7 +312,7 @@
     },
     "/morgan-stanley-sql-interview/": {
       "hash": "27de5227f2e4e326",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/blog/sql-for-ai-company-interviews/": {
       "hash": "be54ad097d413ea1",
@@ -376,15 +376,15 @@
     },
     "/blog/banking-sql-interview-questions/": {
       "hash": "ccf12998d9b2526d",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/blog/payments-sql-interview-questions/": {
       "hash": "f2ddbd97ad745c22",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/blog/ecommerce-sql-interview-questions/": {
       "hash": "aa209913cdd60b9d",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/doordash-sql-interview/": {
       "hash": "386220346d990546",
@@ -392,11 +392,11 @@
     },
     "/goldman-sachs-sql-interview/": {
       "hash": "6117f36653a6d0a2",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/walmart-sql-interview/": {
       "hash": "f9a8b91f42a86089",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/tiktok-sql-interview/": {
       "hash": "8c1652d48307e26d",
@@ -416,7 +416,7 @@
     },
     "/paypal-sql-interview/": {
       "hash": "7c0e29f91b94b594",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/coinbase-sql-interview/": {
       "hash": "ff5ac1a559bb66a1",
@@ -424,11 +424,11 @@
     },
     "/monzo-sql-interview/": {
       "hash": "d3ac0c68242bb0d9",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/chime-sql-interview/": {
       "hash": "d5a5e3eeeaf24e69",
-      "lastmod": "2026-12-04"
+      "lastmod": "2026-12-05"
     },
     "/sql-interview-readiness-test/": {
       "hash": "c54e75896515e0cf",
