@@ -34,6 +34,7 @@ import { COMPANY_INTERVIEWS, SOURCED_FORMATS } from '../src/data/company-intervi
 import { archetypeForCompany } from '../src/data/interview-archetypes.js';
 import { companySetFreeIds } from '../src/utils/free-tier-boundary.js';
 import { companyFirstQuestion } from '../src/utils/company-first-question.js';
+import { isFreePreview } from '../src/utils/challenge-order.js';
 import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
 import { COMMITTED_ARCHETYPES, committedFlag } from './committed-archetypes.mjs';
 
@@ -104,6 +105,16 @@ export const FIRST_SCREENS = {
     firstMeasures: 'a row compared against its own group\'s average. It is the first shape in the round reported to us (sourced below).',
     // The app's Debug item on the same COUNT(*) against COUNT(column)
     // difference, on another dataset (titanic). No trap page covers it.
+    // 2026-12-05 (C5): the whole reported round, in its order, one tap each.
+    // R0 (the same report) names three problems in one 60-minute round and a
+    // rolling seven-day rewrite among the third problem's follow-ups; 131, 317, 318 and 319
+    // are those shapes on our own tables (the report's "What we did with it").
+    round: {
+      ids: [131, 317, 318],
+      followUp: 319,
+      lead: 'the three SQL problems of the 60-minute round reported to us, in the order the candidate met them, each a challenge on our own data:',
+      followUpLead: 'One of its follow-ups changed the streak to at least three distinct login days in any rolling seven-day window:',
+    },
     debugId: 334,
     debugSameBug: 'the same COUNT(*) against COUNT(column) difference, on another dataset',
     debugButton: 'Fix the same mistake in the app',
@@ -360,13 +371,21 @@ export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITT
   const set = `/app/?company=${encodeURIComponent(d.name)}&amp;goal=interview&amp;src=${door}`;
   const mock = cfg.mock ? `/app/?interview=${encodeURIComponent(cfg.mock.id)}&amp;src=${door}` : null;
   const debug = `/app/?challenge=${cfg.debugId}&amp;src=${door}`;
+  // A reported round, in order (Amazon): each id must be in the company's set.
+  const roundItem = id => {
+    const c = (f.ordered || []).find(x => x.id === id);
+    if (!c) throw new Error(`[first-screen] ${key}: round question ${id} is not in the ${d.name} set`);
+    const pro = c.difficulty === 'Hard' && !isFreePreview(c) ? ', Pro' : '';
+    return `<a href="/app/?challenge=${c.id}&amp;src=${door}" data-track="cta_round_question" style="color:#c084fc;">${esc(c.title)}</a> (${esc(c.difficulty)}${pro})`;
+  };
   const readiness = `/sql-interview-readiness-test/?company=${key}&amp;src=${door}`;
   const row = 'margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;';
   return `<!-- company-first-screen:start -->
 <section id="start" data-section="first-screen" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec" style="padding-top:28px;padding-bottom:40px;">
   <span class="sl">Start here</span>
   <div style="margin-top:12px;max-width:820px;">
-    <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.firstLabel || 'Question 1')}:</strong> <a href="${q1}" data-track="cta_first_question" style="color:#c084fc;">${esc(first.title)}</a> (${esc(first.difficulty)}): ${esc(firstMeasures)}</p>${cfg.setLink ? `
+    <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.firstLabel || 'Question 1')}:</strong> <a href="${q1}" data-track="cta_first_question" style="color:#c084fc;">${esc(first.title)}</a> (${esc(first.difficulty)}): ${esc(firstMeasures)}</p>${cfg.round ? `
+    <p style="${row}"><strong style="color:#e2e8f0;">The reported round, in order:</strong> ${esc(cfg.round.lead)} ${cfg.round.ids.map(roundItem).join(', then ')}.${cfg.round.followUp ? ` ${esc(cfg.round.followUpLead)} ${roundItem(cfg.round.followUp)}.` : ''}</p>` : ''}${cfg.setLink ? `
     <p style="${row}"><strong style="color:#e2e8f0;">The set:</strong> <a href="${set}" data-track="cta_first_set" style="color:#c084fc;">all ${f.n} ${name}-tagged challenges in the app</a> (${f.easy ? `${f.easy} Easy, ` : ''}${f.medium} Medium, ${f.hard} Hard), picked because their SQL matches the shapes the sources report, not questions ${name} has asked.</p>` : ''}
     <p style="${row}"><strong style="color:#e2e8f0;">Readiness:</strong> <a href="${readiness}" data-track="cta_first_readiness" style="color:#c084fc;">the ${name} readiness test</a>, ten questions, no sign-up, scored against this set's skill mix.</p>
     <p style="${row}border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this interview:</strong> ${cfg.proText ? cfg.proText(f, name) : `${signedFree ? `the other ${f.n - signedFree} questions of the ${f.n} in the ${name} set (its first ${signedFree} are free)` : `the ${lockedHard} Hard questions in this set past the free preview`}, all ${esc(f.bank)} questions without the stop at ${esc(freeSolvesLabel())}, and the full mock interview bank.`}${mock ? ` Closest to this interview: <a href="${mock}" data-track="cta_first_mock" style="color:#c084fc;">${esc(cfg.mock.label)} (Pro)</a>, ${esc(cfg.mock.note)}` : ''}</p>
