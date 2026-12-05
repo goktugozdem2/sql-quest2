@@ -7,10 +7,10 @@ metric, and a run history in the ledger. How the loop works: README, "The
 skills loop". Sources: the briefs' front-matter, `runs/*.jsonl`, `papercuts.md`.
 
 **30 skills** — 24 active, 4 reduced, 2 paused.
-Ledger as of **2026-12-04**: 191 runs, 115 merged PRs, 2436 minutes over 128 timed runs, 16.0M tokens.
+Ledger as of **2026-12-05**: 192 runs, 115 merged PRs, 2461 minutes over 129 timed runs, 16.0M tokens.
 Papercuts: 5 open, 5 fixed.
 
-"Runs in 28 d" counts 2026-11-07 → 2026-12-04. "Merged PRs" counts distinct merged PRs over the whole ledger. A metric of `undefined` has no entry in `docs/agent/metrics.md` yet (TODO in the brief).
+"Runs in 28 d" counts 2026-11-08 → 2026-12-05. "Merged PRs" counts distinct merged PRs over the whole ledger. A metric of `undefined` has no entry in `docs/agent/metrics.md` yet (TODO in the brief).
 
 | id | name | status | runtime | cadence | owner | version | metric | last run | runs in 28 d | merged PRs | papercuts open |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -33,7 +33,7 @@ Papercuts: 5 open, 5 fixed.
 | [C5](C5-revenue-content.md) | Revenue content (content that sells) | active | cloud | daily, one asset; the seven money company pages only since 2026-11-25 | cloud-A0 | 1.0.0 | `content_funnel` | 2026-11-23 | 1 | 0 | 0 |
 | [C6](C6-topics.md) | Topics: research, content and the question funnel | paused | cloud | paused 2026-11-25 until the 2027-02-23 review (A09) | cloud-A0 | 1.0.0 | `topic_funnel`, `content_funnel` | — | 0 | 0 | 0 |
 | [C7](C7-questions.md) | Question mining (Reddit and Q&A as a research source) | paused | cloud | paused 2026-11-25 until the 2027-02-23 review (A09) | cloud-A0 | 1.0.0 | `content_funnel` | — | 0 | 0 | 0 |
-| [C8](C8-traffic-sources.md) | Traffic sources (where people come from) | active | laptop | daily (after 15:00 UTC); fuller read on Mondays | orchestrator | 1.0.0 | undefined | 2026-12-04 | 7 | 3 | 1 |
+| [C8](C8-traffic-sources.md) | Traffic sources (where people come from) | active | laptop | daily (after 15:00 UTC); fuller read on Mondays | orchestrator | 1.0.0 | undefined | 2026-12-05 | 8 | 3 | 1 |
 | [D2](D2-retro.md) | Weekly retro | active | laptop | weekly (Mon) | orchestrator | 1.0.0 | `purchases` | 2026-11-23 | 1 | 1 | 0 |
 | [D3](D3-improve.md) | Improve the fleet from its results | active | laptop | weekly (Mon, after D2); monthly meta check | orchestrator | 1.0.0 | `purchases` | — | 0 | 0 | 0 |
 | [E1](E1-customers.md) | Customer satisfaction | active | laptop | daily | orchestrator | 1.0.0 | `outreach_replies` | 2026-12-04 | 13 | 1 | 0 |
