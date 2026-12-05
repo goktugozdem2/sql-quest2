@@ -8,6 +8,7 @@ export const dataFiles = [
   'challenge-companies.js',
   'exercises.js',
   'lessons.js',
+  'warm-up-questions.js',
   'daily-challenges-new.js',
   'mock-interviews.js',
   'thirty-day-challenge.js',

@@ -179,3 +179,47 @@ describe('data.js carries no global nobody reads', () => {
     expect(fs.existsSync(path.join(ROOT, 'src/data/skill-tracks.js'))).toBe(false);
   });
 });
+
+// The Warm-Up quiz bank (2026-12-05). 130 questions, ~13.7 kB gzipped, sat as
+// an array literal inside the SQLQuest component. It now rides in data.js as
+// window.warmUpQuizBank (src/data/warm-up-questions.js) and app.jsx reads it.
+// The global must NOT be named warmUpQuestions: app.jsx passes
+// `window.warmUpQuestions || []` to calculateSkillLevels, a name that has
+// never been set; setting it would start crediting warm-up answers on the
+// Skillmap.
+describe('the Warm-Up quiz bank rides in data.js, not app.js', () => {
+  const bankSrc = read('src/data/warm-up-questions.js');
+  const win = {};
+  new Function('window', bankSrc)(win);
+  const bank = win.warmUpQuizBank;
+
+  it('app.jsx reads window.warmUpQuizBank and carries no inline bank', () => {
+    expect(app).toContain('const warmUpQuestions = window.warmUpQuizBank || [];');
+    expect(app).not.toMatch(/\{ id: 'w\d+', q: /);
+  });
+
+  it('data.js bundles warm-up-questions.js', () => {
+    expect(dataFiles).toContain('warm-up-questions.js');
+  });
+
+  it('the bank is whole: 130 questions, unique ids, an in-range answer and an explanation each', () => {
+    expect(Array.isArray(bank)).toBe(true);
+    expect(bank).toHaveLength(130);
+    expect(new Set(bank.map(q => q.id)).size).toBe(bank.length);
+    for (const q of bank) {
+      expect(q.id, JSON.stringify(q)).toMatch(/^w\d+$/);
+      expect(typeof q.q, q.id).toBe('string');
+      expect(q.options.length, q.id).toBeGreaterThanOrEqual(2);
+      expect(q.correct, q.id).toBeGreaterThanOrEqual(0);
+      expect(q.correct, q.id).toBeLessThan(q.options.length);
+      expect(typeof q.topic, q.id).toBe('string');
+      expect(typeof q.explain, q.id).toBe('string');
+    }
+  });
+
+  it('no data.js file sets window.warmUpQuestions (the Skillmap input stays empty, as before)', () => {
+    for (const f of dataFiles) {
+      expect(read(`src/data/${f}`), f).not.toMatch(/window\.warmUpQuestions\s*=/);
+    }
+  });
+});
