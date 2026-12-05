@@ -18,9 +18,14 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { SOURCED_FORMATS, SOURCED_COMPANY_NAMES } from '../src/data/company-interviews.js';
-import { SOURCED_SLUGS, loadBank, facts } from '../scripts/build-company-pages.mjs';
+import { SOURCED_SLUGS, loadBank, facts, freeFaqAnswer, withFreeFaq, FREE_FAQ_PAGES } from '../scripts/build-company-pages.mjs';
 import { FIRST_SCREENS, firstScreenBlock } from '../scripts/company-first-screen.mjs';
 import { isFreePreview } from '../src/utils/challenge-order.js';
+import { liveArchetypes } from '../src/data/interview-archetypes.js';
+import { committedFlag } from '../scripts/committed-archetypes.mjs';
+// The page is built from the committed flags; a rollback (flag false) must stay green.
+const SIGNED_ON = committedFlag('stripeInterviewSet') && committedFlag('companySetGate');
+import { pageData } from '../scripts/company-first-screen.mjs';
 
 const here = rel => fileURLToPath(new URL(rel, import.meta.url));
 const read = rel => readFileSync(here(rel), 'utf8');
@@ -150,8 +155,54 @@ describe('the first screen', () => {
     expect(links.length).toBeGreaterThanOrEqual(4);
     for (const l of links) expect(l).toContain('src=company-stripe');
     for (const [where, html] of PAGES) {
-      expect(html, where).toMatch(/data-track="cta_hero_primary">Solve Stripe question 1 now: JOIN with a Filter/);
+      // `stripeInterviewSet` on (2026-12-04): question 1 is the authored set's
+      // first, 360 — the one the app's Stripe view opens; off, 174.
+      const q1 = SIGNED_ON ? 'Failed Charges by Decline Code' : 'JOIN with a Filter';
+      expect(html, where).toContain(`data-track="cta_hero_primary">Solve Stripe question 1 now: ${q1} — free, no sign-up<`);
     }
+  });
+
+  // 2026-12-04, the flip: in a signed set the company view frees three and Pro
+  // opens the rest, Easy and Medium included. "the 17 Hard questions past the
+  // free preview" undersold what is walled there; the line says the set.
+  it('the first screen\'s Pro line follows the committed registry and gate (signed: the set past its free three)', () => {
+    const signedLine = `Pro, for this interview: the other ${f.n - 3} questions of the ${f.n} in the Stripe set (its first 3 are free)`;
+    const plainLine = `Pro, for this interview: the ${f.hard - f.previews} Hard questions in this set past the free preview`;
+    const allLive = liveArchetypes(() => true);
+    const on = text(firstScreenBlock('stripe', f, pageData('stripe'), allLive, true));
+    expect(on).toContain(signedLine);
+    expect(on).not.toMatch(/Hard questions in this set past the free preview/);
+    // flag off, or the gate off: nothing is walled in the company view
+    expect(text(firstScreenBlock('stripe', f, pageData('stripe'), liveArchetypes(() => false), true))).toContain(plainLine);
+    expect(text(firstScreenBlock('stripe', f, pageData('stripe'), allLive, false))).toContain(plainLine);
+    for (const [where, html] of PAGES) expect(text(html), where).toContain(SIGNED_ON ? signedLine : plainLine);
+  });
+
+  // 2026-12-04 review of #554: the FAQ "Are the Stripe practice challenges
+  // free?" is written by the generator from the committed flags, so flag
+  // false + `npm run build` is a rollback of the page.
+  it('the free-set FAQ answer follows the flag, in the JSON-LD and the visible array', () => {
+    const opts = FREE_FAQ_PAGES.stripe;
+    const allLive = liveArchetypes(() => true);
+    const dark = liveArchetypes(() => false);
+    const on = freeFaqAnswer('Stripe', f, { ...opts, archetypes: allLive, gateOn: true });
+    const off = freeFaqAnswer('Stripe', f, { ...opts, archetypes: dark, gateOn: true });
+    expect(on).toBe(`In the Stripe set in the app, the first 3 of the 12 written for its reported screen are free to try, with no signup — they count toward your 10 free challenge solves. Pro ($29/mo or $99/yr) opens all ${f.n}, the timed practice screen and the rest of the ${f.bank} bank.`);
+    expect(off).toBe(`Your first 10 challenge solves are free, with no signup — pick them from the Easy and Medium challenges in this set or its ${f.previews} Hard previews. Pro ($29/mo or $99/yr) opens all ${f.n}, and the rest of the ${f.bank} bank.`);
+    expect(freeFaqAnswer('Stripe', f, { ...opts, archetypes: allLive, gateOn: false })).toBe(off);
+    const page = PAGES[0][1];
+    const toOff = withFreeFaq(page, 'stripe', 'Stripe', f, { archetypes: dark });
+    expect(toOff.split(off).length - 1).toBe(2);
+    expect(toOff).not.toContain(on);
+    const back = withFreeFaq(toOff, 'stripe', 'Stripe', f, { archetypes: allLive, gateOn: true });
+    expect(back.split(on).length - 1).toBe(2);
+    // the committed page is the committed state, and the generator leaves it alone
+    for (const [where, html] of PAGES) {
+      expect(html.split(SIGNED_ON ? on : off).length - 1, where).toBe(2);
+      expect(withFreeFaq(html, 'stripe', 'Stripe', f), where).toBe(html);
+    }
+    // an unlisted page is never touched
+    expect(withFreeFaq(page, 'wise', 'Stripe', f, { archetypes: dark })).toBe(page);
   });
 
   // 2026-12-04: the closest mock is Stripe's own practice screen (the third

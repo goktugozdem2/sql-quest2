@@ -3344,6 +3344,10 @@ const levels = window.gameLevels || [{ name: 'Novice', minXP: 0 }];
 const achievements = window.gameAchievements || [];
 const dailyChallenges = window.dailyChallengesData || [];
 const mockInterviews = window.mockInterviewsData || [];
+// A mock's own line in the current language (`pinSub`, `formatLine`): a
+// practice screen (Stripe's) says what it is instead of the sourced-format
+// copy. The words live with the mock in data.js (2026-12-04).
+const mockLine = (m, k) => m && (m[k + '_' + getCurrentLang()] || m[k]);
 
 // ============ STATIC TOPIC EXPLANATIONS ============
 // Pre-written explanations for SQL concepts - shown instantly without AI call
@@ -5201,7 +5205,7 @@ function ReviewAskCard({ solves, platform, onShown, onReview, onPrivateNote, onC
  * score/XP value — the one place DESIGN.md permits it on this card.
  */
 function InterviewPrepCard({
-  targets, target, dateValue, readiness, plan, minEvidenceSolves, minTagged, mockMinutes,
+  targets, target, dateValue, readiness, plan, minEvidenceSolves, minTagged, mockMinutes, formatLine,
   onTargetChange, onDateChange, onClear, onOpenItem, onShown,
 }) {
   // One impression event per mount, like ReviewAskCard: if this is on screen
@@ -5351,7 +5355,7 @@ function InterviewPrepCard({
                 {i18n_t('interviewPrep', 'whatItIs', { company, n: readiness.parts.coverage.total })}
               </p>
               <p className="text-[11px] mt-1" style={{ color: '#8A8E99' }}>
-                {i18n_t('interviewPrep', 'notAffiliated', { company })}
+                {formatLine || i18n_t('interviewPrep', 'notAffiliated', { company })}
               </p>
               <div className="mt-3">
                 <Part
@@ -28279,6 +28283,7 @@ RULES:
                     minEvidenceSolves={MIN_EVIDENCE_SOLVES}
                     minTagged={MIN_TAGGED_CHALLENGES}
                     mockMinutes={mock ? Math.round((mock.totalTime || 0) / 60) : null}
+                    formatLine={mockLine(mock, 'formatLine')}
                     onTargetChange={(company) => {
                       setPrepPreference({ company });
                       trackActivationEvent('prep_target_set', {
@@ -33863,7 +33868,7 @@ RULES:
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         The first {proModalReason.freeCount} are free to try. The other {Math.max(0, (proModalReason.setSize || 0) - (proModalReason.freeCount || 0))}
                         {proModalReason.mockTitle ? ` — and the ${proModalReason.mockTitle} — ` : ' '}
-                        open with Pro: the set, ranked the way {proModalReason.topic} asks it. Everything you have solved stays yours.
+                        open with Pro. Everything you have solved stays yours.
                       </p>
                     </div>
                   ) : proModalReason.type === 'case_round' ? (
@@ -33926,8 +33931,10 @@ RULES:
                       </p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {proModalReason.minutes && proModalReason.questions
-                          ? `${proModalReason.minutes} minutes, ${proModalReason.questions} questions, timed and scored — sit the screen before you sit the screen. `
-                          : 'A timed, scored sitting — sit the screen before you sit the screen. '}
+                          ? `${proModalReason.minutes} minutes, ${proModalReason.questions} questions, timed and scored`
+                          : 'A timed, scored sitting'}
+                        {/* A practice screen (Stripe's) says so instead of "the screen" (2026-12-04). */}
+                        {(cl => cl ? `. ${cl} ` : ' — sit the screen before you sit the screen. ')(mockLine(mockInterviews.find(i => i.title === proModalReason.mockTitle), 'clockLine'))}
                         Pro opens it and every other mock, plus the Hard set. Everything you have solved stays yours.
                       </p>
                     </div>
@@ -33939,7 +33946,7 @@ RULES:
                         {proModalReason.topic || 'This mock'} is Pro.
                       </p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
-                        A timed, scored sitting — the way the real round is asked. Pro opens every mock, and the Hard set your path is built from. Or set it aside on the Coach and keep going free.
+                        {`A timed, scored sitting${(cl => cl ? `. ${cl}` : ' — the way the real round is asked.')(mockLine(mockInterviews.find(i => i.title === proModalReason.topic), 'clockLine'))} Pro opens every mock, and the Hard set your path is built from. Or set it aside on the Coach and keep going free.`}
                       </p>
                     </div>
                   ) : proModalReason.type === 'company_set_complete' ? (
@@ -33951,7 +33958,7 @@ RULES:
                         {proModalReason.gate
                           // Free-tier boundary M1: under the gate the rest of the
                           // set is not "Hard" — it is the set. Say what is true.
-                          ? `You've proven you're close. The other ${proModalReason.hardCount} in the ${proModalReason.topic} set${proModalReason.mockTitle ? `, and the ${proModalReason.mockTitle},` : ''} open with Pro — ranked the way ${proModalReason.topic} asks them.`
+                          ? `You've proven you're close. The other ${proModalReason.hardCount} in the ${proModalReason.topic} set${proModalReason.mockTitle ? `, and the ${proModalReason.mockTitle},` : ''} open with Pro.`
                           : `You've proven you're close. The remaining ${proModalReason.hardCount} are Hard — the recursive CTEs, window functions, and multi-step pipelines the actual ${proModalReason.topic} screen tests. Pro opens all of them, plus mock interview pressure mode, for the final push.`}
                       </p>
                     </div>
@@ -37518,12 +37525,12 @@ RULES:
                                 {isCurriculumMock
                                   ? (mockLocked
                                       ? 'This mock is Pro. Sit it under a timer, scored — or set it aside and keep going free.'
-                                      : `${minutes ?? '—'} minutes under a timer, scored. The way the real round is asked.`)
+                                      : `${minutes ?? '—'} minutes under a timer, scored. ${mockLine(mock, 'clockLine') || 'The way the real round is asked.'}`)
                                   : i18n_t('interviewPrep', 'coachMockReason', { n: minutes ?? '—' })}
                               </p>
                               {!isCurriculumMock && (
                                 <p className="text-[11px] text-gray-500 mt-1">
-                                  {i18n_t('interviewPrep', 'coachMockWhat', { company: company || '' })}
+                                  {mockLine(mock, 'formatLine') || i18n_t('interviewPrep', 'coachMockWhat', { company: company || '' })}
                                 </p>
                               )}
                             </div>
@@ -39770,7 +39777,7 @@ RULES:
                                 const p = companySetProgress({ scoped, solved: solvedChallenges, freeIds: gateIds });
                                 const mockLine = companyMockTitle(companyFilter) ? ` and the ${companyMockTitle(companyFilter)}` : '';
                                 if (p.allFreeSolved) {
-                                  return `Free set complete — ${p.freeSolved} of ${p.freeCount} solved. The other ${p.proCount}${mockLine} open with Pro, ranked the way ${companyFilter} asks them.`;
+                                  return `Free set complete — ${p.freeSolved} of ${p.freeCount} solved. The other ${p.proCount}${mockLine} open with Pro.`;
                                 }
                                 return `${p.freeCount} of ${companyFilter}'s ${p.setSize} are free to try — ${p.freeSolved} of ${p.freeCount} solved. The rest${mockLine} open with Pro.`;
                               }
@@ -40351,7 +40358,11 @@ RULES:
                     // view. The catcher and the win line already read the bank;
                     // the three surfaces must agree for the same user. `rows`
                     // is for the on-screen sort only.
-                    const hardListMode = !isPro && difficultyFilter === 'hard';
+                    // Not in a gated company view (2026-12-04 review of #554):
+                    // there the gate walls previews past the free three, so
+                    // "N … are free previews — the unlocked rows on top" sat
+                    // above walled rows. No banner, no previews-first sort.
+                    const hardListMode = !isPro && difficultyFilter === 'hard' && !companyGateFreeIds();
                     const rows = hardListMode
                       ? filtered.slice().sort(makeChallengeComparator(SQL_ROADMAP_CHALLENGE_ORDER, { previewsFirst: true }))
                       : filtered;
@@ -40433,7 +40444,9 @@ RULES:
                       const isQuotaLocked = quotaGate({ flagOn: freeQuotaOn(), isPro, solvedCount: solvedChallenges.size, alreadySolved: isSolved }).gated;
                       // A free Hard preview, shown to someone it is a preview
                       // FOR. Pro users never see the tag or the blue border.
-                      const isPreview = !isPro && isFreePreview(c) && !isQuotaLocked;
+                      // A row a company set walls is not one (A2 2026-12-04:
+                      // "🔒 Pro" beside "Free preview" on Revolut's 11 and 24).
+                      const isPreview = !isPro && isFreePreview(c) && !isQuotaLocked && !isLocked;
                       const diffColor = c.difficulty === 'Easy' ? 'text-green-400' : c.difficulty === 'Medium' ? 'text-yellow-400' : 'text-red-400';
                       // Localized title + description for the card. Filter
                       // logic above runs against raw English fields, so id /
@@ -42414,7 +42427,7 @@ RULES:
                   <div className="text-xs font-bold uppercase tracking-wide text-purple-300 mb-1">
                     🎯 {i18n_t('interview', 'targetPinTitle', { company: interviewTarget.company })}
                   </div>
-                  <p className="text-xs text-gray-400 mb-3">{i18n_t('interview', moreMocks.length > 0 ? 'targetPinSubMore' : 'targetPinSub')}</p>
+                  <p className="text-xs text-gray-400 mb-3">{mockLine(m, 'pinSub') || i18n_t('interview', moreMocks.length > 0 ? 'targetPinSubMore' : 'targetPinSub')}</p>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
                       <h3 className="text-lg font-bold">{im.title}</h3>

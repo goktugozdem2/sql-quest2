@@ -46,10 +46,10 @@ import { SKILL_TO_RADAR, mapTopicToSkill, CANONICAL_SKILLS } from '../src/utils/
 import { isFreePreview } from '../src/utils/challenge-order.js';
 import { bankCountLabel, FREE_SOLVE_QUOTA, COMPANY_SET_FREE_COUNT } from '../src/utils/display-count.js';
 import { archetypeForCompany } from '../src/data/interview-archetypes.js';
-import { companySetFreeIds } from '../src/utils/free-tier-boundary.js';
+import { companySetFreeIds, companyAuthoredSet } from '../src/utils/free-tier-boundary.js';
 // Signed AND live by the committed flags — a dark member (Stripe until
 // `stripeInterviewSet` flips) is not yet a signed set on the page.
-import { COMMITTED_ARCHETYPES } from './committed-archetypes.mjs';
+import { COMMITTED_ARCHETYPES, committedFlag } from './committed-archetypes.mjs';
 const signedSet = name => archetypeForCompany(name, COMMITTED_ARCHETYPES);
 import { t as i18nT, setLang } from '../src/utils/i18n.js';
 import { companyFirstQuestion, companyHeroCtaText } from '../src/utils/company-first-question.js';
@@ -81,9 +81,7 @@ export const SKIP_UNTIL_READ = new Set([]);
 export const HERO_NAMES_FIRST_QUESTION = true;
 // The app's company set gate decides which questions a company view opens;
 // the pick must agree with the app, so it reads the same flag.
-export const COMPANY_SET_GATE_ON = /\n\s*companySetGate:\s*true,/.test(
-  fs.readFileSync(path.join(path.resolve(import.meta.dirname, '..'), 'src/data/feature-flags.js'), 'utf8'),
-);
+export const COMPANY_SET_GATE_ON = committedFlag('companySetGate');
 // The SQL Interview Health Check (PR #349) — build-time flag `healthCheck`.
 // Off: the readiness block, the nav and the hero keep today's copy and links,
 // byte for byte. On: they open the check with src=company-<slug>.
@@ -190,7 +188,10 @@ export function facts(bank, name) {
     easy: by('Easy'), medium: by('Medium'), hard: by('Hard'), dist, ordered,
     // `company`: a signed company's first question comes from its authored set,
     // the same free three the app's company view opens (2026-12-04).
-    first: companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: tagged, setGateOn: COMPANY_SET_GATE_ON, company: name }),
+    // `archetypes`: the COMMITTED registry, never the default — in Node the
+    // default leaves every flagged member dark, so the Stripe page named 174
+    // while the app, flag on, frees 360 (#549 review).
+    first: companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: tagged, setGateOn: COMPANY_SET_GATE_ON, company: name, archetypes: COMMITTED_ARCHETYPES }),
   };
 }
 
@@ -778,6 +779,42 @@ export function withCurrentSourcesPointer(html) {
   return out;
 }
 
+// ── 4c. a hand-written page's "practice challenges free?" FAQ, by the flag ──
+//
+// The older pages keep their own FAQ, but one answer depends on whether the
+// company is a signed set under `companySetGate` (2026-12-04, the Stripe flip
+// review): flag on, the company view frees the authored set's first three and
+// walls the rest; flag off, the general 10-solve quota is the whole story.
+// Written here from the committed flags so that "flag false + `npm run build`"
+// is a rollback. Only the pages listed; the answer's tail (from "Every
+// challenge runs …") stays the page's own. JSON-LD and the visible array.
+export const FREE_FAQ_PAGES = { stripe: { mockNoun: 'the timed practice screen' } };
+
+export function freeFaqAnswer(name, f, { mockNoun, archetypes = COMMITTED_ARCHETYPES, gateOn = COMPANY_SET_GATE_ON } = {}) {
+  const signed = gateOn && !!archetypeForCompany(name, archetypes);
+  if (signed) {
+    const authored = companyAuthoredSet(f.ordered, name, archetypes).length;
+    const free = signedFreeCount(name, f.ordered, archetypes);
+    return `In the ${name} set in the app, the first ${free} of the ${authored} written for its reported screen are free to try, with no signup — they count toward your ${FREE_SOLVE_QUOTA} free challenge solves. Pro ($29/mo or $99/yr) opens all ${f.n}, ${mockNoun} and the rest of the ${f.bank} bank.`;
+  }
+  const previews = f.previews ? ` or its ${f.previews} Hard preview${f.previews === 1 ? '' : 's'}` : '';
+  return `Your first ${FREE_SOLVE_QUOTA} challenge solves are free, with no signup — pick them from the Easy and Medium challenges in this set${previews}. Pro ($29/mo or $99/yr) opens all ${f.n}, and the rest of the ${f.bank} bank.`;
+}
+
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** The page with its free-set FAQ answer as the committed flags say; unchanged for an unlisted page. */
+export function withFreeFaq(html, key, name, f, opts = {}) {
+  const cfg = FREE_FAQ_PAGES[key];
+  if (!cfg) return html;
+  const answer = freeFaqAnswer(name, f, { ...cfg, ...opts });
+  const q = reEsc(`Are the ${name} practice challenges free?`);
+  const tail = ' Every challenge runs in the browser';
+  const json = new RegExp(`("name": "${q}",\\s*"acceptedAnswer": \\{\\s*"@type": "Answer",\\s*"text": ")[^"]*?(${tail})`);
+  const arr = new RegExp(`(\\['${q}',')(?:[^'\\\\]|\\\\.)*?(${tail})`);
+  if (!json.test(html) || !arr.test(html)) throw new Error(`[company-pages] ${key}: the free-set FAQ answer is not where withFreeFaq looks`);
+  return html.replace(json, (_, a, b) => a + answer.replace(/"/g, '\\"') + b).replace(arr, (_, a, b) => a + jsq(answer) + b);
+}
+
 // ── 5. shared modules for the pages that predate the template ─────────────
 // The 23 older company pages keep their copy (several rank and convert); they
 // get the template's readiness/Skillmap block after their question cards and
@@ -800,6 +837,7 @@ export function olderPage(raw, key, bank) {
   html = withSourcedFormat(html, key);
   html = withProvenance(html, { slug: key, name });
   html = withHeroCta(html, { name, first: fx.first });
+  html = withFreeFaq(html, key, name, fx);
   html = withCurrentSourcesPointer(html);
   return html;
 }
