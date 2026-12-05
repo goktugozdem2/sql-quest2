@@ -844,6 +844,23 @@ touch them.
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
 
+## Errors — A3, 2026-12-05 (docs/reads/errors-2026-12-05.md)
+
+- **A3-9 continued (#546 not deployed):** on 12-04, 4 of 8 `streak_save`
+  sends went at 18:00 UTC to non-UTC zones (2 Chicago at noon, 2 India at
+  23:30). FOUNDER: `supabase functions deploy streak-reminder`.
+- **A3-4 step 3 has resolved itself:** the customer came back on 12-04 and
+  paid $9 monthly on a new subscription, after one at-checkout decline,
+  which sent no mail. FOUNDER: in Stripe, cancel the old 11-17 trial
+  subscription and void its open 11-24 invoice if they are still open, so
+  the customer does not hold two subscriptions.
+- **A3-2:** a ninth timeout in 8 days (12-04 10:57, through on a resubmit).
+  The index is still missing.
+- **Measurement papercut:** `pro_checkout_clicked.trial` records the
+  client's request (`wantsTrial`, flag-based). It does not record what the
+  modal offered or what the server applied. A read of offered trials must
+  use `pro_modal_shown.trialOffered`.
+
 ## Errors — A3, 2026-12-04 (docs/reads/errors-2026-12-04.md)
 
 - **A3-9. `streak-reminder` mails ~30% of people at the wrong hour.**
