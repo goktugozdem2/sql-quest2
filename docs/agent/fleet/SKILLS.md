@@ -33,7 +33,7 @@ Papercuts: 5 open, 5 fixed.
 | [C5](C5-revenue-content.md) | Revenue content (content that sells) | active | cloud | daily, one asset; the seven money company pages only since 2026-11-25 | cloud-A0 | 1.0.0 | `content_funnel` | 2026-11-23 | 1 | 0 | 0 |
 | [C6](C6-topics.md) | Topics: research, content and the question funnel | paused | cloud | paused 2026-11-25 until the 2027-02-23 review (A09) | cloud-A0 | 1.0.0 | `topic_funnel`, `content_funnel` | — | 0 | 0 | 0 |
 | [C7](C7-questions.md) | Question mining (Reddit and Q&A as a research source) | paused | cloud | paused 2026-11-25 until the 2027-02-23 review (A09) | cloud-A0 | 1.0.0 | `content_funnel` | — | 0 | 0 | 0 |
-| [C8](C8-traffic-sources.md) | Traffic sources (where people come from) | active | laptop | daily (after 15:00 UTC); fuller read on Mondays | orchestrator | 1.0.0 | undefined | 2026-12-04 | 7 | 3 | 1 |
+| [C8](C8-traffic-sources.md) | Traffic sources (where people come from) | active | laptop | daily (after 15:00 UTC); fuller read on Mondays | orchestrator | 1.0.0 | undefined | 2026-12-05 | 8 | 3 | 1 |
 | [D2](D2-retro.md) | Weekly retro | active | laptop | weekly (Mon) | orchestrator | 1.0.0 | `purchases` | 2026-11-23 | 1 | 1 | 0 |
 | [D3](D3-improve.md) | Improve the fleet from its results | active | laptop | weekly (Mon, after D2); monthly meta check | orchestrator | 1.0.0 | `purchases` | — | 0 | 0 | 0 |
 | [E1](E1-customers.md) | Customer satisfaction | active | laptop | daily | orchestrator | 1.0.0 | `outreach_replies` | 2026-12-05 | 14 | 1 | 0 |

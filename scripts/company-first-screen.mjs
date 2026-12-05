@@ -33,6 +33,8 @@ import { freeSolvesLabel } from '../src/utils/display-count.js';
 import { COMPANY_INTERVIEWS, SOURCED_FORMATS } from '../src/data/company-interviews.js';
 import { archetypeForCompany } from '../src/data/interview-archetypes.js';
 import { companySetFreeIds } from '../src/utils/free-tier-boundary.js';
+import { companyFirstQuestion } from '../src/utils/company-first-question.js';
+import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
 import { COMMITTED_ARCHETYPES, committedFlag } from './committed-archetypes.mjs';
 
 /** The page data for a key: a generated page's entry, an older page's sourced
@@ -271,6 +273,15 @@ export const FIRST_SCREENS = {
     firstId: 280,
     firstLabel: 'Start with',
     firstMeasures: 'payments joined to disputes, one chargeback rate per merchant. A Q4 2026 data-analyst report names that shape in a Stripe SQL round (sourced below).',
+    // 2026-12-05 (C8): with `stripeInterviewSet` on, Stripe is a signed set
+    // and the app's Stripe view frees only 360, 361, 362; #280 is walled
+    // there. A signed page's "Start with" is the app's first free question
+    // (the hero's), and `firstId` here pins the id this line was written for,
+    // so a change to the free three fails the build instead of going stale.
+    signed: {
+      firstId: 360,
+      firstMeasures: free => `failed payment attempts, counted per decline reason on the payments ledger the Stripe set was written on. It is question 1 of that set in the app, where ${free === 1 ? 'the first one is' : `the first ${free} are`} free to try.`,
+    },
     setLink: true,
     // The app's Debug item on the same BETWEEN-on-a-timestamp bug, on logins.
     debugId: 331,
@@ -332,8 +343,19 @@ export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITT
   // opens the rest, Easy and Medium included — not only the Hard past the
   // previews (2026-12-04, the Stripe flip). Gate off: nothing is walled there.
   const signedFree = gateOn && archetypeForCompany(d.name, archetypes) ? companySetFreeIds(f.ordered || [], d.name, archetypes).size : 0;
-  const first = cfg.firstId ? (f.ordered || []).find(c => c.id === cfg.firstId) : f.first;
+  // A signed set under the gate (2026-12-05, C8): the first step is the app's
+  // first free question in the company view — the hero's question 1, picked
+  // the same way (companyFirstQuestion over the authored free three). A
+  // hand-picked `firstId` would be walled there. Off: the config's own pick.
+  const signedFirst = signedFree
+    ? companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: f.ordered || [], setGateOn: true, company: d.name, archetypes })
+    : null;
+  if (signedFree && (!cfg.signed || !signedFirst || signedFirst.id !== cfg.signed.firstId)) {
+    throw new Error(`[first-screen] ${key}: ${d.name} is a signed set; its first free question is #${signedFirst && signedFirst.id}, and FIRST_SCREENS.${key}.signed must name it (firstId + firstMeasures)`);
+  }
+  const first = signedFirst || (cfg.firstId ? (f.ordered || []).find(c => c.id === cfg.firstId) : f.first);
   if (!first) throw new Error(`[first-screen] ${key}: first question ${cfg.firstId} is not in the ${d.name} set`);
+  const firstMeasures = signedFirst ? cfg.signed.firstMeasures(signedFree) : cfg.firstMeasures;
   const q1 = `/app/?challenge=${first.id}&amp;src=${door}`;
   const set = `/app/?company=${encodeURIComponent(d.name)}&amp;goal=interview&amp;src=${door}`;
   const mock = cfg.mock ? `/app/?interview=${encodeURIComponent(cfg.mock.id)}&amp;src=${door}` : null;
@@ -344,7 +366,7 @@ export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITT
 <section id="start" data-section="first-screen" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec" style="padding-top:28px;padding-bottom:40px;">
   <span class="sl">Start here</span>
   <div style="margin-top:12px;max-width:820px;">
-    <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.firstLabel || 'Question 1')}:</strong> <a href="${q1}" data-track="cta_first_question" style="color:#c084fc;">${esc(first.title)}</a> (${esc(first.difficulty)}): ${esc(cfg.firstMeasures)}</p>${cfg.setLink ? `
+    <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.firstLabel || 'Question 1')}:</strong> <a href="${q1}" data-track="cta_first_question" style="color:#c084fc;">${esc(first.title)}</a> (${esc(first.difficulty)}): ${esc(firstMeasures)}</p>${cfg.setLink ? `
     <p style="${row}"><strong style="color:#e2e8f0;">The set:</strong> <a href="${set}" data-track="cta_first_set" style="color:#c084fc;">all ${f.n} ${name}-tagged challenges in the app</a> (${f.easy ? `${f.easy} Easy, ` : ''}${f.medium} Medium, ${f.hard} Hard), picked because their SQL matches the shapes the sources report, not questions ${name} has asked.</p>` : ''}
     <p style="${row}"><strong style="color:#e2e8f0;">Readiness:</strong> <a href="${readiness}" data-track="cta_first_readiness" style="color:#c084fc;">the ${name} readiness test</a>, ten questions, no sign-up, scored against this set's skill mix.</p>
     <p style="${row}border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this interview:</strong> ${cfg.proText ? cfg.proText(f, name) : `${signedFree ? `the other ${f.n - signedFree} questions of the ${f.n} in the ${name} set (its first ${signedFree} are free)` : `the ${lockedHard} Hard questions in this set past the free preview`}, all ${esc(f.bank)} questions without the stop at ${esc(freeSolvesLabel())}, and the full mock interview bank.`}${mock ? ` Closest to this interview: <a href="${mock}" data-track="cta_first_mock" style="color:#c084fc;">${esc(cfg.mock.label)} (Pro)</a>, ${esc(cfg.mock.note)}` : ''}</p>
