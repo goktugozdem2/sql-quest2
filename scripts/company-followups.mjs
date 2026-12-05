@@ -25,6 +25,10 @@
 // `company-followups:start/end` markers. Idempotent; no config → unchanged.
 
 import { isFreePreview } from '../src/utils/challenge-order.js';
+import { companySetFreeIds } from '../src/utils/free-tier-boundary.js';
+import { freeSolvesLabel } from '../src/utils/display-count.js';
+import { archetypeForCompany } from '../src/data/interview-archetypes.js';
+import { COMMITTED_ARCHETYPES, committedFlag } from './committed-archetypes.mjs';
 
 const RATE = 'ROUND(100.0 * COUNT(c.chargeback_id) / COUNT(t.txn_id), 2) AS dispute_rate_pct';
 
@@ -193,9 +197,25 @@ export const levelLabel = c => (c.difficulty === 'Hard' ? (isFreePreview(c) ? '(
 /** The level label, plus "<Name> set" when the challenge is tagged to the company. */
 export const setLabel = (c, inSet, name) => (inSet.has(c.id) ? levelLabel(c).replace(/\)$/, `, ${name} set)`) : levelLabel(c));
 
+/**
+ * What a link in this block opens, said on a SIGNED company's page (2026-12-05,
+ * C8): every link here is `/app/?src=…&challenge=<id>`, with no `company=`, so
+ * it opens that one challenge in the app's general practice list — never in
+ * the company view, where the set past its free three is Pro. The "<Name> set"
+ * label on a challenge past those three would otherwise read as a promise the
+ * company view does not keep. '' for a company that is not signed under the
+ * committed gate (then the block is byte-identical to before).
+ */
+export function signedLinkSentence(name, scoped, { archetypes = COMMITTED_ARCHETYPES, gateOn = committedFlag('companySetGate') } = {}) {
+  if (!gateOn || !archetypeForCompany(name, archetypes)) return '';
+  const free = companySetFreeIds(scoped, name, archetypes).size;
+  if (!free) return ''; // no set handed in: nothing is marked "<Name> set"
+  return ` Each link opens that one challenge in the app's practice list, where it counts toward your ${freeSolvesLabel()}; a Hard marked Pro needs Pro. In the app's ${name} set view ${free === 1 ? 'the first one is' : `the first ${free} are`} free to try and Pro opens the rest.`;
+}
+
 /** The block for one company, or '' when it has none. `byId` is the bank's id → challenge map,
  *  `inSet` the ids tagged to the company (those are marked; the rest are said to be outside the set). */
-export function followupsBlock(key, byId, inSet = new Set()) {
+export function followupsBlock(key, byId, inSet = new Set(), opts = {}) {
   const cfg = FOLLOWUPS[key];
   if (!cfg) return '';
   const get = id => {
@@ -203,6 +223,8 @@ export function followupsBlock(key, byId, inSet = new Set()) {
     if (!c) throw new Error(`[followups] ${key}: challenge ${id} is not in the bank`);
     return c;
   };
+  const scoped = [...inSet].map(id => (byId instanceof Map ? byId.get(id) : byId[id])).filter(Boolean);
+  const signedNote = signedLinkSentence(cfg.name, scoped, opts);
   const link = id => `/app/?src=${encodeURIComponent(cfg.src)}&amp;challenge=${id}`;
   const item = id => {
     const c = get(id);
@@ -229,7 +251,7 @@ export function followupsBlock(key, byId, inSet = new Set()) {
 <section id="followups" data-section="followups" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec">
   <span class="sl">Payments practice</span>
   <h2 class="st fd">Merchants, disputes and adoption in the bank</h2>
-  <p style="font-size:15px;line-height:1.75;color:#94a3b8;max-width:820px;margin-top:12px;">These run on ${esc(cfg.dataLabel)}. They are our questions, not ${esc(cfg.name)}'s. "${esc(cfg.name)} set" marks a challenge in the ${esc(cfg.name)}-tagged set; the rest are outside the ${esc(cfg.name)} set, picked from the bank by topic.</p>
+  <p style="font-size:15px;line-height:1.75;color:#94a3b8;max-width:820px;margin-top:12px;">These run on ${esc(cfg.dataLabel)}. They are our questions, not ${esc(cfg.name)}'s. "${esc(cfg.name)} set" marks a challenge in the ${esc(cfg.name)}-tagged set; the rest are outside the ${esc(cfg.name)} set, picked from the bank by topic.${esc(signedNote)}</p>
   <div style="margin-top:12px;max-width:820px;">${groups}
   </div>
 
@@ -244,9 +266,9 @@ export function followupsBlock(key, byId, inSet = new Set()) {
 export const FOLLOWUPS_RE = /<!-- company-followups:start -->[\s\S]*?<!-- company-followups:end -->\n*/;
 
 /** Insert (or replace) the block right before the FAQ section. No config or no FAQ → the block is only removed. */
-export function withFollowups(html, key, byId, inSet) {
+export function withFollowups(html, key, byId, inSet, opts) {
   const clean = html.replace(FOLLOWUPS_RE, '');
-  const block = followupsBlock(key, byId, inSet);
+  const block = followupsBlock(key, byId, inSet, opts);
   if (!block) return clean;
   const at = clean.indexOf('<section id="faq"');
   if (at < 0) return clean;
