@@ -12,6 +12,7 @@ import { FIRST_SCREENS, firstScreenBlock, withFirstScreen, pageData } from '../s
 import { loadBank, facts } from '../scripts/build-company-pages.mjs';
 import { COMPANY_INTERVIEWS } from '../src/data/company-interviews.js';
 import { freeSolvesLabel } from '../src/utils/display-count.js';
+import { isFreePreview } from '../src/utils/challenge-order.js';
 
 const read = (rel) => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const squash = (s) => String(s).replace(/;\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -186,13 +187,17 @@ describe('the Amazon first screen', () => {
   it('every app link carries src=company-amazon; readiness names amazon; the set link declares the goal', () => {
     const html = firstScreenBlock('amazon', f());
     const appLinks = [...html.matchAll(/href="(\/app\/[^"]*)"/g)].map(m => m[1]);
-    expect(appLinks.length).toBe(4);
+    // 8 hrefs: #131 is both "Start with" and the reported round's first step.
+    expect(appLinks.length).toBe(8);
     for (const h of appLinks) expect(h, h).toMatch(/[?;]src=company-amazon$/);
     expect(appLinks).toEqual(expect.arrayContaining([
       '/app/?challenge=131&amp;src=company-amazon',
       '/app/?company=Amazon&amp;goal=interview&amp;src=company-amazon',
       '/app/?interview=faang-sql-interview&amp;src=company-amazon',
       '/app/?challenge=334&amp;src=company-amazon',
+      '/app/?challenge=317&amp;src=company-amazon',
+      '/app/?challenge=318&amp;src=company-amazon',
+      '/app/?challenge=319&amp;src=company-amazon',
     ]));
     expect(html).toContain('/sql-interview-readiness-test/?company=amazon&amp;src=company-amazon');
   });
@@ -259,6 +264,37 @@ describe('the Amazon first screen', () => {
         expect([fx.hard, fx.previews], `${rel}: "${n} Hard"`).toContain(n);
       }
     }
+  });
+
+  // 2026-12-05 (C5): the reported round, in order, one tap per problem.
+  it('the reported round row links the three problems in the report\'s order, then its rolling-window follow-up, each tagged Amazon, Pro only where the app walls it', () => {
+    const fx = f();
+    const { ids, followUp } = amazon.round;
+    expect(ids).toEqual([131, 317, 318]);
+    expect(followUp).toBe(319);
+    // The report's own order: problem 1 department average, 2 rated twice, 3 streaks; the rolling window is a problem-3 follow-up.
+    const report = read('docs/reads/amazon-bie-candidate-report-2026-10-21.md');
+    const at = re => report.search(re);
+    const order = [/\*\*Problem 1:\*\* employees whose salary exceeds their department's average/, /\*\*Problem 2:\*\* reviewers who rated the same movie exactly twice/, /\*\*Problem 3:\*\* users who logged in on three or more consecutive days/, /at least three distinct\s+days within any rolling seven-day window/];
+    const pos = order.map(at);
+    for (const p of pos) expect(p).toBeGreaterThan(-1);
+    expect([...pos].sort((a, b) => a - b)).toEqual(pos);
+    expect(report).toMatch(/60-minute technical and behavioural round/);
+    const flat = report.replace(/\s+/g, ' ');
+    expect(flat).toMatch(/131 "Above-Department-Average Earners"[\s\S]*317 "Reviewed Twice[\s\S]*318 "Three-Day Login Streaks", 319 "Three Login Days/);
+    const t = text(firstScreenBlock('amazon', fx));
+    const line = t.split('The reported round, in order:')[1].split('The set:')[0];
+    const titles = [...ids, followUp].map(id => {
+      const c = fx.ordered.find(x => x.id === id);
+      expect(c, `#${id} is not tagged Amazon`).toBeTruthy();
+      const label = `${c.title} (${c.difficulty}${c.difficulty === 'Hard' && !isFreePreview(c) ? ', Pro' : ''})`;
+      expect(line, label).toContain(label);
+      return c.title;
+    });
+    const idx = titles.map(x => line.indexOf(x));
+    expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+    expect(line).toContain('60-minute round reported to us');
+    expect(line).not.toMatch(/\b(AVG|PARTITION BY|ROW_NUMBER|self-join|LAG|LEAD)\b|most[- ]asked|Amazon asks|Amazon's own/i);
   });
 
   it('Debug 334 is the same COUNT(*) against COUNT(column) difference', () => {
