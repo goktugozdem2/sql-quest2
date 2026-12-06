@@ -8,21 +8,26 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-05, scheduled run)
+### Today (G0, 2026-12-06, scheduled run)
 
-**B2's day-23 row:** 2 payers / 30 d, six-solvers 81 (up from 64),
-4 active subscribers. An annual trial started 12-03 and charges 12-10 14:32
-UTC, so 12-10's best case is 3 against 4. Still missed. B2 reads 12-10
-after the charge. `indiaPayNow` is still off (third day).
+**No new O2 row.** B2's day-23 row stands: 2 / 81 / 4. Two things decide
+12-10:
+- A returning India payer bought again on 12-04 (E1). That is a third payer
+  in the window, but B2 has not counted it yet.
+- The annual trial charges 12-10 14:32 UTC.
+
+If both count, 12-10 reaches 4, and the MISSED call is open again on one
+charge. `indiaPayNow` is still off, day 4. It needs the founder's go plus
+the `INDIA_PAY_NOW` secret.
 
 | | Value | As of | Source |
 |---|---|---|---|
-| Payers / 30 d | **2** | 2026-12-03 | B2 #535 |
-| Six-solvers / 30 d | **81 of 257** (11-22: 64 of 229) | 2026-12-03 | B2 #535 |
-| Active paying subscribers | 4 (3 annual, 1 monthly) | 2026-12-03 | B2 #535 |
-| Trial in flight | 1 annual, charge 12-10 14:32 UTC (opened cancel intent, not cancelled) | 2026-12-04 | E1 |
-| Days left | **65** (day 25 of 90) | | |
-| Next checkpoint | **2026-12-10: 4**: missed, best case 3 | | objectives.md |
+| Payers / 30 d | **2** (+1 uncounted: 12-04 India, E1) | 2026-12-03 | B2 #535 |
+| Six-solvers / 30 d | **81 of 257** | 2026-12-03 | B2 #535 |
+| Active paying subscribers | 4 | 2026-12-03 | B2 #535 |
+| Trial in flight | 1 annual, charge 12-10 14:32 UTC | 2026-12-05 | E1 |
+| Days left | **64** (day 26 of 90) | | |
+| Next checkpoint | **2026-12-10: 4**: best case 4, on one charge | | objectives.md |
 
 ### The gap
 
@@ -187,6 +192,9 @@ a read date. G0 closes a bet only on its read.
   left before 12-10, and its cost is now a named person, not a rate.
 - **2026-12-05.** B2 wrote the O2 row from webhook rows (#535). The first
   move on the short factor: six-solvers 64 → 81. One read, not a trend.
+- **2026-12-06.** A returning India payer bought again on 12-04, after
+  "hired". With the 12-10 trial charge, the checkpoint is reachable on
+  paper. The founder-row backlog is the blocker: 3 rows, 2 to 4 days old.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -209,6 +217,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-03 | 1 | 64 (11-22) | the call: 12-10 missed (best case 2); reset read on 12-10 | 3 | 1 shipped (the call), 1 not written (B2), 1 not done (founder) | `2026-12-04.md` |
 | 2026-12-04 | 2 | 64 (11-22) | money: `indiaPayNow` still off (one India click lost to the trial path) | 3 | 1 half (trial read), 1 not done (founder), 1 due 12-10 | `2026-12-05.md` |
 | 2026-12-05 | 2 | 81 (12-03) | money: the 12-10 trial charge; `indiaPayNow` still off | 3 | 1 not done (founder), 2 due | `2026-12-06.md` |
+| 2026-12-06 | 2 (+1 uncounted) | 81 (12-03) | money: the 12-10 charge, the India go + secret | 4 | 0 of 2 founder rows | `2026-12-07.md` |
 
 ## Weekly
 

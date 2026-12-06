@@ -652,6 +652,23 @@ Reads: `docs/reads/seo-sentinel-2026-11.md` (run 5) and `docs/reads/traffic-2026
 - **F5 (deploy drops the Debug-hub link) — cleared.** All four pages carry
   the link live on 11-27. Nothing for C1.
 
+## SEO sentinel S1, 2026-12-05
+
+Read: `docs/reads/seo-sentinel-2026-12.md` (run 6).
+
+- **C1 — Bing RED, easing (F1).** `blocked_by_robots` fell 853 → 822 after
+  11-25 and `in_index` 858 → 841 (1.84× the 457-URL sitemap). The founder's
+  robots-tester check is no longer needed. Watch `code_2xx` (533, above the
+  sitemap): Bing now fetches `/app/?` URLs, which #488's noindex should keep
+  out of `in_index`.
+- **C1 — AMBER watch A1: `/revolut-sql-interview/` on Google.** Impressions
+  went from ~7 a day to ~2 a day from 11-26, and clicks from 4 to 0 week on
+  week. This predates #518 (12-04), and the page is clean live. Re-read on
+  12-18 with #518's day-14 read; no change before then (SEO-loop rule 4).
+- **Not an anomaly:** Google's 12-03 impressions (10,281) were a one-day
+  spike on anonymised queries. Read the impression line around 12-03, never
+  across it.
+
 ## Funnel findings — B1, 2026-11-22 (docs/reads/funnel-2026-11-22.md)
 
 Six-solvers 209 → 57 (first solvers 500 → 222, reach-six 41.8% → 25.7%;
@@ -1039,6 +1056,26 @@ touch them.
   the rest below it; read `day2` rows for the same theme before building.
   E1's reply says it is "on my list"; when it ships, E1 drafts the "you
   asked, it's live" note.
+- **FB-2026-12-06-1. "Got the offer?" sets `hired` on one press, and a
+  person who had no offer was switched to First 90 Days.** Screen: Coach
+  (`renderGotTheJobLink`, `setHiredStatus('coach_link')`). A returning
+  payer pressed it on 12-04, bought Pro three minutes later, and on 12-05
+  answered the founder's congratulations: no offer yet, still looking. A
+  second person pressed it on 12-05; unverified. The press swaps the
+  Coach's front card and the intent with no confirmation, and the founder's
+  outward note read it as fact. Start (B5 / A4, dark flag): one confirming
+  step ("Congratulations — did you accept an offer?" yes / not yet), and
+  read `post_hire_status_set {status: hired}` against `interview_outcome {passed}`
+  before trusting the status anywhere outward. E1's rule from today: never
+  congratulate on `hired` alone; ask. E1's reply says it is "on my list";
+  when it ships, E1 drafts the "you asked, it's live" note.
+- **FB-2026-12-06-2. Clutter, second voice: dark background, too many
+  headers, a cluttered Browse page.** `day2` feedback (row 31, guest,
+  job-ready, screen `guide`, 1 solve): the background is too dark, the top
+  has too many headers, the Browse page is too cluttered to navigate. Same
+  theme as `FB-2026-12-04-1` from a different screen four days later; fold
+  into that item's work (A4), and check the header stack (status strip,
+  tabs, banners) on a 1470-wide laptop. No contact, no reply.
 
 ## E1, 2026-11-30 — an outward-email cap that does not hold
 

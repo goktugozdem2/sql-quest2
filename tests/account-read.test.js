@@ -67,6 +67,6 @@ describe('the save refuses a wipe (2026-09-22)', () => {
   });
   it('the client reports a refusal as save_refused', () => {
     expect(app).toContain("new CustomEvent('sq:save-refused'");
-    expect(app).toContain("trackActivationEvent('save_refused'");
+    expect(app).toContain("trackActivationEventRef.current('save_refused'");
   });
 });
