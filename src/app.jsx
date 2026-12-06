@@ -7549,6 +7549,16 @@ function SQLQuest() {
     } catch (_) {}
   };
 
+  // The current render's trackActivationEvent, for listeners and timers that
+  // outlive the render that registered them. A listener added once (deps [])
+  // and calling trackActivationEvent directly keeps the FIRST render's
+  // closure, where currentUser is still null: every save_refused /
+  // save_recovered row from 2026-09-22 to 2026-12-06 was written as username
+  // 'guest' with solvedCount 0, though each came from a registered account
+  // (A3 2026-12-06). Call through the ref.
+  const trackActivationEventRef = useRef(null);
+  trackActivationEventRef.current = trackActivationEvent;
+
   // A save the server refused as a regression (2026-09-22) — see _flushCloudSave
   // and migration 20260922160000. One event per session is enough to count it.
   const saveRefusedSentRef = useRef(false);
@@ -7569,7 +7579,7 @@ function SQLQuest() {
       const m = String(detail.message || '').match(/solved (\d+) -> (\d+), xp ([\d.]+) -> ([\d.]+)/);
       if (!saveRefusedSentRef.current) {
         saveRefusedSentRef.current = true;
-        trackActivationEvent('save_refused', m
+        trackActivationEventRef.current('save_refused', m
           ? { oldSolved: +m[1], newSolved: +m[2], oldXp: +m[3], newXp: +m[4] }
           : {});
       }
@@ -7586,10 +7596,10 @@ function SQLQuest() {
           const res = await _flushCloudSave(username, merged);
           if (!res || !res.ok) throw (res && res.error) || new Error('merged save failed');
           try { localStorage.setItem(`sqlquest_user_${username}`, JSON.stringify(merged)); } catch (_) {}
-          trackActivationEvent('save_recovered', { newSolves: summary.newSolves, newAttempts: summary.newAttempts, cloudSolves: (cloud.solvedChallenges || []).length });
+          trackActivationEventRef.current('save_recovered', { newSolves: summary.newSolves, newAttempts: summary.newAttempts, cloudSolves: (cloud.solvedChallenges || []).length });
           await loadUserSession(username, isGuestRow ? { localOnly: true } : {});
         } catch (err) {
-          trackActivationEvent('save_recovery_failed', { message: String((err && err.message) || err).slice(0, 120) });
+          trackActivationEventRef.current('save_recovery_failed', { message: String((err && err.message) || err).slice(0, 120) });
         }
       })();
     };
@@ -8092,9 +8102,8 @@ function SQLQuest() {
   // moment and write one web_vital per metric for this document. Bots (hard
   // or soft signal), localhost and internal accounts load nothing. The ref
   // keeps a report that lands minutes later (LCP/CLS wait for a page hide)
-  // on the current trackActivationEvent, not the first render's closure.
-  const trackActivationEventRef = useRef(null);
-  trackActivationEventRef.current = trackActivationEvent;
+  // on the current trackActivationEvent, not the first render's closure
+  // (trackActivationEventRef, declared above the save-refused listener).
   useEffect(() => {
     if (isSessionLoading) return;
     try {
