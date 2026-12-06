@@ -567,6 +567,50 @@ vendor describes its own test" — never Capital One's own statement.
   report (Oct 2025) is a live Streamlit build with SQL + Python — low.
   Interview Query 429 again.
 
+### Money-page refresh, 2026-12-06: Stripe, Wise
+
+Dossiers: `stripe.md`, `wise.md` (refreshed; 11-22 was the first), with two
+dated counts-only posting snapshots, `stripe-postings-2026-12-06.md` and
+`wise-postings-2026-12-06.md`. Monzo spot-checked: no change. A posting
+count is a count of documents R1 read on a date, never a claim about how
+often anything is asked.
+
+- **C1 / C5 — Wise page: the dialect FAQ is out of date.** Wise's own
+  postings name its warehouse: 3 of the 41 data and analytics postings open
+  on wise.jobs on 2026-12-06 say "our warehouse is Snowflake", and 13 of 41
+  name Snowflake (none names BigQuery, Redshift, PostgreSQL or Databricks).
+  The page answers "We have no source for what Wise runs internally" at
+  `src/wise-sql-interview.html:100` (FAQ JSON-LD) and `:413` (visible FAQ;
+  the two must stay equal, `tests/faq-schema.test.js`). Proposed answer:
+  "Wise's own job postings name Snowflake as its data warehouse (3 of the 41
+  data and analytics postings open on 6 Dec 2026 say so). No source we read
+  says the case study or any SQL test is written in Snowflake SQL, so
+  practise standard SQL: …" (keep the rest). Optionally add one format row
+  in `SOURCED_FORMATS.wise` (`src/data/company-interviews.js` ~line 597)
+  citing the postings with a new source key and the read date. Never word
+  it as "Wise's SQL test uses Snowflake".
+- **C1 — Stripe page: nothing contradicted; one optional line.** 17 of the
+  19 Stripe data postings open on 2026-12-06 (Greenhouse API) name SQL and
+  none names a SQL dialect for an analyst or DS role. That supports the
+  page's "Not stated here" row (`src/data/company-interviews.js:658`) and its
+  FAQ (`src/stripe-sql-interview.html:91`, `:502`); the row could add
+  "Stripe's own data postings name SQL but no dialect (17 of 19, 6 Dec
+  2026)". No change needed.
+- **C1 — Stripe page: keep "candidate reports put …", never "every loop".**
+  A Nov 2026 data-scientist account (PracHub, published 2026-12-03, relayed
+  from Interview Query) lists a general-pool process — manager screen,
+  technical case, written assignment, five finals, team matching — with no
+  SQL named, and a Staff Data Engineer account had no SQL round. The page's
+  current wording already allows this; a future edit must not tighten it.
+- **R1 / FOUNDER — Stripe Business Partner Analyst (new role, low, n = 1).**
+  Recruiter → a 3–5-day take-home on sales data (Excel + presentation) → a
+  hiring-manager interview "with a live SQL assessment" (not yet taken) →
+  three finals. Not page-ready. If the candidate's follow-up appears, read
+  it for the SQL round.
+- **B3 — no new question shape** this run (the new Stripe accounts carry
+  product cases and system design, not SQL).
+- **R1 queue:** Revolut, Amazon, Monzo next (all 11-30).
+
 ## SEO sentinel — S1, 2026-11-22 (docs/reads/seo-sentinel-2026-11.md)
 
 - **C1 — RED: Bing index at 1.94 × the sitemap (`in_index` 833 vs 429
