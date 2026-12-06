@@ -145,6 +145,21 @@ describe('the prose claims that lean on the numbers', () => {
     }
   });
 
+  it('payments: the Stripe reconciliation line is cited to the guide\'s summary, never under a report\'s stamp', () => {
+    // Q1 on #266 (2026-11-24): the reconciliation round is in the summary of
+    // Interview Query's Stripe data engineer guide (5 candidate reports), not
+    // in the expanded "Interviewed Q4 2026" report. Matches "do not match" and
+    // "mismatch" too, since the line need not say "reconcile".
+    const page = html('payments-sql-interview-questions');
+    const lines = page.split('\n').filter(l => /data engineer guide/i.test(l));
+    expect(lines.length).toBeGreaterThanOrEqual(2); // the claim and its Sources entry
+    for (const l of lines) {
+      expect(l, l).toMatch(/reconcil|mismatch|do not match/i);
+      expect(l, l).not.toMatch(/Interviewed Q\d \d{4}/);
+      expect(l, l).toMatch(/5 candidate reports/);
+    }
+  });
+
   it('banking: text subtraction returns 0; the julianday version has a tie at 6.8', () => {
     const qs = shownQueries(html('banking-sql-interview-questions'));
     expect(qs[3].single).toBe('0');
