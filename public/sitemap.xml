@@ -97,19 +97,23 @@
   </url>
   <url>
     <loc>https://sqlquest.app/revolut-sql-interview/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/capital-one-sql-interview/</loc>
-    <lastmod>2026-12-05</lastmod>
+<<<<<<< HEAD
+    <lastmod>2026-12-01</lastmod>
+=======
+    <lastmod>2026-12-06</lastmod>
+>>>>>>> origin/main
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/wise-sql-interview/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -139,7 +143,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/shopify-sql-interview/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -151,7 +155,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/jpmorgan-sql-interview/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -183,7 +187,7 @@
   <!-- Weekly Challenge — viral loop, rotates every Monday -->
   <url>
     <loc>https://sqlquest.app/weekly/</loc>
-    <lastmod>2026-11-21</lastmod>
+    <lastmod>2026-11-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
@@ -191,7 +195,7 @@
   <!-- Fraud Analytics SQL — dedicated English landing for fraud analyst SEO -->
   <url>
     <loc>https://sqlquest.app/fraud-analytics-sql/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -260,7 +264,7 @@
   <!-- SEO Hub page (parent of all interview-prep content) -->
   <url>
     <loc>https://sqlquest.app/sql-interview-prep/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>
   </url>
@@ -298,7 +302,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/learn-sql-for-beginners/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
@@ -428,7 +432,7 @@
   <!-- Blog / long-form content -->
   <url>
     <loc>https://sqlquest.app/blog/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
@@ -464,7 +468,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/blog/sql-for-fraud-analytics/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.85</priority>
   </url>
@@ -530,7 +534,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/morgan-stanley-sql-interview/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -626,19 +630,19 @@
   </url>
   <url>
     <loc>https://sqlquest.app/blog/banking-sql-interview-questions/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/blog/payments-sql-interview-questions/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/blog/ecommerce-sql-interview-questions/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -650,13 +654,13 @@
   </url>
   <url>
     <loc>https://sqlquest.app/goldman-sachs-sql-interview/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/walmart-sql-interview/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -686,7 +690,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/paypal-sql-interview/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -698,13 +702,13 @@
   </url>
   <url>
     <loc>https://sqlquest.app/monzo-sql-interview/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/chime-sql-interview/</loc>
-    <lastmod>2026-12-05</lastmod>
+    <lastmod>2026-11-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -2339,31 +2343,31 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/monthly-spend-per-account/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/transaction-share-by-merchant-category/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/signup-month-cohort-spend/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/dormant-cards-no-transactions-in-the-last-14-days/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/top-3-merchants-per-category-by-spend/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -2381,37 +2385,37 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/month-over-month-spend-growth-by-category/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/peak-rolling-30-day-spend-per-account/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/first-to-second-transaction-latency/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/card-spend-by-country/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/transactions-at-high-risk-merchants/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/chargeback-reason-codes-resolved-and-still-open/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -2441,19 +2445,19 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/busiest-merchants-and-what-a-tie-does-to-the-rank/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/each-merchants-share-of-its-category/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/running-total-of-daily-card-spend/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -2465,25 +2469,25 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/cards-that-never-spend-at-home/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/two-swipes-at-the-same-merchant-inside-a-day/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/disputed-spend-by-risk-tier-and-category/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/how-concentrated-is-the-spend/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

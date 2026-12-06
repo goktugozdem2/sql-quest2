@@ -27,6 +27,19 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### the Capital One page gets a first screen: "Start with" #275, the set, readiness, the screen mock, one "debug this query" (C5, 2026-12-06)
+
+- **Claimed** 2026-12-06 · **Shipped** on merge (static page, no flag; revert: delete `FIRST_SCREENS['capital-one']` in `scripts/company-first-screen.mjs`, `npm run build`) · **Read** 2027-01-03 (28 d) and 2027-01-31 (56 d).
+- **Change** `/capital-one-sql-interview/` gets the "Start here" block the other five first-screen pages carry, in the hero right under the yellow "Practice on Card Data — Free" button (which keeps its href, words and `cta_practice_card_data`; new `heroCta` option, so Capital One stays outside M-02's `cta_hero_primary` series). Rows: "Start with" #275 (the app's first free question of the signed set, the hero's own), the set link (25, with its split), the readiness test, the Pro line (the other 22 of the set, the bank without the 10-solve stop, the mock bank) with the 70-minute screen mock (Pro). Under it "Debug this query": a share of chargebacks filed as fraud that answers 53 instead of 53.95 (whole-number division), framed by the page's own sourced line (most of the screen is multiple-choice over provided data, so the answer is a number), with the fix behind `<details>` and a link to Debug 333 (Easy, free, same bug). Every new app link carries `src=company-capital-one`. Also: the hero line "its data-analyst screen runs on CodeSignal" now reads "…, as candidates report it, runs on CodeSignal" (Q1 advisory on #505).
+- **Why this one:** pick order (a): the 12-06 customer-voice read (#572) has no company-page request, and BACKLOG FB-2026-11-29-1/-2 are Stripe's (changed 12-04/05). (b): B6's open C5 rows in `competitors-2026-11-30.md` are done (S2 #505, S4 #489) or on pages changed in the last 3 days (S3 Revolut, S6 Stripe, S7 Snowflake). (c): Wise has the most landings but sits under M-02 (12-20) and C1 (12-28) by C8's own rule (`c8-traffic-2026-12-02.md` §3); Monzo's first screen is still inside its own 28-day window. Capital One is the buyer page (2 of the first 3 payers) and the only one of the seven with no first screen; its door to question 1 was one button. It beat a second Monzo run because Monzo lands ~0.4 humans a day (`c8-traffic-2026-11-25.md` §4).
+- **Not a mock question:** every bug the five trap pages explain is a Capital One mock question (`src/data/sql-patterns.js`), so none was used; no Capital One mock question touches `reason_code`, and neither 53 nor 53.95 is a mock option (`tests/capital-one-first-screen.test.js` pins all three).
+- **Metric** `content_funnel`, page `capital-one-sql-interview`: `trial_or_purchase` per 1,000 `landing_people`, 28-day window; the step it should move, `app_opened` / `landing_people`. Clicks `cta_first_question`, `cta_first_set`, `cta_first_readiness`, `cta_first_mock`, `cta_first_debug`; arrivals `arrivalSrc` `company-capital-one`.
+- **Baseline** the page's 28-day `content_funnel` row to 2026-12-06, read by the laptop from the Monday/Thursday mail (cloud run, no production data; per-page numbers never go in the repo). Without it written under this claim before 01-03 the verdict is UNREADABLE.
+- **Target** at 28 d: `app_opened` / `landing_people` up ≥ 5 points on the baseline row, and ≥ 10% of landers click a `cta_first_*` link. At 56 d: `trial_or_purchase` per 1,000 landers at or above the baseline row, with ≥ 1 trial or purchase from a person whose first landing was the page.
+- **Falsification, written now:** < 5% of landers click a `cta_first_*` link at ≥ 100 landers → the block is not read; cut it to the "Start with" row. App opens flat or down at ≥ 100 landers → the block pushed the sourced format down without moving anyone; move it below `#codesignal`. `cta_first_debug` clicks with no run on 333 → it reads as homework; drop the debug item. `cta_practice_card_data` clicks down ≥ a third while `cta_first_*` stay < 5% → the block took the button's clicks without adding any; revert. Under 30 landers in 28 d → noise, read again at 56 d.
+- **Confounds** the title claim (#505) reads `gsc_position` for this page on 12-22; a body change inside the hero can move ranking. Report the two reads together; if the page's Capital One impressions fall by ≥ a third after merge, this block is a suspect alongside the title.
+- **Guard** `tests/capital-one-first-screen.test.js` (queries run on `finans_fraud`, every number, not a mock question, Debug 333 free and the same bug, mock line matches the mock, placement under the button, links and door, Pro line from helpers, the hedged hero line); `tests/company-pages.test.js` `OFF_SET_LINKS` / `OFF_SET_NOTE` waive the tag check for 333 only while the page says it is from the Debug set.
+
 ### Stripe: the third interview-prep member (`stripeInterviewSet`, signed 2026-12-04)
 
 - **Claimed** 2026-12-04 · **Signed** by Göktuğ in chat on 2026-12-04
@@ -3635,6 +3648,29 @@ of the verifier and must never be rounded to `FLAT`.
   solve (< 30%) → the tickets are too open; add the grain hint ("one row per
   tier") before more tickets.
 - **Verdict** **UNREADABLE — n too small** (B2, read 2026-11-22 over 10-04 → 11-21): **one** person set the hired status (10-19, from the Coach; `interview_outcome` wrote no row in the window, so the outcome note's door produced nobody), and `ticket_opened` has **no row ever**, locked or not — `ticket_completion` has no denominator and no locked open led to a plan click. The literal falsification ("nobody sets the status") missed by one person; its reading — the door is what is short, not the content — is what the numbers say. No payer has the status, so `post_hire_retention` has not started. One status and zero opens also needs a check that the First 90 Days card actually renders for a hired person (BACKLOG, owner A2). Re-read 2027-01-04.
+- **Amended 2026-12-06 (BACKLOG FB-2026-12-06-1, before the 01-04 re-read):
+  the status takes two explicit choices.** A paying user pressed the Coach's
+  "Got the offer?" once without an offer; the product switched to First 90
+  Days and the founder's congratulations note went out. The Coach link now
+  opens one question ("Yes, I accepted an offer" / "Not yet"); only the yes
+  writes `hired` (`hiredConfirmStep`, src/utils/post-hire.js; guards
+  tests/hired-confirm.test.js). The `?outcome=passed` dialog was already a
+  second explicit choice and is unchanged but for its i18n copy. "Back to
+  interview prep" moved to the top of the card and puts back the goal held
+  before. **Reading rule for `post_hire_retention` and the 01-04 re-read:**
+  `post_hire_status_set {status:'hired'}` rows carry `confirmed: true` from
+  2026-12-06; earlier rows were one press (the 10-19 Coach row among them)
+  and are not evidence of an offer — count only `confirmed` rows, or check a
+  pre-12-06 row by hand. New events `hired_confirm_shown {source}` and
+  `hired_confirm_answered {source, outcome: confirmed|not_yet}`; the undo
+  row carries `backTo` and `minutesHired`. No mis-tap metric exists yet —
+  proposed in the PR (`hired_confirm`), no verdict here.
+- **Amended 2026-12-06 (follow-up to #575, review F1–F9):** the mis-tap
+  metric is now defined — `hired_confirm` in metrics.md — and
+  `post_hire_retention` counts only `confirmed` rows from 12-06. The undo
+  restores any goal the intent ask offers (interview, job-ready, learning)
+  and the intent record carries `prev`, so it works from another device.
+  The offer dialog's yes lost the accent; both answers look alike. No verdict.
 
 ### the live tutor nudge reaches the browser, speaks to the person, and Help's first answer stays on rung 1
 

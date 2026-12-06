@@ -331,6 +331,64 @@ export const FIRST_SCREENS = {
     frame: (src, name) => `One data-analyst candidate who interviewed at ${name} in Q4 2026 was asked for the merchants with the highest chargeback rates over the last 30 days, payments joined to disputes (<a href="#src-iq-da-st" style="color:#94a3b8;">${esc(src[0])}, ${esc(src[2])}</a>). One report is not a format. But every rate over a date window has the same weak spot: the window.`,
     bugText: cfg => `Line ${cfg.bugLine}: BETWEEN with a bare end date. txn_at holds a full timestamp, so '2026-04-30' means midnight at the start of 30 April, and the 35 transactions made later that day drop out, one of them disputed. April has 1,119 transactions and 39 of them were disputed, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Close the window with a half-open range:`,
   },
+
+  // Capital One (C5, 2026-12-06). The sharpest buyer page (2 of the first 3
+  // payers prepared for this screen) and the one money page with no first
+  // screen. An older, hand-written page whose sources live in its own
+  // "How the interview runs (sourced)" section (#codesignal), not in a
+  // `sources` map, so the frame points there and its one claim is pinned by
+  // its own test (tests/capital-one-first-screen.test.js). Signed set under
+  // the gate: "Start with" is the app's first free question, the hero's #275.
+  // The hero's button is `cta_practice_card_data`, not `cta_hero_primary`
+  // (Capital One is outside M-02's series), so `heroCta` names it: the block
+  // goes in the hero right under it, and the button itself does not move.
+  // The debug item is integer division in a share, on the chargebacks table:
+  // none of the 18 Capital One mock questions computes that share (the test
+  // checks the queries and the option values), and every bug the five trap
+  // pages explain IS a Capital One mock question, so none of those is used.
+  'capital-one': {
+    name: 'Capital One',
+    ownTest: 'tests/capital-one-first-screen.test.js',
+    heroCta: 'cta_practice_card_data',
+    src: 'company-capital-one',
+    dataset: 'finans_fraud',
+    firstLabel: 'Start with',
+    signed: {
+      firstId: 275,
+      firstMeasures: free => `spend summed per account per month, the grain the rest of the screen is built on. It is question 1 of the Capital One set in the app, where ${free === 1 ? 'the first one is' : `the first ${free} are`} free to try.`,
+    },
+    setLink: true,
+    debugId: 333,
+    debugSameBug: 'the same whole-number division, on a survival rate',
+    debugButton: 'Fix the same mistake in the app',
+    trapSlug: null,
+    dataLabel: 'our synthetic card ledger',
+    ask: 'What share of chargebacks were filed as fraud (card present or card not present), in percent?',
+    broken: [
+      'SELECT ROUND(100 * SUM(CASE WHEN reason_code LIKE \'fraud%\' THEN 1 ELSE 0 END)',
+      '             / COUNT(*), 2) AS fraud_share_pct',
+      'FROM chargebacks;',
+    ].join('\n'),
+    bugLine: 1,
+    fix: [
+      'SELECT ROUND(100.0 * SUM(CASE WHEN reason_code LIKE \'fraud%\' THEN 1 ELSE 0 END)',
+      '             / COUNT(*), 2) AS fraud_share_pct',
+      'FROM chargebacks;',
+    ].join('\n'),
+    brokenAnswer: 53,
+    fixAnswer: 53.95,
+    facts: [
+      { text: '76 chargebacks', sql: "SELECT COUNT(*) || ' chargebacks' FROM chargebacks", expect: '76 chargebacks' },
+      { text: '41 of them', sql: "SELECT COUNT(*) || ' of them' FROM chargebacks WHERE reason_code LIKE 'fraud%'", expect: '41 of them' },
+    ],
+    mock: {
+      id: 'capital-one-codesignal',
+      label: 'the 70-minute CodeSignal-style screen mock',
+      note: 'timed, 12 multiple-choice questions over the card ledger, then 2 written SQL, in the proportion candidates describe. It is our practice screen, not Capital One\'s test.',
+    },
+    frame: () => 'Candidates describe most of this screen as multiple-choice questions over provided data (<a href="#codesignal" style="color:#94a3b8;">sourced below</a>). The answer is a number, so a query that runs and returns a plausible number earns nothing when the number is wrong. A share of a total is where that happens without an error message.',
+    bugText: cfg => `Line ${cfg.bugLine}: 100 and both counts are whole numbers, and in SQLite, as in PostgreSQL and SQL Server, a whole number divided by a whole number is a whole number. 4,100 / 76 is cut to 53 before ROUND sees it. The ledger has 76 chargebacks and 41 of them were filed as fraud, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Make one side a decimal:`,
+  },
 };
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -443,7 +501,10 @@ export function withFirstScreen(html, key, f) {
   if (at < 0) return clean;
   const end = clean.indexOf('</section>', at);
   if (end < 0) return clean;
-  const cta = clean.indexOf('data-track="cta_hero_primary"', at);
+  // The hero's primary button: `cta_hero_primary` on every page M-02 reads;
+  // a page outside that series names its own (`heroCta`, Capital One).
+  const ctaTrack = (FIRST_SCREENS[key] && FIRST_SCREENS[key].heroCta) || 'cta_hero_primary';
+  const cta = clean.indexOf(`data-track="${ctaTrack}"`, at);
   if (cta > at && cta < end) {
     const rowEnd = clean.indexOf('</div>', cta) + '</div>'.length;
     const sec = clean.indexOf('<div class="sec"', at);
