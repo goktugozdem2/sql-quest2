@@ -3593,6 +3593,23 @@ of the verifier and must never be rounded to `FLAT`.
   solve (< 30%) → the tickets are too open; add the grain hint ("one row per
   tier") before more tickets.
 - **Verdict** **UNREADABLE — n too small** (B2, read 2026-11-22 over 10-04 → 11-21): **one** person set the hired status (10-19, from the Coach; `interview_outcome` wrote no row in the window, so the outcome note's door produced nobody), and `ticket_opened` has **no row ever**, locked or not — `ticket_completion` has no denominator and no locked open led to a plan click. The literal falsification ("nobody sets the status") missed by one person; its reading — the door is what is short, not the content — is what the numbers say. No payer has the status, so `post_hire_retention` has not started. One status and zero opens also needs a check that the First 90 Days card actually renders for a hired person (BACKLOG, owner A2). Re-read 2027-01-04.
+- **Amended 2026-12-06 (BACKLOG FB-2026-12-06-1, before the 01-04 re-read):
+  the status takes two explicit choices.** A paying user pressed the Coach's
+  "Got the offer?" once without an offer; the product switched to First 90
+  Days and the founder's congratulations note went out. The Coach link now
+  opens one question ("Yes, I accepted an offer" / "Not yet"); only the yes
+  writes `hired` (`hiredConfirmStep`, src/utils/post-hire.js; guards
+  tests/hired-confirm.test.js). The `?outcome=passed` dialog was already a
+  second explicit choice and is unchanged but for its i18n copy. "Back to
+  interview prep" moved to the top of the card and puts back the goal held
+  before. **Reading rule for `post_hire_retention` and the 01-04 re-read:**
+  `post_hire_status_set {status:'hired'}` rows carry `confirmed: true` from
+  2026-12-06; earlier rows were one press (the 10-19 Coach row among them)
+  and are not evidence of an offer — count only `confirmed` rows, or check a
+  pre-12-06 row by hand. New events `hired_confirm_shown {source}` and
+  `hired_confirm_answered {source, outcome: confirmed|not_yet}`; the undo
+  row carries `backTo` and `minutesHired`. No mis-tap metric exists yet —
+  proposed in the PR (`hired_confirm`), no verdict here.
 
 ### the live tutor nudge reaches the browser, speaks to the person, and Help's first answer stays on rung 1
 
