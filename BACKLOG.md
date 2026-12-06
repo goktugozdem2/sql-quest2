@@ -844,6 +844,39 @@ touch them.
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
 
+## Errors — A3, 2026-12-06 (docs/reads/errors-2026-12-06.md)
+
+- **A3-10. A renewal in Stripe's retry gets the Pro modal, not the fix
+  link.**
+  - `users.data.billingIssue` (M-01) is written only on the
+    `customer.subscription.updated` transition into `past_due`.
+  - Both past_due transitions since M-01 (11-23, 11-24) came before the
+    11-25 webhook deploy. So the field is on 0 rows, and
+    `billing_issue_shown` has never fired.
+  - On 12-05, the $29 monthly customer in retry (3rd failure, next attempt
+    12-11) opened the modal 8 times and started two new Checkout Sessions.
+    They abandoned both. A new subscription bought this way can leave two
+    subscriptions, the A3-4 shape.
+  - Proposal: `stripe-webhook` also writes `billingIssue`, when it is
+    missing, on `invoice.payment_failed` with `billing_reason
+    subscription_cycle`.
+  - This is the money path: rule 6d, hold for the founder, then deploy.
+  - FOUNDER today: send that customer the open invoice's hosted link.
+- **Save events logged as `guest` (fixed in #573, awaiting A1/A0).** The
+  save-refused listener kept the first render's closure. All 11
+  `save_refused` / `save_recovered` rows since 09-22 carry username
+  `guest`. The 12-06 refusals (three stale tabs of one new account) were
+  recovered with nothing lost.
+- **A4 (feedback, day-2 prompt, guest, 1 solve):** the person dislikes the
+  UX.
+  - The background is too dark.
+  - Too many header rows sit on top.
+  - The Browse page is too cluttered to navigate.
+  - No contact given. A4 to weigh it against DESIGN.md.
+- **A3-9:** 3 of 5 `streak_save` sends on 12-05 went at 18:00 UTC to
+  non-UTC zones (#546 not deployed). **A3-2:** a tenth timeout (12-05
+  11:33; the person got through on a resubmit).
+
 ## Errors — A3, 2026-12-05 (docs/reads/errors-2026-12-05.md)
 
 - **A3-9 continued (#546 not deployed):** on 12-04, 4 of 8 `streak_save`
