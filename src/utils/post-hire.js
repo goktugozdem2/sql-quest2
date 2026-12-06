@@ -60,10 +60,36 @@ export function hiredConfirmStep(state, action, source) {
 }
 
 // "Back to interview prep" puts back the goal the person had before the
-// status (interview or job-ready); anything else falls back to interview,
-// the goal the Coach link is shown to.
-export function intentAfterLeavingHired(prevGoal) {
-  return prevGoal === 'interview' || prevGoal === 'job_ready' ? prevGoal : 'interview';
+// status. Restorable: the three goals the intent ask offers (interview,
+// job-ready, learning). 'exploring' is not one — setUserIntent never writes
+// it to the browser key, so restoring it would leave that key at 'hired' —
+// and neither is 'hired' itself. Candidates are tried in order (the
+// account-synced record's `prev` first, then this browser's saved copy);
+// none restorable → interview, the goal the Coach link is shown to.
+export const RESTORABLE_GOALS = new Set(['interview', 'job_ready', 'learning']);
+
+export function restorableGoal(goal) {
+  return typeof goal === 'string' && RESTORABLE_GOALS.has(goal) ? goal : null;
+}
+
+export function intentAfterLeavingHired(...candidates) {
+  for (const c of candidates) {
+    const g = restorableGoal(c);
+    if (g) return g;
+  }
+  return 'interview';
+}
+
+// The goal held before the status, stamped on the intent record as `prev`
+// when (and only when) the new goal is 'hired', so the undo works from
+// another device (the record rides the autosave as userData.intent).
+export function hiredRecordPrev(goal, ...before) {
+  if (goal !== HIRED_INTENT) return null;
+  for (const b of before) {
+    const g = restorableGoal(b);
+    if (g) return g;
+  }
+  return null;
 }
 
 // How long the status lasted, in whole minutes (null when unknown), so a
