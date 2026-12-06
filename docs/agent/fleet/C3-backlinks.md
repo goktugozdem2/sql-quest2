@@ -52,3 +52,4 @@ A linkable practice dataset is B3's item, not C3's (decision row 2026-11-28).
 ## Run log
 
 - 2026-12-03: one run on the founder's ask during the pause (to 2026-12-14). 0 replies, 0 live links, 3 targets / 3 Gmail drafts (NYU Data Services, York Library, Penn Libraries guides → `/sql-exercises/`); type 1 found no educator with a published contact. Details: `docs/reads/backlinks-2026-12.md`.
+- 2026-12-06: one run on the orchestrator's ask, still paused. 0 replies (York auto-acknowledged), 0 live links, 0 drafts. The NYU, York and Penn notes were sent by the founder on 12-05. Five candidates for the next run (GMU Libraries, Denver and CSU Business career pages, Eastern and SNHU resource entries). Details: `docs/reads/backlinks-2026-12.md`.
