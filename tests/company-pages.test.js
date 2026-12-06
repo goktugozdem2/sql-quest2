@@ -383,6 +383,10 @@ export const OFF_SET_LINKS = {
   // 340, the same join that repeats rows (src/snowflake-sql-interview.html).
   // It is a Debug item, not Snowflake-tagged, and the button line says so.
   'snowflake-sql-interview': [340],
+  // 2026-12-06 (C5): the Capital One first screen's debug item links to Debug
+  // 333, the same whole-number division (src/capital-one-sql-interview.html).
+  // It is a Debug item, not Capital One-tagged, and the button line says so.
+  'capital-one-sql-interview': [333],
   // 2026-11-24 (C5): the first-screen "debug this query" item links to the
   // app's Debug question with the same bug (scripts/company-first-screen.mjs).
   // It is a Debug item, not Monzo-tagged, and the button says so.
@@ -406,6 +410,7 @@ export const OFF_SET_NOTE = {
   'monzo-sql-interview': /from our Debug set, not the Monzo set/,
   'amazon-sql-interview': /from our Debug set, not the Amazon set/,
   'snowflake-sql-interview': /from our Debug set, not the Snowflake set/,
+  'capital-one-sql-interview': /from our Debug set, not the Capital One set/,
   'stripe-sql-interview': /the rest are outside the Stripe set, picked from the bank by topic/,
 };
 // The Debug items (src/data/debug-challenges.js) live outside the main bank.
