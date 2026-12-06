@@ -1295,6 +1295,26 @@ const TRANSLATIONS = {
       thanks: 'Thank you. The founder reads every one of these himself.',
       error: 'It did not send. Try again in a moment.',
     },
+    // The hired status asks before it switches (2026-12-06, FB-2026-12-06-1):
+    // "Got the offer?" on the Coach opens one question; only the explicit
+    // yes writes the status. The `?outcome=passed` dialog shares the answers.
+    postHire: {
+      gotOffer: 'Got the offer?',
+      switchLink: 'Switch to your first 90 days',
+      confirmQuestion: 'Did you accept a job offer?',
+      confirmWhat: 'If you did, your Coach switches from interview prep to your first 90 days in the job. You can switch back from that card.',
+      confirmYes: 'Yes, I accepted an offer',
+      confirmNotYet: 'Not yet',
+      backToPrep: 'Not hired yet? Back to interview prep',
+      offerTitle: 'Did you get the offer?',
+      offerBody: 'If you did, SQL Quest switches from interview prep to your first 90 days in the job: real requests from a PM, on real data, where you decide the columns.',
+      // The First 90 Days card (ticket titles stay in English: they are data).
+      cardEyebrow: 'First 90 Days',
+      cardTitle: 'Requests from the business, on real data',
+      cardBody: 'A ticket says what someone needs to know, not which columns to return. You pick the grain and the filters; the answer is checked on its figures. {done} of {total} done.',
+      ticketDone: 'Done',
+      ticketOpen: 'Open',
+    },
     authErrors: {
       resetSessionFailed: 'We could not start the password reset. Open the link from the email again; if it keeps failing, request a new one with "Forgot password".',
       resetLinkExpired: 'This password reset link has expired or was already used. Request a new one with "Forgot password".',
@@ -2401,6 +2421,22 @@ const TRANSLATIONS = {
       skip: 'Geç',
       thanks: 'Teşekkürler. Kurucu bunların her birini kendisi okuyor.',
       error: 'Gönderilemedi. Birazdan tekrar dene.',
+    },
+    postHire: {
+      gotOffer: 'Teklifi aldın mı?',
+      switchLink: 'İlk 90 gününe geç',
+      confirmQuestion: 'Bir iş teklifini kabul ettin mi?',
+      confirmWhat: 'Ettiysen Koç, mülakat hazırlığından işteki ilk 90 gününe geçer. O karttan geri dönebilirsin.',
+      confirmYes: 'Evet, bir teklifi kabul ettim',
+      confirmNotYet: 'Henüz değil',
+      backToPrep: 'Henüz işe girmedin mi? Mülakat hazırlığına dön',
+      offerTitle: 'Teklifi aldın mı?',
+      offerBody: 'Aldıysan SQL Quest mülakat hazırlığından işteki ilk 90 gününe geçer: bir PM\'den gerçek veri üzerinde gerçek istekler; kolonlara sen karar verirsin.',
+      cardEyebrow: 'İlk 90 Gün',
+      cardTitle: 'İş tarafından gelen istekler, gerçek veri üzerinde',
+      cardBody: 'Bir talep, birinin neyi bilmesi gerektiğini söyler; hangi kolonları döndüreceğini değil. Satır düzeyini ve filtreleri sen seçersin; cevap rakamlarına göre kontrol edilir. {total} talepten {done} tanesi bitti.',
+      ticketDone: 'Bitti',
+      ticketOpen: 'Aç',
     },
     authErrors: {
       resetSessionFailed: 'Şifre sıfırlama oturumu kurulamadı. Linki email\'den tekrar tıkla; eğer aynı hata sürerse "Şifremi unuttum" ile yeni bir link iste.',
