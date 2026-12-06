@@ -652,6 +652,23 @@ Reads: `docs/reads/seo-sentinel-2026-11.md` (run 5) and `docs/reads/traffic-2026
 - **F5 (deploy drops the Debug-hub link) — cleared.** All four pages carry
   the link live on 11-27. Nothing for C1.
 
+## SEO sentinel S1, 2026-12-05
+
+Read: `docs/reads/seo-sentinel-2026-12.md` (run 6).
+
+- **C1 — Bing RED, easing (F1).** `blocked_by_robots` fell 853 → 822 after
+  11-25 and `in_index` 858 → 841 (1.84× the 457-URL sitemap). The founder's
+  robots-tester check is no longer needed. Watch `code_2xx` (533, above the
+  sitemap): Bing now fetches `/app/?` URLs, which #488's noindex should keep
+  out of `in_index`.
+- **C1 — AMBER watch A1: `/revolut-sql-interview/` on Google.** Impressions
+  went from ~7 a day to ~2 a day from 11-26, and clicks from 4 to 0 week on
+  week. This predates #518 (12-04), and the page is clean live. Re-read on
+  12-18 with #518's day-14 read; no change before then (SEO-loop rule 4).
+- **Not an anomaly:** Google's 12-03 impressions (10,281) were a one-day
+  spike on anonymised queries. Read the impression line around 12-03, never
+  across it.
+
 ## Funnel findings — B1, 2026-11-22 (docs/reads/funnel-2026-11-22.md)
 
 Six-solvers 209 → 57 (first solvers 500 → 222, reach-six 41.8% → 25.7%;

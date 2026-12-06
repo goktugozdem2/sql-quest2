@@ -43,7 +43,7 @@ Papercuts: 5 open, 5 fixed.
 | [P1](P1-partnerships.md) | Partnerships & B2B (institutions that buy for many people) | reduced | laptop | weekly, replies first, since 2026-11-25; 2026-12-22 check decides | orchestrator | 1.0.0 | `team_interest`, `outreach_replies` | 2026-12-03 | 7 | 5 | 0 |
 | [Q1](Q1-content-qa.md) | Content quality control and testing | active | cloud | every content PR before A1; weekly re-check | cloud-A0 | 1.0.0 | `challenge_solve_through` | 2026-11-25 | 3 | 2 | 0 |
 | [R1](R1-company-research.md) | Company interview research (what each important company actually asks) | reduced | laptop | weekly, the seven money pages only, since 2026-11-25 | orchestrator | 1.1.0 | undefined | 2026-11-30 | 8 | 5 | 0 |
-| [S1](S1-seo-sentinel.md) | SEO sentinel (health and anomalies) | active | laptop | daily (after 15:00 UTC) | orchestrator | 1.0.0 | undefined | 2026-11-24 | 4 | 4 | 0 |
+| [S1](S1-seo-sentinel.md) | SEO sentinel (health and anomalies) | active | laptop | daily (after 15:00 UTC) | orchestrator | 1.0.0 | undefined | 2026-12-05 | 5 | 4 | 0 |
 
 ## Runs outside a lane brief
 
