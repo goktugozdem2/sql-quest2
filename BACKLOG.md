@@ -1023,6 +1023,26 @@ touch them.
   the rest below it; read `day2` rows for the same theme before building.
   E1's reply says it is "on my list"; when it ships, E1 drafts the "you
   asked, it's live" note.
+- **FB-2026-12-06-1. "Got the offer?" sets `hired` on one press, and a
+  person who had no offer was switched to First 90 Days.** Screen: Coach
+  (`renderGotTheJobLink`, `setHiredStatus('coach_link')`). A returning
+  payer pressed it on 12-04, bought Pro three minutes later, and on 12-05
+  answered the founder's congratulations: no offer yet, still looking. A
+  second person pressed it on 12-05; unverified. The press swaps the
+  Coach's front card and the intent with no confirmation, and the founder's
+  outward note read it as fact. Start (B5 / A4, dark flag): one confirming
+  step ("Congratulations — did you accept an offer?" yes / not yet), and
+  read `post_hire_status_set {status: hired}` against `interview_outcome {passed}`
+  before trusting the status anywhere outward. E1's rule from today: never
+  congratulate on `hired` alone; ask. E1's reply says it is "on my list";
+  when it ships, E1 drafts the "you asked, it's live" note.
+- **FB-2026-12-06-2. Clutter, second voice: dark background, too many
+  headers, a cluttered Browse page.** `day2` feedback (row 31, guest,
+  job-ready, screen `guide`, 1 solve): the background is too dark, the top
+  has too many headers, the Browse page is too cluttered to navigate. Same
+  theme as `FB-2026-12-04-1` from a different screen four days later; fold
+  into that item's work (A4), and check the header stack (status strip,
+  tabs, banners) on a 1470-wide laptop. No contact, no reply.
 
 ## E1, 2026-11-30 — an outward-email cap that does not hold
 
