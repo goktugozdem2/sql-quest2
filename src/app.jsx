@@ -77,7 +77,7 @@ import { classifyErrorPatterns, recordErrorPatterns, describeErrorPatterns, patt
 import { isDebugChallenge, debugQuestionsOn, brokenQueryFor, debugEditorValue, emptyDebugStats, recordDebugSpot, recordDebugFix, debugStatsSummary, debugBugLine, withDebugLock, proModalReasonLabel, debugLockedAs } from './utils/debug-questions.js';
 import { coachDebugDoorOn, coachDebugDoorModel } from './utils/coach-debug-door.js';
 import { nudgeAllowed, nudgeHeaders, nudgeUsername, personalNudgeLines } from './utils/live-nudge.js';
-import { HIRED_INTENT, isHired, ticketLocked, shouldAskOffer, hiredConfirmStep, intentAfterLeavingHired, minutesHired } from './utils/post-hire.js';
+import { HIRED_INTENT, isHired, ticketLocked, shouldAskOffer, hiredConfirmStep, intentAfterLeavingHired, hiredRecordPrev, minutesHired } from './utils/post-hire.js';
 import { gradeTicket, ticketFeedback } from './utils/ticket-grade.js';
 import { isStateGraded, gradeStateChallenge, runStateAttempt } from './utils/state-grade.js';
 import { TICKETS } from './data/tickets.js';
@@ -7118,6 +7118,10 @@ function SQLQuest() {
   });
   const setUserIntent = (goal, source) => {
     const rec = { goal, source, at: new Date().toISOString() };
+    // 'hired' carries the goal it replaced, so "Back to interview prep"
+    // restores it on any device (2026-12-06; hiredRecordPrev in post-hire.js).
+    const prevGoal = hiredRecordPrev(goal, intentRecord?.goal, getUserIntent());
+    if (prevGoal) rec.prev = prevGoal;
     setIntentRecord(rec);
     try {
       localStorage.setItem('sqlquest_intent_asked', '1');
@@ -27194,7 +27198,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const hired = isHired(intentRecord);
 
   // Called only after an explicit yes: the Coach's confirm or the offer
-  // dialog (tests/post-hire.test.js pins both call sites). `confirmed`
+  // dialog (tests/hired-confirm.test.js pins both call sites). `confirmed`
   // splits these rows from the one-press rows written before 2026-12-06.
   const setHiredStatus = (source) => {
     try { localStorage.setItem('sqlquest_pre_hired_intent', getUserIntent() || ''); } catch (_) {}
@@ -27208,11 +27212,12 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     if (r.event) trackActivationEvent(r.event.name, r.event.meta);
     if (r.setHired) setHiredStatus('coach_link');
   };
-  // Undo: back to the goal held before the status (interview or job-ready).
+  // Undo: back to the goal held before the status — the account-synced
+  // record's `prev` first, this browser's saved copy as the fallback.
   const leaveHiredStatus = () => {
     let prev = null;
     try { prev = localStorage.getItem('sqlquest_pre_hired_intent'); localStorage.removeItem('sqlquest_pre_hired_intent'); } catch (_) {}
-    const back = intentAfterLeavingHired(prev);
+    const back = intentAfterLeavingHired(intentRecord?.prev, prev);
     const mins = minutesHired(intentRecord?.at);
     setUserIntent(back, 'post_hire_back');
     trackActivationEvent('post_hire_status_set', { status: 'preparing', source: 'first90_back', backTo: back, minutesHired: mins });
@@ -27419,8 +27424,8 @@ RULES:
         <p className="text-lg font-bold" style={{ color: '#F2F0EA' }}>{i18n_t('postHire', 'offerTitle')}</p>
         <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>{i18n_t('postHire', 'offerBody')}</p>
         <div className="flex flex-wrap gap-2 mt-5">
-          <button type="button" onClick={() => answerOfferAsk('yes')} className="px-4 py-2 rounded-lg text-sm font-bold" style={{ background: '#FFE34D', color: '#0E0F13' }}>{i18n_t('postHire', 'confirmYes')}</button>
-          <button type="button" onClick={() => answerOfferAsk('not_yet')} className="px-4 py-2 rounded-lg text-sm border border-gray-700 text-gray-300">{i18n_t('postHire', 'confirmNotYet')}</button>
+          <button type="button" onClick={() => answerOfferAsk('yes')} className="px-4 py-2 rounded-lg text-sm font-medium border border-gray-600 text-gray-100 hover:border-gray-400">{i18n_t('postHire', 'confirmYes')}</button>
+          <button type="button" onClick={() => answerOfferAsk('not_yet')} className="px-4 py-2 rounded-lg text-sm font-medium border border-gray-600 text-gray-100 hover:border-gray-400">{i18n_t('postHire', 'confirmNotYet')}</button>
         </div>
       </div>
     </div>
@@ -27431,12 +27436,12 @@ RULES:
     return (
       <div className="bg-gray-900/60 rounded-xl border border-gray-700 p-4 mb-4" data-testid="first90-card">
         <div className="flex items-start justify-between gap-3 mb-1">
-          <p className="text-[11px] uppercase tracking-wider text-gray-500">First 90 Days</p>
+          <p className="text-[11px] uppercase tracking-wider text-gray-500">{i18n_t('postHire', 'cardEyebrow')}</p>
           {/* The undo sits at the top, where a mis-tap lands (2026-12-06). */}
           <button type="button" onClick={leaveHiredStatus} data-testid="first90-back" className="text-xs underline underline-offset-2 text-gray-400 hover:text-gray-200 text-right">{i18n_t('postHire', 'backToPrep')}</button>
         </div>
-        <p className="text-base font-bold text-gray-100">Requests from the business, on real data</p>
-        <p className="text-xs text-gray-400 mt-1 mb-3">A ticket says what someone needs to know, not which columns to return. You pick the grain and the filters; the answer is checked on its figures. {solvedN} of {TICKETS.length} done.</p>
+        <p className="text-base font-bold text-gray-100">{i18n_t('postHire', 'cardTitle')}</p>
+        <p className="text-xs text-gray-400 mt-1 mb-3">{i18n_t('postHire', 'cardBody', { done: solvedN, total: TICKETS.length })}</p>
         <div className="space-y-2">
           {TICKETS.map((t, i) => {
             const solved = !!ticketLog[t.id]?.solvedAt;
@@ -27448,7 +27453,7 @@ RULES:
                   <span className="block text-sm font-medium text-gray-100">{t.title}</span>
                   <span className="block text-xs text-gray-500">{t.from} · {t.due}</span>
                 </span>
-                <span className="text-xs shrink-0" style={{ color: solved ? '#4ADE80' : '#8A8E99' }}>{solved ? 'Done' : locked ? 'Pro' : 'Open'}</span>
+                <span className="text-xs shrink-0" style={{ color: solved ? '#4ADE80' : '#8A8E99' }}>{solved ? i18n_t('postHire', 'ticketDone') : locked ? 'Pro' : i18n_t('postHire', 'ticketOpen')}</span>
               </button>
             );
           })}
@@ -27466,8 +27471,8 @@ RULES:
         <p className="text-sm font-medium text-gray-100">{i18n_t('postHire', 'confirmQuestion')}</p>
         <p className="text-xs text-gray-400 mt-1">{i18n_t('postHire', 'confirmWhat')}</p>
         <div className="flex flex-wrap gap-2 mt-3">
-          <button type="button" onClick={() => answerHiredConfirm('yes')} data-testid="hired-confirm-yes" className="px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-500 text-gray-100 hover:border-gray-300">{i18n_t('postHire', 'confirmYes')}</button>
-          <button type="button" onClick={() => answerHiredConfirm('not_yet')} data-testid="hired-confirm-no" className="px-3 py-1.5 rounded-lg text-xs border border-gray-700 text-gray-300 hover:border-gray-500">{i18n_t('postHire', 'confirmNotYet')}</button>
+          <button type="button" onClick={() => answerHiredConfirm('yes')} data-testid="hired-confirm-yes" className="px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-600 text-gray-100 hover:border-gray-400">{i18n_t('postHire', 'confirmYes')}</button>
+          <button type="button" onClick={() => answerHiredConfirm('not_yet')} data-testid="hired-confirm-no" className="px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-600 text-gray-100 hover:border-gray-400">{i18n_t('postHire', 'confirmNotYet')}</button>
         </div>
       </div>
     );

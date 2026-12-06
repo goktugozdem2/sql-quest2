@@ -3610,6 +3610,12 @@ of the verifier and must never be rounded to `FLAT`.
   `hired_confirm_answered {source, outcome: confirmed|not_yet}`; the undo
   row carries `backTo` and `minutesHired`. No mis-tap metric exists yet —
   proposed in the PR (`hired_confirm`), no verdict here.
+- **Amended 2026-12-06 (follow-up to #575, review F1–F9):** the mis-tap
+  metric is now defined — `hired_confirm` in metrics.md — and
+  `post_hire_retention` counts only `confirmed` rows from 12-06. The undo
+  restores any goal the intent ask offers (interview, job-ready, learning)
+  and the intent record carries `prev`, so it works from another device.
+  The offer dialog's yes lost the accent; both answers look alike. No verdict.
 
 ### the live tutor nudge reaches the browser, speaks to the person, and Help's first answer stays on rung 1
 

@@ -1308,6 +1308,12 @@ const TRANSLATIONS = {
       backToPrep: 'Not hired yet? Back to interview prep',
       offerTitle: 'Did you get the offer?',
       offerBody: 'If you did, SQL Quest switches from interview prep to your first 90 days in the job: real requests from a PM, on real data, where you decide the columns.',
+      // The First 90 Days card (ticket titles stay in English: they are data).
+      cardEyebrow: 'First 90 Days',
+      cardTitle: 'Requests from the business, on real data',
+      cardBody: 'A ticket says what someone needs to know, not which columns to return. You pick the grain and the filters; the answer is checked on its figures. {done} of {total} done.',
+      ticketDone: 'Done',
+      ticketOpen: 'Open',
     },
     authErrors: {
       resetSessionFailed: 'We could not start the password reset. Open the link from the email again; if it keeps failing, request a new one with "Forgot password".',
@@ -2426,6 +2432,11 @@ const TRANSLATIONS = {
       backToPrep: 'Henüz işe girmedin mi? Mülakat hazırlığına dön',
       offerTitle: 'Teklifi aldın mı?',
       offerBody: 'Aldıysan SQL Quest mülakat hazırlığından işteki ilk 90 gününe geçer: bir PM\'den gerçek veri üzerinde gerçek istekler; kolonlara sen karar verirsin.',
+      cardEyebrow: 'İlk 90 Gün',
+      cardTitle: 'İş tarafından gelen istekler, gerçek veri üzerinde',
+      cardBody: 'Bir talep, birinin neyi bilmesi gerektiğini söyler; hangi kolonları döndüreceğini değil. Satır düzeyini ve filtreleri sen seçersin; cevap rakamlarına göre kontrol edilir. {total} talepten {done} tanesi bitti.',
+      ticketDone: 'Bitti',
+      ticketOpen: 'Aç',
     },
     authErrors: {
       resetSessionFailed: 'Şifre sıfırlama oturumu kurulamadı. Linki email\'den tekrar tıkla; eğer aynı hata sürerse "Şifremi unuttum" ile yeni bir link iste.',
