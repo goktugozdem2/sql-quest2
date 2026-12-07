@@ -81,3 +81,26 @@ export function alreadyRecordedInvoice(rows: Array<{ metadata?: unknown }> | nul
   if (!invoiceId || !Array.isArray(rows)) return false;
   return rows.some((r) => parseMetadata(r?.metadata).invoice_id === invoiceId);
 }
+
+// The same question with the read included, for both paid-invoice branches
+// (2026-12-07). `readMoneyRows` is the person's pro_events money rows from
+// this webhook (a PostgREST result: { data, error }). A failed read THROWS:
+// nothing has been written yet, so the handler answers non-2xx and Stripe
+// redelivers — never a guessed "not recorded" that writes the money twice,
+// never a guessed "recorded" that drops it.
+//
+// The matched renewal used to have no check at all: a redelivered
+// subscription_cycle invoice extended proExpiry by a second period and
+// wrote a second pro_renewal_completed. The after-trial purchase keeps its
+// own stamp (proTrialConvertedInvoice) and is not asked here.
+export type MoneyRowsResult = { data?: Array<{ metadata?: unknown }> | null; error?: { message?: string } | null } | null | undefined;
+
+export async function invoiceAlreadyRecorded(
+  readMoneyRows: (username: string) => PromiseLike<MoneyRowsResult>,
+  username: string,
+  invoiceId: string | null | undefined,
+): Promise<boolean> {
+  const result = await readMoneyRows(username);
+  if (result?.error) throw new Error(`pro_events read failed: ${result.error.message || "unknown error"}`);
+  return alreadyRecordedInvoice(result?.data, invoiceId);
+}

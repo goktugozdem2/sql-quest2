@@ -8,12 +8,13 @@
 //      no applied row carries its username or Stripe customer;
 //   5. a redelivered paid invoice with no account row is recorded once;
 //   6. every row of a resolver branch says how it was matched;
-//   7. the after-trial decision and the plan mapping are run, not grepped.
+//   7. the after-trial decision and the plan mapping are run, not grepped;
+//   8. a redelivered renewal on a matched account extends and records once.
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { intervalPlanType, invoicePlanType, isAfterTrialCharge, alreadyRecordedInvoice, parseMetadata } from '../supabase/functions/stripe-webhook/invoice-money.ts';
+import { intervalPlanType, invoicePlanType, isAfterTrialCharge, alreadyRecordedInvoice, invoiceAlreadyRecorded, parseMetadata } from '../supabase/functions/stripe-webhook/invoice-money.ts';
 import { customerRowsOrThrow } from '../supabase/functions/stripe-webhook/customer-row.ts';
 import { unappliedPaymentRow } from '../supabase/functions/stripe-webhook/attribution.ts';
 import { distinctPayerKeys, computePurchaseFunnel } from '../src/utils/purchase-funnel.js';
@@ -113,6 +114,95 @@ describe('item 5: a redelivered paid invoice with no account row is recorded onc
     expect(alreadyRecordedInvoice([row({ invoice_id: 'in_1' })], null)).toBe(false);
     expect(alreadyRecordedInvoice(null, 'in_1')).toBe(false);
     expect(parseMetadata('not json')).toEqual({});
+  });
+});
+
+describe('item 8: a redelivered renewal on a matched account extends and records once', () => {
+  // An in-memory pro_events that answers like moneyRowsFor does: the
+  // person's money rows, metadata as the JSON string logProEvent writes.
+  const store = () => {
+    const rows = [];
+    const reads = [];
+    return {
+      rows,
+      reads,
+      write: (username, metadata) => rows.push({ username, metadata: JSON.stringify(metadata) }),
+      read: async (username) => {
+        reads.push(username);
+        return { data: rows.filter(r => r.username === username).map(r => ({ metadata: r.metadata })), error: null };
+      },
+    };
+  };
+  // The matched renewal's order of effects, driven by the real helper: ask,
+  // then (only if new) extend and write the row. Mirrors index.ts; the
+  // wiring test below pins that index.ts asks before either effect.
+  const deliver = async (db, account, invoiceId) => {
+    if (await invoiceAlreadyRecorded(db.read, account.username, invoiceId)) return 'Already recorded';
+    account.extensions += 1;
+    db.write(account.username, { plan_type: 'monthly', amount_cents: 2900, invoice_id: invoiceId, matched_by: 'customer' });
+    return 'Subscription extended';
+  };
+
+  it('the second delivery of one invoice neither extends nor writes a row', async () => {
+    const db = store();
+    const account = { username: 'payer', extensions: 0 };
+    expect(await deliver(db, account, 'in_renew_1')).toBe('Subscription extended');
+    expect(await deliver(db, account, 'in_renew_1')).toBe('Already recorded');
+    expect(account.extensions).toBe(1);
+    expect(db.rows).toHaveLength(1);
+    expect(db.reads).toEqual(['payer', 'payer']);
+  });
+
+  it('next month\'s renewal (a new invoice) still extends and records', async () => {
+    const db = store();
+    const account = { username: 'payer', extensions: 0 };
+    await deliver(db, account, 'in_renew_1');
+    expect(await deliver(db, account, 'in_renew_2')).toBe('Subscription extended');
+    expect(account.extensions).toBe(2);
+    expect(db.rows).toHaveLength(2);
+  });
+
+  it('only the person\'s own rows count: the same invoice id under another username is not theirs', async () => {
+    const db = store();
+    db.write('someone_else', { invoice_id: 'in_renew_1' });
+    expect(await invoiceAlreadyRecorded(db.read, 'payer', 'in_renew_1')).toBe(false);
+  });
+
+  it('the after-trial purchase row of this invoice also counts as recorded', async () => {
+    const db = store();
+    db.write('payer', { invoice_id: 'in_day7', after_trial: true, amount_cents: 2900 });
+    expect(await invoiceAlreadyRecorded(db.read, 'payer', 'in_day7')).toBe(true);
+  });
+
+  it('a failed read throws (Stripe redelivers) — never "not recorded", never "recorded"', async () => {
+    const failing = async () => ({ data: null, error: { message: 'timeout' } });
+    await expect(invoiceAlreadyRecorded(failing, 'payer', 'in_renew_1')).rejects.toThrow('pro_events read failed: timeout');
+    const account = { username: 'payer', extensions: 0 };
+    await expect(deliver({ read: failing, write: () => { throw new Error('must not write'); } }, account, 'in_renew_1')).rejects.toThrow('pro_events read failed');
+    expect(account.extensions).toBe(0);
+  });
+
+  it('index.ts: the matched renewal asks before it extends, updates the row or writes', () => {
+    const paid = branch('invoice.payment_succeeded');
+    const matched = paid.slice(paid.indexOf('if (userRecord) {'), paid.lastIndexOf('} else {'));
+    const ask = matched.indexOf('if (!afterTrial && await invoiceAlreadyRecorded(moneyRowsFor, userRecord.username, invoice.id)) {');
+    expect(ask, 'the matched branch asks invoiceAlreadyRecorded').toBeGreaterThan(-1);
+    expect(matched.slice(ask, ask + 200)).toContain('return new Response("Already recorded", { status: 200 });');
+    for (const effect of ['proExpiry =', 'from("users")', 'logProEvent(']) {
+      expect(matched.indexOf(effect), effect).toBeGreaterThan(ask);
+    }
+    // the ask sits after the after-trial decision (its own stamp is unchanged)
+    expect(ask).toBeGreaterThan(matched.indexOf('userData.proTrialConvertedInvoice === invoice.id'));
+    // and is not wrapped into a fallback
+    expect(matched.slice(0, ask)).not.toMatch(/try\s*\{[^}]*invoiceAlreadyRecorded/);
+  });
+
+  it('index.ts: moneyRowsFor reads this webhook\'s money rows for that username', () => {
+    const fn = code.slice(code.indexOf('function moneyRowsFor'), code.indexOf('async function findUserByCustomer'));
+    expect(fn).toContain('.from("pro_events")');
+    expect(fn).toContain('.eq("reason", "stripe_webhook")');
+    expect(fn).toContain('.eq("username", username)');
+    expect(fn).toContain('.in("event", ["pro_purchase_completed", "pro_renewal_completed"])');
   });
 });
 

@@ -44,7 +44,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 import Stripe from "https://esm.sh/stripe@12.0.0?target=deno";
 import { pickCustomerRow, customerRowsOrThrow } from "./customer-row.ts";
-import { intervalPlanType, invoicePlanType, isAfterTrialCharge, alreadyRecordedInvoice } from "./invoice-money.ts";
+import { intervalPlanType, invoicePlanType, isAfterTrialCharge, invoiceAlreadyRecorded } from "./invoice-money.ts";
 import { paymentFailedEmail, stripeInvoiceUrl, startsAtTrialEnd, failedChargeState, PORTAL_URL_DEFAULT } from "./payment-failed-email.ts";
 import { expiredSessionMeta } from "../_shared/checkout-recovery.ts";
 import { attributeEvent, subscriptionUsername, cleanUsername, unappliedPaymentRow } from "./attribution.ts";
@@ -73,6 +73,21 @@ async function logProEvent(event: string, username: string | null, reason: strin
   } catch (err) {
     console.warn("[stripe-webhook] pro_events insert failed:", err);
   }
+}
+
+// A person's money rows from this webhook, newest first: what
+// invoiceAlreadyRecorded (./invoice-money.ts) asks whether a paid invoice is
+// already in. pro_events.metadata is a JSON string inside jsonb, so the
+// invoice id cannot be filtered on here; the pure half reads it.
+function moneyRowsFor(username: string) {
+  return supabase
+    .from("pro_events")
+    .select("metadata")
+    .eq("reason", "stripe_webhook")
+    .eq("username", username)
+    .in("event", ["pro_purchase_completed", "pro_renewal_completed"])
+    .order("created_at", { ascending: false })
+    .limit(500);
 }
 
 // One lookup, one revocation. Four branches need "who is this Stripe
@@ -543,6 +558,16 @@ serve(async (req) => {
           return new Response("Already processed", { status: 200 });
         }
 
+        // Redelivery of a renewal we already recorded (2026-12-07). Without
+        // this, a redelivered subscription_cycle invoice extended proExpiry
+        // by a second period (free access) and wrote a second
+        // pro_renewal_completed (the money counted twice). The row carries
+        // no stamp for renewals, so the person's own money rows are asked.
+        // A failed read throws — nothing is written yet, Stripe redelivers.
+        if (!afterTrial && await invoiceAlreadyRecorded(moneyRowsFor, userRecord.username, invoice.id)) {
+          return new Response("Already recorded", { status: 200 });
+        }
+
         // Extend subscription
         const currentExpiry = new Date(userData.proExpiry || new Date());
         const newExpiry = new Date(Math.max(currentExpiry.getTime(), Date.now()));
@@ -621,16 +646,7 @@ serve(async (req) => {
         // row of the same money.
         const subscriptionId = (invoice.subscription as string) || null;
         const recordedAs = subscriber.username || "unknown";   // logProEvent's stand-in
-        const { data: priorRows, error: priorError } = await supabase
-          .from("pro_events")
-          .select("metadata")
-          .eq("reason", "stripe_webhook")
-          .eq("username", recordedAs)
-          .in("event", ["pro_purchase_completed", "pro_renewal_completed"])
-          .order("created_at", { ascending: false })
-          .limit(500);
-        if (priorError) throw new Error(`pro_events read failed: ${priorError.message}`);
-        if (alreadyRecordedInvoice(priorRows, invoice.id)) {
+        if (await invoiceAlreadyRecorded(moneyRowsFor, recordedAs, invoice.id)) {
           return new Response("Already recorded", { status: 200 });
         }
         const afterTrial = await isAfterTrialCharge(invoice, (id) => stripe.subscriptions.retrieve(id));
