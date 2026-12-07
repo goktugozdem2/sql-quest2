@@ -1497,13 +1497,22 @@ Every competitor fact cited must come from that read (URL + date).
 
 ## Inbox review — 2026-11-23 (docs/reads/inbox-review-2026-11-23.md)
 
-- **IR-1 (B3/R1). The Stripe reconciliation round that a paying user
+- ~~**IR-1 (B3/R1). The Stripe reconciliation round that a paying user
   reported** (two partner tables against an expectations table; check the
   key is unique; anti-join in both directions; filter the expectations to the
   partner). Add it to `docs/reads/companies/stripe.md` as "a reconciliation
   round reported by a candidate", unattributed, as the founder promised. Then
   write one challenge in that shape. The Amazon report from the same person
-  already became three challenges.
+  already became three challenges.~~ **Shipped in #236 (merged 2026-11-24),
+  marked 2026-12-07:** dossier row S11 in `docs/reads/companies/stripe.md`
+  (round reported 2026-10-12, unattributed) and challenge 330 "Reconcile Two
+  Payment Partners' Reports" (Hard, `ecommerce` tables `expected_payments` /
+  `partner_a_report` / `partner_b_report`, tagged Stripe).
+  `tests/challenge-330.test.js` fails a one-direction answer, an answer with
+  the expectations unfiltered by partner (29 rows instead of 7) and one that
+  repeats a duplicated report row. 330 is not on `finans_payments`, so it
+  sits outside the authored set and leaves the free three (360–362)
+  unchanged. FB-2026-11-29-2 (follow-ups) stays open.
 - **IR-2 (E2). The feedback widget is used as a help desk it can't serve.**
   Twice a guest asked "what's my mistake" with no contact; the latest was on
   11-19, from the /sql-exercises/ solutions. When the widget opens on a
