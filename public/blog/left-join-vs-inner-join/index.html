@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LEFT JOIN vs INNER JOIN — The Difference, Shown With Real NULL Rows | SQLQuest.app</title>
-  <meta name="description" content="INNER JOIN keeps matches; LEFT JOIN keeps every left row and NULL-pads the misses. See both on the same data, the WHERE-vs-ON trap that silently converts one into the other, and when to use each.">
+  <title>LEFT JOIN vs INNER JOIN: The Difference, Shown in Rows | SQLQuest.app</title>
+  <meta name="description" content="LEFT JOIN vs INNER JOIN on the same tables: INNER returns 40 rows, LEFT returns 46, and the 6 extra are customers with no orders. When to use each, and the WHERE trap.">
   <meta name="keywords" content="left join vs inner join, difference between left join and inner join, inner join vs left join, sql left join, sql inner join, left outer join vs inner join, when to use left join, left join null rows, null-padded rows sql join">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sqlquest.app/blog/left-join-vs-inner-join/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://sqlquest.app/blog/left-join-vs-inner-join/">
-  <meta property="og:title" content="LEFT JOIN vs INNER JOIN — The Difference, Shown With Real NULL Rows">
-  <meta property="og:description" content="Same data, both joins, row counts shown. Plus the WHERE-vs-ON trap that silently turns a LEFT JOIN into an INNER JOIN.">
+  <meta property="og:title" content="LEFT JOIN vs INNER JOIN: The Difference, Shown in Rows">
+  <meta property="og:description" content="LEFT JOIN vs INNER JOIN on the same tables: INNER returns 40 rows, LEFT returns 46, and the 6 extra are customers with no orders. When to use each, and the WHERE trap.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Article","headline":"LEFT JOIN vs INNER JOIN — The Difference, Shown With Real NULL Rows","description":"INNER JOIN keeps matches; LEFT JOIN keeps every left row and NULL-pads the misses. Both run on the same data with row counts shown, plus the WHERE-vs-ON trap.","url":"https://sqlquest.app/blog/left-join-vs-inner-join/","datePublished":"2026-08-02","dateModified":"2026-09-07","author":{"@type":"Organization","name":"SQL Quest","url":"https://sqlquest.app/"},"publisher":{"@type":"Organization","name":"SQL Quest","logo":{"@type":"ImageObject","url":"https://sqlquest.app/og-image.png"}}}
+  {"@context":"https://schema.org","@type":"Article","headline":"LEFT JOIN vs INNER JOIN: The Difference, Shown in Rows","description":"INNER JOIN keeps matches; LEFT JOIN keeps every left row and NULL-pads the misses. Both run on the same data with row counts shown, plus the WHERE-vs-ON trap.","url":"https://sqlquest.app/blog/left-join-vs-inner-join/","datePublished":"2026-08-02","dateModified":"2026-09-07","author":{"@type":"Organization","name":"SQL Quest","url":"https://sqlquest.app/"},"publisher":{"@type":"Organization","name":"SQL Quest","logo":{"@type":"ImageObject","url":"https://sqlquest.app/og-image.png"}}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlquest.app/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://sqlquest.app/blog/"},{"@type":"ListItem","position":3,"name":"LEFT JOIN vs INNER JOIN","item":"https://sqlquest.app/blog/left-join-vs-inner-join/"}]}

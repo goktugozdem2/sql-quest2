@@ -3180,6 +3180,36 @@ of the verifier and must never be rounded to `FLAT`.
   page whose CTR fell at the same position → MISS, restore its old title.
   The 09-29 batch read 2 HIT / 3 rank losses — expect the same mix.
 
+### three blog snippets that say the searched words (2026-12-07)
+
+- **Claimed** 2026-12-07 · **Shipped** on merge (C1, `c1/search-2026-12-07`) · **Read** 2027-01-04 (28 days after merge; GSC lags ~2 days).
+- **Change** title (≤ 70) and description (120–170) of three blog posts that
+  rank on Google's first or second page and are not clicked; og:title,
+  og:description and the Article headline follow. The new snippets lead with
+  the searched words and state only numbers the body runs (40 / 46 rows;
+  7 / 0 rows; all three spellings return 6). Bound by
+  `tests/snippet-length.test.js` (`SNIPPET_PAGES` + the 2026-12-07 block);
+  the three leave the over-cap ratchet list.
+- **Baseline** (`gsc_daily` page slice, 28 days 11-08 → 12-05):
+  | page | impressions | clicks | CTR | position |
+  |---|---|---|---|---|
+  | `/blog/left-join-vs-inner-join/` | 763 | 2 | 0.26% | 9.9 |
+  | `/blog/is-null-vs-equals-null/` | 522 | 0 | 0.00% | 10.4 |
+  | `/blog/sql-anti-join/` | 338 | 0 | 0.00% | 12.2 |
+  Site median CTR for pages with ≥ 100 impressions: 0.75% at 7.4–9.9,
+  1.13% at 10.2–12.5. Old titles 73–86 characters, descriptions 194–211.
+- **Metric** `gsc_position` (metrics.md), read on the `gsc_daily` page slice
+  per page: CTR at an unchanged position, 28 days after merge vs the baseline.
+- **Target** the three together from 2 clicks / 1,623 impressions (0.12%) to
+  ≥ 0.75% (the site median at that position); per page HIT when CTR reaches
+  the median of its position bucket with position within ±2.
+- **Falsification, stated in advance:** a page whose position moved more than
+  2 places → UNREADABLE for that page; the three together still under 0.3% at
+  a held position → MISS, the snippet was not the constraint (rank is), and no
+  further title work on these three. A page whose CTR fell at the same
+  position → restore its old title. Expect the 09-29 / 11-20 batch mix (some
+  HIT, some rank moves).
+
 ### a company arrival gets a first question to press
 
 - **Claimed** 2026-11-20 · **Shipped** on merge (no flag; founder's Go on the funnel plan, item 5) · **Read** 2026-12-18.

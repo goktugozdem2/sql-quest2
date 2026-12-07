@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "pages": {
     "/": {
       "hash": "2c0992714ac5eab2",
@@ -323,8 +323,8 @@
       "lastmod": "2026-11-29"
     },
     "/blog/left-join-vs-inner-join/": {
-      "hash": "56fe5bbc22aac19b",
-      "lastmod": "2026-11-29"
+      "hash": "be11d9803f5f3bad",
+      "lastmod": "2026-12-07"
     },
     "/blog/what-is-a-cte-in-sql/": {
       "hash": "362a6614f227caee",
@@ -343,16 +343,16 @@
       "lastmod": "2026-12-04"
     },
     "/blog/is-null-vs-equals-null/": {
-      "hash": "00c85d12005153f0",
-      "lastmod": "2026-11-29"
+      "hash": "8964bc4a1a67fb09",
+      "lastmod": "2026-12-07"
     },
     "/blog/sql-running-total/": {
       "hash": "c8bcecbae5dd0a81",
       "lastmod": "2026-11-29"
     },
     "/blog/sql-anti-join/": {
-      "hash": "90b74e644a2acd97",
-      "lastmod": "2026-11-29"
+      "hash": "082ff8a2a31dabf9",
+      "lastmod": "2026-12-07"
     },
     "/blog/sql-join-nedir/": {
       "hash": "49f5087e109d8fd5",
