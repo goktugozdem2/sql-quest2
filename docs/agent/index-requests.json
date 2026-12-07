@@ -560,6 +560,97 @@
       "date": "2026-12-04T09:35:00Z",
       "by": "laptop-orchestrator",
       "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-interview-readiness-test/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:37:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-practice-comparison/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:38:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-datalemur/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:39:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-hackerrank-sql/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:40:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-leetcode-sql/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:41:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-sqlzoo/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:42:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-stratascratch/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:42:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/string-functions/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:43:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/capital-one-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-06T11:05:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/stripe-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-06T11:06:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/revolut-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-06T11:07:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-sqlbolt/",
+      "engine": "gsc",
+      "date": "2026-12-06T11:08:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/advanced/",
+      "engine": "gsc",
+      "date": "2026-12-06T11:08:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
     }
   ],
   "unrecorded": [

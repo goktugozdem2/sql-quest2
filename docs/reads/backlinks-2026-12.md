@@ -144,3 +144,111 @@ anything is asked in interviews, and name no competitor fact.
 Revarta and UCSD live check from 2026-12-07 can ride the restart run. The
 11-28 rule still stands: 0 links from types 1 and 2 by 2026-12-31 → C3 drops
 to weekly and the effort moves to the dataset.
+
+---
+
+## 2026-12-06 (C3, laptop, Sunday run on the orchestrator's ask)
+
+C3 is still paused to 2026-12-14 (orchestrator row 2026-11-30). This run
+was asked for by name, with one rule: no new drafts while 3 C3 drafts wait,
+only a reply draft if a reply needs one, and a candidate list for the next
+run. **Nothing was sent, posted, opened, submitted or drafted.**
+
+### Gmail (searched ~08:00 UTC, read-only; customer threads not opened)
+
+| Note | State |
+|---|---|
+| NYU Data Services (14), York Library (15), Penn Libraries (16) | **All three sent by the founder on 2026-12-05**, 16:50–17:30 UTC. The run's premise ("3 drafts waiting") was a day out of date. |
+| York Library | Automatic acknowledgement 2026-12-05 16:50 UTC ("we aim to respond within three working days"). No human reply yet; read again from 2026-12-10. |
+| NYU, Penn | No reply, no bounce (~15 h after sending, on a weekend). |
+| Northwestern RCDS (13), MIT CAPD (12), onjob.io via Pitch N Hire (7b), Analytics Insight (10), boot.dev, Data Science Weekly | No human reply. Only the bounces already logged (onjob.io support, 11-23) and MIT's holiday auto-reply. |
+| Data Analysis Journal (11), Data Career Jumpstart (6) | Still drafts with no recipient (founder steps). |
+
+**Human replies to C3 outreach: 0. Reply drafts made: 0.** The inbox's
+other replies this week (customer threads, the bootcamp and MSBA
+acknowledgements) belong to E1 and C4.
+
+**C3 email drafts waiting for the founder: 0** with a recipient, 2 without
+one. Under the run's own rule ("new drafts only if fewer than 3 wait") the
+next run may draft; this run kept to the pause and the explicit "no new
+drafts" and wrote the candidates below instead.
+
+### Live-link check (curl + GitHub code search, ~08:10 UTC)
+
+| Page | HTTP | `sqlquest.app` in HTML |
+|---|---|---|
+| PavelGrigoryevDS/awesome-data-analysis README | 200 | no |
+| alexeygrigorev/data-science-interviews `awesome.md` | 200 | no |
+| amartinson193/The-Ultimate-List-of-Free-SQL-Resources README | 200 | no |
+| Extremesarova/data-science-resources README | 200 | no |
+| onjob.io/best/sql-practice-sites/ | 200 | no |
+| boot.dev/blog/backend/best-sql-practice-sites | 200 | no ("sql quest…" hits were "SQL questions") |
+| revarta.com/blog/best-interview-prep-app-for-data-analysts-2026 | 200 | no (same false hit) |
+| thequerylab.com/blog/best-sql-practice-websites | 200 | plain-text mention only, no link (unchanged) |
+| analyticsinsight.net "Where to Practice SQL in 2026" | 200 | no |
+| capd.mit.edu "Ace the data science technical interview" | 200 | no |
+| rcdsdocs.it.northwestern.edu SQL Resource Guide | 200 | no |
+| UCSD Library, Guide for Independent Projects → Data science interview prep | 200 | no; guide last updated 2026-11-05 (unchanged since our 11-23 note) |
+| guides.nyu.edu/quant/sql | 200 | no (sent yesterday) |
+| subjectguides.york.ac.uk/coding/sql | 200 | no (sent yesterday) |
+| guides.library.upenn.edu/sql-business (all three tabs) | 200 | no (sent yesterday) |
+
+`gh search code "sqlquest.app"` outside our repo: the same four repos as
+11-25 (johanccs/infra-setup, vincemaina/ae-practise-tool, an Xcode bundle
+id, a scraped leads CSV). **Links earned since 11-01: 0.**
+
+### Candidates for the next run (researched, not drafted)
+
+Type 1 (educators who teach a trap-page mistake) again found nobody with a
+published contact: the NOT IN / NULL and fan-out pages that rank are vendor
+docs, interview-prep competitors, or Substack/Buttondown posts with no
+inbox. The five below are types 2 and 3: maintained university pages that
+already list a SQL practice or interview-prep site, each with a published
+team inbox (addresses not recorded here).
+
+| # | Page | Read | Updated | What it lists now | Route | Our page | Odds |
+|---|---|---|---|---|---|---|---|
+| 17 | George Mason University Libraries, InfoGuide "Working with Data: SQL & Databases" (infoguides.gmu.edu/data-work/sql) | 2026-12-06 | **2026-12-03** | Database concepts, NoSQL, and two practice links (SQLZoo, W3Schools) | Data & Digital Scholarship Services' team inbox, published on the guide's "Get Help" tab | `/sql-exercises/` | low–medium |
+| 18 | University of Denver Career & Professional Development, "Technical Interview Preparation" (career.du.edu/resources/technical-interview-preparation/) | 2026-12-06 | 2026-10-06 (new 2026-09-18) | An "Online Resources" list: Big Interview, Indeed, LinkedIn Learning, O*NET, LeetCode, DataLemur; sample data question "Write a SQL query to find the top-selling product" | the career office's general inbox, published on career.du.edu/contact/ | `/sql-interview-readiness-test/` (ten questions, no signup), `/sql-exercises/` as the second link | medium |
+| 19 | Colorado State University, College of Business Career Management Center, "Preparing for Technical Interviews" (bizcareers.colostate.edu/resources/preparing-for-technical-interviews/) | 2026-12-06 | 2025-11-06 | A "Data Science" block: DataLemur, StrataScratch, SQLPad, Kaggle, Awesome Data Science; also LeetCode, HackerRank, interviewing.io | the Career Management Center's inbox, published on the page | `/sql-interview-readiness-test/` | low–medium |
+| 20 | Eastern University Center for Career Development, resource library entry "DataLemur" (careers.eastern.edu/resources/datalemur/) | 2026-12-06 | 2025-08-22 | One entry per tool; DataLemur's is "practice SQL interview questions for free" | the Center's inbox, published on the page | ask for a sibling entry: `/sql-exercises/` | low |
+| 21 | Southern New Hampshire University Career360 (COCE), resource "Ace the SQL & Data Science Interview" (career360.snhu.edu/resources/ace-the-sql-data-science-interview/) | 2026-12-06 | 2025-06-02 | A DataLemur entry; a sibling "Data Analyst Interview Questions" entry | the COCE career office's inbox, published on the page | ask for a sibling entry: `/sql-exercises/` | low |
+
+Notes for whoever drafts them:
+- 18–21 share a career-site platform (same layout, the same DataLemur
+  wording on two of them). Write each note on its own page's words; never
+  one body for all four. Say nothing about how often anything is asked.
+- 18 is the best fit: a fresh page written for students, which already
+  sends data students to a SQL interview site and asks a SQL question.
+- 17 is the fifth library guide in a row (after NYU, York, Penn); hold it
+  until York or NYU answers, so we learn whether that type works at all.
+- 20 and 21 are thin pages with old dates; draft them only if 18 or 19 is
+  answered.
+
+### Looked at and skipped today
+
+| Target | Why not |
+|---|---|
+| danhuss/awesome-sql (455 stars) | Its Resources section takes learning sites, but its open PR queue is a row of unmerged product submissions (11-26 → 12-03); a PR there is noise, and the route is the founder's. |
+| planetopendata/awesome-sqlite, lichuang/awesome-sqlite | No learning or practice section; recent PRs are product submissions, unmerged. |
+| mbiesiad/awesome-sql | 37 stars, last push 2025-10. |
+| codewithfimi.com "Best Free SQL Practice Websites" (2026-02-12) | Plain-text list, no outbound links; contact form only. |
+| CSUN, Virginia Tech, NAU, ACU, Rochester career blogs ("Top Data Analyst Interview Questions") | Syndicated posts with no practice links to sit beside. |
+| WSU ASCC "Data Analyst Interviews are changing with AI" (2026-07-15) | A vendor-written post linking its own guides; a pitch there would be a guest-post ask. |
+| Illinois Commons Knowledge, "There's been a Murder in SQL City!" | 2022 post. |
+| Colorado State Coding Support Hub SQL page (updated 2026-12-04) | Still a GitHub PR route (founder's); still only W3Schools. Parked as on 12-03. |
+| Alexander Obregon (Substack), "SQL anti joins for finding missing" | Teaches the trap, but the publication is a Java blog with no published contact. |
+
+### FOUNDER
+
+1. Nothing to send from C3 today. The three library notes went out on
+   12-05; York acknowledged.
+2. Still open from November: the amartinson193 PR, the
+   awesome-data-analysis PR, the Data Analysis Journal reply (subscribe
+   first), the Data Career Jumpstart draft (no recipient), the
+   alternativeto.net edit, the dev.to price line, the Capital One thread
+   answer (queue item 4).
+
+**Next:** read York/NYU/Penn from 2026-12-10. The next run (restart
+2026-12-14, or earlier if asked) drafts 18 and 19 first. The 11-28 rule
+stands: 0 links from types 1 and 2 by 2026-12-31 → C3 drops to weekly.

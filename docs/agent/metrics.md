@@ -1192,12 +1192,54 @@ first_solve_10m 12.4%, opened a challenge within 10 minutes 54.7%.
 ## `post_hire_retention`
 
 First 90 Days (2026-10-04). Of PAYERS (stripe webhook) who set the status
-hired (`post_hire_status_set {status:'hired'}`), the share still subscribed
-60 days after setting it; compared with payers whose `prepTarget` date passed
-without the status. n is payers, so tiny: read the verbatims too.
+hired (`post_hire_status_set {status:'hired', confirmed: true}`), the share
+still subscribed 60 days after setting it; compared with payers whose
+`prepTarget` date passed without the status. n is payers, so tiny: read the
+verbatims too.
+**Only `confirmed` rows count, from 2026-12-06 (FB-2026-12-06-1).** Before
+that date the Coach's "Got the offer?" wrote the status on ONE press, and a
+paying user did exactly that without an offer; a `hired` row without
+`confirmed: true` is not evidence of an offer. A pre-12-06 row (the 10-19
+Coach row among them) counts only after a by-hand check that the person
+had one. Subtract a person whose `post_hire_status_set {status:'preparing',
+source:'first90_back'}` follows the hired row — they left the status.
 Baseline (2026-10-04): no payer has ever had a hired status; of the payers to
 date, one monthly payer cancelled after the interview (sabar2001, 09-23) —
 **unreadable as a rate**.
+
+## `hired_confirm`
+
+The hired status's mis-tap rate (2026-12-06, FB-2026-12-06-1; defined
+before any data). The Coach's "Got the offer?" opens a question; only its
+yes writes the status. Events: `hired_confirm_shown {source:'coach_link'}`,
+`hired_confirm_answered {source, outcome:'confirmed'|'not_yet'}`, and the
+existing `post_hire_status_set` — `{status:'hired', source, confirmed:true}`
+on the yes (Coach or the `?outcome=passed` dialog, `source='outcome_link'`),
+`{status:'preparing', source:'first90_back', backTo, minutesHired}` on the
+undo. People are `coalesce(aid, username)`; internal accounts and bots out.
+
+- **Primary:** of the people with `hired_confirm_shown`, the share answering
+  `not_yet` — the presses that would have switched the product before the
+  confirm existed.
+- **Secondary:** of the people with `post_hire_status_set {status:'hired',
+  confirmed:true}`, the share with a `first90_back` row within 60 minutes
+  — mis-taps the confirm did not catch. Split by `source`.
+
+Traps:
+- **`minutesHired` is null for a guest who reloaded** (F5 of the #575
+  review): the intent record a page load rebuilds from the browser key has
+  `at: null`, and only a signed-in account brings `at` back from
+  `users.data.intent`. Never read a null as "a long time"; for those rows
+  take the gap between the hired row and the undo row's `created_at`.
+- `backTo` is the goal restored (interview / job_ready / learning); a
+  missing earlier goal reads `interview`, so `backTo='interview'` is not
+  proof the person was preparing for an interview.
+
+Baseline: none (born 2026-12-06). n will be tiny (one hired status in
+10-04 → 11-21): read the rows, not a rate, until 20 people have been shown
+the question. **Decision rule, stated in advance:** if, at 20 shown, the
+secondary is above 0 (a confirmed yes undone within the hour), the confirm
+is not doing its job: read those rows by hand before changing the flow.
 
 ## `ticket_completion`
 
@@ -1786,7 +1828,120 @@ where event = 'pro_purchase_completed'
   and created_at >= :since;
 ```
 
-Renewals: same query with `event='pro_renewal_completed'`.
+Renewals: same query with `event='pro_renewal_completed'`. A renewal row
+carries `amount_cents` only from the deploy of stripe-webhook #454 (the
+founder's; earlier renewal rows have none — price those from the plan and say
+so). Count an `invoice_id` once: a redelivered event writes a second row.
+
+### Webhook row shapes: `applied`, `matched_by`, decline fields (2026-12-07, #454)
+
+Instrumentation only; counts from the founder's deploy of `stripe-webhook`
+with #454. Nothing reads these fields to decide anything.
+
+- **`applied: false`** — on `pro_purchase_completed` and
+  `pro_renewal_completed`. A paid invoice on a subscription no `users` row
+  holds the customer id of (a second subscription moved `stripeCustomerId`
+  on): the person paid, **nothing was extended**. Which event follows the
+  matched branch's rule: the first charge after a trial is
+  `pro_purchase_completed {after_trial: true, applied: false}`, any other
+  paid cycle `pro_renewal_completed {applied: false}`. Both carry
+  `amount_cents`, `plan_type` (from the invoice's price; `unknown` only when
+  the price says nothing), `invoice_id`, `billing_reason`,
+  `stripe_subscription_id`, `matched_by`. No `auto_renew`, no referral row.
+  A row **without** `applied` is applied (every row before #454, and every
+  row on a matched account).
+  **Rule: `applied: false` is money, not access, and usually not a new
+  person.** Its amount counts wherever money is summed (`paid_usd`, the NRPV
+  numerator), its username counts as having paid (`renewals`, `lapsed-pro`'s
+  `everPaid`), and it is labelled beside them (`unapplied_payers`,
+  `purchases_unapplied_people`, `pro_payments_unapplied_events`), never
+  subtracted. Where **distinct payers** are counted (O2, the scorecard's
+  `payments`, the purchase funnel's `purchased`) it adds a person only by
+  the rule below. Never read it as access granted, an MRR subscriber or
+  price (MRR prices from the last *applied* purchase), or an extended
+  `proExpiry`. Each one is a second live subscription for the founder to
+  resolve in Stripe. One invoice is recorded once: the webhook checks the
+  person's rows for the `invoice_id` before writing (from the #454 deploy;
+  the matched account's renewal and after-trial charge too, from #595).
+- **`pro_unapplied_resolved`** (#595) — **not a money row.** When an
+  `applied: false` invoice is delivered again after a `users` row holds its
+  customer (the founder fixed `stripeCustomerId` and resent the event), the
+  webhook extends that account's `proExpiry` and writes this marker instead
+  of a second `pro_purchase_completed` / `pro_renewal_completed`. The money
+  stays counted once, by the `applied: false` row; this row is in no money
+  reader's event list and must never be summed or counted as a payer.
+  Carries `invoice_id`, `supersedes_unapplied: true`, `superseded_event`
+  (the unapplied row's event), `after_trial`, `plan_type`, `plan_source`,
+  `pro_expiry`, `stripe_subscription_id`, `stripe_customer_id`,
+  `matched_by`. `plan_type` and the days extended come from the INVOICE's
+  own price (`plan_source = 'invoice'`), the account's `proType` only when
+  the price says nothing (`'account'`; `'none'` = the 30-day floor) — a
+  monthly invoice on an annual account extends 30 days. An after-trial
+  invoice writes a `referrals` `pro_conversion` only when the person has
+  none yet (a failed read skips it, logged). Read it as
+  "this `applied: false` invoice did, later, grant access" — e.g. MRR or
+  "access granted" reads that skip `applied: false` may join on its
+  `invoice_id`. The webhook's own dedupe reads it, so a further resend
+  answers "Already recorded".
+- **`matched_by`** — on **every** row the webhook writes in the branches that
+  go through `resolveSubscriber` (`invoice.payment_succeeded` /
+  `.payment_failed`, `customer.subscription.updated` / `.deleted`,
+  `charge.refunded`), matched account rows included (`customer`), from the
+  #454 deploy (`tests/stripe-webhook-invoice-money.test.js` pins it): how the
+  row's username was found. A row from before the deploy has no key — read
+  it as `customer` when the row was written to an account. `customer` = a `users` row holds the event's
+  Stripe customer id (the only match the webhook writes to);
+  `subscription_metadata` = the subscription's own `metadata.username`;
+  `checkout_session` = the `client_reference_id` of the Checkout Session that
+  created the subscription; `null` = nobody, the row is under `unknown`.
+  Anything but `customer` means no account was touched by that event.
+  `stripe_subscription_id` rides with it, and money rows carry
+  `stripe_customer_id` (checkout purchase, after-trial purchase, renewal,
+  unapplied). (`pro_card_setup_failed` has its own older `matched_by`:
+  `customer` | `email` | null — see `trial_funnel`.)
+
+### Distinct payers (2026-12-07, #454 second revision)
+
+The ONE rule wherever payers are counted as people — O2's payers, the
+scorecard's `payments` (the `payer` CTE in `scripts/scorecard-weekly.sql`,
+identical in queries 1 and 5), the purchase funnel's `purchased`
+(`distinctPayerKeys` in `src/utils/purchase-funnel.js`), `payer_churn`'s
+denominator, NRPV's payment conversion. Over `stripe_webhook`
+`pro_purchase_completed` (and, for the funnel, `pro_renewal_completed`)
+rows, internal usernames out:
+
+1. An applied row (no `applied` key, or anything but `false`) makes its
+   username a payer.
+2. An `applied: false` row makes a payer **only if no applied money row,
+   at any time, carries its username or its `stripe_customer_id`**. Then it
+   counts once, keyed by its username — or, when that is `unknown` or empty,
+   by `cus:<stripe_customer_id>`, else `sub:<stripe_subscription_id>`.
+   Never `unknown` as a person.
+
+So W2's second subscription (applied:false under her own username) is money
+and not a second payer; an unapplied row on a stale `guest_*` id whose
+customer an account's applied row carries adds nobody. Limit: applied rows
+carry `stripe_customer_id` only from the #454 deploy, so a stale `guest_*`
+row whose customer appears only on an older applied row still counts once —
+check its `stripe_subscription_id` in Stripe before reporting it as new.
+- **Decline fields** — on both `pro_payment_failed` rows (`at_checkout: true`
+  and dunning) and on `pro_card_setup_failed`. Read from the PaymentIntent +
+  its latest Charge, or the SetupIntent + its latest SetupAttempt; all null
+  when Stripe has nothing or the read failed (never a guess):
+  `decline_code` (the issuer's, e.g. `do_not_honor`, `insufficient_funds`,
+  `authentication_required`), `error_code` (Stripe's error code, e.g.
+  `card_declined`, `payment_intent_authentication_failure`), `failure_code`
+  (the Charge's), `error_type` (`card_error`, …), `intent_status`
+  (`requires_payment_method`, `requires_action`, …), `next_action` (its
+  type, e.g. `use_stripe_sdk`), `three_d_secure` (true when customer authentication
+  was in play — an `*authentication*` error code, status `requires_action`,
+  a `use_stripe_sdk` / `redirect_to_url` next action, or a 3DS block on the
+  card; false when Stripe answered with none of those; null when there was
+  nothing to read),
+  `three_d_secure_result` (`authenticated`, `failed`, …), `network_status`
+  and `outcome_reason` (the Charge's `outcome`). Read card friction by
+  `decline_code` / `three_d_secure`, by person, never summed across attempts
+  of one invoice.
 
 ## `door_solve_rate`
 
@@ -2158,9 +2313,10 @@ weeks, oldest first; every person column is human (`human_visitors`).
 | `day0_solvers` / `returned_7d` | of `new_openers`, those who solved on the UTC day of the first open; of them, any non-landing event on a later UTC day within 7 days — the 2026-11-25 second-session read's definition (`second_session_7d` notes) |
 | `runway_complete` | false while the week's cohort has under 7 days of follow-up; `activated_7d` and `returned_7d` are floors until it is true |
 | `modal_people` / `checkout_people` | people with `pro_modal_shown` / `pro_checkout_clicked` in the week |
-| `trials` / `payments` / `renewals` / `refunds` | distinct usernames with `pro_trial_started` / `pro_purchase_completed` / `pro_renewal_completed` / `pro_refunded`, **`reason = 'stripe_webhook'` only**, internal usernames out. A trial is never a payment; the columns are never added. |
+| `trials` / `payments` / `renewals` / `refunds` | distinct usernames with `pro_trial_started` / `pro_purchase_completed` / `pro_renewal_completed` / `pro_refunded`, **`reason = 'stripe_webhook'` only**, internal usernames out — except `payments`, which counts **distinct payers** (`purchases` → "Distinct payers": an `applied: false` purchase adds a person only when no applied row carries its username or Stripe customer). A trial is never a payment; the columns are never added. `renewals` counts `applied: false` usernames (they paid). |
+| `unapplied_payers` | distinct usernames with an `applied: false` payment or renewal in the week — inside `payments` / `renewals`, labelled here, never subtracted. Non-zero = a second live subscription to resolve. |
 | `failed_charges` | distinct invoices with `pro_payment_failed` (webhook); a 3DS retry on one invoice counts once. Includes checkout declines (`billing_reason = subscription_create`) and dunning. |
-| `paid_usd` | sum of `amount_cents` on the week's `pro_purchase_completed` rows (first charges, incl. a trial's conversion; renewals carry no amount) |
+| `paid_usd` | sum of `amount_cents` on the week's `pro_purchase_completed` rows (first charges, incl. a trial's conversion, `applied: false` ones included). Renewals are not in it — they carry `amount_cents` only from the #454 deploy, so a sum over them would not be one series. |
 
 Query 2 splits human visitors per week by source (first non-empty
 `landingSrc` on an entry row: `search:google`, `search:bing`, `ai`,
@@ -2171,7 +2327,8 @@ topic/question, blog, home, other, `(app only)`).
 
 Query 3 is the **MRR snapshot**: `users.data` rows with a live monthly or
 annual plan, a Stripe customer, auto-renew on and not inside a trial, at the
-person's last webhook `amount_cents` (else $29 / $99); annual ÷ 12. It is a
+person's last *applied* webhook purchase `amount_cents` (an `applied: false`
+row is another subscription's price; else $29 / $99); annual ÷ 12. It is a
 snapshot, not a series — `users.data` keeps no history — so each Friday's
 row records that Friday. It is not the Stripe dashboard read; a subscription
 in dunning (`past_due`) drops out once `proExpiry` passes.
@@ -4062,9 +4219,9 @@ group by pp.arm order by pp.arm;
 
 ## `payer_churn`
 
-Denominator: people (by username) with `pro_purchase_completed`,
-`reason='stripe_webhook'`, non-lifetime plan, in the trailing 30 days on the
-read date. Numerator: of those, the ones whose Stripe subscription is
+Denominator: distinct payers (the rule in `purchases` → "Distinct payers")
+with `pro_purchase_completed`, `reason='stripe_webhook'`, non-lifetime plan,
+in the trailing 30 days on the read date. Numerator: of those, the ones whose Stripe subscription is
 cancelled or set to cancel at period end before its first renewal. **Source is
 Stripe → Subscriptions, never `users.data.proAutoRenew`.** That flag was
 written by the app's own cancel button until 2026-09-03 (a press that never
@@ -4088,7 +4245,12 @@ handler writes `pro_subscription_cancelled` with `scheduled: true` and
 and `pro_subscription_cancelled {ended: true}` when the subscription ends;
 each row carries `days_since_purchase`. `proAutoRenew` is then Stripe's
 truth again, and the churn column is read from these rows, by username,
-`reason='stripe_webhook'`. Until the deploy lands (and the endpoint
+`reason='stripe_webhook'`, **and only rows with
+`coalesce(m->>'matched_by', 'customer') = 'customer'`** (2026-12-07, #454): a
+cancel or end of a subscription no account holds carries the person's
+username too, and is a duplicate subscription being cleaned up, not a payer
+leaving. Read those (`matched_by` = `subscription_metadata` /
+`checkout_session` / null) beside the column as "duplicates closed". Until the deploy lands (and the endpoint
 subscribes to `customer.subscription.updated`), the dashboard remains the
 source. Rows from before the deploy do not exist: sab3r's and jeromezhao's
 cancellations stay dashboard facts.
@@ -4177,7 +4339,8 @@ no link and the field was never written.
   `pro_trial_started` for the same username in the 8 days before.
 - **Numerator — recovered:** within 14 days of the invoice's FIRST failure,
   for the same username, a `pro_purchase_completed {after_trial: true}` (a
-  trial's first charge), a `pro_renewal_completed`, or a
+  trial's first charge), a `pro_renewal_completed` (`applied: false`
+  included — the invoice was paid, on a subscription no row holds), or a
   `pro_subscription_status {status: 'active', from_status: 'past_due'}`.
   Report the days to recovery (first failure → first of those rows); the
   target is read at 7 days, the falsification at 14.
@@ -5508,9 +5671,13 @@ window after it, a monthly plan's first renewal (day 30, or day 37 after a
 trial) and a week of retries.
 - `pro_purchase_completed`: `+ amount_cents`. This includes a trial's
   `after_trial` charge and a `plan_type = 'pass_60d'` purchase.
-- `pro_renewal_completed`: `+ amount_cents`. This row has no `amount_cents`
-  on 2026-11-25. The pass code PR adds it. Until then, price it from the
-  plan's price for the person's region and say so in the read.
+- `pro_renewal_completed`: `+ amount_cents`. Every renewal row carries it
+  from the deploy of stripe-webhook #454 (the founder's); a renewal row
+  written before that has none — price it from the plan's price for the
+  person's region and say so in the read.
+- `applied: false` purchase and renewal rows (#454: a paid invoice on a
+  subscription no account holds) **count** — the person paid. Report how
+  many there were per arm beside the verdict. Count an `invoice_id` once.
 - `pro_refunded`: `- amount_refunded_cents`, both full and partial.
 - Disputes: `- (disputed amount + the $15 Stripe dispute fee)`. This is a
   hand read from Stripe → Disputes until the endpoint sends
@@ -5525,7 +5692,8 @@ sum of the person's net cents in the horizon ÷ eligible visitors in the arm.
 
 **Secondary, per arm (context for the verdict):**
 1. **Payment conversion.** Payers ÷ eligible. A payer has at least one
-   `pro_purchase_completed` in the horizon and no full refund of it. Split
+   `pro_purchase_completed` in the horizon and no full refund of it, counted
+   as a distinct payer (`purchases` → "Distinct payers"). Split
    by plan (`pass_60d` / `monthly` / `annual`) and by path (direct, or
    after a trial).
 2. **Refunds.** Full refunds ÷ purchases, by plan. Also days from purchase
@@ -5582,6 +5750,8 @@ who as (
 ),
 money as (
   select username, created_at, event, m->>'plan_type' plan,
+         -- applied:false rows count (the person paid); a renewal from before
+         -- the #454 deploy has no amount: coalesce 0, then price it by hand
          case when event in ('pro_purchase_completed','pro_renewal_completed')
                 then coalesce((m->>'amount_cents')::int, 0)
               when event = 'pro_refunded'

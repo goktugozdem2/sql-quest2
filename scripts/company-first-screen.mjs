@@ -33,6 +33,9 @@ import { freeSolvesLabel } from '../src/utils/display-count.js';
 import { COMPANY_INTERVIEWS, SOURCED_FORMATS } from '../src/data/company-interviews.js';
 import { archetypeForCompany } from '../src/data/interview-archetypes.js';
 import { companySetFreeIds } from '../src/utils/free-tier-boundary.js';
+import { companyFirstQuestion } from '../src/utils/company-first-question.js';
+import { isFreePreview } from '../src/utils/challenge-order.js';
+import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
 import { COMMITTED_ARCHETYPES, committedFlag } from './committed-archetypes.mjs';
 
 /** The page data for a key: a generated page's entry, an older page's sourced
@@ -102,6 +105,16 @@ export const FIRST_SCREENS = {
     firstMeasures: 'a row compared against its own group\'s average. It is the first shape in the round reported to us (sourced below).',
     // The app's Debug item on the same COUNT(*) against COUNT(column)
     // difference, on another dataset (titanic). No trap page covers it.
+    // 2026-12-05 (C5): the whole reported round, in its order, one tap each.
+    // R0 (the same report) names three problems in one 60-minute round and a
+    // rolling seven-day rewrite among the third problem's follow-ups; 131, 317, 318 and 319
+    // are those shapes on our own tables (the report's "What we did with it").
+    round: {
+      ids: [131, 317, 318],
+      followUp: 319,
+      lead: 'the three SQL problems of the 60-minute round reported to us, in the order the candidate met them, each a challenge on our own data:',
+      followUpLead: 'One of its follow-ups changed the streak to at least three distinct login days in any rolling seven-day window:',
+    },
     debugId: 334,
     debugSameBug: 'the same COUNT(*) against COUNT(column) difference, on another dataset',
     debugButton: 'Fix the same mistake in the app',
@@ -271,6 +284,15 @@ export const FIRST_SCREENS = {
     firstId: 280,
     firstLabel: 'Start with',
     firstMeasures: 'payments joined to disputes, one chargeback rate per merchant. A Q4 2026 data-analyst report names that shape in a Stripe SQL round (sourced below).',
+    // 2026-12-05 (C8): with `stripeInterviewSet` on, Stripe is a signed set
+    // and the app's Stripe view frees only 360, 361, 362; #280 is walled
+    // there. A signed page's "Start with" is the app's first free question
+    // (the hero's), and `firstId` here pins the id this line was written for,
+    // so a change to the free three fails the build instead of going stale.
+    signed: {
+      firstId: 360,
+      firstMeasures: free => `failed payment attempts, counted per decline reason on the payments ledger the Stripe set was written on. It is question 1 of that set in the app, where ${free === 1 ? 'the first one is' : `the first ${free} are`} free to try.`,
+    },
     setLink: true,
     // The app's Debug item on the same BETWEEN-on-a-timestamp bug, on logins.
     debugId: 331,
@@ -309,6 +331,64 @@ export const FIRST_SCREENS = {
     frame: (src, name) => `One data-analyst candidate who interviewed at ${name} in Q4 2026 was asked for the merchants with the highest chargeback rates over the last 30 days, payments joined to disputes (<a href="#src-iq-da-st" style="color:#94a3b8;">${esc(src[0])}, ${esc(src[2])}</a>). One report is not a format. But every rate over a date window has the same weak spot: the window.`,
     bugText: cfg => `Line ${cfg.bugLine}: BETWEEN with a bare end date. txn_at holds a full timestamp, so '2026-04-30' means midnight at the start of 30 April, and the 35 transactions made later that day drop out, one of them disputed. April has 1,119 transactions and 39 of them were disputed, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Close the window with a half-open range:`,
   },
+
+  // Capital One (C5, 2026-12-06). The sharpest buyer page (2 of the first 3
+  // payers prepared for this screen) and the one money page with no first
+  // screen. An older, hand-written page whose sources live in its own
+  // "How the interview runs (sourced)" section (#codesignal), not in a
+  // `sources` map, so the frame points there and its one claim is pinned by
+  // its own test (tests/capital-one-first-screen.test.js). Signed set under
+  // the gate: "Start with" is the app's first free question, the hero's #275.
+  // The hero's button is `cta_practice_card_data`, not `cta_hero_primary`
+  // (Capital One is outside M-02's series), so `heroCta` names it: the block
+  // goes in the hero right under it, and the button itself does not move.
+  // The debug item is integer division in a share, on the chargebacks table:
+  // none of the 18 Capital One mock questions computes that share (the test
+  // checks the queries and the option values), and every bug the five trap
+  // pages explain IS a Capital One mock question, so none of those is used.
+  'capital-one': {
+    name: 'Capital One',
+    ownTest: 'tests/capital-one-first-screen.test.js',
+    heroCta: 'cta_practice_card_data',
+    src: 'company-capital-one',
+    dataset: 'finans_fraud',
+    firstLabel: 'Start with',
+    signed: {
+      firstId: 275,
+      firstMeasures: free => `spend summed per account per month, the grain the rest of the screen is built on. It is question 1 of the Capital One set in the app, where ${free === 1 ? 'the first one is' : `the first ${free} are`} free to try.`,
+    },
+    setLink: true,
+    debugId: 333,
+    debugSameBug: 'the same whole-number division, on a survival rate',
+    debugButton: 'Fix the same mistake in the app',
+    trapSlug: null,
+    dataLabel: 'our synthetic card ledger',
+    ask: 'What share of chargebacks were filed as fraud (card present or card not present), in percent?',
+    broken: [
+      'SELECT ROUND(100 * SUM(CASE WHEN reason_code LIKE \'fraud%\' THEN 1 ELSE 0 END)',
+      '             / COUNT(*), 2) AS fraud_share_pct',
+      'FROM chargebacks;',
+    ].join('\n'),
+    bugLine: 1,
+    fix: [
+      'SELECT ROUND(100.0 * SUM(CASE WHEN reason_code LIKE \'fraud%\' THEN 1 ELSE 0 END)',
+      '             / COUNT(*), 2) AS fraud_share_pct',
+      'FROM chargebacks;',
+    ].join('\n'),
+    brokenAnswer: 53,
+    fixAnswer: 53.95,
+    facts: [
+      { text: '76 chargebacks', sql: "SELECT COUNT(*) || ' chargebacks' FROM chargebacks", expect: '76 chargebacks' },
+      { text: '41 of them', sql: "SELECT COUNT(*) || ' of them' FROM chargebacks WHERE reason_code LIKE 'fraud%'", expect: '41 of them' },
+    ],
+    mock: {
+      id: 'capital-one-codesignal',
+      label: 'the 70-minute CodeSignal-style screen mock',
+      note: 'timed, 12 multiple-choice questions over the card ledger, then 2 written SQL, in the proportion candidates describe. It is our practice screen, not Capital One\'s test.',
+    },
+    frame: () => 'Candidates describe most of this screen as multiple-choice questions over provided data (<a href="#codesignal" style="color:#94a3b8;">sourced below</a>). The answer is a number, so a query that runs and returns a plausible number earns nothing when the number is wrong. A share of a total is where that happens without an error message.',
+    bugText: cfg => `Line ${cfg.bugLine}: 100 and both counts are whole numbers, and in SQLite, as in PostgreSQL and SQL Server, a whole number divided by a whole number is a whole number. 4,100 / 76 is cut to 53 before ROUND sees it. The ledger has 76 chargebacks and 41 of them were filed as fraud, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Make one side a decimal:`,
+  },
 };
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -332,19 +412,38 @@ export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITT
   // opens the rest, Easy and Medium included — not only the Hard past the
   // previews (2026-12-04, the Stripe flip). Gate off: nothing is walled there.
   const signedFree = gateOn && archetypeForCompany(d.name, archetypes) ? companySetFreeIds(f.ordered || [], d.name, archetypes).size : 0;
-  const first = cfg.firstId ? (f.ordered || []).find(c => c.id === cfg.firstId) : f.first;
+  // A signed set under the gate (2026-12-05, C8): the first step is the app's
+  // first free question in the company view — the hero's question 1, picked
+  // the same way (companyFirstQuestion over the authored free three). A
+  // hand-picked `firstId` would be walled there. Off: the config's own pick.
+  const signedFirst = signedFree
+    ? companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: f.ordered || [], setGateOn: true, company: d.name, archetypes })
+    : null;
+  if (signedFree && (!cfg.signed || !signedFirst || signedFirst.id !== cfg.signed.firstId)) {
+    throw new Error(`[first-screen] ${key}: ${d.name} is a signed set; its first free question is #${signedFirst && signedFirst.id}, and FIRST_SCREENS.${key}.signed must name it (firstId + firstMeasures)`);
+  }
+  const first = signedFirst || (cfg.firstId ? (f.ordered || []).find(c => c.id === cfg.firstId) : f.first);
   if (!first) throw new Error(`[first-screen] ${key}: first question ${cfg.firstId} is not in the ${d.name} set`);
+  const firstMeasures = signedFirst ? cfg.signed.firstMeasures(signedFree) : cfg.firstMeasures;
   const q1 = `/app/?challenge=${first.id}&amp;src=${door}`;
   const set = `/app/?company=${encodeURIComponent(d.name)}&amp;goal=interview&amp;src=${door}`;
   const mock = cfg.mock ? `/app/?interview=${encodeURIComponent(cfg.mock.id)}&amp;src=${door}` : null;
   const debug = `/app/?challenge=${cfg.debugId}&amp;src=${door}`;
+  // A reported round, in order (Amazon): each id must be in the company's set.
+  const roundItem = id => {
+    const c = (f.ordered || []).find(x => x.id === id);
+    if (!c) throw new Error(`[first-screen] ${key}: round question ${id} is not in the ${d.name} set`);
+    const pro = c.difficulty === 'Hard' && !isFreePreview(c) ? ', Pro' : '';
+    return `<a href="/app/?challenge=${c.id}&amp;src=${door}" data-track="cta_round_question" style="color:#c084fc;">${esc(c.title)}</a> (${esc(c.difficulty)}${pro})`;
+  };
   const readiness = `/sql-interview-readiness-test/?company=${key}&amp;src=${door}`;
   const row = 'margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;';
   return `<!-- company-first-screen:start -->
 <section id="start" data-section="first-screen" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec" style="padding-top:28px;padding-bottom:40px;">
   <span class="sl">Start here</span>
   <div style="margin-top:12px;max-width:820px;">
-    <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.firstLabel || 'Question 1')}:</strong> <a href="${q1}" data-track="cta_first_question" style="color:#c084fc;">${esc(first.title)}</a> (${esc(first.difficulty)}): ${esc(cfg.firstMeasures)}</p>${cfg.setLink ? `
+    <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.firstLabel || 'Question 1')}:</strong> <a href="${q1}" data-track="cta_first_question" style="color:#c084fc;">${esc(first.title)}</a> (${esc(first.difficulty)}): ${esc(firstMeasures)}</p>${cfg.round ? `
+    <p style="${row}"><strong style="color:#e2e8f0;">The reported round, in order:</strong> ${esc(cfg.round.lead)} ${cfg.round.ids.map(roundItem).join(', then ')}.${cfg.round.followUp ? ` ${esc(cfg.round.followUpLead)} ${roundItem(cfg.round.followUp)}.` : ''}</p>` : ''}${cfg.setLink ? `
     <p style="${row}"><strong style="color:#e2e8f0;">The set:</strong> <a href="${set}" data-track="cta_first_set" style="color:#c084fc;">all ${f.n} ${name}-tagged challenges in the app</a> (${f.easy ? `${f.easy} Easy, ` : ''}${f.medium} Medium, ${f.hard} Hard), picked because their SQL matches the shapes the sources report, not questions ${name} has asked.</p>` : ''}
     <p style="${row}"><strong style="color:#e2e8f0;">Readiness:</strong> <a href="${readiness}" data-track="cta_first_readiness" style="color:#c084fc;">the ${name} readiness test</a>, ten questions, no sign-up, scored against this set's skill mix.</p>
     <p style="${row}border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this interview:</strong> ${cfg.proText ? cfg.proText(f, name) : `${signedFree ? `the other ${f.n - signedFree} questions of the ${f.n} in the ${name} set (its first ${signedFree} are free)` : `the ${lockedHard} Hard questions in this set past the free preview`}, all ${esc(f.bank)} questions without the stop at ${esc(freeSolvesLabel())}, and the full mock interview bank.`}${mock ? ` Closest to this interview: <a href="${mock}" data-track="cta_first_mock" style="color:#c084fc;">${esc(cfg.mock.label)} (Pro)</a>, ${esc(cfg.mock.note)}` : ''}</p>
@@ -402,7 +501,10 @@ export function withFirstScreen(html, key, f) {
   if (at < 0) return clean;
   const end = clean.indexOf('</section>', at);
   if (end < 0) return clean;
-  const cta = clean.indexOf('data-track="cta_hero_primary"', at);
+  // The hero's primary button: `cta_hero_primary` on every page M-02 reads;
+  // a page outside that series names its own (`heroCta`, Capital One).
+  const ctaTrack = (FIRST_SCREENS[key] && FIRST_SCREENS[key].heroCta) || 'cta_hero_primary';
+  const cta = clean.indexOf(`data-track="${ctaTrack}"`, at);
   if (cta > at && cta < end) {
     const rowEnd = clean.indexOf('</div>', cta) + '</div>'.length;
     const sec = clean.indexOf('<div class="sec"', at);

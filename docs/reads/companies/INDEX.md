@@ -21,8 +21,8 @@ Impressions / clicks: gsc_daily page slice, 28 days to 2026-11-21.
 |---|---|---|---|---|---|
 | Capital One | fintech | **2026-12-02** | high (DA screen = CodeSignal DAA, 6 quiz → 1 SQL → 8 quiz) | 106 / 9 (+ blog 658 / 39; to 11-21) | 12-02: CodeSignal's own DAA papers (Aug 2021 + brief): three parts, standard SQL (MySQL/PostgreSQL/MS SQL), stats items; a first-hand Capital One report (interview Oct 2025) matches item for item. Loop after the screen: data challenge + cases (3 DA reports). DS screen high (3 reports); BA no SQL (3). Help Center 403 to WebFetch. |
 | Revolut | fintech | **2026-11-30** | medium (four-question SQL round); high (a case round follows) | 157 / 21 (to 11-28) | 11-30: aced.io Senior DA (Jul 2026) makes "case after the SQL round" high; **new role variant, medium**: Ops Manager + BizOps take-homes with fraud SQL (PracHub Jul, aced Sep 2026); PracHub's second DA page is R3's round twice. Careers page 403. |
-| Stripe | fintech | **2026-11-22** | high (live SQL in DS/DA loops; DS take-home) | 69 / 4 | First dated sources: three candidate reports; HM first round; one-week DS take-home. The page can become sourced. 2026-11-23: + a reconciliation round reported by a candidate (2026-10, one report; low) → challenge 330. |
-| Wise | fintech | **2026-11-22** | high (analyst take-home, first-party) | 206 / 53 | wise.jobs documents the analyst case: 7 days, ~2 h, ≤ 3 h. No source for a "30-minute SQL interview". |
+| Stripe | fintech | **2026-12-06** | high (live SQL in DS/DA loops; DS take-home; first round no coding) | 69 / 4 | 12-06: four Nov 2026 PracHub accounts (relayed from IQ; may overlap S8–S9): DS general pool names no SQL (low); **new role, low:** Business Partner Analyst — 3–5-day sales take-home (Excel + deck), then an HM round "with a live SQL assessment"; Staff DE loop had no SQL. Postings: 17 of 19 name SQL, **none names a dialect**. Page not contradicted. |
+| Wise | fintech | **2026-12-06** | high (analyst take-home, first-party) | 206 / 53 | 12-06: **Wise's own postings name the warehouse** — "our warehouse is Snowflake" in 3 of 41 open data/analytics postings, Snowflake in 13 (counts file `wise-postings-2026-12-06.md`); page FAQ "no source for what Wise runs internally" is out of date (fix proposed). No data-role candidate report found (PracHub: 5, all engineering). Greenhouse `wise` board is a different company. |
 | JPMorgan | fintech | **2026-11-22** | low (nothing page-ready) | 56 / 3 | Only generic first-party lines; the JPMC application PDF (HireVue / HackerRank) needs a hand read. |
 | PayPal | fintech | none | — | 0 / 0 | read 2026-11-20 (page cites it) |
 | Coinbase | fintech | none | — | 0 / 0 | read 2026-11-20 |
@@ -54,7 +54,7 @@ Impressions / clicks: gsc_daily page slice, 28 days to 2026-11-21.
 | Anthropic | ailab | **2026-11-25** | high (DS recruiter screen = why Anthropic); none for a SQL round | 26 / 2 | First-party, dated: take-homes and live interviews without AI unless told (candidate AI guidance, 2025-07-10) — page-ready. 3 DS reports: CodeSignal coding OA (1), conversion rate from a dataset (1), AI-safety round (2); none describes SQL. |
 | Tesla | industrial | **2026-11-23** | low (nothing page-ready) | 74 / 3 | One DA report (Oct 2025): one SQL question (Fibonacci, recursive CTE), then a panel with a 10-min presentation. tesla.com 403, Glassdoor 403, IQ 429. Page meta/hero say what "Tesla screens for" with no source. |
 
-Money-page refresh 2026-11-30 (weekly since 11-25): Monzo (first dossier), Revolut, Amazon. 2026-12-02: Capital One, Snowflake. Wise and Stripe next (Wise's #489 merged 2026-12-01; Stripe's #424 still open).
+Money-page refresh 2026-11-30 (weekly since 11-25): Monzo (first dossier), Revolut, Amazon. 2026-12-02: Capital One, Snowflake. 2026-12-06: Stripe, Wise (+ a Monzo spot-check: no change). **Next: Revolut, Amazon, Monzo** (all 11-30), then Capital One and Snowflake.
 
 Coverage on 2026-11-25: **23 of 34** with a dossier younger than 60 days (second batch: Plaid, Ramp, Morgan Stanley; third: Goldman Sachs, Amazon, Snowflake; fourth: Meta, Google, Shopify, Databricks; fifth: Tesla, TikTok, Apple, Bloomberg; sixth: Netflix, Airbnb, NVIDIA, Anthropic).
 
@@ -85,6 +85,33 @@ re-check monthly.
 7. **Re-tries for batch 4:** datainterview Google DA guide (429 ×2); 1point3acres Shopify and Databricks threads (403) — hand reads more likely to work.
 
 ## Run notes
+
+- **2026-12-06, weekly money-page refresh (Stripe, Wise; Monzo spot-check).**
+  WebFetch only for third-party pages; plain curl GETs of first-party
+  job-board data (Stripe's Greenhouse API; Wise's vacancy sitemap and 41
+  posting pages on wise.jobs, 1 s apart, robots.txt allows `/job/`;
+  Monzo's Greenhouse API). No Apify, no other fetcher.
+  - **403:** prachub.com to a plain curl GET (two report pages WebFetch had
+    already read with 200). Not retried by any other route; the quotes in
+    the Stripe dossier are from the WebFetch reads.
+  - **404:** aced.io `/guides/stripe-data-scientist-interview/experiences`
+    (not guessed further).
+  - **Not attempted:** Glassdoor, Blind, Interview Query, 1point3acres,
+    Dataford.
+  - **Worked:** PracHub company lists (Stripe 236 reports, page 1 read;
+    Wise 5; Monzo 3 — no Wise or Monzo data role), four Stripe report
+    pages, Stripe Greenhouse API, wise.jobs sitemap + postings.
+  - **Trap:** `boards-api.greenhouse.io/v1/boards/wise` answers 200 but is
+    Wise Benefits (Horace Mann field sales). Check the board's `name` before
+    counting any Greenhouse board whose slug is a common word.
+  - Lesson: wise.jobs postings carry full `JobPosting` JSON-LD
+    (`description`, `datePosted`) — the fastest first-party read for Wise.
+  - PracHub's newest Stripe data reports (published 2026-12-03) are all
+    relayed from Interview Query and AI-anonymised. Treat them as possibly
+    the same people as the IQ guide reports already counted; never add them
+    to a count that is not already high.
+  - Monzo: Greenhouse still has 2 data postings (Lead / Staff DS, unchanged
+    since 11-30); PracHub has no Monzo data report. Dossier unchanged.
 
 - **2026-12-02, weekly money-page refresh (Capital One, Snowflake).**
   WebFetch and WebSearch only, plus plain curl GETs of first-party pages

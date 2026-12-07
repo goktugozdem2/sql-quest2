@@ -102,7 +102,7 @@ Each comparison page quotes competitor prices and features from that site's own 
 **Pricing**
 
 - **Free** (no account needed to start): the Coach and placement check, {{freeSolveQuota}} challenge solves (any Easy or Medium, or a Hard preview; sector tracks included), the lessons, the warm-ups, the daily challenge, Skillmap, daily streaks, weekly report, basic mock interviews, and a daily allowance of AI tutor calls. Solved challenges stay open. In the {{signedCompanySets}} company sets the first {{companySetFreeCount}} are free to try, and they count toward the {{freeSolveQuota}}.
-- **Pro**: $29/month or $99/year. Opens every challenge past the free solves — all {{challengeCountLabel}}, including all {{hardCount}} Hard challenges — the full Mock Interview bank, AI tutor access without the free tier's daily cap, all Daily difficulties, the full Warm-Up bank, the 30-Day Challenge, and priority support. Payment via Stripe, cancel anytime, progress is kept either way.
+- **Pro**: $29/month or $99/year. Opens every challenge past the free solves — all {{challengeCountLabel}}, including all {{hardCount}} Hard challenges — the full Mock Interview bank, AI tutor access without the free tier's daily cap, all Daily difficulties, the 30-Day Challenge, and priority support. Payment via Stripe, cancel anytime, progress is kept either way.
 - **Refunds**: 7-day full refund on Monthly and Annual. Full terms: https://sqlquest.app/refund/
 
 **Contact**

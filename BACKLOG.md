@@ -567,6 +567,50 @@ vendor describes its own test" — never Capital One's own statement.
   report (Oct 2025) is a live Streamlit build with SQL + Python — low.
   Interview Query 429 again.
 
+### Money-page refresh, 2026-12-06: Stripe, Wise
+
+Dossiers: `stripe.md`, `wise.md` (refreshed; 11-22 was the first), with two
+dated counts-only posting snapshots, `stripe-postings-2026-12-06.md` and
+`wise-postings-2026-12-06.md`. Monzo spot-checked: no change. A posting
+count is a count of documents R1 read on a date, never a claim about how
+often anything is asked.
+
+- **C1 / C5 — Wise page: the dialect FAQ is out of date.** Wise's own
+  postings name its warehouse: 3 of the 41 data and analytics postings open
+  on wise.jobs on 2026-12-06 say "our warehouse is Snowflake", and 13 of 41
+  name Snowflake (none names BigQuery, Redshift, PostgreSQL or Databricks).
+  The page answers "We have no source for what Wise runs internally" at
+  `src/wise-sql-interview.html:100` (FAQ JSON-LD) and `:413` (visible FAQ;
+  the two must stay equal, `tests/faq-schema.test.js`). Proposed answer:
+  "Wise's own job postings name Snowflake as its data warehouse (3 of the 41
+  data and analytics postings open on 6 Dec 2026 say so). No source we read
+  says the case study or any SQL test is written in Snowflake SQL, so
+  practise standard SQL: …" (keep the rest). Optionally add one format row
+  in `SOURCED_FORMATS.wise` (`src/data/company-interviews.js` ~line 597)
+  citing the postings with a new source key and the read date. Never word
+  it as "Wise's SQL test uses Snowflake".
+- **C1 — Stripe page: nothing contradicted; one optional line.** 17 of the
+  19 Stripe data postings open on 2026-12-06 (Greenhouse API) name SQL and
+  none names a SQL dialect for an analyst or DS role. That supports the
+  page's "Not stated here" row (`src/data/company-interviews.js:658`) and its
+  FAQ (`src/stripe-sql-interview.html:91`, `:502`); the row could add
+  "Stripe's own data postings name SQL but no dialect (17 of 19, 6 Dec
+  2026)". No change needed.
+- **C1 — Stripe page: keep "candidate reports put …", never "every loop".**
+  A Nov 2026 data-scientist account (PracHub, published 2026-12-03, relayed
+  from Interview Query) lists a general-pool process — manager screen,
+  technical case, written assignment, five finals, team matching — with no
+  SQL named, and a Staff Data Engineer account had no SQL round. The page's
+  current wording already allows this; a future edit must not tighten it.
+- **R1 / FOUNDER — Stripe Business Partner Analyst (new role, low, n = 1).**
+  Recruiter → a 3–5-day take-home on sales data (Excel + presentation) → a
+  hiring-manager interview "with a live SQL assessment" (not yet taken) →
+  three finals. Not page-ready. If the candidate's follow-up appears, read
+  it for the SQL round.
+- **B3 — no new question shape** this run (the new Stripe accounts carry
+  product cases and system design, not SQL).
+- **R1 queue:** Revolut, Amazon, Monzo next (all 11-30).
+
 ## SEO sentinel — S1, 2026-11-22 (docs/reads/seo-sentinel-2026-11.md)
 
 - **C1 — RED: Bing index at 1.94 × the sitemap (`in_index` 833 vs 429
@@ -651,6 +695,43 @@ Reads: `docs/reads/seo-sentinel-2026-11.md` (run 5) and `docs/reads/traffic-2026
   2 of 16 GoogleOther rows (cached `track.js`, metrics.md).
 - **F5 (deploy drops the Debug-hub link) — cleared.** All four pages carry
   the link live on 11-27. Nothing for C1.
+
+## SEO sentinel S1, 2026-12-05
+
+Read: `docs/reads/seo-sentinel-2026-12.md` (run 6).
+
+- **C1 — Bing RED, easing (F1).** `blocked_by_robots` fell 853 → 822 after
+  11-25 and `in_index` 858 → 841 (1.84× the 457-URL sitemap). The founder's
+  robots-tester check is no longer needed. Watch `code_2xx` (533, above the
+  sitemap): Bing now fetches `/app/?` URLs, which #488's noindex should keep
+  out of `in_index`.
+- **C1 — AMBER watch A1: `/revolut-sql-interview/` on Google.** Impressions
+  went from ~7 a day to ~2 a day from 11-26, and clicks from 4 to 0 week on
+  week. This predates #518 (12-04), and the page is clean live. Re-read on
+  12-18 with #518's day-14 read; no change before then (SEO-loop rule 4).
+- **Not an anomaly:** Google's 12-03 impressions (10,281) were a one-day
+  spike on anonymised queries. Read the impression line around 12-03, never
+  across it.
+
+## SEO sentinel S1, 2026-12-07
+
+Read: `docs/reads/seo-sentinel-2026-12.md` (run 7).
+
+- **C1 — AMBER watch A3: Bing has not crawled the Capital One pair since
+  September.** `/capital-one-sql-interview/` was last crawled 09-20 and
+  `/blog/capital-one-codesignal-data-analyst-assessment/` 09-07.
+  - The API submitter sent both on 10-19, 11-02 and 11-23, and Bing did
+    not come back.
+  - `bing_stats` has had no row for either since 10-02.
+  - On Google the pair took 72 clicks in 28 days.
+  - Today's Monday submit sends them again. If `bing_url_status.last_crawled`
+    has not moved by 12-10, the founder makes a by-hand Bing URL Inspection
+    request for the two. Make no page change for it.
+- **C1 — Bing RED, still easing.** `in_index` is 836 (1.83×) and
+  `blocked_by_robots` is 815. `code_2xx` rose 533 → 549 while `in_index`
+  fell, so #488's noindex on `/app/?` is honoured.
+- **C1 — small:** `bing_crawl_daily` has no 12-04 row (12-03 and 12-05
+  exist). Look at `scripts/bing/fetch.mjs` only if a gap repeats.
 
 ## Funnel findings — B1, 2026-11-22 (docs/reads/funnel-2026-11-22.md)
 
@@ -844,6 +925,56 @@ touch them.
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
 
+## Errors — A3, 2026-12-06 (docs/reads/errors-2026-12-06.md)
+
+- **A3-10. A renewal in Stripe's retry gets the Pro modal, not the fix
+  link.**
+  - `users.data.billingIssue` (M-01) is written only on the
+    `customer.subscription.updated` transition into `past_due`.
+  - Both past_due transitions since M-01 (11-23, 11-24) came before the
+    11-25 webhook deploy. So the field is on 0 rows, and
+    `billing_issue_shown` has never fired.
+  - On 12-05, the $29 monthly customer in retry (3rd failure, next attempt
+    12-11) opened the modal 8 times and started two new Checkout Sessions.
+    They abandoned both. A new subscription bought this way can leave two
+    subscriptions, the A3-4 shape.
+  - Proposal: `stripe-webhook` also writes `billingIssue`, when it is
+    missing, on `invoice.payment_failed` with `billing_reason
+    subscription_cycle`.
+  - This is the money path: rule 6d, hold for the founder, then deploy.
+  - FOUNDER today: send that customer the open invoice's hosted link.
+- **Save events logged as `guest` (fixed in #573, awaiting A1/A0).** The
+  save-refused listener kept the first render's closure. All 11
+  `save_refused` / `save_recovered` rows since 09-22 carry username
+  `guest`. The 12-06 refusals (three stale tabs of one new account) were
+  recovered with nothing lost.
+- **A4 (feedback, day-2 prompt, guest, 1 solve):** the person dislikes the
+  UX.
+  - The background is too dark.
+  - Too many header rows sit on top.
+  - The Browse page is too cluttered to navigate.
+  - No contact given. A4 to weigh it against DESIGN.md.
+- **A3-9:** 3 of 5 `streak_save` sends on 12-05 went at 18:00 UTC to
+  non-UTC zones (#546 not deployed). **A3-2:** a tenth timeout (12-05
+  11:33; the person got through on a resubmit).
+
+## Errors — A3, 2026-12-05 (docs/reads/errors-2026-12-05.md)
+
+- **A3-9 continued (#546 not deployed):** on 12-04, 4 of 8 `streak_save`
+  sends went at 18:00 UTC to non-UTC zones (2 Chicago at noon, 2 India at
+  23:30). FOUNDER: `supabase functions deploy streak-reminder`.
+- **A3-4 step 3 has resolved itself:** the customer came back on 12-04 and
+  paid $9 monthly on a new subscription, after one at-checkout decline,
+  which sent no mail. FOUNDER: in Stripe, cancel the old 11-17 trial
+  subscription and void its open 11-24 invoice if they are still open, so
+  the customer does not hold two subscriptions.
+- **A3-2:** a ninth timeout in 8 days (12-04 10:57, through on a resubmit).
+  The index is still missing.
+- **Measurement papercut:** `pro_checkout_clicked.trial` records the
+  client's request (`wantsTrial`, flag-based). It does not record what the
+  modal offered or what the server applied. A read of offered trials must
+  use `pro_modal_shown.trialOffered`.
+
 ## Errors — A3, 2026-12-04 (docs/reads/errors-2026-12-04.md)
 
 - **A3-9. `streak-reminder` mails ~30% of people at the wrong hour.**
@@ -989,6 +1120,26 @@ touch them.
   the rest below it; read `day2` rows for the same theme before building.
   E1's reply says it is "on my list"; when it ships, E1 drafts the "you
   asked, it's live" note.
+- **FB-2026-12-06-1. "Got the offer?" sets `hired` on one press, and a
+  person who had no offer was switched to First 90 Days.** Screen: Coach
+  (`renderGotTheJobLink`, `setHiredStatus('coach_link')`). A returning
+  payer pressed it on 12-04, bought Pro three minutes later, and on 12-05
+  answered the founder's congratulations: no offer yet, still looking. A
+  second person pressed it on 12-05; unverified. The press swaps the
+  Coach's front card and the intent with no confirmation, and the founder's
+  outward note read it as fact. Start (B5 / A4, dark flag): one confirming
+  step ("Congratulations — did you accept an offer?" yes / not yet), and
+  read `post_hire_status_set {status: hired}` against `interview_outcome {passed}`
+  before trusting the status anywhere outward. E1's rule from today: never
+  congratulate on `hired` alone; ask. E1's reply says it is "on my list";
+  when it ships, E1 drafts the "you asked, it's live" note.
+- **FB-2026-12-06-2. Clutter, second voice: dark background, too many
+  headers, a cluttered Browse page.** `day2` feedback (row 31, guest,
+  job-ready, screen `guide`, 1 solve): the background is too dark, the top
+  has too many headers, the Browse page is too cluttered to navigate. Same
+  theme as `FB-2026-12-04-1` from a different screen four days later; fold
+  into that item's work (A4), and check the header stack (status strip,
+  tabs, banners) on a 1470-wide laptop. No contact, no reply.
 
 ## E1, 2026-11-30 — an outward-email cap that does not hold
 
@@ -1104,6 +1255,39 @@ Every competitor fact cited must come from that read (URL + date).
    `claude-sonnet-5-5`. The dollars are only in the Anthropic console: the
    founder checks the month's spend against the $10 cap there — at this
    volume on this model the cap may be close.
+6. **A guest's trial pays onto the guest row after the person signs in to
+   an account** (found 2026-12-07 by the A0 review of #454; residual, not
+   fixed there or in the renewal-idempotency PR). A guest who starts a trial
+   gets `stripeCustomerId` on the guest row
+   (`supabase/functions/stripe-webhook/index.ts:305,446`). If the person then
+   signs in to an EXISTING account, `mergeGuestIntoAccount`
+   (`src/app.jsx:20404-20416`) keeps the account's money
+   (`src/utils/progress-merge.js:136-145`) and `sq_save_user` keeps the
+   account row's own server keys, `stripeCustomerId` among them
+   (`supabase/migrations/20261122130000_billing_issue_server_owned.sql:90-99,229-235`),
+   so the account never gets the customer id. (A NEW registration copies
+   it through `p_carry_pro_from`, lines 117-143, and `pickCustomerRow`
+   then prefers the account — that path is fine.) On day 7 the charge's
+   lookup (`index.ts:108`, `customer-row.ts:31`) finds only `guest_xxx`:
+   the matched branch extends Pro on the guest row (`index.ts:585-595`)
+   while the person, signed in as the account, stays free, and writes the
+   applied `pro_purchase_completed {after_trial: true}` under the guest
+   username (`index.ts:601`). `distinctPayerKeys`
+   (`src/utils/purchase-funnel.js:70-98`) keys an applied row by username
+   alone, so the person is counted as `guest_xxx` — and twice if the
+   account also carries an applied money row. Renewals follow the guest row
+   for the subscription's life.
+   **Fix direction:** move the plan with the person at sign-in, server-side
+   and proven by the guest secret: a `sq_save_user` existing-row branch (or a
+   small `sq_claim_guest_plan` RPC) that, given `p_carry_pro_from` +
+   `p_carry_token` for a paid `guest_*` row, copies `plan_keys` (including
+   `stripeCustomerId`) onto the account when the account holds no paid plan
+   of its own, and clears them on the guest row; `mergeGuestIntoAccount`
+   passes `carryProFrom` like the register path does. Then the webhook's
+   existing guest-loses rule in `pickCustomerRow` does the rest. A one-off
+   read first: `users` rows `guest_*` with `stripeCustomerId` and an
+   account that merged them (`guest_progress_merged.account`), to size it
+   and repair any already split.
 
 ## P1 — the pages that bring buyers
 
