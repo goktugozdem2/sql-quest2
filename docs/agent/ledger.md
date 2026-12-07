@@ -27,6 +27,62 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### the interviewer's follow-up: a second question after a correct answer (`challengeFollowUps`, builder 2026-12-07)
+
+- **Claimed** 2026-12-07 · **Ships dark** (`challengeFollowUps: false`,
+  flag-queue row 29; off = nothing runs, by test) · **Live** on the merge of
+  its flip PR (not a money flag: no price, plan, trial or gate) · **Read**
+  flip + 56 days, or earlier once 10 people have been shown step 1.
+- **Change.** After a correct Submit on 362 ("Dispute Rate per Merchant,
+  Last 30 Days", the Stripe set, one of the Stripe view's free three), one
+  inline card under the verdict: "Follow-up from the interviewer", 1 of 2.
+  Step 1: keep the 5-charge rule and drop merchants under $250 of
+  succeeded November volume (a condition on a SUM, so HAVING). Step 2: the
+  new leader, Copperleaf Books, by month over the whole ledger — the rate
+  jumps in November (0 disputes on 15 charges before, 2 on 8 then). The
+  editor keeps the correct query; while a step is open Submit grades it
+  with `resultsMatch` against a pinned reference and a miss shows the
+  existing diagnosis (`diagnoseResult` headline + `primaryHint`); the
+  original Expected Output is hidden while a step is open. The query last
+  accepted, sent again unchanged, is not graded and counts nothing ("Change
+  your query for the follow-up"). Off in PostgreSQL mode. The steps, card
+  and grading call load on demand as public/follow-ups.js (only after a
+  correct 362 Submit with the flag on); app.js carries ~0.3 kB of it. A
+  follow-up is not a solve: no attempt, XP, streak or free-quota use. Events
+  `followup_shown` / `followup_submitted` / `followup_completed`
+  ({challengeId, step}). src/utils/challenge-follow-ups.js;
+  tests/challenge-follow-ups.test.js.
+- **Why.** FB-2026-11-29-2: a paying user preparing for Stripe asked for
+  follow-ups once the query is right — a business constraint, an anomaly
+  to explain (docs/reads/customer-voice-2026-11-29.md; B6 run 1 item 10).
+  BACKLOG suggested 280; the anchor is 362 instead because 280 is in the
+  Capital One set on the issuer ledger, and 362 is the same shape in the
+  Stripe set she would open.
+- **Metric** `followup_reach` (metrics.md). **Primary:** shown step 1 →
+  any follow-up submit within 24 h (attempt share). "Shown" is "opened":
+  the solve can put the milestone modal or the signup prompt over the
+  card, so a low share is read split by those first (metrics.md traps). **Secondary:** shown →
+  step 1 completed; shown → both completed.
+- **Baseline** 0 — the card does not exist. Reach is the anchor's
+  traffic: 362 was opened by 3 people and solved by 0 from 12-04 to 12-07
+  (bots and internal accounts out); 280 had 12 openers and 0 solves in the
+  30 days to 12-07.
+- **Target** of people shown step 1, ≥ 50% submit at least once, and
+  ≥ 25% finish both steps.
+- **Falsification, stated in advance:**
+  - 5 or more shown and at most 1 of them submits → nobody wants the
+    second question in this form; flag off, MISS.
+  - ≥ 10 shown, attempt share ≥ 50% and ≥ 25% finish → HIT: add follow-ups
+    to the next anchors (the Capital One and Revolut sets' rate questions)
+    in a new PR with its own claim.
+  - In between → FLAT; keep it on one anchor, read again at 20 shown.
+  - Under 5 shown at flip + 56 days → `UNREADABLE`, never FLAT: the
+    bottleneck is that almost nobody solves 362, and the next work is
+    reach (a second anchor on a busier challenge), not this card.
+- **Confounds** none on the same surface: the card appears only after a
+  correct 362 Submit. `stripeInterviewSet` (on 12-04) changes who reaches
+  362; read the counts, not a trend.
+
 ### the first challenge's banner runs the query (`firstRunBannerRun`, desktop A/B, builder 2026-12-07)
 
 - **Claimed** 2026-12-07 · **Shipped** dark on merge (`firstRunBannerRun:

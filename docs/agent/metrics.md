@@ -6945,3 +6945,83 @@ from feedback
 where context->>'kind' = 'interview_debrief' and created_at >= :from
 order by created_at;
 ```
+
+## `followup_reach`
+
+**Of the people the interviewer's follow-up is shown to, how many try it —
+and how many finish both steps?** Defined 2026-12-07 in the PR that adds
+the card (`challengeFollowUps`, dark; FB-2026-11-29-2), before any data.
+
+Events (src/app.jsx; pure half src/utils/challenge-follow-ups.js), each
+with `challengeId` and `step` (1 or 2):
+- `followup_shown {challengeId, step}` — step 1 when a correct Submit on
+  the anchor (362) opens the card; step 2 when step 1 is answered right.
+  A correct re-submit while the follow-up is open or finished does not
+  fire it again; reopening the challenge resets it, so a person can be
+  shown step 1 more than once — count people, not rows.
+- `followup_submitted {challengeId, step, correct, kind}` — every graded
+  answer; `kind` is the diagnosis kind on a miss (`row_count`,
+  `cell_values`, `runtime_error`, …), null when right. A Submit of the
+  query that was last accepted (the solve's, or the previous step's),
+  equal up to whitespace and a trailing semicolon, is NOT graded and sends
+  nothing — the card says "Change your query for the follow-up" (review
+  of #605: a double-click after the solve read as a wrong attempt).
+- `followup_completed {challengeId, step, final}` — a step answered right;
+  `final: true` on the last step.
+
+**Primary — attempt share:** people with `followup_shown {step: 1}` who
+have any `followup_submitted` on the same challenge within 24 h of it,
+over people shown step 1. People = `coalesce(aid, username)`.
+**Secondary:** shown step 1 → `followup_completed {step: 1}`; shown step 1
+→ `followup_completed {final: true}`; median submits per completed step
+(from `followup_submitted`).
+**Guardrail (counts, not a rate at this n):** people shown step 1 who solve
+another challenge within 24 h, against 362's solvers in the same window
+who were never shown it (none before the flip; read it as counts).
+
+Traps:
+- n is tiny by construction: the card exists on one challenge. 362 was
+  opened by 3 people and solved by 0 from 12-04 (the Stripe set's flip) to
+  12-07 (bots and internal accounts out). Report counts; under 5 people
+  shown step 1, the rate is UNREADABLE, never FLAT.
+- A follow-up is not a solve: it writes no `challenge_solved`, no attempt
+  and no XP. Never add `followup_completed` to a solve count, and never
+  read a 362 solve-through change as the card's (the card appears after
+  the solve).
+- `followup_shown` fires when the state opens (step 1: once
+  public/follow-ups.js has loaded after the solve), which renders the card
+  under the verdict. It is NOT a seen-on-screen event: the same correct
+  Submit can open the first-solve milestone (Pro) modal, the signup prompt
+  or the intent ask over the page, and the card is then behind it. Read
+  "shown" as "opened"; if the attempt share looks low, split shown people
+  by whether `pro_modal_shown` / `signup_prompt_shown` fired within a
+  minute of it before concluding anything. A Run does not hide the card;
+  leaving the challenge, Skip and PostgreSQL mode do.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, event, created_at,
+         (metadata #>> '{}')::jsonb m
+  from pro_events
+  where username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+    and created_at >= :from and created_at < :to + interval '1 day'
+    and event in ('followup_shown', 'followup_submitted', 'followup_completed')
+),
+shown as (
+  select pid, m->>'challengeId' cid, min(created_at) at
+  from ev where event = 'followup_shown' and m->>'step' = '1' group by 1, 2
+)
+select s.cid,
+       count(distinct s.pid) as shown_step1,
+       count(distinct s.pid) filter (where exists (
+         select 1 from ev e where e.pid = s.pid and e.event = 'followup_submitted'
+           and e.m->>'challengeId' = s.cid and e.created_at between s.at and s.at + interval '24 hours')) as attempted,
+       count(distinct s.pid) filter (where exists (
+         select 1 from ev e where e.pid = s.pid and e.event = 'followup_completed'
+           and e.m->>'challengeId' = s.cid and e.m->>'step' = '1')) as completed_step1,
+       count(distinct s.pid) filter (where exists (
+         select 1 from ev e where e.pid = s.pid and e.event = 'followup_completed'
+           and e.m->>'challengeId' = s.cid and e.m->>'final' = 'true')) as completed_all
+from shown s group by s.cid;
+```

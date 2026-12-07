@@ -115,6 +115,7 @@ import { buildWeeklyReport, detectMilestones, getIsoWeekStart, formatDate as for
 import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory } from './utils/mock-interview.js';
 import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
+import { FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS } from './utils/challenge-follow-ups.js';
 import { CHALLENGE_LEFT_EVENT, startOpen, noteTyped, noteFlag, leaveHowForView, shouldSendLeft, markSent, challengeLeftPayload } from './utils/challenge-left.js';
 
 // 2026-09-12 (founder's cleanup item 12): the sector deep-link parameter is
@@ -1380,6 +1381,18 @@ const FOUNDATIONS_ROADMAP_LESSONS = {
       'LIMIT keeps the result easy to inspect.',
     ],
   },
+};
+
+// The follow-ups bundle (public/follow-ups.js), injected on demand — only
+// after a correct Submit on an anchor challenge with `challengeFollowUps` on —
+// then `withApi` runs with its API. A failed load does nothing (no card, no
+// event); the next solve tries again.
+const withFollowUps = (withApi) => {
+  if (window.SQLQuestFollowUps) return withApi(window.SQLQuestFollowUps);
+  const el = document.createElement('script');
+  el.src = '/follow-ups.js';
+  el.onload = () => window.SQLQuestFollowUps && withApi(window.SQLQuestFollowUps);
+  document.head.appendChild(el);
 };
 
 const getFoundationPracticeExercises = (lessonId) => FOUNDATION_PRACTICE_BY_LESSON[String(lessonId)] || [];
@@ -8429,6 +8442,10 @@ function SQLQuest() {
   // Populated by diagnoseResult() in submitChallenge's failure branch; cleared
   // on challenge open and successful submits. See src/utils/diagnose.js.
   const [challengeDiagnosis, setChallengeDiagnosis] = useState(null);
+  // The interviewer's follow-up after a correct answer (`challengeFollowUps`,
+  // dark): null unless the flag is on — only openFollowUpAfterSolve and the
+  // follow-ups bundle (through followUpCtx, reached only behind the flag) set it.
+  const [followUp, setFollowUp] = useState(null);
   // Collapse state for the wrong-answer diagnostic panel — Murat feedback:
   // the full panel (headline + details + hints + preview table) eats too
   // much vertical space, especially on smaller screens. Click the header
@@ -24276,6 +24293,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     }
     setShowChallengeSkills(false); // reset to hidden on new challenge so students always get think-first time
     setChallengeDiagnosis(null);
+    setFollowUp(null);
     setShowInlineAiHelp(false);
     setInlineAiMessages([]);
     inlineSilentAnsweredRef.current = 0;
@@ -25454,6 +25472,36 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser, dbReady, isSessionLoading]);
 
+  // ── Progressive follow-ups (FB-2026-11-29-2, `challengeFollowUps`, dark) ──
+  // After a correct Submit on an anchor challenge (362), the interviewer's next
+  // question, in a card under the verdict; the editor keeps the correct query.
+  // The steps, the card and the grading call live in public/follow-ups.js
+  // (src/follow-ups/entry.jsx), injected only here, after such a solve — out
+  // of app.js for its budget. Graded by resultsMatch against a pinned
+  // reference, explained by diagnoseResult, and NOT a solve: no attempt, XP,
+  // streak or quota (src/utils/challenge-follow-ups.js; guards
+  // tests/challenge-follow-ups.test.js). Flag off, or PostgreSQL mode: nothing
+  // below runs.
+  const followUpsOn = () => ftbFlag(FOLLOW_UP_FLAG) && !pgActive;
+  // A step waits for an answer on this challenge (same rule as followUpOpen in
+  // the util, which the tests pin; inlined for the app.js budget).
+  const isFollowUpOpen = () => followUpsOn() && !!followUp && !followUp.done && followUp.challengeId === currentChallenge?.id;
+  const openFollowUpAfterSolve = (challenge, base) => {
+    if (!followUpsOn() || !FOLLOW_UP_ANCHORS.includes(challenge?.id)) return;
+    withFollowUps(api => {
+      const next = api.start(challenge.id, followUp, base, trackActivationEvent);
+      if (next) setFollowUp(next);
+    });
+  };
+  // Everything the bundle may touch, for the card and for Submit: the
+  // follow-up's own state, "Your Output", the tracker, the app's grader and
+  // diagnosis. Nothing that records a solve, an attempt, XP or quota.
+  const followUpCtx = () => ({
+    state: followUp, setState: setFollowUp, lang, query: challengeQuery, db,
+    track: trackActivationEvent, compare: resultsMatch, diagnose: diagnoseResult, hint: primaryHint,
+    show: (user) => { setChallengeResult(user); setChallengeRunAt(Date.now()); setChallengeRunMs(null); },
+  });
+
   const runChallengeQuery = () => {
     if (pgActive) { runChallengeQueryPg(false); return; }
     if (!db) return;
@@ -25614,6 +25662,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
 
   const submitChallenge = () => {
     if (pgActive) { runChallengeQueryPg(true); return; }
+    // An open follow-up takes Submit (flag off: never open).
+    if (isFollowUpOpen()) { window.SQLQuestFollowUps?.answer(followUpCtx()); return; }
     // Submit on the empty editor of a first-time opener runs the starter the
     // way Run does — shown, not graded (a SELECT * would be marked wrong
     // before the person has written a line). 2026-11-22.
@@ -25724,6 +25774,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         armOneLayerAtSolve(currentChallenge.id);
         pathLayerAtSolve();
         addToHistory(challengeQuery, true, `challenge #${currentChallenge.id} ✓`);
+        openFollowUpAfterSolve(currentChallenge, challengeQuery);
         // First-session warm-up momentum: count distinct challenges solved
         // this session (re-solves don't inflate the goal). Fire an event the
         // first time the session hits the 3-solve buyer threshold so §11 can
@@ -41368,6 +41419,11 @@ RULES:
                     </div>
                   )}
 
+                  {/* The interviewer's follow-up (`challengeFollowUps`, dark):
+                      one card under the verdict, independent of the verdict
+                      panel so a Run does not hide it. Flag off: never rendered. */}
+                  {followUpsOn() && followUp?.challengeId === currentChallenge.id && window.SQLQuestFollowUps?.card(React.createElement, followUpCtx())}
+
                   {/* The one question no other signal can answer: is this
                       challenge badly written, or honestly hard? Solve rates
                       and error counts look identical in both cases, so without
@@ -41791,7 +41847,10 @@ RULES:
                        spec. The expected-output table is reference material the
                        student consults WHILE writing, so a short scroll-down is
                        fine — better than a long scroll-down before they type. */}
-                  {challengeExpected.rows.length > 0 && (
+                  {/* While a follow-up step is open, the expected rows shown are
+                      the ORIGINAL question's — hidden, so they are not read as
+                      the follow-up's target (flag off: never open). */}
+                  {challengeExpected.rows.length > 0 && !isFollowUpOpen() && (
                     <div className="bg-black/30 rounded-xl border border-blue-500/30 p-4" data-onboarding="expected">
                       <h3 className="font-bold mb-3 text-blue-300">📋 {i18n_t('practice', 'expectedOutput', { n: challengeExpected.rows.length })}</h3>
                       <div className="overflow-auto max-h-48">

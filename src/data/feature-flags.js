@@ -852,6 +852,23 @@ window.FEATURE_FLAGS = {
     // pages (the Stripe page — hero, topic sentence, first screen, FAQ — and
     // llms.txt are written from this value; tests read it, so they stay green).
     stripeInterviewSet: true,
+
+    // ── Progressive follow-ups after a correct answer (2026-12-07) ────────
+    // FB-2026-11-29-2 (a paying user preparing for Stripe; B6 run 1 item 10).
+    // After a correct Submit on challenge 362 (the Stripe set's dispute rate
+    // per merchant), one inline card under the verdict, "Follow-up from the
+    // interviewer": step 1 adds a $250 minimum-volume rule, step 2 asks in
+    // which month the new leader's rate jumped. The editor keeps the correct
+    // query; Submit grades the open step with resultsMatch against a pinned
+    // reference and explains a miss with the existing diagnosis; the
+    // unchanged solving query is not graded. Steps and card load on demand
+    // (public/follow-ups.js); off in PostgreSQL mode. Not a
+    // solve: no attempt, XP, streak or free-quota use. No price, plan, trial
+    // or gate. DARK on merge — flag-queue row 29. Off = nothing runs (by
+    // test). src/utils/challenge-follow-ups.js; events followup_shown /
+    // followup_submitted / followup_completed; ledger "the interviewer's
+    // follow-up"; metric followup_reach.
+    challengeFollowUps: false,
   },
 };
 
