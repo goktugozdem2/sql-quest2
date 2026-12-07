@@ -18,7 +18,7 @@ describe('starter hint ↔ runnable SQL', () => {
 describe('the app: Run and Submit on the empty editor run the starter, never grade it', () => {
   const app = fs.readFileSync(new URL('../src/app.jsx', import.meta.url), 'utf8');
   const run = app.slice(app.indexOf('const runChallengeQuery = () => {'), app.indexOf('const submitChallenge = () => {'));
-  const submit = app.slice(app.indexOf('const submitChallenge = () => {'), app.indexOf('const submitChallenge = () => {') + 600);
+  const submit = app.slice(app.indexOf('const submitChallenge = () => {'), app.indexOf('const submitChallenge = () => {') + 1500); // wide enough for the guards ahead of it (lazy datasets, follow-ups)
   it('the hint is built by starterHintFor', () => {
     expect(app).toMatch(/setChallengeStarterHint\(starterHintFor\(mainTable\)\);/);
   });
