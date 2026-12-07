@@ -860,7 +860,9 @@ window.FEATURE_FLAGS = {
     // interviewer": step 1 adds a $250 minimum-volume rule, step 2 asks in
     // which month the new leader's rate jumped. The editor keeps the correct
     // query; Submit grades the open step with resultsMatch against a pinned
-    // reference and explains a miss with the existing diagnosis. Not a
+    // reference and explains a miss with the existing diagnosis; the
+    // unchanged solving query is not graded. Steps and card load on demand
+    // (public/follow-ups.js); off in PostgreSQL mode. Not a
     // solve: no attempt, XP, streak or free-quota use. No price, plan, trial
     // or gate. DARK on merge — flag-queue row 29. Off = nothing runs (by
     // test). src/utils/challenge-follow-ups.js; events followup_shown /

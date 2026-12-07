@@ -1,5 +1,7 @@
 // Progressive follow-ups after a correct answer (FB-2026-11-29-2, 2026-12-07).
-// Pure half: src/utils/challenge-follow-ups.js. Wiring: src/app.jsx.
+// Pure half: src/utils/challenge-follow-ups.js. Steps and copy:
+// src/data/challenge-follow-ups.js. The lazy bundle (card + submit):
+// src/follow-ups/entry.jsx → public/follow-ups.js. Wiring: src/app.jsx.
 //
 // What this file holds the feature to:
 //   - every step's pinned reference runs on the anchor's dataset (the app's
@@ -17,9 +19,11 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import Database from 'better-sqlite3';
 import {
-  FOLLOW_UP_FLAG, MAX_FOLLOW_UP_STEPS, followUpCopy, followUpsFor, startFollowUp,
-  followUpOpen, followUpStep, gradeFollowUp, advanceFollowUp, stepText,
+  FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS, MAX_FOLLOW_UP_STEPS, followUpCopy, followUpsFor, startFollowUp,
+  followUpOpen, followUpStep, gradeFollowUp, advanceFollowUp, stepText, sameQuery, submitFollowUpStep,
 } from '../src/utils/challenge-follow-ups.js';
+import { FOLLOW_UPS, FOLLOW_UP_COPY } from '../src/data/challenge-follow-ups.js';
+import { followUpsApi } from '../src/follow-ups/entry.jsx';
 import { resultsMatch } from '../src/utils/grade.js';
 import { diagnoseResult, primaryHint } from '../src/utils/diagnose.js';
 import { companySetFreeIds } from '../src/utils/free-tier-boundary.js';
@@ -30,13 +34,11 @@ const FLAGS = readFileSync(here('../src/data/feature-flags.js'), 'utf8');
 
 const sb = { window: { challengesData: [] }, console: { log() {} } };
 vm.createContext(sb);
-for (const f of ['payments-data.js', 'sector-challenges.js', 'challenge-companies.js', 'challenge-follow-ups.js']) vm.runInContext(readFileSync(here(`../src/data/${f}`), 'utf8'), sb);
+for (const f of ['payments-data.js', 'sector-challenges.js', 'challenge-companies.js']) vm.runInContext(readFileSync(here(`../src/data/${f}`), 'utf8'), sb);
 const bank = sb.window.sectorChallengesData;
 const anchor = bank.find(c => c.id === 362);
-const FOLLOW_UPS = sb.window.challengeFollowUpsData;
 const cfg = FOLLOW_UPS[362];
 const REG = FOLLOW_UPS;
-const FOLLOW_UP_COPY = sb.window.challengeFollowUpCopy;
 
 // The app's table rule: a column's type is the first row's value.
 const db = new Database(':memory:');
@@ -52,6 +54,7 @@ const exec = (sql) => {
     return { columns: st.columns().map(c => c.name), rows: st.raw().all(), error: null };
   } catch (e) { return { columns: [], rows: [], error: e.message }; }
 };
+const run = (sql) => exec(sql);
 const grade = (step, sql) => gradeFollowUp({ step, user: exec(sql), expected: exec(step.reference), query: sql, compare: resultsMatch, diagnose: diagnoseResult, hint: primaryHint });
 
 const [S1, S2] = cfg.steps;
@@ -72,10 +75,15 @@ describe('the anchor: 362, the Stripe set\'s dispute rate per merchant', () => {
     expect(without).not.toBe(S1.reference);
     expect(exec(without).rows).toEqual(exec(anchor.solution).rows);
   });
-  it('rides in data.js (after the bank), not app.js', () => {
-    const files = readFileSync(here('../scripts/data-files.js'), 'utf8');
-    expect(files.indexOf("'challenge-follow-ups.js'")).toBeGreaterThan(files.indexOf("'sector-challenges.js'"));
+  it('rides in public/follow-ups.js only — not in app.js, not in data.js', () => {
+    expect(readFileSync(here('../scripts/data-files.js'), 'utf8')).not.toContain('challenge-follow-ups');
+    expect(APP).not.toMatch(/from ['"][^'"]*(data\/challenge-follow-ups|follow-ups\/entry)/);
     expect(APP).not.toContain('Copperleaf Books');
+    expect(readFileSync(here('../package.json'), 'utf8')).toContain('vite build --config vite.follow-ups.config.js');
+    expect(readFileSync(here('../vite.follow-ups.config.js'), 'utf8')).toContain("fileName: () => 'follow-ups.js'");
+    // The app knows only the anchors, and they are the steps' own keys.
+    expect(FOLLOW_UP_ANCHORS).toEqual(Object.keys(FOLLOW_UPS).map(Number));
+    expect(APP).toContain("el.src = '/follow-ups.js';");
   });
   it('only 362 has follow-ups, and no anchor has more than two steps', () => {
     expect(Object.keys(FOLLOW_UPS)).toEqual(['362']);
@@ -159,6 +167,20 @@ describe('step 2 — the anomaly: in which month did the rate jump?', () => {
       expect(g.line).toBeTruthy();
     });
   }
+  it('the prompt says every month, no minimums — in both languages', () => {
+    expect(S2.ask).toMatch(/every month/);
+    expect(S2.ask).toMatch(/no minimums/);
+    expect(S2.ask_tr).toMatch(/minimum yok/);
+  });
+  it('fails: step 1\'s $250 minimum carried over to months (September and October drop) — with a diagnosis', () => {
+    const sql = `SELECT ${MONTHLY} ${BASE} WHERE c.status = 'succeeded' AND m.name = 'Copperleaf Books' GROUP BY month HAVING SUM(c.amount) >= 250 ORDER BY month`;
+    expect(exec(sql).error).toBeNull();
+    expect(exec(sql).rows).toHaveLength(1);
+    const g = grade(S2, sql);
+    expect(g.correct).toBe(false);
+    expect(g.kind).toBeTruthy();
+    expect(g.line).toBeTruthy();
+  });
   it('a query that does not run is a runtime_error, not a crash', () => {
     const g = grade(S2, 'SELECT month FROM nowhere');
     expect(g.correct).toBe(false);
@@ -204,7 +226,8 @@ describe('the words', () => {
 describe('the state', () => {
   const ON = { flagOn: true, challengeId: 362, registry: REG };
   it('starts at step 1 of 2 on the anchor when the flag is on', () => {
-    expect(startFollowUp(ON)).toEqual({ challengeId: 362, step: 1, total: 2, result: null, done: false });
+    expect(startFollowUp(ON)).toEqual({ challengeId: 362, step: 1, total: 2, result: null, done: false, base: '' });
+    expect(startFollowUp({ ...ON, base: 'SELECT 1' }).base).toBe('SELECT 1');
   });
   it('flag off — or anything but true — starts nothing and reports nothing open', () => {
     for (const flagOn of [false, undefined, null, 'true', 1]) {
@@ -246,61 +269,177 @@ describe('the state', () => {
   });
 });
 
+describe('one Submit, start to finish (review of #605: the unchanged re-Submit)', () => {
+  const ARGS = { registry: REG, run, compare: resultsMatch, diagnose: diagnoseResult, hint: primaryHint };
+  const open = () => startFollowUp({ flagOn: true, challengeId: 362, registry: REG, base: anchor.solution });
+  it('the query that solved the challenge, sent again (a double-click, Ctrl+Enter), is not graded and sends nothing', () => {
+    const s = open();
+    for (const q of [anchor.solution, `  ${anchor.solution.replace(/ /g, '\n  ')} ;`]) {
+      const out = submitFollowUpStep({ ...ARGS, state: s, query: q });
+      expect(out.events).toEqual([]);
+      expect(out.user).toBeNull();
+      expect(out.next.result).toEqual({ unchanged: true, step: 1 });
+      expect(out.next.step).toBe(1);
+    }
+  });
+  it('whitespace and a trailing semicolon do not make a query different; anything else does', () => {
+    expect(sameQuery('SELECT a\n  FROM t;', 'SELECT a FROM t')).toBe(true);
+    expect(sameQuery('SELECT a FROM t', 'SELECT b FROM t')).toBe(false);
+  });
+  it('a changed wrong query is graded: followup_submitted {correct:false} and the diagnosis', () => {
+    const wrong = anchor.solution.replace('HAVING COUNT(*) >= 5', 'HAVING COUNT(*) >= 6');
+    const out = submitFollowUpStep({ ...ARGS, state: open(), query: wrong });
+    expect(out.events).toEqual([['followup_submitted', { challengeId: 362, step: 1, correct: false, kind: out.next.result.kind }]]);
+    expect(out.next.result.kind).toBeTruthy();
+    expect(out.user.rows.length).toBeGreaterThan(0);
+  });
+  it('a right answer moves on, sends submitted + completed + the next shown, and becomes the new unchanged query', () => {
+    const out = submitFollowUpStep({ ...ARGS, state: open(), query: S1.reference });
+    expect(out.events.map(e => e[0])).toEqual(['followup_submitted', 'followup_completed', 'followup_shown']);
+    expect(out.events[1][1]).toEqual({ challengeId: 362, step: 1, final: false });
+    expect(out.events[2][1]).toEqual({ challengeId: 362, step: 2 });
+    expect(out.next.step).toBe(2);
+    expect(out.next.base).toBe(S1.reference);
+    const again = submitFollowUpStep({ ...ARGS, state: out.next, query: S1.reference });
+    expect(again.events).toEqual([]);
+    const last = submitFollowUpStep({ ...ARGS, state: out.next, query: S2.reference });
+    expect(last.next.done).toBe(true);
+    expect(last.events[1]).toEqual(['followup_completed', { challengeId: 362, step: 2, final: true }]);
+  });
+});
+
+describe('the lazy bundle (public/follow-ups.js)', () => {
+  // A React.createElement stand-in: the tree as plain objects, and its text.
+  const h = (type, props, ...children) => ({ type, props: props || {}, children: children.flat(Infinity).filter(c => c !== false && c !== null && c !== undefined) });
+  const text = (n) => (n == null || n === false ? '' : typeof n === 'string' || typeof n === 'number' ? String(n) : n.children.map(text).join(''));
+  const find = (n, pred) => (n && typeof n === 'object' ? (pred(n) ? n : n.children.map(c => find(c, pred)).find(Boolean) || null) : null);
+  const memDb = { exec: (sql) => { const r = exec(sql); if (r.error) throw new Error(r.error); return r.rows.length || r.columns.length ? [{ columns: r.columns, values: r.rows }] : []; } };
+  const ctxFor = (state, extra = {}) => {
+    const calls = { set: [], show: [], track: [] };
+    return {
+      calls,
+      ctx: {
+        state, lang: 'en', query: anchor.solution, db: memDb, compare: resultsMatch, diagnose: diagnoseResult, hint: primaryHint,
+        setState: (v) => calls.set.push(v), show: (v) => calls.show.push(v), track: (...a) => calls.track.push(a), ...extra,
+      },
+    };
+  };
+  it('start sends followup_shown for step 1 through the app\'s tracker; nothing for a non-anchor', () => {
+    const track = [];
+    const s = followUpsApi.start(362, null, anchor.solution, (...a) => track.push(a));
+    expect(s.base).toBe(anchor.solution);
+    expect(track).toEqual([['followup_shown', { challengeId: 362, step: 1 }]]);
+    expect(followUpsApi.start(280, null, '', (...a) => track.push(a))).toBeNull();
+    expect(track).toHaveLength(1);
+  });
+  it('answer: the unchanged query shows "Change your query…" and tracks nothing', () => {
+    const { ctx, calls } = ctxFor(followUpsApi.start(362, null, anchor.solution));
+    followUpsApi.answer(ctx);
+    expect(calls.track).toEqual([]);
+    expect(calls.show).toEqual([]);
+    const card = followUpsApi.card(h, { ...ctx, state: calls.set[0] });
+    expect(text(find(card, n => n.props['data-testid'] === 'follow-up-unchanged'))).toBe(FOLLOW_UP_COPY.en.unchanged);
+    expect(find(card, n => n.props['data-testid'] === 'follow-up-wrong')).toBeNull();
+  });
+  it('answer: a changed query runs on the app\'s db, shows its rows, and tracks the submit', () => {
+    const { ctx, calls } = ctxFor(followUpsApi.start(362, null, anchor.solution), { query: S1.reference });
+    followUpsApi.answer(ctx);
+    expect(calls.show[0].rows).toEqual(exec(S1.reference).rows);
+    expect(calls.track.map(t => t[0])).toEqual(['followup_submitted', 'followup_completed', 'followup_shown']);
+    expect(calls.set[0].step).toBe(2);
+  });
+  it('the card: the step\'s prompt, the wrong line in the error colour, Skip closes it; nothing without copy or state', () => {
+    const s = advanceFollowUp(followUpsApi.start(362, null, ''), { correct: false, kind: 'row_count', line: 'Too many rows', hint: 'Add the rule.' });
+    const { ctx, calls } = ctxFor(s);
+    const card = followUpsApi.card(h, ctx);
+    expect(text(card)).toContain(S1.ask);
+    const wrong = find(card, n => n.props['data-testid'] === 'follow-up-wrong');
+    expect(text(wrong)).toContain('Too many rows');
+    expect(find(wrong, n => /text-\[#FF6B6B\]/.test(n.props.className || ''))).toBeTruthy();
+    find(card, n => n.type === 'button' && text(n) === FOLLOW_UP_COPY.en.skip).props.onClick();
+    expect(calls.set[0]).toMatchObject({ done: true, skipped: true });
+    expect(followUpsApi.card(h, { ...ctx, state: calls.set[0] })).toBeNull();
+    expect(followUpsApi.card(h, { ...ctx, state: null })).toBeNull();
+  });
+  it('returns nothing without copy (guarded before it reads a word)', () => {
+    const src = readFileSync(here('../src/follow-ups/entry.jsx'), 'utf8');
+    const card = src.slice(src.indexOf('  card(h, ctx = {}) {'));
+    const guard = card.indexOf('if (!copy || !state || state.skipped) return null;');
+    expect(guard).toBeGreaterThan(-1);
+    expect(guard).toBeLessThan(card.indexOf('copy.'));
+    expect(followUpCopy(undefined, 'en')).toBeNull();
+  });
+  it('the accent never appears in the card (DESIGN.md)', () => {
+    const src = readFileSync(here('../src/follow-ups/entry.jsx'), 'utf8');
+    expect(src).not.toMatch(/FFE34D|yellow-/i);
+    expect(src).not.toMatch(/red-400/);
+  });
+});
+
 // ── The app ─────────────────────────────────────────────────────────────────
 // The body of `const <name> = (...) => {` up to its closing `\n  };`.
 const body = (name) => {
   const start = APP.indexOf(`  const ${name} = (`);
   expect(start, `${name} is defined`).toBeGreaterThan(-1);
-  const end = APP.indexOf('\n  };\n', start);
-  return APP.slice(start, end);
+  const ends = ['\n  };\n', '\n  });\n'].map(e => APP.indexOf(e, start)).filter(i => i > -1);
+  return APP.slice(start, Math.min(...ends));
 };
+
+const ROUTE = 'if (isFollowUpOpen()) { window.SQLQuestFollowUps?.answer(followUpCtx()); return; }';
+const CARD = '{followUpsOn() && followUp?.challengeId === currentChallenge.id && window.SQLQuestFollowUps?.card(React.createElement, followUpCtx())}';
 
 describe('flag off: nothing runs (source guards on app.jsx)', () => {
   it('ships dark', () => {
     expect(FLAG_LINE()).toBe('challengeFollowUps: false,');
     expect(FOLLOW_UP_FLAG).toBe('challengeFollowUps');
   });
-  it('the flag is read with === true', () => {
+  it('the flag is read with === true, and PostgreSQL mode counts as off', () => {
     expect(APP).toMatch(/const ftbFlag = \(name\) => window\.FF\?\.feature\?\.\(name\) === true;/);
-    expect(APP).toContain('const followUpsOn = () => ftbFlag(FOLLOW_UP_FLAG);');
+    expect(APP).toContain('const followUpsOn = () => ftbFlag(FOLLOW_UP_FLAG) && !pgActive;');
   });
-  it('every function that sets or grades a follow-up reads the flag first', () => {
-    for (const name of ['openFollowUpAfterSolve', 'submitFollowUp', 'skipFollowUp']) {
-      const first = body(name).split('\n')[1].trim();
-      expect(first, name).toMatch(/^if \(!followUpsOn\(\)( \|\| [^)]+)?\) return;$/);
-    }
-    expect(body('isFollowUpOpen')).toMatch(/=> followUpsOn\(\) && followUpOpen\(/);
+  it('the opener reads the flag (and the anchor list) before anything, and the open check starts with the flag', () => {
+    expect(body('openFollowUpAfterSolve').split('\n')[1].trim()).toBe('if (!followUpsOn() || !FOLLOW_UP_ANCHORS.includes(challenge?.id)) return;');
+    expect(APP).toContain('const isFollowUpOpen = () => followUpsOn() && !!followUp && !followUp.done && followUp.challengeId === currentChallenge?.id;');
   });
-  it('setFollowUp is only ever given a value inside those functions; elsewhere only null, and only when a follow-up exists', () => {
-    const inside = ['openFollowUpAfterSolve', 'submitFollowUp', 'skipFollowUp'].map(body);
+  it('the bundle is injected from one place, the opener — so flag off, it never loads', () => {
+    expect(APP.match(/withFollowUps\b/g)).toHaveLength(2); // the definition and the opener
+    expect(body('openFollowUpAfterSolve')).toContain('withFollowUps(api => {');
+  });
+  it('setFollowUp gets a value only in the opener and through followUpCtx; everywhere else, null', () => {
     let rest = APP;
-    for (const b of inside) rest = rest.replace(b, '');
-    const calls = rest.match(/setFollowUp\([^)]*\)/g) || [];
+    for (const b of [body('openFollowUpAfterSolve'), body('followUpCtx')]) rest = rest.replace(b, '');
+    const calls = rest.match(/setFollowUp\b(?!\])[^;\n]*/g) || [];
     expect(calls.length).toBeGreaterThan(0);
     for (const c of calls) expect(c).toBe('setFollowUp(null)');
-    expect(rest).toContain('if (followUp) setFollowUp(null);');
+    expect(body('followUpCtx')).toContain('setState: setFollowUp');
   });
-  it('the card renders only behind the flag, and Submit routes only through isFollowUpOpen', () => {
-    expect(APP).toContain('{followUpsOn() && followUp && followUp.challengeId === currentChallenge.id && !followUp.skipped && renderFollowUpCard()}');
-    expect(APP.match(/renderFollowUpCard\(\)/g)).toHaveLength(1);
-    expect(body('submitChallenge')).toContain('if (isFollowUpOpen()) { submitFollowUp(); return; }');
+  it('followUpCtx is reached only behind the flag: the card and the Submit routing', () => {
+    expect(APP.match(/followUpCtx\(\)/g)).toHaveLength(2);
+    expect(APP).toContain(CARD);
+    expect(body('submitChallenge')).toContain(ROUTE);
     expect(APP).toContain('challengeExpected.rows.length > 0 && !isFollowUpOpen() && (');
   });
-  it('a follow-up opens from one place: the success branch of submitChallenge', () => {
-    expect(APP.match(/openFollowUpAfterSolve\(currentChallenge\)/g)).toHaveLength(1);
+  it('a follow-up opens from one place: the success branch of submitChallenge, with the solving query as its base', () => {
+    expect(APP.match(/openFollowUpAfterSolve\(currentChallenge, challengeQuery\)/g)).toHaveLength(1);
     const submit = APP.slice(APP.indexOf('  const submitChallenge = () => {'));
     const success = submit.indexOf("setChallengeStatus('success');");
-    const call = submit.indexOf('openFollowUpAfterSolve(currentChallenge);');
+    const call = submit.indexOf('openFollowUpAfterSolve(currentChallenge, challengeQuery);');
     expect(success).toBeGreaterThan(-1);
     expect(call).toBeGreaterThan(success);
     expect(call - success).toBeLessThan(600);
   });
+  it('reopening a challenge always clears the follow-up (unconditional reset)', () => {
+    const open = APP.slice(APP.indexOf('  const openChallenge = (challenge, opts = {}) => {'));
+    expect(open.slice(0, open.indexOf('\n  };\n'))).toContain('\n    setFollowUp(null);\n');
+  });
   it('the three events carry challengeId and step', () => {
-    for (const ev of ['followup_shown', 'followup_submitted', 'followup_completed']) {
-      const hits = APP.match(new RegExp(`trackActivationEvent\\('${ev}', \\{[^}]*\\}`, 'g')) || [];
-      expect(hits.length, ev).toBeGreaterThan(0);
-      for (const h of hits) { expect(h, ev).toContain('challengeId'); expect(h, ev).toContain('step'); }
-    }
+    const util = readFileSync(here('../src/utils/challenge-follow-ups.js'), 'utf8');
+    const entry = readFileSync(here('../src/follow-ups/entry.jsx'), 'utf8');
+    expect(util).toContain("['followup_submitted', { ...at, correct: graded.correct, kind: graded.kind }]");
+    expect(util).toContain("['followup_completed', { ...at, final: !!next.done }]");
+    expect(util).toContain("['followup_shown', { challengeId: state.challengeId, step: next.step }]");
+    expect(util).toContain('const at = { challengeId: state.challengeId, step: state.step };');
+    expect(entry).toContain("track('followup_shown', { challengeId, step: next.step })");
   });
 });
 
@@ -310,15 +449,21 @@ describe('not a solve: no quota, no XP, no attempt', () => {
     'setSessionSolvedIds', "'challenge_solved'", 'unlockAchievement', 'setChallengeStatus',
     'setWeaknessTracking', 'completeFirstRun', 'setErrorPatterns',
   ];
-  for (const name of ['openFollowUpAfterSolve', 'submitFollowUp', 'skipFollowUp', 'renderFollowUpCard']) {
-    it(`${name} touches no solve, attempt, XP, streak or quota state`, () => {
+  for (const name of ['openFollowUpAfterSolve', 'followUpCtx']) {
+    it(`${name} hands the bundle no solve, attempt, XP, streak or quota state`, () => {
       const b = body(name);
       for (const f of FORBIDDEN) expect(b, `${name} → ${f}`).not.toContain(f);
     });
   }
+  it('the bundle and the pure half name none of it either', () => {
+    for (const f of ['../src/follow-ups/entry.jsx', '../src/utils/challenge-follow-ups.js']) {
+      const src = readFileSync(here(f), 'utf8');
+      for (const x of FORBIDDEN) expect(src, `${f} → ${x}`).not.toContain(x);
+    }
+  });
   it('the routing returns before submitChallenge records anything', () => {
     const submit = body('submitChallenge');
-    const route = submit.indexOf('if (isFollowUpOpen()) { submitFollowUp(); return; }');
+    const route = submit.indexOf(ROUTE);
     expect(route).toBeGreaterThan(-1);
     for (const f of ['setChallengeAttempts', 'setSolvedChallenges', 'markChallengeFirstRun']) {
       expect(submit.indexOf(f), f).toBeGreaterThan(route);

@@ -7,8 +7,8 @@
 // query is the entry ticket, the follow-up is where the signal is. The bank
 // had no second question anywhere.
 //
-// WHAT. After a correct Submit on an anchor challenge (the registry is
-// src/data/challenge-follow-ups.js, in data.js), one inline card under
+// WHAT. After a correct Submit on an anchor challenge (the steps are
+// src/data/challenge-follow-ups.js), one inline card under
 // the verdict: "Follow-up from the interviewer", one short prompt. The editor
 // keeps the person's correct query, so they adapt it. Each step is graded by
 // the same grader as the challenge (`resultsMatch`, row order only where the
@@ -33,19 +33,26 @@
 // app's call sites read the flag before anything else
 // (tests/challenge-follow-ups.test.js pins both).
 //
+// WHERE IT RUNS. Only FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS and followUpOpen are
+// in app.js. Everything else — the steps, the card, the grading call — is in
+// public/follow-ups.js (src/follow-ups/entry.jsx, vite.follow-ups.config.js),
+// which the app injects only after a correct Submit on an anchor with the
+// flag on: no byte of it reaches anyone else (the pg-mode.js pattern; the
+// app.js budget had ~40 B left with it inline).
+//
 // Events (app.jsx): followup_shown {challengeId, step}, followup_submitted
 // {challengeId, step, correct, kind}, followup_completed {challengeId, step,
 // final}. Metric `followup_reach` (docs/agent/metrics.md).
 
 export const FOLLOW_UP_FLAG = 'challengeFollowUps';
 export const MAX_FOLLOW_UP_STEPS = 2;
+// The challenges with follow-ups — the keys of FOLLOW_UPS in
+// src/data/challenge-follow-ups.js (a test keeps the two equal). The app
+// reads this to decide whether to load public/follow-ups.js at all.
+export const FOLLOW_UP_ANCHORS = [362];
 
-// The card's words live beside the steps (window.challengeFollowUpCopy in
-// src/data/challenge-follow-ups.js, data.js) for the app.js budget.
 export const followUpCopy = (copy, lang) => (copy ? (lang === 'tr' && copy.tr) || copy.en : null);
 
-// The registry is src/data/challenge-follow-ups.js (window.challengeFollowUpsData,
-// in data.js); the app passes it, tests pass it.
 // The anchor's follow-ups, or null.
 export function followUpsFor(registry, challengeId) {
   const cfg = registry && registry[challengeId];
@@ -54,13 +61,14 @@ export function followUpsFor(registry, challengeId) {
 
 // The state a correct Submit opens, or null. Null when the flag is off, when
 // the challenge has no follow-ups, and when this challenge's follow-up is
-// already open or finished (a re-solve never restarts it mid-way).
-export function startFollowUp({ flagOn, challengeId, current, registry } = {}) {
+// already open or finished (a re-solve never restarts it mid-way). `base` is
+// the query that solved it: the same query submitted again is not an answer.
+export function startFollowUp({ flagOn, challengeId, current, registry, base = '' } = {}) {
   if (flagOn !== true) return null;
   const cfg = followUpsFor(registry, challengeId);
   if (!cfg) return null;
   if (current && current.challengeId === challengeId) return null;
-  return { challengeId, step: 1, total: cfg.steps.length, result: null, done: false };
+  return { challengeId, step: 1, total: cfg.steps.length, result: null, done: false, base };
 }
 
 // True while a step is waiting for an answer on this challenge. The app routes
@@ -78,6 +86,12 @@ export function followUpStep(state, registry) {
 }
 
 export const stepText = (step, field, lang) => (step ? (lang === 'tr' && step[`${field}_tr`]) || step[field] : '');
+
+// Two queries are the same answer when they differ only in whitespace and a
+// trailing semicolon. (Review of #605: a double-click on Submit after the
+// solve re-sent the solving query and was graded "Not yet.")
+export const normalizeQuery = (sql) => String(sql || '').replace(/\s+/g, ' ').trim().replace(/\s*;+\s*$/, '');
+export const sameQuery = (a, b) => normalizeQuery(a) === normalizeQuery(b);
 
 // Grade one answer. `compare` is grade.js's resultsMatch, `diagnose` and
 // `hint` are diagnose.js's diagnoseResult and primaryHint — passed in so this
@@ -102,13 +116,37 @@ export function gradeFollowUp({ step, user, expected, query, compare, diagnose, 
 }
 
 // The next state after a graded answer. A correct answer on the last step
-// finishes it; a correct answer before that moves to the next step; a wrong
-// one stays on the step with the diagnosis attached.
-export function advanceFollowUp(state, graded) {
+// finishes it; a correct answer before that moves to the next step and
+// becomes the new `base`; a wrong one stays on the step with the diagnosis.
+export function advanceFollowUp(state, graded, query) {
   if (!state || state.done) return state;
   if (graded && graded.correct) {
-    if (state.step >= state.total) return { ...state, done: true, result: { correct: true, step: state.step } };
-    return { ...state, step: state.step + 1, result: { correct: true, step: state.step } };
+    const base = query === undefined ? state.base : query;
+    if (state.step >= state.total) return { ...state, base, done: true, result: { correct: true, step: state.step } };
+    return { ...state, base, step: state.step + 1, result: { correct: true, step: state.step } };
   }
   return { ...state, result: { correct: false, step: state.step, kind: graded?.kind || null, line: graded?.line || null, hint: graded?.hint || null } };
+}
+
+// One Submit on an open step, start to finish: the unchanged-query check, the
+// two runs, the grade, the next state and the events to send. `run(sql)` is
+// the app's executor on its loaded database ({columns, rows, error}).
+// Returns { next, user, events } — `user` null and `events` empty when the
+// query is the unchanged base (nothing graded, nothing sent).
+export function submitFollowUpStep({ state, registry, query, run, compare, diagnose, hint } = {}) {
+  const step = followUpStep(state, registry);
+  if (!step || state.done) return { next: state, user: null, events: [] };
+  if (sameQuery(query, state.base)) {
+    return { next: { ...state, result: { unchanged: true, step: state.step } }, user: null, events: [] };
+  }
+  const user = run(query);
+  const graded = gradeFollowUp({ step, user, expected: user.error ? {} : run(step.reference), query, compare, diagnose, hint });
+  const next = advanceFollowUp(state, graded, query);
+  const at = { challengeId: state.challengeId, step: state.step };
+  const events = [['followup_submitted', { ...at, correct: graded.correct, kind: graded.kind }]];
+  if (graded.correct) {
+    events.push(['followup_completed', { ...at, final: !!next.done }]);
+    if (!next.done) events.push(['followup_shown', { challengeId: state.challengeId, step: next.step }]);
+  }
+  return { next, user, events };
 }

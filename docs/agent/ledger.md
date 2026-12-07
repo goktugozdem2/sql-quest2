@@ -43,8 +43,12 @@ of the verifier and must never be rounded to `FLAT`.
   editor keeps the correct query; while a step is open Submit grades it
   with `resultsMatch` against a pinned reference and a miss shows the
   existing diagnosis (`diagnoseResult` headline + `primaryHint`); the
-  original Expected Output is hidden while a step is open. A follow-up is
-  not a solve: no attempt, XP, streak or free-quota use. Events
+  original Expected Output is hidden while a step is open. The query last
+  accepted, sent again unchanged, is not graded and counts nothing ("Change
+  your query for the follow-up"). Off in PostgreSQL mode. The steps, card
+  and grading call load on demand as public/follow-ups.js (only after a
+  correct 362 Submit with the flag on); app.js carries ~0.3 kB of it. A
+  follow-up is not a solve: no attempt, XP, streak or free-quota use. Events
   `followup_shown` / `followup_submitted` / `followup_completed`
   ({challengeId, step}). src/utils/challenge-follow-ups.js;
   tests/challenge-follow-ups.test.js.
@@ -55,7 +59,9 @@ of the verifier and must never be rounded to `FLAT`.
   Capital One set on the issuer ledger, and 362 is the same shape in the
   Stripe set she would open.
 - **Metric** `followup_reach` (metrics.md). **Primary:** shown step 1 →
-  any follow-up submit within 24 h (attempt share). **Secondary:** shown →
+  any follow-up submit within 24 h (attempt share). "Shown" is "opened":
+  the solve can put the milestone modal or the signup prompt over the
+  card, so a low share is read split by those first (metrics.md traps). **Secondary:** shown →
   step 1 completed; shown → both completed.
 - **Baseline** 0 — the card does not exist. Reach is the anchor's
   traffic: 362 was opened by 3 people and solved by 0 from 12-04 to 12-07

@@ -6961,7 +6961,11 @@ with `challengeId` and `step` (1 or 2):
   shown step 1 more than once — count people, not rows.
 - `followup_submitted {challengeId, step, correct, kind}` — every graded
   answer; `kind` is the diagnosis kind on a miss (`row_count`,
-  `cell_values`, `runtime_error`, …), null when right.
+  `cell_values`, `runtime_error`, …), null when right. A Submit of the
+  query that was last accepted (the solve's, or the previous step's),
+  equal up to whitespace and a trailing semicolon, is NOT graded and sends
+  nothing — the card says "Change your query for the follow-up" (review
+  of #605: a double-click after the solve read as a wrong attempt).
 - `followup_completed {challengeId, step, final}` — a step answered right;
   `final: true` on the last step.
 
@@ -6984,9 +6988,15 @@ Traps:
   and no XP. Never add `followup_completed` to a solve count, and never
   read a 362 solve-through change as the card's (the card appears after
   the solve).
-- `followup_shown` fires when the state opens, which renders the card in
-  the same frame under the verdict — it is on screen unless the person
-  scrolls away first. A Run does not hide it; leaving the challenge does.
+- `followup_shown` fires when the state opens (step 1: once
+  public/follow-ups.js has loaded after the solve), which renders the card
+  under the verdict. It is NOT a seen-on-screen event: the same correct
+  Submit can open the first-solve milestone (Pro) modal, the signup prompt
+  or the intent ask over the page, and the card is then behind it. Read
+  "shown" as "opened"; if the attempt share looks low, split shown people
+  by whether `pro_modal_shown` / `signup_prompt_shown` fired within a
+  minute of it before concluding anything. A Run does not hide the card;
+  leaving the challenge, Skip and PostgreSQL mode do.
 
 ```sql
 with ev as (
