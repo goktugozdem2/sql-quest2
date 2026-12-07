@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>IS NULL vs = NULL in SQL: Why = NULL Returns 0 Rows | SQLQuest.app</title>
-  <meta name="description" content="IS NULL vs = NULL in SQL on one table: IS NULL returns 7 rows, = NULL returns 0, on every engine. Why NULL never equals NULL, and the NOT IN trap that follows.">
+  <meta name="description" content="IS NULL vs = NULL in SQL on one table: IS NULL returns 7 rows, = NULL returns 0 in standard SQL. Why NULL never equals NULL, and the NOT IN trap that follows.">
   <meta name="keywords" content="is null vs = null, sql null comparison, where null not working, sql is null, null equals null, sql three valued logic, not in null trap">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sqlquest.app/blog/is-null-vs-equals-null/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://sqlquest.app/blog/is-null-vs-equals-null/">
   <meta property="og:title" content="IS NULL vs = NULL in SQL: Why = NULL Returns 0 Rows">
-  <meta property="og:description" content="IS NULL vs = NULL in SQL on one table: IS NULL returns 7 rows, = NULL returns 0, on every engine. Why NULL never equals NULL, and the NOT IN trap that follows.">
+  <meta property="og:description" content="IS NULL vs = NULL in SQL on one table: IS NULL returns 7 rows, = NULL returns 0 in standard SQL. Why NULL never equals NULL, and the NOT IN trap that follows.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Article","headline":"IS NULL vs = NULL in SQL: Why = NULL Returns 0 Rows","description":"col = NULL is never true — not even for NULL itself. Real counts shown: 7 rows IS NULL, 0 rows = NULL, same table. Three-valued logic in one table, the NOT IN trap it causes, and the COALESCE fixes.","url":"https://sqlquest.app/blog/is-null-vs-equals-null/","datePublished":"2026-08-02","dateModified":"2026-08-02","author":{"@type":"Organization","name":"SQL Quest","url":"https://sqlquest.app/"},"publisher":{"@type":"Organization","name":"SQL Quest","logo":{"@type":"ImageObject","url":"https://sqlquest.app/og-image.png"}}}
+  {"@context":"https://schema.org","@type":"Article","headline":"IS NULL vs = NULL in SQL: Why = NULL Returns 0 Rows","description":"IS NULL vs = NULL in SQL on one table: IS NULL returns 7 rows, = NULL returns 0 in standard SQL. Why NULL never equals NULL, and the NOT IN trap that follows.","url":"https://sqlquest.app/blog/is-null-vs-equals-null/","datePublished":"2026-08-02","dateModified":"2026-08-02","author":{"@type":"Organization","name":"SQL Quest","url":"https://sqlquest.app/"},"publisher":{"@type":"Organization","name":"SQL Quest","logo":{"@type":"ImageObject","url":"https://sqlquest.app/og-image.png"}}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlquest.app/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://sqlquest.app/blog/"},{"@type":"ListItem","position":3,"name":"IS NULL vs = NULL","item":"https://sqlquest.app/blog/is-null-vs-equals-null/"}]}
@@ -97,7 +97,7 @@
   <div class="code-block"><div class="code-label">The special-case operators exist because = cannot do this job</div><pre><code><span class="cmt">-- 7 rows: the executives with no manager</span>
 <span class="kw">SELECT</span> name <span class="kw">FROM</span> employees <span class="kw">WHERE</span> manager_id <span class="kw">IS NULL</span>;
 
-<span class="cmt">-- 0 rows, always, on every engine</span>
+<span class="cmt">-- 0 rows in standard SQL</span>
 <span class="kw">SELECT</span> name <span class="kw">FROM</span> employees <span class="kw">WHERE</span> manager_id = <span class="kw">NULL</span>;
 
 <span class="cmt">-- and the complement: everyone WITH a manager (43 rows)</span>

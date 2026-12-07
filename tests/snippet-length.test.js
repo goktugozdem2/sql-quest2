@@ -450,3 +450,19 @@ describe('every company page and blog post: title within the cap (ratchet)', () 
     }
   });
 });
+
+describe('C1 12-07 snippets: the Article JSON-LD says what the meta says, and no engine-universal claim', () => {
+  // Q1 on #588 (2026-12-07): the Article description still held the old
+  // text on all three pages, and "= NULL returns 0, on every engine" is
+  // false (SQL Server with ANSI_NULLS OFF).
+  for (const slug of ['left-join-vs-inner-join', 'is-null-vs-equals-null', 'sql-anti-join']) {
+    it(`${slug}: Article description equals the meta description`, () => {
+      const html = fs.readFileSync(path.join(ROOT, `src/blog/${slug}.html`), 'utf8');
+      const meta = html.match(/<meta name="description" content="([^"]*)"/)[1];
+      const art = html.match(/"@type":"Article"[^}]*?"description":"([^"]*)"/);
+      expect(art, 'Article JSON-LD description missing').toBeTruthy();
+      expect(art[1]).toBe(meta);
+      expect(html).not.toMatch(/on every engine/i);
+    });
+  }
+});
