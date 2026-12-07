@@ -1235,6 +1235,39 @@ Every competitor fact cited must come from that read (URL + date).
    `claude-sonnet-5-5`. The dollars are only in the Anthropic console: the
    founder checks the month's spend against the $10 cap there — at this
    volume on this model the cap may be close.
+6. **A guest's trial pays onto the guest row after the person signs in to
+   an account** (found 2026-12-07 by the A0 review of #454; residual, not
+   fixed there or in the renewal-idempotency PR). A guest who starts a trial
+   gets `stripeCustomerId` on the guest row
+   (`supabase/functions/stripe-webhook/index.ts:305,446`). If the person then
+   signs in to an EXISTING account, `mergeGuestIntoAccount`
+   (`src/app.jsx:20404-20416`) keeps the account's money
+   (`src/utils/progress-merge.js:136-145`) and `sq_save_user` keeps the
+   account row's own server keys, `stripeCustomerId` among them
+   (`supabase/migrations/20261122130000_billing_issue_server_owned.sql:90-99,229-235`),
+   so the account never gets the customer id. (A NEW registration copies
+   it through `p_carry_pro_from`, lines 117-143, and `pickCustomerRow`
+   then prefers the account — that path is fine.) On day 7 the charge's
+   lookup (`index.ts:108`, `customer-row.ts:31`) finds only `guest_xxx`:
+   the matched branch extends Pro on the guest row (`index.ts:585-595`)
+   while the person, signed in as the account, stays free, and writes the
+   applied `pro_purchase_completed {after_trial: true}` under the guest
+   username (`index.ts:601`). `distinctPayerKeys`
+   (`src/utils/purchase-funnel.js:70-98`) keys an applied row by username
+   alone, so the person is counted as `guest_xxx` — and twice if the
+   account also carries an applied money row. Renewals follow the guest row
+   for the subscription's life.
+   **Fix direction:** move the plan with the person at sign-in, server-side
+   and proven by the guest secret: a `sq_save_user` existing-row branch (or a
+   small `sq_claim_guest_plan` RPC) that, given `p_carry_pro_from` +
+   `p_carry_token` for a paid `guest_*` row, copies `plan_keys` (including
+   `stripeCustomerId`) onto the account when the account holds no paid plan
+   of its own, and clears them on the guest row; `mergeGuestIntoAccount`
+   passes `carryProFrom` like the register path does. Then the webhook's
+   existing guest-loses rule in `pickCustomerRow` does the rest. A one-off
+   read first: `users` rows `guest_*` with `stripeCustomerId` and an
+   account that merged them (`guest_progress_merged.account`), to size it
+   and repair any already split.
 
 ## P1 — the pages that bring buyers
 

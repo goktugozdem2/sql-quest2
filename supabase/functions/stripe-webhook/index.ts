@@ -44,7 +44,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 import Stripe from "https://esm.sh/stripe@12.0.0?target=deno";
 import { pickCustomerRow, customerRowsOrThrow } from "./customer-row.ts";
-import { intervalPlanType, invoicePlanType, isAfterTrialCharge, alreadyRecordedInvoice } from "./invoice-money.ts";
+import { intervalPlanType, invoicePlanType, isAfterTrialCharge, invoiceAlreadyRecorded, readInvoiceRecordState, MONEY_ROW_EVENTS, appliedInvoicePlan, referralAlreadyConverted } from "./invoice-money.ts";
 import { paymentFailedEmail, stripeInvoiceUrl, startsAtTrialEnd, failedChargeState, PORTAL_URL_DEFAULT } from "./payment-failed-email.ts";
 import { expiredSessionMeta } from "../_shared/checkout-recovery.ts";
 import { attributeEvent, subscriptionUsername, cleanUsername, unappliedPaymentRow } from "./attribution.ts";
@@ -73,6 +73,33 @@ async function logProEvent(event: string, username: string | null, reason: strin
   } catch (err) {
     console.warn("[stripe-webhook] pro_events insert failed:", err);
   }
+}
+
+// A person's money rows from this webhook (and the pro_unapplied_resolved
+// marker), newest first: what readInvoiceRecordState (./invoice-money.ts)
+// asks whether a paid invoice is already in. pro_events.metadata is a JSON string inside jsonb, so the
+// invoice id cannot be filtered on here; the pure half reads it.
+function moneyRowsFor(username: string) {
+  return supabase
+    .from("pro_events")
+    .select("metadata")
+    .eq("reason", "stripe_webhook")
+    .eq("username", username)
+    .in("event", MONEY_ROW_EVENTS)
+    .order("created_at", { ascending: false })
+    .limit(500);
+}
+
+// The person's referral conversions, if any (one row is enough to know):
+// what referralAlreadyConverted (./invoice-money.ts) asks before the
+// applied-from-unapplied path awards one.
+function referralConversionsFor(username: string) {
+  return supabase
+    .from("referrals")
+    .select("event_type")
+    .eq("event_type", "pro_conversion")
+    .eq("username", username)
+    .limit(1);
 }
 
 // One lookup, one revocation. Four branches need "who is this Stripe
@@ -543,6 +570,24 @@ serve(async (req) => {
           return new Response("Already processed", { status: 200 });
         }
 
+        // Redelivery (2026-12-07, #595). The renewal carries no stamp on the
+        // row, so the person's own rows are asked whether this invoice is in:
+        //   - "recorded" (an applied row, or the resolved marker): a
+        //     redelivery — before this, a renewal extended proExpiry a
+        //     second time and wrote a second pro_renewal_completed;
+        //   - "unapplied" (only an `applied: false` row): the no-row branch
+        //     recorded the money and extended NOTHING (W2's second
+        //     subscription). Now that a row holds the customer — the founder
+        //     fixed it and resent the event — extend, but write the money
+        //     only once: the marker below, not a second money row. Asked
+        //     for the after-trial charge too, because W2's was one.
+        // A failed read throws — nothing is written yet, Stripe redelivers.
+        const recordState = await readInvoiceRecordState(moneyRowsFor, userRecord.username, invoice.id);
+        if (recordState === "recorded") {
+          return new Response("Already recorded", { status: 200 });
+        }
+        const supersedesUnapplied = recordState === "unapplied";
+
         // Extend subscription
         const currentExpiry = new Date(userData.proExpiry || new Date());
         const newExpiry = new Date(Math.max(currentExpiry.getTime(), Date.now()));
@@ -551,9 +596,18 @@ serve(async (req) => {
         // used to extend by nothing at all, which reads as "paid and lost
         // access" — so it now extends by a month and says so loudly rather
         // than silently doing nothing.
-        const renewDays = PLAN_DAYS[userData.proType];
+        //
+        // An unapplied invoice being applied (#595 review) extends by the
+        // plan its OWN price bills for (appliedInvoicePlan), the account's
+        // proType only when the price says nothing: a monthly invoice on an
+        // annual account is 30 days, not 365.
+        const applied = supersedesUnapplied
+          ? appliedInvoicePlan(invoice, PRICE_TO_PLAN_TYPE, userData.proType, PLAN_DAYS)
+          : null;
+        const extendPlan = applied ? applied.planType : userData.proType;
+        const renewDays = applied ? (applied.floor ? 0 : applied.days) : PLAN_DAYS[userData.proType];
         if (!renewDays) {
-          console.error(`[stripe-webhook] renewal for unknown plan "${userData.proType}" (${userRecord.username}) — extending 30 days as a floor`);
+          console.error(`[stripe-webhook] renewal for unknown plan "${extendPlan}" (${userRecord.username}) — extending 30 days as a floor`);
         }
         newExpiry.setDate(newExpiry.getDate() + (renewDays || 30));
 
@@ -569,7 +623,40 @@ serve(async (req) => {
           .update({ data: userData, updated_at: new Date().toISOString() })
           .eq("username", userRecord.username);
 
-        if (afterTrial) {
+        if (supersedesUnapplied) {
+          // The money is already in, as this invoice's `applied: false` row;
+          // a second money row would count it twice. This marker is in no
+          // money reader's event list, and it makes the next redelivery
+          // read "recorded". docs/agent/metrics.md, "applied: false".
+          console.log(`✅ Applied an earlier unapplied payment (${invoice.id}) for ${userRecord.username} until ${newExpiry.toISOString()}`);
+          await logProEvent("pro_unapplied_resolved", userRecord.username, "stripe_webhook", {
+            invoice_id: invoice.id,
+            supersedes_unapplied: true,
+            superseded_event: afterTrial ? "pro_purchase_completed" : "pro_renewal_completed",
+            after_trial: afterTrial,
+            plan_type: extendPlan || "unknown",
+            plan_source: applied?.source ?? null,
+            pro_expiry: newExpiry.toISOString(),
+            stripe_subscription_id: subscriptionId,
+            stripe_customer_id: customerId,
+            matched_by: subscriber.matchedBy,
+          });
+          // The unapplied branch writes no referral row; the conversion is
+          // the person's now — unless `referrals` already holds one for
+          // them (an earlier subscription converted): no second award. The
+          // referral is not money truth, so a failed read skips it and logs.
+          if (afterTrial) {
+            const converted = await referralAlreadyConverted(referralConversionsFor, userRecord.username);
+            if (converted === false) {
+              await recordReferralConversion(userRecord, userData, invoice.customer_email || null,
+                extendPlan || "unknown", amountPaid, { invoice_id: invoice.id, after_trial: true, supersedes_unapplied: true });
+            } else if (converted === null) {
+              console.warn(`[stripe-webhook] referrals read failed for ${userRecord.username} — referral conversion for ${invoice.id} skipped`);
+            } else {
+              console.log(`[stripe-webhook] ${userRecord.username} already has a pro_conversion — no second referral award for ${invoice.id}`);
+            }
+          }
+        } else if (afterTrial) {
           // The trial's money. This is the ONE purchase row for a trial
           // subscription: its checkout wrote pro_trial_started, not this.
           console.log(`✅ Trial converted for ${userRecord.username} until ${newExpiry.toISOString()}`);
@@ -621,16 +708,7 @@ serve(async (req) => {
         // row of the same money.
         const subscriptionId = (invoice.subscription as string) || null;
         const recordedAs = subscriber.username || "unknown";   // logProEvent's stand-in
-        const { data: priorRows, error: priorError } = await supabase
-          .from("pro_events")
-          .select("metadata")
-          .eq("reason", "stripe_webhook")
-          .eq("username", recordedAs)
-          .in("event", ["pro_purchase_completed", "pro_renewal_completed"])
-          .order("created_at", { ascending: false })
-          .limit(500);
-        if (priorError) throw new Error(`pro_events read failed: ${priorError.message}`);
-        if (alreadyRecordedInvoice(priorRows, invoice.id)) {
+        if (await invoiceAlreadyRecorded(moneyRowsFor, recordedAs, invoice.id)) {
           return new Response("Already recorded", { status: 200 });
         }
         const afterTrial = await isAfterTrialCharge(invoice, (id) => stripe.subscriptions.retrieve(id));

@@ -144,15 +144,13 @@ describe('stripe-webhook: no event is written as "unknown" when Stripe names the
 
   // second REVISE item 5: a redelivered event wrote a second row of the same money
   it('no row: a redelivered invoice is answered before anything is written', () => {
+    // The read and its throw-on-error live in invoiceAlreadyRecorded /
+    // moneyRowsFor, run in tests/stripe-webhook-invoice-money.test.js.
     const orphan = orphanOf();
-    const read = orphan.indexOf('.from("pro_events")');
-    const dedupe = orphan.indexOf('if (alreadyRecordedInvoice(priorRows, invoice.id)) {');
+    const dedupe = orphan.indexOf('if (await invoiceAlreadyRecorded(moneyRowsFor, recordedAs, invoice.id)) {');
     const write = orphan.indexOf('await logProEvent(');
-    expect(read).toBeGreaterThan(-1);
-    expect(dedupe).toBeGreaterThan(read);
+    expect(dedupe).toBeGreaterThan(-1);
     expect(write).toBeGreaterThan(dedupe);
-    expect(orphan.slice(read, dedupe)).toContain('.eq("username", recordedAs)');
-    expect(orphan.slice(read, dedupe)).toContain('if (priorError) throw new Error(');
     expect(orphan.slice(dedupe, dedupe + 160)).toContain('return new Response("Already recorded", { status: 200 });');
   });
 
