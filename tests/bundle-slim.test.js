@@ -124,3 +124,102 @@ describe('inline mirrors of src/utils do not grow back', () => {
     expect(app).toMatch(/import \{[^}]*\bgetIsoWeekStart\b[^}]*\bformatDate as formatWeekDate\b[^}]*\bentryTs as weekEntryTs\b[^}]*\} from '\.\/utils\/weekly-report\.js';/);
   });
 });
+
+// data.js headroom (2026-12-05). public/data.js shipped two registries no
+// code had read since the Learning Path and the old 30-day curriculum UI
+// were removed: src/data/curriculum.js (window.sqlCurriculum, weeklyRewards,
+// masterReward, ~13.6 kB gzipped) and src/data/skill-tracks.js
+// (window.skillTracksData, ~1.6 kB). Both files are gone. This block keeps a
+// global with no reader from riding along again: every `window.X =` in a
+// data.js file must be read somewhere else under src/, beyond the small
+// known list below (each a helper or a set another file or a test reads).
+import { dataFiles } from '../scripts/data-files.js';
+
+const walkSrc = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+  const p = path.join(dir, e.name);
+  if (e.isDirectory()) return walkSrc(p);
+  return /\.(js|jsx|mjs|html)$/.test(e.name) ? [p] : [];
+});
+
+const unreadDataGlobals = () => {
+  const srcFiles = walkSrc(path.join(ROOT, 'src')).map(p => [p, fs.readFileSync(p, 'utf8')]);
+  const out = [];
+  for (const f of dataFiles) {
+    const p = path.join(ROOT, 'src/data', f);
+    const body = fs.readFileSync(p, 'utf8');
+    const names = new Set([...body.matchAll(/^window\.([A-Za-z_$][\w$]*)\s*=(?!=)/gm)].map(m => m[1]));
+    for (const name of names) {
+      const re = new RegExp(`\\b${name.replace(/\$/g, '\\$')}\\b`);
+      if (!srcFiles.some(([q, s]) => q !== p && re.test(s))) out.push(`${f}:${name}`);
+    }
+  }
+  return out.sort();
+};
+
+describe('data.js carries no global nobody reads', () => {
+  const KNOWN_UNREAD = [
+    'debug-challenges.js:debugChallengesData',
+    'mock-interviews.js:getInterviewCategory',
+    'mock-interviews.js:interviewCategories',
+    'sector-challenges.js:sectorChallengesData',
+    'sectors.js:getSectorById',
+    'sectors.js:listSectorIds',
+    'thirty-day-complete-2.js:challengeScoring',
+    'thirty-day-complete-2.js:getDayData',
+  ];
+
+  it('every window global a data.js file sets is read elsewhere in src/, beyond the known list (and the list is current)', () => {
+    expect(unreadDataGlobals()).toEqual([...KNOWN_UNREAD].sort());
+  });
+
+  it('the dropped registries stay dropped: curriculum.js and skill-tracks.js', () => {
+    expect(dataFiles).not.toContain('curriculum.js');
+    expect(dataFiles).not.toContain('skill-tracks.js');
+    expect(fs.existsSync(path.join(ROOT, 'src/data/curriculum.js'))).toBe(false);
+    expect(fs.existsSync(path.join(ROOT, 'src/data/skill-tracks.js'))).toBe(false);
+  });
+});
+
+// The Warm-Up quiz bank (2026-12-05). 130 questions, ~13.7 kB gzipped, sat as
+// an array literal inside the SQLQuest component. It now rides in data.js as
+// window.warmUpQuizBank (src/data/warm-up-questions.js) and app.jsx reads it.
+// The global must NOT be named warmUpQuestions: app.jsx passes
+// `window.warmUpQuestions || []` to calculateSkillLevels, a name that has
+// never been set; setting it would start crediting warm-up answers on the
+// Skillmap.
+describe('the Warm-Up quiz bank rides in data.js, not app.js', () => {
+  const bankSrc = read('src/data/warm-up-questions.js');
+  const win = {};
+  new Function('window', bankSrc)(win);
+  const bank = win.warmUpQuizBank;
+
+  it('app.jsx reads window.warmUpQuizBank and carries no inline bank', () => {
+    expect(app).toContain('const warmUpQuestions = window.warmUpQuizBank || [];');
+    expect(app).not.toMatch(/\{ id: 'w\d+', q: /);
+  });
+
+  it('data.js bundles warm-up-questions.js', () => {
+    expect(dataFiles).toContain('warm-up-questions.js');
+  });
+
+  it('the bank is whole: 130 questions, unique ids, an in-range answer and an explanation each', () => {
+    expect(Array.isArray(bank)).toBe(true);
+    expect(bank).toHaveLength(130);
+    expect(new Set(bank.map(q => q.id)).size).toBe(bank.length);
+    for (const q of bank) {
+      expect(q.id, JSON.stringify(q)).toMatch(/^w\d+$/);
+      expect(typeof q.q, q.id).toBe('string');
+      expect(q.options.length, q.id).toBeGreaterThanOrEqual(2);
+      expect(q.correct, q.id).toBeGreaterThanOrEqual(0);
+      expect(q.correct, q.id).toBeLessThan(q.options.length);
+      expect(typeof q.topic, q.id).toBe('string');
+      expect(typeof q.explain, q.id).toBe('string');
+    }
+  });
+
+  it('no data.js file sets window.warmUpQuestions (the Skillmap input stays empty, as before)', () => {
+    for (const f of dataFiles) {
+      expect(read(`src/data/${f}`), f).not.toMatch(/window\.warmUpQuestions\s*=/);
+    }
+  });
+});

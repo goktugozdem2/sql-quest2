@@ -27,6 +27,19 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### the Capital One page gets a first screen: "Start with" #275, the set, readiness, the screen mock, one "debug this query" (C5, 2026-12-06)
+
+- **Claimed** 2026-12-06 · **Shipped** on merge (static page, no flag; revert: delete `FIRST_SCREENS['capital-one']` in `scripts/company-first-screen.mjs`, `npm run build`) · **Read** 2027-01-03 (28 d) and 2027-01-31 (56 d).
+- **Change** `/capital-one-sql-interview/` gets the "Start here" block the other five first-screen pages carry, in the hero right under the yellow "Practice on Card Data — Free" button (which keeps its href, words and `cta_practice_card_data`; new `heroCta` option, so Capital One stays outside M-02's `cta_hero_primary` series). Rows: "Start with" #275 (the app's first free question of the signed set, the hero's own), the set link (25, with its split), the readiness test, the Pro line (the other 22 of the set, the bank without the 10-solve stop, the mock bank) with the 70-minute screen mock (Pro). Under it "Debug this query": a share of chargebacks filed as fraud that answers 53 instead of 53.95 (whole-number division), framed by the page's own sourced line (most of the screen is multiple-choice over provided data, so the answer is a number), with the fix behind `<details>` and a link to Debug 333 (Easy, free, same bug). Every new app link carries `src=company-capital-one`. Also: the hero line "its data-analyst screen runs on CodeSignal" now reads "…, as candidates report it, runs on CodeSignal" (Q1 advisory on #505).
+- **Why this one:** pick order (a): the 12-06 customer-voice read (#572) has no company-page request, and BACKLOG FB-2026-11-29-1/-2 are Stripe's (changed 12-04/05). (b): B6's open C5 rows in `competitors-2026-11-30.md` are done (S2 #505, S4 #489) or on pages changed in the last 3 days (S3 Revolut, S6 Stripe, S7 Snowflake). (c): Wise has the most landings but sits under M-02 (12-20) and C1 (12-28) by C8's own rule (`c8-traffic-2026-12-02.md` §3); Monzo's first screen is still inside its own 28-day window. Capital One is the buyer page (2 of the first 3 payers) and the only one of the seven with no first screen; its door to question 1 was one button. It beat a second Monzo run because Monzo lands ~0.4 humans a day (`c8-traffic-2026-11-25.md` §4).
+- **Not a mock question:** every bug the five trap pages explain is a Capital One mock question (`src/data/sql-patterns.js`), so none was used; no Capital One mock question touches `reason_code`, and neither 53 nor 53.95 is a mock option (`tests/capital-one-first-screen.test.js` pins all three).
+- **Metric** `content_funnel`, page `capital-one-sql-interview`: `trial_or_purchase` per 1,000 `landing_people`, 28-day window; the step it should move, `app_opened` / `landing_people`. Clicks `cta_first_question`, `cta_first_set`, `cta_first_readiness`, `cta_first_mock`, `cta_first_debug`; arrivals `arrivalSrc` `company-capital-one`.
+- **Baseline** the page's 28-day `content_funnel` row to 2026-12-06, read by the laptop from the Monday/Thursday mail (cloud run, no production data; per-page numbers never go in the repo). Without it written under this claim before 01-03 the verdict is UNREADABLE.
+- **Target** at 28 d: `app_opened` / `landing_people` up ≥ 5 points on the baseline row, and ≥ 10% of landers click a `cta_first_*` link. At 56 d: `trial_or_purchase` per 1,000 landers at or above the baseline row, with ≥ 1 trial or purchase from a person whose first landing was the page.
+- **Falsification, written now:** < 5% of landers click a `cta_first_*` link at ≥ 100 landers → the block is not read; cut it to the "Start with" row. App opens flat or down at ≥ 100 landers → the block pushed the sourced format down without moving anyone; move it below `#codesignal`. `cta_first_debug` clicks with no run on 333 → it reads as homework; drop the debug item. `cta_practice_card_data` clicks down ≥ a third while `cta_first_*` stay < 5% → the block took the button's clicks without adding any; revert. Under 30 landers in 28 d → noise, read again at 56 d.
+- **Confounds** the title claim (#505) reads `gsc_position` for this page on 12-22; a body change inside the hero can move ranking. Report the two reads together; if the page's Capital One impressions fall by ≥ a third after merge, this block is a suspect alongside the title.
+- **Guard** `tests/capital-one-first-screen.test.js` (queries run on `finans_fraud`, every number, not a mock question, Debug 333 free and the same bug, mock line matches the mock, placement under the button, links and door, Pro line from helpers, the hedged hero line); `tests/company-pages.test.js` `OFF_SET_LINKS` / `OFF_SET_NOTE` waive the tag check for 333 only while the page says it is from the Debug set.
+
 ### Stripe: the third interview-prep member (`stripeInterviewSet`, signed 2026-12-04)
 
 - **Claimed** 2026-12-04 · **Signed** by Göktuğ in chat on 2026-12-04
@@ -80,6 +93,24 @@ of the verifier and must never be rounded to `FLAT`.
   Stripe six lead questions (company-plan-leads.js, 280-298 on
   `finans_fraud`) are not on the archetype's dataset, so the archetype
   target set (360-371) carries none of them after the flip.
+  **Answered by #552** (merged 2026-12-04): a signed company's free three
+  come from its authored set — Stripe's are 360, 361, 362, and the plan card's
+  Today is the same three (A2 walked the flag-on preview, 2026-12-04).
+- **Flipped** `stripeInterviewSet: true` in PR `flip/stripe-interview-set`,
+  on the founder's written go in chat 2026-12-04 ("öneriyorsan yap",
+  answering the orchestrator's recommendation to flip after #549 merged and
+  A2 walked it). The flip date is the merge (UTC); for a 2026-12-04 merge:
+  **Guardrail read** (Stripe-tagged solves per Stripe company-view arrival vs
+  the 28 days before) at flip + 7 d = **2026-12-11** and again with the claim;
+  **Read** flip + 28 d = **2027-01-01**; a follow-up read at flip + 56 d =
+  **2027-01-29** only if 2027-01-01 is UNREADABLE (fewer than 5 targets).
+  Shipped with it: the Interview tab's pin, the prep card and the Coach's mock
+  offer say the Stripe mock is a practice screen, not Stripe's format (A2's
+  flip blocker); a company-walled row no longer says "Free preview"; the Stripe
+  page names 360 as question 1 and its FAQ and first screen say the free three.
+  Rollback: set `stripeInterviewSet: false`, `npm run build`, commit the pages (the Stripe page, its FAQ included, and llms.txt are
+  written from the committed flag; the tests read it — simulated green on
+  2026-12-04).
 ### the streak reminder arrives at the person's own 18:00 (A3, 2026-12-04)
 
 - **Claimed** 2026-12-04 · **Ships** with `supabase functions deploy
@@ -580,6 +611,29 @@ of the verifier and must never be rounded to `FLAT`.
   like the page, and show a check record back with the check's own number.
   Off, both are today's. Same metric, target and read date; nothing in the
   read changes. Guards: tests/health-check-handoff.test.js.
+
+### The homepage usage line states its date and its source (fact correction, 2026-11-28)
+
+- **Claimed** 2026-11-28 · **Shipped** on merge, no flag (a number and a
+  date in existing copy; no behaviour changes) · **Read** 2026-12-18, the
+  third Friday after merge.
+- **Change.** The hero line said "8,860 accepted solutions · 1,498 people
+  last 30 days" under a title promising "refreshed every Friday"; it had
+  not been refreshed since 10-02 (A2, docs/reads/live-qa-2026-11-28.md §8).
+  Now "11,297 accepted solutions · 735 people last 30 days · as of Nov 28,
+  2026", measured by `scripts/usage-line.sql` (the scorecard's human
+  filter) and recorded in docs/reads/usage-line-2026-11-28.md. On the same
+  filter, 30-day people fell 1,423 → 735 since 10-02; the line says so.
+  `tests/usage-line.test.js` binds the line to the newest dated read; B2
+  refreshes it on Fridays (step 4b).
+- **Metric** `home_door` (docs/agent/metrics.md). Not a bet: the change
+  corrects a false fact and is expected to move nothing.
+- **Falsification.** If home→app over 11-28 → 12-18 falls more than 3
+  points below the 21 days before 11-28 on the same definition, the
+  smaller number may be costing clicks. The fix then is the wording
+  (e.g. drop the 30-day window), never an old or rounded-up number.
+- **Second check on the read date:** the line's "as of" date is no older
+  than 12-11 (B2 ran step 4b at least twice).
 
 ### the company-set gate walls only authored sets (Capital One, Revolut) — bug fix
 
@@ -1945,6 +1999,63 @@ of the verifier and must never be rounded to `FLAT`.
   interview date is the one the report states…"; `<= '2026-04-30'` in the
   fix fails "stripe: broken answers 3.51, the fix 3.49…"; `firstId: 298`
   fails "starts with #280…".
+- **Verdict** _pending_
+
+### the Amazon first screen lays out the reported round, in order (C5)
+
+- **Claimed** 2026-12-05 · **Shipped** on merge (static page, one row in the first screen; no flag, no app change) · **Read** 2027-01-02 (28 d) and 2027-01-30 (56 d).
+- **Change** `/amazon-sql-interview/`'s first screen gets one row under
+  "Start with": "The reported round, in order". It links the three SQL
+  problems of the 60-minute BIE round reported to us by email
+  (`docs/reads/amazon-bie-candidate-report-2026-10-21.md`, re-read today) as
+  the bank's own challenges on our data, in the candidate's order: 131
+  (Medium), 317 (Medium), 318 (Hard, Pro), then the rolling-window follow-up
+  319 (Hard, Pro). Before, 317–319 sat only as cards on Days 8, 11 and 12 of
+  the plan, far below the hero. Config `FIRST_SCREENS.amazon.round`
+  (`scripts/company-first-screen.mjs`); the generator wrote the page. Clicks
+  carry `data-track="cta_round_question"` and `src=company-amazon`.
+- **Why this one:** pick order step 4. No open C5 PR (step 1); the newest E1
+  read (#558, 12-05) has no request about Monzo, Amazon or Wise (step 2);
+  B6 has nothing open for C5 (step 3). Among the three eligible pages, Wise
+  has the most landings but changed 12-01 and sits under the M-02 (12-20)
+  and C1 (12-28) reads (`c8-traffic-2026-12-02.md` §3); a change now spoils
+  both. Amazon is next by landings (baseline 1.1 human a day against
+  Monzo's 0.4, `c8-traffic-2026-11-25.md` §4) with no trial in the recent
+  reads; its one money event is a 10-09 payer's renewal (C8 12-04).
+- **Not shipped, and why:** the R1 dossier's page-ready rows
+  (`docs/reads/companies/amazon.md`, 11-30): three reports for "three SQL
+  problems", three BIE reports for visualisation, and Amazon's outcome
+  timings. Each cites a source that must be re-fetched on the day. This
+  run's network refused atoz.amazon and prachub.com (proxy 403 on curl, DNS
+  refusal on WebFetch, 2026-12-05), and a third-party fetch route was
+  declined. Queued for a run that can fetch them. Nothing cited on the page
+  was re-dated.
+- **Metric** `content_funnel`, page `amazon-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window, and the
+  step it should move, landers who open a challenge from the first screen
+  (`cta_first_question` + `cta_round_question` clicks per lander).
+- **Baseline** the page's 28-day `content_funnel` row to 2026-12-04, read by
+  the laptop from the Monday/Thursday mail (cloud run, no production data;
+  per-page numbers never go in the repo).
+- **Target** first-screen challenge clicks per lander up ≥ 30% at 28 d, and
+  `trial_or_purchase` per 1,000 landers above the baseline at 56 d (the
+  round row puts two Pro Hards one tap from the hero).
+- **Falsification, written now:** first-screen clicks per lander not up at
+  ≥ 60 landers at 28 d → the row is read past; cut it to the three links.
+  `cta_first_question` clicks down ≥ 30% with total clicks flat → the row
+  only splits the same intent; keep one of the two. At ~1 human lander a day
+  the 28-day read is likely under 50 landers: then it is noise, read at
+  56 d, and say so.
+- **Confound, stated:** none from C5 on this page in the window; the open →
+  first-run A/Bs, the free-quota holdout and the tournament (12-12) meet the
+  same people: split by arms.
+- **Guard** `tests/company-first-screen.test.js`, "the reported round row
+  links the three problems in the report's order…": the ids are 131, 317,
+  318 then 319, each Amazon-tagged; the report names the problems in that
+  order and maps them to those ids; the row lists them in that order, marks
+  Pro exactly where the app walls a Hard, and names no method. Break caught:
+  swapping 317 and 318 in `round.ids` fails it by name (and the idempotence
+  test); restored, 27/27 pass.
 - **Verdict** _pending_
 
 ### the Snowflake first screen stops tying consecutive days to the reports (C5)
@@ -3518,6 +3629,29 @@ of the verifier and must never be rounded to `FLAT`.
   solve (< 30%) → the tickets are too open; add the grain hint ("one row per
   tier") before more tickets.
 - **Verdict** **UNREADABLE — n too small** (B2, read 2026-11-22 over 10-04 → 11-21): **one** person set the hired status (10-19, from the Coach; `interview_outcome` wrote no row in the window, so the outcome note's door produced nobody), and `ticket_opened` has **no row ever**, locked or not — `ticket_completion` has no denominator and no locked open led to a plan click. The literal falsification ("nobody sets the status") missed by one person; its reading — the door is what is short, not the content — is what the numbers say. No payer has the status, so `post_hire_retention` has not started. One status and zero opens also needs a check that the First 90 Days card actually renders for a hired person (BACKLOG, owner A2). Re-read 2027-01-04.
+- **Amended 2026-12-06 (BACKLOG FB-2026-12-06-1, before the 01-04 re-read):
+  the status takes two explicit choices.** A paying user pressed the Coach's
+  "Got the offer?" once without an offer; the product switched to First 90
+  Days and the founder's congratulations note went out. The Coach link now
+  opens one question ("Yes, I accepted an offer" / "Not yet"); only the yes
+  writes `hired` (`hiredConfirmStep`, src/utils/post-hire.js; guards
+  tests/hired-confirm.test.js). The `?outcome=passed` dialog was already a
+  second explicit choice and is unchanged but for its i18n copy. "Back to
+  interview prep" moved to the top of the card and puts back the goal held
+  before. **Reading rule for `post_hire_retention` and the 01-04 re-read:**
+  `post_hire_status_set {status:'hired'}` rows carry `confirmed: true` from
+  2026-12-06; earlier rows were one press (the 10-19 Coach row among them)
+  and are not evidence of an offer — count only `confirmed` rows, or check a
+  pre-12-06 row by hand. New events `hired_confirm_shown {source}` and
+  `hired_confirm_answered {source, outcome: confirmed|not_yet}`; the undo
+  row carries `backTo` and `minutesHired`. No mis-tap metric exists yet —
+  proposed in the PR (`hired_confirm`), no verdict here.
+- **Amended 2026-12-06 (follow-up to #575, review F1–F9):** the mis-tap
+  metric is now defined — `hired_confirm` in metrics.md — and
+  `post_hire_retention` counts only `confirmed` rows from 12-06. The undo
+  restores any goal the intent ask offers (interview, job-ready, learning)
+  and the intent record carries `prev`, so it works from another device.
+  The offer dialog's yes lost the accent; both answers look alike. No verdict.
 
 ### the live tutor nudge reaches the browser, speaks to the person, and Help's first answer stays on rung 1
 
