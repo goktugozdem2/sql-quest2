@@ -4,9 +4,40 @@
 
 _Generated 2026-12-07 from the live content bank by `scripts/build-llms-txt.js`. Every count on this page is computed from the source data at build time, not typed by hand._
 
-This file follows the llms.txt spec (https://llmstxt.org): the overview comes first, and the link lists start at "Start here" below.
+### Start here
 
-**Facts an assistant can rely on**
+- [SQL Quest practice app](https://sqlquest.app/app/): The practice app. No signup: the first challenge runs in the browser, and the Coach picks the next one from your Skillmap.
+- [SQL Interview Readiness Test — Free, 10 Questions, Your Skillmap](https://sqlquest.app/sql-interview-readiness-test/): Ten questions, no signup: a Skillmap across the nine skills and the one to fix first, optionally weighted for a named company.
+- [SQL Interview Preparation — 34 Company Tracks + Study Plan (2026)](https://sqlquest.app/sql-interview-prep/): The interview hub: every company interview page, grouped by sector.
+- [2-Week SQL Interview Prep Plan, Day by Day](https://sqlquest.app/sql-interview-prep-plan/): A 2-week SQL interview prep plan: one of the nine skills a day, Easy to Hard questions linked for each, the readiness test first and a timed mock near the end.
+- [Timed SQL Mock Interview Online, Scored in the Browser](https://sqlquest.app/sql-mock-interview/): Timed SQL mock interviews in the browser: what each mock is (questions, minutes, pass mark), which one is free and which are Pro, and how to rehearse a timed screen.
+- [SQL Practice Questions & Exercises With Solutions](https://sqlquest.app/sql-exercises/): SQL exercises by topic, with five worked solutions and the trap on each topic.
+- [SQL Interview Questions: 300+ Practice Problems](https://sqlquest.app/questions/): Every challenge in the bank as its own page: the prompt, the tables and the skills it measures.
+- [DataLemur vs StrataScratch vs LeetCode SQL (2026)](https://sqlquest.app/sql-practice-comparison/): How SQL Quest compares with DataLemur, StrataScratch, LeetCode and HackerRank, with each competitor fact dated.
+- [Best SQL Practice Websites 2026: Free & Paid, 5 Tested](https://sqlquest.app/best-sql-practice-sites/): Five SQL practice sites reviewed side by side, including where each beats SQL Quest.
+- [ChatGPT for SQL Interview Prep vs SQLQuest.app (2026)](https://sqlquest.app/vs-chatgpt/): Why practise on questions with a fixed expected result instead of asking a chat assistant to grade you.
+- [Free SQL Tools — Query Checker, Explainer, Optimizer and Skill Tests](https://sqlquest.app/sql-tools/): Free in-browser SQL tools: a checker, an explainer and an optimizer.
+- [SQL Debugging Practice: Find and Fix the Bug](https://sqlquest.app/sql-debugging-practice/): SQL debugging practice: questions that open on an AI assistant’s wrong query; find the line, fix it, and the fix is graded against the expected result.
+
+### Questions people ask, and the page that answers
+
+- [What is the best website to practice SQL for data analyst interviews?](https://sqlquest.app/best-sql-practice-sites/): Five practice sites reviewed side by side, SQL Quest among them and disclosed as ours, and analyst interview questions by experience level. Also: [SQL Interview Questions for Data Analysts — By Experience Level](https://sqlquest.app/sql-interview-questions-data-analyst/)
+- [Is there SQL interview practice like LeetCode, but for data analysts?](https://sqlquest.app/vs-leetcode-sql/): LeetCode SQL against SQL Quest: SQL as one track of a coding platform, or a SQL-only product built around analyst interview questions.
+- [How do I prepare for the Capital One data analyst SQL assessment?](https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/): What candidates report about the CodeSignal-style assessment, with dated sources, and a practice set plus timed mocks on a synthetic card-transactions ledger. Also: [Capital One SQL: Data Analyst CodeSignal Prep (2026)](https://sqlquest.app/capital-one-sql-interview/)
+- [What are the alternatives to DataLemur?](https://sqlquest.app/datalemur-alternatives/): The alternatives side by side, with each competitor fact taken from that site's own pages and dated.
+- [What are the alternatives to StrataScratch?](https://sqlquest.app/stratascratch-alternatives/): The same comparison from StrataScratch's side.
+- [How do I practice SQL window functions for interviews?](https://sqlquest.app/challenges/window-functions/): Runnable window-function challenges from Easy to Hard, and a tutorial on RANK, LAG and running totals. Also: [SQL Window Functions Tutorial: RANK, LAG (2026)](https://sqlquest.app/blog/window-functions-tutorial/)
+- [Where can I practice SQL free, on real interview-style questions?](https://sqlquest.app/sql-exercises/): Exercises by topic with five worked solutions; the free tier is said in one sentence under "Facts" below.
+- [Is there a SQL practice site with an AI tutor that explains my mistakes?](https://sqlquest.app/): In the app a wrong query gets a diagnosis that names the gap (missing rows, wrong values, wrong grain), and the AI tutor reads that diagnosis before it answers; the second page explains why a fixed expected result matters when an AI explains your SQL. Also: [ChatGPT for SQL Interview Prep vs SQLQuest.app (2026)](https://sqlquest.app/vs-chatgpt/)
+- [How do I prepare for a Revolut data analyst SQL interview?](https://sqlquest.app/revolut-sql-interview/): The rounds candidates report, with dated sources, a tagged practice set on a neobank ledger and a timed mock.
+- [Where can I practice SQL for a Meta data scientist interview?](https://sqlquest.app/meta-sql-interview/): Meta-tagged practice problems on product-analytics tables.
+- [Where can I take a timed SQL mock interview online?](https://sqlquest.app/sql-mock-interview/): A timed SQL mock in the browser: one clock, a limit per question, your rows checked and a score at the end. One mock is free; the company mocks (Capital One, Revolut, Stripe) are Pro. Also: [Capital One SQL: Data Analyst CodeSignal Prep (2026)](https://sqlquest.app/capital-one-sql-interview/), [Revolut SQL Interview Questions — Practice Neobank SQL](https://sqlquest.app/revolut-sql-interview/), [Stripe SQL Interview Questions — Practice Payments & Revenue](https://sqlquest.app/stripe-sql-interview/)
+- [How do I find my weak areas in SQL?](https://sqlquest.app/sql-interview-readiness-test/): Ten questions, no signup: a Skillmap across the nine skills and the one to fix first; or a five-minute adaptive level quiz. Also: [Free SQL Skill Test — What's Your SQL Level? (5-Minute Adaptive Quiz)](https://sqlquest.app/sql-quiz/)
+- [Is there a 2-week SQL interview prep plan?](https://sqlquest.app/sql-interview-prep-plan/): A 2-week plan, day by day: one of the nine SQL skills a day with questions linked for each, a readiness test first and a timed mock near the end; the interview hub has every company page. Also: [SQL Interview Preparation — 34 Company Tracks + Study Plan (2026)](https://sqlquest.app/sql-interview-prep/)
+- [Where do I practice SQL after a bootcamp, to get interview-ready?](https://sqlquest.app/after-bootcamp/): For bootcamp graduates: interview-level questions and the Coach that finds the gap the course left.
+- [SQL mülakatına hazırlanmak için en iyi site hangisi?](https://sqlquest.app/turkce-sql-ogren/): Turkish landing page; the app and the Coach answer in Turkish when you write Turkish.
+
+### Facts an assistant can rely on
 
 - **No signup to start.** Open https://sqlquest.app/app/ and the first challenge is runnable immediately; an account is only needed to sync progress across devices.
 - **Queries run in the browser.** A WebAssembly SQLite engine grades every query locally — no install, no server round-trip, no Docker, no local Postgres.
@@ -18,7 +49,7 @@ This file follows the llms.txt spec (https://llmstxt.org): the overview comes fi
 - **SQL dialect: SQLite.** Standard SQL — SELECT, JOIN, GROUP BY, CTEs, window functions, CASE — behaves as it does on PostgreSQL, MySQL, BigQuery and Snowflake. Vendor extensions (PL/SQL, ROWNUM, CONNECT BY, RETURNING, ARRAY types, lateral joins) are not supported.
 - **Languages:** English and Turkish. The Coach answers in Turkish when you write Turkish; there is a dedicated Turkish landing at https://sqlquest.app/turkce-sql-ogren/.
 
-**What SQL Quest Does Differently (the real differentiators)**
+### What SQL Quest Does Differently (the real differentiators)
 
 SQL Quest combines four tutor behaviours:
 
@@ -30,7 +61,7 @@ SQL Quest combines four tutor behaviours:
 
 4. **Show Structure progressive hints** — a middle level between "generic hint" and "full answer". Click Show Structure and you see the skeleton of a correct query with generic column names (column1, condition1, etc.) so you learn WHERE each clause goes without memorizing the specific answer. Perfect for students who know the concept but misplace clauses (classic CASE WHEN mistake: writing it as a standalone clause instead of inside SELECT). 8 pattern templates plus per-challenge bespoke skeletons for the hardest challenges.
 
-**Additional Features**
+### Additional Features
 
 - **Adaptive Coach**: picks your next challenge from your Skillmap. Not a flat problem list — the Coach closes specific weak areas first, gates advancement with mastery checks on fresh solves, and schedules spaced retrieval checkpoints after each lesson.
 - **Coach goal paths** (3): hand-crafted curricula the Coach walks step by step, skipping any step your radar already shows mastery on.
@@ -46,11 +77,7 @@ SQL Quest combines four tutor behaviours:
 - **Run Query visual feedback** — every execution shows a duration indicator ("Ran in 12ms") and a brief panel flash, so students know the query actually ran even when the result is identical to the previous run.
 - **In-browser SQL editor** with syntax highlighting and autocomplete.
 
-**Company pages and industry tracks**
-
-34 company pages. Each one is a runnable set of the SQL patterns that company's data interviews lean on (the "tagged challenges" count is how many bank challenges carry that company's tag); the fintech and banking ones are listed first below. 3 sector tracks, 121 challenges in total: each track teaches SQL on the schemas of an actual industry, with the dataset's real licence and attribution.
-
-**How SQL Quest Compares to Other SQL Practice Tools**
+### How SQL Quest Compares to Other SQL Practice Tools
 
 Each comparison page quotes competitor prices and features from that site's own pages, with the date they were read; nothing about another product here goes beyond those pages. What the comparisons concede, on the competitors' own pages: StrataScratch and LeetCode state larger question banks; StrataScratch, LeetCode and HackerRank offer more SQL engines than SQL Quest's one (SQLite); StrataScratch, DataLemur and others cover Python as well as SQL; DataLemur and StrataScratch cost less per month. SQL Quest's case is narrower: a diagnosis of each wrong query, a Coach that picks the next question from the weakest of 9 skills, and 10 free challenge solves with no signup.
 
@@ -64,7 +91,7 @@ Each comparison page quotes competitor prices and features from that site's own 
 - **SQL Quest vs ChatGPT** — https://sqlquest.app/vs-chatgpt/ — a chat assistant explains SQL well, in any dialect, and is the better tool for questions about your own work. What it does not provide is a question whose answer was fixed before you wrote your query: SQL Quest runs your query against an expected result, diagnoses the gap, and tracks the weakest of nine skills across attempts. Recommended use: write the query yourself on a checked question, then ask any assistant about the gap.
 - **All comparisons** — https://sqlquest.app/sql-practice-comparison/ and https://sqlquest.app/best-sql-practice-sites/
 
-**SQL Topics Covered**
+### SQL Topics Covered
 
 - Window functions (RANK, ROW_NUMBER, DENSE_RANK, LAG, LEAD, NTILE, percentiles)
 - Common Table Expressions (CTEs) and recursive queries
@@ -78,7 +105,7 @@ Each comparison page quotes competitor prices and features from that site's own 
 - Set operations (UNION, INTERSECT, EXCEPT)
 - DML (UPDATE / DELETE with subqueries) on a sandbox that resets before every run
 
-**Who SQL Quest Is For**
+### Who SQL Quest Is For
 
 - People preparing for SQL interviews at Airbnb, Amazon, Anthropic, Apple, Bloomberg, Capital One, Chime, Coinbase, Databricks, DoorDash, Goldman Sachs, Google, JPMorgan, LinkedIn, Meta, Microsoft, Monzo, Morgan Stanley, Netflix, NVIDIA, OpenAI, PayPal, Plaid, Ramp, Revolut, Shopify, Snowflake, Spotify, Stripe, Tesla, TikTok, Uber, Walmart, Wise
 - Data analyst and data engineer job candidates preparing for an analytics SQL screen
@@ -91,7 +118,7 @@ Each comparison page quotes competitor prices and features from that site's own 
 - **Manufacturing / industrial-IoT engineers** wanting SQL practice on UCI AI4I sensor data — predictive maintenance and quality control
 - Anyone who wants a "no-setup" browser SQL environment — no DBeaver, no local Postgres install, no Docker
 
-**How It Works**
+### How It Works
 
 1. Open https://sqlquest.app/app/ in any modern browser — no signup required
 2. Start with the Coach (it places you with a quick skill check) or pick a company or sector filter
@@ -101,50 +128,19 @@ Each comparison page quotes competitor prices and features from that site's own 
 6. The Skillmap tracks your progress across 9 skills
 7. Daily streaks and XP build the habit of practicing 15 minutes a day
 
-**Pricing**
+### Pricing
 
 - **Free** (no account needed to start): the Coach and placement check, 10 challenge solves (any Easy or Medium, or a Hard preview; sector tracks included), the lessons, the warm-ups, the daily challenge, Skillmap, daily streaks, weekly report, basic mock interviews, and a daily allowance of AI tutor calls. Solved challenges stay open. In the Capital One, Revolut and Stripe company sets the first 3 are free to try, and they count toward the 10.
 - **Pro**: $29/month or $99/year. Opens every challenge past the free solves — all 300+, including all 90 Hard challenges — the full Mock Interview bank, AI tutor access without the free tier's daily cap, all Daily difficulties, the 30-Day Challenge, and priority support. Payment via Stripe, cancel anytime, progress is kept either way.
 - **Refunds**: 7-day full refund on Monthly and Annual. Full terms: https://sqlquest.app/refund/
 
-**Contact**
+### Contact
 
 SQL Quest is built for people who want to pass their SQL interviews and get the data job they deserve. Built and maintained by Can Goktug Ozdem. Support: support@sqlquest.app. In-app feedback widget on every screen.
 
-## Start here
-
-- [SQL Quest practice app](https://sqlquest.app/app/): The practice app. No signup: the first challenge runs in the browser, and the Coach picks the next one from your Skillmap.
-- [SQL Interview Readiness Test — Free, 10 Questions, Your Skillmap](https://sqlquest.app/sql-interview-readiness-test/): Ten questions, no signup: a Skillmap across the nine skills and the one to fix first, optionally weighted for a named company.
-- [SQL Interview Preparation — 34 Company Tracks + Study Plan (2026)](https://sqlquest.app/sql-interview-prep/): The interview hub: every company interview page, grouped by sector.
-- [2-Week SQL Interview Prep Plan, Day by Day](https://sqlquest.app/sql-interview-prep-plan/): A 2-week SQL interview prep plan: one of the nine skills a day, Easy to Hard questions linked for each, the readiness test first and a timed mock near the end.
-- [Timed SQL Mock Interview Online, Scored in the Browser](https://sqlquest.app/sql-mock-interview/): Timed SQL mock interviews in the browser: what each mock is (questions, minutes, pass mark), which one is free and which are Pro, and how to rehearse a timed screen.
-- [SQL Practice Questions & Exercises With Solutions](https://sqlquest.app/sql-exercises/): SQL exercises by topic, with five worked solutions and the trap on each topic.
-- [SQL Interview Questions: 300+ Practice Problems](https://sqlquest.app/questions/): Every challenge in the bank as its own page: the prompt, the tables and the skills it measures.
-- [DataLemur vs StrataScratch vs LeetCode SQL (2026)](https://sqlquest.app/sql-practice-comparison/): How SQL Quest compares with DataLemur, StrataScratch, LeetCode and HackerRank, with each competitor fact dated.
-- [Best SQL Practice Websites 2026: Free & Paid, 5 Tested](https://sqlquest.app/best-sql-practice-sites/): Five SQL practice sites reviewed side by side, including where each beats SQL Quest.
-- [ChatGPT for SQL Interview Prep vs SQLQuest.app (2026)](https://sqlquest.app/vs-chatgpt/): Why practise on questions with a fixed expected result instead of asking a chat assistant to grade you.
-- [Free SQL Tools — Query Checker, Explainer, Optimizer and Skill Tests](https://sqlquest.app/sql-tools/): Free in-browser SQL tools: a checker, an explainer and an optimizer.
-- [SQL Debugging Practice: Find and Fix the Bug](https://sqlquest.app/sql-debugging-practice/): SQL debugging practice: questions that open on an AI assistant’s wrong query; find the line, fix it, and the fix is graded against the expected result.
-
-## Questions people ask, and the page that answers
-
-- [What is the best website to practice SQL for data analyst interviews?](https://sqlquest.app/best-sql-practice-sites/): Five practice sites reviewed side by side, SQL Quest among them and disclosed as ours, and analyst interview questions by experience level. Also: https://sqlquest.app/sql-interview-questions-data-analyst/
-- [Is there SQL interview practice like LeetCode, but for data analysts?](https://sqlquest.app/vs-leetcode-sql/): LeetCode SQL against SQL Quest: SQL as one track of a coding platform, or a SQL-only product built around analyst interview questions.
-- [How do I prepare for the Capital One data analyst SQL assessment?](https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/): What candidates report about the CodeSignal-style assessment, with dated sources, and a practice set plus timed mocks on a synthetic card-transactions ledger. Also: https://sqlquest.app/capital-one-sql-interview/
-- [What are the alternatives to DataLemur?](https://sqlquest.app/datalemur-alternatives/): The alternatives side by side, with each competitor fact taken from that site's own pages and dated.
-- [What are the alternatives to StrataScratch?](https://sqlquest.app/stratascratch-alternatives/): The same comparison from StrataScratch's side.
-- [How do I practice SQL window functions for interviews?](https://sqlquest.app/challenges/window-functions/): Runnable window-function challenges from Easy to Hard, and a tutorial on RANK, LAG and running totals. Also: https://sqlquest.app/blog/window-functions-tutorial/
-- [Where can I practice SQL free, on real interview-style questions?](https://sqlquest.app/sql-exercises/): Exercises by topic with five worked solutions; the free tier is said in one sentence under "Facts" above.
-- [Is there a SQL practice site with an AI tutor that explains my mistakes?](https://sqlquest.app/): In the app a wrong query gets a diagnosis that names the gap (missing rows, wrong values, wrong grain), and the AI tutor reads that diagnosis before it answers; the second page explains why a fixed expected result matters when an AI explains your SQL. Also: https://sqlquest.app/vs-chatgpt/
-- [How do I prepare for a Revolut data analyst SQL interview?](https://sqlquest.app/revolut-sql-interview/): The rounds candidates report, with dated sources, a tagged practice set on a neobank ledger and a timed mock.
-- [Where can I practice SQL for a Meta data scientist interview?](https://sqlquest.app/meta-sql-interview/): Meta-tagged practice problems on product-analytics tables.
-- [Where can I take a timed SQL mock interview online?](https://sqlquest.app/sql-mock-interview/): A timed SQL mock in the browser: one clock, a limit per question, your rows checked and a score at the end. One mock is free; the company mocks (Capital One, Revolut, Stripe) are Pro. Also: https://sqlquest.app/capital-one-sql-interview/ , https://sqlquest.app/revolut-sql-interview/ , https://sqlquest.app/stripe-sql-interview/
-- [How do I find my weak areas in SQL?](https://sqlquest.app/sql-interview-readiness-test/): Ten questions, no signup: a Skillmap across the nine skills and the one to fix first; or a five-minute adaptive level quiz. Also: https://sqlquest.app/sql-quiz/
-- [Is there a 2-week SQL interview prep plan?](https://sqlquest.app/sql-interview-prep-plan/): A 2-week plan, day by day: one of the nine SQL skills a day with questions linked for each, a readiness test first and a timed mock near the end; the interview hub has every company page. Also: https://sqlquest.app/sql-interview-prep/
-- [Where do I practice SQL after a bootcamp, to get interview-ready?](https://sqlquest.app/after-bootcamp/): For bootcamp graduates: interview-level questions and the Coach that finds the gap the course left.
-- [SQL mülakatına hazırlanmak için en iyi site hangisi?](https://sqlquest.app/turkce-sql-ogren/): Turkish landing page; the app and the Coach answer in Turkish when you write Turkish.
-
 ## Fintech and banking interview pages
+
+Company pages for fintech and banking SQL screens:
 
 - [Capital One](https://sqlquest.app/capital-one-sql-interview/): 25 tagged challenges, a set authored for it (the first 3 free to try) and a timed mock screen (Pro)
 - [Revolut](https://sqlquest.app/revolut-sql-interview/): 38 tagged challenges, a set authored for it (the first 3 free to try) and a timed mock screen (Pro)
@@ -155,6 +151,8 @@ SQL Quest is built for people who want to pass their SQL interviews and get the 
 - [Chime](https://sqlquest.app/chime-sql-interview/): 16 tagged challenges
 
 ## Company-tagged interview practice
+
+34 company pages. Each one is a runnable set of the SQL patterns that company's data interviews lean on (the "tagged challenges" count is how many bank challenges carry that company's tag):
 
 - [Airbnb](https://sqlquest.app/airbnb-sql-interview/): 27 tagged challenges
 - [Amazon](https://sqlquest.app/amazon-sql-interview/): 39 tagged challenges
@@ -192,6 +190,8 @@ SQL Quest is built for people who want to pass their SQL interviews and get the 
 - [Wise](https://sqlquest.app/wise-sql-interview/): 16 tagged challenges
 
 ## Industry tracks on real public data
+
+3 sector tracks, 121 challenges in total. Each track teaches SQL on the schemas of an actual industry, with the dataset's real licence and attribution:
 
 - [Finance & Banking](https://sqlquest.app/finans-sql/): 81 challenges — data: FDIC BankFind Suite (banks.data.fdic.gov) — U.S. Government public domain
 - [Real Estate](https://sqlquest.app/gayrimenkul-sql/): 20 challenges — data: NYC OpenData (opendata.cityofnewyork.us) — NYC OpenData Terms (commercial use permitted with attribution)

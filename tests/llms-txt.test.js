@@ -36,12 +36,15 @@ import { freeTierFlags } from './free-tier-state.js';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
 const read = (...p) => fs.readFileSync(join(ROOT, ...p), 'utf8');
-// One H2 file-list section of llms.txt, up to the next H2.
-const h2Section = (txt, name) => {
-  const start = txt.indexOf(`\n## ${name}\n`);
+// One headed part of llms.txt — an H2 file list or an H3 block of the top
+// section — up to the next H1, H2 or H3, whichever comes first.
+const section = (txt, heading) => {
+  const start = txt.indexOf(`\n${heading}\n`);
   if (start === -1) return '';
-  const end = txt.indexOf('\n## ', start + 1);
-  return txt.slice(start, end === -1 ? undefined : end);
+  const next = /\n#{1,3} /g;
+  next.lastIndex = start + 1;
+  const m = next.exec(txt);
+  return txt.slice(start, m ? m.index : undefined);
 };
 
 // The retired 10-skill vocabulary. CLAUDE.md: never author a new reference
@@ -264,11 +267,10 @@ describe('pricing guard — llms.txt quotes the Pro modal in app.jsx, nothing el
     const reRegional = /className="text-2xl font-bold"[^>]*>\{shownPrices\.(monthly|annual)\}<\/div>\s*<div[^>]*>(Monthly|Annual)<\/div>/g;
     for (const m of app.matchAll(reRegional)) modal[m[2]] = String(PRICE_TABLE.default[m[1]]);
 
-    // A bold label in the overview since 2026-11-24 (the llms.txt spec keeps
-    // prose out of the H2 link lists); it runs to the next label.
-    const start = text.indexOf('**Pricing**');
-    const end = text.indexOf('\n\n**', start + 1);
-    pricing = start === -1 ? '' : text.slice(start, end);
+    // An H3 of the top section since 2026-12-07 (llms.txt spec v2.1 keeps
+    // prose out of the H2 file lists): it runs to the next H1, H2 or H3, so
+    // a later section can never be read as part of it.
+    pricing = section(text, '### Pricing');
   });
 
   it('finds the two plans in the modal', () => {
@@ -394,7 +396,7 @@ describe('the build is stable across days', () => {
 // and no claim about another product that no dated read supports.
 describe('AI-visibility block (C2, 2026-11-22)', () => {
   it('lists every entry point once, with a one-line description, under Start here', () => {
-    const start = h2Section(text, 'Start here');
+    const start = section(text, '### Start here');
     for (const [p] of ENTRY_POINTS) {
       const lines = start.split('\n').filter(l => l.startsWith('- [') && l.includes(`](https://sqlquest.app${p}): `));
       expect(lines, p).toHaveLength(1);
@@ -403,7 +405,7 @@ describe('AI-visibility block (C2, 2026-11-22)', () => {
   });
 
   it('lists the fintech company pages that exist, with their tagged counts', () => {
-    const block = h2Section(text, 'Fintech and banking interview pages');
+    const block = section(text, '## Fintech and banking interview pages');
     for (const name of FEATURED_COMPANIES) {
       const c = facts.companies.find(x => x.name === name);
       if (!c) { expect(name).toBe('Chime'); continue; }   // the only optional one
@@ -446,32 +448,36 @@ describe('buyer questions (G1, 2026-11-22)', () => {
   });
 
   it('prints each question with its live links and a one-line answer, under its own heading', () => {
-    const block = h2Section(text, 'Questions people ask, and the page that answers');
+    const block = section(text, '### Questions people ask, and the page that answers');
     expect(block.length).toBeGreaterThan(0);
     const onSitemap = new Set(facts.pages.map(p => p.path));
     for (const { q, paths, a } of BUYER_QUESTIONS) {
       // The question is the link's name, its first page the link, the answer
-      // the notes; any further pages follow the answer ("Also: …").
+      // the notes; any further pages follow the answer as markdown links
+      // ("Also: [title](url)").
       const lines = block.split('\n').filter(l => l.startsWith(`- [${q}](https://sqlquest.app${paths[0]}): `));
       expect(lines, q).toHaveLength(1);
       for (const p of paths) {
         expect(onSitemap.has(p), p).toBe(true);
-        expect(lines[0], q).toContain(`https://sqlquest.app${p}`);
+        expect(lines[0], q).toContain(`](https://sqlquest.app${p})`);
       }
+      if (paths.length > 1) expect(lines[0], q).toMatch(/ Also: \[[^\]]+\]\(https:\/\/sqlquest\.app\//);
       expect(lines[0], q).toContain(`): ${a}`);
       expect(a.length, q).toBeGreaterThan(20);
     }
   });
 });
 
-// 2026-11-24: llms.txt follows the spec (https://llmstxt.org) as its reference
-// parser reads it (AnswerDotAI/llms-txt, core.py v0.0.7, ported one regex for
-// one in scripts/llms-txt-spec.mjs): one H1, a one-line blockquote summary,
-// free prose with no headings, then H2 sections that are ONLY
-// `- [name](url): notes` lists. Before this the file put prose, bold group
-// labels and `- url — text` lines inside its H2s: 591 lines off-spec, and
-// the reference parser crashed on the first section.
-describe('llms.txt conforms to the llms.txt spec', () => {
+// 2026-11-24, moved to spec v2.1 on 2026-12-07: llms.txt follows the llms.txt
+// spec (https://llmstxt.org, "The /llms.txt file, v2.1") as its reference
+// parser reads it (AnswerDotAI/llms-txt 0.0.8, llms_txt/core.py at commit
+// 2762d8d8, ported regex for regex in scripts/llms-txt-spec.mjs): one H1, a
+// one-line blockquote summary, a top section of any markdown but H1/H2 (H3
+// subheadings allowed), then H2 sections that are an optional one-paragraph
+// summary and a `- [name](url): notes` list. Before 2026-11-24 the file put
+// prose, bold group labels and `- url — text` lines inside its H2s: 591 lines
+// off-spec, every one of them skipped by the reference parser.
+describe('llms.txt conforms to the llms.txt spec (v2.1)', () => {
   const files = ['llms.txt', 'llms-full.txt'].filter(f => fs.existsSync(join(ROOT, 'public', f)));
 
   it.each(files)('public/%s has no spec problem', (f) => {
@@ -484,40 +490,106 @@ describe('llms.txt conforms to the llms.txt spec', () => {
     const d = parseLlmsTxt(text);
     expect(d.title).toBe('SQL Quest');
     expect(d.summary.length).toBeGreaterThan(100);
-    for (const name of ['Start here', 'Questions people ask, and the page that answers',
-      'Fintech and banking interview pages', 'Company-tagged interview practice', 'Industry tracks on real public data']) {
+    for (const name of ['Fintech and banking interview pages', 'Company-tagged interview practice', 'Industry tracks on real public data']) {
       expect(d.sections[name]?.length, name).toBeGreaterThan(0);
     }
     const links = Object.values(d.sections).flat();
     expect(links.every(l => l.url.startsWith('https://sqlquest.app/')), 'every listed URL is ours and absolute').toBe(true);
     expect(links.length).toBeGreaterThan(facts.pages.length);   // every sitemap page plus the curated lists
   });
+
+  // The orchestrator's call on PR #337 (2026-12-07): AI assistants read this
+  // file and they are the buyer channel, so "Start here" and the buyer
+  // questions stay where an assistant meets them first — the top of the
+  // file, before Facts and before any H2 list — as top-section lists.
+  it('keeps Start here and the buyer questions at the top, before Facts and every H2', () => {
+    const at = h => text.indexOf(`\n${h}\n`);
+    const startHere = at('### Start here');
+    const questions = at('### Questions people ask, and the page that answers');
+    const factsAt = at('### Facts an assistant can rely on');
+    const firstH2 = text.search(/^## /m);
+    expect(startHere, 'Start here').toBeGreaterThan(0);
+    expect(questions, 'buyer questions').toBeGreaterThan(startHere);
+    expect(factsAt, 'Facts').toBeGreaterThan(questions);
+    expect(firstH2, 'first H2').toBeGreaterThan(factsAt);
+    // The parser agrees: both lists are in the top section, not in a section.
+    const { info, sections } = parseLlmsTxt(text);
+    for (const [p] of ENTRY_POINTS) expect(info, p).toContain(`](https://sqlquest.app${p}): `);
+    for (const { q } of BUYER_QUESTIONS) expect(info, q).toContain(`- [${q}](`);
+    expect(Object.keys(sections).some(s => /Start here|Questions people ask/.test(s))).toBe(false);
+  });
+
+  // Every URL the generator is handed appears in the file exactly as often as
+  // the inputs list it — the sitemap pages, the entry points, the buyer
+  // questions' pages, the company and sector lists, and the template's own
+  // links — and no URL appears that the inputs do not hold. A layout change
+  // can move a link; it cannot drop one.
+  it('carries every input URL as often as the inputs list it, and no other', () => {
+    const SITE = 'https://sqlquest.app';
+    const urlsIn = s => (s.match(/https?:\/\/[^\s)\]<>"]+/g) || []).map(u => u.replace(/[.,;:]+$/, ''));
+    const tally = list => list.reduce((m, u) => m.set(u, (m.get(u) || 0) + 1), new Map());
+    const template = fs.readFileSync(join(ROOT, 'src', 'llms.template.md'), 'utf8');
+    const featured = FEATURED_COMPANIES.map(n => facts.companies.find(c => c.name === n)).filter(Boolean);
+    const expected = tally([
+      ...urlsIn(template),
+      ...ENTRY_POINTS.map(([p]) => `${SITE}${p}`),
+      ...BUYER_QUESTIONS.flatMap(b => b.paths.map(p => `${SITE}${p}`)),
+      ...featured.map(c => c.url),
+      ...facts.companies.map(c => c.url),
+      ...facts.sectors.map(s => s.url),
+      ...facts.pages.map(p => p.url),
+    ]);
+    const actual = tally(urlsIn(text));
+    expect([...actual.keys()].sort()).toEqual([...expected.keys()].sort());
+    for (const [u, n] of expected) expect(actual.get(u), u).toBe(n);
+  });
 });
 
-describe('the llms.txt spec check itself is honest', () => {
+describe('the llms.txt spec check itself is honest (spec v2.1)', () => {
   const ok = '# Site\n\n> One line.\n\nSome prose.\n\n- a prose list is fine here\n\n## Docs\n\n- [Guide](https://x.test/g): notes\n- [API](https://x.test/a)\n';
   it('a conforming file passes, and parses like the reference', () => {
     expect(lintLlmsTxt(ok)).toEqual([]);
     expect(parseLlmsTxt(ok)).toEqual({
-      title: 'Site', summary: 'One line.', info: 'Some prose.\n\n- a prose list is fine here',
+      title: 'Site', summary: 'One line.', base_url: null, info: 'Some prose.\n\n- a prose list is fine here',
       sections: { Docs: [{ title: 'Guide', url: 'https://x.test/g', desc: 'notes' }, { title: 'API', url: 'https://x.test/a', desc: null }] },
     });
   });
   it('a file without an H1 fails', () => {
     expect(lintLlmsTxt(ok.replace('# Site', 'Site'))).not.toEqual([]);
   });
-  it('prose inside an H2 section fails — and crashes the reference parser', () => {
+  it('an H3 subheading in the top section passes, and the parser keeps it in the top section', () => {
+    const withH3 = ok.replace('Some prose.', 'Some prose.\n\n### Sub\n\nMore guidance.');
+    expect(lintLlmsTxt(withH3)).toEqual([]);
+    const d = parseLlmsTxt(withH3);
+    expect(d.info).toContain('### Sub');
+    expect(Object.keys(d.sections)).toEqual(['Docs']);
+  });
+  it('a brief summary paragraph under an H2 passes, and the parser skips it', () => {
+    const withSummary = ok.replace('## Docs\n\n', '## Docs\n\nWhat these pages cover,\nin one short paragraph.\n\n');
+    expect(lintLlmsTxt(withSummary)).toEqual([]);
+    expect(parseLlmsTxt(withSummary).sections.Docs.map(l => l.title)).toEqual(['Guide', 'API']);
+  });
+  it('a second paragraph under an H2 fails', () => {
+    const two = ok.replace('## Docs\n\n', '## Docs\n\nOne paragraph.\n\nAnother one.\n\n');
+    expect(lintLlmsTxt(two).map(p => p.message).join('\n')).toMatch(/a second paragraph/);
+  });
+  it('prose after an H2 file list fails — the reference parser silently drops it', () => {
     const bad = ok + 'A sentence.\n';
-    expect(lintLlmsTxt(bad).map(p => p.message).join('\n')).toMatch(/not a `- \[name\]\(url\): notes` list item/);
-    expect(() => parseLlmsTxt(bad)).toThrow(/reference parser crashes/);
+    expect(lintLlmsTxt(bad).map(p => p.message).join('\n')).toMatch(/prose after the file list/);
+    expect(parseLlmsTxt(bad).sections.Docs).toHaveLength(2);
   });
   it('the old `- url — text` line fails, and so does text after a link without ": "', () => {
     expect(lintLlmsTxt(ok + '- https://x.test/p — text\n')).not.toEqual([]);
     expect(lintLlmsTxt(ok + '- [P](https://x.test/p) — text\n').map(p => p.message).join()).toMatch(/must be `: notes`/);
   });
-  it('an H3, a second H1 and a two-line summary fail', () => {
+  it('an H3 inside an H2 section, a second H1 and a two-line summary fail', () => {
     expect(lintLlmsTxt(ok + '### Sub\n')).not.toEqual([]);
     expect(lintLlmsTxt(ok + '# Again\n')).not.toEqual([]);
     expect(lintLlmsTxt(ok.replace('> One line.', '> One line.\n> Two.'))).not.toEqual([]);
+  });
+  it('reads a Base URL line the way the reference does (trailing slash added)', () => {
+    const based = ok.replace('> One line.\n', '> One line.\n\nBase URL: https://x.test/docs\n');
+    expect(parseLlmsTxt(based).base_url).toBe('https://x.test/docs/');
+    expect(parseLlmsTxt(based).info).toBe('Some prose.\n\n- a prose list is fine here');
   });
 });

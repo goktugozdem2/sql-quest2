@@ -177,9 +177,11 @@ export function readSitemapPages(rootDir = ROOT) {
   return pages;
 }
 
-// llms.txt spec (https://llmstxt.org; reference parser AnswerDotAI/llms-txt):
-// every line of an H2 section is `- [name](url)` with optional `: notes`, and
-// free prose goes only between the summary and the first H2.
+// llms.txt spec v2.1 (https://llmstxt.org; reference parser AnswerDotAI/llms-txt
+// 0.0.8): an H2 section is an optional one-paragraph summary and then a list of
+// `- [name](url)` items with optional `: notes`; any other markdown, H3
+// subheadings included, goes in the top section before the first H2. The
+// top-section lists (Start here, the buyer questions) use the same link form.
 // scripts/llms-txt-spec.mjs checks the whole file; tests/llms-txt.test.js runs it.
 export function linkName(title) {
   return String(title).replace(/\s*\|\s*SQL ?Quest(?:\.app)?\s*$/i, '').replace(/\[/g, '(').replace(/\]/g, ')').trim();
@@ -361,7 +363,7 @@ export const BUYER_QUESTIONS = [
   { panel: 6, q: 'How do I practice SQL window functions for interviews?', paths: ['/challenges/window-functions/', '/blog/window-functions-tutorial/'],
     a: 'Runnable window-function challenges from Easy to Hard, and a tutorial on RANK, LAG and running totals.' },
   { panel: 7, q: 'Where can I practice SQL free, on real interview-style questions?', paths: ['/sql-exercises/'],
-    a: 'Exercises by topic with five worked solutions; the free tier is said in one sentence under "Facts" above.' },
+    a: 'Exercises by topic with five worked solutions; the free tier is said in one sentence under "Facts" below.' },
   { panel: 8, q: 'Is there a SQL practice site with an AI tutor that explains my mistakes?', paths: ['/', '/vs-chatgpt/'],
     a: 'In the app a wrong query gets a diagnosis that names the gap (missing rows, wrong values, wrong grain), and the AI tutor reads that diagnosis before it answers; the second page explains why a fixed expected result matters when an AI explains your SQL.' },
   { panel: 9, q: 'How do I prepare for a Revolut data analyst SQL interview?', paths: ['/revolut-sql-interview/'],
@@ -384,10 +386,14 @@ export const BUYER_QUESTIONS = [
 
 export function buyerQuestionList(pages) {
   const onSitemap = new Set(pages.map(p => p.path));
+  const titleOf = new Map(pages.map(p => [p.path, p.title]));
   return BUYER_QUESTIONS.map(({ q, paths, a }) => {
     for (const p of paths) if (!onSitemap.has(p)) throw new Error(`llms.txt buyer question "${q}" links ${p}, which is not on the sitemap`);
-    const [first, ...more] = paths.map(p => `${SITE}${p}`);
-    return fileLink(q, first, more.length ? `${a} Also: ${more.join(' , ')}` : a);
+    // The first page is the item's link; any further page follows the answer
+    // as a markdown link too, named by its <title>.
+    const [first, ...more] = paths;
+    const also = more.map(p => `[${linkName(titleOf.get(p) || p)}](${SITE}${p})`).join(', ');
+    return fileLink(q, `${SITE}${first}`, more.length ? `${a} Also: ${also}` : a);
   }).join('\n');
 }
 
