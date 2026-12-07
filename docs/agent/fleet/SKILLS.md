@@ -7,7 +7,7 @@ metric, and a run history in the ledger. How the loop works: README, "The
 skills loop". Sources: the briefs' front-matter, `runs/*.jsonl`, `papercuts.md`.
 
 **30 skills** — 24 active, 4 reduced, 2 paused.
-Ledger as of **2026-12-07**: 204 runs, 116 merged PRs, 2766 minutes over 139 timed runs, 16.3M tokens.
+Ledger as of **2026-12-07**: 205 runs, 116 merged PRs, 2801 minutes over 140 timed runs, 16.3M tokens.
 Papercuts: 5 open, 5 fixed.
 
 "Runs in 28 d" counts 2026-11-10 → 2026-12-07. "Merged PRs" counts distinct merged PRs over the whole ledger. A metric of `undefined` has no entry in `docs/agent/metrics.md` yet (TODO in the brief).
@@ -21,7 +21,7 @@ Papercuts: 5 open, 5 fixed.
 | [A4](A4-uiux.md) | UI/UX across mobile and desktop | active | actions | daily (uiux-daily.yml, 05:40 UTC); full audit after a shared-layout PR | orchestrator | 1.0.0 | `uiux_findings` | 2026-11-25 | 3 | 2 | 0 |
 | [AN](AN-analytics.md) | Analytics (who arrives, on what, and where they fall out) | active | laptop | daily after the GSC fetch; weekly on Mondays | orchestrator | 1.0.0 | undefined | 2026-11-24 | 2 | 2 | 0 |
 | [B1](B1-funnel.md) | Funnel | active | laptop | weekly (Tue) + when a stop rule fires | orchestrator | 1.0.0 | `visitor_to_payer`, `trial_funnel` | 2026-12-01 | 10 | 8 | 0 |
-| [B2](B2-measurement.md) | Measurement | active | laptop | weekly (Fri) + the A01 human scorecard | orchestrator | 1.0.0 | undefined | 2026-12-03 | 4 | 1 | 0 |
+| [B2](B2-measurement.md) | Measurement | active | laptop | weekly (Fri) + the A01 human scorecard | orchestrator | 1.1.0 | undefined | 2026-12-03 | 4 | 1 | 0 |
 | [B3](B3-content.md) | Content | active | cloud | weekly (Sat) | cloud-A0 | 1.0.0 | `challenge_solve_through` | 2026-11-23 | 1 | 1 | 0 |
 | [B4](B4-money.md) | Money | active | laptop | monthly (1st) or on the founder's ask | founder | 1.0.0 | undefined | — | 0 | 0 | 0 |
 | [B5](B5-onboarding.md) | Onboarding (arrival → first run → first solve → day 2) | active | laptop | weekly (Thu), one experiment at a time | orchestrator | 1.0.0 | `open_to_first_run`, `first_solve_10m`, `second_session_7d` | 2026-11-23 | 2 | 3 | 0 |
@@ -43,7 +43,7 @@ Papercuts: 5 open, 5 fixed.
 | [P1](P1-partnerships.md) | Partnerships & B2B (institutions that buy for many people) | reduced | laptop | weekly, replies first, since 2026-11-25; 2026-12-22 check decides | orchestrator | 1.0.0 | `team_interest`, `outreach_replies` | 2026-12-03 | 7 | 5 | 0 |
 | [Q1](Q1-content-qa.md) | Content quality control and testing | active | cloud | every content PR before A1; weekly re-check | cloud-A0 | 1.0.0 | `challenge_solve_through` | 2026-11-25 | 3 | 2 | 0 |
 | [R1](R1-company-research.md) | Company interview research (what each important company actually asks) | reduced | laptop | weekly, the seven money pages only, since 2026-11-25 | orchestrator | 1.1.0 | undefined | 2026-11-30 | 8 | 5 | 0 |
-| [S1](S1-seo-sentinel.md) | SEO sentinel (health and anomalies) | active | laptop | daily (after 15:00 UTC) | orchestrator | 1.0.0 | undefined | 2026-12-05 | 5 | 4 | 0 |
+| [S1](S1-seo-sentinel.md) | SEO sentinel (health and anomalies) | active | laptop | daily (after 15:00 UTC) | orchestrator | 1.0.0 | undefined | 2026-12-07 | 6 | 4 | 0 |
 
 ## Runs outside a lane brief
 
