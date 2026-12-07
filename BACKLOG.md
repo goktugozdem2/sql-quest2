@@ -713,6 +713,26 @@ Read: `docs/reads/seo-sentinel-2026-12.md` (run 6).
   spike on anonymised queries. Read the impression line around 12-03, never
   across it.
 
+## SEO sentinel S1, 2026-12-07
+
+Read: `docs/reads/seo-sentinel-2026-12.md` (run 7).
+
+- **C1 — AMBER watch A3: Bing has not crawled the Capital One pair since
+  September.** `/capital-one-sql-interview/` was last crawled 09-20 and
+  `/blog/capital-one-codesignal-data-analyst-assessment/` 09-07.
+  - The API submitter sent both on 10-19, 11-02 and 11-23, and Bing did
+    not come back.
+  - `bing_stats` has had no row for either since 10-02.
+  - On Google the pair took 72 clicks in 28 days.
+  - Today's Monday submit sends them again. If `bing_url_status.last_crawled`
+    has not moved by 12-10, the founder makes a by-hand Bing URL Inspection
+    request for the two. Make no page change for it.
+- **C1 — Bing RED, still easing.** `in_index` is 836 (1.83×) and
+  `blocked_by_robots` is 815. `code_2xx` rose 533 → 549 while `in_index`
+  fell, so #488's noindex on `/app/?` is honoured.
+- **C1 — small:** `bing_crawl_daily` has no 12-04 row (12-03 and 12-05
+  exist). Look at `scripts/bing/fetch.mjs` only if a gap repeats.
+
 ## Funnel findings — B1, 2026-11-22 (docs/reads/funnel-2026-11-22.md)
 
 Six-solvers 209 → 57 (first solvers 500 → 222, reach-six 41.8% → 25.7%;
