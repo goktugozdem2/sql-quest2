@@ -125,23 +125,35 @@ describe('stripe-webhook: no event is written as "unknown" when Stripe names the
   });
 
   // A0 REVISE item 1 (12-07): the no-row branch filed a trial's first charge
-  // as a renewal. It now asks the subscription, like the matched branch.
-  it('no row: the first charge after a trial is decided by the subscription\'s trial end, never guessed', () => {
+  // as a renewal. It now asks the same pure decision as the matched branch
+  // (isAfterTrialCharge, run in tests/stripe-webhook-invoice-money.test.js),
+  // with NO fallback: a failed read throws and Stripe redelivers.
+  it('no row: the first charge after a trial is decided by isAfterTrialCharge, never guessed', () => {
     const orphan = orphanOf();
-    const read = orphan.indexOf('const sub = await stripe.subscriptions.retrieve(subscriptionId);');
-    expect(read, 'the subscription is read').toBeGreaterThan(-1);
-    expect(orphan.slice(read - 160, read)).toContain('if (invoice.billing_reason === "subscription_cycle" && subscriptionId) {');
-    expect(orphan).toContain('afterTrial = startsAtTrialEnd(periodStart, sub.trial_end);');
-    // a failed read throws (Stripe redelivers) — no try/catch guesses "renewal"
+    expect(orphan).toContain('const afterTrial = await isAfterTrialCharge(invoice, (id) => stripe.subscriptions.retrieve(id));');
     expect(orphan.slice(0, orphan.indexOf('const unapplied'))).not.toMatch(/\btry\s*\{/);
     expect(orphan).toContain('afterTrial,');
   });
 
-  it('no row: the plan comes from the invoice\'s price (id map, then interval), not "unknown"', () => {
+  it('no row: the plan comes from invoicePlanType (id map, then interval), not "unknown"', () => {
     const orphan = orphanOf();
-    expect(orphan).toContain('const linePrice = invoice.lines?.data?.[0]?.price ?? null;');
-    expect(orphan).toContain('(PRICE_TO_PLAN[linePrice?.id || ""] || planFromInterval(linePrice))?.type || null');
+    expect(orphan).toContain('const planType = invoicePlanType(invoice, PRICE_TO_PLAN_TYPE);');
+    expect(code).toContain('Object.entries(PRICE_TO_PLAN).map(([id, p]) => [id, p.type])');
     expect(orphan).toContain('planType,');
+  });
+
+  // second REVISE item 5: a redelivered event wrote a second row of the same money
+  it('no row: a redelivered invoice is answered before anything is written', () => {
+    const orphan = orphanOf();
+    const read = orphan.indexOf('.from("pro_events")');
+    const dedupe = orphan.indexOf('if (alreadyRecordedInvoice(priorRows, invoice.id)) {');
+    const write = orphan.indexOf('await logProEvent(');
+    expect(read).toBeGreaterThan(-1);
+    expect(dedupe).toBeGreaterThan(read);
+    expect(write).toBeGreaterThan(dedupe);
+    expect(orphan.slice(read, dedupe)).toContain('.eq("username", recordedAs)');
+    expect(orphan.slice(read, dedupe)).toContain('if (priorError) throw new Error(');
+    expect(orphan.slice(dedupe, dedupe + 160)).toContain('return new Response("Already recorded", { status: 200 });');
   });
 
   // A0 REVISE item 8: the answer said "Subscription extended" when nothing was.
@@ -284,10 +296,11 @@ describe('readers of applied: false — counted as money on purpose (A0 REVISE i
 
   it('metrics report: renewals count every row; applied:false is its own line, never subtracted', () => {
     const r = read('scripts/sqlquest-metrics-report.mjs');
-    expect(r).toContain("import { computePurchaseFunnel, isUnappliedPayment } from '../src/utils/purchase-funnel.js';");
+    expect(r).toContain("import { computePurchaseFunnel, isUnappliedPayment, distinctPayerKeys } from '../src/utils/purchase-funnel.js';");
     expect(r).toContain("pro_renewal_completed_events: proEvents.filter(row => row.event === 'pro_renewal_completed').length,");
     expect(r).toContain('pro_payments_unapplied_events: proEvents.filter(isUnappliedPayment).length,');
     expect(r).toContain('purchases_unapplied_people: funnel.unappliedPayers,');
+    expect(r).toContain("pro_distinct_payers: distinctPayerKeys(proEvents.filter(row => row.reason === 'stripe_webhook')).size,");
   });
 
   it('lapsed-pro: everPaid takes both money events from the webhook and never filters on applied', () => {

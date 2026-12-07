@@ -43,7 +43,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 import Stripe from "https://esm.sh/stripe@12.0.0?target=deno";
-import { pickCustomerRow } from "./customer-row.ts";
+import { pickCustomerRow, customerRowsOrThrow } from "./customer-row.ts";
+import { intervalPlanType, invoicePlanType, isAfterTrialCharge, alreadyRecordedInvoice } from "./invoice-money.ts";
 import { paymentFailedEmail, stripeInvoiceUrl, startsAtTrialEnd, failedChargeState, PORTAL_URL_DEFAULT } from "./payment-failed-email.ts";
 import { expiredSessionMeta } from "../_shared/checkout-recovery.ts";
 import { attributeEvent, subscriptionUsername, cleanUsername, unappliedPaymentRow } from "./attribution.ts";
@@ -83,12 +84,16 @@ async function logProEvent(event: string, username: string | null, reason: strin
 // registered — both rows carry it). `users[0]` of an unordered result picked
 // either; pickCustomerRow (./customer-row.ts) prefers the registered account,
 // then the row the subscription's metadata names, then the newest.
+//
+// A failed lookup THROWS (2026-12-07): the handler answers non-2xx and Stripe
+// redelivers. Read as "no row" it filed a real subscriber's renewal as an
+// unapplied payment, answered 200 and never extended them.
 async function findUserByCustomer(customerId: string | null, hintUsername: string | null = null) {
   if (!customerId) return null;
-  const { data: users } = await supabase
+  const users = customerRowsOrThrow(await supabase
     .from("users")
     .select("*")
-    .filter("data->>stripeCustomerId", "eq", customerId);
+    .filter("data->>stripeCustomerId", "eq", customerId));
   return pickCustomerRow(users, hintUsername);
 }
 
@@ -203,14 +208,14 @@ delete PRODUCT_TO_PLAN[""];
 // under $49 into 30 days — a $39/yr regional annual would have been sold as
 // a month.) A one-time price has no `recurring` and falls through.
 function planFromInterval(price: Stripe.Price | null | undefined) {
-  const r = price?.recurring;
-  if (!r) return null;
-  const count = r.interval_count || 1;
-  if (r.interval === "year" && count === 1) return plan("annual");
-  if (r.interval === "month" && count === 3) return plan("quarterly");
-  if (r.interval === "month" && count === 1) return plan("monthly");
-  return null;
+  const type = intervalPlanType(price?.recurring);   // ./invoice-money.ts
+  return type ? plan(type) : null;
 }
+
+// PRICE_TO_PLAN as plan names, for invoicePlanType (./invoice-money.ts).
+const PRICE_TO_PLAN_TYPE: Record<string, string> = Object.fromEntries(
+  Object.entries(PRICE_TO_PLAN).map(([id, p]) => [id, p.type]),
+);
 
 // A user record's affiliate conversion row. Written when money first
 // arrives: at checkout for a paid purchase, at the first charge for a trial.
@@ -467,6 +472,7 @@ serve(async (req) => {
         stripe_session_id: session.id,
         recovered_from: recoveredFrom,
         stripe_subscription_id: subscriptionId,
+        stripe_customer_id: (session.customer as string) || null,
         auto_renew: userData.proAutoRenew,
       });
 
@@ -525,15 +531,11 @@ serve(async (req) => {
         // redeliver rather than file a purchase as a renewal.
         let afterTrial = false;
         const subscriptionId = (invoice.subscription as string) || null;
-        if (invoice.billing_reason === "subscription_cycle" && subscriptionId) {
-          try {
-            const sub = await stripe.subscriptions.retrieve(subscriptionId);
-            const periodStart = invoice.lines?.data?.[0]?.period?.start ?? invoice.created;
-            afterTrial = startsAtTrialEnd(periodStart, sub.trial_end);
-          } catch (err) {
-            if (userData.proTrial === true) throw err;
-            console.warn("[stripe-webhook] subscription read failed; treating as a renewal:", err);
-          }
+        try {
+          afterTrial = await isAfterTrialCharge(invoice, (id) => stripe.subscriptions.retrieve(id));
+        } catch (err) {
+          if (userData.proTrial === true) throw err;
+          console.warn("[stripe-webhook] subscription read failed; treating as a renewal:", err);
         }
 
         // Redelivery of the conversion we already recorded.
@@ -577,6 +579,8 @@ serve(async (req) => {
             after_trial: true,
             invoice_id: invoice.id,
             stripe_subscription_id: subscriptionId,
+            stripe_customer_id: customerId,
+            matched_by: subscriber.matchedBy,
             auto_renew: userData.proAutoRenew,
           });
           await recordReferralConversion(userRecord, userData, invoice.customer_email || null,
@@ -589,6 +593,9 @@ serve(async (req) => {
             // the plan list (2026-12-07; the unapplied row below carries it too).
             amount_cents: amountPaid,
             invoice_id: invoice.id,
+            stripe_subscription_id: subscriptionId,
+            stripe_customer_id: customerId,
+            matched_by: subscriber.matchedBy,
           });
         }
         return new Response(afterTrial ? "Trial converted, access extended" : "Subscription extended", { status: 200 });
@@ -607,17 +614,29 @@ serve(async (req) => {
         // whether this person is trialing, so a failed subscription read is
         // never guessed: it throws, the handler answers non-2xx and Stripe
         // redelivers.
+        //
+        // Redelivery (2026-12-07): no account row to stamp, so the person's
+        // own money rows are asked whether this invoice is already recorded.
+        // A failed read throws (Stripe redelivers) rather than risk a second
+        // row of the same money.
         const subscriptionId = (invoice.subscription as string) || null;
-        let afterTrial = false;
-        if (invoice.billing_reason === "subscription_cycle" && subscriptionId) {
-          const sub = await stripe.subscriptions.retrieve(subscriptionId);
-          const periodStart = invoice.lines?.data?.[0]?.period?.start ?? invoice.created;
-          afterTrial = startsAtTrialEnd(periodStart, sub.trial_end);
+        const recordedAs = subscriber.username || "unknown";   // logProEvent's stand-in
+        const { data: priorRows, error: priorError } = await supabase
+          .from("pro_events")
+          .select("metadata")
+          .eq("reason", "stripe_webhook")
+          .eq("username", recordedAs)
+          .in("event", ["pro_purchase_completed", "pro_renewal_completed"])
+          .order("created_at", { ascending: false })
+          .limit(500);
+        if (priorError) throw new Error(`pro_events read failed: ${priorError.message}`);
+        if (alreadyRecordedInvoice(priorRows, invoice.id)) {
+          return new Response("Already recorded", { status: 200 });
         }
-        // The plan from the price the invoice bills (the id maps, then its
+        const afterTrial = await isAfterTrialCharge(invoice, (id) => stripe.subscriptions.retrieve(id));
+        // The plan from the price the invoice bills (the id map, then its
         // interval) — there is no row's proType to read it from.
-        const linePrice = invoice.lines?.data?.[0]?.price ?? null;
-        const planType = (PRICE_TO_PLAN[linePrice?.id || ""] || planFromInterval(linePrice))?.type || null;
+        const planType = invoicePlanType(invoice, PRICE_TO_PLAN_TYPE);
         const unapplied = unappliedPaymentRow({
           afterTrial,
           planType,
@@ -625,6 +644,7 @@ serve(async (req) => {
           invoiceId: invoice.id,
           billingReason: invoice.billing_reason ?? null,
           subscriptionId,
+          customerId,
           matchedBy: subscriber.matchedBy,
         });
         await logProEvent(unapplied.event, subscriber.username, "stripe_webhook", unapplied.metadata);
@@ -761,6 +781,7 @@ serve(async (req) => {
           invoice_id: invoice.id,
           attempt_count: invoice.attempt_count ?? null,
           had_access: had,
+          matched_by: subscriber.matchedBy,
         });
         console.log(`\u26D4 Access revoked for ${userRecord.username} — Stripe gave up on invoice ${invoice.id}`);
       }
@@ -975,6 +996,7 @@ serve(async (req) => {
             stripe_customer_id: customerId,
             stripe_subscription_id: subscription.id,
             had_access: had,
+            matched_by: subscriber.matchedBy,
           });
         } else {
           // Also an unpaid / incomplete_expired subscription no row holds:
@@ -1162,6 +1184,8 @@ serve(async (req) => {
             reason: cancelReason,
             revoked: endedForNonPayment,
             trial_end: trialEndIso,
+            stripe_subscription_id: subscription.id,
+            matched_by: subscriber.matchedBy,
           });
           console.log(`⚠️ Trial ended unpaid for ${userRecord.username} (${cancelReason || subscription.status})`);
           return new Response("Trial cancelled", { status: 200 });
@@ -1174,6 +1198,8 @@ serve(async (req) => {
           ended: true,
           reason: cancelReason,
           revoked: endedForNonPayment,
+          stripe_subscription_id: subscription.id,
+          matched_by: subscriber.matchedBy,
           days_since_purchase: subscription.created
             ? Math.round((Date.now() - subscription.created * 1000) / 86400000)
             : null,

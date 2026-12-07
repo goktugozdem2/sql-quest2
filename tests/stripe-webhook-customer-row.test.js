@@ -51,7 +51,7 @@ describe('stripe-webhook uses it everywhere', () => {
     expect(code).not.toMatch(/users\[0\]/);
     expect((code.match(/data->>stripeCustomerId/g) || []).length).toBe(1);
     expect(code).toContain('return pickCustomerRow(users, hintUsername);');
-    expect(code).toContain('import { pickCustomerRow } from "./customer-row.ts";');
+    expect(code).toContain('import { pickCustomerRow, customerRowsOrThrow } from "./customer-row.ts";');
   });
 
   it('the money branches pass the subscription\'s own username as the tie-break hint', () => {

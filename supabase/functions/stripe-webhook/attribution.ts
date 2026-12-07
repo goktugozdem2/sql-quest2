@@ -90,6 +90,7 @@ export type UnappliedPayment = {
   invoiceId: string;
   billingReason: string | null;
   subscriptionId: string | null;
+  customerId: string | null;
   matchedBy: MatchedBy | null;
 };
 
@@ -106,6 +107,9 @@ export function unappliedPaymentRow(p: UnappliedPayment): {
       invoice_id: p.invoiceId,
       billing_reason: p.billingReason,
       stripe_subscription_id: p.subscriptionId,
+      // the distinct-payer rule keys an unapplied row by its customer when no
+      // real username carries it (metrics.md, "applied: false")
+      stripe_customer_id: p.customerId,
       matched_by: p.matchedBy,
       applied: false,
     },

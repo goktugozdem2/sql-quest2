@@ -2,7 +2,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { computePurchaseFunnel, isUnappliedPayment } from '../src/utils/purchase-funnel.js';
+import { computePurchaseFunnel, isUnappliedPayment, distinctPayerKeys } from '../src/utils/purchase-funnel.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://abmgtjafghpupaqsjnwe.supabase.co';
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SQ_SUPABASE_SERVICE_ROLE_KEY;
@@ -306,6 +306,8 @@ const report = {
     // Those are counted again on their own line, never subtracted.
     pro_renewal_completed_events: proEvents.filter(row => row.event === 'pro_renewal_completed').length,
     pro_payments_unapplied_events: proEvents.filter(isUnappliedPayment).length,
+    // People, not rows: the one distinct-payer rule (metrics.md "Distinct payers").
+    pro_distinct_payers: distinctPayerKeys(proEvents.filter(row => row.reason === 'stripe_webhook')).size,
   },
   // Same journey as `monetization`, counted in people instead of clicks.
   // Read this one when asking "who is close to buying" — the event-based

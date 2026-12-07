@@ -81,13 +81,19 @@
 --                      activated_7d and returned_7d are then floors
 --   modal_people       human people shown pro_modal_shown in the week
 --   checkout_people    human people with pro_checkout_clicked in the week
---   trials, payments, renewals, refunds   distinct usernames, webhook rows
+--   trials, renewals, refunds   distinct usernames, webhook rows
+--   payments           distinct PAYERS with a pro_purchase_completed in the
+--                      week (the `payer` CTE: an applied:false row adds one
+--                      only when no applied row names the same person)
 --   unapplied_payers   distinct usernames with a payments or renewals row that
 --                      carries applied = false (stripe-webhook #454): a paid
 --                      invoice on a subscription no account holds, so no
---                      access came of it. COUNTED in payments / renewals (the
---                      person paid) and in paid_usd; this column only labels
---                      them. Non-zero = a second live subscription to resolve.
+--                      access came of it. Its money is in paid_usd and the
+--                      person is in renewals; in payments it is a NEW payer
+--                      only when no applied row carries the same username or
+--                      Stripe customer (the `payer` CTE, metrics.md "distinct
+--                      payers"). This column only labels them. Non-zero = a
+--                      second live subscription to resolve.
 --   failed_charges     distinct invoices with pro_payment_failed (webhook)
 --   paid_usd           sum of amount_cents on the week's pro_purchase_completed
 
@@ -213,10 +219,41 @@ wk_events AS (
   FROM weeks w LEFT JOIN clean c ON c.created_at >= w.ws AND c.created_at < w.we
   GROUP BY w.ws
 ),
+-- payer:begin  (identical in queries 1 and 5; metrics.md "distinct payers";
+--               src/utils/purchase-funnel.js distinctPayerKeys is the same rule)
+pay AS (   -- webhook money rows, lifetime, internal usernames out
+  SELECT e.event, e.username, e.created_at, e.m,
+         COALESCE(e.m->>'applied', 'true') <> 'false' AS applied
+  FROM evp e
+  WHERE e.reason = 'stripe_webhook'
+    AND e.event IN ('pro_purchase_completed', 'pro_renewal_completed')
+    AND COALESCE(e.username, '') !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+),
+applied_ids AS (   -- who an applied row already makes a payer: username, Stripe customer
+  SELECT username AS k FROM pay WHERE applied AND username IS NOT NULL AND username <> 'unknown'
+  UNION
+  SELECT 'cus:' || (m->>'stripe_customer_id') FROM pay WHERE applied AND m->>'stripe_customer_id' IS NOT NULL
+),
+payer AS (   -- each money row's distinct-payer key; NULL = adds nobody new
+  SELECT p.*,
+    CASE
+      WHEN p.applied THEN p.username
+      WHEN p.username IS NOT NULL AND p.username <> 'unknown'
+           AND p.username IN (SELECT k FROM applied_ids) THEN NULL
+      WHEN p.m->>'stripe_customer_id' IS NOT NULL
+           AND 'cus:' || (p.m->>'stripe_customer_id') IN (SELECT k FROM applied_ids) THEN NULL
+      WHEN p.username IS NOT NULL AND p.username <> 'unknown' THEN p.username
+      WHEN p.m->>'stripe_customer_id' IS NOT NULL THEN 'cus:' || (p.m->>'stripe_customer_id')
+      ELSE 'sub:' || (p.m->>'stripe_subscription_id')
+    END AS payer_key
+  FROM pay p
+),
+-- payer:end
 money AS (   -- stripe_webhook is the only money truth
   SELECT w.ws,
     count(DISTINCT e.username) FILTER (WHERE e.event = 'pro_trial_started')      AS trials,
-    count(DISTINCT e.username) FILTER (WHERE e.event = 'pro_purchase_completed') AS payments,
+    (SELECT count(DISTINCT y.payer_key) FROM payer y
+      WHERE y.event = 'pro_purchase_completed' AND y.created_at >= w.ws AND y.created_at < w.we) AS payments,
     count(DISTINCT e.username) FILTER (WHERE e.event = 'pro_renewal_completed')  AS renewals,
     count(DISTINCT e.username) FILTER (WHERE e.event IN ('pro_purchase_completed', 'pro_renewal_completed')
                                           AND e.m->>'applied' = 'false')        AS unapplied_payers,
@@ -229,7 +266,7 @@ money AS (   -- stripe_webhook is the only money truth
   LEFT JOIN evp e ON e.created_at >= w.ws AND e.created_at < w.we
    AND e.reason = 'stripe_webhook'
    AND COALESCE(e.username, '') !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
-  GROUP BY w.ws
+  GROUP BY w.ws, w.we
 ),
 vis AS (
   SELECT ws, count(DISTINCT pid) AS raw_visitors,
@@ -454,8 +491,9 @@ ORDER BY d.dim, d.seg, l.ws;
 -- users.data holds the live plan (server-owned fields: stripe-webhook writes
 -- them). Paying = a monthly or annual plan with a Stripe customer, proExpiry
 -- in the future, auto-renew on, not inside a free trial. The amount is the
--- person's last webhook pro_purchase_completed amount_cents (the price they
--- actually pay: regional or older prices), else the list price ($29 / $99).
+-- person's last applied webhook pro_purchase_completed amount_cents (the
+-- price they actually pay: regional or older prices; an applied:false row is
+-- another subscription's), else the list price ($29 / $99).
 -- MRR = monthly amounts + annual amounts / 12, in USD. A snapshot, not a
 -- series: users.data keeps no history, so each Friday's row is that Friday's.
 
@@ -478,6 +516,9 @@ priced AS (
               FROM public.pro_events e
               WHERE e.username = l.username AND e.reason = 'stripe_webhook'
                 AND e.event = 'pro_purchase_completed'
+                -- not an applied:false row: that is another subscription's
+                -- price, not the plan this row's access comes from (#454)
+                AND COALESCE((e.metadata #>> '{}')::jsonb->>'applied', 'true') <> 'false'
               ORDER BY e.created_at DESC LIMIT 1),
              CASE l.plan WHEN 'monthly' THEN 2900 WHEN 'annual' THEN 9900 END) / 100 AS amount_usd
   FROM live l WHERE l.expiry > now()
@@ -722,10 +763,42 @@ solves AS (   -- first solve of each distinct challenge
 unames AS (   -- every username the person's rows carried: the #409 bridge
   SELECT DISTINCT pid, username FROM clean WHERE username IS NOT NULL AND username <> 'guest'
 ),
+-- payer:begin  (identical in queries 1 and 5; metrics.md "distinct payers";
+--               src/utils/purchase-funnel.js distinctPayerKeys is the same rule)
+pay AS (   -- webhook money rows, lifetime, internal usernames out
+  SELECT e.event, e.username, e.created_at, e.m,
+         COALESCE(e.m->>'applied', 'true') <> 'false' AS applied
+  FROM evp e
+  WHERE e.reason = 'stripe_webhook'
+    AND e.event IN ('pro_purchase_completed', 'pro_renewal_completed')
+    AND COALESCE(e.username, '') !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+),
+applied_ids AS (   -- who an applied row already makes a payer: username, Stripe customer
+  SELECT username AS k FROM pay WHERE applied AND username IS NOT NULL AND username <> 'unknown'
+  UNION
+  SELECT 'cus:' || (m->>'stripe_customer_id') FROM pay WHERE applied AND m->>'stripe_customer_id' IS NOT NULL
+),
+payer AS (   -- each money row's distinct-payer key; NULL = adds nobody new
+  SELECT p.*,
+    CASE
+      WHEN p.applied THEN p.username
+      WHEN p.username IS NOT NULL AND p.username <> 'unknown'
+           AND p.username IN (SELECT k FROM applied_ids) THEN NULL
+      WHEN p.m->>'stripe_customer_id' IS NOT NULL
+           AND 'cus:' || (p.m->>'stripe_customer_id') IN (SELECT k FROM applied_ids) THEN NULL
+      WHEN p.username IS NOT NULL AND p.username <> 'unknown' THEN p.username
+      WHEN p.m->>'stripe_customer_id' IS NOT NULL THEN 'cus:' || (p.m->>'stripe_customer_id')
+      ELSE 'sub:' || (p.m->>'stripe_subscription_id')
+    END AS payer_key
+  FROM pay p
+),
+-- payer:end
 webhook AS (   -- stripe_webhook is the only money truth
   SELECT e.username,
          bool_or(e.event = 'pro_trial_started')      AS trial,
-         bool_or(e.event = 'pro_purchase_completed') AS paid
+         bool_or(e.event = 'pro_purchase_completed'
+                 AND e.username IN (SELECT y.payer_key FROM payer y
+                                    WHERE y.event = 'pro_purchase_completed')) AS paid
   FROM evp e
   WHERE e.reason = 'stripe_webhook' AND e.event IN ('pro_trial_started', 'pro_purchase_completed')
     AND COALESCE(e.username, '') !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'

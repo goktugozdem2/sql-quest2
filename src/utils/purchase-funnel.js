@@ -42,11 +42,10 @@ export function parseEventMetadata(row) {
 
 // A webhook payment that no account's access came from (2026-12-07,
 // stripe-webhook #454): a paid invoice on a subscription no row holds the
-// customer id of any more, written with `applied: false`. Deliberately
-// COUNTED as a purchase everywhere in this file — the person paid, and
-// stripe_webhook is the only money truth — and reported beside the funnel
-// (`unappliedPayers`) so a read can see it. docs/agent/metrics.md,
-// "applied: false".
+// customer id of any more, written with `applied: false`. It is MONEY — the
+// person paid — but usually not a new PERSON: the same buyer's own
+// subscription already wrote an applied row. docs/agent/metrics.md,
+// "applied: false" and "distinct payers".
 export function isUnappliedPayment(row) {
   if (!row || (row.event !== 'pro_purchase_completed' && row.event !== 'pro_renewal_completed')) return false;
   return parseEventMetadata(row).applied === false;
@@ -55,6 +54,46 @@ export function isUnappliedPayment(row) {
 // Money rows: a purchase or a renewal, applied or not.
 export const isPaymentRow = r =>
   !!r && (r.event === 'pro_purchase_completed' || r.event === 'pro_renewal_completed');
+
+const realUsername = u => typeof u === 'string' && u !== '' && u !== 'unknown';
+
+// Distinct payers (2026-12-07, second A0 REVISE on #454) — the ONE rule,
+// mirrored by scripts/scorecard-weekly.sql's `payer` CTE and stated in
+// metrics.md. Over `rows` restricted to `events`:
+//   - an applied row (no `applied` key, or anything but false) is its
+//     username's payment;
+//   - an applied:false row adds a payer ONLY if no applied row (any of the
+//     money events, lifetime of `rows`) carries its username or its
+//     stripe_customer_id — then it is keyed by its real username, else
+//     'cus:<customer>', else 'sub:<subscription>' (never 'unknown').
+// Returns the set of keys; a key without a prefix is a username.
+export function distinctPayerKeys(rows = [], events = ['pro_purchase_completed']) {
+  const list = Array.isArray(rows) ? rows : [];
+  const appliedUsers = new Set();
+  const appliedCustomers = new Set();
+  for (const r of list) {
+    if (!isPaymentRow(r) || isUnappliedPayment(r)) continue;
+    if (realUsername(r.username)) appliedUsers.add(r.username);
+    const cid = parseEventMetadata(r).stripe_customer_id;
+    if (typeof cid === 'string' && cid) appliedCustomers.add(cid);
+  }
+  const keys = new Set();
+  for (const r of list) {
+    if (!r || !events.includes(r.event)) continue;
+    if (!isUnappliedPayment(r)) {
+      if (r.username) keys.add(r.username);
+      continue;
+    }
+    const m = parseEventMetadata(r);
+    const cid = typeof m.stripe_customer_id === 'string' && m.stripe_customer_id ? m.stripe_customer_id : null;
+    if (realUsername(r.username) && appliedUsers.has(r.username)) continue;
+    if (cid && appliedCustomers.has(cid)) continue;
+    if (realUsername(r.username)) keys.add(r.username);
+    else if (cid) keys.add(`cus:${cid}`);
+    else if (m.stripe_subscription_id) keys.add(`sub:${m.stripe_subscription_id}`);
+  }
+  return keys;
+}
 
 const usersWhere = (rows, pred) =>
   new Set(rows.filter(pred).map(r => r.username).filter(Boolean));
@@ -87,8 +126,11 @@ export function computePurchaseFunnel(proEvents = [], options = {}) {
     Object.entries(solvesByUser).filter(([, n]) => n >= minSolves).map(([u]) => u),
   );
 
-  // applied:false rows included on purpose (isUnappliedPayment, above).
-  const purchasedUsers = usersWhere(rows, isPaymentRow);
+  // Distinct payers by the one rule (distinctPayerKeys): an applied:false
+  // row is a buyer only when no applied row names the same person. Keys
+  // without a prefix are usernames — the only ones the funnel can place.
+  const purchasedUsers = new Set([...distinctPayerKeys(rows, ['pro_purchase_completed', 'pro_renewal_completed'])]
+    .filter(k => !/^(cus|sub):/.test(k)));
   const unappliedPayers = usersWhere(rows, isUnappliedPayment);
   const checkoutUsers = union(usersWhere(rows, r => r.event === 'pro_checkout_clicked'), purchasedUsers);
   const planClickUsers = union(usersWhere(rows, r => /^click_/.test(r.event || '')), checkoutUsers);
@@ -157,7 +199,8 @@ export function computePurchaseFunnel(proEvents = [], options = {}) {
       ? 'max(users_table, events)' : 'events_since_2026-06-30',
     steps,
     purchasesOutsideEngaged: [...purchasedUsers].filter(u => !engagedUsers.has(u)).length,
-    // people whose payment extended nothing — inside `purchased`, named here
+    // usernames with a payment that extended nothing (money; a new payer
+    // only under distinctPayerKeys' rule) — labelled, never subtracted
     unappliedPayers: unappliedPayers.size,
     engagedNeverAsked,
     avgTimesAsked,

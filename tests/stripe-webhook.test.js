@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { intervalPlanType } from '../supabase/functions/stripe-webhook/invoice-money.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = fs.readFileSync(join(ROOT, 'supabase/functions/stripe-webhook/index.ts'), 'utf8');
@@ -281,8 +282,10 @@ describe('stripe-webhook: a trial is not a purchase', () => {
     // every other paid cycle stays a renewal
     expect(b).toContain('logProEvent("pro_renewal_completed"');
     expect(b.indexOf('logProEvent("pro_renewal_completed"')).toBeGreaterThan(b.indexOf('} else {', purchase));
-    // afterTrial is decided by the subscription's trial end, not guessed
-    expect(b).toContain('sub.trial_end');
+    // afterTrial is decided by the subscription's trial end, not guessed —
+    // isAfterTrialCharge (./invoice-money.ts, run in
+    // tests/stripe-webhook-invoice-money.test.js)
+    expect(b).toContain('afterTrial = await isAfterTrialCharge(invoice, (id) => stripe.subscriptions.retrieve(id));');
     expect(b).toContain('userData.proTrialConvertedInvoice === invoice.id');
   });
 
@@ -317,8 +320,10 @@ describe('stripe-webhook: the plan comes from the price before the amount', () =
   // file's own `plan` helper.
   const start = src.indexOf('function planFromInterval(');
   const fnSrc = src.slice(start, src.indexOf('\n}\n', start) + 2).replace(/\(price: [^)]*\)/, '(price)');
-  const planFromInterval = new Function('plan', `${fnSrc}; return planFromInterval;`)(
+  // planFromInterval delegates to the pure intervalPlanType (2026-12-07)
+  const planFromInterval = new Function('plan', 'intervalPlanType', `${fnSrc}; return planFromInterval;`)(
     type => ({ type, durationDays: { monthly: 30, quarterly: 90, annual: 365 }[type] }),
+    intervalPlanType,
   );
 
   it('reads the billing interval', () => {
@@ -389,7 +394,7 @@ describe('stripe-webhook: a failed charge carries its own fix (M-01)', () => {
     // the pro_events row carries it for failed_charge_recovery
     expect(b).toContain('after_trial: afterTrial,');
     // payment_succeeded uses the same rule
-    expect(branch('invoice.payment_succeeded')).toContain('afterTrial = startsAtTrialEnd(periodStart, sub.trial_end);');
+    expect(branch('invoice.payment_succeeded')).toContain('await isAfterTrialCharge(invoice, (id) => stripe.subscriptions.retrieve(id))');
   });
 
   it('the checkout decline still mails nothing; the email still sits behind the per-invoice dedupe', () => {
