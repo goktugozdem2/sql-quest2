@@ -89,6 +89,7 @@ import { bootTiming } from './utils/boot-timing.js';
 import { armWebVitals, isInternalUser } from './utils/web-vitals-report.js';
 import { starterHintFor, starterSqlFromHint } from './utils/starter-query.js';
 import { RUNNABLE_STARTER_KEY, RUNNABLE_STARTER_TEST_ID, isDesktopScreen, isEmptyEditorOpen, normalizeRunnableStarterRecord, runnableStarterDecision, runnableStarterText, isUntouchedStarter } from './utils/runnable-starter.js';
+import { FIRST_RUN_BANNER_RUN_KEY, FIRST_RUN_BANNER_RUN_TEST_ID, FIRST_RUN_BANNER_RUN_LABEL, firstRunBannerRunDecision, isPrefilledFirstOpen, normalizeFirstRunBannerRunRecord, showBannerRun } from './utils/first-run-banner-run.js';
 import { dueRetrievals, pickRetrievalChallenge, recordRetrieval, dailyQuota, MAX_DUE_SHOWN } from './utils/spaced-retrieval.js';
 import { computeRecap, shouldShowRecap } from './utils/session-recap.js';
 import { getAnonId } from './utils/anon-id.js';
@@ -8384,6 +8385,10 @@ function SQLQuest() {
   // the exact text the `starter` arm put in the editor on this open, or null.
   // Declared here, far above the showAuth / dbReady returns.
   const [challengeRunnableStarter, setChallengeRunnableStarter] = useState(null);
+  // `firstRunBannerRun` (desktop A/B, 2026-12-07): this open of #91 offers
+  // "Run this query" on the first-run banner (the `run` arm). Set only by
+  // openChallenge; false for every other open and whenever the flag is off.
+  const [bannerRunOffered, setBannerRunOffered] = useState(false);
   // A deep link to a locked Hard swapped for a free Hard preview (2026-11-22,
   // src/utils/paid-wall.js previewSwapMatch): the note above the problem.
   const [deepLinkSwapNote, setDeepLinkSwapNote] = useState(null);
@@ -23858,6 +23863,37 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     }
     return decision;
   };
+  // `firstRunBannerRun` (2026-12-07): decide the arm at a prefilled #91 open
+  // on a desktop screen. Assigns once per browser and fires
+  // `first_run_banner_run_assigned`; returns { arm, assign, show }.
+  const firstRunBannerRunOpen = (challenge, savedQuery) => {
+    let desktop = false;
+    try {
+      desktop = isDesktopScreen({ width: window.innerWidth, finePointer: !!window.matchMedia?.('(pointer: fine)')?.matches });
+    } catch (_) { desktop = false; }
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem(FIRST_RUN_BANNER_RUN_KEY) || 'null'); } catch (_) { stored = null; }
+    const decision = firstRunBannerRunDecision({
+      // A built tournament challenger replaces today's first screen (plan §2.3).
+      flagOn: ftbFlag('firstRunBannerRun') && !tournamentSupersedesNow(),
+      desktop,
+      eligible: isPrefilledFirstOpen({ challengeId: challenge.id, savedQuery, solvedCount: solvedChallenges.size }),
+      stored,
+      aid: getAnonId(),
+    });
+    if (decision.assign) {
+      try { localStorage.setItem(FIRST_RUN_BANNER_RUN_KEY, JSON.stringify({ arm: decision.arm, at: Date.now() })); } catch (_) { /* ignore */ }
+      let viewport = null;
+      try { viewport = `desktop:${window.innerWidth}x${window.innerHeight}`; } catch (_) { viewport = null; }
+      trackActivationEvent('first_run_banner_run_assigned', { arm: decision.arm, test: FIRST_RUN_BANNER_RUN_TEST_ID, challengeId: challenge.id, viewport });
+    }
+    return decision;
+  };
+  // The person's firstRunBannerRun arm while the flag is on, else null.
+  const firstRunBannerRunArmNow = () => {
+    if (!ftbFlag('firstRunBannerRun')) return null;
+    try { return normalizeFirstRunBannerRunRecord(JSON.parse(localStorage.getItem(FIRST_RUN_BANNER_RUN_KEY) || 'null')).arm; } catch (_) { return null; }
+  };
   // The person's runnableStarter arm while the flag is on, else null.
   const runnableStarterArmNow = () => {
     if (!ftbFlag('runnableStarter')) return null;
@@ -24135,6 +24171,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     const savedQuery = challengeQueries[challenge.id] || '';
     setChallengeStarterHint(null);
     setChallengeRunnableStarter(null);
+    setBannerRunOffered(false);
     if (!(opts && opts.openedFrom === 'deeplink_swap')) setDeepLinkSwapNote(null);
     // A Debug item opens on the AI's query — only when no draft is saved —
     // and never takes the first-run starter branches below.
@@ -24143,6 +24180,9 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
       setChallengeQuery(debugValue);
     } else if (!savedQuery && solvedChallenges.size === 0 && challenge.id === 91) {
       setChallengeQuery(`${ZERO_SQL_FIRST_QUERY};`);
+      // `firstRunBannerRun` (desktop A/B): assign at this open; the `run` arm's
+      // banner runs the prefilled query instead of scrolling to it.
+      setBannerRunOffered(firstRunBannerRunOpen(challenge, savedQuery).show);
     } else if (!savedQuery && solvedChallenges.size === 0) {
       // The starter line is a placeholder now, not text in the editor: as a
       // comment it sat beside the person's own query and was submitted with
@@ -25186,7 +25226,10 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     if (id == null || firstRunSentRef.current.has(id)) return;
     firstRunSentRef.current.add(id);
     const at = challengeOpenedAtRef.current.id === id ? challengeOpenedAtRef.current.at : 0;
-    trackActivationEvent('challenge_first_run', { challengeId: id, via, secondsOpen: at ? Math.round((Date.now() - at) / 1000) : null, starterArm: runnableStarterArmNow(), ...extra });
+    // `bannerRunArm` only while firstRunBannerRun is on and the person holds
+    // an arm: with the flag off the row is today's, key for key.
+    const bannerRunArm = firstRunBannerRunArmNow();
+    trackActivationEvent('challenge_first_run', { challengeId: id, via, secondsOpen: at ? Math.round((Date.now() - at) / 1000) : null, starterArm: runnableStarterArmNow(), ...(bannerRunArm ? { bannerRunArm } : {}), ...extra });
   };
 
   // ── Feedback capture points 2-4 (E2, 2026-11-22) ─────────────────────────
@@ -36212,6 +36255,31 @@ RULES:
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
               <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Step 2 of 2 · your first challenge</p>
               <div className="flex items-center gap-3">
+              {/* `firstRunBannerRun`, `run` arm: #91 opens with its query
+                  already written and Run below the first screen, so the
+                  banner runs it. Same look as today's button; after the
+                  first run (or an edit) the banner is today's. */}
+              {showBannerRun({
+                offered: bannerRunOffered && currentChallenge.id === 91,
+                query: challengeQuery,
+                prefill: ZERO_SQL_FIRST_QUERY,
+                hasResult: challengeResult.columns.length > 0 || !!challengeResult.error,
+              }) ? (
+              <button
+                data-testid="first-run-banner-run"
+                onClick={() => {
+                  trackActivationEvent('first_run_banner_run_clicked', {
+                    challengeId: currentChallenge?.id ?? null,
+                    arm: 'run',
+                  });
+                  runChallengeQuery();
+                  scrollToChallengeEditor();
+                }}
+                className="shrink-0 inline-flex items-center gap-2 rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-4 py-2 text-sm font-bold text-cyan-100 transition-all hover:bg-cyan-500/25"
+              >
+                <Play size={14} /> {FIRST_RUN_BANNER_RUN_LABEL}
+              </button>
+              ) : (
               <button
                 onClick={() => {
                   trackActivationEvent('first_run_start_writing', {
@@ -36223,6 +36291,7 @@ RULES:
               >
                 Start writing →
               </button>
+              )}
               <button
                 onClick={goToLessonsFromChallenge}
                 className="shrink-0 text-xs text-cyan-300/80 underline underline-offset-2 transition-colors hover:text-cyan-200"

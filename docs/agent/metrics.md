@@ -4892,6 +4892,92 @@ group by rollup (a.arm, coalesce(cd.cd_arm, 'none'))
 order by 1, 2;
 ```
 
+## `first_run_banner_run_split`
+
+The first challenge's banner runs the query, desktop A/B
+(`firstRunBannerRun`, builder 2026-12-07; ledger "the first challenge's
+banner runs the query"). Defined before the code ships (fleet README rule
+6b), in the same PR as its event.
+
+- **Population:** people with a `first_run_banner_run_assigned` row since
+  the flip, by `arm` (`run` | `control`), one row per person (the first, by
+  `created_at`). The row fires once per browser, at the first open of #91
+  that places the prefilled query (no solve yet, no saved draft) on a
+  desktop screen (`innerWidth` ≥ 1024 and a fine pointer), only while no
+  built tournament challenger supersedes today's first screen. Metadata:
+  `challengeId` (always 91), `viewport`, `test`. People by
+  `coalesce(((metadata #>> '{}')::jsonb)->>'aid', username)`. Filters: the
+  fleet README step 2 bot / internal / walk exclusions (the
+  `scripts/scorecard-weekly.sql` base block); keep only `viewport` starting
+  `desktop:`.
+- t0 = the assignment row.
+- **Primary — ran within 10 minutes:** share with a `challenge_first_run`
+  for challenge 91 at or before t0 + 10 min, any `via`. From the code PR,
+  `challenge_first_run` carries `bannerRunArm` while the flag is on and the
+  person holds an arm (absent otherwise — the flag-off row is unchanged).
+- **Secondary — ran at all** (any time after t0), and the press count:
+  people with `first_run_banner_run_clicked` (the `run` arm's button; it
+  calls the same handler as Run, so every press is a run).
+- **Guardrails:**
+  - **first solve within 30 minutes of t0** (any challenge). On #91 nearly
+    every runner solves (baseline below), so a lift in runs should carry into
+    solves; a run lift with a solve drop means the output, not the Run
+    button, is the problem.
+  - `first_run_start_writing` in `control` (today's button), as a count.
+- **Report n per arm**, always, and **split 2×2** by the person's
+  `first_screen_assigned` arm (the door into #91), and by tournament arm
+  (`tArm`) once `firstSessionTournament` is on. `runnableStarter` and
+  `companyDirectOpen` never assign at a #91 open; report how many people
+  hold an arm of either (they meet those tests on later opens) and read
+  their guardrails with this arm split out.
+- **Baseline (measured 2026-12-07, 30 days to 12-06):** human people whose
+  first app open was in the window, their first challenge open in the first
+  2 h being #91 on a desktop screen: **233; ran ≤ 10 min 105 (45.1%); ran
+  in the session 113 (48.5%); first solve ≤ 30 min 104 (44.6%)**. 22 pressed
+  "Start writing →" (16 of them ran). About 56 a week, ~28 per arm before
+  the tournament; fewer after it, when only arm A and non-enrolled people
+  can enter.
+- **Sample:** +15 points (45 → 60) needs ~170 per arm, two-sided α 0.05,
+  power 0.8; +20 points ~95 per arm. A 28-day read holds ~110 per arm at
+  today's rate, so it can only see a large effect; under 60 per arm it is
+  UNREADABLE.
+- **Falsification, written before data:** at the read with ≥ 60 per arm,
+  `run`'s ran-≤-10-min is not ≥ `control` + 5 points → the flag goes off
+  (the slot goes back to the cell). At any read, `run`'s first solve ≤ 30
+  min ≥ 10 points below `control`'s at ≥ 30 per arm → off the same day.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, event, created_at, (metadata #>> '{}')::jsonb m
+  from pro_events
+  where username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and created_at >= :flip
+),
+arm as (select distinct on (pid) pid, m->>'arm' arm, created_at t0
+        from ev where event = 'first_run_banner_run_assigned' and coalesce(m->>'bot','false') <> 'true'
+          and m->>'viewport' like 'desktop:%' and pid not like 'a2a2%'
+        order by pid, created_at),
+fs as (select distinct on (pid) pid, m->>'arm' fs_arm from ev
+       where event = 'first_screen_assigned' order by pid, created_at)
+select a.arm, coalesce(fs.fs_arm, 'none') first_screen,
+  count(*) n,
+  round(100.0 * avg((exists (select 1 from ev e where e.pid = a.pid and e.event = 'challenge_first_run'
+    and e.m->>'challengeId' = '91' and e.created_at between a.t0 and a.t0 + interval '10 minutes'))::int), 1) pct_ran_10m,
+  round(100.0 * avg((exists (select 1 from ev e where e.pid = a.pid and e.event = 'challenge_first_run'
+    and e.m->>'challengeId' = '91' and e.created_at >= a.t0))::int), 1) pct_ran,
+  round(100.0 * avg((exists (select 1 from ev e where e.pid = a.pid and e.event = 'challenge_solved'
+    and e.created_at between a.t0 and a.t0 + interval '30 minutes'))::int), 1) pct_solve_30m,
+  count(*) filter (where exists (select 1 from ev e where e.pid = a.pid and e.event = 'first_run_banner_run_clicked')) pressed_run,
+  count(*) filter (where exists (select 1 from ev e where e.pid = a.pid and e.event = 'first_run_start_writing')) pressed_start_writing
+from arm a left join fs on fs.pid = a.pid
+group by rollup (a.arm, coalesce(fs.fs_arm, 'none'))
+order by 1, 2;
+```
+
+The `ev` filter above is the short form. Before quoting a number, run the
+read through the `scripts/scorecard-weekly.sql` base block (join `person`
+where `excl is null`), as the baseline was.
+
 ## `pattern_to_checkout`
 
 SQL trap page → paid, end to end (2026-09-25). People by `aid` (the landing

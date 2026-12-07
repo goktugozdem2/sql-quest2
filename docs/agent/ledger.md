@@ -27,6 +27,62 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### the first challenge's banner runs the query (`firstRunBannerRun`, desktop A/B, builder 2026-12-07)
+
+- **Claimed** 2026-12-07 · **Shipped** dark on merge (`firstRunBannerRun:
+  false`, flag-queue row 28); the flip is the orchestrator's own row · **Read**
+  flip + 28 days (one extension to flip + 56 days if under 60 per arm). The
+  clock starts at the deploy of the flip commit.
+- **Why.** D2's W50 scorecard: open → first run is B1's largest leak and got
+  no builder tokens. Measured 2026-12-07 (30 days to 12-06, scorecard human
+  filter, first session = 2 h from the first app open): 659 new people, 568
+  opened a challenge, 253 ran it (44.5%), 236 inside 10 min; median 63 s
+  to the first run. The largest single group is **#91 on a desktop screen:
+  233 first opens, 113 ran (48.5%)**, and no running test reaches it —
+  `runnableStarter` skips #91, `companyDirectOpen` opens a company question,
+  `mobileRunBar` is phones. #91 opens with its whole answer already in the
+  editor, but at 1366×768 Run sits at y = 920 (below the first screen; 206
+  of 233 openers had a window under 960 px tall), and the one button on the
+  first screen, "Start writing →", asks them to write what is already
+  written: 22 of 233 pressed it. The 41 desktop #91 non-runners with a
+  `challenge_left` row typed 0 characters, opened 0 hints and left after a
+  median 11.8 s.
+- **Change.** On a desktop screen (≥ 1024 wide, fine pointer), the first #91
+  open that places the prefill (no solve, no draft) assigns an arm by aid
+  (`first_run_banner_run_v1`, FNV + murmur3 finalizer), written once as
+  `first_run_banner_run_assigned {arm, test, challengeId, viewport}`.
+  `run`: while the editor still holds the prefill and nothing has run on
+  this open, the banner's button reads "Run this query" (same look as
+  today's) and runs it with the Run button's handler, then scrolls to the
+  editor and its output (`first_run_banner_run_clicked`). After the run or
+  an edit the banner is today's. `control`: "Start writing →". Grading is
+  unchanged; a run is never a solve. `challenge_first_run` carries
+  `bannerRunArm` only while the flag is on and an arm is held. Flag off:
+  no assignment, no storage, the banner and every event row as today.
+- **Metric** `first_run_banner_run_split` (docs/agent/metrics.md, this
+  PR): primary ran ≤ 10 min of assignment; guardrail first solve ≤ 30 min.
+- **Baseline** desktop #91 first-session opens, 30 days to 12-06: ran ≤ 10
+  min **105 / 233 (45.1%)**; first solve ≤ 30 min 104 / 233 (44.6%). ~56 a
+  week, ~28 per arm before the tournament.
+- **Target** `run` ≥ `control` + 15 points on ran ≤ 10 min, with first solve
+  ≤ 30 min moving the same way.
+- **Falsified if** at the read (≥ 60 per arm) `run`'s ran ≤ 10 min is not ≥
+  `control` + 5 points → the flag goes off. Harm stop, any time at ≥ 30 per
+  arm: `run`'s first solve ≤ 30 min ≥ 10 points below `control` → off the
+  same day. Also off if `first_run_banner_run_assigned` stops while desktop
+  #91 `challenge_opened` rows continue, or either arm holds under 40% of
+  assignments at ≥ 60 assigned (broken assignment). Under 60 per arm at
+  flip + 56 days → UNREADABLE, flag off, slot returned.
+- **Cell.** Desktop open → first run holds `companyDirectOpen` +
+  `runnableStarter` (orchestrator-decisions 2026-11-26, full). Neither
+  assigns at a #91 open, so this test's opens are disjoint from both; a
+  person can still meet `runnableStarter` on a later challenge. Whether that
+  counts as a third test in the cell is the orchestrator's call in the flip
+  row. With the tournament on, built challengers supersede it
+  (`tournamentSupersedesNow`) and arm B has no banner; read by `tArm`.
+- **Confounds** `runSubmitNudge` (dark) acts after the first run; if it
+  flips inside the window, split the solve guardrail by its arm.
+
 ### the Monzo page credits Monzo, not candidates: "as Monzo describes it" (C5, 2026-12-07)
 
 - **Claimed** 2026-12-07 · **Shipped** on merge (static page, no flag; revert: delete `ownDomain` from the Monzo entry in `src/data/company-interviews.js`, `npm run build`) · **Read** 2027-01-04 (28 d) and 2027-02-01 (56 d).
