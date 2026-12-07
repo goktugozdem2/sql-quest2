@@ -651,6 +651,76 @@
       "date": "2026-12-06T11:08:00Z",
       "by": "laptop-orchestrator",
       "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/banking-sql-interview-questions/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:12:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/payments-sql-interview-questions/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:13:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/ecommerce-sql-interview-questions/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:14:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/revolut-data-analyst-sql-screen/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:14:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/meta-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:15:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/google-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:16:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/databricks-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:16:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/microsoft-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:17:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/nvidia-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:17:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/openai-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:18:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
     }
   ],
   "unrecorded": [

@@ -713,6 +713,26 @@ Read: `docs/reads/seo-sentinel-2026-12.md` (run 6).
   spike on anonymised queries. Read the impression line around 12-03, never
   across it.
 
+## SEO sentinel S1, 2026-12-07
+
+Read: `docs/reads/seo-sentinel-2026-12.md` (run 7).
+
+- **C1 — AMBER watch A3: Bing has not crawled the Capital One pair since
+  September.** `/capital-one-sql-interview/` was last crawled 09-20 and
+  `/blog/capital-one-codesignal-data-analyst-assessment/` 09-07.
+  - The API submitter sent both on 10-19, 11-02 and 11-23, and Bing did
+    not come back.
+  - `bing_stats` has had no row for either since 10-02.
+  - On Google the pair took 72 clicks in 28 days.
+  - Today's Monday submit sends them again. If `bing_url_status.last_crawled`
+    has not moved by 12-10, the founder makes a by-hand Bing URL Inspection
+    request for the two. Make no page change for it.
+- **C1 — Bing RED, still easing.** `in_index` is 836 (1.83×) and
+  `blocked_by_robots` is 815. `code_2xx` rose 533 → 549 while `in_index`
+  fell, so #488's noindex on `/app/?` is honoured.
+- **C1 — small:** `bing_crawl_daily` has no 12-04 row (12-03 and 12-05
+  exist). Look at `scripts/bing/fetch.mjs` only if a gap repeats.
+
 ## Funnel findings — B1, 2026-11-22 (docs/reads/funnel-2026-11-22.md)
 
 Six-solvers 209 → 57 (first solvers 500 → 222, reach-six 41.8% → 25.7%;
@@ -1235,6 +1255,39 @@ Every competitor fact cited must come from that read (URL + date).
    `claude-sonnet-5-5`. The dollars are only in the Anthropic console: the
    founder checks the month's spend against the $10 cap there — at this
    volume on this model the cap may be close.
+6. **A guest's trial pays onto the guest row after the person signs in to
+   an account** (found 2026-12-07 by the A0 review of #454; residual, not
+   fixed there or in the renewal-idempotency PR). A guest who starts a trial
+   gets `stripeCustomerId` on the guest row
+   (`supabase/functions/stripe-webhook/index.ts:305,446`). If the person then
+   signs in to an EXISTING account, `mergeGuestIntoAccount`
+   (`src/app.jsx:20404-20416`) keeps the account's money
+   (`src/utils/progress-merge.js:136-145`) and `sq_save_user` keeps the
+   account row's own server keys, `stripeCustomerId` among them
+   (`supabase/migrations/20261122130000_billing_issue_server_owned.sql:90-99,229-235`),
+   so the account never gets the customer id. (A NEW registration copies
+   it through `p_carry_pro_from`, lines 117-143, and `pickCustomerRow`
+   then prefers the account — that path is fine.) On day 7 the charge's
+   lookup (`index.ts:108`, `customer-row.ts:31`) finds only `guest_xxx`:
+   the matched branch extends Pro on the guest row (`index.ts:585-595`)
+   while the person, signed in as the account, stays free, and writes the
+   applied `pro_purchase_completed {after_trial: true}` under the guest
+   username (`index.ts:601`). `distinctPayerKeys`
+   (`src/utils/purchase-funnel.js:70-98`) keys an applied row by username
+   alone, so the person is counted as `guest_xxx` — and twice if the
+   account also carries an applied money row. Renewals follow the guest row
+   for the subscription's life.
+   **Fix direction:** move the plan with the person at sign-in, server-side
+   and proven by the guest secret: a `sq_save_user` existing-row branch (or a
+   small `sq_claim_guest_plan` RPC) that, given `p_carry_pro_from` +
+   `p_carry_token` for a paid `guest_*` row, copies `plan_keys` (including
+   `stripeCustomerId`) onto the account when the account holds no paid plan
+   of its own, and clears them on the guest row; `mergeGuestIntoAccount`
+   passes `carryProFrom` like the register path does. Then the webhook's
+   existing guest-loses rule in `pickCustomerRow` does the rest. A one-off
+   read first: `users` rows `guest_*` with `stripeCustomerId` and an
+   account that merged them (`guest_progress_merged.account`), to size it
+   and repair any already split.
 
 ## P1 — the pages that bring buyers
 
@@ -1586,6 +1639,28 @@ Every competitor fact cited must come from that read (URL + date).
 - **S8 · no action — no competitor explains the Bing drop.** The Bing-door
   queries are held by W3Schools, w3resource, LearnSQL and PDFs as before.
 - **S9 · C2 (after A09) — `/dataford-alternatives/`,** only after S1.
+
+## Competitor watch — B6 run 6, 2026-12-07 (docs/reads/competitors-2026-12-07.md)
+
+S2, S3, S4, S6, S7 done; S1, S5 open; S9 waits on S1 (§7 of the read).
+
+- **S10 · C3 / C1 — money pages need links, not content.** On Capital One,
+  Amazon and Stripe the rankers are old or unsourced (LearnSQL's Amazon post
+  is 2024-12 with no Amazon data); ours are sourced and absent. C1 reads each
+  page's own query first; C3 aims this week's link work at those five pages.
+- **S11 · C3 (founder sends) — Boot.dev's 2026 list** ranks first on the
+  list query, ranks by "checks your query" and "no account", omits us. One
+  addition request, drafted by C3.
+- **S12 · C2 — ship S1 now** with a visible "checked" date; three dated 2026
+  lists omit us and our list page shows with a stale May snippet.
+- **S13 · C1 — alias URLs still listed** (`sql-quest2.vercel.app/…`); the
+  301 works. Check GSC/Bing, request removal in Bing if indexed.
+- **S14 · B4 / E1 — outcome proof.** IQ sells where members landed beside
+  its price. A counted `interview_outcome` line on the modal, founder's go.
+- **S15 · C2 — "badly worded questions"** is the recurring complaint about
+  three platforms; one test-backed sentence on what we run, no names.
+- **S16 · C1 (check only) — Monzo's own blog ranks** on the Monzo query; our
+  page already cites it. Confirm our page is indexed.
 
 ## Career path — First 90 Days and Moving up (plans 2026-11-25)
 

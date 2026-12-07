@@ -190,7 +190,7 @@ Each comparison page quotes competitor prices and features from that site's own 
 ## Pricing
 
 - **Free** (no account needed to start): the Coach and placement check, 10 challenge solves (any Easy or Medium, or a Hard preview; sector tracks included), the lessons, the warm-ups, the daily challenge, Skillmap, daily streaks, weekly report, basic mock interviews, and a daily allowance of AI tutor calls. Solved challenges stay open. In the Capital One, Revolut and Stripe company sets the first 3 are free to try, and they count toward the 10.
-- **Pro**: $29/month or $99/year. Opens every challenge past the free solves — all 300+, including all 90 Hard challenges — the full Mock Interview bank, AI tutor access without the free tier's daily cap, all Daily difficulties, the full Warm-Up bank, the 30-Day Challenge, and priority support. Payment via Stripe, cancel anytime, progress is kept either way.
+- **Pro**: $29/month or $99/year. Opens every challenge past the free solves — all 300+, including all 90 Hard challenges — the full Mock Interview bank, AI tutor access without the free tier's daily cap, all Daily difficulties, the 30-Day Challenge, and priority support. Payment via Stripe, cancel anytime, progress is kept either way.
 - **Refunds**: 7-day full refund on Monthly and Annual. Full terms: https://sqlquest.app/refund/
 
 ## Pages
@@ -662,6 +662,9 @@ Each comparison page quotes competitor prices and features from that site's own 
 - What the Capital One CodeSignal Data Analyst Assessment Actually Asks (Candidate Reports, 2021–2026) | SQLQuest.app — https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/
 - Revolut Data Analyst SQL Interview: Both Rounds (2026) | SQLQuest.app — https://sqlquest.app/blog/revolut-data-analyst-sql-screen/
 - Govern AI-Generated SQL Before Production: 7 Checks | SQLQuest.app — https://sqlquest.app/blog/validate-ai-generated-sql/
+- Banking SQL Interview Questions: Roll Rates | SQLQuest.app — https://sqlquest.app/blog/banking-sql-interview-questions/
+- Payments SQL Interview Questions: Auth, FX | SQLQuest.app — https://sqlquest.app/blog/payments-sql-interview-questions/
+- E-commerce and Retail SQL Interview Questions | SQLQuest.app — https://sqlquest.app/blog/ecommerce-sql-interview-questions/
 
 **Legal**
 - Privacy Policy — https://sqlquest.app/privacy/
