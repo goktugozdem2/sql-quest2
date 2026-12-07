@@ -344,6 +344,9 @@ export const COMPANY_INTERVIEWS = {
     // #209's `publishes`: the sources are Monzo's own posts, so the page must not
     // open with "Monzo does not publish the format" (R1 batch 5).
     publishes: 'Monzo publishes how its data interviews run, in posts on its own blog, and this page is built from them.',
+    // Every source below is on monzo.com, so the page says "as Monzo describes
+    // it" (firstPartyOnly in scripts/build-company-pages.mjs, C5 2026-12-07).
+    ownDomain: 'monzo.com',
     description: 'Monzo SQL interview: the data take-home as Monzo itself describes it, the review that follows, and practice on neobank ledger data. Sourced and dated.',
     hero: 'Monzo\'s own hiring posts describe the SQL as a take-home, not a live test: a business question answered in SQL or Python in your own time, then an interview that walks through your logic, trade-offs and testing. Practise that shape here, on data that looks like a bank account\'s ledger.',
     dataShape: 'accounts (signup date, plan, country), card transactions (merchant, category, amount, status, timestamps), transfers in and out between customers, and money moved into and out of savings pots',

@@ -1640,6 +1640,28 @@ Every competitor fact cited must come from that read (URL + date).
   queries are held by W3Schools, w3resource, LearnSQL and PDFs as before.
 - **S9 · C2 (after A09) — `/dataford-alternatives/`,** only after S1.
 
+## Competitor watch — B6 run 6, 2026-12-07 (docs/reads/competitors-2026-12-07.md)
+
+S2, S3, S4, S6, S7 done; S1, S5 open; S9 waits on S1 (§7 of the read).
+
+- **S10 · C3 / C1 — money pages need links, not content.** On Capital One,
+  Amazon and Stripe the rankers are old or unsourced (LearnSQL's Amazon post
+  is 2024-12 with no Amazon data); ours are sourced and absent. C1 reads each
+  page's own query first; C3 aims this week's link work at those five pages.
+- **S11 · C3 (founder sends) — Boot.dev's 2026 list** ranks first on the
+  list query, ranks by "checks your query" and "no account", omits us. One
+  addition request, drafted by C3.
+- **S12 · C2 — ship S1 now** with a visible "checked" date; three dated 2026
+  lists omit us and our list page shows with a stale May snippet.
+- **S13 · C1 — alias URLs still listed** (`sql-quest2.vercel.app/…`); the
+  301 works. Check GSC/Bing, request removal in Bing if indexed.
+- **S14 · B4 / E1 — outcome proof.** IQ sells where members landed beside
+  its price. A counted `interview_outcome` line on the modal, founder's go.
+- **S15 · C2 — "badly worded questions"** is the recurring complaint about
+  three platforms; one test-backed sentence on what we run, no names.
+- **S16 · C1 (check only) — Monzo's own blog ranks** on the Monzo query; our
+  page already cites it. Confirm our page is indexed.
+
 ## Career path — First 90 Days and Moving up (plans 2026-11-25)
 
 Founder's request 2026-11-25 ("ilk iş ilk 90 gün" / "yükselme ve güncel

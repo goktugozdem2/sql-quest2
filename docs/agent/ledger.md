@@ -27,6 +27,95 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### the first challenge's banner runs the query (`firstRunBannerRun`, desktop A/B, builder 2026-12-07)
+
+- **Claimed** 2026-12-07 · **Shipped** dark on merge (`firstRunBannerRun:
+  false`, flag-queue row 28); the flip is the orchestrator's own row ·
+  **Read** when each arm holds ~170 assigned people (the power maths below),
+  hard cap flip + 56 days; one interim harm look at 60 per arm. The clock
+  starts at the deploy of the flip commit. (Revised 2026-12-07 on the
+  review of #601, before any data: the read follows the power maths.)
+- **Why.** D2's W50 scorecard: open → first run is B1's largest leak and got
+  no builder tokens. Measured 2026-12-07 (30 days to 12-06, scorecard human
+  filter, first session = 2 h from the first app open): 659 new people, 568
+  opened a challenge, 253 ran it (44.5%), 236 inside 10 min; median 63 s
+  to the first run. The largest single group is **#91 on a desktop screen:
+  233 first opens, 113 ran (48.5%)**, and no running test reaches it —
+  `runnableStarter` skips #91, `companyDirectOpen` opens a company question,
+  `mobileRunBar` is phones. #91 opens with its whole answer already in the
+  editor, but at 1366×768 Run sits at y = 920 (below the first screen; 206
+  of 233 openers had a window under 960 px tall), and the one button on the
+  first screen, "Start writing →", asks them to write what is already
+  written: 22 of 233 pressed it. The 41 desktop #91 non-runners with a
+  `challenge_left` row typed 0 characters, opened 0 hints and left after a
+  median 11.8 s.
+- **Change.** On a desktop screen (≥ 1024 wide, fine pointer), the first #91
+  open that places the prefill (no solve, no draft), while the first-run
+  banner renders for it (`showFirstRunSimpleShell && !pathUi.active`) and
+  #91 has not already run in this page session, assigns an arm by aid
+  (`first_run_banner_run_v1`, FNV + murmur3 finalizer), written once as
+  `first_run_banner_run_assigned {arm, test, challengeId, viewport}`.
+  `run`: while the editor still holds the prefill and nothing has run on
+  this open, the banner's button reads "Run this query" (same look as
+  today's) and runs it with the Run button's handler, then scrolls to the
+  editor and its output (`first_run_banner_run_clicked`). After the run or
+  an edit the banner is today's. `control`: "Start writing →". Grading is
+  unchanged; a run is never a solve. `challenge_first_run` carries
+  `bannerRunArm` only while the flag is on and an arm is held. Flag off:
+  no assignment, no storage, the banner and every event row as today.
+- **Metric** `first_run_banner_run_split` (docs/agent/metrics.md, this
+  PR): primary ran ≤ 10 min of assignment; guardrail first solve ≤ 30 min.
+- **Baseline** desktop #91 first-session opens, 30 days to 12-06: ran ≤ 10
+  min **105 / 233 (45.1%)**; first solve ≤ 30 min 104 / 233 (44.6%). ~56 a
+  week, ~28 per arm before the tournament.
+- **Target** `run` ≥ `control` + 15 points on ran ≤ 10 min (the effect the
+  sample is sized for: ~170 per arm, two-sided α 0.05, power 0.8 from a 45%
+  baseline), with first solve ≤ 30 min moving the same way.
+- **Primary read** at ~170 assigned per arm, or flip + 56 days, whichever
+  comes first. **Keep** only if the 95% interval for (`run` − `control`) on
+  ran-#91-≤-10-min lies entirely above 0 (Newcombe / Wald difference of two
+  proportions; either is fine at this n, say which). Otherwise → off.
+- **Cap rule.** If flip + 56 days arrives with either arm under 170 →
+  UNREADABLE, the flag goes off and the slot is returned. No extension.
+- **Harm stop, one interim look only,** when both arms first reach 60
+  assigned: if the 95% upper bound of (`run` − `control`) on first solve ≤ 30
+  min is below −5 points → off the same day. No other look at the outcome
+  before the primary read (no continuous peeking); the assignment-health
+  checks below read counts, not outcomes.
+- **Assignment health (counts only, any time):** off if
+  `first_run_banner_run_assigned` stops while desktop #91 `challenge_opened`
+  rows continue, or either arm holds under 40% of assignments at ≥ 60
+  assigned (broken assignment).
+- **Sample, honestly.** ~28 per arm a week at today's desktop #91 rate
+  (233 in 30 days) puts 170 per arm at ~6 weeks. Two things lower it: the
+  banner condition (people who completed first run, lesson-first, deep
+  links, hired and path arms are no longer assigned; the share of the 233
+  they were is not measured — no event says the banner rendered), and the
+  tournament (built challengers supersede the test and arm B has no banner,
+  so only arm A and non-enrolled people enter). With the tournament on, 170
+  per arm inside 56 days is unlikely and the cap rule will most likely end
+  it UNREADABLE. That is the pre-registered outcome, not a reason to extend.
+- **Cell (orchestrator decision, 2026-12-07).** This test assigns at a #91
+  open; `runnableStarter` skips #91, so the two never share an open and
+  their arms are independent hashes. It is **not** a third test in the
+  desktop open → first-run cell (`companyDirectOpen` + `runnableStarter`).
+  `runnableStarter`'s reads are split by `bannerRunArm` from the flip.
+  With the tournament on, read by `tArm` too.
+- **Confounds** `runSubmitNudge` (dark) acts after the first run; if it
+  flips inside the window, split the solve guardrail by its arm.
+
+### the Monzo page credits Monzo, not candidates: "as Monzo describes it" (C5, 2026-12-07)
+
+- **Claimed** 2026-12-07 · **Shipped** on merge (static page, no flag; revert: delete `ownDomain` from the Monzo entry in `src/data/company-interviews.js`, `npm run build`) · **Read** 2027-01-04 (28 d) and 2027-02-01 (56 d).
+- **Change** `/monzo-sql-interview/` cites four sources, all monzo.com posts, and no candidate report. Three sentences said otherwise: the sourced section's H2 ("…, as candidates report it"), its intro ("what Monzo, candidates and prep guides have described") and the provenance box ("Every other specific … is what candidates and prep guides described publicly … treat them as reported, not official"); the FAQ answer repeated the last clause. Now: H2 "The Monzo SQL interview, as Monzo describes it", "Each row is what Monzo has described publicly", "Every specific about their process on this page comes from those posts", and "read every specific by the date beside it". The generator decides it from the URLs (`firstPartyOnly`: the entry declares `ownDomain` and every source URL is on it), so a candidate source added later puts the candidate wording back on the next build. No other page changes. No format fact, link, CTA or first-screen line moves.
+- **Why this one:** pick order (a): the 12-06 customer-voice read has no company-page request; FB-2026-11-29-1/-2 are Stripe's (changed 12-04/05). (b): B6's 12-07 read (`competitors-2026-12-07.md`, PR #587) routes S10–S16 to C1, C2, C3 and B4; S1 is C2's, S5 B4's; none is C5's. S16 notes Monzo's own blog now ranks on "Monzo SQL interview": a page whose whole case is "built from Monzo's own posts" should not tell the same reader those facts came from candidates. (c): Capital One (12-06), Amazon (12-05), Stripe (12-05), Snowflake and Revolut (12-04) changed in the last 3 days; Wise sits under M-02 (12-20) and C1 (12-28) by C8's rule (`c8-traffic-2026-12-02.md` §3). Monzo is the one page left. It beat a Monzo first-screen rework because that block is inside its own read (12-22); this change sits below the first screen and leaves the block's `cta_first_*` series alone.
+- **Metric** `content_funnel`, page `monzo-sql-interview`: `trial_or_purchase` per 1,000 `landing_people`, 28-day window; the step it should move is none directly. This is a sourcing-accuracy fix; the claim is that it does not cost the page. Secondary: Google impressions and position for the page on "monzo sql interview" queries (`gsc_daily`, query slice), since the H2 text changed.
+- **Baseline** the page's 28-day `content_funnel` row to 2026-12-07 and its GSC impressions for the 28 days to 12-07, read by the laptop (cloud run, no production data; per-page numbers never go in the repo). Prior: Monzo lands ~0.4 humans a day (`c8-traffic-2026-11-25.md` §4). Without the baseline written under this claim before 01-04 the verdict is UNREADABLE.
+- **Target** at 28 d: `app_opened` / `landing_people` and `trial_or_purchase` per 1,000 not below the baseline row; GSC impressions on Monzo queries not down by a third. At 56 d: the same, with ≥ 1 trial or purchase from a person whose first landing was the page counted as a pass, not required.
+- **Falsification, written now:** GSC impressions on Monzo queries fall ≥ a third within 28 d of merge with position worse by ≥ 3 → the H2 change is a suspect; restore "as candidates report it" in the heading only, keep the body corrections (they are facts). Under 30 landers in 28 d → noise on the funnel; read GSC only and read the funnel again at 56 d.
+- **Confounds** the Monzo first-screen claim (2026-11-24) reads 12-22 and 01-19; this change lands inside both windows. It touches no `cta_first_*` link, so read that claim's click counts as clean and its `app_opened` step as confounded from 12-07.
+- **Guard** `tests/first-party-sources.test.js` (the helper: off-domain, look-alike host, missing URL; every `ownDomain` entry first-party only; the built Monzo page has the new H2 and none of "as candidates report it", "candidates and prep guides", "reported, not official"; the generator writes the same words; Wise keeps the candidate wording). Breaks caught: `ownDomain: 'monzo.co.uk'` failed 2 tests by name; the generator's H2 reverted to "as candidates report it" failed 1.
+
 ### the Capital One page gets a first screen: "Start with" #275, the set, readiness, the screen mock, one "debug this query" (C5, 2026-12-06)
 
 - **Claimed** 2026-12-06 · **Shipped** on merge (static page, no flag; revert: delete `FIRST_SCREENS['capital-one']` in `scripts/company-first-screen.mjs`, `npm run build`) · **Read** 2027-01-03 (28 d) and 2027-01-31 (56 d).
@@ -3244,6 +3333,36 @@ of the verifier and must never be rounded to `FLAT`.
   2 places → UNREADABLE for that page (the snippet is not what changed); a
   page whose CTR fell at the same position → MISS, restore its old title.
   The 09-29 batch read 2 HIT / 3 rank losses — expect the same mix.
+
+### three blog snippets that say the searched words (2026-12-07)
+
+- **Claimed** 2026-12-07 · **Shipped** on merge (C1, `c1/search-2026-12-07`) · **Read** 2027-01-04 (28 days after merge; GSC lags ~2 days).
+- **Change** title (≤ 70) and description (120–170) of three blog posts that
+  rank on Google's first or second page and are not clicked; og:title,
+  og:description and the Article headline follow. The new snippets lead with
+  the searched words and state only numbers the body runs (40 / 46 rows;
+  7 / 0 rows; all three spellings return 6). Bound by
+  `tests/snippet-length.test.js` (`SNIPPET_PAGES` + the 2026-12-07 block);
+  the three leave the over-cap ratchet list.
+- **Baseline** (`gsc_daily` page slice, 28 days 11-08 → 12-05):
+  | page | impressions | clicks | CTR | position |
+  |---|---|---|---|---|
+  | `/blog/left-join-vs-inner-join/` | 763 | 2 | 0.26% | 9.9 |
+  | `/blog/is-null-vs-equals-null/` | 522 | 0 | 0.00% | 10.4 |
+  | `/blog/sql-anti-join/` | 338 | 0 | 0.00% | 12.2 |
+  Site median CTR for pages with ≥ 100 impressions: 0.75% at 7.4–9.9,
+  1.13% at 10.2–12.5. Old titles 73–86 characters, descriptions 194–211.
+- **Metric** `gsc_position` (metrics.md), read on the `gsc_daily` page slice
+  per page: CTR at an unchanged position, 28 days after merge vs the baseline.
+- **Target** the three together from 2 clicks / 1,623 impressions (0.12%) to
+  ≥ 0.75% (the site median at that position); per page HIT when CTR reaches
+  the median of its position bucket with position within ±2.
+- **Falsification, stated in advance:** a page whose position moved more than
+  2 places → UNREADABLE for that page; the three together still under 0.3% at
+  a held position → MISS, the snippet was not the constraint (rank is), and no
+  further title work on these three. A page whose CTR fell at the same
+  position → restore its old title. Expect the 09-29 / 11-20 batch mix (some
+  HIT, some rank moves).
 
 ### a company arrival gets a first question to press
 

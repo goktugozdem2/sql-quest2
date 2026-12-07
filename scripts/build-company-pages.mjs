@@ -359,16 +359,45 @@ export const SOURCED_SLUGS = new Set([
   'revolut',     // interviewquery guide (27 reports, Q3 2026) + PracHub Feb 2026 and The Loop Apr 2026 accounts (re-read 2026-12-02)
 ]);
 
+/**
+ * True when an entry declares its company's own domain (`ownDomain`) and every
+ * source it cites is a page on that domain. Such a page is built from the
+ * company's own words, so it must not say "as candidates report it" or credit
+ * "candidates and prep guides" (Monzo, C5 2026-12-07: four monzo.com posts,
+ * no candidate report, and both sentences said otherwise). Computed from the
+ * URLs, never asserted: add one off-domain source and the page goes back to
+ * the candidate wording on the next build.
+ */
+export function firstPartyOnly(d) {
+  if (!d || !d.ownDomain || !d.sources) return false;
+  const keys = Object.keys(d.sources);
+  if (!keys.length) return false;
+  return keys.every(k => {
+    const href = d.sources[k][1];
+    if (!href) return false;
+    let host;
+    try { host = new URL(href).hostname.toLowerCase(); } catch { return false; }
+    return host === d.ownDomain || host.endsWith(`.${d.ownDomain}`);
+  });
+}
+
 export function provenanceBlock({ slug, name }) {
   const sourced = SOURCED_SLUGS.has(slug);
   // An entry whose company publishes part of its process says so in its own
   // `publishes` sentence instead of "does not publish" (Shopify, 2026-11-23).
-  const publishes = (SOURCED_FORMATS[slug] || COMPANY_INTERVIEWS[slug] || {}).publishes;
-  const opener = publishes
+  const entry = SOURCED_FORMATS[slug] || COMPANY_INTERVIEWS[slug] || {};
+  const publishes = entry.publishes;
+  const own = firstPartyOnly(entry);
+  const opener = own
+    ? `${esc(publishes || '')} Every specific about their process on this page comes from those posts`
+    : publishes
     ? `${esc(publishes)} Every other specific about their process on this page is what candidates and prep guides described publicly`
     : `${esc(name)} does not publish its interview format, so every specific about their process on this page is what candidates and prep guides described publicly`;
+  const caveat = own
+    ? 'Formats change; read each one by its date.'
+    : 'Formats change; treat them as reported, not official.';
   const body = sourced
-    ? `<strong style="color:#e2e8f0;">What is sourced:</strong> ${opener} — each one carries its source and the date it showed. Formats change; treat them as reported, not official. <strong style="color:#e2e8f0;">What is ours:</strong> the practice questions are SQL Quest challenges, picked because their SQL matches the patterns those sources report. They are not questions ${esc(name)} has asked.`
+    ? `<strong style="color:#e2e8f0;">What is sourced:</strong> ${opener} — each one carries its source and the date it showed. ${caveat} <strong style="color:#e2e8f0;">What is ours:</strong> the practice questions are SQL Quest challenges, picked because their SQL matches the patterns those sources report. They are not questions ${esc(name)} has asked.`
     : `<strong style="color:#e2e8f0;">What this page is:</strong> we have no dated public source for how ${esc(name)} runs its SQL round, so this page does not state one — no duration, no platform, no stage list. What follows is general SQL interview practice on the kind of data ${esc(name)} works with. <strong style="color:#e2e8f0;">What is ours:</strong> the questions are SQL Quest challenges and the topic emphasis is our editorial judgement, not a measured breakdown of ${esc(name)}'s interview. <a href="/sql-interview-prep/" style="color:#c084fc;text-decoration:none;font-weight:600;">Pages with dated sources</a> say so in this spot.`;
   return `<!-- company-provenance:start -->
 <div data-provenance="${sourced ? 'sourced' : 'general'}" style="max-width:760px;margin:0 auto;padding:0 24px;">
@@ -433,6 +462,7 @@ export function formatSection(d, { accessed, role = null, slug = null } = {}) {
   }).join('');
   const sentence = `Sources: ${srcKeys.map(k => `${d.sources[k][0]} (${d.sources[k][2]})`).join('; ')}.`;
   const direct = srcKeys.some(k => d.sources[k][3] === 'direct');
+  const own = !direct && firstPartyOnly(d);
   // The table scrolls inside its own wrapper (inline, not a page .tbl rule):
   // this block is injected into hand-written pages that carry no .tbl CSS, and
   // its nowrap row headers ran /shopify-sql-interview/ 61 px past a 320 px
@@ -441,8 +471,8 @@ export function formatSection(d, { accessed, role = null, slug = null } = {}) {
   // SOURCED_SLUGS, and the label says why (docs/plans/company-sourced-vs-topical-2026-09-21.md).
   return `<section id="format" data-section="format-sourced" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec">
   <span class="sl">How the interview runs (sourced)</span>
-  <h2 class="st fd">The ${esc(d.name)} SQL interview, as candidates report it</h2>
-  <p style="font-size:15px;color:#94a3b8;margin:14px 0 22px;max-width:760px;line-height:1.75;">${d.publishes ? esc(d.publishes) : `${esc(d.name)} does not publish the format.`} Each row is what ${d.publishes ? `${esc(d.name)}, candidates and prep guides have` : 'candidates and prep guides have'} described ${direct ? '— publicly, or to us directly —' : 'publicly,'} with its source; where sources disagree, the row says so.${direct ? ' A source marked as told to us is one candidate&#39;s account, by email; their name is withheld at their request.' : ''} Formats change — treat every specific as reported, not official.${role ? ` The sources below describe ${esc(role)}; other teams at ${esc(d.name)} may run a different loop.` : ''}</p>
+  <h2 class="st fd">The ${esc(d.name)} SQL interview, ${own ? `as ${esc(d.name)} describes it` : 'as candidates report it'}</h2>
+  <p style="font-size:15px;color:#94a3b8;margin:14px 0 22px;max-width:760px;line-height:1.75;">${d.publishes ? esc(d.publishes) : `${esc(d.name)} does not publish the format.`} Each row is what ${own ? `${esc(d.name)} has` : d.publishes ? `${esc(d.name)}, candidates and prep guides have` : 'candidates and prep guides have'} described ${direct ? '— publicly, or to us directly —' : 'publicly,'} with its source; where sources disagree, the row says so.${direct ? ' A source marked as told to us is one candidate&#39;s account, by email; their name is withheld at their request.' : ''} ${own ? 'Formats change — read every specific by the date beside it.' : 'Formats change — treat every specific as reported, not official.'}${role ? ` The sources below describe ${esc(role)}; other teams at ${esc(d.name)} may run a different loop.` : ''}</p>
   <div class="tbl" style="overflow-x:auto;-webkit-overflow-scrolling:touch;"><table>
     <tbody>
 ${rows}
@@ -550,7 +580,7 @@ function faqFor(key, d, f) {
   const newest = src.map(s => s[2]).filter(x => /20\d\d/.test(x)).map(x => Number(x.match(/20\d\d/)[0])).sort().pop();
   const top = f.dist.slice(0, 4).map(x => `${x.skill} (${x.count})`).join(', ');
   return [
-    [`How does the ${d.name} SQL interview work?`, `${d.publishes ? `${d.publishes} Every fact on this page carries its public source and the date beside it.` : `${d.name} does not publish the format, so everything on this page is what candidates and prep guides have described publicly, with the source and date beside each fact.`} In short: ${d.format.map(r => r[1]).join(' ')} Sources are dated up to ${newest}; formats change, so treat every specific as reported, not official.`],
+    [`How does the ${d.name} SQL interview work?`, `${d.publishes ? `${d.publishes} Every fact on this page carries its public source and the date beside it.` : `${d.name} does not publish the format, so everything on this page is what candidates and prep guides have described publicly, with the source and date beside each fact.`} In short: ${d.format.map(r => r[1]).join(' ')} Sources are dated up to ${newest}; formats change, so ${firstPartyOnly(d) ? 'read every specific by the date beside it' : 'treat every specific as reported, not official'}.`],
     [`What SQL topics come up in ${d.name} interviews?`, `${d.topicsLabel || 'Reported most often'}: ${d.reportedTopics.slice(0, 5).join('; ')}. ${d.difficulty}`],
     [`Are these the real ${d.name} interview questions?`, `No. The question shapes on this page are paraphrased from the public sources cited beside them, and the practice set is ${f.n} SQL Quest challenges chosen because their SQL matches those reported patterns — not questions ${d.name} has asked. By skill, the set leans on ${top}.`],
     [`Is the ${d.name} practice set free?`, freeSetAnswer(d, f)],

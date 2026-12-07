@@ -732,6 +732,24 @@ window.FEATURE_FLAGS = {
     // merge (chat, 2026-11-26). src/utils/runnable-starter.js; ledger "a
     // runnable starter in the editor"; metric runnable_starter_split.
     runnableStarter: true,
+    // ── The first challenge's banner runs the query (desktop A/B, 2026-12-07)
+    // An A/B by aid (first_run_banner_run_v1, murmur-finalised hash), assigned
+    // at the first open of #91 that places its prefilled query (no solve, no
+    // draft, not already run this page session) while the first-run banner
+    // renders, on a DESKTOP screen (≥ 1024 wide, fine pointer), written once
+    // as `first_run_banner_run_assigned {arm, challengeId, viewport}`. `run`:
+    // while the editor still holds the prefill and nothing has run, the
+    // first-run banner's button reads "Run this query" and runs it in place
+    // (event `first_run_banner_run_clicked`); `control`: "Start writing →".
+    // #91 is outside runnableStarter (skips #91) and companyDirectOpen (opens
+    // a company question); phones are out. Measured 30 d to 12-06: desktop #91
+    // first opens 113 / 233 ran (48.5%); Run sat below the first screen for
+    // 88%. DARK: the orchestrator decides the flip in its own row; not a
+    // third test in the desktop open → first-run cell (orchestrator
+    // 2026-12-07). src/utils/first-run-banner-run.js; ledger "the
+    // first challenge's banner runs the query"; metric
+    // first_run_banner_run_split.
+    firstRunBannerRun: false,
     // ── The tutor-limit signup ask says why (A3, 2026-11-27) ──────────────
     // When a guest's tutor calls run out (ai-tutor 429, plan 'guest'), the
     // signup modal shows "More AI help with a free account" / "Guest AI help
