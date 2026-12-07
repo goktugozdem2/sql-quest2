@@ -580,6 +580,41 @@ export const SOURCED_FORMATS = {
   // posting names the stages, so the section opens with `publishes` instead of
   // "does not publish the format". Not stated, on the dossier's advice: the
   // screen's length, a platform, a dialect, a question count (all low or none).
+  // 2026-11-30 (C5): Wise becomes a sourced page on the R1 dossier
+  // docs/reads/companies/wise.md (sources read 2026-11-22, refresh by
+  // 2027-01-21). Wise's own careers site documents the stages and the
+  // analytics take-home (W1-W4, first-party), the first first-party format
+  // fact for a fintech page. Only rows the dossier rates high or medium.
+  // Not stated, as low or second-hand: a separate SQL test, its tool, length
+  // or whether it is live (W16 2023 Q&A, role unstated; Glassdoor snippets
+  // never fetched), and a "30-minute SQL interview" (no source describes one).
+  // W14 (software engineers) and W17 (an engineering report) are not cited.
+  wise: {
+    name: 'Wise',
+    role: 'Data Analyst and Product Analyst',
+    publishes: 'Wise publishes its interview stages and its analytics case study on its own careers site, not the questions in any SQL test.',
+    accessed: '1 Dec 2026',
+    format: [
+      ['Stages (Wise\'s own words)', 'Wise\'s careers site says a phone call with a recruiter comes first. Most interviews run on Zoom, and you can ask your recruiter to meet in person. Depending on the role, you may be asked to complete a case study, a take-home challenge or a technical test, and the recruiter shares a brief for it.', ['wise-step2', 'wise-process']],
+      ['The analytics case study', 'For its Data Analyst take-home Wise says you have 7 days to return it, about 2 hours of work suggested and no more than 3 hours in total. You clean the data, explore it, make two or three visuals and prioritise recommendations, for a report that technical and non-technical people may read. It is assessed on analysis, problem solving (customer-centric recommendations) and presentation. Wise names no SQL or tool for it.', ['wise-case']],
+      ['After the case', 'Wise\'s page on AI in hiring says you will be asked to present your task, or take a Q&A on it, in the following round. An older Wise analyst job post listed a case study review interview right after the take-home.', ['wise-ai', 'tw-pa-post']],
+      ['Using AI', 'Wise encourages AI tools on a take-home and asks you to be transparent about how you used them. Fully AI-generated or uncredited work is prohibited, and so are live AI assistants or prompters during video interviews.', ['wise-ai']],
+      ['What the SQL covers', 'Three prep guides for Wise data roles (guides, not candidate reports) name joins and window functions. Both Dataford guides name fixing or optimising a slow or broken query, and the Product Analyst one asks how you would find a drop in an onboarding funnel with SQL. The Data Analyst one quotes a candidate who was given a query and asked what was wrong with it; the debug block at the top of this page is that kind of question. The older job post asks analysts to be comfortable writing an ad hoc SQL query.', ['dataford-da-wise', 'dataford-pa-wise', 'prachub-ds-wise', 'tw-pa-post']],
+      ['The 30-minute call', 'The 30-minute rounds in these sources are recruiter or phone screens. None we opened describes a 30-minute SQL interview.', ['tw-pa-post', 'ophyai-wise']],
+      ['Not stated here', 'Whether analysts also sit a separate SQL test, and if they do, its tool, its length and whether it is live: the reports are old or second-hand, so this page does not state them.', []],
+    ],
+    sources: {
+      'wise-step2': ['Wise careers — Step 2: Interview (Wise\'s own hiring page)', 'https://wise.jobs/step-2-interview', 'no date shown; read 22 Nov and 1 Dec 2026'],
+      'wise-process': ['Wise careers — Interviews and application process (Wise\'s own hiring page)', 'https://wise.jobs/interviews-and-application-process', 'no date shown; read 22 Nov and 1 Dec 2026'],
+      'wise-case': ['Wise careers — Analytics: Case Study (Wise\'s own hiring page)', 'https://wise.jobs/analytics-case-study', 'no date shown; read 22 Nov and 1 Dec 2026'],
+      'wise-ai': ['Wise careers — Using AI in our recruitment process (Wise\'s own hiring page)', 'https://wise.jobs/using-ai-in-our-wise-recruitment-process', 'no date shown; read 22 Nov and 1 Dec 2026'],
+      'tw-pa-post': ['TransferWise Product Analyst job post, London (Wise\'s own text from its TransferWise years, mirrored on startup.jobs)', 'https://startup.jobs/product-analyst-transferwise-71219', 'dated 23 Feb 2017 in the page\'s metadata; read 22 Nov and 1 Dec 2026'],
+      'dataford-da-wise': ['Dataford — Wise Data Analyst guide (prep guide)', 'https://dataford.io/interview-guides/wise/data-analyst', 'updated 8 Oct 2026; read 22 Nov and 1 Dec 2026'],
+      'dataford-pa-wise': ['Dataford — Wise Product Analyst guide (prep guide)', 'https://dataford.io/interview-guides/wise/product-analyst', 'updated 20 Nov 2026; read 22 Nov and 1 Dec 2026'],
+      'prachub-ds-wise': ['PracHub — Wise Data Scientist interview guide (prep guide)', 'https://prachub.com/interview-guide/wise-data-scientist-interview-questions-guide-2026', 'updated 24 Sep 2026; read 22 Nov and 1 Dec 2026'],
+      'ophyai-wise': ['ophyai — Wise interview guide (prep guide)', 'https://ophyai.com/blog/company-guides/wise-interview-guide', 'updated 9 Oct 2026; read 22 Nov and 1 Dec 2026'],
+    },
+  },
   shopify: {
     name: 'Shopify',
     role: 'Data Scientist',
@@ -600,6 +635,42 @@ export const SOURCED_FORMATS = {
       'prachub-shop-oct26': ['PracHub — Shopify Senior Data Scientist: online assessment, then a chart-reading phone screen (candidate report, interview Oct 2026)', 'https://prachub.com/interview-experiences/shopify-senior-data-scientist-interview-experience-online-assessment-then-a-chart-reading-phone-screen', '12 Nov 2026'],
       'prachub-shop-apr26': ['PracHub — Shopify Data Scientist onsite: a data-viz case, a marketplace case and the Life Story (candidate report, interview Apr 2026)', 'https://prachub.com/interview-experiences/shopify-data-scientist-interview-experience-data-viz-case-app-store-marketplace-case-and-life-story', '25 Aug 2026'],
     },
+  },
+  // 2026-12-03 (C5, B6 routing S6): Stripe becomes a sourced page on the R1
+  // dossier docs/reads/companies/stripe.md (2026-11-22). Every source below
+  // was re-read on 3 Dec 2026 (Apify; prachub.com, interviewquery.com and
+  // aced.io do not resolve from the cloud's own fetcher). Supersedes #424,
+  // which was written before first screens moved into the generator (#434).
+  // Not stated as a format: the tool, a round length, a question count, a
+  // dialect (one report each, or none), a "bug squash" round (snippet only),
+  // and the reconciliation round reported to us privately (S11, n = 1). The
+  // one live analyst round we could read in full is worded as one report.
+  stripe: {
+    name: 'Stripe',
+    role: 'Data Scientist and Data Analyst',
+    accessed: '3 Dec 2026',
+    format: [
+      ['Where the SQL sits', 'Three candidate reports put SQL written live in the data loops: a data-scientist technical screen over Zoom (interview October 2025), a data-scientist case round with the SQL inside it (October 2025), and a data-analyst round of SQL and metrics questions (Q4 2026).', ['prachub-etl-st', 'prachub-onsite-st', 'iq-da-st']],
+      ['First round', 'Candidates describe a first conversation with a hiring manager or data-science manager about their background, past projects and why Stripe. One data-scientist guide reports a candidate who put it at 30 to 45 minutes with no coding.', ['prachub-onsite-st', 'prachub-terrific-st', 'iq-ds-st', 'iq-da-st']],
+      ['The metric comes first', 'Two reports say the SQL itself was not the hard part. In one, 80% of the time went into designing the metric and explaining why it looked abnormal; in the other, the hard part was choosing a metric that made sense for the business problem and explaining why.', ['prachub-onsite-st', 'iq-da-st']],
+      ['Data scientist take-home', 'Data-scientist candidates describe a take-home after the first rounds and a presentation of it later. One report gives a week to finish it, with 4 to 6 hours suggested, three questions and SQL or Python allowed; another, an open-ended prediction task meant to take under six hours.', ['prachub-takehome-st', 'prachub-onsite-st', 'prachub-terrific-st', 'aced-st']],
+      ['One analyst round, as reported', 'One data-analyst candidate (interviewed Q4 2026) describes a 45-minute round on HackerRank with about 25 minutes for four SQL and metrics questions, then data-intuition questions. That is one report, not a rule for every team.', ['iq-da-st']],
+      ['Not stated here', 'The SQL dialect, and whether every team uses the same tool, length and question count: no more than one report we could read states each, so this page does not state them as the format.', []],
+    ],
+    sources: {
+      'prachub-etl-st': ['PracHub — Stripe Data Scientist: a SQL ETL case study under time pressure (candidate report, interview Oct 2025)', 'https://prachub.com/interview-experiences/stripe-data-scientist-interview-experience-sql-etl-case-study-under-time-pressure', 'published 25 Aug 2026; read 3 Dec 2026'],
+      'prachub-takehome-st': ['PracHub — Stripe Data Scientist: a phone screen, then a three-question take-home in under a week (candidate report, interview Oct 2025)', 'https://prachub.com/interview-experiences/stripe-data-scientist-interview-experience-phone-screen-then-a-three-question-take-home-under-a-week', 'published 25 Aug 2026; read 3 Dec 2026'],
+      'prachub-onsite-st': ['PracHub — Stripe Data Scientist: rejected for "not detailed enough" after a full onsite loop (candidate report, interview Oct 2025)', 'https://prachub.com/interview-experiences/stripe-data-scientist-interview-experience-rejected-for-not-detailed-enough-after-a-full-onsite-loop', 'published 25 Aug 2026; read 3 Dec 2026'],
+      'prachub-terrific-st': ['PracHub — Stripe Data Scientist: "terrific", then a rejection (candidate report, interview Nov 2025)', 'https://prachub.com/interview-experiences/stripe-data-scientist-interview-experience-the-interviewer-kept-calling-it-terrific-then-came-the-rejection', 'published 25 Aug 2026; read 3 Dec 2026'],
+      'iq-da-st': ['Interview Query — Stripe Data Analyst interview guide, with a candidate report (interviewed Q4 2026)', 'https://www.interviewquery.com/interview-guides/stripe-data-analyst', 'updated 20 Nov 2026; read 3 Dec 2026'],
+      'iq-ds-st': ['Interview Query — Stripe Data Scientist interview guide (candidate reports, Q4 2026)', 'https://www.interviewquery.com/interview-guides/stripe-data-scientist', 'updated 22 Nov 2026; read 3 Dec 2026'],
+      'aced-st': ['aced.io (formerly Exponent) — Stripe interview process guide (prep guide)', 'https://www.aced.io/blog/stripe-interview-process', 'shown as "last updated 2 months ago" on 3 Dec 2026'],
+    },
+    // The line under the rows (caseRoundLine): the closest Pro mock, ours.
+    caseRound: { note: 'Two candidate reports put the SQL inside a metric question, one in a data-scientist case round and one in a data-analyst round of SQL and metrics questions.', sources: ['prachub-onsite-st', 'iq-da-st'] },
+    // The company's own Pro mock (2026-12-04), under the rows (mockLine in
+    // scripts/build-company-pages.mjs). `text` says what is ours.
+    mock: { id: 'stripe-payments-screen', text: 'Practise the reported shapes under a clock: our 30-minute practice screen, four written SQL and metrics questions on a synthetic payments ledger. The shapes come from the reports above; the length and the count are ours, not Stripe\'s format.', cta: 'Start the Stripe practice screen' },
   },
 };
 

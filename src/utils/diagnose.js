@@ -39,7 +39,7 @@ export function diagnoseResult(user, expected, userError = null, ctx = {}) {
       kind: 'runtime_error',
       headline: 'Your query threw a SQL error',
       details: `The database couldn't run your query. Error: ${String(userError).slice(0, 200)}`,
-      hints: sqlErrorHints(userError, ctx && ctx.query),
+      hints: sqlErrorHints(userError, ctx && ctx.query, { functionHints: !!(ctx && ctx.functionHints) }),
     };
   }
 
@@ -623,14 +623,63 @@ export function syntaxNearHint(error, query) {
   return null;
 }
 
+// ── A function SQLite does not have (A3, 2026-11-30) ──
+// "no such function: YEAR" fell through to "Read the error carefully", which
+// names nothing a person can type. These are the names people actually wrote
+// (challenge_errored, 120 days to 2026-11-30): YEAR alone was 9 people, and
+// people who hit a date function from another engine solved that challenge
+// within 30 minutes 7 times in 18, against 763 in 1,061 for every other run
+// error. One person on 11-30 opened the dialect notes twice, still wrote
+// YEAR(), MONTH() and DATETRUNC(), and left the challenge after 12 run
+// errors. Each entry is what works here.
+const FOREIGN_FUNCTIONS = {
+  year: "strftime('%Y', col). It returns text ('2024'): compare it with '2024', or CAST(strftime('%Y', col) AS INTEGER)",
+  month: "strftime('%m', col) for '01'–'12', or strftime('%Y-%m', col) to keep the year",
+  day: "strftime('%d', col)",
+  extract: "strftime: '%Y' for the year, '%m' for the month, '%d' for the day",
+  datepart: "strftime: '%Y' for the year, '%m' for the month, '%d' for the day",
+  date_part: "strftime: '%Y' for the year, '%m' for the month, '%d' for the day",
+  date_trunc: "strftime('%Y-%m-01', col) for the month, or strftime('%Y-01-01', col) for the year",
+  datetrunc: "strftime('%Y-%m-01', col) for the month, or strftime('%Y-01-01', col) for the year",
+  datediff: "julianday(later) - julianday(earlier) for the days between two dates",
+  date_diff: "julianday(later) - julianday(earlier) for the days between two dates",
+  to_days: "julianday(col) for a day number",
+  dateadd: "date(col, '+7 days') (or '-1 month', '+1 year')",
+  date_add: "date(col, '+7 days') (or '-1 month', '+1 year')",
+  date_sub: "date(col, '-7 days')",
+  to_char: "strftime('%Y-%m', col)",
+  date_format: "strftime('%Y-%m', col)",
+  now: "datetime('now'), or date('now') for today",
+  getdate: "datetime('now'), or date('now') for today",
+  curdate: "date('now')",
+  average: 'AVG(col)',
+  len: 'LENGTH(col)',
+  char_length: 'LENGTH(col)',
+  nvl: 'COALESCE(col, 0)',
+  concat: "a || ' ' || b",
+  string_agg: "group_concat(col, ', ')",
+  listagg: "group_concat(col, ', ')",
+};
+export function foreignFunctionHint(error) {
+  const m = /no such function:\s*([A-Za-z_][A-Za-z0-9_]*)/i.exec(String(error || ''));
+  if (!m) return null;
+  const fix = FOREIGN_FUNCTIONS[m[1].toLowerCase()];
+  if (!fix) return null;
+  return `SQLite has no ${m[1].toUpperCase()}(). Here use ${fix}.`;
+}
+
 /**
  * Produce targeted hints for common SQL error messages. SQLite's error
  * text is obscure — translating to plain English saves students 10-30
  * minutes of Googling per error.
  */
-function sqlErrorHints(error, query = '') {
+function sqlErrorHints(error, query = '', opts = {}) {
   const msg = String(error).toLowerCase();
   const hints = [];
+  // Behind `dialectFunctionHints` (dark): a function from another engine
+  // gets its SQLite form as the first hint, so primaryHint shows it.
+  const foreign = opts && opts.functionHints ? foreignFunctionHint(error) : null;
+  if (foreign) hints.push(foreign);
   const specific = syntaxNearHint(error, query);
   if (specific) hints.push(specific);
 

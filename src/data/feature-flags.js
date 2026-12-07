@@ -338,6 +338,21 @@ window.FEATURE_FLAGS = {
     // webhook — check the first `pro_trial_started` by hand. Ledger: "a
     // 7-day trial at checkout"; `false` restores pay-now.
     checkoutTrial: true,
+    // India pays now, with no trial (orchestrator decision 2026-11-30 —
+    // docs/agent/fleet/orchestrator-decisions.md, "India gets a pay-now
+    // checkout with no trial"). A `priceRegion` IN person sees no "7 days
+    // free" card and no trial terms, and the click asks Stripe for no trial
+    // (payNowRegion in src/utils/checkout-session.js). Why: 0 of 10
+    // India-priced checkouts completed with the trial on (W49 scorecard) — a
+    // trial needs a later off-session charge, which Indian card mandates
+    // refuse. Everyone else keeps the trial. MONEY FLAG: dark until the
+    // founder's written go (A1 REVISE on #499, 2026-12-01). The flip PR sets
+    // this flag AND the function secret INDIA_PAY_NOW=true, which is what
+    // makes create-checkout-session drop an IN trial
+    // (supabase/functions/_shared/india-pay-now.ts); unset, a deploy of the
+    // function changes nothing. Ledger: "India pays now, no trial"; metric
+    // `india_checkout_completion`.
+    indiaPayNow: false,
 
     // ── The Pro modal: plans above the fold (2026-10-08, PLAN item 2) ────
     // A/B by aid (src/utils/modal-layout.js): `plans_first` shows the plan
@@ -473,6 +488,12 @@ window.FEATURE_FLAGS = {
     // The new `row_set` diagnosis kind (right count, wrong rows) is live
     // either way — it is a truer report, not a different surface.
     diagnosisHints: true,
+    // A run error "no such function: YEAR" (or DATEDIFF, DATE_TRUNC, MONTH…)
+    // gets its SQLite form as the one hint (diagnose.js foreignFunctionHint)
+    // instead of "Read the error carefully". Off = today. A3, 2026-11-30;
+    // ledger "a function from another engine is named in SQLite"; metric
+    // `hint_to_solve` on the foreign-function subset.
+    dialectFunctionHints: false,
     // Feedback capture points 2-4 (E2, 2026-11-22; src/utils/feedback-prompts.js).
     // One question each, skippable, one prompt a session at most, never in a
     // mock, written to the existing `feedback` table (context.kind/trigger).
@@ -678,6 +699,25 @@ window.FEATURE_FLAGS = {
     // Ledger "Run is not Submit"; read first_solve_10m from assignment by arm.
     runSubmitNudge: false,
 
+    // The SQL Interview Health Check (PR #349, 2026-11-25) — a BUILD-TIME
+    // flag for two generators plus one app door, flipped as one row:
+    //   - scripts/build-readiness-test.mjs: off writes today's readiness test
+    //     (scripts/readiness-test-legacy.mjs, byte for byte); on writes the
+    //     Health Check (goal + role first, ten items for the goal, a roadmap).
+    //   - scripts/build-company-pages.mjs: off keeps today's readiness-block
+    //     copy and links on the 30 company pages; on links them to the check
+    //     with src=company-<slug> ("Check your <Company> SQL readiness").
+    //   - app.jsx `?goal=` link door (ftbFlag): on, a src=readiness arrival's
+    //     intake takes the date and role the check recorded.
+    // Both generators run by hand (not in `npm run build`), so the flip PR
+    // sets this true, runs `node scripts/build-company-pages.mjs`,
+    // `node scripts/build-readiness-test.mjs`, then `npm run build`.
+    // tests/health-check-flag.test.js fails until the pages match the flag.
+    // DARK: flag-queue row 19, flipped by an orchestrator row; the flip PR's
+    // merge is the deploy date of both halves. Ledger "the SQL Interview
+    // Health Check"; metric readiness_funnel; read = flip + 56 days.
+    healthCheck: false,
+
     // ── A runnable starter in the editor (desktop A/B, 2026-11-26) ────────
     // An A/B by aid (runnable_starter_v1, murmur-finalised hash), assigned at
     // the first challenge open that would show an empty editor (no solve, no
@@ -692,6 +732,15 @@ window.FEATURE_FLAGS = {
     // merge (chat, 2026-11-26). src/utils/runnable-starter.js; ledger "a
     // runnable starter in the editor"; metric runnable_starter_split.
     runnableStarter: true,
+    // ── The tutor-limit signup ask says why (A3, 2026-11-27) ──────────────
+    // When a guest's tutor calls run out (ai-tutor 429, plan 'guest'), the
+    // signup modal shows "More AI help with a free account" / "Guest AI help
+    // is used up for today…" instead of the solve-count praise. The ask is
+    // counted (`signup_prompt_shown {ai_limit}`) whatever this flag says.
+    // DARK on merge (funnel-step rule); flips only through its own row in
+    // orchestrator-decisions.md. Ledger "the tutor-limit signup ask is
+    // counted and says why"; metric ai_limit_ask.
+    aiLimitAskCopy: false,
 
     // ── The first-session tournament (2026-11-26, PR 1 of 4: the frame) ───
     // New visitors only (a browser's FIRST app open; returning browsers and
@@ -710,6 +759,81 @@ window.FEATURE_FLAGS = {
     // scripts/tournament-read.sql. Off = the kill switch: nobody new is
     // enrolled and enrolled browsers get today's product.
     firstSessionTournament: false,
+
+    // ── The 6-solve ask names the person's company (2026-11-29) ───────────
+    // Founder's written go, chat 2026-11-29 ("6. çözüm şirket metni: evet");
+    // orchestrator-decisions 2026-11-29. A person whose prepTarget.company
+    // has a plan target (findPlanTarget) meets the 6-solve milestone modal
+    // with "{solved} of {N} {Company} questions done." and what of that set
+    // is Pro, said the way the gates decide it; inside 45 days the deadline
+    // headline still leads. Same prices, plans, trial terms, CTA. Never a
+    // readiness number. src/utils/milestone-company-copy.js; pro_modal_shown
+    // carries companyCopy + companySlug. Shipped dark (#474, funnel-step
+    // rule); ON 2026-11-30 in its own PR (flag-queue row 22) after A2's
+    // production walk (#494: both free-quota arms, Stripe and Capital One,
+    // deadline headline still leads, Capital One gate unchanged, fits 375).
+    // Off is the revert. Ledger "the 6-solve ask names the company"; metric
+    // milestone_company_copy.
+    companyMilestoneCopy: true,
+
+    // ── Pilot seat codes (2026-12-01) ──────────────────────────────────────
+    // `/app/?pilot=<CODE>` gives a signed-in account Pro for the code's term
+    // while the code has seats; a guest is asked to create an account (or
+    // sign in) first and the code is redeemed after. The server grants
+    // (supabase/functions/redeem-pilot-code → sq_claim_pilot_seat, migration
+    // 20261201100000_pilot_codes.sql); codes are rows the founder inserts
+    // (docs/plans/pilot-codes.md). Not a money flag: no price changes; it
+    // grants free Pro by a founder-approved decision (orchestrator, founder-
+    // delegated, 2026-11-30: "(a) P1 pilots as drafted"). DARK until the
+    // migration is applied and the function deployed — flag-queue row 24.
+    // src/utils/pilot-code.js; ledger "pilot seat codes"; metric
+    // pilot_activation.
+    pilotCodes: false,
+
+    // ── The first step after checkout (2026-12-01) ────────────────────────
+    // A registered person back from Stripe Checkout (?payment=success, or the
+    // plan-click breadcrumb / a trial started in the last 24 h, and the
+    // SERVER record says Pro) sees one skippable screen: what Pro opens, for
+    // a trial the end date + price + "cancel from Manage plan", and ONE next
+    // step from their record (the company's mock or first Pro question, a
+    // timed mock before a date, else a Hard on their strongest skill). While
+    // the webhook is in flight: "Pro is being switched on…". Once per
+    // account (`userData.proWelcome`). No price, plan, trial or gate change;
+    // never grants Pro. src/utils/pro-welcome.js; tests/pro-welcome.test.js.
+    // Events pro_welcome_shown / _clicked / _closed. DARK on merge; flips in
+    // its own PR (flag-queue row 25). Ledger "the first step after
+    // checkout"; metric pro_welcome.
+    proWelcomeStep: false,
+
+    // The interview debrief (2026-12-02, lane R1). After a `passed` or
+    // `failed` click on the interview-outcome-note link, one inline,
+    // skippable card asks "What did they ask?" with the quote-consent box
+    // (default off) and writes a feedback row (kind interview_debrief,
+    // trigger outcome_note). Activation, not money: no price, plan, trial or
+    // gate. DARK — flag-queue row 26. src/utils/interview-debrief.js; ledger
+    // "the interview debrief"; metric interview_debrief. When it flips, the
+    // founder runs interview-outcome-note with `&debrief=1` so the email says
+    // the one question follows.
+    interviewDebrief: false,
+    // Stripe, the third interview-prep member (signed by Göktuğ 2026-12-04,
+    // chat: "Stripe için başlat"; src/data/interview-archetypes.js,
+    // `payments-platform-analyst`). ON: Stripe is a signed archetype in the
+    // app — the prep flow (readiness, day plan, the `stripe-payments-screen`
+    // mock), the "written for their reported screen" set line, and, under
+    // `companySetGate`, the Stripe company view frees the first 3 of the set
+    // and walls the rest for non-Pro (money-adjacent: needs the founder's
+    // flip). OFF: today's product; the twelve challenges (360-371) and the
+    // Pro mock are in the bank either way. The company page and the
+    // readiness page are rebuilt from the committed value
+    // (scripts/committed-archetypes.mjs), so the flip PR runs `npm run build`.
+    // Ledger: "Stripe: the third interview-prep member"; metric
+    // interview_prep_funnel, split by company, never summed.
+    // ON 2026-12-04 — founder's written go in chat ("öneriyorsan yap"), after
+    // #549 and #552 merged and A2 walked them (docs/reads/live-qa-2026-12-04.md).
+    // Rollback: set `stripeInterviewSet: false`, `npm run build`, commit the
+    // pages (the Stripe page — hero, topic sentence, first screen, FAQ — and
+    // llms.txt are written from this value; tests read it, so they stay green).
+    stripeInterviewSet: true,
   },
 };
 

@@ -35,7 +35,7 @@ const i18n = readFileSync(here('../src/utils/i18n.js'), 'utf8');
 const sb = { window: { challengesData: [] }, console: { log() {}, warn() {} } };
 vm.createContext(sb);
 for (const f of [
-  'datasets.js', 'challenges.js', 'finans-data.js', 'finans-fraud-data.js', 'neobank-data.js',
+  'datasets.js', 'challenges.js', 'finans-data.js', 'finans-fraud-data.js', 'neobank-data.js', 'payments-data.js',
   'gayrimenkul-data.js', 'uretim-data.js', 'sector-challenges.js', 'debug-challenges.js',
 ]) vm.runInContext(readFileSync(here(`../src/data/${f}`), 'utf8'), sb);
 const datasets = sb.window.publicDatasetsData;

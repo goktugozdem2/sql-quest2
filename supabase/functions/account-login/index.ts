@@ -23,7 +23,7 @@
 // If the insert fails (the migration not applied yet) the sign-in still
 // succeeds without a token: step 1 records a missing token, it never refuses.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',

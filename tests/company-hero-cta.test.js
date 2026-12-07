@@ -14,6 +14,7 @@ import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
 import { buildCurriculumOrder } from '../src/utils/challenge-order.js';
 import { companyFirstQuestion, companyHeroCtaText } from '../src/utils/company-first-question.js';
 import { withHeroCta, HERO_NAMES_FIRST_QUESTION, COMPANY_SET_GATE_ON } from '../scripts/build-company-pages.mjs';
+import { COMMITTED_ARCHETYPES } from '../scripts/committed-archetypes.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -60,6 +61,12 @@ describe('the generator reads the app\'s own flag', () => {
     expect(COMPANY_SET_GATE_ON).toBe(/\n\s*companySetGate:\s*true,/.test(flags));
     expect(HERO_NAMES_FIRST_QUESTION).toBe(true);
   });
+  it('the generator picks question 1 from the committed registry, not the Node default', () => {
+    const gen = read('scripts/build-company-pages.mjs');
+    const call = gen.match(/first: companyFirstQuestion\(\{[^\n]*\}\)/);
+    expect(call, 'the facts() call is where it was').not.toBeNull();
+    expect(call[0]).toContain('archetypes: COMMITTED_ARCHETYPES');
+  });
   it('the app\'s banner still picks with the same locks the helper mirrors', () => {
     const at = app.indexOf('const companyBannerNext = () =>');
     const fn = app.slice(at, app.indexOf('\n  };', at));
@@ -101,7 +108,10 @@ describe('every company page names its question 1', () => {
       const challenge = byTitle.get(named[2]);
       expect(challenge, `${f}: "${named[2]}" is not a challenge title in the bank`).toBeTruthy();
       const scoped = bank.filter(c => c.companies.includes(company));
-      const pick = companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped, setGateOn: COMPANY_SET_GATE_ON });
+      // The COMMITTED registry, as the page is built: the default in Node
+      // leaves a flagged member (Stripe) dark, so with its flag on a test on
+      // the default agreed with a page naming 174 while the app frees 360.
+      const pick = companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped, setGateOn: COMPANY_SET_GATE_ON, company, archetypes: COMMITTED_ARCHETYPES });
       expect(pick, f).not.toBeNull();
       expect(challenge.id, `${f}: names #${challenge.id}, the banner opens #${pick.id} "${pick.title}"`).toBe(pick.id);
       expect(challenge.difficulty === 'Hard' && !challenge.freePreview, `${f}: a locked Hard`).toBe(false);

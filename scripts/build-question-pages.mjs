@@ -97,7 +97,7 @@ export function relatedQuestions(c, bank, primary = primarySkill(c)) {
 function loadDatasets() {
   const ctx = { window: {}, console: { log() {}, warn() {} } };
   vm.createContext(ctx);
-  for (const f of ['datasets.js', 'finans-data.js', 'finans-fraud-data.js', 'neobank-data.js', 'gayrimenkul-data.js', 'uretim-data.js']) {
+  for (const f of ['datasets.js', 'finans-data.js', 'finans-fraud-data.js', 'neobank-data.js', 'payments-data.js', 'gayrimenkul-data.js', 'uretim-data.js']) {
     const p = path.join(ROOT, 'src/data', f);
     if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), ctx);
   }

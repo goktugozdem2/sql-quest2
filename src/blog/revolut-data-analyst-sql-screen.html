@@ -30,7 +30,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{background:#06060f;color:#e2e8f0;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{scroll-padding-top:80px}@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}body{background:#06060f;color:#e2e8f0;font-family:'DM Sans',sans-serif;overflow-x:hidden}
     .fd{font-family:'Space Grotesk',sans-serif}.fm{font-family:'JetBrains Mono','Fira Code',monospace}
     a{color:#c084fc;text-decoration:none}a:hover{text-decoration:underline}
     .nav{background:rgba(6,6,15,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06);position:fixed;top:0;left:0;right:0;z-index:100}
@@ -215,7 +215,7 @@
 
   <h2 id="plan">A 2-week plan</h2>
   <ul>
-    <li><strong>Days 1–3: the grain.</strong> Per-user and per-month aggregates on a transactions table, with the status filter every time. Start with <a href="/questions/monthly-spend-per-account/">Revolut question 1, Monthly Spend Per Account</a>.</li>
+    <li><strong>Days 1–3: the grain.</strong> Per-user and per-month aggregates on a transactions table, with the status filter every time. Start with <a href="/questions/card-spend-by-category-august-2026/">Revolut question 1, Card Spend by Category, August 2026</a>.</li>
     <li><strong>Days 4–6: joins and NULLs.</strong> LEFT JOIN plus COALESCE, anti-joins for "users who never did X", WHERE against HAVING. <a href="/challenges/joins/">Joins practice</a> · <a href="/challenges/null-handling/">NULL handling</a>.</li>
     <li><strong>Days 7–9: CTEs and cohorts.</strong> Signup cohorts, activation within N days, funnels built as above. <a href="/challenges/cte/">CTE practice</a>.</li>
     <li><strong>Days 10–11: window functions.</strong> Deciles with NTILE, month-over-month with LAG, top N per group. <a href="/challenges/window-functions/">Window functions practice</a>.</li>
@@ -224,8 +224,8 @@
 
   <div class="cta-box">
     <h3 class="fd">Practice the Revolut set on the same ledger</h3>
-    <p>The Revolut set runs on this neobank ledger and a card ledger, in the browser, with no signup. In the app's Revolut set the first 3 are free to try. A free account gets 10 free challenge solves, plus the lessons, warm-ups and the daily challenge. Pro opens the full Revolut set and the 60-minute timed mock.</p>
-    <a href="/app/?company=Revolut&amp;goal=interview&amp;src=blog-revolut" class="cta-main" data-track="cta_practice_revolut_end">Start with Revolut question 1: Monthly Spend Per Account →</a>
+    <p>The Revolut set runs on this neobank ledger and a card ledger, in the browser, with no signup. In the app's Revolut set the first 3 of the 12 written for its reported screen are free to try. A free account gets 10 free challenge solves, plus the lessons, warm-ups and the daily challenge. Pro opens the full Revolut set and the 60-minute timed mock.</p>
+    <a href="/app/?company=Revolut&amp;goal=interview&amp;src=blog-revolut" class="cta-main" data-track="cta_practice_revolut_end">Start with Revolut question 1: Card Spend by Category, August 2026 →</a>
     <p style="margin:20px auto 0;font-size:13px"><a href="/revolut-sql-interview/" data-track="cta_topic_revolut_end">or open the full Revolut practice page →</a></p>
   </div>
 

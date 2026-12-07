@@ -179,6 +179,10 @@ G1 builds none of these. Each one names the lane that owns it. Baseline:
 - **C2 — the #8 AI-tutor page, re-raised.** It is still unbuilt. It is the one panel intent where a search summary names us unprompted, but the citation has no sqlquest.app page to land on. The proxy still shows no competitor page built for this intent (DataCamp blog, research prototypes).
 - **C3 — two more #1 lists that omit us** (fetched 2026-11-25): analyticsinsight.net `/photo/best-sql-interview-preparation-platforms` and positioniseverything.net `/10-best-platforms-to-practice-sql-choose-by-your-goal/`. Drafts only, behind the founder.
 
+**G1, 2026-12-02 (docs/reads/geo-weekly-2026-12-02.md).** The search proxy had 2 of 15 in its top 10 (#8, #14), both on `sql-quest2.vercel.app`, which has answered 301 since 11-26 (not yet re-crawled). Google had 5 of 15, flat. `ai:*` landings were 99 people in 30 d, 20 in 7 d. Perplexity is monthly.
+- **C2 — the #8 AI-tutor page, third time.** The search summary still names SQL Quest first for it. Once re-crawled, the citation can only land on `sqlquest.app/llms.txt`, a text file. Under the 11-30 focus, build it only as a first-solve door: the page opens on a runnable wrong query and its diagnosis, and links into the app.
+- **C3 — three new #1 list citations, not yet checked for us:** marktechpost.com `/2023/12/07/best-platforms-to-practice-sql/`, designgurus.io `/answers/detail/where-to-practice-sql-questions-for-interview`, positioniseverything.net `/6-platforms-to-practice-your-sql-skills/`. Fetch, check for "SQL Quest", and draft only behind the founder.
+
 ## Company research — R1, 2026-11-22 (docs/reads/companies/)
 
 R1 builds none of these; each names the lane that owns it. Dossiers:
@@ -443,6 +447,170 @@ pages stay general; none clears "medium" for a SQL-round fact.
 - Covered already, no B3 needed: seven-day streaks (318, 319), top-N with
   ties (20, 23, 28), conversion rate (Order Funnel Conversion; mock CTR).
 
+### Money-page refresh, 2026-11-30: Monzo, Revolut, Amazon
+
+Dossiers: `monzo.md` (first), `revolut.md`, `amazon.md`. Wise and Stripe
+are in #489 / #424 and were not touched.
+
+- **C5 / C1 — Monzo page, four first-party lines.** (1) Monzo's AI rule
+  (monzo.com blog, 2024-07-30, linked from the live DS postings): no AI live
+  in the interview; on a take-home AI may "refine, not replace" your work, be
+  transparent. (2) The live Data Science postings (Greenhouse, Nov 2026):
+  recruiter → initial call → technical assessment → final interviews
+  (business fit, case study, technical interview), about 2–3 weeks; say it
+  beside the blog's version, which puts the technical interview in the
+  screen. (3) ML Scientist loops have no SQL round (blog 2026-06-30). (4)
+  The postings name "dbt and BigQuery SQL" as the stack — the take-home's
+  tool stays unsourced.
+- **C5 — Revolut page, one medium line.** Two 2026 candidate reports
+  (PracHub Operations Manager, Jul 2026; aced.io Senior BizOps, Sep 2026)
+  describe a week-long take-home with SQL on a fraud / financial-crime
+  analysis after an aptitude test. Still open from 11-22: cite PracHub's Feb
+  2026 DA report (R3) — the page cites none.
+- **B3 — fraud rules: low → medium.** The "combine fraud rules into one
+  review list" line above now has three independent reports (Revolut DA Feb
+  2026, Ops Jul 2026, BizOps Sep 2026).
+- **C1 / C5 — Amazon page.** "Three SQL problems in a round" now has three
+  2026 reports (reported to us Oct; PracHub BA Jul; PracHub BIE Aug, A6) —
+  high. "Alongside the SQL": three BIE reports describe visualisation
+  questions (A4, A6, A7), not one. First-party: OA result in two business
+  days, loop outcome in five. C5: A6's "can this filter move from WHERE to
+  ON" is the `/sql-left-join-where-filter/` trap — link it.
+- **B3 — two Amazon shapes, low (one report each, PracHub BIE onsite Oct
+  2025):** share of users who logged in on mobile only, desktop only, or
+  both (two login tables; full outer join or UNION + conditional
+  aggregation), and hours worked per day from in/out badge events (pair
+  events, bucket by day). The bank has neither.
+
+### Money-page refresh, 2026-12-02: Capital One, Snowflake
+
+Dossiers: `capital-one.md`, `snowflake.md` (both refreshed; 11-22 was the
+first). Every Capital One line stays "as candidates report it" or "as the
+vendor describes its own test" — never Capital One's own statement.
+
+- **C5 / C1 — Capital One page: the format box can name the three parts.**
+  The box still says "around 14 to 15 questions … plus one or a few written
+  SQL questions" and is dated "September 2026". CodeSignal's own documents
+  (paper "Data Analytics Skills Evaluation Framework", published Aug 2021,
+  and its technical brief, on discover.codesignal.com, read 12-02) describe
+  the DAA as 70 minutes, 15 items in three parts: 6 quiz questions on one
+  CSV table → **1 SQL coding task** (10–20 lines) → 8 quiz questions on 3–5
+  CSV tables. A first-hand Capital One senior data-analyst report (PracHub,
+  interview Oct 2025, published 2026-08-25) describes exactly that order.
+  Cite the vendor with "does not name Capital One" and the report as one
+  candidate's account; keep "Capital One does not publish the format". Do
+  not state the report's point weights (one report).
+- **C1 — Capital One page + blog: the dialect answer.** The CSV quiz items
+  can be done in any tool (vendor; Blind Feb 2022). The one SQL task is
+  "standard SQL"; the vendor's brief lists MySQL, PostgreSQL and Microsoft
+  SQL. This answers the Bing query "does capital one codesignal allow
+  sql?" as a FAQ line. The app runs SQLite; the existing dialect sentence
+  (`src/utils/dialect-notes.js`) covers the gap.
+- **C5 — Capital One page + blog: say that some items are statistics.**
+  The vendor's third part includes t-tests and p-values; the Oct 2025
+  candidate's last two items were confidence intervals. Our page, blog and
+  mock are SQL only — say so in one line, so a candidate does not meet the
+  stats items cold.
+- **C5 — Capital One page: the mock's "proportion" sentence is now wrong.**
+  The page says the mock runs "in the proportion candidates describe — 12
+  multiple-choice … then 2 written SQL"; the mock's description in
+  `src/data/mock-interviews.js` says "in that proportion". The vendor and
+  the Oct 2025 report say 14 + 1, with the SQL task in the middle. Fix the
+  words now ("close to the reported shape: theirs is 14 quiz + 1 SQL, ours
+  12 + 2"); changing the mock itself is the next line.
+- **B3 / FOUNDER — the Capital One mock's split and order.** Ours: 12 MCQ
+  in 48 min, then 2 written SQL in 22. Reported: 6 quiz → 1 SQL → 8 quiz,
+  the SQL item reported (once) as worth three quiz items, and a statistics
+  item or two at the end. The 12 + 2 split was the founder's QA call
+  (2026-09-19); a re-order or a stats item needs his go.
+- **C1 — Capital One page: one line on what follows the screen.** Three
+  first-hand DA reports (PracHub, two "reported Jul 2026", published
+  2026-09-04; aced.io, interview ~Oct 2024) describe a data challenge with a
+  presentation, then case interviews and a Power Day — high that it
+  exists, round counts vary. Only one of them (P4 in the dossier) puts SQL inside a later
+  interview, so the page's "Then the harder half: a 60-minute live-round
+  mock" must stay framed as our practice, not as a reported round.
+- **C1 — Capital One page: the role line is now high on both sides.** Data
+  scientists: CodeSignal Data Science Assessment, 4 Python tasks in 90
+  minutes (3 first-hand reports: Aug 2026, May 2026, ~May 2026). Business
+  analysts: the online test is graph reading, percentages and maths, and
+  three BA reports name no SQL (PracHub Jul 2026; aced.io ×2, 2026).
+- **B3 — the best-fit range join (no challenge has it).** The vendor's own
+  sample SQL task: each item goes into the smallest container that fits on
+  every dimension, then count by container type — a join on inequalities,
+  keep the best match per row, then group. R1 found no challenge that does
+  this (21 and 26 join on inequalities for pairs). Write our own on
+  `finans_fraud`, e.g. each transaction's tightest fee or risk band by
+  amount bounds; never reuse CodeSignal's sample.
+- **C5 — Snowflake first screen: drop "consecutive-day" from what the
+  reports describe.** `scripts/company-first-screen.mjs` (the Snowflake
+  mock note) says the Hard SQL Interview mock is "the closest we have to the
+  ranking and consecutive-day shapes the reports describe". Read in full on
+  12-02, DataDriven's consecutive-days query is its own "Snowflake-style"
+  practice item, not one of its six candidate-reported questions (R1's
+  11-22 count was wrong). Say "the ranking shape the reports describe" and
+  keep the consecutive-days question as a fact about the mock;
+  `tests/snowflake-first-screen.test.js` / `company-first-screen.test.js`
+  may pin the sentence.
+- **C1 — Snowflake page: one first-party FAQ line, the AI rule.**
+  Snowflake's careers blog (published 2026-01-20): AI is fine for
+  preparation, not permitted on application answers, written assessments,
+  take-homes or technical exercises; coding interviews run without any
+  coding or AI assistant, and one coding interview is held in person. Not
+  a SQL-round claim, so the page stays general. Optional second line from
+  Snowflake's own "Navigating the Data Slopes" (2025-01-01): a 30–45 min
+  first screen, and assignments (a deck, a writing task, a small project)
+  for some roles.
+- **Snowflake — no format section, unchanged.** PracHub has 0 Snowflake
+  data-analyst and 0 data-engineer reports; the one analyst report
+  (aced.io, ~Jan 2024, not first-hand) is behavioural only; the one DS
+  report (Oct 2025) is a live Streamlit build with SQL + Python — low.
+  Interview Query 429 again.
+
+### Money-page refresh, 2026-12-06: Stripe, Wise
+
+Dossiers: `stripe.md`, `wise.md` (refreshed; 11-22 was the first), with two
+dated counts-only posting snapshots, `stripe-postings-2026-12-06.md` and
+`wise-postings-2026-12-06.md`. Monzo spot-checked: no change. A posting
+count is a count of documents R1 read on a date, never a claim about how
+often anything is asked.
+
+- **C1 / C5 — Wise page: the dialect FAQ is out of date.** Wise's own
+  postings name its warehouse: 3 of the 41 data and analytics postings open
+  on wise.jobs on 2026-12-06 say "our warehouse is Snowflake", and 13 of 41
+  name Snowflake (none names BigQuery, Redshift, PostgreSQL or Databricks).
+  The page answers "We have no source for what Wise runs internally" at
+  `src/wise-sql-interview.html:100` (FAQ JSON-LD) and `:413` (visible FAQ;
+  the two must stay equal, `tests/faq-schema.test.js`). Proposed answer:
+  "Wise's own job postings name Snowflake as its data warehouse (3 of the 41
+  data and analytics postings open on 6 Dec 2026 say so). No source we read
+  says the case study or any SQL test is written in Snowflake SQL, so
+  practise standard SQL: …" (keep the rest). Optionally add one format row
+  in `SOURCED_FORMATS.wise` (`src/data/company-interviews.js` ~line 597)
+  citing the postings with a new source key and the read date. Never word
+  it as "Wise's SQL test uses Snowflake".
+- **C1 — Stripe page: nothing contradicted; one optional line.** 17 of the
+  19 Stripe data postings open on 2026-12-06 (Greenhouse API) name SQL and
+  none names a SQL dialect for an analyst or DS role. That supports the
+  page's "Not stated here" row (`src/data/company-interviews.js:658`) and its
+  FAQ (`src/stripe-sql-interview.html:91`, `:502`); the row could add
+  "Stripe's own data postings name SQL but no dialect (17 of 19, 6 Dec
+  2026)". No change needed.
+- **C1 — Stripe page: keep "candidate reports put …", never "every loop".**
+  A Nov 2026 data-scientist account (PracHub, published 2026-12-03, relayed
+  from Interview Query) lists a general-pool process — manager screen,
+  technical case, written assignment, five finals, team matching — with no
+  SQL named, and a Staff Data Engineer account had no SQL round. The page's
+  current wording already allows this; a future edit must not tighten it.
+- **R1 / FOUNDER — Stripe Business Partner Analyst (new role, low, n = 1).**
+  Recruiter → a 3–5-day take-home on sales data (Excel + presentation) → a
+  hiring-manager interview "with a live SQL assessment" (not yet taken) →
+  three finals. Not page-ready. If the candidate's follow-up appears, read
+  it for the SQL round.
+- **B3 — no new question shape** this run (the new Stripe accounts carry
+  product cases and system design, not SQL).
+- **R1 queue:** Revolut, Amazon, Monzo next (all 11-30).
+
 ## SEO sentinel — S1, 2026-11-22 (docs/reads/seo-sentinel-2026-11.md)
 
 - **C1 — RED: Bing index at 1.94 × the sitemap (`in_index` 833 vs 429
@@ -527,6 +695,23 @@ Reads: `docs/reads/seo-sentinel-2026-11.md` (run 5) and `docs/reads/traffic-2026
   2 of 16 GoogleOther rows (cached `track.js`, metrics.md).
 - **F5 (deploy drops the Debug-hub link) — cleared.** All four pages carry
   the link live on 11-27. Nothing for C1.
+
+## SEO sentinel S1, 2026-12-05
+
+Read: `docs/reads/seo-sentinel-2026-12.md` (run 6).
+
+- **C1 — Bing RED, easing (F1).** `blocked_by_robots` fell 853 → 822 after
+  11-25 and `in_index` 858 → 841 (1.84× the 457-URL sitemap). The founder's
+  robots-tester check is no longer needed. Watch `code_2xx` (533, above the
+  sitemap): Bing now fetches `/app/?` URLs, which #488's noindex should keep
+  out of `in_index`.
+- **C1 — AMBER watch A1: `/revolut-sql-interview/` on Google.** Impressions
+  went from ~7 a day to ~2 a day from 11-26, and clicks from 4 to 0 week on
+  week. This predates #518 (12-04), and the page is clean live. Re-read on
+  12-18 with #518's day-14 read; no change before then (SEO-loop rule 4).
+- **Not an anomaly:** Google's 12-03 impressions (10,281) were a one-day
+  spike on anonymised queries. Read the impression line around 12-03, never
+  across it.
 
 ## Funnel findings — B1, 2026-11-22 (docs/reads/funnel-2026-11-22.md)
 
@@ -694,6 +879,22 @@ touch them.
   sign-up continue to the server's own check, instead of failing the form.
   2026-11-28: the index is still not in `pg_indexes` (no timeout in the
   window, 2 sign-ups).
+  2026-11-29: a person met it. A sign-up from the third-solve prompt got a
+  500 at 11-28 21:07:54 (the throw path: only a 404 falls back), and their
+  second submit went through 5 s later. Index still missing
+  (`errors-2026-11-29.md`).
+  2026-11-30: a second person met it (00:07:56, an interview arrival
+  signing up; through on the retry 15 s later). Third timeout in 8 days.
+  Index still missing (`errors-2026-11-30.md`).
+  2026-12-01: two more people the same afternoon (11-30 13:11 and 15:13,
+  both through on a second submit). 14 calls in ~21 h, 2 failed (14%),
+  the rest ~1.0 s at the origin. Four people in 3 days; a sign-up that
+  gave up leaves no row. Index still missing (`errors-2026-12-01.md`).
+  2026-12-02: no failure (4 calls, 4 × 200). Too few calls to call it
+  fixed. Index still missing (`errors-2026-12-02.md`).
+  2026-12-03 (day 12-02): a fifth person met it. One of 6 calls returned
+  500 at 03:57:41, a guest with 13 solves signing up. They got through on
+  a resubmit 3 s later. Index still missing (`errors-2026-12-03.md`).
 - **A3-3. `my-referral-stats` was never deployed (it has been in the repo
   since 05-02).** RESOLVED 2026-11-23 13:21 UTC (deployed; 5 POSTs answered
   200 on 11-24). The profile and the referral modal call it. The preflight
@@ -703,6 +904,112 @@ touch them.
   referral modal once as a registered account and check that the card
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
+
+## Errors — A3, 2026-12-06 (docs/reads/errors-2026-12-06.md)
+
+- **A3-10. A renewal in Stripe's retry gets the Pro modal, not the fix
+  link.**
+  - `users.data.billingIssue` (M-01) is written only on the
+    `customer.subscription.updated` transition into `past_due`.
+  - Both past_due transitions since M-01 (11-23, 11-24) came before the
+    11-25 webhook deploy. So the field is on 0 rows, and
+    `billing_issue_shown` has never fired.
+  - On 12-05, the $29 monthly customer in retry (3rd failure, next attempt
+    12-11) opened the modal 8 times and started two new Checkout Sessions.
+    They abandoned both. A new subscription bought this way can leave two
+    subscriptions, the A3-4 shape.
+  - Proposal: `stripe-webhook` also writes `billingIssue`, when it is
+    missing, on `invoice.payment_failed` with `billing_reason
+    subscription_cycle`.
+  - This is the money path: rule 6d, hold for the founder, then deploy.
+  - FOUNDER today: send that customer the open invoice's hosted link.
+- **Save events logged as `guest` (fixed in #573, awaiting A1/A0).** The
+  save-refused listener kept the first render's closure. All 11
+  `save_refused` / `save_recovered` rows since 09-22 carry username
+  `guest`. The 12-06 refusals (three stale tabs of one new account) were
+  recovered with nothing lost.
+- **A4 (feedback, day-2 prompt, guest, 1 solve):** the person dislikes the
+  UX.
+  - The background is too dark.
+  - Too many header rows sit on top.
+  - The Browse page is too cluttered to navigate.
+  - No contact given. A4 to weigh it against DESIGN.md.
+- **A3-9:** 3 of 5 `streak_save` sends on 12-05 went at 18:00 UTC to
+  non-UTC zones (#546 not deployed). **A3-2:** a tenth timeout (12-05
+  11:33; the person got through on a resubmit).
+
+## Errors — A3, 2026-12-05 (docs/reads/errors-2026-12-05.md)
+
+- **A3-9 continued (#546 not deployed):** on 12-04, 4 of 8 `streak_save`
+  sends went at 18:00 UTC to non-UTC zones (2 Chicago at noon, 2 India at
+  23:30). FOUNDER: `supabase functions deploy streak-reminder`.
+- **A3-4 step 3 has resolved itself:** the customer came back on 12-04 and
+  paid $9 monthly on a new subscription, after one at-checkout decline,
+  which sent no mail. FOUNDER: in Stripe, cancel the old 11-17 trial
+  subscription and void its open 11-24 invoice if they are still open, so
+  the customer does not hold two subscriptions.
+- **A3-2:** a ninth timeout in 8 days (12-04 10:57, through on a resubmit).
+  The index is still missing.
+- **Measurement papercut:** `pro_checkout_clicked.trial` records the
+  client's request (`wantsTrial`, flag-based). It does not record what the
+  modal offered or what the server applied. A read of offered trials must
+  use `pro_modal_shown.trialOffered`.
+
+## Errors — A3, 2026-12-04 (docs/reads/errors-2026-12-04.md)
+
+- **A3-9. `streak-reminder` mails ~30% of people at the wrong hour.**
+  - The zone map was the newest 1,000 activation rows (~19 h on 12-03), so
+    a person who practised yesterday morning got the UTC fallback.
+  - 28 of 93 sends in 30 days (23 people) went at 18:00 UTC to non-UTC
+    zones.
+  - Fix in #546 (a 48 h window, paged). FOUNDER after merge:
+    `supabase functions deploy streak-reminder`.
+- **`content_funnel` view is not in production.** The Content funnel
+  workflow has 404'd on all 3 runs (11-26, 11-30, 12-04). FOUNDER:
+  `supabase db query --linked -f supabase/migrations/20261122160000_content_funnel_view.sql`,
+  then the probe `supabase/manual/20261122_content_funnel_view_probe.sql`.
+  The ledger read is 12-10.
+- **A person wrote (day-2 ask, 12-03):** the main dashboard is "busy",
+  there are too many sections, and it is unclear where to start.
+  - Who: a registered learner with 7 solves, from Bing → the subqueries
+    topic page, on desktop. No contact, so E1 has nothing to reply to.
+  - For A4 / B5: one verbatim, not a count. Read it next to the first-run
+    and second-session numbers before changing any layout.
+
+## Errors — A3, 2026-12-02 (docs/reads/errors-2026-12-02.md)
+
+- **A3-8. `trial-reminder-cron` scans `users` daily for an audience that
+  has been empty since 2026-08-20.** It serves only the old card-less
+  in-app trial (`proType 'trial'`). All 52 such accounts have expired,
+  no code writes that value any more, and Stripe trials are skipped by
+  design. On 12-01 14:00 the scan hit the statement timeout and the
+  function returned 500 (pg_cron: "succeeded"). Nobody missed a mail.
+  FOUNDER: `select cron.unschedule('trial-reminder-cron');` (save the
+  `cron.job` row first, so it can be re-created).
+  2026-12-03 (day 12-02): 200 at 14:00, no timeout. The audience is still
+  empty, so the unschedule still stands (`errors-2026-12-03.md`).
+
+## Errors — A3, 2026-11-30 (docs/reads/errors-2026-11-30.md)
+
+- **A3-7 (papercut, measurement; its own PR under rule 6b).
+  `classifyQueryError` files YEAR, MONTH, DAY, DATEDIFF, DATE_TRUNC,
+  DATETRUNC, EXTRACT, TO_DAYS, DATEADD, DATEPART, AVERAGE, LEN as
+  `no_such_function`, not `dialect_mismatch`** (`src/utils/query-error.js`,
+  `DIALECT_MARKERS`). YEAR alone was 9 people in 120 days, so the
+  `dialect_mismatch` series undercounts other-engine SQL. Add the markers
+  with a dated note that the series changes from the merge. The user-facing
+  half (the hint) is the dark `dialectFunctionHints` PR #478.
+
+## Errors — A3, 2026-11-29 (docs/reads/errors-2026-11-29.md)
+
+- **A3-5 (papercut, B lane). `no such table: table_name` is a copied
+  template, not a mistake about the data.** One learner copied the SELECT
+  topic explanation's `SELECT column1, column2 FROM table_name;`
+  (`TOPIC_EXPLANATIONS` in `src/app.jsx`) into #98, three times. A
+  diagnosis line could catch it: when the error names `table_name`, say
+  "replace table_name with <the challenge's first table>". Or the
+  explanation could use the challenge's own table. n = 1, so it is not
+  urgent.
 
 ## Errors — A3, 2026-11-25 (docs/reads/errors-2026-11-25.md)
 
@@ -744,11 +1051,92 @@ touch them.
   still v14 (2026-09-17); the 11-26 15:00 run used the old code. The deploy
   is still due.
   2026-11-28: still v14; the 11-27 15:00 run used the old code again.
+  2026-12-02: it fired again. On 12-01 15:00:04 the lookup timed out and
+  v14 mailed that person the modal-abandon note. Right this time: 0
+  clicks ever. Deploy and index still due (`errors-2026-12-02.md`).
 - **A3-6. A failed sign-in leaves no `pro_events` row.** On 11-27 a
   registered person got four 401s and a 429 lockout from `account-login`,
   then got in 45 min later; only the function logs show it. Papercut: a
   `login_failed {error: invalid_credentials | locked}` event (no username
   typed, no password) would make lockouts countable. Not urgent at n = 1.
+
+## Customer voice — E1, 2026-11-29 (docs/reads/customer-voice-2026-11-29.md)
+
+- **FB-2026-11-29-1. Stripe-shaped questions: payments, merchants, fraud,
+  disputes, product adoption.** A trial user with a Stripe interview asked
+  for more of these (a reply to the founder; the screen was her Stripe plan).
+  Six Stripe-tagged questions already exist on the card dataset (280, 286,
+  292, 293, 294, 298), but nothing points a Stripe-target person at them
+  first. Product adoption (feature uptake, activation by cohort) has no
+  question at all. Start: (a) in the Coach's Stripe plan / the Interview
+  tab's Stripe pin, put the six card-dataset questions before the generic
+  revenue ones; (b) R1/B3: one or two product-adoption questions on an
+  existing dataset, with a source rule like every company claim. A Stripe
+  page claim needs the dated reads in C1's Stripe row above.
+- **FB-2026-11-29-2. Progressive follow-ups after a correct answer.** The
+  same user asked for questions where, once the query is right, the
+  interviewer adds a business constraint or asks her to explain an anomaly.
+  This is B6's item 10 above ("mock follow-up question after a correct
+  answer"), now asked for by a user, not only seen at a competitor. Start:
+  one follow-up step on a single Stripe card-dataset question (280 is the
+  natural one: add a minimum-volume rule, then "which month did the rate
+  jump?"), graded by the existing diagnosis. Dark flag, a ledger claim.
+  E1 told her both are "on my list". When either ships, E1 drafts the
+  "you asked, it's live" note.
+- **E1 tooling: the Gmail connector rewrites every URL in a draft into a
+  `google.com/url` redirect at write time.** Proven 11-29 with a raw read
+  of a test draft (bare, `https://` and `<a href>` forms all rewritten).
+  The 11-28 "clean links" reply went out redirected. Until fixed, E1
+  drafts carry no URLs (titles, or a named button). Not a repo change:
+  the connector, or the founder pastes links in Gmail.
+- **FB-2026-12-04-1. The main screen is too busy; a returning learner
+  could not tell where to start.** `day2` feedback (row 27, screen
+  `quests`, 7 solves at the time, intent learning, no Coach goal, back
+  after four weeks): too many sections on the main dashboard, unclear
+  where to start. The same session showed the goal picker and the debug
+  door on open, then CLS 0.38–0.54 and LCP 6.0 s (poor) on the app.
+  Start (A4 / B5): with no active goal, lead with one next step (the
+  curriculum's next unsolved challenge, or the goal picker alone) and fold
+  the rest below it; read `day2` rows for the same theme before building.
+  E1's reply says it is "on my list"; when it ships, E1 drafts the "you
+  asked, it's live" note.
+- **FB-2026-12-06-1. "Got the offer?" sets `hired` on one press, and a
+  person who had no offer was switched to First 90 Days.** Screen: Coach
+  (`renderGotTheJobLink`, `setHiredStatus('coach_link')`). A returning
+  payer pressed it on 12-04, bought Pro three minutes later, and on 12-05
+  answered the founder's congratulations: no offer yet, still looking. A
+  second person pressed it on 12-05; unverified. The press swaps the
+  Coach's front card and the intent with no confirmation, and the founder's
+  outward note read it as fact. Start (B5 / A4, dark flag): one confirming
+  step ("Congratulations — did you accept an offer?" yes / not yet), and
+  read `post_hire_status_set {status: hired}` against `interview_outcome {passed}`
+  before trusting the status anywhere outward. E1's rule from today: never
+  congratulate on `hired` alone; ask. E1's reply says it is "on my list";
+  when it ships, E1 drafts the "you asked, it's live" note.
+- **FB-2026-12-06-2. Clutter, second voice: dark background, too many
+  headers, a cluttered Browse page.** `day2` feedback (row 31, guest,
+  job-ready, screen `guide`, 1 solve): the background is too dark, the top
+  has too many headers, the Browse page is too cluttered to navigate. Same
+  theme as `FB-2026-12-04-1` from a different screen four days later; fold
+  into that item's work (A4), and check the header stack (status strip,
+  tabs, banners) on a 1470-wide laptop. No contact, no reply.
+
+## E1, 2026-11-30 — an outward-email cap that does not hold
+
+- **E1-2026-11-30-1. `skill-decay` mails past its own lifetime cap of 3.**
+  `MAX_LIFETIME_SENDS = 3` (supabase/functions/skill-decay/index.ts) counts
+  past sends with one `email_events` select (`.limit(50000)`), but the table
+  holds 1,620 `skill_decay*` sent rows, and a PostgREST read returns at most
+  the API's max-rows (1,000 by default) whatever `.limit` says. Most likely
+  cause, not yet proven against the project's max-rows setting. Measured
+  2026-11-30: 126 people have had 4 to 7 sends (28 four, 33 five, 55 six,
+  10 seven); 299 over-cap sends since the week of 10-12, rising (100 in the
+  week of 11-16, 122 in the week of 11-23). It runs daily at 10:00 UTC.
+  `welcome-back` and `prep-plan-note` count the same way (no over-cap rows
+  yet). Start: count per username in SQL (an RPC, or a `.in('username', …)`
+  read per batch) instead of pulling every row; a test that fails when the
+  count source can be truncated. The fix is an edge function, so the
+  founder deploys it; pausing the cron until then is his call.
 
 ## Competitor watch — B6, 2026-11-22 (docs/reads/competitors-2026-11-22.md)
 
@@ -1172,6 +1560,32 @@ cheapest open items). Every competitor fact cited must come from that read.
 - **Q7 · C2 guard — timed company mocks are no longer rare** (StrataScratch
   AI mocks per loop, LeetCode Interview Simulations, IQ AI mock). Do not
   claim otherwise.
+
+## Competitor watch — B6 run 5, 2026-11-30 (docs/reads/competitors-2026-11-30.md)
+
+First weekly run. New items only; P3 and R1-3 are done (§7 of the read).
+Every competitor fact cited must come from that read (URL + date).
+
+- **S1 · C2 — refresh `/best-sql-practice-sites/`.** Lost Google rank
+  (6.5 → 8.3) and last modified 09-07; names three sites while Dataford's
+  dated list names eight. Add Dataford, Let's Data Science and Interview
+  Query from the read, a visible "checked" date, bump lastmod.
+- **S2 · C1 / C5 — Capital One query: better page, no rank.** DataLemur
+  (Feb 2025) and Let's Data Science (no format, Pro-gated) rank; we don't.
+  C1 reads GSC/Bing for the exact query (laptop); C5 ships P1 (title).
+- **S3 · C5 / B3 — Revolut: cite PracHub's dated report** (four-question
+  timed screen, half "define the metric, then write it"); closes R1-5. B3:
+  one written mock question of that kind in our own words.
+- **S4 · C5 — ship the Wise sourced section (R1-2).** Dataford holds the
+  query alone with a paywalled, generic guide dated 10-08.
+- **S5 · B4 — human mocks sell at ~$139–209 a session** (Dataford, since
+  10-17). Input for A06/A08; founder-held.
+- **S6 · C5 — Stripe: fetch one dated report before any format claim.**
+- **S7 · C5 / C1 — Snowflake query reads as the product;** check GSC
+  queries, then one QUALIFY FAQ or drop it from the money set.
+- **S8 · no action — no competitor explains the Bing drop.** The Bing-door
+  queries are held by W3Schools, w3resource, LearnSQL and PDFs as before.
+- **S9 · C2 (after A09) — `/dataford-alternatives/`,** only after S1.
 
 ## Career path — First 90 Days and Moving up (plans 2026-11-25)
 

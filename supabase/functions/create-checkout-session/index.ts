@@ -43,9 +43,10 @@
 // (supabase/functions/stripe-webhook).
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 import Stripe from "https://esm.sh/stripe@12.0.0?target=deno";
 import { recoveryParams } from "../_shared/checkout-recovery.ts";
+import { dropsIndiaTrial } from "../_shared/india-pay-now.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
   apiVersion: "2023-10-16",
@@ -243,6 +244,17 @@ serve(async (req) => {
 
   const tStart = Date.now();
   let trial = trialAsked;
+  // India pays now (2026-11-30, docs/agent/fleet/orchestrator-decisions.md
+  // "India gets a pay-now checkout with no trial"): a trial charges the card
+  // later, off-session, and Indian card mandates refuse that charge — 0 of
+  // 10 India-priced checkouts completed with the trial on. DARK: only when
+  // the function secret INDIA_PAY_NOW is exactly "true" (set by the flip PR,
+  // with the client's `indiaPayNow`, on the founder's written go). Unset, a
+  // deploy of this function changes nothing (../_shared/india-pay-now.ts).
+  if (dropsIndiaTrial({ trial, envValue: Deno.env.get("INDIA_PAY_NOW"), regionAsked, chosenRegion: chosen.region })) {
+    trial = false;
+    notes.push("india_pay_now");
+  }
   if (trial && await trialAlreadyUsed(username)) {
     trial = false;
     notes.push("trial_already_used");

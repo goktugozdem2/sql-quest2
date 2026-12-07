@@ -479,7 +479,7 @@ const TRANSLATIONS = {
       viewReferralHub: 'View Referral Hub →',
       subscriptionTitle: '💳 Subscription',
       planFree: 'Free Plan',
-      planMonthly: 'Monthly', planAnnual: 'Annual', planLifetime: 'Lifetime',
+      planMonthly: 'Monthly', planAnnual: 'Annual', planLifetime: 'Lifetime', planPilot: 'Pilot',
       planValidForever: 'Valid forever',
       planRenewsOn: 'Renews on {date} ({n} days)',
       planExpiresOn: 'Expires on {date} ({n} days)',
@@ -1181,7 +1181,7 @@ const TRANSLATIONS = {
       clear: 'Clear',
       readinessTitle: 'Where you are',
       readinessScore: '{n} of 100',
-      whatItIs: 'This counts how much of our own {company} material you have finished: {n} challenges written on the same card-transaction tables, your Skillmap on what those challenges ask for, and the timed mock. It measures our material, not an interview.',
+      whatItIs: 'This counts how much of our own {company} material you have finished: {n} challenges written on the same tables as the mock, your Skillmap on what those challenges ask for, and the timed mock. It measures our material, not an interview.',
       notAffiliated: 'The mock follows a format candidates describe. SQL Quest is not affiliated with {company} and has no knowledge of how they actually assess anyone.',
       partCoverage: '{company} challenges finished',
       partSkills: 'Radar on the skills this set asks for',
@@ -1244,6 +1244,16 @@ const TRANSLATIONS = {
       pro: 'Pro',
       noPlan: 'no plan yet',
     },
+    // Pilot seat codes (2026-12-01, flag `pilotCodes`): the ask a guest
+    // meets after opening /app/?pilot=<CODE>. src/utils/pilot-code.js holds
+    // the result lines.
+    pilot: {
+      createAccount: 'Create a free account',
+      signIn: 'Sign in',
+      signupTitle: 'Your program gave you Pro',
+      signupBody: 'Pilot Pro goes on a signed-in account. Create a free account here, or sign in if you have one, and it turns on right away.',
+      haveAccount: 'Already have an account? Sign in',
+    },
     mockFeedback: {
       readTrap: 'Read this trap in detail →',
       timedOut: 'Time is up',
@@ -1267,6 +1277,43 @@ const TRANSLATIONS = {
       approachLoading: 'Reading…',
       approachNote: 'A live round is judged on the explanation too. Saved with your answer.',
       approachReview: 'Your explanations',
+    },
+    // The interview debrief (flag interviewDebrief, 2026-12-02): one inline
+    // card after a passed / failed click on the outcome note. The consent
+    // line is its own, default off, and offers nothing in exchange
+    // (src/utils/interview-debrief.js).
+    interviewDebrief: {
+      title: 'What did they ask?',
+      sub: 'The question or task, in your own words. Even a rough version helps the next person preparing for the same screen.',
+      placeholder: 'e.g. "Monthly active users from an events table, then the share who bought within 7 days."',
+      companyLabel: 'Interview:',
+      consent: 'You can quote this on SQL Quest without my name',
+      consentHelp: 'Off by default. Nothing changes in your account either way.',
+      send: 'Send',
+      sending: 'Sending…',
+      skip: 'Skip',
+      thanks: 'Thank you. The founder reads every one of these himself.',
+      error: 'It did not send. Try again in a moment.',
+    },
+    // The hired status asks before it switches (2026-12-06, FB-2026-12-06-1):
+    // "Got the offer?" on the Coach opens one question; only the explicit
+    // yes writes the status. The `?outcome=passed` dialog shares the answers.
+    postHire: {
+      gotOffer: 'Got the offer?',
+      switchLink: 'Switch to your first 90 days',
+      confirmQuestion: 'Did you accept a job offer?',
+      confirmWhat: 'If you did, your Coach switches from interview prep to your first 90 days in the job. You can switch back from that card.',
+      confirmYes: 'Yes, I accepted an offer',
+      confirmNotYet: 'Not yet',
+      backToPrep: 'Not hired yet? Back to interview prep',
+      offerTitle: 'Did you get the offer?',
+      offerBody: 'If you did, SQL Quest switches from interview prep to your first 90 days in the job: real requests from a PM, on real data, where you decide the columns.',
+      // The First 90 Days card (ticket titles stay in English: they are data).
+      cardEyebrow: 'First 90 Days',
+      cardTitle: 'Requests from the business, on real data',
+      cardBody: 'A ticket says what someone needs to know, not which columns to return. You pick the grain and the filters; the answer is checked on its figures. {done} of {total} done.',
+      ticketDone: 'Done',
+      ticketOpen: 'Open',
     },
     authErrors: {
       resetSessionFailed: 'We could not start the password reset. Open the link from the email again; if it keeps failing, request a new one with "Forgot password".',
@@ -1650,7 +1697,7 @@ const TRANSLATIONS = {
       viewReferralHub: 'Davet Merkezi →',
       subscriptionTitle: '💳 Abonelik',
       planFree: 'Ücretsiz Plan',
-      planMonthly: 'Aylık', planAnnual: 'Yıllık', planLifetime: 'Ömür Boyu',
+      planMonthly: 'Aylık', planAnnual: 'Yıllık', planLifetime: 'Ömür Boyu', planPilot: 'Pilot',
       planValidForever: 'Süresiz geçerli',
       planRenewsOn: '{date} tarihinde yenilenir ({n} gün)',
       planExpiresOn: '{date} tarihinde sona erer ({n} gün)',
@@ -2278,7 +2325,7 @@ const TRANSLATIONS = {
       clear: 'Temizle',
       readinessTitle: 'Nerede olduğun',
       readinessScore: '100 üzerinden {n}',
-      whatItIs: 'Bu sayı, kendi {company} materyalimizin ne kadarını bitirdiğini sayar: aynı kart işlemi tabloları üzerine yazılmış {n} soru, bu soruların istediği becerilerdeki beceri radarın ve süreli prova. Kendi materyalimizi ölçer, bir mülakatı değil.',
+      whatItIs: 'Bu sayı, kendi {company} materyalimizin ne kadarını bitirdiğini sayar: provayla aynı tablolar üzerine yazılmış {n} soru, bu soruların istediği becerilerdeki beceri radarın ve süreli prova. Kendi materyalimizi ölçer, bir mülakatı değil.',
       notAffiliated: 'Prova, adayların anlattığı bir formatı izler. SQL Quest {company} ile bağlantılı değildir ve onların kimi nasıl değerlendirdiğine dair bir bilgisi yoktur.',
       partCoverage: 'Bitirilen {company} sorusu',
       partSkills: 'Bu setin istediği becerilerde radar',
@@ -2332,6 +2379,13 @@ const TRANSLATIONS = {
       pro: 'Pro',
       noPlan: 'henüz plan yok',
     },
+    pilot: {
+      createAccount: 'Ücretsiz hesap aç',
+      signIn: 'Giriş yap',
+      signupTitle: 'Programınız size Pro verdi',
+      signupBody: 'Pilot Pro giriş yapılmış bir hesaba açılır. Burada ücretsiz bir hesap açın ya da hesabınız varsa giriş yapın; hemen açılır.',
+      haveAccount: 'Hesabınız var mı? Giriş yapın',
+    },
     mockFeedback: {
       readTrap: 'Bu tuzağı detaylı oku →',
       timedOut: 'Süre doldu',
@@ -2354,6 +2408,35 @@ const TRANSLATIONS = {
       approachLoading: 'Okunuyor…',
       approachNote: 'Canlı turda anlatım da değerlendirilir. Cevabınla birlikte kaydedilir.',
       approachReview: 'Anlatımların',
+    },
+    interviewDebrief: {
+      title: 'Ne sordular?',
+      sub: 'Soruyu ya da görevi kendi cümlelerinle yaz. Kabaca bile olsa, aynı mülakata hazırlanan bir sonraki kişiye yardımı olur.',
+      placeholder: 'ör. "Bir events tablosundan aylık aktif kullanıcılar, sonra 7 gün içinde satın alanların oranı."',
+      companyLabel: 'Mülakat:',
+      consent: 'Bunu SQL Quest\'te adımı vermeden alıntılayabilirsin',
+      consentHelp: 'Varsayılan olarak kapalı. İşaretlesen de işaretlemesen de hesabında hiçbir şey değişmez.',
+      send: 'Gönder',
+      sending: 'Gönderiliyor…',
+      skip: 'Geç',
+      thanks: 'Teşekkürler. Kurucu bunların her birini kendisi okuyor.',
+      error: 'Gönderilemedi. Birazdan tekrar dene.',
+    },
+    postHire: {
+      gotOffer: 'Teklifi aldın mı?',
+      switchLink: 'İlk 90 gününe geç',
+      confirmQuestion: 'Bir iş teklifini kabul ettin mi?',
+      confirmWhat: 'Ettiysen Koç, mülakat hazırlığından işteki ilk 90 gününe geçer. O karttan geri dönebilirsin.',
+      confirmYes: 'Evet, bir teklifi kabul ettim',
+      confirmNotYet: 'Henüz değil',
+      backToPrep: 'Henüz işe girmedin mi? Mülakat hazırlığına dön',
+      offerTitle: 'Teklifi aldın mı?',
+      offerBody: 'Aldıysan SQL Quest mülakat hazırlığından işteki ilk 90 gününe geçer: bir PM\'den gerçek veri üzerinde gerçek istekler; kolonlara sen karar verirsin.',
+      cardEyebrow: 'İlk 90 Gün',
+      cardTitle: 'İş tarafından gelen istekler, gerçek veri üzerinde',
+      cardBody: 'Bir talep, birinin neyi bilmesi gerektiğini söyler; hangi kolonları döndüreceğini değil. Satır düzeyini ve filtreleri sen seçersin; cevap rakamlarına göre kontrol edilir. {total} talepten {done} tanesi bitti.',
+      ticketDone: 'Bitti',
+      ticketOpen: 'Aç',
     },
     authErrors: {
       resetSessionFailed: 'Şifre sıfırlama oturumu kurulamadı. Linki email\'den tekrar tıkla; eğer aynı hata sürerse "Şifremi unuttum" ile yeni bir link iste.',

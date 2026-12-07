@@ -1,6 +1,6 @@
 import { roundDownCount, bankCountLabel, companySetCount } from './utils/display-count.js';
 import { challengeTablePlan, challengeTableData } from './utils/challenge-datasets.js';
-import { SOURCED_COMPANY_NAMES } from './data/company-interviews.js';
+import { SOURCED_COMPANY_NAMES, SQL_PATTERN_LINKS as SQL_PATTERNS, PATTERN_FOR_MOCK_QUESTION } from './data/app-data-slices.js';
 import { withLocalAccountKeys as withLocalAccountKeysPure, isMissingServerSide, accountFunctionStatus } from './utils/account-access.js';
 import { tokenForUsername, writeSessionToken, clearSessionToken, ensureGuestSecret, clearGuestSecret, withToken, withCarry, endSessionBody, isGuestUsername, rpcBodyFallbacks, isSessionTokenRequired, sessionRefusalAction, RELOGIN_MESSAGE, markReloginPending, isReloginPending, clearReloginPending } from './utils/session-token.js';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
@@ -43,36 +43,41 @@ import { MOBILE_RUN_BAR_STORAGE_KEY, MOBILE_RUN_BAR_TEST_ID, isNarrowTouch, isSh
 import { MOBILE_ONE_LAYER_STORAGE_KEY, MOBILE_ONE_LAYER_TEST_ID, ONE_LAYER_EXTRAS, isNarrowTouch as oneLayerNarrowTouch, mobileOneLayerDecision, oneLayerPick, oneLayerRelease } from './utils/mobile-one-layer.js';
 import { INTAKE_KEY, INTAKE_GOALS, INTAKE_ROLES, INTAKE_STEPS, INTAKE_COMPANIES, INTAKE_LEVELS, intakeStepsFor, intakeGoalFor, intakeGoalForIntent, nextIntakeStep, isIntakeStepRequired, isIntakeLevel, isValidIntakeDate, buildIntakeRecord, isIntakeComplete, readIntakeRecord, intakeEventPayload, newCoachGoalState, shouldShowIntake } from './utils/onboarding-intake.js';
 import { shouldArmGoalNoteDateAsk, shouldRenderGoalNoteDateAsk } from './utils/goal-note-date-ask.js';
+import { DEBRIEF_DONE_KEY, DEBRIEF_TEXT_MAX, debriefKey, readDoneKeys, addDoneKey, shouldArmDebrief, shouldRenderDebrief, canSubmitDebrief, buildDebriefSubmission, debriefShownEvent, debriefSubmittedEvent, debriefSkippedEvent } from './utils/interview-debrief.js';
 import { COMPANY_ASK_KEY, COMPANY_ASK_TEST_ID, COMPANY_ASK_UNDECIDED, companyAskDecision, normalizeCompanyAskRecord, matchCompanies, isCompanyAskAnswer } from './utils/company-ask.js';
 import { COMPANY_DIRECT_KEY, COMPANY_DIRECT_TEST_ID, companyDirectDecision, isCompanyListArrival } from './utils/company-direct.js';
 import { RUN_SUBMIT_NUDGE_COPY, RUN_SUBMIT_NUDGE_KEY, RUN_SUBMIT_NUDGE_TEST_ID, runSubmitNudgeDecision, runSubmitNudgeEligible, runSubmitNudgeKind } from './utils/run-submit-nudge.js';
 import { GOAL_PROFILE_KEY, GOAL_GATE_RECHECK_MS, GOAL_GATE_GOALS, TARGET_LEVELS, INDUSTRIES, DEADLINE_PRESETS, industryFor, isoDateInDays, isValidDeadline, missingFields, buildGoalProfile, goalProfileStatus, shouldShowGoalGate, prefillDraft, goalGateEventPayload, readGoalProfile, GOAL_GATE_MAX_DAYS_OUT } from './utils/goal-gate.js';
 import { PLACEMENT_TIERS, placementResult, placementEventPayload, readFirstRunPlacement, seedFloorsFor, seedFloorsFromReadiness, levelForReadiness, placementFromReadiness } from './utils/placement.js';
 import { QUESTIONS as READINESS_QUESTIONS, READINESS_SKILLS, READINESS_RECORD_KEY, companySkillWeights, scoreReadiness, summarizeScores, weakestSkills, readinessRecordFrom, readReadinessRecord } from './data/readiness-questions.js';
+import { companyReadinessAllowed, shownReadinessSummary, linkGoalHandoff } from './utils/health-check.js';
 import { paidWallFor, isColdStart, practiceSolves, previewSwapMatch } from './utils/paid-wall.js';
 import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-price.js';
 import { trialEndingLine } from './utils/trial-ending.js';
+import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
+import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, clearPendingPilot, pilotAction, redeemPilotCode, isFinalPilotResult, pilotResultLine } from './utils/pilot-code.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
 import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
 import { expandStageChallenges, placementStartIndex as roadmapPlacementStartIndex } from './utils/roadmap.js';
 import { shouldEmitLockEvent, lockEventKey } from './utils/lock-events.js';
 import { shouldAskForReview, enabledReviewPlatforms, REVIEW_ASK_REASONS } from './utils/review-ask.js';
+import { milestoneCompanyCopy, milestoneCompanyEventMeta } from './utils/milestone-company-copy.js';
 import { eligibleTargets, findTarget, planTargets, findPlanTarget, companyReadiness, planToDate, daysUntil, readinessBucket, MIN_EVIDENCE_SOLVES, MIN_TAGGED_CHALLENGES, PREP_PLAN_STATUS, TARGET_KIND } from './utils/interview-prep.js';
 import { archetypeForCompany } from './data/interview-archetypes.js';
-import { PATTERN_FOR_MOCK_QUESTION, SQL_PATTERNS } from './data/sql-patterns.js';
 import { getPrimarySkeleton, getAllSkeletons } from './utils/skeletons.js';
 import { diagnoseResult, diagnosisShort, primaryHint, rowDiffSummary } from './utils/diagnose.js';
 import { formatSqlForDisplay } from './utils/sql-format.js';
 import { parseTutorContent } from './utils/tutor-render.js';
-import { sessionLoadingAtBoot, shouldWaitForSession } from './utils/session-boot.js';
+import { sessionLoadingAtBoot, shouldWaitForSession, isGuestSession } from './utils/session-boot.js';
+import { TUTOR_FREE_DAILY_LIMIT, TUTOR_PRO_DISPLAY_LIMIT, tutorDisplayLimit } from './utils/tutor-limits.js';
 import { SQLITE_TUTOR_RULES, mistakeStudyContext, buildMistakeContextBlock, mistakeOpeningPrompt, inlineOpenerMessage, diagnosisFixesLine, ladderRequestNumber } from './utils/tutor-context.js';
 import { buildUserSkill, pickNextBySkill, toCanonicalSkill, isLegacyMasteryRecord } from './utils/user-skill.js';
 import { classifyErrorPatterns, recordErrorPatterns, describeErrorPatterns, patternCount, emptyErrorStore } from './utils/error-patterns.js';
 import { isDebugChallenge, debugQuestionsOn, brokenQueryFor, debugEditorValue, emptyDebugStats, recordDebugSpot, recordDebugFix, debugStatsSummary, debugBugLine, withDebugLock, proModalReasonLabel, debugLockedAs } from './utils/debug-questions.js';
 import { coachDebugDoorOn, coachDebugDoorModel } from './utils/coach-debug-door.js';
 import { nudgeAllowed, nudgeHeaders, nudgeUsername, personalNudgeLines } from './utils/live-nudge.js';
-import { HIRED_INTENT, isHired, ticketLocked, shouldAskOffer } from './utils/post-hire.js';
+import { HIRED_INTENT, isHired, ticketLocked, shouldAskOffer, hiredConfirmStep, intentAfterLeavingHired, hiredRecordPrev, minutesHired } from './utils/post-hire.js';
 import { gradeTicket, ticketFeedback } from './utils/ticket-grade.js';
 import { isStateGraded, gradeStateChallenge, runStateAttempt } from './utils/state-grade.js';
 import { TICKETS } from './data/tickets.js';
@@ -81,13 +86,15 @@ import { modalLayoutArm, plansFirst } from './utils/modal-layout.js';
 import { softGateReason, paywallMomentCopy, SOFT_GATE_ACTION_LABEL, SOFT_GATE_TOAST_MS, headerProCta } from './utils/paywall-moments.js';
 import { botSignals, botDecision } from './utils/bot-signals.js';
 import { bootTiming } from './utils/boot-timing.js';
+import { armWebVitals, isInternalUser } from './utils/web-vitals-report.js';
 import { starterHintFor, starterSqlFromHint } from './utils/starter-query.js';
 import { RUNNABLE_STARTER_KEY, RUNNABLE_STARTER_TEST_ID, isDesktopScreen, isEmptyEditorOpen, normalizeRunnableStarterRecord, runnableStarterDecision, runnableStarterText, isUntouchedStarter } from './utils/runnable-starter.js';
 import { dueRetrievals, pickRetrievalChallenge, recordRetrieval, dailyQuota, MAX_DUE_SHOWN } from './utils/spaced-retrieval.js';
 import { computeRecap, shouldShowRecap } from './utils/session-recap.js';
 import { getAnonId } from './utils/anon-id.js';
 import { FREE_QUOTA_HOLDOUT_KEY, FREE_QUOTA_HOLDOUT_TEST_ID, freeQuotaEnrolment, hasPriorAppUse, normalizeFreeQuotaRecord, freeQuotaEffective, freeQuotaEventStamp } from './utils/free-quota-holdout.js';
-import { TOURNAMENT_KEY, tournamentEnrolment, tournamentPriorAppUse, normalizeTournamentRecord, adoptAccountRecord, tournamentEffectiveArm, tournamentBehaviour, tournamentSupersedes, tournamentEventStamp, shouldAnnounceTournament, tournamentAssignedPayload, buildVisitorProfile, enrichTournamentProfile } from './utils/tournament.js';
+import { TOURNAMENT_KEY, tournamentEnrolment, tournamentPriorAppUse, normalizeTournamentRecord, adoptAccountRecord, tournamentEffectiveArm, tournamentBehaviour, tournamentSupersedes, tournamentEventStamp, shouldAnnounceTournament, tournamentAssignedPayload, buildVisitorProfile, enrichTournamentProfile, normalizeVisitorProfile } from './utils/tournament.js';
+import { segmentOf, segmentEventStamp, nextSegmentRecord, pickSegmentProfile, SEGMENTS, SEGMENT_KEY, SEGMENT_PROFILE_KEY } from './utils/segment.js';
 import { quotaWallArm, quotaWallShowsModal, quotaInlineCopy, QUOTA_WALL_DAY_KEY } from './utils/quota-wall-inline.js';
 import { SINGLE_PATH_KEY, LADDER_LENGTH, TIER_KEYS, isPathArm, emptyPathState, normalizePathState, pathUiFlags, pathTabsOpen, sprintPlanMarks, sprintProbeRecord, ladderOutcome, ladderStuck, ladderOpen, ladderResolve, pickLadderQuestion, ladderQuestionNumber, roadmapProfileFor, composePathPlan, planProgress, nextPlanStep, planEnded, planShownPayload, logStepDone, pathWhyLines, companyFromSlug, startSprint, sprintDayModel, sprintTabsOpen, pathLayerSlot, pathLayerDecide, pathSessionTouch, PATH_LAYER_SETTLE_MS, PATH_USER_SIGNUP_REASONS, fitPlanToLength, pathProAskAllowed, PATH_PRO_ASKS_SPACED } from './utils/single-path.js';
 import { buildRoadmap } from './utils/personal-roadmap.js';
@@ -103,7 +110,7 @@ import { normalizeAiMessages } from './utils/ai-tutor-client.js';
 import { buildFeedbackChallengeContext, feedbackEventContext } from './utils/feedback-context.js';
 import { FEEDBACK_PROMPT_FLAGS, FBP_SESSION_KEY, FBP_EXIT_DAY_KEY, FBP_STUCK_IDS_KEY, FBP_DAY2_KEY, FBP_EXIT_DONE_KEY, STUCK_NO_RUN_MS, PROMPT_THANKS_MS, EXIT_REASONS, promptDoneKey, mayRecordAnswer, markPromptAnswered, nextSessionRecord, markPromptShown, canShowExitReason, stuckTrigger, canShowStuck, canShowDay2, buildPromptSubmission, localDay } from './utils/feedback-prompts.js';
 import { t as i18n_t, getCurrentLang, setLang as i18n_setLang, subscribeLang, SUPPORTED_LANGS, localizeChallenge, localizeInterview, localizeQuestion } from './utils/i18n.js';
-import { buildWeeklyReport, detectMilestones } from './utils/weekly-report.js';
+import { buildWeeklyReport, detectMilestones, getIsoWeekStart, formatDate as formatWeekDate, entryTs as weekEntryTs } from './utils/weekly-report.js';
 import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory } from './utils/mock-interview.js';
 import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
@@ -117,12 +124,11 @@ import { CHALLENGE_LEFT_EVENT, startOpen, noteTyped, noteFlag, leaveHowForView, 
 // parameter goes through canonicalSectorId, so the old spellings still
 // resolve here, and vercel.json 301s the three legacy links to the English
 // ones. tests/sector-param.test.js pins both halves.
-// The AI tutor's free-plan daily cap, as the server sets it
-// (supabase/functions/ai-tutor DAILY_LIMITS.free; tests/tutor-limit-claims.test.js
-// binds the two). Before 2026-11-22 the guest limit message read a
-// `DAILY_LIMITS` that exists only on the server: a ReferenceError at the
-// moment a guest met the cap.
-const TUTOR_FREE_DAILY_LIMIT = 20;
+// The AI tutor's daily caps (TUTOR_FREE_DAILY_LIMIT etc.) come from
+// src/utils/tutor-limits.js, bound to supabase/functions/ai-tutor
+// DAILY_LIMITS by tests/tutor-limit-claims.test.js. Before 2026-11-22 the
+// guest limit message read a `DAILY_LIMITS` that exists only on the server:
+// a ReferenceError at the moment a guest met the cap.
 
 const SECTOR_PARAM_ALIASES = {
   finance: 'finans', 'real-estate': 'gayrimenkul', realestate: 'gayrimenkul',
@@ -182,6 +188,27 @@ if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
 // Profile first (founder, 2026-11-26): a new browser's profile is read here
 // from what is known before it does anything (buildVisitorProfile), it names
 // the stratum, and the arm is drawn inside the stratum.
+// This open's profile, from what is known before the person does anything
+// (the tournament's and the segment's one reader).
+function readBootProfile() {
+  const readLs = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  let readinessRecord = null;
+  try { readinessRecord = JSON.parse(readLs('sqlquest_readiness_v1') || 'null'); } catch (_) { readinessRecord = null; }
+  let country = null;
+  try { country = sessionStorage.getItem('sqlquest_geo_country'); } catch (_) { country = null; }
+  return buildVisitorProfile({
+    search: window.location.search,
+    referrer: typeof document !== 'undefined' ? document.referrer : '',
+    siteHost: window.location.hostname,
+    landingSrc: readLs(LANDING_SRC_KEY),
+    viewportWidth: window.innerWidth,
+    country,
+    navigatorLanguage: typeof navigator !== 'undefined' ? navigator.language : null,
+    tzOffsetEastMin: -new Date().getTimezoneOffset(),
+    bootKeys: BOOT_KEYS,
+    readinessRecord,
+  });
+}
 let TOURNAMENT_RECORD = null;
 if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
   try {
@@ -191,26 +218,7 @@ if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
     for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
     const flagOn = window.FF?.feature?.('firstSessionTournament') === true;
     const deciding = flagOn && !normalizeTournamentRecord(stored);
-    let profile = null;
-    if (deciding) {
-      const readLs = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-      let readinessRecord = null;
-      try { readinessRecord = JSON.parse(readLs('sqlquest_readiness_v1') || 'null'); } catch (_) { readinessRecord = null; }
-      let country = null;
-      try { country = sessionStorage.getItem('sqlquest_geo_country'); } catch (_) { country = null; }
-      profile = buildVisitorProfile({
-        search: window.location.search,
-        referrer: typeof document !== 'undefined' ? document.referrer : '',
-        siteHost: window.location.hostname,
-        landingSrc: readLs(LANDING_SRC_KEY),
-        viewportWidth: window.innerWidth,
-        country,
-        navigatorLanguage: typeof navigator !== 'undefined' ? navigator.language : null,
-        tzOffsetEastMin: -new Date().getTimezoneOffset(),
-        bootKeys: BOOT_KEYS,
-        readinessRecord,
-      });
-    }
+    const profile = deciding ? readBootProfile() : null;
     const decision = tournamentEnrolment({
       flagOn,
       record: stored,
@@ -224,6 +232,33 @@ if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
     if (decision.write) localStorage.setItem(TOURNAMENT_KEY, JSON.stringify(decision.write));
     TOURNAMENT_RECORD = decision.record;
   } catch (_) { TOURNAMENT_RECORD = null; }
+}
+
+// The canonical segment (2026-11-27, src/utils/segment.js): a measurement,
+// on for everyone, whatever the tournament flag says. The first-open profile
+// is the tournament's when it stored one, else this module's own (stored
+// once, upgraded when a later open comes through an interview door). The
+// label is read here so the load's first event (app_opened) carries it; the
+// component recomputes it on every intent / prepTarget / goal change and
+// writeProEvent stamps SEGMENT_SEG on every row.
+let SEGMENT_PROFILE = null;
+let SEGMENT_SEG = null;
+if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
+  try {
+    const tp = TOURNAMENT_RECORD && TOURNAMENT_RECORD.profile ? TOURNAMENT_RECORD.profile : null;
+    let stored = null;
+    try { stored = normalizeVisitorProfile(JSON.parse(localStorage.getItem(SEGMENT_PROFILE_KEY) || 'null')); } catch (_) { stored = null; }
+    const pick = pickSegmentProfile({ tournamentProfile: tp, stored, current: tp ? null : readBootProfile() });
+    if (pick.write) localStorage.setItem(SEGMENT_PROFILE_KEY, JSON.stringify(pick.write));
+    SEGMENT_PROFILE = pick.profile;
+    let prep = null;
+    try { prep = JSON.parse(localStorage.getItem('sqlquest_prep_target_v1') || 'null'); } catch (_) { prep = null; }
+    SEGMENT_SEG = segmentOf({ profile: SEGMENT_PROFILE, intent: localStorage.getItem('sqlquest_user_intent'), prepTarget: prep }).seg;
+    // The Coach goal and the account's answers load later: until they do, a
+    // browser that was already placed keeps its last label.
+    const last = localStorage.getItem(SEGMENT_KEY);
+    if (SEGMENT_SEG === 'unknown' && SEGMENTS.includes(last)) SEGMENT_SEG = last;
+  } catch (_) { SEGMENT_SEG = null; }
 }
 
 // Module-load URL-param capture. Two signals stick to localStorage so they
@@ -357,33 +392,19 @@ const Zap = getIcon('Zap');
 const Target = getIcon('Target');
 const AlertTriangle = getIcon('AlertTriangle');
 const Award = getIcon('Award');
-const Heart = getIcon('Heart');
 const Flame = getIcon('Flame');
 const Lock = getIcon('Lock');
-const Gift = getIcon('Gift');
 const Upload = getIcon('Upload');
 const Ship = getIcon('Ship');
 const Film = getIcon('Film');
-const Flower2 = getIcon('Flower2');
 const ShoppingCart = getIcon('ShoppingCart');
 const Users = getIcon('Users');
-const Table = getIcon('Table');
 const BarChart3 = getIcon('BarChart3');
-const User = getIcon('User');
 const LogOut = getIcon('LogOut');
-const Save = getIcon('Save');
-const History = getIcon('History');
-const Crown = getIcon('Crown');
-const Medal = getIcon('Medal');
 const Calendar = getIcon('Calendar');
 const Clock = getIcon('Clock');
-const Sun = getIcon('Sun');
 const Bell = getIcon('Bell');
-const Mail = getIcon('Mail');
-const MessageCircle = getIcon('MessageCircle');
 const Link = getIcon('Link');
-const Copy = getIcon('Copy');
-const Settings = getIcon('Settings');
 const AlertCircle = getIcon('AlertCircle');
 const Shield = getIcon('Shield');
 
@@ -536,17 +557,6 @@ const CheckoutOpeningLine = () => (
   </div>
 );
 
-const SQLHighlight = ({ code, className = '' }) => {
-  if (!code) return null;
-  return (
-    <pre className={`language-sql m-0 p-0 bg-transparent ${className}`}>
-      <code 
-        className="language-sql"
-        dangerouslySetInnerHTML={{ __html: highlightSQL(code) }} 
-      />
-    </pre>
-  );
-};
 
 // ============================================================================
 // Onboarding Tour — 6-step spotlight walkthrough for a user's first challenge.
@@ -974,32 +984,6 @@ const getAlternateFoundationTableName = (tableName) => (
   FOUNDATION_DATASET_OPTIONS.find(option => option.tableName !== tableName)?.tableName || 'orders'
 );
 
-const FIRST_RUN_GOALS = [
-  {
-    id: 'zero',
-    icon: '🌱',
-    title: 'Learn SQL from zero',
-    description: 'Start with one safe SELECT query.',
-  },
-  {
-    id: 'interview',
-    icon: '💼',
-    title: 'Prepare for interviews',
-    description: 'Build toward practical question patterns.',
-  },
-  {
-    id: 'business',
-    icon: '📊',
-    title: 'Practice business SQL',
-    description: 'Use SQL to answer product and data questions.',
-  },
-  {
-    id: 'weak-spots',
-    icon: '🎯',
-    title: 'Find weak spots',
-    description: 'Get a first signal for your Skillmap.',
-  },
-];
 
 const FIRST_RUN_LEVELS = [
   {
@@ -2747,24 +2731,6 @@ const updatePasswordWithToken = async (newPassword) => {
   return data;
 };
 
-// Resend verification email
-const resendVerificationEmail = async (email) => {
-  const client = getSupabaseClient();
-  if (!client) {
-    throw new Error('Supabase not configured');
-  }
-  
-  const { data, error } = await client.auth.resend({
-    type: 'signup',
-    email: email,
-    options: {
-      emailRedirectTo: window.location.origin + window.location.pathname + '?verified=true'
-    }
-  });
-  
-  if (error) throw error;
-  return data;
-};
 
 // Check if this is an email verification callback.
 // Supabase puts `type=signup|email` in different places depending on the
@@ -3374,12 +3340,14 @@ const COACH_DEBUG_DOOR_ON = coachDebugDoorOn(window.FEATURE_FLAGS);
     c.companies = map[c.id] || [];
   }
 })();
-const skillTracks = window.skillTracksData || [];
 const levels = window.gameLevels || [{ name: 'Novice', minXP: 0 }];
 const achievements = window.gameAchievements || [];
 const dailyChallenges = window.dailyChallengesData || [];
 const mockInterviews = window.mockInterviewsData || [];
-const interviewCategories = window.interviewCategories || [];
+// A mock's own line in the current language (`pinSub`, `formatLine`): a
+// practice screen (Stripe's) says what it is instead of the sourced-format
+// copy. The words live with the mock in data.js (2026-12-04).
+const mockLine = (m, k) => m && (m[k + '_' + getCurrentLang()] || m[k]);
 
 // ============ STATIC TOPIC EXPLANATIONS ============
 // Pre-written explanations for SQL concepts - shown instantly without AI call
@@ -4197,12 +4165,6 @@ const detectAllSqlConcepts = (sql) => {
   return [...new Set(concepts)]; // Remove duplicates
 };
 
-// Map difficulty strings to numeric values for comparison
-const difficultyOrder = {
-  'Easy': 1,
-  'Medium': 3,
-  'Hard': 5
-};
 
 // ---------------------------------------------------------------------------
 // Skill drill XP bonus — only constant not exported by src/utils/skill-drill.js
@@ -4274,63 +4236,7 @@ const checkIfStruggling = (dailyHistory) => {
   return { struggling: false };
 };
 
-// Get topic performance stats for weekly report
-const getTopicStats = (challengeAttempts, solvedChallenges, allChallenges) => {
-  const topicStats = {};
-  
-  // Initialize from all challenges
-  allChallenges.forEach(c => {
-    const topic = c.topic || detectSqlTopic(c.solution);
-    if (!topicStats[topic]) {
-      topicStats[topic] = { attempts: 0, successes: 0, challenges: [], solved: 0, total: 0 };
-    }
-    topicStats[topic].total++;
-    if (solvedChallenges.has(c.id)) {
-      topicStats[topic].solved++;
-    }
-  });
-  
-  // Add attempt data
-  challengeAttempts.forEach(a => {
-    const topic = a.topic;
-    if (!topicStats[topic]) {
-      topicStats[topic] = { attempts: 0, successes: 0, challenges: [], solved: 0, total: 0 };
-    }
-    topicStats[topic].attempts++;
-    if (a.success) topicStats[topic].successes++;
-  });
-  
-  // Calculate rates and sort
-  return Object.entries(topicStats)
-    .map(([topic, stats]) => ({
-      topic,
-      ...stats,
-      successRate: stats.attempts > 0 ? Math.round((stats.successes / stats.attempts) * 100) : (stats.solved > 0 ? 100 : 0),
-      coverage: stats.total > 0 ? Math.round((stats.solved / stats.total) * 100) : 0
-    }))
-    .sort((a, b) => b.successRate - a.successRate);
-};
 
-// Map topic to AI Tutor lesson index
-const getAiLessonForTopic = (topic) => {
-  const topicToLesson = {
-    'SELECT': 0,
-    'WHERE': 1,
-    'ORDER BY': 2,
-    'DISTINCT': 2,
-    'Aggregation': 3,
-    'GROUP BY': 4,
-    'GROUP BY & HAVING': 4,
-    'JOIN': 5,
-    'LEFT JOIN': 6,
-    'RIGHT JOIN': 6,
-    'FULL JOIN': 6,
-    'Subqueries': 7,
-    'CASE': 8,
-    'Window Functions': 9
-  };
-  return topicToLesson[topic] ?? 0;
-};
 
 // Generate Google Calendar link for daily reminder at 11:00 GMT+3
 const getGoogleCalendarLink = () => {
@@ -4511,45 +4417,6 @@ function PixelFlame({ active = true, size = 18 }) {
   );
 }
 
-// 8-bit Pixel XP Bar
-function XPBar({ current, max, level }) {
-  const pct = Math.min(((current - level.minXP) / (max - level.minXP)) * 100, 100);
-  const segments = 16;
-  const filledSegments = Math.round((pct / 100) * segments);
-  return (
-    <div className="w-full">
-      <div className="flex justify-between items-center text-xs mb-1">
-        <span className="font-bold text-purple-300" style={{ fontSize: '9px' }}>{level.name}</span>
-        <div className="flex items-center gap-1">
-          <PixelCoin size={12} />
-          <span className="text-yellow-300 font-bold" style={{ fontSize: '9px' }}>{current}</span>
-        </div>
-      </div>
-      <div style={{
-        height: '10px',
-        background: '#111827',
-        border: '2px solid #4b5563',
-        borderTopColor: '#6b7280',
-        borderLeftColor: '#6b7280',
-        borderRightColor: '#1f2937',
-        borderBottomColor: '#1f2937',
-        imageRendering: 'pixelated',
-        display: 'flex',
-      }}>
-        {Array.from({ length: segments }).map((_, i) => (
-          <div key={i} style={{
-            flex: 1,
-            height: '100%',
-            background: i < filledSegments
-              ? (i < filledSegments * 0.4 ? '#7c3aed' : i < filledSegments * 0.75 ? '#a855f7' : '#c084fc')
-              : 'transparent',
-            borderRight: i < segments - 1 ? '1px solid #111827' : 'none',
-          }} />
-        ))}
-      </div>
-    </div>
-  );
-}
 
 // Floating XP Gain Animation
 // Milestone Share Bar - Auto-appears after key moments
@@ -5338,7 +5205,7 @@ function ReviewAskCard({ solves, platform, onShown, onReview, onPrivateNote, onC
  * score/XP value — the one place DESIGN.md permits it on this card.
  */
 function InterviewPrepCard({
-  targets, target, dateValue, readiness, plan, minEvidenceSolves, minTagged, mockMinutes,
+  targets, target, dateValue, readiness, plan, minEvidenceSolves, minTagged, mockMinutes, formatLine,
   onTargetChange, onDateChange, onClear, onOpenItem, onShown,
 }) {
   // One impression event per mount, like ReviewAskCard: if this is on screen
@@ -5488,7 +5355,7 @@ function InterviewPrepCard({
                 {i18n_t('interviewPrep', 'whatItIs', { company, n: readiness.parts.coverage.total })}
               </p>
               <p className="text-[11px] mt-1" style={{ color: '#8A8E99' }}>
-                {i18n_t('interviewPrep', 'notAffiliated', { company })}
+                {formatLine || i18n_t('interviewPrep', 'notAffiliated', { company })}
               </p>
               <div className="mt-3">
                 <Part
@@ -6312,11 +6179,6 @@ function SQLQuest() {
   const [showResetPassword, setShowResetPassword] = useState(false); // For password reset form after clicking email link
   const [newResetPassword, setNewResetPassword] = useState('');
   const [confirmResetPassword, setConfirmResetPassword] = useState('');
-  // Email verification state
-  const [showVerificationPending, setShowVerificationPending] = useState(false);
-  const [verificationEmail, setVerificationEmail] = useState('');
-  const [resendingVerification, setResendingVerification] = useState(false);
-  const [verificationResent, setVerificationResent] = useState(false);
   const [showSignupPrompt, setShowSignupPrompt] = useState(false);
   const [signupPromptReason, setSignupPromptReason] = useState('');
   const [guestActionsCount, setGuestActionsCount] = useState(0);
@@ -6428,11 +6290,7 @@ function SQLQuest() {
   // Admin password (change this to your desired admin password)
   const ADMIN_PASSWORD = 'adminadmin';
   
-  // API Key state
-  const [apiKey, setApiKey] = useState(() => localStorage.getItem('sqlquest_api_key') || '');
-  const [aiProvider, setAiProvider] = useState(() => localStorage.getItem('sqlquest_ai_provider') || 'claude'); // 'claude' or 'openai'
   const [showApiKeyModal, setShowApiKeyModal] = useState(false);
-  const [useAI, setUseAI] = useState(true); // AI always available via proxy
   const [aiDailyUsage, setAiDailyUsage] = useState(() => {
     try {
       const saved = JSON.parse(localStorage.getItem('sqlquest_ai_daily') || '{}');
@@ -6504,8 +6362,6 @@ function SQLQuest() {
     try { const s = localStorage.getItem('sqlquest_ticket_log'); return s ? JSON.parse(s) : {}; } catch (_) { return {}; }
   });
   
-  // Mock Interview state
-  const [showInterviews, setShowInterviews] = useState(false);
   const [activeInterview, setActiveInterview] = useState(null);
   const [interviewQuestion, setInterviewQuestion] = useState(0);
   const [interviewQuery, setInterviewQuery] = useState('');
@@ -6710,6 +6566,12 @@ function SQLQuest() {
   // written and cleared by stripe-webhook only (server-owned). Set by
   // loadUserSession; read only by the billing line (src/utils/billing-issue.js).
   const [billingIssueRecord, setBillingIssueRecord] = useState(null);
+  // The first step after checkout (`proWelcomeStep`, src/utils/pro-welcome.js):
+  // `proWelcomeRecord` is `userData.proWelcome` — once shown, never again for
+  // this account (rides the autosave). `proWelcome` is the screen itself:
+  // null | { phase: 'switching' } | { phase: 'ready', account, step, signal }.
+  const [proWelcomeRecordState, setProWelcomeRecordState] = useState(null);
+  const [proWelcome, setProWelcome] = useState(null);
   const [showProModal, setShowProModal] = useState(false);
   // Collision catcher (2026-09-06, paywall-surfaces T2 / plan D-2). Replaces
   // the locked-Hard soft toast: null = closed, { challengeId } = open for the
@@ -7102,6 +6964,15 @@ function SQLQuest() {
   // email's `goal=interview` answer when no date is on record.
   const [goalNoteDateAsk, setGoalNoteDateAsk] = useState(null);
   const [goalNoteDateInput, setGoalNoteDateInput] = useState('');
+  // The interview debrief (flag interviewDebrief, 2026-12-02): null |
+  // { key, outcome, company, daysSince } — armed by the outcome door after a
+  // passed / failed click. The card's own fields: the answer, the quote
+  // consent (default OFF, stamped when ticked) and the send status.
+  const [interviewDebrief, setInterviewDebrief] = useState(null);
+  const [debriefText, setDebriefText] = useState('');
+  const [debriefConsent, setDebriefConsent] = useState(false);
+  const [debriefConsentAt, setDebriefConsentAt] = useState(null);
+  const [debriefStatus, setDebriefStatus] = useState('idle'); // idle | sending | sent | error
   // The goal gate (founder, 2026-09-25): goal, deadline, target level and
   // industry, all required, asked at every session start and on a ten-minute
   // tick until answered; asked again when the deadline passes. Browser
@@ -7162,8 +7033,8 @@ function SQLQuest() {
   // proExpiry, so the trial-ended UX can tell a lapsed trial from a stranger.
   // Kept under its old name because five call sites read it.
   const proLiveForOffer = userProStatus;
-  const AI_LIMIT_FREE = 20;
-  const AI_LIMIT_PRO = 50; // matches backend monthly tier; actual limit syncs from API response
+  const AI_LIMIT_FREE = TUTOR_FREE_DAILY_LIMIT;
+  const AI_LIMIT_PRO = TUTOR_PRO_DISPLAY_LIMIT; // backend monthly tier; actual limit syncs from API response
   const aiLimit = isPro ? AI_LIMIT_PRO : AI_LIMIT_FREE;
   const WARMUP_FREE_LIMIT = 15;
   const THIRTY_DAY_FREE_LIMIT = 10;
@@ -7216,7 +7087,9 @@ function SQLQuest() {
           // `fqArm` (2026-11-25): a browser enrolled in the free-quota
           // holdout stamps its arm on EVERY row — the quota, paywall,
           // checkout and trial rows the holdout's guardrails read included.
-          metadata: JSON.stringify({ ...metadata, ...fqEventStamp(), ...tEventStamp(), aid: getAnonId() }),
+          // `seg` / `segV` (2026-11-27): the canonical segment's LABEL on
+          // every row (src/utils/segment.js) — never its company or date.
+          metadata: JSON.stringify({ ...metadata, ...fqEventStamp(), ...tEventStamp(), ...segmentEventStamp(SEGMENT_SEG), aid: getAnonId() }),
           created_at: new Date().toISOString()
         })
       }).catch(() => {}); // fire and forget
@@ -7245,6 +7118,10 @@ function SQLQuest() {
   });
   const setUserIntent = (goal, source) => {
     const rec = { goal, source, at: new Date().toISOString() };
+    // 'hired' carries the goal it replaced, so "Back to interview prep"
+    // restores it on any device (2026-12-06; hiredRecordPrev in post-hire.js).
+    const prevGoal = hiredRecordPrev(goal, intentRecord?.goal, getUserIntent());
+    if (prevGoal) rec.prev = prevGoal;
     setIntentRecord(rec);
     try {
       localStorage.setItem('sqlquest_intent_asked', '1');
@@ -7408,8 +7285,9 @@ function SQLQuest() {
   // purchase-user stash survives navigation.
   const checkoutStartedAtRef = useRef(0);
   // The 7-day trial (checkoutTrial, founder's Go 2026-10-01): offered when
-  // both checkout flags are on and this record has had no trial. The plan
-  // cards and the line under them read this; so does pro_modal_shown.
+  // both checkout flags are on and this record has had no trial — and never
+  // to an India-priced person while `indiaPayNow` is on (2026-11-30). The
+  // plan cards and the line under them read this; so does pro_modal_shown.
   const trialOfferOn = useMemo(() => {
     let d = null;
     try { d = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || 'null'); } catch (_) { /* no record */ }
@@ -7417,8 +7295,10 @@ function SQLQuest() {
       sessionsOn: window.FF?.feature?.('checkoutSessions') === true,
       trialOn: window.FF?.feature?.('checkoutTrial') === true,
       userData: d,
+      region: priceRegion,
+      indiaPayNow: window.FF?.feature?.('indiaPayNow') === true,
     });
-  }, [currentUser, showProModal]);
+  }, [currentUser, showProModal, priceRegion]);
   // The Pro modal's order (2026-10-08, PLAN item 2): plans first or today's
   // order, half of browsers by aid when `modalPlansFirst` is on.
   // src/utils/modal-layout.js; guards tests/modal-layout.test.js.
@@ -7456,7 +7336,7 @@ function SQLQuest() {
     // Server-created session (checkoutSessions) or the Payment Link. A
     // fallback re-enters with linkFallback and does not count a second click.
     const sessionsOn = !opts.linkFallback && window.FF?.feature?.('checkoutSessions') === true;
-    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan });
+    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true });
     if (!opts.linkFallback) {
       trackActivationEvent('pro_checkout_clicked', { plan, email: email || null, modalReason: proModalReasonLabel(proModalReason), patternSlug: proModalReason?.patternSlug || null, linkSrc: proModalReason?.linkSrc || null, priceRegion, via: sessionsOn ? 'session' : 'link', trial });
     }
@@ -7649,7 +7529,9 @@ function SQLQuest() {
         // resumed when its blob holds progress.
         solvedCount: Number.isFinite(metadata.solvedCount) ? metadata.solvedCount : solvedChallenges.size,
         attemptCount: challengeAttempts.length,
-        isGuest: !!isGuest,
+        // An event that passes its own isGuest keeps it (2026-11-27), as
+        // solvedCount above: app_opened computes it with isGuestSession().
+        isGuest: typeof metadata.isGuest === 'boolean' ? metadata.isGuest : !!isGuest,
       };
       // Bot signals (2026-10-07): a known crawler fingerprint is written and
       // stamped `bot`, so reads can drop it and a false positive is never
@@ -7671,6 +7553,16 @@ function SQLQuest() {
     } catch (_) {}
   };
 
+  // The current render's trackActivationEvent, for listeners and timers that
+  // outlive the render that registered them. A listener added once (deps [])
+  // and calling trackActivationEvent directly keeps the FIRST render's
+  // closure, where currentUser is still null: every save_refused /
+  // save_recovered row from 2026-09-22 to 2026-12-06 was written as username
+  // 'guest' with solvedCount 0, though each came from a registered account
+  // (A3 2026-12-06). Call through the ref.
+  const trackActivationEventRef = useRef(null);
+  trackActivationEventRef.current = trackActivationEvent;
+
   // A save the server refused as a regression (2026-09-22) — see _flushCloudSave
   // and migration 20260922160000. One event per session is enough to count it.
   const saveRefusedSentRef = useRef(false);
@@ -7691,7 +7583,7 @@ function SQLQuest() {
       const m = String(detail.message || '').match(/solved (\d+) -> (\d+), xp ([\d.]+) -> ([\d.]+)/);
       if (!saveRefusedSentRef.current) {
         saveRefusedSentRef.current = true;
-        trackActivationEvent('save_refused', m
+        trackActivationEventRef.current('save_refused', m
           ? { oldSolved: +m[1], newSolved: +m[2], oldXp: +m[3], newXp: +m[4] }
           : {});
       }
@@ -7708,10 +7600,10 @@ function SQLQuest() {
           const res = await _flushCloudSave(username, merged);
           if (!res || !res.ok) throw (res && res.error) || new Error('merged save failed');
           try { localStorage.setItem(`sqlquest_user_${username}`, JSON.stringify(merged)); } catch (_) {}
-          trackActivationEvent('save_recovered', { newSolves: summary.newSolves, newAttempts: summary.newAttempts, cloudSolves: (cloud.solvedChallenges || []).length });
+          trackActivationEventRef.current('save_recovered', { newSolves: summary.newSolves, newAttempts: summary.newAttempts, cloudSolves: (cloud.solvedChallenges || []).length });
           await loadUserSession(username, isGuestRow ? { localOnly: true } : {});
         } catch (err) {
-          trackActivationEvent('save_recovery_failed', { message: String((err && err.message) || err).slice(0, 120) });
+          trackActivationEventRef.current('save_recovery_failed', { message: String((err && err.message) || err).slice(0, 120) });
         }
       })();
     };
@@ -8177,6 +8069,8 @@ function SQLQuest() {
         modalLayout,
         // Free-tier boundary M3: did this ask lead with a date, and how far.
         ...deadlineEventMeta(proModalReason),
+        // The 6-solve ask named the person's company (companyMilestoneCopy).
+        ...milestoneCompanyEventMeta(proModalReason),
         // A locked Debug item reads reason `debug_lock`; this keeps the wall
         // underneath it (free_quota, hard_challenge, …), null otherwise.
         lockedAs: debugLockedAs(proModalReason),
@@ -8185,7 +8079,7 @@ function SQLQuest() {
   }, [showProModal]);
 
   // Funnel denominator: one app_opened per browser per day, fired once the
-  // session settles so username/isGuest are accurate. De-dupe key is
+  // session settles so a restored account's username is accurate. De-dupe key is
   // browser-scoped (NOT user-scoped) — guests get a fresh guest_<ts> name
   // every load, so a per-user key would fire on every reload.
   useEffect(() => {
@@ -8194,10 +8088,44 @@ function SQLQuest() {
       const today = new Date().toISOString().slice(0, 10);
       if (localStorage.getItem('sqlquest_app_opened_day') === today) return;
       localStorage.setItem('sqlquest_app_opened_day', today);
+      // isGuest is not the state (2026-11-27): a cold visitor's first render
+      // is settled before startGuestMode() runs, so the state said false on
+      // 11,763 of 11,764 rows. Guest = not signed in to an account
+      // (isGuestSession, src/utils/session-boot.js).
       trackActivationEvent('app_opened', {
         returning: !!localStorage.getItem('sqlquest_user'),
+        isGuest: isGuestSession({ currentUser, isGuest }),
         // Real-user boot timing (src/utils/boot-timing.js, metric app_boot).
         ...bootTiming({ perf: window.performance, nav: navigator, win: window }),
+      });
+    } catch (_) {}
+  }, [isSessionLoading]);
+
+  // Real-user page speed (metric web_vitals, src/utils/web-vitals-report.js):
+  // once the session has settled, load /web-vitals.js at the first idle
+  // moment and write one web_vital per metric for this document. Bots (hard
+  // or soft signal), localhost and internal accounts load nothing. The ref
+  // keeps a report that lands minutes later (LCP/CLS wait for a page hide)
+  // on the current trackActivationEvent, not the first render's closure
+  // (trackActivationEventRef, declared above the save-refused listener).
+  useEffect(() => {
+    if (isSessionLoading) return;
+    try {
+      const w = window.innerWidth;
+      const viewport = w ? `${w < 768 ? 'mobile' : w < 1024 ? 'tablet' : 'desktop'}:${w}x${window.innerHeight}` : null;
+      let landingSrc = null;
+      try { landingSrc = localStorage.getItem(LANDING_SRC_KEY) || null; } catch (_) {}
+      let tz = null;
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (_) {}
+      const decision = botDecision(botSignals({
+        userAgent: navigator.userAgent, webdriver: navigator.webdriver, languages: navigator.languages,
+        viewport, landingSrc, tz,
+      }));
+      armWebVitals({
+        win: window,
+        doc: document,
+        blocked: ANALYTICS_MUTED || hardBotBrowser() || !decision.write || !!decision.stamp || isInternalUser(currentUser),
+        send: payload => { try { trackActivationEventRef.current('web_vital', { ...payload, page: 'app' }); } catch (_) {} },
       });
     } catch (_) {}
   }, [isSessionLoading]);
@@ -8220,13 +8148,16 @@ function SQLQuest() {
     } catch (_) {}
   }, [currentUser]);
 
-  // Sync AI daily limit when pro status changes
+  // Sync the shown AI daily limit with the plan, and with guest vs account
+  // (2026-11-28): a guest is capped at 5 by the server, not 20
+  // (src/utils/tutor-limits.js). The server's `usage` replaces it on answer.
+  const aiDisplayLimit = tutorDisplayLimit({ pro: isPro, currentUser, isGuest, isSessionLoading });
   useEffect(() => {
     setAiDailyUsage(prev => {
-      const newLimit = isPro ? AI_LIMIT_PRO : AI_LIMIT_FREE;
+      const newLimit = aiDisplayLimit;
       return { ...prev, limit: newLimit, remaining: Math.max(0, newLimit - prev.used) };
     });
-  }, [isPro]);
+  }, [aiDisplayLimit]);
   const [interviewHistory, setInterviewHistory] = useState(() => {
     if (!currentUser) return [];
     const userData = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || '{}');
@@ -8240,8 +8171,6 @@ function SQLQuest() {
   const [db, setDb] = useState(null);
   const sqlCtorRef = useRef(null);
   const [dbReady, setDbReady] = useState(false);
-  const [currentDataset, setCurrentDataset] = useState('titanic');
-  const [customTables, setCustomTables] = useState({});
   const [query, setQuery] = useState('');
   const [results, setResults] = useState({ columns: [], rows: [], error: null });
   // Default tab: 'guide' (Coach). Switched from 'quests' (Practice list)
@@ -8610,7 +8539,6 @@ function SQLQuest() {
       return validIds.includes(raw) ? raw : null;
     } catch { return null; }
   });
-  const fileInputRef = useRef(null);
 
   // Persist filter state across refreshes — paired with the useState
   // initializers above. Cheap writes; localStorage is sync but tiny.
@@ -8918,7 +8846,6 @@ function SQLQuest() {
   const [warmupResult, setWarmupResult] = useState(null); // null, 'correct', 'wrong'
   const [insightAnswer, setInsightAnswer] = useState(null);
   const [insightResult, setInsightResult] = useState(null);
-  const [showExplanation, setShowExplanation] = useState(false);
   const [coreCompleted, setCoreCompleted] = useState(false);
   const [completedDailyChallenges, setCompletedDailyChallenges] = useState({}); // { "2024-01-17": true }
   const [dailyStreak, setDailyStreak] = useState(0);
@@ -8969,7 +8896,6 @@ function SQLQuest() {
   const [dailyAnswerShown, setDailyAnswerShown] = useState(false);
   const [dailySolveTime, setDailySolveTime] = useState(null); // final solve time
   const [showWeeklyReport, setShowWeeklyReport] = useState(false);
-  const [weakTopicForTutor, setWeakTopicForTutor] = useState(null); // Topic to practice in AI Tutor
   const [studyingTopic, setStudyingTopic] = useState(null); // Currently studying a specific topic (from interview review)
   // The mock mistake a study session is about (src/utils/tutor-context.js):
   // query, reference solution, diagnosis, the rows lost or added, dataset.
@@ -9055,7 +8981,6 @@ function SQLQuest() {
   const [roadmapLessonCompletions, setRoadmapLessonCompletions] = useState(new Set());
   const [foundationPractice, setFoundationPractice] = useState(() => loadSavedFoundationPracticeState() || createFoundationPracticeState(null));
   const foundationAwardedRef = useRef(new Set());
-  const [showSqlSandbox, setShowSqlSandbox] = useState(true);
   const [sandboxQuery, setSandboxQuery] = useState('');
   const [sandboxResult, setSandboxResult] = useState({ columns: [], rows: [], error: null });
   const [comprehensionCount, setComprehensionCount] = useState(0);
@@ -9114,7 +9039,6 @@ function SQLQuest() {
   }, [selectedExerciseLesson]);
   const [exerciseQuery, setExerciseQuery] = useState('');
   const [exerciseResult, setExerciseResult] = useState({ columns: [], rows: [], error: null });
-  const [exerciseExpectedResult, setExerciseExpectedResult] = useState({ columns: [], rows: [] });
   const [showExerciseResult, setShowExerciseResult] = useState(false);
   const [completedExercises, setCompletedExercises] = useState(new Set()); // format: "lessonId-exerciseIndex"
 
@@ -9780,6 +9704,9 @@ function SQLQuest() {
       // ?interview= excluded for the same reason: its resolver starts guest
       // mode itself and lands on the Interview tab.
       || !!pendingInterviewRef.current
+      // ?pilot= (flag `pilotCodes`) excluded too: its resolver starts guest
+      // mode itself, then asks for an account.
+      || (window.FF?.feature?.('pilotCodes') === true && !!readPilotParam(window.location.search))
       // ?payment=success (Stripe payment-link redirect) excluded too: the
       // payment-success resolver needs to look up the STASHED purchasing
       // identity — minting a fresh guest here would orphan the buyer's Pro.
@@ -9831,6 +9758,26 @@ function SQLQuest() {
       }, 500);
     }
   }, [currentUser, isGuest, isSessionLoading]);
+
+  // The canonical segment (src/utils/segment.js, 2026-11-27): recomputed at
+  // open and on every intent / prepTarget / Coach-goal change. These hooks
+  // sit above the `if (showAuth)` / `if (!dbReady) return` early returns
+  // (CLAUDE.md fragile area 1). SEGMENT_SEG feeds writeProEvent's stamp; the
+  // record rides the save as `userData.segment = { seg, at, v }`.
+  const [segmentRecord, setSegmentRecord] = useState(null);
+  useEffect(() => {
+    let seg;
+    try {
+      seg = segmentOf({
+        profile: SEGMENT_PROFILE, intent: intentRecord?.goal || null, prepTarget,
+        goal: coachState?.goalId || null, solves: solvedChallenges.size, mastery: skillMastery,
+        proStatus: userProStatus, priceRegion, level: firstRunLevel || null,
+      }).seg;
+    } catch (_) { return; }
+    SEGMENT_SEG = seg;
+    try { localStorage.setItem(SEGMENT_KEY, seg); } catch (_) {}
+    setSegmentRecord(prev => nextSegmentRecord(prev, seg));
+  }, [currentUser, intentRecord?.goal, prepTarget.company, prepTarget.date, coachState?.goalId]);
 
   // Save user progress whenever key stats change.
   // Guests are NOT excluded. They used to be (`!isGuest`), which combined
@@ -9886,6 +9833,9 @@ function SQLQuest() {
           ...(goalProfile ? { goalProfile } : {}),   // the goal gate's answers (goal, deadline, target level, industry)
           ...((companyAskRecord.arm || companyAskRecord.asks) ? { companyAsk: companyAskRecord } : {}),   // the company ask: arm, asks, answer
           intent: intentRecord,     // the declared goal { goal, source, at } — 'exploring' included, so the server can tell asked from never-asked
+          // The canonical segment's label (src/utils/segment.js); `at` is
+          // when it last CHANGED, so the stored one is kept while it holds.
+          ...(segmentRecord ? { segment: nextSegmentRecord(existingData?.segment || null, segmentRecord.seg) } : {}),
           readiness: readinessRecord, // the ten-question check / readiness test result, the public page's shape
           // The first-session tournament's record (src/utils/tournament.js): an
           // enrolled person's arm rides the account, so a second device keeps it.
@@ -9899,6 +9849,8 @@ function SQLQuest() {
           // written only on the local blob a moment earlier was being dropped
           // on the next autosave — measured in the preview on 2026-09-12.
           ...((prepTarget.company || prepTarget.date) ? { prepTarget } : {}),
+          // The first step after checkout: shown once per account (pro-welcome.js).
+          ...(proWelcomeRecordState ? { proWelcome: proWelcomeRecordState } : {}),
           goalsPromptDismissedAt,   // one-time dismiss timestamp for opt-in pop-up
           dismissedNotifs: [...dismissedNotifs], // persisted so dismissals stick across sessions
           loginCalendar,
@@ -9953,7 +9905,7 @@ function SQLQuest() {
         saveUserData(currentUser, userData);
       })();
     }
-  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, speedRunHistory, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, dailyRewardClaimedDate, pathState]);
+  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, speedRunHistory, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, proWelcomeRecordState, dailyRewardClaimedDate, pathState, segmentRecord]);
 
 
   // True when the URL signals explicit content intent — user clicked a
@@ -10284,180 +10236,8 @@ function SQLQuest() {
     playSound('success');
   };
 
-  // === WARM UP QUIZ DATA (100 Questions) ===
-  const warmUpQuestions = [
-    // === SELECT Basics (w1-w10) ===
-    { id: 'w1', q: "You need only name and email from users. Which is best practice?", options: ["SELECT *", "SELECT name, email", "SELECT ALL", "GET name, email"], correct: 1, topic: 'SELECT Basics', explain: "SELECT * fetches unnecessary data and is slower. Always specify needed columns." },
-    { id: 'w7', q: "SELECT DISTINCT city, country - what makes a row unique?", options: ["City only", "Country only", "City + Country combo", "Either one"], correct: 2, topic: 'SELECT Basics', explain: "DISTINCT considers the combination of ALL listed columns for uniqueness." },
-    { id: 'w17', q: "Which is correct to alias a column?", options: ["SELECT name CALLED n", "SELECT name AS n", "SELECT name ALIAS n", "SELECT name = n"], correct: 1, topic: 'SELECT Basics', explain: "AS is the standard SQL keyword for aliasing. Some databases allow just space (name n)." },
-    { id: 'w18', q: "You have 2 queries returning same columns. How do you combine results?", options: ["JOIN them", "Use UNION", "Use MERGE", "Not possible"], correct: 1, topic: 'SELECT Basics', explain: "UNION stacks results vertically. JOIN combines horizontally based on matching columns." },
-    { id: 'w35', q: "What is the correct order of SQL clauses?", options: ["SELECT FROM WHERE GROUP HAVING ORDER", "FROM SELECT WHERE GROUP ORDER HAVING", "SELECT WHERE FROM GROUP ORDER HAVING", "FROM WHERE SELECT ORDER GROUP HAVING"], correct: 0, topic: 'SELECT Basics', explain: "Remember: SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT" },
-    { id: 'w36', q: "Why might SELECT * be problematic in production?", options: ["It's slower", "Breaks if columns change", "Uses more memory", "All of these"], correct: 3, topic: 'SELECT Basics', explain: "SELECT * is fragile, inefficient, and can expose sensitive columns unexpectedly." },
-    { id: 'w37', q: "Which is NOT valid column alias syntax?", options: ["col AS alias", "col alias", "col = alias", "alias: col"], correct: 3, topic: 'SELECT Basics', explain: "The colon syntax is not valid SQL. AS is standard, space works in most DBs." },
-    { id: 'w38', q: "Query A returns: 1,2,2. Query B returns: 2,3. What does A UNION ALL B return?", options: ["1,2,3", "1,2,2,2,3", "1,2,2,3", "Error"], correct: 1, topic: 'SELECT Basics', explain: "UNION ALL keeps ALL rows including duplicates. UNION would return 1,2,3." },
-    { id: 'w39', q: "SELECT * FROM a, b - what does this produce?", options: ["Error", "Cartesian product (cross join)", "Inner join", "Union"], correct: 1, topic: 'SELECT Basics', explain: "Comma syntax without WHERE creates a cross join - every row in a paired with every row in b." },
-    { id: 'w40', q: "What does SELECT 1 + '2' return in most databases?", options: ["'12' (string)", "3 (number)", "Error", "NULL"], correct: 1, topic: 'SELECT Basics', explain: "Most databases implicitly convert '2' to number 2, then add. Some may concatenate to '12'." },
-    
-    // === Filter & Sort (w11-w20) ===
-    { id: 'w2', q: "You want sales over $100, grouped by region, but only regions with 5+ orders. Where goes the $100 filter?", options: ["HAVING", "WHERE", "Both work", "ORDER BY"], correct: 1, topic: 'Filter & Sort', explain: "WHERE filters individual rows BEFORE grouping. HAVING filters groups AFTER." },
-    { id: 'w6', q: "What does ORDER BY do?", options: ["Filters rows", "Groups rows", "Sorts results", "Limits output"], correct: 2, topic: 'Filter & Sort', explain: "ORDER BY sorts the final result set. It runs after SELECT." },
-    { id: 'w10', q: "What does LIMIT 5 OFFSET 10 return?", options: ["First 5 rows", "Rows 6-10", "Rows 11-15", "Last 5 rows"], correct: 2, topic: 'Filter & Sort', explain: "OFFSET 10 skips first 10 rows, then LIMIT 5 returns next 5 (rows 11-15)." },
-    { id: 'w11', q: "Why does WHERE status = NULL return no rows even when NULLs exist?", options: ["Syntax error", "NULL can't be compared with =", "Need quotes", "Works fine"], correct: 1, topic: 'Filter & Sort', explain: "NULL represents unknown. Unknown = Unknown is unknown, not TRUE. Use IS NULL instead." },
-    { id: 'w30', q: "What does BETWEEN 10 AND 20 include?", options: ["10 and 20 (inclusive)", "Only 11-19", "10 but not 20", "Neither endpoint"], correct: 0, topic: 'Filter & Sort', explain: "BETWEEN is inclusive on both ends. It's equivalent to >= 10 AND <= 20." },
-    { id: 'w31', q: "Column has: 'A', 'B', NULL. What does WHERE col IN ('A','B') return?", options: ["A, B, NULL", "A, B only", "All rows", "No rows"], correct: 1, topic: 'Filter & Sort', explain: "IN doesn't match NULL because NULL comparisons are unknown. Use OR col IS NULL." },
-    { id: 'w41', q: "ORDER BY price DESC, name ASC - how does this sort?", options: ["By price only", "Price high→low, then name A→Z for ties", "Name first, then price", "Error - can't mix"], correct: 1, topic: 'Filter & Sort', explain: "First sorts by price descending. When prices tie, sorts alphabetically by name." },
-    { id: 'w42', q: "ORDER BY 1, 2 - what do the numbers mean?", options: ["Sort ascending", "Column positions in SELECT", "Limit rows", "Error"], correct: 1, topic: 'Filter & Sort', explain: "Numbers refer to SELECT column positions. ORDER BY 1 sorts by first selected column." },
-    { id: 'w43', q: "What's wrong with: SELECT * FROM users ORDER BY random() LIMIT 1?", options: ["Nothing, gets random row", "Slow on large tables", "Syntax error", "Returns NULL"], correct: 1, topic: 'Filter & Sort', explain: "This works but sorts entire table randomly first - very inefficient. Better methods exist." },
-    { id: 'w44', q: "LIKE 'abc%' vs LIKE '%abc' - which can use an index?", options: ["First one", "Second one", "Both", "Neither"], correct: 0, topic: 'Filter & Sort', explain: "Leading wildcard (%abc) prevents index use because it can't seek to a starting point." },
-    
-    // === GROUP BY (w21-w30) ===
-    { id: 'w3', q: "Sales by region, but only show regions totaling > $1M. Which clause?", options: ["WHERE total > 1000000", "HAVING SUM(amount) > 1000000", "LIMIT BY total", "GROUP BY > 1000000"], correct: 1, topic: 'GROUP BY', explain: "HAVING filters AFTER aggregation. WHERE runs before GROUP BY so can't see totals yet." },
-    { id: 'w8', q: "GROUP BY department - what happens to individual employee rows?", options: ["Deleted", "Collapsed into one row per department", "Sorted", "Nothing"], correct: 1, topic: 'GROUP BY', explain: "All rows with same department become ONE row. You can only show department or aggregates." },
-    { id: 'w13', q: "Which clause is used with aggregate functions to filter groups?", options: ["WHERE", "HAVING", "GROUP BY", "ORDER BY"], correct: 1, topic: 'GROUP BY', explain: "HAVING works on groups, WHERE works on rows. Common interview question!" },
-    { id: 'w19', q: "Filter before grouping: WHERE. Filter after grouping:", options: ["MORE WHERE", "HAVING", "AFTER", "GROUP FILTER"], correct: 1, topic: 'GROUP BY', explain: "WHERE → rows, HAVING → groups. This is fundamental to GROUP BY queries." },
-    { id: 'w45', q: "Can you use WHERE and HAVING in the same query?", options: ["No, pick one", "Yes, WHERE first then HAVING", "Depends on database", "Only with subquery"], correct: 1, topic: 'GROUP BY', explain: "Yes! WHERE filters rows first, remaining rows are grouped, then HAVING filters groups." },
-    { id: 'w46', q: "SELECT name, COUNT(*) FROM users GROUP BY department - what happens?", options: ["Works fine", "Error - name not in GROUP BY", "Returns NULL for name", "Returns first name"], correct: 1, topic: 'GROUP BY', explain: "Most databases error because 'name' isn't grouped or aggregated. MySQL may pick arbitrary value." },
-    { id: 'w47', q: "Query: WHERE price > 10 GROUP BY category HAVING COUNT(*) > 5. What runs first?", options: ["HAVING", "GROUP BY", "WHERE", "All at once"], correct: 2, topic: 'GROUP BY', explain: "Order: FROM → WHERE (filter rows) → GROUP BY (aggregate) → HAVING (filter groups)." },
-    { id: 'w48', q: "GROUP BY country, city - what defines each group?", options: ["Country only", "City only", "Unique country+city combination", "Either one"], correct: 2, topic: 'GROUP BY', explain: "Each unique combination of country AND city forms a separate group." },
-    { id: 'w49', q: "SELECT city, COUNT(*) FROM users GROUP BY 1 - what is '1'?", options: ["Error", "First column in SELECT (city)", "Column named '1'", "Row number"], correct: 1, topic: 'GROUP BY', explain: "GROUP BY 1 refers to the first column in SELECT list. Useful but can be confusing." },
-    { id: 'w50', q: "SELECT dept AS d, COUNT(*) FROM emp GROUP BY d - does this work?", options: ["Yes in all databases", "Error in most databases", "Depends on database", "Only with HAVING"], correct: 2, topic: 'GROUP BY', explain: "MySQL/Postgres allow aliases in GROUP BY. SQL Server/Oracle don't. Know your database!" },
-    
-    // === Aggregation (w31-w40) ===
-    { id: 'w4', q: "Table has 100 rows. 20 have NULL in 'email'. What's COUNT(*) vs COUNT(email)?", options: ["100 and 100", "100 and 80", "80 and 80", "100 and 20"], correct: 1, topic: 'Aggregation', explain: "COUNT(*) counts all rows. COUNT(column) counts non-NULL values only." },
-    { id: 'w9', q: "Find highest salary but ignore NULL values. Which function?", options: ["TOP(salary)", "HIGHEST(salary)", "MAX(salary)", "UPPER(salary)"], correct: 2, topic: 'Aggregation', explain: "MAX() returns the highest value and automatically ignores NULLs." },
-    { id: 'w21', q: "Column has: 10, 20, NULL, 30. What's AVG()?", options: ["15 (divides by 4)", "20 (divides by 3)", "NULL", "Error"], correct: 1, topic: 'Aggregation', explain: "AVG() ignores NULL! It's (10+20+30)/3 = 20, not (10+20+0+30)/4 = 15." },
-    { id: 'w27', q: "Values: 10, 20, 30. What's the difference between AVG and SUM/COUNT?", options: ["No difference", "AVG = SUM/COUNT(column)", "AVG rounds down", "AVG includes NULL"], correct: 1, topic: 'Aggregation', explain: "AVG() is equivalent to SUM()/COUNT() for that column. Both ignore NULLs." },
-    { id: 'w34', q: "What does ROUND(3.756, 1) return?", options: ["3.7", "3.8", "4", "3.76"], correct: 1, topic: 'Aggregation', explain: "Rounds to 1 decimal place. 3.756 → 3.8 (rounds up because .056 >= .05)." },
-    { id: 'w51', q: "Column has all NULLs. What's SUM(column)?", options: ["0", "NULL", "Error", "Empty"], correct: 1, topic: 'Aggregation', explain: "SUM of nothing (all NULLs) is NULL, not 0. Use COALESCE(SUM(col), 0) for 0." },
-    { id: 'w52', q: "Column: 'A', 'A', 'B', NULL. What's COUNT(DISTINCT column)?", options: ["4", "3", "2", "1"], correct: 2, topic: 'Aggregation', explain: "COUNT(DISTINCT) counts unique non-NULL values: 'A' and 'B' = 2." },
-    { id: 'w53', q: "Find lowest salary, ignoring NULLs:", options: ["SMALL(salary)", "MIN(salary)", "LEAST(salary)", "BOTTOM(salary)"], correct: 1, topic: 'Aggregation', explain: "MIN() returns minimum value, automatically ignoring NULLs." },
-    { id: 'w54', q: "Why does AVG(col) sometimes give unexpected results with integers?", options: ["Bug", "Integer division truncates", "NULLs", "No reason"], correct: 1, topic: 'Aggregation', explain: "In some databases, AVG of integers returns integer (truncated). Cast to decimal first." },
-    { id: 'w55', q: "Can you nest aggregates: SELECT SUM(AVG(salary)) FROM employees?", options: ["Yes", "No, need subquery", "Only with GROUP BY", "Error always"], correct: 1, topic: 'Aggregation', explain: "You can't nest aggregates directly. Use subquery: SELECT SUM(avg_sal) FROM (SELECT AVG(salary) avg_sal...)" },
-    
-    // === JOIN Tables (w41-w50) ===
-    { id: 'w5', q: "Users table has 100 rows, Orders has 50. INNER JOIN on user_id matches 40. How many rows returned?", options: ["150", "100", "50", "40 or more"], correct: 3, topic: 'JOIN Tables', explain: "INNER JOIN returns only matches. Could be exactly 40 or more if users have multiple orders." },
-    { id: 'w12', q: "LEFT JOIN users to orders. User 'Bob' has no orders. What happens?", options: ["Bob excluded", "Bob appears with NULLs for order columns", "Error", "Bob duplicated"], correct: 1, topic: 'JOIN Tables', explain: "LEFT JOIN keeps ALL left rows. Non-matching right columns become NULL." },
-    { id: 'w26', q: "Why use table aliases like 'SELECT u.name FROM users u'?", options: ["Required by SQL", "Shorter to type, clearer", "Runs faster", "Prevents errors"], correct: 1, topic: 'JOIN Tables', explain: "Aliases are optional but make queries readable, especially with multiple tables." },
-    { id: 'w33', q: "You need ALL users and ALL orders, matched where possible. Which JOIN?", options: ["INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL OUTER JOIN"], correct: 3, topic: 'JOIN Tables', explain: "FULL OUTER JOIN returns all rows from both tables, with NULLs where no match." },
-    { id: 'w56', q: "Table A has 3 rows, Table B has 4 rows. CROSS JOIN returns how many?", options: ["7", "12", "4", "3"], correct: 1, topic: 'JOIN Tables', explain: "CROSS JOIN = Cartesian product. Every row paired with every row: 3 × 4 = 12 rows." },
-    { id: 'w57', q: "Find employees earning more than their manager. What type of join?", options: ["INNER JOIN", "Self-join", "OUTER JOIN", "CROSS JOIN"], correct: 1, topic: 'JOIN Tables', explain: "Self-join: JOIN employees e1 ON employees e2 WHERE e1.manager_id = e2.id AND e1.salary > e2.salary" },
-    { id: 'w58', q: "NATURAL JOIN - why is it dangerous in production?", options: ["Slow", "Joins on ALL matching column names automatically", "Syntax error", "Deprecated"], correct: 1, topic: 'JOIN Tables', explain: "NATURAL JOIN auto-matches column names. Adding a column could silently change behavior!" },
-    { id: 'w59', q: "Can you JOIN more than 2 tables?", options: ["No, max 2", "Yes, no limit", "Up to 5", "Depends on database"], correct: 1, topic: 'JOIN Tables', explain: "No limit! SELECT * FROM a JOIN b ON... JOIN c ON... JOIN d ON... is valid." },
-    { id: 'w60', q: "LEFT JOIN users u ON orders o ... WHERE o.status = 'active' - what's wrong?", options: ["Nothing", "WHERE cancels LEFT JOIN effect", "Syntax error", "Need INNER JOIN"], correct: 1, topic: 'JOIN Tables', explain: "WHERE on right table filters out NULLs, making it act like INNER JOIN. Use AND in ON instead." },
-    { id: 'w61', q: "SELECT * FROM a RIGHT JOIN b equals SELECT * FROM b ___ a", options: ["RIGHT JOIN", "LEFT JOIN", "INNER JOIN", "CROSS JOIN"], correct: 1, topic: 'JOIN Tables', explain: "RIGHT JOIN a,b = LEFT JOIN b,a. Just swap table order and join type." },
-    
-    // === Subqueries (w51-w60) ===
-    { id: 'w15', q: "Find employees earning above average. Which approach?", options: ["WHERE salary > AVG(salary)", "WHERE salary > (SELECT AVG(salary) FROM emp)", "HAVING salary > AVG", "ORDER BY AVG"], correct: 1, topic: 'Subqueries', explain: "Can't use aggregate in WHERE directly. Subquery calculates average first, then outer query filters." },
-    { id: 'w32', q: "Find customers with at least one order. EXISTS vs IN?", options: ["EXISTS is usually faster", "IN is always faster", "Same performance", "EXISTS doesn't work"], correct: 0, topic: 'Subqueries', explain: "EXISTS stops at first match. IN must complete subquery. EXISTS often faster for large datasets." },
-    { id: 'w62', q: "Where can subqueries appear?", options: ["Only in WHERE", "Only in SELECT", "In SELECT, FROM, WHERE, HAVING", "Only in FROM"], correct: 2, topic: 'Subqueries', explain: "Subqueries work in SELECT (scalar), FROM (derived table), WHERE, HAVING, and even JOIN." },
-    { id: 'w63', q: "SELECT * FROM emp e WHERE salary > (SELECT AVG(salary) FROM emp WHERE dept=e.dept). What type?", options: ["Simple subquery", "Correlated subquery", "Derived table", "CTE"], correct: 1, topic: 'Subqueries', explain: "Correlated: subquery references outer query (e.dept). Runs once per outer row - can be slow!" },
-    { id: 'w64', q: "Find customers with NO orders. Which is correct?", options: ["WHERE NOT EXISTS (SELECT 1 FROM orders WHERE...)", "WHERE orders = NULL", "WHERE COUNT(orders) = 0", "NOT HAVING orders"], correct: 0, topic: 'Subqueries', explain: "NOT EXISTS returns true when subquery finds no matching rows. Very useful pattern!" },
-    { id: 'w65', q: "Can a subquery in FROM return multiple columns?", options: ["No, only one", "Yes, it's a derived table", "Only with alias", "Error"], correct: 1, topic: 'Subqueries', explain: "FROM subquery creates a derived table - can have any columns. Must have alias." },
-    { id: 'w66', q: "WHERE id IN (SELECT id FROM other WHERE ...) - what if subquery returns NULL?", options: ["Works fine", "No rows match NULL", "Error", "All rows match"], correct: 1, topic: 'Subqueries', explain: "IN never matches NULL because NULL comparisons are unknown. Filter NULLs in subquery." },
-    { id: 'w67', q: "JOIN vs subquery - which is faster?", options: ["Always JOIN", "Always subquery", "Depends - check query plan", "No difference"], correct: 2, topic: 'Subqueries', explain: "Modern optimizers often produce same plan. Always EXPLAIN to know for sure!" },
-    { id: 'w68', q: "SELECT (SELECT MAX(price) FROM products) as max_price - what is this?", options: ["Correlated subquery", "Scalar subquery", "Derived table", "Error"], correct: 1, topic: 'Subqueries', explain: "Scalar subquery returns exactly one value. Can be used anywhere a value is expected." },
-    { id: 'w69', q: "Can you use ORDER BY in a subquery?", options: ["No, never", "Yes, always", "Only with LIMIT/TOP", "Only in FROM"], correct: 2, topic: 'Subqueries', explain: "ORDER BY in subquery is only meaningful with LIMIT (to get top N). Otherwise optimizer ignores it." },
-    
-    // === Window Functions (w61-w70) ===
-    { id: 'w20', q: "Rank employees by salary. Two earn $50k. What's ROW_NUMBER()?", options: ["Both get 1", "1 and 2 (arbitrary)", "Both get 1, next gets 2", "Error"], correct: 1, topic: 'Window Functions', explain: "ROW_NUMBER always gives unique sequential numbers. Ties get arbitrary different numbers." },
-    { id: 'w23', q: "RANK() vs ROW_NUMBER() with ties: scores 100,100,90. RANK gives:", options: ["1,2,3", "1,1,3", "1,1,2", "1,2,2"], correct: 1, topic: 'Window Functions', explain: "RANK gives same rank to ties (1,1) then SKIPS to 3. DENSE_RANK would give 1,1,2." },
-    { id: 'w28', q: "SUM(sales) OVER (PARTITION BY region) - what does PARTITION BY do?", options: ["Filters regions", "Restarts sum for each region", "Orders by region", "Groups like GROUP BY"], correct: 1, topic: 'Window Functions', explain: "PARTITION BY divides rows into groups. Each group gets its own calculation, but rows aren't collapsed." },
-    { id: 'w70', q: "Scores: 100,100,90. RANK: 1,1,3. DENSE_RANK:", options: ["1,1,3", "1,1,2", "1,2,3", "1,2,2"], correct: 1, topic: 'Window Functions', explain: "DENSE_RANK has no gaps. After ties (1,1), next value is 2, not 3." },
-    { id: 'w71', q: "Calculate each sale vs previous sale. Which function?", options: ["PREV()", "LAG()", "BEFORE()", "LAST()"], correct: 1, topic: 'Window Functions', explain: "LAG(column) accesses previous row's value in the window. Great for comparisons!" },
-    { id: 'w72', q: "Show next month's target alongside current. Which function?", options: ["LAG()", "LEAD()", "NEXT()", "FUTURE()"], correct: 1, topic: 'Window Functions', explain: "LEAD(column) looks ahead to next row. LAG looks back, LEAD looks forward." },
-    { id: 'w73', q: "SUM(sales) OVER (ORDER BY date) - what type of sum?", options: ["Total sum", "Running cumulative sum", "Daily sum", "Error"], correct: 1, topic: 'Window Functions', explain: "ORDER BY without PARTITION creates running total. Each row shows sum up to that point." },
-    { id: 'w74', q: "Window function vs GROUP BY: rows are...", options: ["Collapsed in both", "Kept in window, collapsed in GROUP BY", "Same result", "Collapsed in window"], correct: 1, topic: 'Window Functions', explain: "Key difference! GROUP BY collapses rows. Window functions calculate but KEEP all rows." },
-    { id: 'w75', q: "NTILE(4) on 10 rows creates buckets of size:", options: ["4,4,4,4", "3,3,2,2", "2,2,3,3", "Error"], correct: 1, topic: 'Window Functions', explain: "NTILE divides rows as evenly as possible. 10÷4 = 2r2, so two groups get 3, two get 2." },
-    { id: 'w76', q: "WHERE ROW_NUMBER() OVER (...) = 1 - does this work?", options: ["Yes", "No, use subquery/CTE", "Only in HAVING", "Only PostgreSQL"], correct: 1, topic: 'Window Functions', explain: "Window functions run AFTER WHERE. Wrap in subquery or CTE to filter on window result." },
-    
-    // === NULL Handling (w77-w86) - NEW IMPROVED SECTION ===
-    { id: 'w77', q: "CONCAT('Hello', NULL) returns:", options: ["'Hello'", "'HelloNULL'", "NULL", "Error"], correct: 2, topic: 'NULL Handling', explain: "In standard SQL, any operation with NULL returns NULL. Use COALESCE to handle." },
-    { id: 'w78', q: "10 + NULL equals:", options: ["10", "NULL", "0", "Error"], correct: 1, topic: 'NULL Handling', explain: "NULL means unknown. 10 + unknown = unknown (NULL). This is NULL propagation." },
-    { id: 'w79', q: "WHERE name <> 'John' - does this return rows where name IS NULL?", options: ["Yes", "No", "Depends", "Error"], correct: 1, topic: 'NULL Handling', explain: "NULL <> 'John' is UNKNOWN, not TRUE. Only TRUE rows are returned. Add OR name IS NULL." },
-    { id: 'w80', q: "ORDER BY column ASC - where do NULLs appear?", options: ["First", "Last", "Depends on database", "Filtered out"], correct: 2, topic: 'NULL Handling', explain: "PostgreSQL/Oracle: NULLs last (ASC). MySQL/SQL Server: NULLs first. Use NULLS FIRST/LAST to control." },
-    { id: 'w81', q: "COALESCE(NULL, NULL, 'default', 'other') returns:", options: ["NULL", "'default'", "'other'", "Error"], correct: 1, topic: 'NULL Handling', explain: "COALESCE returns FIRST non-NULL value. Checks left to right, returns 'default'." },
-    { id: 'w82', q: "Column: 1, 2, NULL. What's SUM() vs SUM() with COALESCE?", options: ["3 vs 3", "NULL vs 3", "3 vs 6", "Error"], correct: 0, topic: 'NULL Handling', explain: "SUM ignores NULL so both give 3. COALESCE is useful for replacing NULLs BEFORE summing." },
-    { id: 'w83', q: "GROUP BY puts NULL values:", options: ["In separate groups", "In one NULL group together", "Excluded", "Causes error"], correct: 1, topic: 'NULL Handling', explain: "All NULL values group together as one group. Useful to know for data analysis!" },
-    { id: 'w14', q: "LIKE pattern '%sql%' on NULL value returns:", options: ["TRUE", "FALSE", "NULL/UNKNOWN", "Error"], correct: 2, topic: 'NULL Handling', explain: "Any comparison with NULL (including LIKE) returns UNKNOWN, which WHERE treats as FALSE." },
-    { id: 'w97', q: "What is NULL = NULL?", options: ["TRUE", "FALSE", "NULL/UNKNOWN", "Error"], correct: 2, topic: 'NULL Handling', explain: "The #1 SQL gotcha! NULL represents unknown, so unknown=unknown is unknown, not TRUE." },
-    { id: 'w99', q: "To check for NULL, use:", options: ["= NULL", "== NULL", "IS NULL", "EQUALS NULL"], correct: 2, topic: 'NULL Handling', explain: "IS NULL is the only correct way. = NULL returns UNKNOWN, not TRUE, even for NULL values." },
-    
-    // === String Functions (w87-w91) - Consolidated ===
-    { id: 'w25', q: "Extract first 3 chars from 'Database'. Which is correct?", options: ["LEFT('Database',3)", "SUBSTR('Database',1,3)", "Both work", "Neither"], correct: 2, topic: 'String Functions', explain: "LEFT is simpler but not in all DBs. SUBSTR(string, start, length) is more universal." },
-    { id: 'w84', q: "Find users whose name CONTAINS 'son' (case-insensitive):", options: ["LIKE '%son%'", "LOWER(name) LIKE '%son%'", "CONTAINS(name,'son')", "INSTR(name,'son')"], correct: 1, topic: 'String Functions', explain: "LIKE is case-sensitive in most DBs. Lowercase both sides for case-insensitive search." },
-    { id: 'w85', q: "Column has '  data  '. TRIM vs LTRIM vs RTRIM?", options: ["All return 'data'", "TRIM removes both sides, L/R one side", "No difference", "TRIM errors"], correct: 1, topic: 'String Functions', explain: "TRIM removes both ends. LTRIM removes left spaces, RTRIM removes right spaces." },
-    { id: 'w86', q: "What does || do in SQL?", options: ["OR operator", "String concatenation", "Division", "Comparison"], correct: 1, topic: 'String Functions', explain: "|| concatenates strings in standard SQL. Some DBs use CONCAT() or + instead." },
-    { id: 'w29', q: "Clean up 'JOHN DOE' to 'John Doe'. Which approach?", options: ["LOWER()", "UPPER()", "INITCAP() or custom logic", "TRIM()"], correct: 2, topic: 'String Functions', explain: "INITCAP capitalizes first letter of each word. Not in all DBs - may need UPPER+LOWER combo." },
-    
-    // === CASE & Conditionals (w92-w96) ===
-    { id: 'w16', q: "Show 'N/A' for NULL emails. Which function?", options: ["IFNULL(email,'N/A')", "COALESCE(email,'N/A')", "Both work", "NVL(email,'N/A')"], correct: 2, topic: 'CASE & Logic', explain: "COALESCE is standard SQL. IFNULL (MySQL), NVL (Oracle), ISNULL (SQL Server) are alternatives." },
-    { id: 'w22', q: "Convert numeric status (1,2,3) to text ('Low','Med','High'):", options: ["IF statements", "CASE WHEN status=1 THEN 'Low'...", "SWITCH(status)", "DECODE(status)"], correct: 1, topic: 'CASE & Logic', explain: "CASE WHEN is standard SQL for conditional logic. Most versatile option." },
-    { id: 'w88', q: "CASE WHEN x=1 THEN 'A' WHEN x=2 THEN 'B' - what if x=3?", options: ["Error", "Returns NULL", "Returns 'B'", "Returns empty string"], correct: 1, topic: 'CASE & Logic', explain: "Without ELSE, unmatched cases return NULL. Always add ELSE for clarity!" },
-    { id: 'w89', q: "Can CASE be used in ORDER BY?", options: ["No", "Yes", "Only in SELECT", "Only with GROUP BY"], correct: 1, topic: 'CASE & Logic', explain: "CASE works anywhere! ORDER BY CASE WHEN vip=1 THEN 0 ELSE 1 END puts VIPs first." },
-    { id: 'w90', q: "CASE WHEN NULL THEN 'Yes' ELSE 'No' END returns:", options: ["'Yes'", "'No'", "NULL", "Error"], correct: 1, topic: 'CASE & Logic', explain: "WHEN NULL is never TRUE (it's unknown). Use WHEN column IS NULL instead." },
-    
-    // === Advanced & Performance (w97-w100) ===
-    { id: 'w91', q: "WITH cte AS (SELECT...) SELECT * FROM cte - what's the benefit?", options: ["Faster execution", "Readability & reusability", "Creates permanent table", "Required for JOINs"], correct: 1, topic: 'Advanced', explain: "CTEs make complex queries readable. Named subquery you can reference multiple times." },
-    { id: 'w92', q: "Recursive CTE - what's a real use case?", options: ["Faster queries", "Org chart hierarchy", "Better indexes", "Joining tables"], correct: 1, topic: 'Advanced', explain: "Recursive CTEs traverse hierarchies: org charts, folder trees, bill of materials." },
-    { id: 'w93', q: "EXPLAIN SELECT... - why use it?", options: ["Runs query", "Shows estimated execution plan", "Explains syntax", "Documents query"], correct: 1, topic: 'Advanced', explain: "EXPLAIN shows how database will execute query. Essential for optimization!" },
-    { id: 'w94', q: "Index on column 'email'. Which query benefits?", options: ["WHERE email LIKE '%@gmail%'", "WHERE email = 'test@test.com'", "ORDER BY UPPER(email)", "All of them"], correct: 1, topic: 'Advanced', explain: "Only exact match uses index. Leading wildcard and functions on column prevent index use." },
-    { id: 'w95', q: "Query is slow. First debugging step?", options: ["Add more indexes", "EXPLAIN the query", "Rewrite as subquery", "Upgrade server"], correct: 1, topic: 'Advanced', explain: "Always EXPLAIN first! Understand what's slow before trying fixes." },
-    { id: 'w96', q: "CAST('123' AS INTEGER) vs implicit conversion - which is better?", options: ["Implicit is fine", "Explicit CAST is clearer & safer", "Same thing", "Neither works"], correct: 1, topic: 'Advanced', explain: "Explicit CAST documents intent and avoids unexpected conversion behavior." },
-    { id: 'w98', q: "SELECT * FROM big_table LIMIT 10 - is this always fast?", options: ["Yes, only reads 10 rows", "No, depends on ORDER BY", "Always slow", "Depends on indexes"], correct: 1, topic: 'Advanced', explain: "Without ORDER BY, fast (stops after 10). With ORDER BY, must sort ALL rows first!" },
-    { id: 'w24', q: "Get records from last 7 days. Which is more portable?", options: ["DATE_SUB(NOW(), 7)", "CURRENT_DATE - INTERVAL '7 days'", "DATEADD(day,-7,GETDATE())", "Varies by database"], correct: 3, topic: 'Advanced', explain: "Date functions vary wildly! MySQL, PostgreSQL, SQL Server all have different syntax." },
-    { id: 'w87', q: "Transaction: BEGIN, INSERT, error occurs. What happens to INSERT?", options: ["Saved anyway", "Rolled back", "Partially saved", "Depends"], correct: 1, topic: 'Advanced', explain: "Transactions are atomic. Error = ROLLBACK, all changes undone. Crucial for data integrity!" },
-    { id: 'w100', q: "Why avoid SELECT DISTINCT as a 'fix' for duplicate rows?", options: ["It's slow", "Hides the real problem (bad JOIN)", "Doesn't work", "All of above"], correct: 1, topic: 'Advanced', explain: "DISTINCT masks issues. If you're getting duplicates, fix your JOIN logic instead!" },
-
-    // === Date Functions (w101-w105) — dedicated section, sparse in v1 ===
-    { id: 'w101', q: "To get the year from a date column in SQLite, which is correct?", options: ["YEAR(col)", "EXTRACT(YEAR FROM col)", "strftime('%Y', col)", "col.year"], correct: 2, topic: 'Date Functions', explain: "SQLite uses strftime('%Y', col). PostgreSQL uses EXTRACT(YEAR FROM col). MySQL has both YEAR() and EXTRACT(). Know your database's dialect." },
-    { id: 'w102', q: "In SQLite, to count days between two dates as an integer, which works?", options: ["date1 - date2", "DATEDIFF(date1, date2)", "CAST(JULIANDAY(date1) - JULIANDAY(date2) AS INTEGER)", "DATE_SUB(date1, date2)"], correct: 2, topic: 'Date Functions', explain: "SQLite has no DATEDIFF. JULIANDAY returns a day number; subtract and CAST to drop the decimal. MySQL has DATEDIFF(d1, d2); SQL Server has DATEDIFF(part, d1, d2)." },
-    { id: 'w103', q: "Which expression returns the first day of the month for a given date in SQLite?", options: ["date(col, 'start of month')", "MONTH_START(col)", "date_trunc('month', col)", "FIRST_DAY(col)"], correct: 0, topic: 'Date Functions', explain: "SQLite: date(col, 'start of month'). PostgreSQL: date_trunc('month', col). MySQL: DATE_FORMAT(col, '%Y-%m-01'). All solve the same problem differently." },
-    { id: 'w104', q: "Counting age in full years from a birthdate. Which avoids leap-year drift over decades?", options: ["(CURRENT_DATE - birthdate) / 365", "YEAR(CURRENT_DATE) - YEAR(birthdate)", "FLOOR((JULIANDAY('now') - JULIANDAY(birthdate)) / 365.25)", "AGE(birthdate)"], correct: 2, topic: 'Date Functions', explain: "365.25 compensates for leap years (approximately). Dividing by 365 drifts. YEAR-difference ignores month/day. AGE() is Postgres-only." },
-    { id: 'w105', q: "To count orders per calendar month in SQLite, which works?", options: ["GROUP BY MONTH(order_date)", "GROUP BY strftime('%Y-%m', order_date)", "GROUP BY DATE_TRUNC('month', order_date)", "GROUP BY date.month"], correct: 1, topic: 'Date Functions', explain: "SQLite has no MONTH(). strftime('%Y-%m', col) is the standard idiom — groups orders from all years into per-month buckets like '2024-03', '2024-04'." },
-
-    // === String Functions deepening (w106-w108) ===
-    { id: 'w106', q: "REPLACE('a.b.c', '.', '') returns what?", options: ["'a.b.c'", "'ab.c'", "'abc'", "Error"], correct: 2, topic: 'String Functions', explain: "REPLACE replaces EVERY occurrence of the pattern, not just the first. Useful to strip characters. Result: 'abc'." },
-    { id: 'w107', q: "INSTR('hello', 'z') returns what in SQLite?", options: ["-1", "0", "NULL", "Error"], correct: 1, topic: 'String Functions', explain: "INSTR (SQLite, MySQL) returns 0 when the substring is not found. Position-based — don't compare against -1 like in many programming languages." },
-    { id: 'w108', q: "LENGTH(NULL) returns what?", options: ["0", "NULL", "Empty string", "Error"], correct: 1, topic: 'String Functions', explain: "Every function that touches NULL returns NULL (except IS NULL, COALESCE, NULLIF). Wrap in COALESCE(LENGTH(col), 0) if you need 0 for missing values." },
-
-    // === Window Functions advanced (w109-w112) ===
-    { id: 'w109', q: "SUM(sales) OVER (ORDER BY date) — without specifying ROWS/RANGE, what's the default frame?", options: ["ROWS UNBOUNDED PRECEDING TO CURRENT ROW", "RANGE UNBOUNDED PRECEDING TO CURRENT ROW", "ROWS 1 PRECEDING TO CURRENT ROW", "Whole partition"], correct: 1, topic: 'Window Functions', explain: "Default is RANGE UNBOUNDED PRECEDING TO CURRENT ROW. With ties in ORDER BY, RANGE groups tied rows together. Classic bug: rows with the same date get the same running total, not sequential." },
-    { id: 'w110', q: "FIRST_VALUE(price) OVER (PARTITION BY customer ORDER BY date) returns what for each row?", options: ["First price ever for that customer", "Current row's price", "Last price", "NULL"], correct: 0, topic: 'Window Functions', explain: "FIRST_VALUE returns the earliest price in the ordered partition. Gotcha: LAST_VALUE with default frame returns the CURRENT row, not the actual last — needs ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING." },
-    { id: 'w111', q: "Why can't you write COUNT(DISTINCT user_id) OVER (ORDER BY date) in most databases?", options: ["Syntax error only", "DISTINCT isn't supported inside window aggregates in SQLite/MySQL/Postgres", "Window functions can't count", "It works — just slowly"], correct: 1, topic: 'Window Functions', explain: "Most databases forbid DISTINCT inside window aggregates. Classic workaround: ROW_NUMBER per user ordered by date, then SUM(CASE WHEN rn=1 THEN 1 ELSE 0 END) OVER (ORDER BY date)." },
-    { id: 'w112', q: "QUALIFY is a clause that some databases added. What does it do?", options: ["Adds filtering on column type", "Filters rows based on window function results (like WHERE does for raw columns)", "Improves performance", "Limits rows"], correct: 1, topic: 'Window Functions', explain: "Snowflake, BigQuery, Teradata support QUALIFY for filtering on window output without a subquery wrapper. SELECT ... QUALIFY ROW_NUMBER() OVER (...) = 1. Elsewhere: wrap in CTE." },
-
-    // === DML (w113-w115) — completely new topic ===
-    { id: 'w113', q: "To update users.tier based on matching rows in subscriptions, which portable patterns exist?", options: ["UPDATE users u JOIN subscriptions s ON ... SET u.tier = s.tier", "UPDATE users SET tier = (SELECT tier FROM subscriptions WHERE user_id = users.id)", "MERGE INTO users USING subscriptions ...", "All of these work somewhere"], correct: 3, topic: 'DML', explain: "MySQL allows UPDATE...JOIN. Postgres prefers UPDATE...FROM. SQL Server + Oracle use MERGE. Correlated subquery in SET works everywhere but can be slow on large tables." },
-    { id: 'w114', q: "DELETE FROM users; (no WHERE) — what happens?", options: ["Error: WHERE required", "Deletes all rows — no warning", "Deletes one row", "Asks for confirmation"], correct: 1, topic: 'DML', explain: "SQL deletes every row with no warning. No confirmation dialog, no error. Always run DELETEs inside a transaction and SELECT first with the same WHERE to confirm the row count." },
-    { id: 'w115', q: "INSERT INTO archive (id, name) SELECT id, name FROM users WHERE active = 0 — what does this do?", options: ["Copies matching rows to archive", "Moves rows (also removes from users)", "Creates a view", "Error — needs VALUES"], correct: 0, topic: 'DML', explain: "INSERT...SELECT copies rows; it does NOT delete from source. To move, combine INSERT+DELETE inside a single transaction so a crash between them can't lose data." },
-
-    // === Constraints (w116-w118) — new topic ===
-    { id: 'w116', q: "Declaring a column as PRIMARY KEY implies which constraints?", options: ["NOT NULL only", "UNIQUE only", "NOT NULL and UNIQUE", "No other constraints"], correct: 2, topic: 'Constraints', explain: "PRIMARY KEY = NOT NULL + UNIQUE + (usually) an automatic index. A table has at most one PRIMARY KEY (though it can be composite), but can have multiple UNIQUE constraints." },
-    { id: 'w117', q: "orders.user_id has FOREIGN KEY → users.id. You DELETE a user that has orders. What happens by default?", options: ["Deletes the user and their orders", "Deletes the user, orders keep the orphan user_id", "Error: cannot delete referenced user", "Sets orders.user_id to NULL"], correct: 2, topic: 'Constraints', explain: "Default behavior is RESTRICT (or NO ACTION) — the DELETE fails if orphans would be created. Change with ON DELETE CASCADE (also delete orders) or SET NULL (nullify user_id)." },
-    { id: 'w118', q: "A column has a UNIQUE constraint. Can you insert multiple NULL values?", options: ["Yes in most DBs — NULL is not equal to NULL", "No, UNIQUE blocks duplicates including NULL", "Only if the column is NOT NULL", "Depends on storage engine only"], correct: 0, topic: 'Constraints', explain: "Most databases (Postgres, SQLite, MySQL, Oracle) allow multiple NULLs under UNIQUE because NULL ≠ NULL. SQL Server allows only ONE NULL. Nasty portability pitfall." },
-
-    // === Set Operations (w119-w120) ===
-    { id: 'w119', q: "UNION vs UNION ALL — which is usually faster and why?", options: ["UNION, fewer rows to process", "UNION ALL, skips the dedup step", "Same performance", "UNION, uses index"], correct: 1, topic: 'Set Operations', explain: "UNION deduplicates (requires a sort or hash). UNION ALL just concatenates streams. If you know there are no duplicates, always use UNION ALL — it's strictly cheaper." },
-    { id: 'w120', q: "Query A returns (1,2,2,3), Query B returns (2,3,3,4). What does A INTERSECT B return?", options: ["(2,3)", "(2,2,3,3)", "(1,4)", "(2,2,3)"], correct: 0, topic: 'Set Operations', explain: "INTERSECT returns DISTINCT values appearing in both sides — like UNION, it deduplicates. INTERSECT ALL (where supported) keeps the minimum count of each dup: (2,3,3)." },
-
-    // === Performance (w121-w123) — new dedicated topic ===
-    { id: 'w121', q: "Your app loops through users and runs SELECT * FROM orders WHERE user_id = ? for each. What is this antipattern called?", options: ["Batch processing", "N+1 query problem", "Cartesian join", "Normalization"], correct: 1, topic: 'Performance', explain: "N+1: 1 query for users + N queries for each user's orders. Fix with one JOIN or WHERE user_id IN (...). Nearly every ORM has this pitfall — eager-loading flags exist for this reason." },
-    { id: 'w122', q: "You have an index on (country, city). Which queries use it efficiently?", options: ["WHERE city = 'Paris'", "WHERE country = 'FR'", "WHERE city = 'Paris' AND country = 'FR'", "Both the second and third"], correct: 3, topic: 'Performance', explain: "Composite indexes are usable from the left-most column onward. country alone ✓. country + city ✓. city alone ✗ (leading column missing). The order in WHERE doesn't matter; the order in the index does." },
-    { id: 'w123', q: "You wrote SELECT * FROM orders, users; orders has 10k rows, users has 5k. How many rows return?", options: ["15,000", "10,000", "5,000", "50,000,000"], correct: 3, topic: 'Performance', explain: "Comma-join without ON/WHERE is a Cartesian product: 10k × 5k = 50 million rows. Forgetting the join condition is a classic production incident — prefer explicit JOIN...ON so missing conditions fail loudly." },
-
-    // === Subquery / CTE pitfalls (w124-w126) ===
-    { id: 'w124', q: "A recursive CTE without a base case or without a terminating condition will:", options: ["Return one row", "Return nothing", "Infinite-loop until the DB aborts it", "Error immediately"], correct: 2, topic: 'Subqueries', explain: "Recursive CTEs need a terminating condition. Without one, some DBs hit a recursion limit and abort (Postgres defaults around 100k rows). Always include a base case AND a depth guard." },
-    { id: 'w125', q: "SELECT name, (SELECT city FROM addresses WHERE user_id = u.id) FROM users u — what if a user has 2 addresses?", options: ["Returns both cities concatenated", "Picks arbitrarily", "Runtime error: scalar subquery returned > 1 row", "Returns the first address"], correct: 2, topic: 'Subqueries', explain: "A scalar subquery must return 0 or 1 row. Multiple rows → runtime error. Fix with LIMIT 1 (arbitrary pick) or aggregate (MIN/MAX/GROUP_CONCAT) to collapse to one value." },
-    { id: 'w126', q: "A non-recursive CTE referenced 3 times in one query — is it computed once or three times?", options: ["Always once (cached)", "Always three times", "Depends on the optimizer: may inline or materialize", "Error"], correct: 2, topic: 'Subqueries', explain: "Postgres < 12 always materialized (compute once). Postgres 12+ inlines by default (3 computations). SQL Server always inlines. Use the MATERIALIZED hint (Postgres) to force caching expensive CTEs." },
-
-    // === GROUP BY gotchas (w127-w128) ===
-    { id: 'w127', q: "SELECT MAX(salary) FROM employees HAVING MAX(salary) > 100000 — is this valid?", options: ["No, HAVING requires GROUP BY", "Yes — the whole table is treated as one implicit group", "Only in MySQL", "Yes but returns nothing"], correct: 1, topic: 'GROUP BY', explain: "With no GROUP BY, the whole table is implicitly one group. HAVING filters that single group. Rarely useful — but technically valid standard SQL." },
-    { id: 'w128', q: "GROUP BY ROLLUP(country, city) adds what to the results?", options: ["Error — invalid syntax", "Subtotal rows per country plus a grand total row", "Just country totals", "Removes duplicates"], correct: 1, topic: 'GROUP BY', explain: "ROLLUP generates hierarchical subtotals: every (country, city) group, plus per-country totals, plus a grand total (all NULLs in group columns). CUBE goes further: every combination of grouping columns." },
-
-    // === NULL Handling deepening (w129-w130) ===
-    { id: 'w129', q: "CASE column WHEN NULL THEN 'missing' ELSE 'present' END — what does this return for NULL values in column?", options: ["'missing'", "'present' (even for NULLs!)", "'missing' always", "Error"], correct: 1, topic: 'NULL Handling', explain: "Simple CASE uses = for comparison, and NULL = NULL is UNKNOWN, not TRUE. Always falls through to ELSE. Use searched CASE: CASE WHEN column IS NULL THEN 'missing' ELSE 'present' END." },
-    { id: 'w130', q: "ORDER BY salary + bonus DESC — bonus is NULL for some rows. How do those rows sort?", options: ["Treated as if bonus = 0", "salary + NULL = NULL, so they cluster at one end", "Error", "Randomly"], correct: 1, topic: 'NULL Handling', explain: "Any arithmetic with NULL yields NULL. Those rows all have NULL totals and cluster at one end (top or bottom depending on DB default). Fix: ORDER BY salary + COALESCE(bonus, 0) DESC." },
-  ];
+  // === WARM UP QUIZ DATA — the bank lives in src/data/warm-up-questions.js (data.js) ===
+  const warmUpQuestions = window.warmUpQuizBank || [];
 
   // Get today's 10 questions (rotates daily)
   const getTodaysWarmUpQuestions = () => {
@@ -10780,7 +10560,6 @@ function SQLQuest() {
     if (!currentUser || isGuest) return;
     const notifs = [];
     const now = new Date();
-    const today = getTodayString();
 
     // 1. Streak ending warning — highest priority when active
     if (streak > 2 && !isDailyCompleted && now.getHours() >= 18) {
@@ -11905,50 +11684,6 @@ Reply in 2–3 sentences, plain text, no headings: first whether the approach wo
 
   const canAccessInterview = (interview) => canStartMock(interview, userProStatus);
   
-  // Study a mistake with AI Tutor
-  const studyMistakeWithAI = (mistake, resultId) => {
-    // One path for studying a mock mistake (2026-09-19): the session that
-    // opens on the query and keeps it in context. The studied-mark below
-    // still records which result the mistake came from.
-    // Mark mistake as studied
-    if (currentUser && resultId) {
-      const userData = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || '{}');
-      const history = userData.interviewHistory || [];
-      const resultIndex = history.findIndex(r => r.id === resultId);
-      if (resultIndex >= 0) {
-        if (!history[resultIndex].studiedMistakes) {
-          history[resultIndex].studiedMistakes = [];
-        }
-        if (!history[resultIndex].studiedMistakes.includes(mistake.questionTitle)) {
-          history[resultIndex].studiedMistakes.push(mistake.questionTitle);
-        }
-        userData.interviewHistory = history;
-        saveUserData(currentUser, userData);
-        setInterviewHistory(history);
-      }
-    }
-    
-    // Navigate to AI Tutor with the mistake
-    setShowInterviewReview(null);
-    if (mistake && mistake.questionType !== 'mcq') { studyTopicWithAI(mistake.questionTitle, mistake); return; }
-    setActiveTab('guide');
-
-    // Find relevant lesson based on concepts
-    const concept = mistake.concepts?.[0] || 'SELECT';
-    const lessonIndex = getAiLessonForTopic(concept);
-    setCurrentAiLesson(lessonIndex);
-    setAiLessonPhase('intro');
-    // MCQ mistakes are prose, not SQL — wrapping an option in a ```sql fence
-    // makes the tutor reason about syntax that was never there.
-    const isMcqMistake = mistake.questionType === 'mcq';
-    const fence = (text) => (isMcqMistake ? text : `\`\`\`sql\n${text}\n\`\`\``);
-    setAiMessages([{
-      role: 'assistant',
-      content: isMcqMistake
-        ? `**You missed this one — let's fix that.**\n\n**Question:** ${mistake.questionTitle}\n\n${mistake.questionDescription?.replace(/\*\*(.*?)\*\*/g, '**$1**')}\n\n**You picked:** ${mistake.userQuery || '(No answer submitted)'}\n\n**Correct answer:** ${mistake.correctSolution}\n\n${mistake.explanation || ''}\n\nThis one is about ${mistake.concepts?.join(', ')}. **Before I go further** — can you say, in your own words, what made the option you picked wrong? Then I'll fill in the gaps.`
-        : `**You missed this one — let's fix that.**\n\n**Question:** ${mistake.questionTitle}\n\n${mistake.questionDescription?.replace(/\*\*(.*?)\*\*/g, '**$1**')}\n\n**Your answer:**\n${fence(mistake.userQuery || '(No answer submitted)')}\n\n**Correct solution:**\n${fence(formatSqlForDisplay(mistake.correctSolution))}\n\n**What went wrong:**\n${(() => { const dx = mistake.diagnosis || mockMistakeDiagnosis({ ...mistake, correct: false }, { diagnose: diagnoseResult, hint: primaryHint, rows: rowDiffSummary }); return mistake.userQuery ? `${dx?.sentence || 'Your result did not match the expected output.'}${dx?.hint ? ` ${dx.hint}` : ''} Compare your answer to the solution — can you spot where they part?` : `You didn't submit an answer. No worries — let's break the solution down so you own this concept.`; })()}\n\nThe solution uses ${mistake.concepts?.join(', ')}. ${mistake.hints?.[0] || ''}\n\n**Before I explain further** — look at the correct solution above. Can you describe in your own words why each part is needed? Give it a try, then I'll fill in the gaps.`
-    }]);
-  };
 
   // Study a topic/concept with AI tutor (for clickable topic badges)
   // Uses a multi-step interactive flow for fast responses and high engagement
@@ -12291,37 +12026,6 @@ CRITICAL RULES:
           : null,
       }
     );
-  };
-
-  // --- Tiny date helpers used by backfillWeeklyReports + a few render
-  // sites that decide week boundaries. Kept local so the inline mirror
-  // cleanup didn't take them down with the rest of the body. Same
-  // semantics as src/utils/weekly-report.js's getIsoWeekStart / formatDate
-  // / entryTs but private here. Don't grow this — if a fourth caller
-  // appears, factor up to a util.
-  const _wrGetWeekStart = (date) => {
-    const d = new Date(date);
-    d.setHours(0, 0, 0, 0);
-    const day = d.getDay();
-    const mondayOffset = day === 0 ? -6 : 1 - day;
-    d.setDate(d.getDate() + mondayOffset);
-    return d;
-  };
-  const _wrGetWeekEnd = (date) => {
-    const start = _wrGetWeekStart(date);
-    const end = new Date(start);
-    end.setDate(end.getDate() + 7);
-    return end;
-  };
-  const _wrFormatDate = (d) => {
-    const dd = new Date(d);
-    return `${dd.getFullYear()}-${String(dd.getMonth() + 1).padStart(2, '0')}-${String(dd.getDate()).padStart(2, '0')}`;
-  };
-  const _wrEntryTs = (e) => {
-    if (!e) return 0;
-    if (e.timestamp) return typeof e.timestamp === 'number' ? e.timestamp : new Date(e.timestamp).getTime();
-    if (e.date) { const d = new Date(e.date); return isNaN(d.getTime()) ? 0 : d.getTime(); }
-    return 0;
   };
 
   // --- Weekly Report (thin closure wrappers around src/utils/weekly-report.js) ---
@@ -13273,6 +12977,9 @@ CRITICAL RULES:
   // The company's skill mix over the check's skills, or null → equal weights.
   const goalMeasureWeightsFor = (company) => {
     if (!company) return null;
+    // Under `healthCheck` the company number is the check's own rule: signed
+    // archetypes only (src/utils/health-check.js); off, today's mirror.
+    if (!companyReadinessAllowed(company, { healthCheck: ftbFlag('healthCheck') })) return null;
     const bank = window.challengesData || challenges || [];
     const w = companySkillWeights({ tags: window.challengeCompanies || {}, challenges: bank, name: company });
     return w.n > 0 ? { n: w.n, weights: w.weights } : null;
@@ -13285,7 +12992,7 @@ CRITICAL RULES:
     if (!rec) return null;
     const ctx = goalMeasureContext();
     const w = goalMeasureWeightsFor(ctx.company);
-    const summary = summarizeScores(rec.scores, w ? w.weights : null);
+    const summary = shownReadinessSummary(rec, { company: ctx.company, weights: w ? w.weights : null, healthCheck: ftbFlag('healthCheck') });
     return {
       stage: 'result', index: 0, correct: [], picked: null,
       result: { overall: summary.overall, weakest: summary.weakest, scores: rec.scores, answered: null },
@@ -13565,6 +13272,14 @@ CRITICAL RULES:
         company: prepTarget.company || null, daysSince: until === null ? null : -until,
       });
       setPrepPreference({ date: null, outcome: { value: outcome, at: new Date().toISOString() } });
+      // The interview debrief (flag interviewDebrief, dark): after a passed or
+      // failed click, one inline card asks what came up. Armed here, with the
+      // date that just came off the record as the browser-local key (never an
+      // event field); src/utils/interview-debrief.js holds the rules.
+      const debriefDone = (() => { try { return localStorage.getItem(DEBRIEF_DONE_KEY); } catch (_) { return null; } })();
+      if (shouldArmDebrief({ flagOn: window.FF?.feature?.('interviewDebrief') === true, outcome, date: prepTarget.date, doneKeys: debriefDone })) {
+        setInterviewDebrief({ key: debriefKey({ outcome, date: prepTarget.date }), outcome, company: prepTarget.company || null, daysSince: until === null ? null : -until });
+      }
     } catch (_) {}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -13603,10 +13318,26 @@ CRITICAL RULES:
       }
       const level = params.get('level');
       const effectiveGoal = intakeGoalForIntent(intent) || goalId;
-      linkGoalRef.current = { goal: effectiveGoal, company: companyFilter || null, level: isIntakeLevel(level) ? level : null, src };
+      // The SQL Interview Health Check (2026-11-25) asks the goal, the role
+      // and the date before its questions; its plan link arrives here with
+      // `src=readiness`, and the record it wrote carries the person's own
+      // answers. They complete the intake the way the intake would, so the
+      // Coach and the countdown start from what the person already said.
+      // Behind `healthCheck` (dark, PR #349): off, the door is today's —
+      // date and role stay null.
+      let checkDate = null;
+      let checkRole = null;
+      if (src === 'readiness' && ftbFlag('healthCheck')) {
+        try {
+          const rec = JSON.parse(localStorage.getItem('sqlquest_readiness_v1') || 'null');
+          if (rec && isValidIntakeDate(rec.date, Date.now())) checkDate = rec.date;
+          if (rec && INTAKE_ROLES.includes(rec.intakeRole)) checkRole = rec.intakeRole;
+        } catch (_) {}
+      }
+      linkGoalRef.current = { goal: effectiveGoal, company: companyFilter || null, level: isIntakeLevel(level) ? level : null, src, date: checkDate, role: checkRole };
       if (companyFilter && !prepTarget.company) setPrepPreference({ company: companyFilter });
       if (!intakeRecord) {
-        const draft = { goal: effectiveGoal, goalSource: 'link', company: effectiveGoal === 'interview' ? (companyFilter || null) : null, level: effectiveGoal === 'interview' && isIntakeLevel(level) ? level : null, date: null, role: null };
+        const draft = { goal: effectiveGoal, goalSource: 'link', company: effectiveGoal === 'interview' ? (companyFilter || null) : null, level: effectiveGoal === 'interview' && isIntakeLevel(level) ? level : null, date: checkDate, role: checkRole };
         let next = nextIntakeStep('goal', effectiveGoal);
         if (next === 'company' && draft.company) next = nextIntakeStep('company', effectiveGoal);
         setIntakeDraft(draft);
@@ -13618,16 +13349,20 @@ CRITICAL RULES:
 
   // Off the start screen, a link goal completes the intake from the link and
   // opens the measure in the overlay; on it, the intake carries the goal.
+  // Under `healthCheck` alone (no `goalMeasure`), the check's plan link lands
+  // its date and role the same way and opens nothing else (linkGoalHandoff).
   useEffect(() => {
     const link = linkGoalRef.current;
-    if (!link || !goalMeasureOn() || !currentUser || !dbReady || isSessionLoading) return;
+    const handoff = linkGoalHandoff({ link, goalMeasure: goalMeasureOn(), healthCheck: ftbFlag('healthCheck') });
+    if (!handoff || !currentUser || !dbReady || isSessionLoading) return;
     if (currentChallenge || goalAsk) return;
-    if (showFirstRunStart || showIntake) return;   // the intake renders there with the goal pre-answered
+    if (showIntake) return;   // the intake renders there with the goal (and the check's date and role) pre-answered
+    if (handoff === 'measure' && showFirstRunStart) return;   // the measure follows the intake on the start screen
     linkGoalRef.current = null;
     if (!intakeRecord) {
-      completeIntake({ goal: link.goal, goalSource: 'link', company: link.company, level: link.level, date: null, role: null });
+      completeIntake({ goal: link.goal, goalSource: 'link', company: link.company, level: link.level, date: link.date || null, role: link.role || null });
     }
-    if (goalMeasureStatus) return;
+    if (handoff !== 'measure' || goalMeasureStatus) return;
     setGoalAsk({ stage: 'measure', source: 'link' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser, dbReady, isSessionLoading, currentChallenge, showFirstRunStart, showIntake, intakeRecord]);
@@ -14459,7 +14194,6 @@ CRITICAL RULES:
     const optionStyle = { background: '#1F222B', border: '1px solid #2A2E38', borderRadius: '6px', color: '#F2F0EA' };
     const hoverOn = e => { e.currentTarget.style.borderColor = '#8A8E99'; };
     const hoverOff = e => { e.currentTarget.style.borderColor = '#2A2E38'; };
-    const goalKey = { interview: 'goalInterview', job: 'goalJob', general: 'goalGeneral' };
     const roleKey = { analyst: 'roleAnalyst', data_scientist: 'roleDataScientist', engineer: 'roleEngineer', product: 'roleProduct', student: 'roleStudent', other: 'roleOther' };
     return (
       <div data-onboarding="first-run-intake" data-intake-step={intakeStep}>
@@ -17751,13 +17485,13 @@ CRITICAL RULES:
   // already in weeklyReports. Idempotent. Safe to call repeatedly on load.
   const backfillWeeklyReports = () => {
     const allTs = [
-      ...(dailyChallengeHistory || []).map(_wrEntryTs),
-      ...(challengeAttempts || []).map(_wrEntryTs),
-      ...(interviewHistory || []).map(_wrEntryTs),
+      ...(dailyChallengeHistory || []).map(weekEntryTs),
+      ...(challengeAttempts || []).map(weekEntryTs),
+      ...(interviewHistory || []).map(weekEntryTs),
     ].filter(t => t > 0);
     if (allTs.length === 0) return;
 
-    const currentWeekStart = _wrGetWeekStart(new Date());
+    const currentWeekStart = getIsoWeekStart(new Date());
     const stored = new Set((weeklyReports || []).map(r => r.weekStart));
     const updated = [...(weeklyReports || [])];
 
@@ -17780,9 +17514,9 @@ CRITICAL RULES:
       milestoneHarvest.push(...ms);
     }
 
-    let cursor = _wrGetWeekStart(new Date(Math.min(...allTs)));
+    let cursor = getIsoWeekStart(new Date(Math.min(...allTs)));
     while (cursor.getTime() < currentWeekStart.getTime()) {
-      const weekStartStr = _wrFormatDate(cursor);
+      const weekStartStr = formatWeekDate(cursor);
       if (!stored.has(weekStartStr)) {
         const prior = updated
           .slice()
@@ -18147,7 +17881,6 @@ CRITICAL RULES:
     
     // Analyze completed interviews
     const completedIds = new Set(interviewHistory.map(h => h.interviewId));
-    const passedIds = new Set(interviewHistory.filter(h => h.passed).map(h => h.interviewId));
     const failedInterviews = interviewHistory.filter(h => !h.passed);
     
     // Focus areas: attempted misses net of correct answers, per concept
@@ -18763,6 +18496,7 @@ CRITICAL RULES:
       // M-01: whatever the plan says — a failed first charge after a trial
       // can leave proStatus false while the invoice is still payable.
       setBillingIssueRecord(userData.billingIssue && typeof userData.billingIssue === 'object' ? userData.billingIssue : null);
+      setProWelcomeRecordState(proWelcomeSeen(userData.proWelcome) ? userData.proWelcome : null);
       if (userData.proStatus === true) {
         const access = resolveProAccess(userData);
         setUserProStatus(access.isPro);
@@ -19402,6 +19136,7 @@ CRITICAL RULES:
         skillLevels: calculateSkillLevelsFromPerformance(),
         solvedIds: solvedChallenges,
         daysLeft: daysUntil(prepTarget.date, Date.now()),
+        isPro,
       });
       if (plan.today.length) ch = bank.find(c => c.id === plan.today[0].id) || null;
     } catch (_) { /* fall through to the curriculum */ }
@@ -19644,12 +19379,6 @@ CRITICAL RULES:
     playSound('click');
   };
   
-  const generateShareText = (result) => {
-    return getShareContent('interview', result).text;
-  };
-  const shareToTwitter = (result) => shareToplatform('twitter', 'interview', result);
-  const shareToLinkedIn = (result) => shareToplatform('linkedin', 'interview', result);
-  const copyShareLink = (result) => shareToplatform('copy', 'interview', result);
 
   // ============ CERTIFICATES ============
   const openCertificateModal = (result) => {
@@ -20390,751 +20119,11 @@ CRITICAL RULES:
   // ============ SHAREABLE ASSETS FUNCTIONS ============
   // Note: showShareModal state is declared at the top with other state variables
   
-  // Generate Progress Card HTML (for social sharing)
-  const generateProgressCardHTML = () => {
-    const completedDays = Object.values(challengeProgress).filter(p => p?.completed).length;
-    const totalScore = Object.values(challengeProgress).reduce((sum, p) => sum + (p?.score || 0), 0);
-    const progressPercent = Math.round((completedDays / 30) * 100);
-    
-    return `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="UTF-8">
-        <meta property="og:title" content="My SQL Quest Progress">
-        <meta property="og:description" content="I've completed ${completedDays}/30 days of the SQL Master Challenge!">
-        <meta property="og:image" content="https://sqlquest.app/og-progress.png">
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { 
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-          }
-          .card {
-            width: 600px;
-            background: linear-gradient(145deg, #1e1e3f 0%, #2d2d5a 100%);
-            border-radius: 24px;
-            padding: 40px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-            border: 2px solid rgba(147, 51, 234, 0.3);
-          }
-          .header {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 30px;
-          }
-          .logo { font-size: 48px; }
-          .title { color: #fff; font-size: 28px; font-weight: 800; }
-          .subtitle { color: #9ca3af; font-size: 14px; }
-          .user-section {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 30px;
-            padding: 20px;
-            background: rgba(147, 51, 234, 0.1);
-            border-radius: 16px;
-            border: 1px solid rgba(147, 51, 234, 0.2);
-          }
-          .avatar {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, #9333ea 0%, #c026d3 100%);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            color: white;
-            font-weight: bold;
-          }
-          .user-info { flex: 1; }
-          .username { color: #fff; font-size: 24px; font-weight: 700; }
-          .level { color: #a855f7; font-size: 14px; }
-          .progress-section { margin-bottom: 30px; }
-          .progress-header {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 12px;
-          }
-          .progress-label { color: #9ca3af; font-size: 14px; }
-          .progress-value { color: #a855f7; font-size: 14px; font-weight: 600; }
-          .progress-bar {
-            height: 12px;
-            background: rgba(255,255,255,0.1);
-            border-radius: 6px;
-            overflow: hidden;
-          }
-          .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #9333ea 0%, #c026d3 50%, #f472b6 100%);
-            border-radius: 6px;
-            width: ${progressPercent}%;
-          }
-          .stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-            margin-bottom: 30px;
-          }
-          .stat {
-            background: rgba(255,255,255,0.05);
-            padding: 20px;
-            border-radius: 16px;
-            text-align: center;
-          }
-          .stat-icon { font-size: 24px; margin-bottom: 8px; }
-          .stat-value { color: #fff; font-size: 28px; font-weight: 800; }
-          .stat-label { color: #9ca3af; font-size: 12px; }
-          .footer {
-            text-align: center;
-            padding-top: 20px;
-            border-top: 1px solid rgba(255,255,255,0.1);
-          }
-          .cta { color: #a855f7; font-size: 16px; font-weight: 600; }
-          .url { color: #6b7280; font-size: 14px; margin-top: 8px; }
-        </style>
-      </head>
-      <body>
-        <div class="card">
-          <div class="header">
-            <div class="logo"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-            <div>
-              <div class="title">SQL Quest</div>
-              <div class="subtitle">30-Day SQL Master Challenge</div>
-            </div>
-          </div>
-          
-          <div class="user-section">
-            <div class="avatar">${(currentUser || 'U')[0].toUpperCase()}</div>
-            <div class="user-info">
-              <div class="username">${currentUser || 'SQL Learner'}</div>
-              <div class="level">Level ${Math.floor(xp / 100) + 1} SQL Developer</div>
-            </div>
-          </div>
-          
-          <div class="progress-section">
-            <div class="progress-header">
-              <span class="progress-label">Challenge Progress</span>
-              <span class="progress-value">${completedDays}/30 Days (${progressPercent}%)</span>
-            </div>
-            <div class="progress-bar">
-              <div class="progress-fill"></div>
-            </div>
-          </div>
-          
-          <div class="stats">
-            <div class="stat">
-              <div class="stat-icon">🔥</div>
-              <div class="stat-value">${streak}</div>
-              <div class="stat-label">Day Streak</div>
-            </div>
-            <div class="stat">
-              <div class="stat-icon">⚡</div>
-              <div class="stat-value">${totalScore}</div>
-              <div class="stat-label">Total XP</div>
-            </div>
-            <div class="stat">
-              <div class="stat-icon">✅</div>
-              <div class="stat-value">${completedDays * 5}</div>
-              <div class="stat-label">Questions Solved</div>
-            </div>
-          </div>
-          
-          <div class="footer">
-            <div class="cta">Join me in learning SQL! 🚀</div>
-            <div class="url">sqlquest.app</div>
-          </div>
-        </div>
-      </body>
-      </html>
-    `;
-  };
 
-  // Generate Day Completion Card
-  const generateDayCompletionCardHTML = (dayNumber) => {
-    const dayData = thirtyDayData.days?.find(d => d.day === dayNumber);
-    const dayProgress = challengeProgress[`day${dayNumber}`];
-    
-    return `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { 
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-          }
-          .card {
-            width: 500px;
-            background: linear-gradient(145deg, #1e1e3f 0%, #2d2d5a 100%);
-            border-radius: 24px;
-            padding: 40px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-            text-align: center;
-            border: 2px solid rgba(34, 197, 94, 0.3);
-          }
-          .celebration { font-size: 64px; margin-bottom: 20px; }
-          .title { color: #22c55e; font-size: 32px; font-weight: 800; margin-bottom: 8px; }
-          .day-title { color: #fff; font-size: 24px; font-weight: 600; margin-bottom: 20px; }
-          .concepts {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 30px;
-          }
-          .concept {
-            background: rgba(147, 51, 234, 0.2);
-            color: #a855f7;
-            padding: 6px 16px;
-            border-radius: 20px;
-            font-size: 14px;
-          }
-          .score-box {
-            background: rgba(34, 197, 94, 0.1);
-            border: 1px solid rgba(34, 197, 94, 0.3);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 30px;
-          }
-          .score-value { color: #22c55e; font-size: 48px; font-weight: 800; }
-          .score-label { color: #9ca3af; font-size: 14px; }
-          .user {
-            color: #fff;
-            font-size: 18px;
-            margin-bottom: 8px;
-          }
-          .footer {
-            color: #6b7280;
-            font-size: 14px;
-          }
-          .brand { color: #a855f7; font-weight: 600; }
-        </style>
-      </head>
-      <body>
-        <div class="card">
-          <div class="celebration">🎉</div>
-          <div class="title">Day ${dayNumber} Complete!</div>
-          <div class="day-title">${dayData?.title || 'SQL Challenge'}</div>
-          <div class="concepts">
-            ${(dayData?.concepts || ['SQL']).map(c => `<span class="concept">${c}</span>`).join('')}
-          </div>
-          <div class="score-box">
-            <div class="score-value">+${dayProgress?.score || 0} XP</div>
-            <div class="score-label">Points Earned</div>
-          </div>
-          <div class="user">${currentUser || 'SQL Learner'}</div>
-          <div class="footer">Learning SQL with <span class="brand">SQL Quest</span></div>
-        </div>
-      </body>
-      </html>
-    `;
-  };
 
-  // Generate Streak Badge
-  const generateStreakBadgeHTML = () => {
-    // Dynamic theming based on streak level
-    const streakTier = streak >= 100 ? 'legendary' : streak >= 30 ? 'master' : streak >= 14 ? 'expert' : streak >= 7 ? 'rising' : 'starter';
-    
-    const themes = {
-      legendary: {
-        emoji: '👑',
-        title: 'LEGENDARY',
-        gradient: 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%)',
-        glow: '#fbbf24',
-        particles: '🌟',
-        bgGradient: 'linear-gradient(135deg, #1a1a2e 0%, #2d1f0f 50%, #1a1a2e 100%)'
-      },
-      master: {
-        emoji: '🏆',
-        title: 'MASTER',
-        gradient: 'linear-gradient(135deg, #a855f7 0%, #9333ea 50%, #7c3aed 100%)',
-        glow: '#a855f7',
-        particles: '✨',
-        bgGradient: 'linear-gradient(135deg, #1a1a2e 0%, #1e1040 50%, #1a1a2e 100%)'
-      },
-      expert: {
-        emoji: '🔥',
-        title: 'ON FIRE',
-        gradient: 'linear-gradient(135deg, #f87171 0%, #ef4444 50%, #dc2626 100%)',
-        glow: '#ef4444',
-        particles: '🔥',
-        bgGradient: 'linear-gradient(135deg, #1a1a2e 0%, #2d1a1a 50%, #1a1a2e 100%)'
-      },
-      rising: {
-        emoji: '⚡',
-        title: 'RISING STAR',
-        gradient: 'linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%)',
-        glow: '#3b82f6',
-        particles: '⚡',
-        bgGradient: 'linear-gradient(135deg, #1a1a2e 0%, #1a2540 50%, #1a1a2e 100%)'
-      },
-      starter: {
-        emoji: '✨',
-        title: 'GETTING STARTED',
-        gradient: 'linear-gradient(135deg, #34d399 0%, #10b981 50%, #059669 100%)',
-        glow: '#10b981',
-        particles: '💫',
-        bgGradient: 'linear-gradient(135deg, #1a1a2e 0%, #1a2e2a 50%, #1a1a2e 100%)'
-      }
-    };
-    
-    const theme = themes[streakTier];
-    const completedDays = Object.values(challengeProgress).filter(p => p?.completed).length;
-    
-    return `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <meta charset="UTF-8">
-        <meta property="og:title" content="${streak} Day Streak on SQL Quest!">
-        <meta property="og:description" content="${currentUser || 'A learner'} is on a ${streak} day streak learning SQL!">
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
-          
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          
-          body { 
-            font-family: 'Inter', sans-serif;
-            background: ${theme.bgGradient};
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-          }
-          
-          /* Animated background particles */
-          .particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            overflow: hidden;
-          }
-          
-          .particle {
-            position: absolute;
-            font-size: 24px;
-            animation: float 6s ease-in-out infinite;
-            opacity: 0.6;
-          }
-          
-          @keyframes float {
-            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
-            10% { opacity: 0.6; }
-            90% { opacity: 0.6; }
-            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
-          }
-          
-          .card {
-            width: 500px;
-            background: linear-gradient(145deg, rgba(30, 30, 63, 0.95) 0%, rgba(45, 45, 90, 0.95) 100%);
-            border-radius: 32px;
-            padding: 48px;
-            box-shadow: 
-              0 0 0 2px rgba(255,255,255,0.1),
-              0 25px 80px rgba(0,0,0,0.5),
-              0 0 100px ${theme.glow}40;
-            text-align: center;
-            position: relative;
-            backdrop-filter: blur(20px);
-          }
-          
-          /* Animated border glow */
-          .card::before {
-            content: '';
-            position: absolute;
-            top: -3px;
-            left: -3px;
-            right: -3px;
-            bottom: -3px;
-            background: ${theme.gradient};
-            border-radius: 34px;
-            z-index: -1;
-            animation: borderGlow 3s ease-in-out infinite;
-          }
-          
-          @keyframes borderGlow {
-            0%, 100% { opacity: 0.7; filter: blur(2px); }
-            50% { opacity: 1; filter: blur(4px); }
-          }
-          
-          .header {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 32px;
-          }
-          
-          .logo { font-size: 32px; }
-          .brand { 
-            font-size: 20px; 
-            font-weight: 700; 
-            color: #fff;
-            letter-spacing: -0.5px;
-          }
-          
-          .badge-container {
-            position: relative;
-            width: 200px;
-            height: 200px;
-            margin: 0 auto 32px;
-          }
-          
-          /* Rotating ring */
-          .ring {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border-radius: 50%;
-            border: 4px solid transparent;
-            border-top-color: ${theme.glow};
-            border-right-color: ${theme.glow}80;
-            animation: spin 3s linear infinite;
-          }
-          
-          @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-          }
-          
-          .badge {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            width: calc(100% - 20px);
-            height: calc(100% - 20px);
-            background: linear-gradient(145deg, #1a1a3a 0%, #252550 100%);
-            border-radius: 50%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 
-              inset 0 4px 20px rgba(0,0,0,0.3),
-              0 0 40px ${theme.glow}30;
-          }
-          
-          .emoji { 
-            font-size: 48px; 
-            margin-bottom: 4px;
-            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
-            animation: bounce 2s ease-in-out infinite;
-          }
-          
-          @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-8px); }
-          }
-          
-          .streak-value { 
-            background: ${theme.gradient};
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            font-size: 56px; 
-            font-weight: 900;
-            line-height: 1;
-            text-shadow: 0 4px 20px ${theme.glow}40;
-          }
-          
-          .streak-label { 
-            color: #9ca3af; 
-            font-size: 14px; 
-            font-weight: 700; 
-            letter-spacing: 3px;
-            margin-top: 4px;
-          }
-          
-          .tier-badge {
-            display: inline-block;
-            background: ${theme.gradient};
-            color: white;
-            padding: 8px 24px;
-            border-radius: 50px;
-            font-size: 14px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            margin-bottom: 24px;
-            box-shadow: 0 4px 20px ${theme.glow}40;
-          }
-          
-          .user-section {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 16px;
-            padding: 20px;
-            background: rgba(255,255,255,0.03);
-            border-radius: 16px;
-            margin-bottom: 24px;
-          }
-          
-          .avatar {
-            width: 48px;
-            height: 48px;
-            background: ${theme.gradient};
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 20px;
-            font-weight: 800;
-            color: white;
-          }
-          
-          .user-info { text-align: left; }
-          .username { color: #fff; font-size: 18px; font-weight: 700; }
-          .user-subtitle { color: #6b7280; font-size: 13px; }
-          
-          .stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            margin-bottom: 24px;
-          }
-          
-          .stat {
-            background: rgba(255,255,255,0.03);
-            padding: 16px 8px;
-            border-radius: 12px;
-          }
-          
-          .stat-value { 
-            color: #fff; 
-            font-size: 24px; 
-            font-weight: 800; 
-          }
-          .stat-label { 
-            color: #6b7280; 
-            font-size: 11px; 
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-          }
-          
-          .footer {
-            padding-top: 20px;
-            border-top: 1px solid rgba(255,255,255,0.1);
-          }
-          
-          .cta { 
-            color: ${theme.glow}; 
-            font-size: 16px; 
-            font-weight: 700;
-            margin-bottom: 8px;
-          }
-          
-          .hashtags { 
-            color: #6b7280; 
-            font-size: 13px; 
-          }
-        </style>
-      </head>
-      <body>
-        <!-- Floating particles -->
-        <div class="particles">
-          <div class="particle" style="left: 8%; animation-delay: 0s; animation-duration: 5s;">${theme.particles}</div>
-          <div class="particle" style="left: 16%; animation-delay: 1s; animation-duration: 6s;">${theme.particles}</div>
-          <div class="particle" style="left: 25%; animation-delay: 2s; animation-duration: 4.5s;">${theme.particles}</div>
-          <div class="particle" style="left: 33%; animation-delay: 0.5s; animation-duration: 5.5s;">${theme.particles}</div>
-          <div class="particle" style="left: 42%; animation-delay: 3s; animation-duration: 7s;">${theme.particles}</div>
-          <div class="particle" style="left: 50%; animation-delay: 1.5s; animation-duration: 4s;">${theme.particles}</div>
-          <div class="particle" style="left: 58%; animation-delay: 2.5s; animation-duration: 6.5s;">${theme.particles}</div>
-          <div class="particle" style="left: 67%; animation-delay: 0.8s; animation-duration: 5.2s;">${theme.particles}</div>
-          <div class="particle" style="left: 75%; animation-delay: 3.5s; animation-duration: 4.8s;">${theme.particles}</div>
-          <div class="particle" style="left: 83%; animation-delay: 1.2s; animation-duration: 6.2s;">${theme.particles}</div>
-          <div class="particle" style="left: 92%; animation-delay: 2.2s; animation-duration: 5.8s;">${theme.particles}</div>
-          <div class="particle" style="left: 100%; animation-delay: 4s; animation-duration: 7.5s;">${theme.particles}</div>
-        </div>
-        
-        <div class="card">
-          <div class="header">
-            <div class="logo"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-            <div class="brand">SQL Quest</div>
-          </div>
-          
-          <div class="badge-container">
-            <div class="ring"></div>
-            <div class="badge">
-              <div class="emoji">${theme.emoji}</div>
-              <div class="streak-value">${streak}</div>
-              <div class="streak-label">DAY STREAK</div>
-            </div>
-          </div>
-          
-          <div class="tier-badge">${theme.title}</div>
-          
-          <div class="user-section">
-            <div class="avatar">${(currentUser || 'U')[0].toUpperCase()}</div>
-            <div class="user-info">
-              <div class="username">${currentUser || 'SQL Learner'}</div>
-              <div class="user-subtitle">Level ${Math.floor(xp / 100) + 1} SQL Developer</div>
-            </div>
-          </div>
-          
-          <div class="stats">
-            <div class="stat">
-              <div class="stat-value">${xp.toLocaleString()}</div>
-              <div class="stat-label">Total XP</div>
-            </div>
-            <div class="stat">
-              <div class="stat-value">${completedDays}</div>
-              <div class="stat-label">Days Done</div>
-            </div>
-            <div class="stat">
-              <div class="stat-value">${solvedChallenges.size}</div>
-              <div class="stat-label">Solved</div>
-            </div>
-          </div>
-          
-          <div class="footer">
-            <div class="cta">Join me in learning SQL! 🚀</div>
-            <div class="hashtags">sqlquest.app | #SQLQuest #${streak}DayStreak</div>
-          </div>
-        </div>
-      </body>
-      </html>
-    `;
-  };
 
-  // Generate Achievement Badge
-  const generateAchievementBadgeHTML = (achievementId) => {
-    const achievements = {
-      'first_query': { icon: '🎯', name: 'First Query', desc: 'Ran your first SQL query' },
-      'perfect_10': { icon: '💯', name: 'Perfect 10', desc: 'Completed 10 challenges' },
-      'week_warrior': { icon: '⚔️', name: 'Week Warrior', desc: '7-day streak achieved' },
-      'sql_master_30': { icon: '🏆', name: 'SQL Master', desc: 'Completed 30-Day Challenge' },
-      'speed_demon': { icon: '⚡', name: 'Speed Demon', desc: 'Solved in under 30 seconds' },
-      'hint_free': { icon: '🧠', name: 'No Hints Needed', desc: 'Perfect score without hints' },
-    };
-    const achievement = achievements[achievementId] || { icon: '🏅', name: 'Achievement', desc: 'Unlocked!' };
-    
-    return `
-      <!DOCTYPE html>
-      <html>
-      <head>
-        <style>
-          @import url('https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&display=swap');
-          * { margin: 0; padding: 0; box-sizing: border-box; }
-          body { 
-            font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          }
-          .badge-card {
-            width: 400px;
-            background: linear-gradient(145deg, #1e1e3f 0%, #2d2d5a 100%);
-            border-radius: 24px;
-            padding: 40px;
-            text-align: center;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-            border: 2px solid rgba(245, 158, 11, 0.4);
-          }
-          .icon { font-size: 80px; margin-bottom: 16px; }
-          .name { color: #f59e0b; font-size: 28px; font-weight: 800; margin-bottom: 8px; }
-          .desc { color: #9ca3af; font-size: 16px; margin-bottom: 24px; }
-          .unlocked {
-            background: rgba(245, 158, 11, 0.1);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            border-radius: 12px;
-            padding: 12px 24px;
-            color: #f59e0b;
-            font-weight: 600;
-            display: inline-block;
-          }
-          .user { color: #fff; font-size: 18px; margin-top: 20px; }
-          .brand { color: #6b7280; font-size: 14px; margin-top: 8px; }
-        </style>
-      </head>
-      <body>
-        <div class="badge-card">
-          <div class="icon">${achievement.icon}</div>
-          <div class="name">${achievement.name}</div>
-          <div class="desc">${achievement.desc}</div>
-          <div class="unlocked">✓ Achievement Unlocked</div>
-          <div class="user">${currentUser || 'SQL Learner'}</div>
-          <div class="brand">SQL Quest</div>
-        </div>
-      </body>
-      </html>
-    `;
-  };
 
-  // Download shareable card as HTML
-  const downloadShareCard = (type, data = null) => {
-    let html, filename;
-    
-    switch(type) {
-      case 'progress':
-        html = generateProgressCardHTML();
-        filename = 'SQL_Quest_Progress.html';
-        break;
-      case 'day':
-        html = generateDayCompletionCardHTML(data || currentChallengeDay?.day || 1);
-        filename = `SQL_Quest_Day_${data || currentChallengeDay?.day || 1}_Complete.html`;
-        break;
-      case 'streak':
-        html = generateStreakBadgeHTML();
-        filename = `SQL_Quest_${streak}_Day_Streak.html`;
-        break;
-      case 'achievement':
-        html = generateAchievementBadgeHTML(data || 'first_query');
-        filename = `SQL_Quest_Achievement_${data || 'badge'}.html`;
-        break;
-      case 'certificate':
-        html = generate30DayCertificateHTML();
-        filename = 'SQL_Quest_30_Day_Certificate.html';
-        break;
-      default:
-        html = generateProgressCardHTML();
-        filename = 'SQL_Quest_Share.html';
-    }
-    
-    const blob = new Blob([html], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    playSound('success');
-  };
 
-  // Copy share text to clipboard
-  const copyShareText = (type) => {
-    const content = getShareContent(type === 'progress' ? 'general' : type, 
-      type === 'day' ? { day: currentChallengeDay?.day, title: currentChallengeDay?.concepts?.join(', ') } : null
-    );
-    navigator.clipboard.writeText(content.text);
-    playSound('click');
-    alert('Share text copied to clipboard!');
-  };
 
   // ============ GUEST MODE FUNCTIONS ============
   // Which guest identity this browser already holds, if it is worth resuming:
@@ -21253,6 +20242,8 @@ CRITICAL RULES:
     setProExpiry(null);
     setProAutoRenew(false);
     setBillingIssueRecord(null);
+    setProWelcomeRecordState(null);
+    setProWelcome(null);
     setShowAuth(false);
     suppressSoundsRef.current = false;
     if (preserveFoundationResume && resumeLessonId) {
@@ -22081,6 +21072,8 @@ CRITICAL RULES:
     setProExpiry(null);
     setProAutoRenew(false);
     setBillingIssueRecord(null);
+    setProWelcomeRecordState(null);
+    setProWelcome(null);
     // Reset performance tracking
     setChallengeAttempts([]);
     setDailyChallengeHistory([]);
@@ -22674,21 +21667,6 @@ Adapt based on this student's level — but ALWAYS stay direct and code-first:`;
     try { localStorage.setItem('sqlquest_ticket_log', JSON.stringify(ticketLog)); } catch (_) {}
   }, [ticketLog]);
   
-  // Get skill level for a topic (for display)
-  const getSkillLevel = (skillName) => {
-    const skill = skillMastery[skillName];
-    if (!skill) return { level: 1, stars: '⭐', label: 'Novice' };
-    
-    const labels = ['Novice', 'Beginner', 'Intermediate', 'Advanced', 'Master'];
-    const stars = '⭐'.repeat(skill.level);
-    
-    return {
-      level: skill.level,
-      stars,
-      label: labels[skill.level - 1] || 'Novice',
-      successRate: skill.totalAttempts > 0 ? Math.round((skill.correctCount / skill.totalAttempts) * 100) : 0
-    };
-  };
 
   const callAI = async (messages, systemPrompt, phase = null) => {
     // AI is available for both logged-in users and guests
@@ -22771,13 +21749,17 @@ Do NOT force the sector if the user asks a generic question (e.g. "what does GRO
         localStorage.setItem('sqlquest_ai_daily', JSON.stringify({ date: today, used: data.used, plan: data.plan }));
 
         if (data.plan === 'guest') {
-          // Guest hit limit — prompt sign-up for more calls. Tournament arm B
-          // holds it while the ladder runs (walk fix B1); the message says it.
+          // Guest hit limit — prompt sign-up for more calls. Through
+          // triggerSignupPrompt so the ask is counted (`signup_prompt_shown
+          // {promptReason:'ai_limit'}`); until 2026-11-27 it opened the modal
+          // directly, with no event, under the "You're on fire!" copy — shown
+          // to a stuck guest with 0 solves (A3, docs/reads/errors-2026-11-27.md).
+          // The ai_limit title/body is dark behind `aiLimitAskCopy`; for a guest
+          // the modal opens exactly as before, only the event is new.
+          // Tournament arm B holds it while the ladder runs (walk fix B1); the
+          // held ask is released through triggerSignupPrompt too.
           if (pathUi.holdSignupAsks) pathHeldSignupRef.current = 'ai_limit';
-          else {
-            setSignupPromptReason('ai_limit');
-            setShowSignupPrompt(true);
-          }
+          else triggerSignupPrompt('ai_limit');
           return `**AI Limit Reached**\n\nCreate a free account to get ${TUTOR_FREE_DAILY_LIMIT} AI tutor calls per day!`;
         }
         if (data.plan === 'free') {
@@ -22820,27 +21802,6 @@ Do NOT force the sector if the user asks a generic question (e.g. "what does GRO
     }
   };
 
-  // Save API key handler
-  const saveApiKey = (key, provider = null) => {
-    if (key && (key.startsWith('sk-ant-') || key.startsWith('sk-'))) {
-      // Auto-detect provider from key format
-      const detectedProvider = key.startsWith('sk-ant-') ? 'claude' : 'openai';
-      const finalProvider = provider || detectedProvider;
-      
-      setApiKey(key);
-      setAiProvider(finalProvider);
-      setUseAI(true);
-      localStorage.setItem('sqlquest_api_key', key);
-      localStorage.setItem('sqlquest_ai_provider', finalProvider);
-      setShowApiKeyModal(false);
-    } else if (key === '') {
-      setApiKey('');
-      setUseAI(false);
-      localStorage.removeItem('sqlquest_api_key');
-      localStorage.removeItem('sqlquest_ai_provider');
-      setShowApiKeyModal(false);
-    }
-  };
 
 
   // Load pre-written lesson content from external file
@@ -23280,10 +22241,6 @@ If correct: confirm the key insight in 1 sentence. If wrong: explain the core id
   };
 
   const generateStudyResponse = async (userMessage, topic) => {
-    // Get the initial explanation that was shown to the user
-    const initialExplanation = aiMessages.length > 0 && aiMessages[0].role === 'assistant' 
-      ? aiMessages[0].content 
-      : '';
     
     // Build the system prompt for study mode — keep responses SHORT for fast interaction
     const studySystemPrompt = `You are a sharp, direct SQL tutor helping a student master "${topic}".
@@ -23553,11 +22510,6 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
       }
       // Mastery fallback: count user messages in mastery phase. If 2+ attempts without [RESULT:mastery], auto-complete
       if (newPhase === 'mastery' && !isResultMastery) {
-        const masteryUserMsgs = aiMessages.filter((m, i) => {
-          // Count user messages that came after the mastery phase started
-          // We check messages after the last phase transition to mastery
-          return m.role === 'user';
-        });
         // Find how many user messages occurred during mastery by checking from the end
         let masteryAttempts = 0;
         for (let i = aiMessages.length - 1; i >= 0; i--) {
@@ -23886,75 +22838,6 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     }
   };
 
-  // Submit exercise answer
-  const submitExercise = () => {
-    if (!query.trim() || !db) return;
-    
-    const lesson = aiLessons[currentAiLesson];
-    const currentExercise = lesson.exercises[exerciseIndex];
-    
-    try {
-      // Run user's query
-      const userResult = db.exec(query);
-
-      // Run expected query
-      const expectedResult = db.exec(currentExercise.sql);
-
-      // Compare results (order counts only if the solution has ORDER BY)
-      const isCorrect = resultsMatch(
-        userResult.length > 0 ? userResult[0].values : [],
-        expectedResult.length > 0 ? expectedResult[0].values : [],
-        currentExercise.sql,
-        expectedResult.length > 0 ? expectedResult[0].columns : []
-      );
-      
-      setAiUserResult(userResult.length > 0 
-        ? { columns: userResult[0].columns, rows: userResult[0].values, error: null }
-        : { columns: [], rows: [], error: null });
-      setResults(userResult.length > 0 
-        ? { columns: userResult[0].columns, rows: userResult[0].values, error: null }
-        : { columns: [], rows: [], error: null });
-      setShowAiComparison(true);
-      setExerciseAttempted(true);
-      
-      if (isCorrect) {
-        const newCorrect = exerciseCorrect + 1;
-        setExerciseCorrect(newCorrect);
-        addToHistory(query, true, 'ai-exercise');
-        
-        // Check if all exercises complete
-        if (exerciseIndex >= 4) {
-          // All 5 exercises done!
-          setXP(prev => prev + 250);
-          setCompletedAiLessons(prev => new Set([...prev, lesson.id]));
-          setAiLessonCompletions(prev => ({ ...prev, [lesson.id]: new Date().toISOString() }));
-          addToHistory(`Completed AI Lesson: ${lesson.title}`, true, 'ai-learning');
-          setAiLessonPhase('complete');
-          
-          // Add congratulation message
-          setAiMessages(prev => [...prev, { 
-            role: "assistant", 
-            content: `🎉 CONGRATULATIONS! You've completed all 5 exercises perfectly!\n\nYou've mastered "${lesson.title}" and earned 250 XP!\n\n${currentAiLesson < aiLessons.length - 1 ? "Ready for the next lesson? Click 'Next Lesson' to continue your SQL journey!" : "Amazing! You've completed all lessons in SQL Quest!"}`
-          }]);
-        } else {
-          // Move to next exercise
-          setExerciseIndex(prev => prev + 1);
-          setExerciseAttempted(false);
-          setQuery('');
-          setAiUserResult({ columns: [], rows: [], error: null });
-          setResults({ columns: [], rows: [], error: null });
-          setShowAiComparison(false);
-        }
-      } else {
-        addToHistory(query, false, 'ai-exercise');
-      }
-    } catch (err) {
-      setResults({ columns: [], rows: [], error: err.message });
-      setAiUserResult({ columns: [], rows: [], error: err.message });
-      setShowAiComparison(true);
-      addToHistory(query, false, 'ai-exercise');
-    }
-  };
 
   useEffect(() => {
     const initSQL = async () => {
@@ -24077,16 +22960,6 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   const stateLoadedTables = (challenge) => challengeTablePlan(challenge, publicDatasets)
     .flatMap(step => step.tables || Object.keys(publicDatasets[step.dataset]?.tables || {}));
 
-  const selectDataset = (key) => {
-    setCurrentDataset(key);
-    if (db) {
-      loadDataset(db, key);
-      const newUsed = new Set([...datasetsUsed, key]);
-      setDatasetsUsed(newUsed);
-      if (newUsed.size >= 3 && !unlockedAchievements.has('data_explorer')) unlockAchievement('data_explorer');
-    }
-    setQuery(''); setResults({ columns: [], rows: [], error: null });
-  };
 
   const unlockAchievement = (id) => {
     if (unlockedAchievements.has(id)) return;
@@ -24259,7 +23132,6 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
 
     // Weekend warrior (check if practiced on both Sat and Sun this week)
     const today = new Date();
-    const dayOfWeek = today.getDay();
     if (loginCalendar && !unlockedAchievements.has('weekend_warrior')) {
       // Check last 7 days for both Saturday (6) and Sunday (0)
       const lastWeekDates = [];
@@ -24454,142 +23326,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     };
   };
 
-  const runQuery = (customQuery, context = 'practice') => {
-    const q = customQuery || query;
-    if (!db || !q.trim()) return null;
-    try {
-      // Challenges whose ANSWER mutates data (INSERT/UPDATE/DELETE) must start
-      // from a clean dataset on every run. loadDataset only runs when a
-      // challenge is opened, so without this a correct UPDATE grades right the
-      // first time and wrong the second: the rows it targeted no longer match.
-      // Verified in the live engine — `UPDATE ... RETURNING id` returned [1,2]
-      // then [] on an immediate re-run. Opt-in per challenge so the free
-      // sandbox keeps its build-up-state behaviour.
-      if (currentChallenge?.mutates && currentChallenge?.dataset) {
-        loadChallengeDatasets(db, currentChallenge);
-      }
-      const result = db.exec(q);
-      setResults(result.length ? { columns: result[0].columns, rows: result[0].values, error: null, smartError: null } : { columns: [], rows: [], error: null, smartError: null });
-      setQueryCount(prev => {
-        const newCount = prev + 1;
-        if (!unlockedAchievements.has('first_query')) unlockAchievement('first_query');
-        if (newCount >= 50 && !unlockedAchievements.has('query_50')) unlockAchievement('query_50');
-        if (newCount >= 100 && !unlockedAchievements.has('query_100')) unlockAchievement('query_100');
-        if (newCount >= 250 && !unlockedAchievements.has('query_250')) unlockAchievement('query_250');
-        if (newCount >= 500 && !unlockedAchievements.has('query_500')) unlockAchievement('query_500');
-        return newCount;
-      });
-      if (q.toLowerCase().includes('group by') && q.toLowerCase().includes('having') && !unlockedAchievements.has('analyst')) unlockAchievement('analyst');
 
-      // Track JOIN usage for join_master achievement
-      const qLower = q.toLowerCase();
-      if (qLower.includes(' join ')) {
-        const joinCount = (parseInt(localStorage.getItem('sqlquest_join_count') || '0')) + 1;
-        localStorage.setItem('sqlquest_join_count', joinCount.toString());
-        if (joinCount >= 20 && !unlockedAchievements.has('join_master')) unlockAchievement('join_master');
-      }
-
-      // Track subquery usage for subquery_ninja achievement
-      if (qLower.includes('select') && (qLower.match(/select/g) || []).length >= 2) {
-        const subqueryCount = (parseInt(localStorage.getItem('sqlquest_subquery_count') || '0')) + 1;
-        localStorage.setItem('sqlquest_subquery_count', subqueryCount.toString());
-        if (subqueryCount >= 10 && !unlockedAchievements.has('subquery_ninja')) unlockAchievement('subquery_ninja');
-      }
-
-      // === SQL Mastery achievements (inline) ===
-      // Track aggregate functions used
-      const aggFuncs = ['count(', 'sum(', 'avg(', 'min(', 'max('];
-      const usedAggs = JSON.parse(localStorage.getItem('sqlquest_agg_funcs') || '[]');
-      aggFuncs.forEach(fn => { if (qLower.includes(fn) && !usedAggs.includes(fn)) usedAggs.push(fn); });
-      localStorage.setItem('sqlquest_agg_funcs', JSON.stringify(usedAggs));
-      if (usedAggs.length >= 5 && !unlockedAchievements.has('aggregate_ace')) unlockAchievement('aggregate_ace');
-
-      // Window function
-      if (qLower.includes(' over(') || qLower.includes(' over (')) {
-        if (!unlockedAchievements.has('window_watcher')) unlockAchievement('window_watcher');
-      }
-
-      // CTE
-      if (qLower.trimStart().startsWith('with ') && qLower.includes(' as ') && qLower.includes('select')) {
-        if (!unlockedAchievements.has('cte_craftsman')) unlockAchievement('cte_craftsman');
-      }
-
-      // CASE WHEN
-      if (qLower.includes('case') && qLower.includes('when') && qLower.includes('then')) {
-        if (!unlockedAchievements.has('case_closed')) unlockAchievement('case_closed');
-      }
-
-      // UNION
-      if (qLower.includes(' union ')) {
-        if (!unlockedAchievements.has('union_builder')) unlockAchievement('union_builder');
-      }
-
-      // Nested queries (3+ SELECT levels)
-      if ((qLower.match(/select/g) || []).length >= 4) {
-        if (!unlockedAchievements.has('nested_master')) unlockAchievement('nested_master');
-      }
-
-      // Multi-join (3+ JOINs in one query)
-      const joinMatches = qLower.match(/\bjoin\b/g) || [];
-      if (joinMatches.length >= 3 && !unlockedAchievements.has('multi_join')) unlockAchievement('multi_join');
-
-      // Schema inspection
-      if (qLower.includes('.tables') || qLower.includes('pragma table_info') || qLower.includes('pragma_table_info') || qLower.includes('sqlite_master')) {
-        if (!unlockedAchievements.has('schema_sleuth')) unlockAchievement('schema_sleuth');
-      }
-
-      // Track tables queried for table_tourist
-      const tableMatches = qLower.match(/\bfrom\s+(\w+)/g) || [];
-      const queriedTables = JSON.parse(localStorage.getItem('sqlquest_queried_tables') || '[]');
-      tableMatches.forEach(m => { const t = m.replace(/^from\s+/, '').trim(); if (!queriedTables.includes(t)) queriedTables.push(t); });
-      localStorage.setItem('sqlquest_queried_tables', JSON.stringify(queriedTables));
-      if (queriedTables.length >= 10 && !unlockedAchievements.has('table_tourist')) unlockAchievement('table_tourist');
-
-      // Midnight grinder (midnight to 5am)
-      const runHour = new Date().getHours();
-      if (runHour >= 0 && runHour < 5 && !unlockedAchievements.has('midnight_grind')) unlockAchievement('midnight_grind');
-
-      // Marathon session tracking
-      if (!window._sqlquestSessionStart) window._sqlquestSessionStart = Date.now();
-      const sessionMinutes = (Date.now() - window._sqlquestSessionStart) / 60000;
-      if (sessionMinutes >= 60 && !unlockedAchievements.has('marathon_session')) unlockAchievement('marathon_session');
-      
-      addToHistory(q, true, context);
-      return { success: true, result };
-    } catch (err) {
-      const smartError = analyzeQueryError(err.message, q);
-      setResults({ columns: [], rows: [], error: err.message, smartError });
-      addToHistory(q, false, context);
-      // Track error count for battle_scarred achievement
-      const errorCount = (parseInt(localStorage.getItem('sqlquest_error_count') || '0')) + 1;
-      localStorage.setItem('sqlquest_error_count', errorCount.toString());
-      if (errorCount >= 50 && !unlockedAchievements.has('error_50')) unlockAchievement('error_50');
-      return { success: false, error: err.message, smartError };
-    }
-  };
-
-  const handleCSVUpload = (e) => {
-    const file = e.target.files?.[0];
-    if (!file || !db) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      try {
-        const lines = ev.target.result.split('\n').filter(l => l.trim());
-        const headers = lines[0].split(',').map(h => h.trim().replace(/[^a-zA-Z0-9_]/g, '_').toLowerCase());
-        const data = lines.slice(1).map(line => { const vals = []; let cur = '', inQ = false; for (const c of line) { if (c === '"') inQ = !inQ; else if (c === ',' && !inQ) { vals.push(cur.trim()); cur = ''; } else cur += c; } vals.push(cur.trim()); return vals; });
-        const tableName = file.name.replace(/\.csv$/i, '').replace(/[^a-zA-Z0-9_]/g, '_').toLowerCase();
-        db.run(`DROP TABLE IF EXISTS ${tableName}`);
-        db.run(`CREATE TABLE ${tableName} (${headers.map(h => `${h} TEXT`).join(', ')})`);
-        const ph = headers.map(() => '?').join(', ');
-        data.forEach(row => { if (row.length === headers.length) db.run(`INSERT INTO ${tableName} VALUES (${ph})`, row); });
-        setCustomTables(prev => ({ ...prev, [tableName]: { columns: headers, rowCount: data.length } }));
-        setQuery(`SELECT * FROM ${tableName} LIMIT 10`);
-        if (!unlockedAchievements.has('csv_master')) unlockAchievement('csv_master');
-        alert(`✅ Uploaded "${tableName}" with ${data.length} rows!`);
-      } catch (err) { alert('CSV Error: ' + err.message); }
-    };
-    reader.readAsText(file);
-  };
 
   // Daily Challenge functions
   const openDailyChallenge = () => {
@@ -24599,6 +23336,14 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     const challenge = getTodaysChallenge(difficultyToUse);
     if (!challenge || !db) return;
     setShowDailyChallenge(true);
+    // The daily's own events (2026-11-27, metric daily_challenge_use):
+    // `date` is the daily's own day (11:00 GMT+3 reset), `difficulty` the
+    // tier it opens on, `state` fresh | resumed | done.
+    trackActivationEvent('daily_challenge_opened', {
+      date: todayString,
+      difficulty: difficultyToUse || null,
+      state: isDailyCompleted ? 'done' : savedProgress ? 'resumed' : 'fresh',
+    });
     
     if (isDailyCompleted) {
       // Already completed - show completion screen
@@ -24677,6 +23422,13 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
       );
 
       if (dailyCorrect) {
+        // The core SQL is right (the warm-up and insight steps are not the
+        // solve). `practice`: today's daily was already completed.
+        trackActivationEvent('daily_challenge_solved', {
+          date: todayString,
+          difficulty: activeDailyDifficulty || null,
+          practice: isDailyCompleted || isDailyPracticeMode,
+        });
         setDailyChallengeStatus('success');
         setCoreCompleted(true);
         // Stop timer immediately when correct answer is submitted
@@ -24782,13 +23534,16 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // 2026-11-26 the gate walled every set past three, so this was implied;
     // now a topical set opens past three and the banner carries on into it
     // once the first three are done, instead of showing no button.
-    const firstThree = ftbFlag('companySetGate') ? companySetFreeIds(scoped) : null;
+    const firstThree = ftbFlag('companySetGate') ? companySetFreeIds(scoped, companyFilter) : null;
     return (firstThree && pickNextChallenge(scoped, c => firstThree.has(c.id) && opens(c)))
       || pickNextChallenge(scoped, opens);
   };
 
   // The free three of a company's set under `companySetGate`, else null —
   // callers fall back to "everything not Hard-locked", today's meaning.
+  // From 2026-12-04 they are the first three of the set AUTHORED for the
+  // company (companySetFreeIds with the company): Revolut 300/301/303, not
+  // 275/277/300 from Capital One's ledger.
   //
   // 2026-09-20 (founder QA round 5, item 5): the gate only applies where the
   // set was AUTHORED for that company — a signed archetype member (today
@@ -24812,7 +23567,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   );
   const companyGateFreeIds = () => (
     ftbFlag('companySetGate') && companyFilter && !isPro && companyHasAuthoredSet(companyFilter)
-      ? companySetFreeIds(companyScopedChallenges())
+      ? companySetFreeIds(companyScopedChallenges(), companyFilter)
       : null
   );
 
@@ -24989,6 +23744,14 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
         hardCount: challenges.filter(c => c.difficulty === 'Hard' && !c.freePreview).length,
         mockTitle: companyMockTitle(deadlineCompany),
       });
+      // 2026-11-29 (`companyMilestoneCopy`, founder's go): at 6 solves a
+      // person with a company plan target is told how much of THAT set is
+      // done and what of it is Pro. Null otherwise: today's modal.
+      let companyCopy = null;
+      try {
+        const target = ftbFlag('companyMilestoneCopy') && prepTarget?.company ? findPlanTarget(prepTarget.company, challenges, window.challengeCompanies || {}, mockInterviews) : null;
+        companyCopy = milestoneCompanyCopy({ flagOn: !!target, tier, target, bank: challenges, solvedIds: solvedChallenges, quotaOn: freeQuotaOn(), quota: FREE_SOLVE_QUOTA, companyGateOn: ftbFlag('companySetGate'), mockTitle: target?.kind === TARGET_KIND.ARCHETYPE ? companyMockTitle(target.company) : null, lang });
+      } catch (_) { companyCopy = null; }
       const milestoneReason = {
         type: 'milestone_solves',
         solvedCount: n,
@@ -24996,6 +23759,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
         // genuinely new prompt from one that was always going to fire.
         staleProRecovered: userProStatus && !proLiveForOffer,
         ...(deadline ? { deadline } : {}),
+        ...(companyCopy ? { companyCopy } : {}),
       };
       // Founder's plan, item 1 (2026-09-12): the ask arrives WITH the sixth
       // solve — same render as "Accepted" — but after the celebration has
@@ -25568,15 +24332,6 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     openChallenge(starter);
   };
 
-  const selectFirstRunGoal = (goalId) => {
-    setFirstRunGoal(goalId);
-    const track = firstRunLevel ? getFirstRunTrack(goalId, firstRunLevel) : null;
-    if (track) setFirstRunTrack(track.trackId);
-    try {
-      localStorage.setItem(FIRST_RUN_GOAL_KEY, goalId);
-      if (track) localStorage.setItem(FIRST_RUN_TRACK_KEY, track.trackId);
-    } catch (_) { /* ignore */ }
-  };
 
   const getFirstRunTrack = (goalId = firstRunGoal || 'zero', levelId = firstRunLevel || 'brand-new') => {
     const normalizedGoal = FIRST_RUN_PATHS[goalId] ? goalId : 'zero';
@@ -26613,7 +25368,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       flagOn: fbFlag('day2'), sessionRec: fbSessionRef.current,
       askedAt: (() => { try { return localStorage.getItem(FBP_DAY2_KEY); } catch (_) { return 'unreadable'; } })(),
       solvedCount: solvedChallenges.size, inTimedMock: fbInTimedMock(), challengeOpen: !!currentChallenge,
-      overlayOpen: !!(fbPrompt || showProModal || showFeedback || goalAsk || showIntake),
+      overlayOpen: !!(fbPrompt || showProModal || showFeedback || goalAsk || showIntake || interviewDebrief),
     });
     if (!ok) return;
     try { localStorage.setItem(FBP_DAY2_KEY, new Date().toISOString()); } catch (_) {}
@@ -27369,7 +26124,9 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       // Surface the SQL error through the diagnostic layer so users get
       // translated, actionable guidance instead of raw SQLite error text.
       try {
-        const errDiagnosis = (err && err.stateDiagnosis) || diagnoseResult(null, null, err.message);
+        // `dialectFunctionHints` (dark, A3 2026-11-30): a function from another
+        // engine (YEAR, DATEDIFF, DATE_TRUNC…) gets its SQLite form as the hint.
+        const errDiagnosis = (err && err.stateDiagnosis) || diagnoseResult(null, null, err.message, ftbFlag('dialectFunctionHints') ? { functionHints: true } : undefined);
         setChallengeDiagnosis(errDiagnosis);
         setDiagnosisCollapsed(false); // expand fresh diagnosis so user sees it
         // Error patterns (P1): a query that did not run is a habit too.
@@ -27559,6 +26316,103 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     setTimeout(() => openChallenge(target, { fromDeepLink: true }), 100);
     pendingChallengeRef.current = null; // consume once
   }, [isSessionLoading, currentUser]);
+  // ?pilot=<CODE> — a pilot seat code (2026-12-01, flag `pilotCodes`, dark).
+  // An institution's people get Pro for the code's term while it has seats
+  // (docs/plans/pilot-codes.md). The code is read at the first render, kept
+  // in localStorage and taken off the URL, so it survives creating an
+  // account or signing in; the resolver below follows the deep-link rule —
+  // a cold visitor gets guest mode and the effect RETURNS, a guest is asked
+  // for an account (or a sign-in), a registered account redeems through
+  // supabase/functions/redeem-pilot-code (the server grants; the client only
+  // shows what it answered). Pure half src/utils/pilot-code.js; guards
+  // tests/pilot-code.test.js. Above the early returns, like every hook.
+  const pilotCodesOn = window.FF?.feature?.('pilotCodes') === true;
+  const pilotLinkCodeRef = useRef((() => {
+    if (typeof window === 'undefined') return null;
+    return readPilotParam(window.location.search);
+  })());
+  // Whether this load came by the link (then the mount path left guest mode
+  // to this resolver — hasDeepLink); a code kept from an earlier visit waits.
+  const pilotFromLinkRef = useRef(pilotCodesOn && !!pilotLinkCodeRef.current);
+  const [pilotPending, setPilotPending] = useState(() => {
+    try { return readPendingPilot(localStorage, Date.now()); } catch (_) { return null; }
+  });
+  const [pilotNotice, setPilotNotice] = useState(null);
+  const pilotInFlightRef = useRef(false);
+  const pilotGuestStartedRef = useRef(false);
+  const pilotAskedRef = useRef(false);
+  useEffect(() => {
+    const code = pilotLinkCodeRef.current;
+    pilotLinkCodeRef.current = null;
+    if (!pilotCodesOn || !code) return;
+    try {
+      savePendingPilot(localStorage, code, Date.now());
+      window.history.replaceState({}, document.title, window.location.pathname + stripPilotParam(window.location.search) + window.location.hash);
+      setPilotPending(readPendingPilot(localStorage, Date.now()));
+    } catch (_) { /* private mode: nothing kept, nothing redeemed */ }
+    // Never the code itself: the code is the key to the seats.
+    trackActivationEvent('pilot_link_opened', {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const action = pilotAction({
+      flagOn: pilotCodesOn,
+      pending: pilotPending,
+      waitForSession: shouldWaitForSession({ isSessionLoading, currentUser, storage: typeof localStorage !== 'undefined' ? localStorage : null }),
+      currentUser,
+      isGuest,
+      inFlight: pilotInFlightRef.current,
+      fromLink: pilotFromLinkRef.current,
+    });
+    if (action === 'start_guest') {
+      if (!pilotGuestStartedRef.current) {
+        pilotGuestStartedRef.current = true;
+        startGuestMode();
+      }
+      return;
+    }
+    if (action === 'ask_account') {
+      if (!pilotAskedRef.current) {
+        pilotAskedRef.current = true;
+        setPilotNotice({ ...pilotResultLine({ ok: false, reason: 'account_required' }, getCurrentLang()), reason: 'account_required' });
+        // Tournament arm B holds every automatic sign-up ask while its ladder
+        // runs (walk fix B1) and releases it through triggerSignupPrompt; the
+        // line above still offers both ways to an account meanwhile.
+        if (pathUi.holdSignupAsks) pathHeldSignupRef.current = 'pilot';
+        else triggerSignupPrompt('pilot');
+      }
+      return;
+    }
+    if (action !== 'redeem') return;
+    pilotInFlightRef.current = true;
+    const username = currentUser;
+    const code = pilotPending.code;
+    (async () => {
+      const result = await redeemPilotCode({
+        fetchImpl: window.fetch.bind(window),
+        endpoint: `${window.SUPABASE_URL}/functions/v1/redeem-pilot-code`,
+        anonKey: window.SUPABASE_ANON_KEY,
+        code,
+        username,
+        token: sessionTokenFor(username),
+      });
+      pilotInFlightRef.current = false;
+      if (result.ok) {
+        // What the server wrote, shown now; the next load reads it back.
+        setUserProStatus(true);
+        setProType('pilot');
+        setProExpiry(result.proExpiry);
+        setProAutoRenew(false);
+      } else {
+        trackActivationEvent('pilot_redeem_failed', { reason: result.reason });
+      }
+      setPilotNotice({ ...pilotResultLine(result, getCurrentLang()), reason: result.ok ? 'ok' : result.reason });
+      if (isFinalPilotResult(result)) {
+        try { clearPendingPilot(localStorage); } catch (_) {}
+        setPilotPending(null);
+      }
+    })();
+  }, [pilotCodesOn, pilotPending, isSessionLoading, currentUser, isGuest]);
   // ?interview=<id> deep-link resolver (parked by the mount effect, same
   // pattern as ?challenge=). Lands on the Interview tab and hands the mock to
   // startInterview, which applies the Pro gate exactly as the card's Start
@@ -27835,6 +26689,11 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       setVerifyState('notfound');
     }
   };
+  // proWelcomeStep: the payment-return poll owns this load's welcome (so the
+  // no-param path below never shows it a second time), and the checkout
+  // breadcrumb's time when the account came back already Pro.
+  const proWelcomeReturnRef = useRef(false);
+  const proWelcomeMarkerAtRef = useRef(null);
   const pendingPaymentSuccessRef = useRef((() => {
     if (typeof window === 'undefined') return false;
     try { return new URLSearchParams(window.location.search).get('payment') === 'success'; } catch (_) { return false; }
@@ -27854,6 +26713,13 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     try { stashed = localStorage.getItem('sqlquest_purchase_user') || null; } catch (_) { /* ignore */ }
     const target = currentUser || stashed;
     if (!target) return; // nothing to resolve against — webhook still activates server-side
+    // The first step after checkout (`proWelcomeStep`): a registered account
+    // back in its own session gets the welcome flow — "switching on" while
+    // the webhook is in flight, then the one next step. Pro is shown only
+    // from the server's record (the poll below); this code grants nothing.
+    // A guest buyer keeps today's modal (its job is the account).
+    const welcomeOn = window.FF?.feature?.('proWelcomeStep') === true && !!currentUser && !isGuest && target === currentUser;
+    if (welcomeOn) proWelcomeReturnRef.current = true;
     let attempts = 0;
     let cancelled = false;
     const poll = async () => {
@@ -27868,15 +26734,29 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
           setProAutoRenew(!!fresh.proAutoRenew);
           setStripeTrialEnd(fresh.proTrial === true && fresh.proTrialEnd ? fresh.proTrialEnd : null);
           setShowProModal(false);
-          setPaymentSuccessState('activated');
-          try { playSound('levelup'); setShowConfetti(true); } catch (_) { /* ignore */ }
+          const welcomeNow = welcomeOn && shouldShowProWelcome({
+            flagOn: window.FF?.feature?.('proWelcomeStep') === true, registered: true, account: fresh,
+            record: proWelcomeRecordState, signal: PRO_WELCOME_SIGNAL.PAYMENT_RETURN, now: Date.now(),
+          });
+          if (welcomeNow) {
+            setProWelcome({ phase: 'ready', account: fresh, signal: PRO_WELCOME_SIGNAL.PAYMENT_RETURN });
+          } else {
+            if (welcomeOn) setProWelcome(null);
+            setPaymentSuccessState('activated');
+            try { playSound('levelup'); setShowConfetti(true); } catch (_) { /* ignore */ }
+          }
           try { localStorage.removeItem('sqlquest_purchase_user'); } catch (_) { /* ignore */ }
           trackActivationEvent(fresh.proTrial === true ? 'pro_trial_started' : 'pro_purchase_completed', { plan: fresh.proType || 'unknown', source: 'redirect_return' });
           return;
         }
       } catch (_) { /* transient fetch failure — keep polling */ }
+      // Not granted yet: say so, never claim it (proWelcomeStep only).
+      if (welcomeOn && attempts < 6) setProWelcome(p => (p && p.phase === 'ready') ? p : { phase: 'switching' });
       if (attempts < 6) setTimeout(poll, 2000);
-      else setPaymentSuccessState('pending'); // webhook lag — the pending screen offers the recovery button
+      else {
+        if (welcomeOn) setProWelcome(null);
+        setPaymentSuccessState('pending'); // webhook lag — the pending screen offers the recovery button
+      }
     };
     poll();
     return () => { cancelled = true; };
@@ -27904,7 +26784,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     } catch (_) { return; }
     if (!marker || !marker.at) return;
     // Already Pro? The purchase landed; the webhook logged it. Nothing to report.
-    if (userProStatus) return;
+    // (proWelcomeStep reads the breadcrumb's time: back from checkout, now Pro.)
+    if (userProStatus) { proWelcomeMarkerAtRef.current = marker.at; return; }
     const secondsAway = Math.round((Date.now() - marker.at) / 1000);
     // The one-hour cut-off used to drop EVERYTHING, which threw away the only
     // case worth catching. `left` comes from pagehide and does not decay: if
@@ -27927,6 +26808,101 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         : (secondsAway < 5 ? 'instant_bounce' : 'left_checkout'),
     });
   }, [isSessionLoading, userProStatus]);
+
+  // ── The first step after checkout (`proWelcomeStep`, dark) ──────────────
+  // src/utils/pro-welcome.js decides; tests/pro-welcome.test.js guards. These
+  // hooks sit above the `if (showAuth)` / `if (!dbReady) return` early
+  // returns (CLAUDE.md fragile area 1). Nothing here writes a plan field:
+  // Pro is read from the server's record, never granted by the client.
+  //
+  // The no-param return: the person came back without ?payment=success (a
+  // closed tab, another device) — the checkout breadcrumb says they clicked a
+  // plan in the last 24 h, or a Stripe trial started in the last 24 h. Only
+  // then is the account re-read, and the welcome shown on what it says.
+  useEffect(() => {
+    if (window.FF?.feature?.('proWelcomeStep') !== true) return undefined;
+    if (isSessionLoading || !currentUser || isGuest || !userProStatus) return undefined;
+    if (proWelcomeReturnRef.current || pendingPaymentSuccessRef.current) return undefined;
+    if (proWelcome || paymentSuccessState || activeInterview) return undefined;
+    if (proWelcomeSeen(proWelcomeRecordState)) return undefined;
+    const cheap = proWelcomeSignal({
+      markerAt: proWelcomeMarkerAtRef.current,
+      account: stripeTrialEnd ? { proTrial: true, proTrialEnd: stripeTrialEnd } : null,
+      now: Date.now(),
+    });
+    if (!cheap) return undefined;
+    let cancelled = false;
+    (async () => {
+      let fresh = null;
+      try { fresh = await loadUserData(currentUser, false); } catch (_) { return; }
+      if (cancelled || !fresh) return;
+      const now = Date.now();
+      const signal = proWelcomeSignal({ markerAt: proWelcomeMarkerAtRef.current, account: fresh, now });
+      if (!shouldShowProWelcome({ flagOn: window.FF?.feature?.('proWelcomeStep') === true, registered: true, account: fresh, record: proWelcomeRecordState, signal, now })) return;
+      setProWelcome(p => p || { phase: 'ready', account: fresh, signal });
+    })();
+    return () => { cancelled = true; };
+  }, [isSessionLoading, currentUser, isGuest, userProStatus, stripeTrialEnd, proWelcomeRecordState]);
+
+  // The one next step, from the person's own record, frozen the first time
+  // the screen is shown (so it does not move under them).
+  const proWelcomeStepFor = () => {
+    try {
+      const target = prepTarget?.company ? findPlanTarget(prepTarget.company, challenges, window.challengeCompanies || {}, mockInterviews) : null;
+      const step = pickProWelcomeStep({
+        prepTarget, target, bank: challenges, mocks: mockInterviews, solved: solvedChallenges,
+        attempts: challengeAttempts, userSkill: skillMastery, order: SQL_ROADMAP_CHALLENGE_ORDER,
+        interviewHistory, now: Date.now(),
+      });
+      const ch = step.challengeId != null ? challenges.find(c => c.id === step.challengeId) : null;
+      const mock = step.mockId ? mockInterviews.find(m => m.id === step.mockId) : null;
+      return { ...step, title: ch ? ch.title : null, mockTitle: mock ? mock.title : null };
+    } catch (_) { return { kind: PRO_WELCOME_KIND.PLAN }; }
+  };
+  useEffect(() => {
+    if (!proWelcome || proWelcome.phase !== 'ready' || proWelcome.step) return;
+    const step = proWelcomeStepFor();
+    const now = Date.now();
+    setProWelcome(p => (p && p.phase === 'ready' && !p.step) ? { ...p, step } : p);
+    setProWelcomeRecordState(proWelcomeRecord({ nextKind: step.kind, signal: proWelcome.signal, now }));
+    trackActivationEvent('pro_welcome_shown', proWelcomeShownMeta({ account: proWelcome.account, region: priceRegion, step, signal: proWelcome.signal }));
+  }, [proWelcome?.phase, !!proWelcome?.step]);
+
+  const proWelcomeNext = () => {
+    const step = proWelcome?.step || { kind: PRO_WELCOME_KIND.PLAN };
+    trackActivationEvent('pro_welcome_clicked', { nextKind: step.kind, choice: 'next' });
+    setProWelcome(null);
+    if ((step.kind === PRO_WELCOME_KIND.COMPANY_MOCK || step.kind === PRO_WELCOME_KIND.TIMED_MOCK) && step.mockId) {
+      const mock = mockInterviews.find(m => m.id === step.mockId);
+      if (mock) {
+        setCurrentChallenge(null);
+        setActiveTab('trials');
+        setTimeout(() => startInterview(mock), 50);
+        return;
+      }
+    }
+    if (step.challengeId != null) {
+      const ch = (window.challengesData || challenges || []).find(c => c.id === step.challengeId);
+      if (ch) {
+        setActiveTab('quests');
+        setPracticeSubTab('challenges');
+        setTimeout(() => openChallenge(ch), 50);
+        return;
+      }
+    }
+    setCurrentChallenge(null);
+    setActiveTab('guide');
+  };
+  const proWelcomePlan = () => {
+    trackActivationEvent('pro_welcome_clicked', { nextKind: proWelcome?.step?.kind || PRO_WELCOME_KIND.PLAN, choice: 'plan' });
+    setProWelcome(null);
+    setCurrentChallenge(null);
+    setActiveTab('guide');
+  };
+  const proWelcomeClose = () => {
+    if (proWelcome && proWelcome.phase === 'ready') trackActivationEvent('pro_welcome_closed', { nextKind: proWelcome.step?.kind || PRO_WELCOME_KIND.PLAN });
+    setProWelcome(null);
+  };
 
   useEffect(() => {
     // Detect XP gain and show floating animation — earned XP only, never a
@@ -27956,7 +26932,6 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     // when the restored XP is 0 or lands in the same level as before.
     xpRestoreRef.current = false;
   }, [currentLevel.name, xp, isSessionLoading]);
-  const dataset = publicDatasets[currentDataset];
 
   // Payment Success Modal — landing spot for the Stripe payment-link redirect.
   // Hoisted to a const because it must render on BOTH the auth-screen early
@@ -28027,6 +27002,54 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       </div>
     </div>
   ) : null;
+
+  // The first step after checkout (`proWelcomeStep`): one skippable screen,
+  // never a wall. Rendered beside paymentSuccessModal on both the auth-screen
+  // early return and the main app. The accent is on the primary CTA only
+  // (DESIGN.md); the rest is surface, text and muted text.
+  const proWelcomeModal = proWelcome ? (() => {
+    if (proWelcome.phase === 'switching') {
+      const sw = proWelcomeSwitchingCopy(lang);
+      return (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-testid="pro-welcome-switching">
+          <div className="w-full max-w-md rounded-xl p-6 text-center" style={{ background: '#16181F', border: '1px solid #2A2E38' }} role="status" aria-live="polite">
+            <h2 className="text-xl font-bold mb-2" style={{ color: '#F2F0EA' }}>{sw.headline}</h2>
+            <p className="text-sm" style={{ color: '#8A8E99' }}>{sw.body}</p>
+          </div>
+        </div>
+      );
+    }
+    if (proWelcome.phase !== 'ready' || !proWelcome.step) return null;
+    const copy = proWelcomeCopy({ step: proWelcome.step, account: proWelcome.account, prices: planPrices(priceRegion), lang });
+    const isPlanOnly = proWelcome.step.kind === PRO_WELCOME_KIND.PLAN;
+    return (
+      <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-testid="pro-welcome">
+        <div className="relative w-full max-w-md rounded-xl p-6" style={{ background: '#16181F', border: '1px solid #2A2E38' }} role="dialog" aria-modal="true" aria-labelledby="pro-welcome-title">
+          <button type="button" aria-label="Close" data-testid="pro-welcome-close" onClick={proWelcomeClose} className="absolute top-3 right-3 text-sm" style={{ color: '#8A8E99' }}>✕</button>
+          <h2 id="pro-welcome-title" className="text-2xl font-bold mb-2 pr-6" style={{ color: '#F2F0EA' }}>{copy.headline}</h2>
+          <p className="text-sm mb-3" style={{ color: '#F2F0EA' }}>{copy.have}</p>
+          {copy.trialLine && (
+            <p className="text-xs mb-4" data-testid="pro-welcome-trial" style={{ color: '#8A8E99' }}>{copy.trialLine}</p>
+          )}
+          <div className="rounded-lg p-4 mb-4" style={{ background: '#1F222B', border: '1px solid #2A2E38' }}>
+            <p className="text-xs uppercase tracking-wide mb-1" style={{ color: '#8A8E99' }}>{copy.first}</p>
+            <p className="text-sm" style={{ color: '#F2F0EA' }} data-testid="pro-welcome-next-line">{copy.line}</p>
+          </div>
+          <button type="button" data-testid="pro-welcome-next" onClick={isPlanOnly ? proWelcomePlan : proWelcomeNext} className="w-full py-3 rounded-lg font-bold mb-2" style={{ background: '#FFE34D', color: '#0E0F13' }}>
+            {copy.cta}
+          </button>
+          {!isPlanOnly && (
+            <button type="button" data-testid="pro-welcome-plan" onClick={proWelcomePlan} className="w-full py-2 rounded-lg text-sm font-medium mb-1" style={{ background: 'transparent', color: '#F2F0EA', border: '1px solid #2A2E38' }}>
+              {copy.plan}
+            </button>
+          )}
+          <button type="button" data-testid="pro-welcome-later" onClick={proWelcomeClose} className="w-full py-2 text-sm" style={{ color: '#8A8E99' }}>
+            {copy.close}
+          </button>
+        </div>
+      </div>
+    );
+  })() : null;
 
   // Auth Screen
   // The target, the readiness and the plan, computed once for the two
@@ -28111,7 +27134,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       const rec = readReadinessRecord(localStorage, { maxAgeDays: STATUS_CHECK_FRESH_DAYS });
       if (rec) {
         const w = goalMeasureWeightsFor(prepTarget.company);
-        readinessRecord = { overall: summarizeScores(rec.scores, w ? w.weights : null).overall, ageDays: rec.ageDays };
+        readinessRecord = { overall: shownReadinessSummary(rec, { company: prepTarget.company, weights: w ? w.weights : null, healthCheck: ftbFlag('healthCheck') }).overall, ageDays: rec.ageDays };
       }
     } catch (_) { readinessRecord = null; }
     return interviewStatusModel({
@@ -28167,17 +27190,37 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const [ticketReplyFeedback, setTicketReplyFeedback] = useState('');
   const [ticketReplyLoading, setTicketReplyLoading] = useState(false);
   const [offerAskOpen, setOfferAskOpen] = useState(false);
+  // One press never sets the status (2026-12-06, FB-2026-12-06-1): the
+  // Coach's "Got the offer?" opens a question; only its explicit yes writes
+  // 'hired'. 'idle' | 'confirming' — the step is hiredConfirmStep (post-hire.js).
+  const [hiredConfirm, setHiredConfirm] = useState('idle');
   const ticketDbsRef = useRef({});
   const hired = isHired(intentRecord);
 
+  // Called only after an explicit yes: the Coach's confirm or the offer
+  // dialog (tests/hired-confirm.test.js pins both call sites). `confirmed`
+  // splits these rows from the one-press rows written before 2026-12-06.
   const setHiredStatus = (source) => {
+    try { localStorage.setItem('sqlquest_pre_hired_intent', getUserIntent() || ''); } catch (_) {}
     setUserIntent(HIRED_INTENT, source);
-    trackActivationEvent('post_hire_status_set', { status: 'hired', source });
+    trackActivationEvent('post_hire_status_set', { status: 'hired', source, confirmed: true });
     setActiveTab('guide');
   };
+  const answerHiredConfirm = (action) => {
+    const r = hiredConfirmStep(hiredConfirm, action, 'coach_link');
+    setHiredConfirm(r.state);
+    if (r.event) trackActivationEvent(r.event.name, r.event.meta);
+    if (r.setHired) setHiredStatus('coach_link');
+  };
+  // Undo: back to the goal held before the status — the account-synced
+  // record's `prev` first, this browser's saved copy as the fallback.
   const leaveHiredStatus = () => {
-    setUserIntent('interview', 'post_hire_back');
-    trackActivationEvent('post_hire_status_set', { status: 'preparing', source: 'first90_back' });
+    let prev = null;
+    try { prev = localStorage.getItem('sqlquest_pre_hired_intent'); localStorage.removeItem('sqlquest_pre_hired_intent'); } catch (_) {}
+    const back = intentAfterLeavingHired(intentRecord?.prev, prev);
+    const mins = minutesHired(intentRecord?.at);
+    setUserIntent(back, 'post_hire_back');
+    trackActivationEvent('post_hire_status_set', { status: 'preparing', source: 'first90_back', backTo: back, minutesHired: mins });
   };
 
   const ticketDbFor = (dataset) => {
@@ -28275,6 +27318,70 @@ RULES:
     if (answer === 'yes') setHiredStatus('outcome_link');
   };
 
+  // ── The interview debrief (2026-12-02, flag interviewDebrief, dark) ──────
+  // "What did they ask?" — one inline, skippable card after the outcome
+  // door records passed / failed. Rendered only where it can be seen (never
+  // under the offer ask, the Pro modal, another prompt or the feedback box;
+  // never in a timed mock). Shown counts once, on sight, and spends the
+  // session's one ask (the feedback prompts' record), so exit_reason / day2
+  // never stack on it. The answer goes through submitFeedback (kind
+  // interview_debrief); events carry no message text. These hooks sit above
+  // the `showAuth` / `dbReady` early returns (CLAUDE.md fragile area 1).
+  const interviewDebriefVisible = shouldRenderDebrief({
+    flagOn: window.FF?.feature?.('interviewDebrief') === true,
+    armed: !!interviewDebrief,
+    inTimedMock: !!activeInterview && !interviewCompleted,
+    overlayOpen: !!(offerAskOpen || showProModal || showFeedback || (fbPrompt && fbPrompt.kind !== 'stuck')),
+    intakeOpen: !!showIntake,
+  });
+  const debriefShownRef = useRef(null);
+  useEffect(() => {
+    if (!interviewDebriefVisible || !interviewDebrief || debriefShownRef.current === interviewDebrief.key) return;
+    debriefShownRef.current = interviewDebrief.key;
+    try {
+      const rec = markPromptShown(fbSessionRef.current || fbTouchSession());
+      fbSessionRef.current = rec;
+      localStorage.setItem(FBP_SESSION_KEY, JSON.stringify(rec));
+    } catch (_) {}
+    trackActivationEvent('interview_debrief_shown', debriefShownEvent(interviewDebrief));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interviewDebriefVisible, interviewDebrief?.key]);
+  // Answered or skipped: this interview is never asked about again here.
+  const debriefMarkDone = (key) => {
+    try { localStorage.setItem(DEBRIEF_DONE_KEY, JSON.stringify(addDoneKey(localStorage.getItem(DEBRIEF_DONE_KEY), key))); } catch (_) {}
+  };
+  const debriefClear = () => {
+    setInterviewDebrief(null);
+    setDebriefText('');
+    setDebriefConsent(false);
+    setDebriefConsentAt(null);
+    setDebriefStatus('idle');
+  };
+  const skipInterviewDebrief = (via) => {
+    const d = interviewDebrief;
+    if (!d || debriefStatus === 'sending') return;
+    if (debriefStatus !== 'sent') trackActivationEvent('interview_debrief_skipped', debriefSkippedEvent({ ...d, via }));
+    debriefMarkDone(d.key);
+    debriefClear();
+  };
+  const submitInterviewDebrief = async () => {
+    const d = interviewDebrief;
+    if (!d || debriefStatus === 'sending' || debriefStatus === 'sent') return;
+    const sub = buildDebriefSubmission({ text: debriefText, company: d.company, outcome: d.outcome, daysSince: d.daysSince, quoteConsent: debriefConsent, quoteConsentAt: debriefConsentAt });
+    if (!sub) return;
+    setDebriefStatus('sending');
+    const ok = await submitFeedback(sub);
+    if (!ok) { setDebriefStatus('error'); return; }
+    trackActivationEvent('interview_debrief_submitted', debriefSubmittedEvent({ outcome: d.outcome, company: d.company, consent: sub.quoteConsent, length: sub.message.length }));
+    debriefMarkDone(d.key);
+    setDebriefStatus('sent');
+    // The thanks stays a moment, then the card goes for good.
+    setTimeout(() => {
+      setInterviewDebrief(cur => (cur && cur.key === d.key ? null : cur));
+      setDebriefText(''); setDebriefConsent(false); setDebriefConsentAt(null); setDebriefStatus('idle');
+    }, PROMPT_THANKS_MS);
+  };
+
   // The render of the feature list, placed by `modalLayout` (defined beside
   // trialOfferOn): above the plans (control, today) or below them.
   const renderProFeatureList = (className) => (
@@ -28284,7 +27391,6 @@ RULES:
                     {(freeQuotaOn() ? [`Keep solving past your ${FREE_SOLVE_QUOTA} free — all ${bankCountLabel(challenges.length) || challenges.length} challenges open`] : []).concat(['learning', 'job_ready'].includes(getUserIntent()) ? [
                       'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; the daily cap lifted',
                       'Build the 30-day habit — full streak path, no Pro paywall mid-week',
-                      '200+ warm-up questions — micro-drills for daily fluency',
                       'Train on real sector data — banking (FDIC), real estate (NYC), manufacturing',
                       'Protect the habit — 4 streak freezes a month (free plan: 2)',
                       'Grow into the Hard set — the shape interview screens save for last, ready when you are',
@@ -28297,7 +27403,6 @@ RULES:
                       'Train on the tables the fintech screens use — card transactions, a neobank ledger, FDIC banking',
                       'Beat the daily streak — all difficulties of Daily Challenge unlocked',
                       'Build the 30-day habit — full streak path, no Pro paywall mid-week',
-                      '200+ warm-up questions — micro-drills for daily fluency',
                       'Direct support — questions answered by the person who built it',
                     ]).concat(DEBUG_QUESTIONS_ON ? [i18n_t('pro', 'debugFeature')] : []).map(feat => (
                       <div key={feat} className="flex items-start gap-2">
@@ -28314,11 +27419,11 @@ RULES:
   const renderOfferAsk = () => !offerAskOpen ? null : (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-testid="offer-ask">
       <div className="w-full max-w-md p-6" style={{ background: '#16181F', border: '1px solid #2A2E38', borderRadius: '10px' }} role="dialog" aria-modal="true">
-        <p className="text-lg font-bold" style={{ color: '#F2F0EA' }}>Did you get the offer?</p>
-        <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>If you did, SQL Quest switches from interview prep to your first 90 days in the job: real requests from a PM, on real data, where you decide the columns.</p>
-        <div className="flex gap-2 mt-5">
-          <button type="button" onClick={() => answerOfferAsk('yes')} className="px-4 py-2 rounded-lg text-sm font-bold" style={{ background: '#FFE34D', color: '#0E0F13' }}>Yes, I got the job</button>
-          <button type="button" onClick={() => answerOfferAsk('not_yet')} className="px-4 py-2 rounded-lg text-sm border border-gray-700 text-gray-300">Not yet</button>
+        <p className="text-lg font-bold" style={{ color: '#F2F0EA' }}>{i18n_t('postHire', 'offerTitle')}</p>
+        <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>{i18n_t('postHire', 'offerBody')}</p>
+        <div className="flex flex-wrap gap-2 mt-5">
+          <button type="button" onClick={() => answerOfferAsk('yes')} className="px-4 py-2 rounded-lg text-sm font-medium border border-gray-600 text-gray-100 hover:border-gray-400">{i18n_t('postHire', 'confirmYes')}</button>
+          <button type="button" onClick={() => answerOfferAsk('not_yet')} className="px-4 py-2 rounded-lg text-sm font-medium border border-gray-600 text-gray-100 hover:border-gray-400">{i18n_t('postHire', 'confirmNotYet')}</button>
         </div>
       </div>
     </div>
@@ -28328,9 +27433,13 @@ RULES:
     const solvedN = TICKETS.filter(t => ticketLog[t.id]?.solvedAt).length;
     return (
       <div className="bg-gray-900/60 rounded-xl border border-gray-700 p-4 mb-4" data-testid="first90-card">
-        <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-1">First 90 Days</p>
-        <p className="text-base font-bold text-gray-100">Requests from the business, on real data</p>
-        <p className="text-xs text-gray-400 mt-1 mb-3">A ticket says what someone needs to know, not which columns to return. You pick the grain and the filters; the answer is checked on its figures. {solvedN} of {TICKETS.length} done.</p>
+        <div className="flex items-start justify-between gap-3 mb-1">
+          <p className="text-[11px] uppercase tracking-wider text-gray-500">{i18n_t('postHire', 'cardEyebrow')}</p>
+          {/* The undo sits at the top, where a mis-tap lands (2026-12-06). */}
+          <button type="button" onClick={leaveHiredStatus} data-testid="first90-back" className="text-xs underline underline-offset-2 text-gray-400 hover:text-gray-200 text-right">{i18n_t('postHire', 'backToPrep')}</button>
+        </div>
+        <p className="text-base font-bold text-gray-100">{i18n_t('postHire', 'cardTitle')}</p>
+        <p className="text-xs text-gray-400 mt-1 mb-3">{i18n_t('postHire', 'cardBody', { done: solvedN, total: TICKETS.length })}</p>
         <div className="space-y-2">
           {TICKETS.map((t, i) => {
             const solved = !!ticketLog[t.id]?.solvedAt;
@@ -28342,12 +27451,11 @@ RULES:
                   <span className="block text-sm font-medium text-gray-100">{t.title}</span>
                   <span className="block text-xs text-gray-500">{t.from} · {t.due}</span>
                 </span>
-                <span className="text-xs shrink-0" style={{ color: solved ? '#4ADE80' : '#8A8E99' }}>{solved ? 'Done' : locked ? 'Pro' : 'Open'}</span>
+                <span className="text-xs shrink-0" style={{ color: solved ? '#4ADE80' : '#8A8E99' }}>{solved ? i18n_t('postHire', 'ticketDone') : locked ? 'Pro' : i18n_t('postHire', 'ticketOpen')}</span>
               </button>
             );
           })}
         </div>
-        <button type="button" onClick={leaveHiredStatus} className="mt-3 text-xs underline underline-offset-2 text-gray-500">Back to interview prep</button>
       </div>
     );
   };
@@ -28356,9 +27464,19 @@ RULES:
     if (hired) return null;
     const intent = getUserIntent();
     if (!(intent === 'interview' || intent === 'job_ready' || prepTarget.date || prepTarget.company)) return null;
+    if (hiredConfirm === 'confirming') return (
+      <div className="mb-4 rounded-lg border border-gray-700 p-3" data-testid="hired-confirm" role="group" aria-label={i18n_t('postHire', 'confirmQuestion')}>
+        <p className="text-sm font-medium text-gray-100">{i18n_t('postHire', 'confirmQuestion')}</p>
+        <p className="text-xs text-gray-400 mt-1">{i18n_t('postHire', 'confirmWhat')}</p>
+        <div className="flex flex-wrap gap-2 mt-3">
+          <button type="button" onClick={() => answerHiredConfirm('yes')} data-testid="hired-confirm-yes" className="px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-600 text-gray-100 hover:border-gray-400">{i18n_t('postHire', 'confirmYes')}</button>
+          <button type="button" onClick={() => answerHiredConfirm('not_yet')} data-testid="hired-confirm-no" className="px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-600 text-gray-100 hover:border-gray-400">{i18n_t('postHire', 'confirmNotYet')}</button>
+        </div>
+      </div>
+    );
     return (
       <p className="text-xs text-gray-500 mb-4" data-testid="got-the-job">
-        Got the offer? <button type="button" onClick={() => setHiredStatus('coach_link')} className="underline underline-offset-2 text-gray-300">Switch to your first 90 days</button>
+        {i18n_t('postHire', 'gotOffer')} <button type="button" onClick={() => answerHiredConfirm('open')} className="underline underline-offset-2 text-gray-300">{i18n_t('postHire', 'switchLink')}</button>
       </p>
     );
   };
@@ -28428,6 +27546,7 @@ RULES:
     return (
       <div className="min-h-screen bg-[#0E0F13] flex items-center justify-center p-4">
         {paymentSuccessModal}
+        {proWelcomeModal}
         {/* Admin Panel Modal - accessible even when not logged in */}
         {showAdminPanel && (
           <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={closeAdminPanel}>
@@ -29036,6 +28155,7 @@ RULES:
                     minEvidenceSolves={MIN_EVIDENCE_SOLVES}
                     minTagged={MIN_TAGGED_CHALLENGES}
                     mockMinutes={mock ? Math.round((mock.totalTime || 0) / 60) : null}
+                    formatLine={mockLine(mock, 'formatLine')}
                     onTargetChange={(company) => {
                       setPrepPreference({ company });
                       trackActivationEvent('prep_target_set', {
@@ -30820,24 +29940,35 @@ RULES:
       {/* Payment Success Modal — hoisted const so it also renders on the
           auth-screen early return (guest buyers land there). */}
       {paymentSuccessModal}
+      {proWelcomeModal}
 
       {/* Guest Signup Prompt Modal */}
+      {/* The overlay scrolls and the card centres with my-auto (A2 live QA
+          2026-12-01): at 375x667 the pilot card is ~886 px tall and a
+          non-scrolling items-center overlay put "Continue as guest", its only
+          close control, below the screen. my-auto centres the card when it
+          fits and top-aligns it when it does not, so nothing is cut off at
+          either end. tests/signup-prompt-scroll.test.js */}
       {showSignupPrompt && pathLayerOk(pathSignupLayer) && (
-        <div data-layer={pathSignupLayer} className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => setShowSignupPrompt(false)}>
-          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md" onClick={e => e.stopPropagation()}>
+        <div data-layer={pathSignupLayer} data-testid="signup-prompt-overlay" className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-4 overflow-y-auto" onClick={() => setShowSignupPrompt(false)}>
+          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md my-auto" onClick={e => e.stopPropagation()}>
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
-                {signupPromptReason === 'pro_purchase' ? '👑' : signupPromptReason === 'first_challenge' ? '🎉' : '💪'}
+                {(signupPromptReason === 'pro_purchase' || signupPromptReason === 'pilot') ? '👑' : signupPromptReason === 'first_challenge' ? '🎉' : '💪'}
               </div>
               <h2 className="text-2xl font-bold text-[#F2F0EA] mb-2">
-                {signupPromptReason === 'pro_purchase' ? i18n_t('pro', 'payGuestSignupTitle') : signupPromptReason === 'first_challenge' ? 'Great job!' : 'You\'re on fire!'}
+                {signupPromptReason === 'pro_purchase' ? i18n_t('pro', 'payGuestSignupTitle') : signupPromptReason === 'pilot' ? i18n_t('pilot', 'signupTitle') : signupPromptReason === 'first_challenge' ? 'Great job!' : (signupPromptReason === 'ai_limit' && ftbFlag('aiLimitAskCopy')) ? 'More AI help with a free account' : 'You\'re on fire!'}
               </h2>
               <p className="text-gray-300">
                 {signupPromptReason === 'pro_purchase'
                   ? i18n_t('pro', 'payGuestSignupBody')
+                  : signupPromptReason === 'pilot'
+                    ? i18n_t('pilot', 'signupBody')
                   : signupPromptReason === 'first_challenge'
                     ? 'You just solved your first challenge!'
-                    : `You've earned ${xp} XP and solved ${solvedChallenges.size} challenges!`}
+                    : (signupPromptReason === 'ai_limit' && ftbFlag('aiLimitAskCopy'))
+                      ? `Guest AI help is used up for today. A free account gets ${TUTOR_FREE_DAILY_LIMIT} tutor calls a day.`
+                      : `You've earned ${xp} XP and solved ${solvedChallenges.size} challenges!`}
               </p>
             </div>
             
@@ -30956,7 +30087,21 @@ RULES:
               </button>
             </form>
             
+            {/* A pilot code (flag `pilotCodes`) may belong to someone who
+                already has an account and arrived signed out. */}
+            {signupPromptReason === 'pilot' && (
+              <button
+                type="button"
+                data-testid="pilot-signup-sign-in"
+                onClick={() => { setShowSignupPrompt(false); setAuthMode('login'); setShowAuth(true); }}
+                className="w-full mt-3 py-2 text-gray-300 hover:text-[#F2F0EA] text-sm underline underline-offset-2 transition-all"
+              >
+                {i18n_t('pilot', 'haveAccount')}
+              </button>
+            )}
             <button
+              type="button"
+              data-testid="signup-prompt-continue-guest"
               onClick={() => setShowSignupPrompt(false)}
               className="w-full mt-3 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm transition-all"
             >
@@ -31287,15 +30432,6 @@ RULES:
                 // and displayed +50 XP even though the user actually received 0.
                 const xpEarned = todayHistory.xpEarned ?? 50;
                 
-                // Calculate score breakdown
-                const scoreBreakdown = {
-                  warmup: warmupCorrect ? 10 : 0,
-                  core: wasAnswerShown ? 0 : (wasHintUsed ? 30 : 40),
-                  insight: insightCorrect === true ? 10 : (insightCorrect === false ? 0 : 0),
-                  speed: wasFast ? 5 : 0
-                };
-                const totalPossible = 65;
-                const scorePercent = Math.round((xpEarned / totalPossible) * 100);
                 
                 // Concepts to study (based on the challenge topic)
                 const relatedConcepts = {
@@ -32175,8 +31311,8 @@ RULES:
 
                   // Within-week concept breakdown (not covered by the pure function; local compute).
                   const recentDaily = (dailyChallengeHistory || []).filter(d => {
-                    const ts = _wrEntryTs(d);
-                    const startMs = _wrGetWeekStart(new Date()).getTime();
+                    const ts = weekEntryTs(d);
+                    const startMs = getIsoWeekStart(new Date()).getTime();
                     const endMs = startMs + 7 * 24 * 60 * 60 * 1000;
                     return ts >= startMs && ts < endMs;
                   });
@@ -34479,6 +33615,8 @@ RULES:
                           : proModalReason.deadline.daysOut === 1
                             ? 'One day to your interview.'
                             : `${proModalReason.deadline.daysOut} days to your interview.`)
+                      : proModalReason.type === 'milestone_solves' && proModalReason.companyCopy
+                      ? proModalReason.companyCopy.headline
                       : proModalReason.type === 'milestone_solves'
                       ? 'You\'re cooking.'
                       : proModalReason.type === 'company_set'
@@ -34527,6 +33665,11 @@ RULES:
                     // with the date the person gave us and names what stands
                     // between them and it. No feature list; that is below.
                     <div className="mt-3" data-testid="pro-modal-deadline">
+                      {proModalReason.companyCopy && (
+                        <p className="font-medium mb-2" style={{ color: '#F2F0EA' }} data-testid="milestone-company-copy">
+                          {proModalReason.companyCopy.headline} {proModalReason.companyCopy.line}
+                        </p>
+                      )}
                       <p className="font-medium" style={{ color: '#F2F0EA' }}>
                         {proModalReason.solvedCount} solved. Here is what is still between you and {proModalReason.deadline.company ? `the ${proModalReason.deadline.company} screen` : 'the interview'}.
                       </p>
@@ -34538,10 +33681,10 @@ RULES:
                     </div>
                   ) : proModalReason.type === 'milestone_solves' ? (
                     <div className="mt-3">
-                      <p className="font-medium" style={{ color: '#F2F0EA' }}>{proModalReason.solvedCount} challenges solved.</p>
+                      <p className="font-medium" style={{ color: '#F2F0EA' }} data-testid={proModalReason.companyCopy ? 'milestone-company-copy' : undefined}>{proModalReason.companyCopy ? proModalReason.companyCopy.line : `${proModalReason.solvedCount} challenges solved.`}</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {['learning', 'job_ready'].includes(getUserIntent())
-                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor without the free tier\'s daily cap the moment you\'re stuck, the full 30-day path, and 200+ warm-ups that turn practice into fluency.'
+                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor without the free tier\'s daily cap the moment you\'re stuck, and the full 30-day path.'
                           : 'You\'re past the curiosity phase — this is the spot where most people quit and the few who don\'t get hired. Pro unlocks Hard challenges, the full mock-interview bank, and the AI tutor without the free tier\'s daily cap so you can keep the momentum going.'}
                       </p>
                     </div>
@@ -34597,7 +33740,7 @@ RULES:
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         The first {proModalReason.freeCount} are free to try. The other {Math.max(0, (proModalReason.setSize || 0) - (proModalReason.freeCount || 0))}
                         {proModalReason.mockTitle ? ` — and the ${proModalReason.mockTitle} — ` : ' '}
-                        open with Pro: the set, ranked the way {proModalReason.topic} asks it. Everything you have solved stays yours.
+                        open with Pro. Everything you have solved stays yours.
                       </p>
                     </div>
                   ) : proModalReason.type === 'case_round' ? (
@@ -34660,8 +33803,10 @@ RULES:
                       </p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {proModalReason.minutes && proModalReason.questions
-                          ? `${proModalReason.minutes} minutes, ${proModalReason.questions} questions, timed and scored — sit the screen before you sit the screen. `
-                          : 'A timed, scored sitting — sit the screen before you sit the screen. '}
+                          ? `${proModalReason.minutes} minutes, ${proModalReason.questions} questions, timed and scored`
+                          : 'A timed, scored sitting'}
+                        {/* A practice screen (Stripe's) says so instead of "the screen" (2026-12-04). */}
+                        {(cl => cl ? `. ${cl} ` : ' — sit the screen before you sit the screen. ')(mockLine(mockInterviews.find(i => i.title === proModalReason.mockTitle), 'clockLine'))}
                         Pro opens it and every other mock, plus the Hard set. Everything you have solved stays yours.
                       </p>
                     </div>
@@ -34673,7 +33818,7 @@ RULES:
                         {proModalReason.topic || 'This mock'} is Pro.
                       </p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
-                        A timed, scored sitting — the way the real round is asked. Pro opens every mock, and the Hard set your path is built from. Or set it aside on the Coach and keep going free.
+                        {`A timed, scored sitting${(cl => cl ? `. ${cl}` : ' — the way the real round is asked.')(mockLine(mockInterviews.find(i => i.title === proModalReason.topic), 'clockLine'))} Pro opens every mock, and the Hard set your path is built from. Or set it aside on the Coach and keep going free.`}
                       </p>
                     </div>
                   ) : proModalReason.type === 'company_set_complete' ? (
@@ -34685,7 +33830,7 @@ RULES:
                         {proModalReason.gate
                           // Free-tier boundary M1: under the gate the rest of the
                           // set is not "Hard" — it is the set. Say what is true.
-                          ? `You've proven you're close. The other ${proModalReason.hardCount} in the ${proModalReason.topic} set${proModalReason.mockTitle ? `, and the ${proModalReason.mockTitle},` : ''} open with Pro — ranked the way ${proModalReason.topic} asks them.`
+                          ? `You've proven you're close. The other ${proModalReason.hardCount} in the ${proModalReason.topic} set${proModalReason.mockTitle ? `, and the ${proModalReason.mockTitle},` : ''} open with Pro.`
                           : `You've proven you're close. The remaining ${proModalReason.hardCount} are Hard — the recursive CTEs, window functions, and multi-step pipelines the actual ${proModalReason.topic} screen tests. Pro opens all of them, plus mock interview pressure mode, for the final push.`}
                       </p>
                     </div>
@@ -34707,7 +33852,7 @@ RULES:
                   ) : proModalReason.type === 'rate_limit' ? (
                     <p className="mt-2" style={{ color: '#8A8E99' }}>You've used today's free AI tutor calls. The Coach has more work for you — Pro raises the daily cap so you can keep practicing without waiting until tomorrow.</p>
                   ) : ['learning', 'job_ready'].includes(getUserIntent()) ? (
-                    <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you the moment you're stuck. A 30-day path that builds the habit. 200+ warm-up drills for daily fluency. Real sector data to practice on — and Hard challenges waiting when you're ready.</p>
+                    <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you the moment you're stuck. A 30-day path that builds the habit. Real sector data to practice on — and Hard challenges waiting when you're ready.</p>
                   ) : (
                     <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you at 2am when you're stuck. Hard challenges that mirror real interview questions. Mock interview pressure under a timer. Sector tracks built on real public data.</p>
                   )}
@@ -34982,7 +34127,7 @@ RULES:
                   <div className="flex items-center justify-between mb-3">
                     <span style={{ color: '#8A8E99' }}>Plan</span>
                     <span style={{ color: '#FFE34D' }}>
-                      {proType === 'lifetime' ? 'Lifetime' : proType === 'annual' ? 'Annual' : 'Monthly'}
+                      {proType === 'lifetime' ? 'Lifetime' : proType === 'annual' ? 'Annual' : proType === 'pilot' ? 'Pilot' : 'Monthly'}
                     </span>
                   </div>
                   {proExpiry && (
@@ -35021,7 +34166,7 @@ RULES:
                 )}
 
                 {/* Cancel/Downgrade Info */}
-                {proType !== 'lifetime' && !proAutoRenew && (
+                {proType !== 'lifetime' && proType !== 'pilot' && !proAutoRenew && (
                   <div className="p-4 mb-6" style={{ background: 'rgba(255,176,32,0.08)', border: '1px solid rgba(255,176,32,0.3)', borderRadius: '6px' }}>
                     <p className="text-sm" style={{ color: '#FFB020' }}>
                       Your subscription will not renew. You'll have Pro access until {new Date(proExpiry).toLocaleDateString()}.
@@ -36100,7 +35245,7 @@ RULES:
                           <>
                             <span className="text-lg font-bold" style={{ color: '#FFE34D' }}>⭐ {i18n_t('common', 'pro')}</span>
                             <span className="px-2 py-0.5 rounded text-xs" style={{ background: 'rgba(255,227,77,0.15)', color: '#FFE34D' }}>
-                              {proType === 'lifetime' ? i18n_t('profile', 'planLifetime') : proType === 'annual' ? i18n_t('profile', 'planAnnual') : i18n_t('profile', 'planMonthly')}
+                              {proType === 'lifetime' ? i18n_t('profile', 'planLifetime') : proType === 'annual' ? i18n_t('profile', 'planAnnual') : proType === 'pilot' ? i18n_t('profile', 'planPilot') : i18n_t('profile', 'planMonthly')}
                             </span>
                           </>
                         ) : (
@@ -36123,7 +35268,7 @@ RULES:
                           ) : ''}
                         </div>
                       )}
-                      {userProStatus && proType !== 'lifetime' && (
+                      {userProStatus && proType !== 'lifetime' && proType !== 'pilot' && (
                         <div className="flex items-center gap-2 mt-2">
                           <span className="text-xs text-gray-500">{i18n_t('profile', 'autoRenewLabel')}</span>
                           <span className={`px-2 py-0.5 rounded text-xs ${proAutoRenew ? 'bg-green-500/20 text-green-400' : 'bg-gray-600 text-gray-400'}`}>
@@ -36624,6 +35769,23 @@ RULES:
           </div>
         )}
 
+        {/* A pilot seat code's answer (2026-12-01, flag `pilotCodes`): one
+            plain line — "Pro is on until <date> — courtesy of <org>." or the
+            server's reason. A status, not an ask: no accent; green marks a
+            grant. A guest gets the two ways to an account beside it. */}
+        {pilotCodesOn && pilotNotice && (
+          <div data-testid="pilot-notice" role="status" className="mb-3 rounded-md px-4 py-2 text-sm flex flex-wrap items-center gap-x-3 gap-y-1" style={{ background: '#16181F', border: '1px solid #2A2E38', borderLeft: `3px solid ${pilotNotice.tone === 'ok' ? '#4ADE80' : '#8A8E99'}`, color: '#F2F0EA' }}>
+            <span>{pilotNotice.text}</span>
+            {pilotNotice.reason === 'account_required' && isGuest && (
+              <>
+                <button type="button" data-testid="pilot-create-account" onClick={() => { setSignupPromptReason('pilot'); setShowSignupPrompt(true); }} className="font-medium underline underline-offset-2" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'createAccount')}</button>
+                <button type="button" data-testid="pilot-sign-in" onClick={() => { setAuthMode('login'); setShowAuth(true); }} className="font-medium underline underline-offset-2" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'signIn')}</button>
+              </>
+            )}
+            <button type="button" aria-label="Dismiss" onClick={() => setPilotNotice(null)} className="ml-auto" style={{ color: '#8A8E99' }}>×</button>
+          </div>
+        )}
+
         {/* Interview-first status strip (2026-09-18): WHO · WHEN · WHERE I AM ·
             HOW FAR. Under the header, above the tab strip, on every tab — the
             first thing an interview person sees. Outside <header> by design:
@@ -36681,6 +35843,87 @@ RULES:
             </div>
           );
         })()}
+
+        {/* The interview debrief (2026-12-02, flag interviewDebrief): after a
+            passed / failed click on the outcome note, one inline, skippable
+            card — "What did they ask?" — into the feedback table (kind
+            interview_debrief). Never a modal. The quote consent is the
+            widget's: its own line, default OFF, stamped when ticked, no name.
+            Surface colours; the accent only on Send, the primary CTA
+            (DESIGN.md). */}
+        {interviewDebriefVisible && (
+          <div data-testid="interview-debrief" role="region" aria-label={i18n_t('interviewDebrief', 'title')} className="mb-3 rounded-md px-4 py-3" style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}>
+            {debriefStatus === 'sent' ? (
+              <p className="text-sm" role="status" data-testid="interview-debrief-thanks">{i18n_t('interviewDebrief', 'thanks')}</p>
+            ) : (
+              <>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold">{i18n_t('interviewDebrief', 'title')}</p>
+                    <p className="text-xs mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'sub')}</p>
+                  </div>
+                  <button type="button" aria-label="Close" data-testid="interview-debrief-close" onClick={() => skipInterviewDebrief('close')} className="min-w-[44px] min-h-[44px] -mr-2 -mt-2 text-xl leading-none" style={{ color: '#8A8E99' }}>×</button>
+                </div>
+                {interviewDebrief?.company && (
+                  <p className="text-xs mt-2" data-testid="interview-debrief-company">
+                    <span style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'companyLabel')} </span>
+                    <span className="font-semibold">{interviewDebrief.company}</span>
+                  </p>
+                )}
+                <textarea
+                  data-testid="interview-debrief-text"
+                  aria-label={i18n_t('interviewDebrief', 'title')}
+                  value={debriefText}
+                  onChange={(e) => setDebriefText(e.target.value.slice(0, DEBRIEF_TEXT_MAX))}
+                  rows={4}
+                  placeholder={i18n_t('interviewDebrief', 'placeholder')}
+                  className="w-full rounded-md p-3 text-sm mt-2 resize-y outline-none"
+                  style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#F2F0EA' }}
+                />
+                <label className="flex items-start gap-2 mt-2 cursor-pointer select-none" data-testid="interview-debrief-consent">
+                  <input
+                    type="checkbox"
+                    checked={debriefConsent}
+                    onChange={(e) => {
+                      const on = e.target.checked;
+                      setDebriefConsent(on);
+                      // The moment of consent, not of send; cleared on untick.
+                      setDebriefConsentAt(on ? new Date().toISOString() : null);
+                    }}
+                    className="mt-0.5 w-4 h-4 flex-shrink-0"
+                    style={{ accentColor: '#8A8E99' }}
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-xs">{i18n_t('interviewDebrief', 'consent')}</span>
+                    <span className="block text-[11px] mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'consentHelp')}</span>
+                  </span>
+                </label>
+                {debriefStatus === 'error' && <p className="text-xs mt-2" style={{ color: '#FF6B6B' }}>{i18n_t('interviewDebrief', 'error')}</p>}
+                <div className="flex flex-wrap items-center gap-2 mt-3">
+                  <button
+                    type="button"
+                    data-testid="interview-debrief-send"
+                    disabled={!canSubmitDebrief(debriefText) || debriefStatus === 'sending'}
+                    onClick={submitInterviewDebrief}
+                    className="min-h-[44px] px-4 py-2 text-sm font-bold transition disabled:opacity-40"
+                    style={{ background: '#FFE34D', color: '#0E0F13', borderRadius: '6px' }}
+                  >
+                    {debriefStatus === 'sending' ? i18n_t('interviewDebrief', 'sending') : i18n_t('interviewDebrief', 'send')}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="interview-debrief-skip"
+                    onClick={() => skipInterviewDebrief('skip')}
+                    className="min-h-[44px] px-2 py-2 text-xs underline underline-offset-2"
+                    style={{ color: '#8A8E99' }}
+                  >
+                    {i18n_t('interviewDebrief', 'skip')}
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
 
         {/* The quota wall, inline (M-07, 2026-11-22; inline arm, a later hit
             the same day). Not a dialog: no overlay, nothing to swat. The
@@ -37579,6 +36822,7 @@ RULES:
                   skillLevels: calculateSkillLevelsFromPerformance(),
                   solvedIds: solvedChallenges,
                   daysLeft: daysUntil(prepTarget.date, Date.now()),
+                  isPro,
                 });
                 if (!plan.today.length) return null;
                 const openPlanItem = (item) => {
@@ -38153,12 +37397,12 @@ RULES:
                                 {isCurriculumMock
                                   ? (mockLocked
                                       ? 'This mock is Pro. Sit it under a timer, scored — or set it aside and keep going free.'
-                                      : `${minutes ?? '—'} minutes under a timer, scored. The way the real round is asked.`)
+                                      : `${minutes ?? '—'} minutes under a timer, scored. ${mockLine(mock, 'clockLine') || 'The way the real round is asked.'}`)
                                   : i18n_t('interviewPrep', 'coachMockReason', { n: minutes ?? '—' })}
                               </p>
                               {!isCurriculumMock && (
                                 <p className="text-[11px] text-gray-500 mt-1">
-                                  {i18n_t('interviewPrep', 'coachMockWhat', { company: company || '' })}
+                                  {mockLine(mock, 'formatLine') || i18n_t('interviewPrep', 'coachMockWhat', { company: company || '' })}
                                 </p>
                               )}
                             </div>
@@ -40405,7 +39649,7 @@ RULES:
                                 const p = companySetProgress({ scoped, solved: solvedChallenges, freeIds: gateIds });
                                 const mockLine = companyMockTitle(companyFilter) ? ` and the ${companyMockTitle(companyFilter)}` : '';
                                 if (p.allFreeSolved) {
-                                  return `Free set complete — ${p.freeSolved} of ${p.freeCount} solved. The other ${p.proCount}${mockLine} open with Pro, ranked the way ${companyFilter} asks them.`;
+                                  return `Free set complete — ${p.freeSolved} of ${p.freeCount} solved. The other ${p.proCount}${mockLine} open with Pro.`;
                                 }
                                 return `${p.freeCount} of ${companyFilter}'s ${p.setSize} are free to try — ${p.freeSolved} of ${p.freeCount} solved. The rest${mockLine} open with Pro.`;
                               }
@@ -40986,7 +40230,11 @@ RULES:
                     // view. The catcher and the win line already read the bank;
                     // the three surfaces must agree for the same user. `rows`
                     // is for the on-screen sort only.
-                    const hardListMode = !isPro && difficultyFilter === 'hard';
+                    // Not in a gated company view (2026-12-04 review of #554):
+                    // there the gate walls previews past the free three, so
+                    // "N … are free previews — the unlocked rows on top" sat
+                    // above walled rows. No banner, no previews-first sort.
+                    const hardListMode = !isPro && difficultyFilter === 'hard' && !companyGateFreeIds();
                     const rows = hardListMode
                       ? filtered.slice().sort(makeChallengeComparator(SQL_ROADMAP_CHALLENGE_ORDER, { previewsFirst: true }))
                       : filtered;
@@ -41068,7 +40316,9 @@ RULES:
                       const isQuotaLocked = quotaGate({ flagOn: freeQuotaOn(), isPro, solvedCount: solvedChallenges.size, alreadySolved: isSolved }).gated;
                       // A free Hard preview, shown to someone it is a preview
                       // FOR. Pro users never see the tag or the blue border.
-                      const isPreview = !isPro && isFreePreview(c) && !isQuotaLocked;
+                      // A row a company set walls is not one (A2 2026-12-04:
+                      // "🔒 Pro" beside "Free preview" on Revolut's 11 and 24).
+                      const isPreview = !isPro && isFreePreview(c) && !isQuotaLocked && !isLocked;
                       const diffColor = c.difficulty === 'Easy' ? 'text-green-400' : c.difficulty === 'Medium' ? 'text-yellow-400' : 'text-red-400';
                       // Localized title + description for the card. Filter
                       // logic above runs against raw English fields, so id /
@@ -43049,7 +42299,7 @@ RULES:
                   <div className="text-xs font-bold uppercase tracking-wide text-purple-300 mb-1">
                     🎯 {i18n_t('interview', 'targetPinTitle', { company: interviewTarget.company })}
                   </div>
-                  <p className="text-xs text-gray-400 mb-3">{i18n_t('interview', moreMocks.length > 0 ? 'targetPinSubMore' : 'targetPinSub')}</p>
+                  <p className="text-xs text-gray-400 mb-3">{mockLine(m, 'pinSub') || i18n_t('interview', moreMocks.length > 0 ? 'targetPinSubMore' : 'targetPinSub')}</p>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
                       <h3 className="text-lg font-bold">{im.title}</h3>
@@ -43147,7 +42397,6 @@ RULES:
               {(() => { const shownMocks = mockInterviews.filter(interview => {
                 if (interviewTarget.mock && interview.id === interviewTarget.mock.id) return false; // pinned above
                 const hasPassed = interviewHistory.some(h => h.interviewId === interview.id && h.passed);
-                const hasAttempted = interviewHistory.some(h => h.interviewId === interview.id);
                 
                 switch (interviewFilter) {
                   case 'easy':
