@@ -82,25 +82,62 @@ export function alreadyRecordedInvoice(rows: Array<{ metadata?: unknown }> | nul
   return rows.some((r) => parseMetadata(r?.metadata).invoice_id === invoiceId);
 }
 
-// The same question with the read included, for both paid-invoice branches
-// (2026-12-07). `readMoneyRows` is the person's pro_events money rows from
-// this webhook (a PostgREST result: { data, error }). A failed read THROWS:
-// nothing has been written yet, so the handler answers non-2xx and Stripe
-// redelivers — never a guessed "not recorded" that writes the money twice,
-// never a guessed "recorded" that drops it.
-//
-// The matched renewal used to have no check at all: a redelivered
-// subscription_cycle invoice extended proExpiry by a second period and
-// wrote a second pro_renewal_completed. The after-trial purchase keeps its
-// own stamp (proTrialConvertedInvoice) and is not asked here.
+// Where this invoice stands in the person's rows (2026-12-07, A0 on #595):
+//   "new"        — no row carries it;
+//   "unapplied"  — only `applied: false` rows carry it: the no-row branch
+//                  recorded the MONEY but extended nothing (W2: a second
+//                  subscription moved stripeCustomerId on). Once the founder
+//                  points the customer back at the account and resends the
+//                  event, the matched branch must still extend — and must
+//                  not write the money a second time;
+//   "recorded"   — a row with `applied` true or missing carries it (an
+//                  applied money row, or the UNAPPLIED_RESOLVED marker):
+//                  access and money are both in, a redelivery does nothing.
+export type InvoiceRecordState = "new" | "unapplied" | "recorded";
+
+export function invoiceRecordState(rows: Array<{ metadata?: unknown }> | null | undefined, invoiceId: string | null | undefined): InvoiceRecordState {
+  if (!invoiceId || !Array.isArray(rows)) return "new";
+  let unapplied = false;
+  for (const r of rows) {
+    const m = parseMetadata(r?.metadata);
+    if (m.invoice_id !== invoiceId) continue;
+    if (m.applied === false) unapplied = true;
+    else return "recorded";
+  }
+  return unapplied ? "unapplied" : "new";
+}
+
+// The non-money row the matched branch writes when it extends access for an
+// invoice whose money an `applied: false` row already holds. It is not in any
+// money reader's event list, so the invoice is still counted once (by the
+// unapplied row); it carries the invoice_id without `applied: false`, so a
+// further redelivery reads "recorded". docs/agent/metrics.md, "applied: false".
+export const UNAPPLIED_RESOLVED = "pro_unapplied_resolved";
+export const MONEY_ROW_EVENTS = ["pro_purchase_completed", "pro_renewal_completed", UNAPPLIED_RESOLVED];
+
+// The read included, for both paid-invoice branches (2026-12-07).
+// `readMoneyRows` is the person's rows from this webhook (a PostgREST result:
+// { data, error }). A failed read THROWS: nothing has been written yet, so
+// the handler answers non-2xx and Stripe redelivers — never a guessed "new"
+// that writes the money twice, never a guessed "recorded" that drops it.
 export type MoneyRowsResult = { data?: Array<{ metadata?: unknown }> | null; error?: { message?: string } | null } | null | undefined;
 
+export async function readInvoiceRecordState(
+  readMoneyRows: (username: string) => PromiseLike<MoneyRowsResult>,
+  username: string,
+  invoiceId: string | null | undefined,
+): Promise<InvoiceRecordState> {
+  const result = await readMoneyRows(username);
+  if (result?.error) throw new Error(`pro_events read failed: ${result.error.message || "unknown error"}`);
+  return invoiceRecordState(result?.data, invoiceId);
+}
+
+// The no-row branch's question: ANY row of this invoice, unapplied included,
+// means the money is in (that branch extends nothing either way).
 export async function invoiceAlreadyRecorded(
   readMoneyRows: (username: string) => PromiseLike<MoneyRowsResult>,
   username: string,
   invoiceId: string | null | undefined,
 ): Promise<boolean> {
-  const result = await readMoneyRows(username);
-  if (result?.error) throw new Error(`pro_events read failed: ${result.error.message || "unknown error"}`);
-  return alreadyRecordedInvoice(result?.data, invoiceId);
+  return (await readInvoiceRecordState(readMoneyRows, username, invoiceId)) !== "new";
 }
