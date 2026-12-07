@@ -81,3 +81,100 @@ export function alreadyRecordedInvoice(rows: Array<{ metadata?: unknown }> | nul
   if (!invoiceId || !Array.isArray(rows)) return false;
   return rows.some((r) => parseMetadata(r?.metadata).invoice_id === invoiceId);
 }
+
+// Where this invoice stands in the person's rows (2026-12-07, A0 on #595):
+//   "new"        — no row carries it;
+//   "unapplied"  — only `applied: false` rows carry it: the no-row branch
+//                  recorded the MONEY but extended nothing (W2: a second
+//                  subscription moved stripeCustomerId on). Once the founder
+//                  points the customer back at the account and resends the
+//                  event, the matched branch must still extend — and must
+//                  not write the money a second time;
+//   "recorded"   — a row with `applied` true or missing carries it (an
+//                  applied money row, or the UNAPPLIED_RESOLVED marker):
+//                  access and money are both in, a redelivery does nothing.
+export type InvoiceRecordState = "new" | "unapplied" | "recorded";
+
+export function invoiceRecordState(rows: Array<{ metadata?: unknown }> | null | undefined, invoiceId: string | null | undefined): InvoiceRecordState {
+  if (!invoiceId || !Array.isArray(rows)) return "new";
+  let unapplied = false;
+  for (const r of rows) {
+    const m = parseMetadata(r?.metadata);
+    if (m.invoice_id !== invoiceId) continue;
+    if (m.applied === false) unapplied = true;
+    else return "recorded";
+  }
+  return unapplied ? "unapplied" : "new";
+}
+
+// The non-money row the matched branch writes when it extends access for an
+// invoice whose money an `applied: false` row already holds. It is not in any
+// money reader's event list, so the invoice is still counted once (by the
+// unapplied row); it carries the invoice_id without `applied: false`, so a
+// further redelivery reads "recorded". docs/agent/metrics.md, "applied: false".
+export const UNAPPLIED_RESOLVED = "pro_unapplied_resolved";
+export const MONEY_ROW_EVENTS = ["pro_purchase_completed", "pro_renewal_completed", UNAPPLIED_RESOLVED];
+
+// The read included, for both paid-invoice branches (2026-12-07).
+// `readMoneyRows` is the person's rows from this webhook (a PostgREST result:
+// { data, error }). A failed read THROWS: nothing has been written yet, so
+// the handler answers non-2xx and Stripe redelivers — never a guessed "new"
+// that writes the money twice, never a guessed "recorded" that drops it.
+export type MoneyRowsResult = { data?: Array<{ metadata?: unknown }> | null; error?: { message?: string } | null } | null | undefined;
+
+export async function readInvoiceRecordState(
+  readMoneyRows: (username: string) => PromiseLike<MoneyRowsResult>,
+  username: string,
+  invoiceId: string | null | undefined,
+): Promise<InvoiceRecordState> {
+  const result = await readMoneyRows(username);
+  if (result?.error) throw new Error(`pro_events read failed: ${result.error.message || "unknown error"}`);
+  return invoiceRecordState(result?.data, invoiceId);
+}
+
+// The no-row branch's question: ANY row of this invoice, unapplied included,
+// means the money is in (that branch extends nothing either way).
+export async function invoiceAlreadyRecorded(
+  readMoneyRows: (username: string) => PromiseLike<MoneyRowsResult>,
+  username: string,
+  invoiceId: string | null | undefined,
+): Promise<boolean> {
+  return (await readInvoiceRecordState(readMoneyRows, username, invoiceId)) !== "new";
+}
+
+// The plan and the days an UNAPPLIED invoice grants when it is applied to an
+// account (2026-12-07, #595 review). The invoice is the money that was paid,
+// so its own price decides (invoicePlanType: the id map, then the interval);
+// the account's proType only when the price says nothing. Before this, a
+// monthly invoice applied to an annual account granted 365 days. A plan with
+// no days extends 30 as the floor, the same rule as the matched renewal.
+export function appliedInvoicePlan(
+  invoice: InvoiceLike | null | undefined,
+  priceToPlanType: Record<string, string>,
+  accountPlan: string | null | undefined,
+  planDays: Record<string, number>,
+): { planType: string | null; days: number; source: "invoice" | "account" | "none"; floor: boolean } {
+  const fromInvoice = invoicePlanType(invoice, priceToPlanType);
+  const planType = fromInvoice || accountPlan || null;
+  const source = fromInvoice ? "invoice" : accountPlan ? "account" : "none";
+  const days = planType ? planDays[planType] : undefined;
+  return { planType, days: days || 30, source, floor: !days };
+}
+
+// Has this person already earned their referrer a conversion? (2026-12-07,
+// #595 review.) Asked before the applied-from-unapplied path records one, so
+// a person whose conversion is already in `referrals` is not awarded twice.
+// The referral is not money truth: a failed read is null ("don't know") and
+// the caller skips the award and logs it — never a throw, never a retry.
+export async function referralAlreadyConverted(
+  readConversions: (username: string) => PromiseLike<{ data?: unknown[] | null; error?: { message?: string } | null } | null | undefined>,
+  username: string,
+): Promise<boolean | null> {
+  try {
+    const result = await readConversions(username);
+    if (result?.error) return null;
+    return Array.isArray(result?.data) && result!.data!.length > 0;
+  } catch (_) {
+    return null;
+  }
+}

@@ -162,3 +162,14 @@ describe('scripts/usage-line.sql', () => {
     expect(Number(r.people_30d_internal_out)).toBe(2); // p1 + the bot
   });
 });
+
+describe('usage line: the date never splits across lines', () => {
+  // A2 2026-12-07: at 1366/1920 px "· as of Nov 28," ended line 1 and "2026"
+  // sat alone on line 2. The date span must not wrap.
+  it('the usage-date span carries white-space:nowrap', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'src/index.html'), 'utf8');
+    const m = html.match(/<span data-testid="usage-date" style="([^"]*)"/);
+    expect(m, 'usage-date span missing').toBeTruthy();
+    expect(m[1]).toMatch(/white-space:\s*nowrap/);
+  });
+});

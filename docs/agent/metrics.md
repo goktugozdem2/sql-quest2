@@ -1878,7 +1878,28 @@ with #454. Nothing reads these fields to decide anything.
   price (MRR prices from the last *applied* purchase), or an extended
   `proExpiry`. Each one is a second live subscription for the founder to
   resolve in Stripe. One invoice is recorded once: the webhook checks the
-  person's rows for the `invoice_id` before writing (from the #454 deploy).
+  person's rows for the `invoice_id` before writing (from the #454 deploy;
+  the matched account's renewal and after-trial charge too, from #595).
+- **`pro_unapplied_resolved`** (#595) — **not a money row.** When an
+  `applied: false` invoice is delivered again after a `users` row holds its
+  customer (the founder fixed `stripeCustomerId` and resent the event), the
+  webhook extends that account's `proExpiry` and writes this marker instead
+  of a second `pro_purchase_completed` / `pro_renewal_completed`. The money
+  stays counted once, by the `applied: false` row; this row is in no money
+  reader's event list and must never be summed or counted as a payer.
+  Carries `invoice_id`, `supersedes_unapplied: true`, `superseded_event`
+  (the unapplied row's event), `after_trial`, `plan_type`, `plan_source`,
+  `pro_expiry`, `stripe_subscription_id`, `stripe_customer_id`,
+  `matched_by`. `plan_type` and the days extended come from the INVOICE's
+  own price (`plan_source = 'invoice'`), the account's `proType` only when
+  the price says nothing (`'account'`; `'none'` = the 30-day floor) — a
+  monthly invoice on an annual account extends 30 days. An after-trial
+  invoice writes a `referrals` `pro_conversion` only when the person has
+  none yet (a failed read skips it, logged). Read it as
+  "this `applied: false` invoice did, later, grant access" — e.g. MRR or
+  "access granted" reads that skip `applied: false` may join on its
+  `invoice_id`. The webhook's own dedupe reads it, so a further resend
+  answers "Already recorded".
 - **`matched_by`** — on **every** row the webhook writes in the branches that
   go through `resolveSubscriber` (`invoice.payment_succeeded` /
   `.payment_failed`, `customer.subscription.updated` / `.deleted`,
