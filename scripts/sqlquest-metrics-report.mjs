@@ -2,7 +2,7 @@
 
 import fs from 'fs';
 import path from 'path';
-import { computePurchaseFunnel } from '../src/utils/purchase-funnel.js';
+import { computePurchaseFunnel, isUnappliedPayment } from '../src/utils/purchase-funnel.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://abmgtjafghpupaqsjnwe.supabase.co';
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SQ_SUPABASE_SERVICE_ROLE_KEY;
@@ -301,7 +301,11 @@ const report = {
     pro_modal_to_checkout_pct: proModalToCheckoutPct,
     pro_purchase_completed_events: proEvents.filter(row => row.event === 'pro_purchase_completed').length,
     pro_purchase_pending_events: proEvents.filter(row => row.event === 'pro_purchase_pending').length,
+    // Every renewal row is money, the applied:false ones included (the person
+    // paid; no access came of it — a second subscription no account holds).
+    // Those are counted again on their own line, never subtracted.
     pro_renewal_completed_events: proEvents.filter(row => row.event === 'pro_renewal_completed').length,
+    pro_payments_unapplied_events: proEvents.filter(isUnappliedPayment).length,
   },
   // Same journey as `monetization`, counted in people instead of clicks.
   // Read this one when asking "who is close to buying" — the event-based
@@ -311,6 +315,7 @@ const report = {
     solves_source: funnel.solvesSource,
     steps: funnel.steps,
     purchases_outside_engaged: funnel.purchasesOutsideEngaged,
+    purchases_unapplied_people: funnel.unappliedPayers,
     engaged_never_asked: funnel.engagedNeverAsked.length,
     engaged_never_asked_users: funnel.engagedNeverAsked.slice(0, 20),
     avg_times_asked: funnel.avgTimesAsked,

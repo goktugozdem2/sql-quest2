@@ -40,6 +40,22 @@ export function parseEventMetadata(row) {
   return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
 }
 
+// A webhook payment that no account's access came from (2026-12-07,
+// stripe-webhook #454): a paid invoice on a subscription no row holds the
+// customer id of any more, written with `applied: false`. Deliberately
+// COUNTED as a purchase everywhere in this file — the person paid, and
+// stripe_webhook is the only money truth — and reported beside the funnel
+// (`unappliedPayers`) so a read can see it. docs/agent/metrics.md,
+// "applied: false".
+export function isUnappliedPayment(row) {
+  if (!row || (row.event !== 'pro_purchase_completed' && row.event !== 'pro_renewal_completed')) return false;
+  return parseEventMetadata(row).applied === false;
+}
+
+// Money rows: a purchase or a renewal, applied or not.
+export const isPaymentRow = r =>
+  !!r && (r.event === 'pro_purchase_completed' || r.event === 'pro_renewal_completed');
+
 const usersWhere = (rows, pred) =>
   new Set(rows.filter(pred).map(r => r.username).filter(Boolean));
 const union = (...sets) => new Set(sets.flatMap(s => [...s]));
@@ -71,8 +87,9 @@ export function computePurchaseFunnel(proEvents = [], options = {}) {
     Object.entries(solvesByUser).filter(([, n]) => n >= minSolves).map(([u]) => u),
   );
 
-  const purchasedUsers = usersWhere(rows, r =>
-    r.event === 'pro_purchase_completed' || r.event === 'pro_renewal_completed');
+  // applied:false rows included on purpose (isUnappliedPayment, above).
+  const purchasedUsers = usersWhere(rows, isPaymentRow);
+  const unappliedPayers = usersWhere(rows, isUnappliedPayment);
   const checkoutUsers = union(usersWhere(rows, r => r.event === 'pro_checkout_clicked'), purchasedUsers);
   const planClickUsers = union(usersWhere(rows, r => /^click_/.test(r.event || '')), checkoutUsers);
   const askedUsers = union(
@@ -140,6 +157,8 @@ export function computePurchaseFunnel(proEvents = [], options = {}) {
       ? 'max(users_table, events)' : 'events_since_2026-06-30',
     steps,
     purchasesOutsideEngaged: [...purchasedUsers].filter(u => !engagedUsers.has(u)).length,
+    // people whose payment extended nothing — inside `purchased`, named here
+    unappliedPayers: unappliedPayers.size,
     engagedNeverAsked,
     avgTimesAsked,
     checkoutOutcomes,

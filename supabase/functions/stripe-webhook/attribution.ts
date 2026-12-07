@@ -70,3 +70,44 @@ export function attributeEvent<T extends { username: string }>(
   if (ref) return { row: null, username: ref, matchedBy: "checkout_session" };
   return { row: null, username: null, matchedBy: null };
 }
+
+// A paid invoice on a subscription no row holds the customer id of
+// (2026-12-07, A0 REVISE on #454). The person paid; nothing on any account
+// was extended, so the row carries `applied: false`. Which money it was
+// follows the matched branch's own rule: the first charge after a trial is
+// the trial's purchase — `pro_purchase_completed {after_trial: true}`, the
+// shape the matched branch writes — and every other paid cycle is a
+// renewal. Before this, every such charge was filed as a renewal, so a
+// trial that converted on a subscription the row had lost was never a
+// purchase in any read.
+//
+// Readers (docs/agent/metrics.md, "applied: false"): the money counts — the
+// person paid — but no access came of it.
+export type UnappliedPayment = {
+  afterTrial: boolean;
+  planType: string | null;
+  amountCents: number;
+  invoiceId: string;
+  billingReason: string | null;
+  subscriptionId: string | null;
+  matchedBy: MatchedBy | null;
+};
+
+export function unappliedPaymentRow(p: UnappliedPayment): {
+  event: "pro_purchase_completed" | "pro_renewal_completed";
+  metadata: Record<string, unknown>;
+} {
+  return {
+    event: p.afterTrial ? "pro_purchase_completed" : "pro_renewal_completed",
+    metadata: {
+      plan_type: p.planType || "unknown",
+      amount_cents: p.amountCents,
+      after_trial: p.afterTrial,
+      invoice_id: p.invoiceId,
+      billing_reason: p.billingReason,
+      stripe_subscription_id: p.subscriptionId,
+      matched_by: p.matchedBy,
+      applied: false,
+    },
+  };
+}

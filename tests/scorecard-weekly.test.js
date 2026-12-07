@@ -135,6 +135,11 @@ const ROWS = [
   ev('pro_payment_failed', 'stripe_webhook', 'bob', 6, { invoice_id: 'in_1' }),
   ev('pro_payment_failed', 'stripe_webhook', 'bob', 6.1, { invoice_id: 'in_1' }), // 3DS retry, same invoice
   ev('pro_purchase_completed', 'stripe_webhook', 'test_e', 6, { amount_cents: 9900 }), // internal: never money
+  // W-3: applied:false (stripe-webhook #454) — a paid invoice no account holds.
+  // Counted as money (payments / renewals / paid_usd), labelled in unapplied_payers.
+  ev('pro_renewal_completed', 'stripe_webhook', 'ren', -163, { plan_type: 'monthly', amount_cents: 2900, invoice_id: 'in_r' }),
+  `('pro_renewal_completed', 'stripe_webhook', 'wren', ${T(-162)}, to_jsonb('{"plan_type":"monthly","amount_cents":2900,"applied":false,"matched_by":"subscription_metadata"}'::text))`,
+  ev('pro_purchase_completed', 'stripe_webhook', 'wade', -161, { plan_type: 'monthly', amount_cents: 900, after_trial: true, applied: false }),
 ];
 
 const USERS = [
@@ -198,6 +203,15 @@ describe('scorecard-weekly.sql — runs on Postgres over a hand-computed fixture
     expect(Number(rows[7].payments)).toBe(1);
     expect(Number(rows[7].paid_usd)).toBe(29);
     expect(Number(rows[7].human_visitors)).toBe(0);
+  });
+
+  it('query 1: applied:false payments are counted as money and labelled, never dropped', async () => {
+    const w = (await run('1'))[5];
+    expect(Number(w.renewals)).toBe(2);          // ren (applied) + wren (applied:false)
+    expect(Number(w.payments)).toBe(1);          // wade: a trial's first charge no account holds
+    expect(Number(w.unapplied_payers)).toBe(2);  // wren + wade
+    expect(Number(w.paid_usd)).toBe(9);          // wade's $9 purchase; renewals are not in paid_usd
+    expect(Number((await run('1'))[6].unapplied_payers)).toBe(0);
   });
 
   it('query 2: source, country and page group of the three people', async () => {

@@ -46,7 +46,7 @@ import Stripe from "https://esm.sh/stripe@12.0.0?target=deno";
 import { pickCustomerRow } from "./customer-row.ts";
 import { paymentFailedEmail, stripeInvoiceUrl, startsAtTrialEnd, failedChargeState, PORTAL_URL_DEFAULT } from "./payment-failed-email.ts";
 import { expiredSessionMeta } from "../_shared/checkout-recovery.ts";
-import { attributeEvent, subscriptionUsername, cleanUsername } from "./attribution.ts";
+import { attributeEvent, subscriptionUsername, cleanUsername, unappliedPaymentRow } from "./attribution.ts";
 import { paymentFailureFields, setupFailureFields, EMPTY_FAILURE_FIELDS } from "./decline.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
@@ -585,9 +585,13 @@ serve(async (req) => {
           console.log(`✅ Extended subscription for ${userRecord.username} until ${newExpiry.toISOString()}`);
           await logProEvent("pro_renewal_completed", userRecord.username, "stripe_webhook", {
             plan_type: userData.proType || "unknown",
+            // The charge, so a revenue read never has to price a renewal from
+            // the plan list (2026-12-07; the unapplied row below carries it too).
+            amount_cents: amountPaid,
             invoice_id: invoice.id,
           });
         }
+        return new Response(afterTrial ? "Trial converted, access extended" : "Subscription extended", { status: 200 });
       } else {
         // Money on a subscription no row holds the customer id of (a second
         // subscription moved stripeCustomerId on). Until 2026-11-28 this
@@ -595,19 +599,38 @@ serve(async (req) => {
         // attribution note was invisible. Recorded under the person the
         // subscription names; nothing is extended (`applied: false`) — the
         // access this person holds belongs to the subscription on the row.
-        await logProEvent("pro_renewal_completed", subscriber.username, "stripe_webhook", {
-          plan_type: "unknown",
-          invoice_id: invoice.id,
-          amount_cents: amountPaid,
-          billing_reason: invoice.billing_reason ?? null,
-          stripe_subscription_id: (invoice.subscription as string) || null,
-          matched_by: subscriber.matchedBy,
-          applied: false,
+        //
+        // Which money (2026-12-07): the same trial-end rule as the matched
+        // branch. A first charge after a trial is the purchase
+        // (`pro_purchase_completed {after_trial: true}`), not a renewal —
+        // W2's 11-03 recovery was exactly that. There is no row to say
+        // whether this person is trialing, so a failed subscription read is
+        // never guessed: it throws, the handler answers non-2xx and Stripe
+        // redelivers.
+        const subscriptionId = (invoice.subscription as string) || null;
+        let afterTrial = false;
+        if (invoice.billing_reason === "subscription_cycle" && subscriptionId) {
+          const sub = await stripe.subscriptions.retrieve(subscriptionId);
+          const periodStart = invoice.lines?.data?.[0]?.period?.start ?? invoice.created;
+          afterTrial = startsAtTrialEnd(periodStart, sub.trial_end);
+        }
+        // The plan from the price the invoice bills (the id maps, then its
+        // interval) — there is no row's proType to read it from.
+        const linePrice = invoice.lines?.data?.[0]?.price ?? null;
+        const planType = (PRICE_TO_PLAN[linePrice?.id || ""] || planFromInterval(linePrice))?.type || null;
+        const unapplied = unappliedPaymentRow({
+          afterTrial,
+          planType,
+          amountCents: amountPaid,
+          invoiceId: invoice.id,
+          billingReason: invoice.billing_reason ?? null,
+          subscriptionId,
+          matchedBy: subscriber.matchedBy,
         });
-        console.warn(`[stripe-webhook] paid invoice ${invoice.id} on a customer no row holds (${subscriber.matchedBy || "unattributed"}) — recorded, nothing extended`);
+        await logProEvent(unapplied.event, subscriber.username, "stripe_webhook", unapplied.metadata);
+        console.warn(`[stripe-webhook] paid invoice ${invoice.id} on a customer no row holds (${subscriber.matchedBy || "unattributed"}) — recorded as ${unapplied.event}, nothing extended`);
+        return new Response("Payment recorded; no account holds this customer, nothing extended", { status: 200 });
       }
-      
-      return new Response("Subscription extended", { status: 200 });
     }
 
     // Handle failed renewal charges. Before this handler, a failed card on

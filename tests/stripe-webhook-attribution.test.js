@@ -20,7 +20,8 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { attributeEvent, subscriptionUsername, cleanUsername } from '../supabase/functions/stripe-webhook/attribution.ts';
+import { attributeEvent, subscriptionUsername, cleanUsername, unappliedPaymentRow } from '../supabase/functions/stripe-webhook/attribution.ts';
+import { computePurchaseFunnel, isUnappliedPayment } from '../src/utils/purchase-funnel.js';
 import { pickCustomerRow } from '../supabase/functions/stripe-webhook/customer-row.ts';
 import { paymentFailureFields, setupFailureFields, EMPTY_FAILURE_FIELDS } from '../supabase/functions/stripe-webhook/decline.ts';
 
@@ -105,13 +106,58 @@ describe('stripe-webhook: no event is written as "unknown" when Stripe names the
     });
   }
 
-  it('a paid invoice no row holds is recorded as money, with nothing extended', () => {
+  const orphanOf = () => {
+    // the branch's LAST else: the one under `if (userRecord)` (the matched
+    // branch has its own afterTrial if/else first)
     const b = branch('invoice.payment_succeeded');
-    const orphan = b.slice(b.indexOf('} else {', b.indexOf('if (userRecord) {')), b.indexOf('return new Response("Subscription extended"'));
-    expect(orphan).toContain('logProEvent("pro_renewal_completed", subscriber.username');
-    expect(orphan).toContain('applied: false,');
-    expect(orphan).toContain('amount_cents: amountPaid,');
-    expect(orphan).not.toMatch(/\.update\(|proExpiry|proStatus/);
+    const at = b.lastIndexOf('} else {');
+    expect(b.slice(at - 200, at)).toContain('"Subscription extended"');
+    return b.slice(at);
+  };
+
+  it('a paid invoice no row holds is recorded as money, with nothing extended', () => {
+    const orphan = orphanOf();
+    expect(orphan).toContain('const unapplied = unappliedPaymentRow({');
+    expect(orphan).toContain('await logProEvent(unapplied.event, subscriber.username, "stripe_webhook", unapplied.metadata);');
+    expect(orphan).toContain('amountCents: amountPaid,');
+    expect(orphan).toContain('matchedBy: subscriber.matchedBy,');
+    expect(orphan).not.toMatch(/\.update\(|proExpiry|proStatus|recordReferralConversion/);
+  });
+
+  // A0 REVISE item 1 (12-07): the no-row branch filed a trial's first charge
+  // as a renewal. It now asks the subscription, like the matched branch.
+  it('no row: the first charge after a trial is decided by the subscription\'s trial end, never guessed', () => {
+    const orphan = orphanOf();
+    const read = orphan.indexOf('const sub = await stripe.subscriptions.retrieve(subscriptionId);');
+    expect(read, 'the subscription is read').toBeGreaterThan(-1);
+    expect(orphan.slice(read - 160, read)).toContain('if (invoice.billing_reason === "subscription_cycle" && subscriptionId) {');
+    expect(orphan).toContain('afterTrial = startsAtTrialEnd(periodStart, sub.trial_end);');
+    // a failed read throws (Stripe redelivers) — no try/catch guesses "renewal"
+    expect(orphan.slice(0, orphan.indexOf('const unapplied'))).not.toMatch(/\btry\s*\{/);
+    expect(orphan).toContain('afterTrial,');
+  });
+
+  it('no row: the plan comes from the invoice\'s price (id map, then interval), not "unknown"', () => {
+    const orphan = orphanOf();
+    expect(orphan).toContain('const linePrice = invoice.lines?.data?.[0]?.price ?? null;');
+    expect(orphan).toContain('(PRICE_TO_PLAN[linePrice?.id || ""] || planFromInterval(linePrice))?.type || null');
+    expect(orphan).toContain('planType,');
+  });
+
+  // A0 REVISE item 8: the answer said "Subscription extended" when nothing was.
+  it('the response says what happened: extended on a row, recorded-only without one', () => {
+    const b = branch('invoice.payment_succeeded');
+    const matched = b.slice(b.indexOf('if (userRecord) {'), b.lastIndexOf('} else {'));
+    expect(matched).toContain('return new Response(afterTrial ? "Trial converted, access extended" : "Subscription extended", { status: 200 });');
+    const orphan = orphanOf();
+    expect(orphan).toContain('return new Response("Payment recorded; no account holds this customer, nothing extended", { status: 200 });');
+    expect(orphan).not.toContain('Subscription extended');
+  });
+
+  it('a matched renewal carries its amount too (revenue reads never price it from the plan list)', () => {
+    const b = branch('invoice.payment_succeeded');
+    const renewal = b.slice(b.indexOf('logProEvent("pro_renewal_completed", userRecord.username'));
+    expect(renewal.slice(0, renewal.indexOf('});'))).toContain('amount_cents: amountPaid,');
   });
 
   it('a subscription no row holds that goes unpaid / incomplete_expired is a status row, never a revoke row', () => {
@@ -188,5 +234,69 @@ describe('decline fields: why the card failed (measurement only)', () => {
     expect(s).toContain('stripe.setupIntents.retrieve(si.id, { expand: ["latest_attempt"] })');
     expect(s).toContain('...setupFields,');
     expect(s).not.toMatch(/api\.resend\.com|revokeProAccess|proStatus|proExpiry|\.update\(/);
+  });
+});
+
+describe('unappliedPaymentRow: which money a no-row paid invoice is (A0 REVISE 12-07)', () => {
+  const base = { planType: 'monthly', amountCents: 2900, invoiceId: 'in_1', billingReason: 'subscription_cycle', subscriptionId: 'sub_A', matchedBy: 'subscription_metadata' };
+
+  it('the first charge after a trial is the purchase, in the matched branch\'s shape, with applied: false', () => {
+    const r = unappliedPaymentRow({ ...base, afterTrial: true });
+    expect(r.event).toBe('pro_purchase_completed');
+    expect(r.metadata).toEqual({
+      plan_type: 'monthly', amount_cents: 2900, after_trial: true, invoice_id: 'in_1',
+      billing_reason: 'subscription_cycle', stripe_subscription_id: 'sub_A',
+      matched_by: 'subscription_metadata', applied: false,
+    });
+  });
+
+  it('any other paid cycle is a renewal, with its amount and applied: false', () => {
+    const r = unappliedPaymentRow({ ...base, afterTrial: false });
+    expect(r.event).toBe('pro_renewal_completed');
+    expect(r.metadata).toMatchObject({ amount_cents: 2900, after_trial: false, applied: false });
+  });
+
+  it('a plan the price does not say is "unknown", never a guess', () => {
+    expect(unappliedPaymentRow({ ...base, planType: null, afterTrial: false }).metadata.plan_type).toBe('unknown');
+  });
+});
+
+describe('readers of applied: false — counted as money on purpose (A0 REVISE items 2, 3, 5)', () => {
+  const read = rel => fs.readFileSync(join(ROOT, rel), 'utf8');
+  const unapplied = (event, user) => ({ event, reason: 'stripe_webhook', username: user, metadata: JSON.stringify(JSON.stringify({ applied: false, amount_cents: 2900 })) });
+
+  it('isUnappliedPayment: only a purchase or renewal row whose (double-encoded) metadata says applied: false', () => {
+    expect(isUnappliedPayment(unapplied('pro_renewal_completed', 'w2'))).toBe(true);
+    expect(isUnappliedPayment(unapplied('pro_purchase_completed', 'w2'))).toBe(true);
+    expect(isUnappliedPayment({ event: 'pro_renewal_completed', metadata: { invoice_id: 'in_1' } })).toBe(false);
+    expect(isUnappliedPayment({ event: 'pro_renewal_completed', metadata: { applied: 'false' } })).toBe(false);
+    expect(isUnappliedPayment({ event: 'pro_payment_failed', metadata: { applied: false } })).toBe(false);
+    expect(isUnappliedPayment(null)).toBe(false);
+  });
+
+  it('purchase funnel: an applied:false payer is purchased, and named beside the funnel', () => {
+    const f = computePurchaseFunnel([unapplied('pro_renewal_completed', 'w2')], { solvesByUser: { w2: 9 } });
+    expect(f.steps.find(s => s.step === 'purchased').users).toBe(1);
+    expect(f.unappliedPayers).toBe(1);
+    const plain = computePurchaseFunnel([{ event: 'pro_renewal_completed', username: 'p', metadata: {} }], { solvesByUser: { p: 9 } });
+    expect(plain.unappliedPayers).toBe(0);
+  });
+
+  it('metrics report: renewals count every row; applied:false is its own line, never subtracted', () => {
+    const r = read('scripts/sqlquest-metrics-report.mjs');
+    expect(r).toContain("import { computePurchaseFunnel, isUnappliedPayment } from '../src/utils/purchase-funnel.js';");
+    expect(r).toContain("pro_renewal_completed_events: proEvents.filter(row => row.event === 'pro_renewal_completed').length,");
+    expect(r).toContain('pro_payments_unapplied_events: proEvents.filter(isUnappliedPayment).length,');
+    expect(r).toContain('purchases_unapplied_people: funnel.unappliedPayers,');
+  });
+
+  it('lapsed-pro: everPaid takes both money events from the webhook and never filters on applied', () => {
+    const lp = read('supabase/functions/lapsed-pro/index.ts');
+    const at = lp.indexOf('const { data: paidRows }');
+    const q = lp.slice(at, lp.indexOf('const everPaid', at));
+    expect(q).toContain(".eq('reason', 'stripe_webhook')");
+    expect(q).toContain(".in('event', ['pro_purchase_completed', 'pro_renewal_completed'])");
+    expect(q).not.toMatch(/applied/);
+    expect(lp.slice(at - 600, at)).toMatch(/applied:false rows COUNT/);
   });
 });

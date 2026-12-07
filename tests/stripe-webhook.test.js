@@ -288,6 +288,11 @@ describe('stripe-webhook: a trial is not a purchase', () => {
 
   it('exactly two purchase rows exist in the whole file: checkout, and after a trial', () => {
     expect(src.match(/logProEvent\("pro_purchase_completed"/g)).toHaveLength(2);
+    // The third writer is the no-row paid invoice (2026-12-07): its event comes
+    // from unappliedPaymentRow, a purchase only when afterTrial
+    // (tests/stripe-webhook-attribution.test.js), and it is the only dynamic one.
+    expect(src.match(/logProEvent\(unapplied\.event,/g)).toHaveLength(1);
+    expect(src.match(/await logProEvent\([a-z]/g) || []).toHaveLength(1);
   });
 
   it('a trial cancelled before paying is pro_trial_cancelled, and ends at the trial end', () => {

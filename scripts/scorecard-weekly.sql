@@ -82,6 +82,12 @@
 --   modal_people       human people shown pro_modal_shown in the week
 --   checkout_people    human people with pro_checkout_clicked in the week
 --   trials, payments, renewals, refunds   distinct usernames, webhook rows
+--   unapplied_payers   distinct usernames with a payments or renewals row that
+--                      carries applied = false (stripe-webhook #454): a paid
+--                      invoice on a subscription no account holds, so no
+--                      access came of it. COUNTED in payments / renewals (the
+--                      person paid) and in paid_usd; this column only labels
+--                      them. Non-zero = a second live subscription to resolve.
 --   failed_charges     distinct invoices with pro_payment_failed (webhook)
 --   paid_usd           sum of amount_cents on the week's pro_purchase_completed
 
@@ -212,6 +218,8 @@ money AS (   -- stripe_webhook is the only money truth
     count(DISTINCT e.username) FILTER (WHERE e.event = 'pro_trial_started')      AS trials,
     count(DISTINCT e.username) FILTER (WHERE e.event = 'pro_purchase_completed') AS payments,
     count(DISTINCT e.username) FILTER (WHERE e.event = 'pro_renewal_completed')  AS renewals,
+    count(DISTINCT e.username) FILTER (WHERE e.event IN ('pro_purchase_completed', 'pro_renewal_completed')
+                                          AND e.m->>'applied' = 'false')        AS unapplied_payers,
     count(DISTINCT e.username) FILTER (WHERE e.event = 'pro_refunded')           AS refunds,
     count(DISTINCT COALESCE(e.m->>'invoice_id', e.created_at::text))
           FILTER (WHERE e.event = 'pro_payment_failed')                          AS failed_charges,
@@ -254,7 +262,7 @@ SELECT to_char(w.ws AT TIME ZONE 'UTC', 'IYYY-"W"IW') AS iso_week,
        COALESCE(c.returned_7d, 0)  AS returned_7d,
        (w.we + interval '7 days' <= (SELECT t FROM params)) AS runway_complete,
        ev.modal_people, ev.checkout_people,
-       mo.trials, mo.payments, mo.renewals, mo.refunds, mo.failed_charges, mo.paid_usd
+       mo.trials, mo.payments, mo.renewals, mo.unapplied_payers, mo.refunds, mo.failed_charges, mo.paid_usd
 FROM weeks w
 JOIN wk_events ev ON ev.ws = w.ws
 JOIN money mo     ON mo.ws = w.ws
