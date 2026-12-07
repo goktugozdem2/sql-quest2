@@ -23,9 +23,11 @@
 // Behind `firstRunBannerRun` (off by default). Population: a DESKTOP screen
 // (innerWidth ≥ 1024 and a fine pointer, `isDesktopScreen` — the phones'
 // open → first-run cell is full) and an open of #91 that places the prefilled
-// query (no solve yet, no saved draft). Arm by aid, assigned once per browser
-// at the first such open, written once as `first_run_banner_run_assigned
-// {arm, test, challengeId, viewport}`.
+// query (no solve yet, no saved draft), while the first-run banner renders for
+// it and #91 has not already run in this page session. Arm by aid, assigned
+// once per browser at the first such open (decided on the render after it),
+// written once as `first_run_banner_run_assigned {arm, test, challengeId,
+// viewport}`.
 //   control — today: "Start writing →" scrolls to the editor.
 //   run     — while the editor still holds the prefilled query and nothing has
 //             been run on this open, the banner's button reads "Run this
@@ -77,12 +79,25 @@ export function isUntouchedPrefill(query, prefill) {
 }
 
 /**
- * Is this open in the population? #91, no solve yet, no saved draft (the
- * branch in openChallenge that places the prefilled query).
+ * Is this open in the population?
+ *   challengeId    — #91 only
+ *   savedQuery     — no saved draft (the branch in openChallenge that places
+ *                    the prefilled query)
+ *   solvedCount    — no solve yet
+ *   bannerShown    — the first-run banner renders for this open
+ *                    (showFirstRunSimpleShell && !pathUi.active). Without it a
+ *                    person is assigned who can never see a difference:
+ *                    lesson-first, list / interview deep links, hired, path arms
+ *                    (review of #601, item 1).
+ *   ranThisSession — #91 already ran earlier in this page session; that person
+ *                    has met the step under test, so a reopen is not assigned
+ *                    (review of #601, minor 6).
  */
-export function isPrefilledFirstOpen({ challengeId = null, savedQuery = '', solvedCount = 0 } = {}) {
+export function isPrefilledFirstOpen({ challengeId = null, savedQuery = '', solvedCount = 0, bannerShown = false, ranThisSession = false } = {}) {
   if (Number(challengeId) !== FIRST_RUN_BANNER_RUN_CHALLENGE_ID) return false;
   if (solvedCount !== 0) return false;
+  if (bannerShown !== true) return false;
+  if (ranThisSession === true) return false;
   return !(typeof savedQuery === 'string' && savedQuery.trim());
 }
 

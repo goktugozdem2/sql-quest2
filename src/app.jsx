@@ -8389,6 +8389,10 @@ function SQLQuest() {
   // "Run this query" on the first-run banner (the `run` arm). Set only by
   // openChallenge; false for every other open and whenever the flag is off.
   const [bannerRunOffered, setBannerRunOffered] = useState(false);
+  // The #91 prefill branch of openChallenge marks the open as a candidate
+  // ({ savedQuery }); the effect after firstRunBannerRunOpen decides on the
+  // NEXT render, when the banner's own render condition is current.
+  const [bannerRunCandidate, setBannerRunCandidate] = useState(null);
   // A deep link to a locked Hard swapped for a free Hard preview (2026-11-22,
   // src/utils/paid-wall.js previewSwapMatch): the note above the problem.
   const [deepLinkSwapNote, setDeepLinkSwapNote] = useState(null);
@@ -23866,21 +23870,36 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   // `firstRunBannerRun` (2026-12-07): decide the arm at a prefilled #91 open
   // on a desktop screen. Assigns once per browser and fires
   // `first_run_banner_run_assigned`; returns { arm, assign, show }.
-  const firstRunBannerRunOpen = (challenge, savedQuery) => {
+  //   bannerShown — the first-run banner renders for this open (its own
+  //                 condition: showFirstRunSimpleShell && !pathUi.active), so
+  //                 nobody is assigned who could not see the difference
+  //                 (lesson-first, list / interview deep links, hired, path arms).
+  // Order is the contract (tests/first-run-banner-run.test.js source guards):
+  // the flag check comes before any matchMedia, localStorage or anon-id read,
+  // and nothing is written or sent outside `if (decision.assign)`.
+  const firstRunBannerRunOpen = (challenge, { savedQuery = '', bannerShown = false } = {}) => {
+    const none = { arm: null, assign: false, show: false };
+    // Flag off, or a built tournament challenger owns the first screen (plan
+    // §2.3): nothing read, nothing written, nothing sent.
+    if (!ftbFlag('firstRunBannerRun') || tournamentSupersedesNow()) return none;
+    const eligible = isPrefilledFirstOpen({
+      challengeId: challenge?.id,
+      savedQuery,
+      solvedCount: solvedChallenges.size,
+      bannerShown,
+      // Minor 6 (review of #601): a person who already ran #91 earlier in this
+      // page session (challenge_first_run sent for it) has already met the
+      // step this test is about — reopening it must not assign them.
+      ranThisSession: firstRunSentRef.current.has(challenge?.id),
+    });
+    if (!eligible) return none;
     let desktop = false;
     try {
       desktop = isDesktopScreen({ width: window.innerWidth, finePointer: !!window.matchMedia?.('(pointer: fine)')?.matches });
     } catch (_) { desktop = false; }
     let stored = null;
     try { stored = JSON.parse(localStorage.getItem(FIRST_RUN_BANNER_RUN_KEY) || 'null'); } catch (_) { stored = null; }
-    const decision = firstRunBannerRunDecision({
-      // A built tournament challenger replaces today's first screen (plan §2.3).
-      flagOn: ftbFlag('firstRunBannerRun') && !tournamentSupersedesNow(),
-      desktop,
-      eligible: isPrefilledFirstOpen({ challengeId: challenge.id, savedQuery, solvedCount: solvedChallenges.size }),
-      stored,
-      aid: getAnonId(),
-    });
+    const decision = firstRunBannerRunDecision({ flagOn: true, desktop, eligible, stored, aid: getAnonId() });
     if (decision.assign) {
       try { localStorage.setItem(FIRST_RUN_BANNER_RUN_KEY, JSON.stringify({ arm: decision.arm, at: Date.now() })); } catch (_) { /* ignore */ }
       let viewport = null;
@@ -23889,6 +23908,20 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     }
     return decision;
   };
+  // Decide on the render after the #91 open, with the banner's render
+  // condition as it is now (a stale openChallenge closure could still read
+  // firstRunCompleted as false). Above the showAuth / dbReady early returns.
+  useEffect(() => {
+    if (!bannerRunCandidate) return;
+    const candidate = bannerRunCandidate;
+    setBannerRunCandidate(null);
+    if (!currentChallenge) return;
+    const decision = firstRunBannerRunOpen(currentChallenge, {
+      savedQuery: candidate.savedQuery,
+      bannerShown: showFirstRunSimpleShell && !pathUi.active,
+    });
+    setBannerRunOffered(decision.show);
+  }, [bannerRunCandidate]);
   // The person's firstRunBannerRun arm while the flag is on, else null.
   const firstRunBannerRunArmNow = () => {
     if (!ftbFlag('firstRunBannerRun')) return null;
@@ -24172,6 +24205,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     setChallengeStarterHint(null);
     setChallengeRunnableStarter(null);
     setBannerRunOffered(false);
+    setBannerRunCandidate(null);
     if (!(opts && opts.openedFrom === 'deeplink_swap')) setDeepLinkSwapNote(null);
     // A Debug item opens on the AI's query — only when no draft is saved —
     // and never takes the first-run starter branches below.
@@ -24180,9 +24214,10 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
       setChallengeQuery(debugValue);
     } else if (!savedQuery && solvedChallenges.size === 0 && challenge.id === 91) {
       setChallengeQuery(`${ZERO_SQL_FIRST_QUERY};`);
-      // `firstRunBannerRun` (desktop A/B): assign at this open; the `run` arm's
-      // banner runs the prefilled query instead of scrolling to it.
-      setBannerRunOffered(firstRunBannerRunOpen(challenge, savedQuery).show);
+      // `firstRunBannerRun` (desktop A/B): a candidate only. The arm is decided
+      // after this render, when the banner's render condition is known (the
+      // effect beside firstRunBannerRunOpen).
+      setBannerRunCandidate({ savedQuery });
     } else if (!savedQuery && solvedChallenges.size === 0) {
       // The starter line is a placeholder now, not text in the editor: as a
       // comment it sat beside the person's own query and was submitted with

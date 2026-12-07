@@ -30,9 +30,11 @@ of the verifier and must never be rounded to `FLAT`.
 ### the first challenge's banner runs the query (`firstRunBannerRun`, desktop A/B, builder 2026-12-07)
 
 - **Claimed** 2026-12-07 · **Shipped** dark on merge (`firstRunBannerRun:
-  false`, flag-queue row 28); the flip is the orchestrator's own row · **Read**
-  flip + 28 days (one extension to flip + 56 days if under 60 per arm). The
-  clock starts at the deploy of the flip commit.
+  false`, flag-queue row 28); the flip is the orchestrator's own row ·
+  **Read** when each arm holds ~170 assigned people (the power maths below),
+  hard cap flip + 56 days; one interim harm look at 60 per arm. The clock
+  starts at the deploy of the flip commit. (Revised 2026-12-07 on the
+  review of #601, before any data: the read follows the power maths.)
 - **Why.** D2's W50 scorecard: open → first run is B1's largest leak and got
   no builder tokens. Measured 2026-12-07 (30 days to 12-06, scorecard human
   filter, first session = 2 h from the first app open): 659 new people, 568
@@ -48,7 +50,9 @@ of the verifier and must never be rounded to `FLAT`.
   `challenge_left` row typed 0 characters, opened 0 hints and left after a
   median 11.8 s.
 - **Change.** On a desktop screen (≥ 1024 wide, fine pointer), the first #91
-  open that places the prefill (no solve, no draft) assigns an arm by aid
+  open that places the prefill (no solve, no draft), while the first-run
+  banner renders for it (`showFirstRunSimpleShell && !pathUi.active`) and
+  #91 has not already run in this page session, assigns an arm by aid
   (`first_run_banner_run_v1`, FNV + murmur3 finalizer), written once as
   `first_run_banner_run_assigned {arm, test, challengeId, viewport}`.
   `run`: while the editor still holds the prefill and nothing has run on
@@ -64,22 +68,39 @@ of the verifier and must never be rounded to `FLAT`.
 - **Baseline** desktop #91 first-session opens, 30 days to 12-06: ran ≤ 10
   min **105 / 233 (45.1%)**; first solve ≤ 30 min 104 / 233 (44.6%). ~56 a
   week, ~28 per arm before the tournament.
-- **Target** `run` ≥ `control` + 15 points on ran ≤ 10 min, with first solve
-  ≤ 30 min moving the same way.
-- **Falsified if** at the read (≥ 60 per arm) `run`'s ran ≤ 10 min is not ≥
-  `control` + 5 points → the flag goes off. Harm stop, any time at ≥ 30 per
-  arm: `run`'s first solve ≤ 30 min ≥ 10 points below `control` → off the
-  same day. Also off if `first_run_banner_run_assigned` stops while desktop
-  #91 `challenge_opened` rows continue, or either arm holds under 40% of
-  assignments at ≥ 60 assigned (broken assignment). Under 60 per arm at
-  flip + 56 days → UNREADABLE, flag off, slot returned.
-- **Cell.** Desktop open → first run holds `companyDirectOpen` +
-  `runnableStarter` (orchestrator-decisions 2026-11-26, full). Neither
-  assigns at a #91 open, so this test's opens are disjoint from both; a
-  person can still meet `runnableStarter` on a later challenge. Whether that
-  counts as a third test in the cell is the orchestrator's call in the flip
-  row. With the tournament on, built challengers supersede it
-  (`tournamentSupersedesNow`) and arm B has no banner; read by `tArm`.
+- **Target** `run` ≥ `control` + 15 points on ran ≤ 10 min (the effect the
+  sample is sized for: ~170 per arm, two-sided α 0.05, power 0.8 from a 45%
+  baseline), with first solve ≤ 30 min moving the same way.
+- **Primary read** at ~170 assigned per arm, or flip + 56 days, whichever
+  comes first. **Keep** only if the 95% interval for (`run` − `control`) on
+  ran-#91-≤-10-min lies entirely above 0 (Newcombe / Wald difference of two
+  proportions; either is fine at this n, say which). Otherwise → off.
+- **Cap rule.** If flip + 56 days arrives with either arm under 170 →
+  UNREADABLE, the flag goes off and the slot is returned. No extension.
+- **Harm stop, one interim look only,** when both arms first reach 60
+  assigned: if the 95% upper bound of (`run` − `control`) on first solve ≤ 30
+  min is below −5 points → off the same day. No other look at the outcome
+  before the primary read (no continuous peeking); the assignment-health
+  checks below read counts, not outcomes.
+- **Assignment health (counts only, any time):** off if
+  `first_run_banner_run_assigned` stops while desktop #91 `challenge_opened`
+  rows continue, or either arm holds under 40% of assignments at ≥ 60
+  assigned (broken assignment).
+- **Sample, honestly.** ~28 per arm a week at today's desktop #91 rate
+  (233 in 30 days) puts 170 per arm at ~6 weeks. Two things lower it: the
+  banner condition (people who completed first run, lesson-first, deep
+  links, hired and path arms are no longer assigned; the share of the 233
+  they were is not measured — no event says the banner rendered), and the
+  tournament (built challengers supersede the test and arm B has no banner,
+  so only arm A and non-enrolled people enter). With the tournament on, 170
+  per arm inside 56 days is unlikely and the cap rule will most likely end
+  it UNREADABLE. That is the pre-registered outcome, not a reason to extend.
+- **Cell (orchestrator decision, 2026-12-07).** This test assigns at a #91
+  open; `runnableStarter` skips #91, so the two never share an open and
+  their arms are independent hashes. It is **not** a third test in the
+  desktop open → first-run cell (`companyDirectOpen` + `runnableStarter`).
+  `runnableStarter`'s reads are split by `bannerRunArm` from the flip.
+  With the tournament on, read by `tArm` too.
 - **Confounds** `runSubmitNudge` (dark) acts after the first run; if it
   flips inside the window, split the solve guardrail by its arm.
 

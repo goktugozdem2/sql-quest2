@@ -4903,8 +4903,11 @@ banner runs the query"). Defined before the code ships (fleet README rule
   the flip, by `arm` (`run` | `control`), one row per person (the first, by
   `created_at`). The row fires once per browser, at the first open of #91
   that places the prefilled query (no solve yet, no saved draft) on a
-  desktop screen (`innerWidth` ≥ 1024 and a fine pointer), only while no
-  built tournament challenger supersedes today's first screen. Metadata:
+  desktop screen (`innerWidth` ≥ 1024 and a fine pointer), only while the
+  first-run banner renders for that open (`showFirstRunSimpleShell &&
+  !pathUi.active`, decided on the render after the open), #91 has not
+  already run in the same page session, and no built tournament challenger
+  supersedes today's first screen. Metadata:
   `challengeId` (always 91), `viewport`, `test`. People by
   `coalesce(((metadata #>> '{}')::jsonb)->>'aid', username)`. Filters: the
   fleet README step 2 bot / internal / walk exclusions (the
@@ -4938,13 +4941,23 @@ banner runs the query"). Defined before the code ships (fleet README rule
   the tournament; fewer after it, when only arm A and non-enrolled people
   can enter.
 - **Sample:** +15 points (45 → 60) needs ~170 per arm, two-sided α 0.05,
-  power 0.8; +20 points ~95 per arm. A 28-day read holds ~110 per arm at
-  today's rate, so it can only see a large effect; under 60 per arm it is
-  UNREADABLE.
-- **Falsification, written before data:** at the read with ≥ 60 per arm,
-  `run`'s ran-≤-10-min is not ≥ `control` + 5 points → the flag goes off
-  (the slot goes back to the cell). At any read, `run`'s first solve ≤ 30
-  min ≥ 10 points below `control`'s at ≥ 30 per arm → off the same day.
+  power 0.8. ~28 per arm a week at today's rate (before the banner
+  condition and the tournament, both of which lower it) → ~6 weeks.
+- **When to read (revised 2026-12-07 on the review of #601, before data):**
+  - **Primary read** when both arms hold ~170 assigned, or at flip + 56
+    days, whichever is first. **Keep** only if the 95% interval for
+    (`run` − `control`) on ran-#91-≤-10-min lies entirely above 0; else off.
+  - **Cap:** flip + 56 days with either arm under 170 → UNREADABLE, flag
+    off, no extension.
+  - **One interim harm look**, when both arms first reach 60: if the 95%
+    upper bound of (`run` − `control`) on first solve ≤ 30 min is below −5
+    points → off the same day. No other outcome look before the primary
+    read (no continuous peeking). Assignment counts (arm balance, rows
+    still arriving) may be checked any time; they are not outcomes.
+- **Other tests:** `runnableStarter` never assigns at a #91 open (it skips
+  #91), so the two never share an open. Its reads are split by
+  `bannerRunArm` (on `challenge_first_run`) from this flag's flip
+  (orchestrator decision 2026-12-07, in the flag-queue row).
 
 ```sql
 with ev as (

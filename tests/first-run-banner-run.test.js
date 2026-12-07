@@ -84,14 +84,28 @@ describe('the arm — 50/50 by aid, murmur-finalised, independent of every other
   });
 });
 
-describe('who is in the test — a prefilled #91 open, zero solves, no draft', () => {
+describe('who is in the test — a prefilled #91 open, zero solves, no draft, banner on screen', () => {
+  const OPEN = { challengeId: 91, savedQuery: '', solvedCount: 0, bannerShown: true, ranThisSession: false };
   it('only #91, only with no solve and no saved draft', () => {
     expect(FIRST_RUN_BANNER_RUN_CHALLENGE_ID).toBe(91);
-    expect(isPrefilledFirstOpen({ challengeId: 91, savedQuery: '', solvedCount: 0 })).toBe(true);
-    expect(isPrefilledFirstOpen({ challengeId: 92, savedQuery: '', solvedCount: 0 })).toBe(false);
-    expect(isPrefilledFirstOpen({ challengeId: 91, savedQuery: 'SELECT name FROM passengers', solvedCount: 0 })).toBe(false);
-    expect(isPrefilledFirstOpen({ challengeId: 91, savedQuery: '', solvedCount: 1 })).toBe(false);
+    expect(isPrefilledFirstOpen(OPEN)).toBe(true);
+    expect(isPrefilledFirstOpen({ ...OPEN, challengeId: 92 })).toBe(false);
+    expect(isPrefilledFirstOpen({ ...OPEN, savedQuery: 'SELECT name FROM passengers' })).toBe(false);
+    expect(isPrefilledFirstOpen({ ...OPEN, solvedCount: 1 })).toBe(false);
     expect(isPrefilledFirstOpen()).toBe(false);
+  });
+  // Review of #601, item 1: assignment dilution. A person the banner does not
+  // render for (first run completed, lesson-first, deep links, hired, path
+  // arms) sees no difference between the arms and must never be assigned.
+  it('never when the first-run banner does not render for the open (item 1)', () => {
+    expect(isPrefilledFirstOpen({ ...OPEN, bannerShown: false })).toBe(false);
+    const noBanner = { ...OPEN };
+    delete noBanner.bannerShown;
+    expect(isPrefilledFirstOpen(noBanner)).toBe(false);
+  });
+  // Review of #601, minor 6.
+  it('never when #91 already ran earlier in this page session (minor 6)', () => {
+    expect(isPrefilledFirstOpen({ ...OPEN, ranThisSession: true })).toBe(false);
   });
   it('untouched = the prefill as placed (whitespace and a final semicolon aside)', () => {
     expect(isUntouchedPrefill(`${PREFILL};`, PREFILL)).toBe(true);
@@ -186,21 +200,55 @@ describe('the app wires it the way the test reads', () => {
     return app.slice(a, app.indexOf(end, a + start.length));
   };
   const open = sliceFrom('const openChallenge = (challenge, opts = {}) => {', 'setChallengeResult({ columns: [], rows: [], error: null });');
-  const helper = sliceFrom('const firstRunBannerRunOpen = (challenge, savedQuery) => {', 'const firstRunBannerRunArmNow = () => {');
+  const helper = sliceFrom('const firstRunBannerRunOpen = (challenge, { savedQuery = \'\', bannerShown = false } = {}) => {', '\n  };\n');
+  const effect = sliceFrom('useEffect(() => {\n    if (!bannerRunCandidate) return;', '}, [bannerRunCandidate]);');
   const firstRun = sliceFrom('const markChallengeFirstRun = (via, extra = {}) => {', '\n  };');
   const banner = sliceFrom('{showFirstRunSimpleShell && currentChallenge && !pathUi.active && (', 'or start with a lesson');
 
   it('the flag ships dark, an explicit boolean', () => {
     expect(flags).toMatch(/\n\s*firstRunBannerRun: false,\n/);
   });
-  it('the offer is reset on every open and set only in the #91 prefill branch', () => {
-    expect(open).toMatch(/setChallengeRunnableStarter\(null\);\s*setBannerRunOffered\(false\);/);
-    expect(open).toMatch(/challenge\.id === 91\) \{\s*setChallengeQuery\(`\$\{ZERO_SQL_FIRST_QUERY\};`\);[\s\S]{0,300}setBannerRunOffered\(firstRunBannerRunOpen\(challenge, savedQuery\)\.show\);/);
-    expect(open.match(/setBannerRunOffered\(/g)).toHaveLength(2);
+  it('the offer and the candidate are reset on every open; only the #91 prefill branch makes a candidate', () => {
+    expect(open).toMatch(/setChallengeRunnableStarter\(null\);\s*setBannerRunOffered\(false\);\s*setBannerRunCandidate\(null\);/);
+    expect(open).toMatch(/challenge\.id === 91\) \{\s*setChallengeQuery\(`\$\{ZERO_SQL_FIRST_QUERY\};`\);[\s\S]{0,300}setBannerRunCandidate\(\{ savedQuery \}\);/);
+    expect(open.match(/setBannerRunCandidate\(/g)).toHaveLength(2);
+    expect(open).not.toMatch(/firstRunBannerRunOpen\(/);
+  });
+  // Item 1: the decision reads the banner's OWN render condition, on the
+  // render after the open (fresh values, not openChallenge's closure).
+  it('assignment reads the banner\'s own render condition (item 1)', () => {
+    const cond = app.match(/\{(showFirstRunSimpleShell) && currentChallenge && (!pathUi\.active) && \(\s*<div className="mb-3 rounded-xl border border-cyan-500\/30/);
+    expect(cond, 'the banner render condition').toBeTruthy();
+    expect(effect).toContain(`bannerShown: ${cond[1]} && ${cond[2]},`);
+    expect(effect).toMatch(/const decision = firstRunBannerRunOpen\(currentChallenge, \{\s*savedQuery: candidate\.savedQuery,/);
+    expect(effect).toMatch(/setBannerRunOffered\(decision\.show\);/);
+    expect(helper).toMatch(/isPrefilledFirstOpen\(\{[\s\S]*?bannerShown,[\s\S]*?\}\);/);
+  });
+  it('a person who already ran #91 this page session is not assigned (minor 6)', () => {
+    expect(helper).toMatch(/ranThisSession: firstRunSentRef\.current\.has\(challenge\?\.id\),/);
+  });
+  // Item 3: flag off must be cheap. These two guards are the ones the
+  // reviewer's break (an unconditional localStorage.setItem +
+  // first_run_banner_run_assigned at the top of the helper) must fail.
+  it('flag off reads, writes and sends nothing: the flag check precedes every matchMedia / localStorage / anon-id / event call (item 3)', () => {
+    const flagAt = helper.indexOf("if (!ftbFlag('firstRunBannerRun') || tournamentSupersedesNow()) return none;");
+    expect(flagAt, 'the early flag return').toBeGreaterThan(-1);
+    for (const call of ['localStorage', 'trackActivationEvent', 'getAnonId', 'matchMedia', 'isDesktopScreen', 'firstRunSentRef']) {
+      const at = helper.indexOf(call);
+      expect(at, `${call} appears in the helper`).toBeGreaterThan(-1);
+      expect(at, `${call} before the flag check`).toBeGreaterThan(flagAt);
+    }
+  });
+  it('nothing is stored or sent outside `if (decision.assign)` (item 3)', () => {
+    const assignAt = helper.indexOf('if (decision.assign) {');
+    expect(assignAt).toBeGreaterThan(-1);
+    const writes = [...helper.matchAll(/localStorage\.setItem|trackActivationEvent\(/g)].map((m) => m.index);
+    expect(writes.length).toBe(2);
+    for (const at of writes) expect(at, 'a write before if (decision.assign)').toBeGreaterThan(assignAt);
   });
   it('assigns on a desktop screen with a fine pointer, behind the flag, outside tournament challengers', () => {
     expect(helper).toMatch(/isDesktopScreen\(\{ width: window\.innerWidth, finePointer: !!window\.matchMedia\?\.\('\(pointer: fine\)'\)\?\.matches \}\)/);
-    expect(helper).toMatch(/flagOn: ftbFlag\('firstRunBannerRun'\) && !tournamentSupersedesNow\(\)/);
+    expect(helper).toMatch(/if \(!ftbFlag\('firstRunBannerRun'\) \|\| tournamentSupersedesNow\(\)\) return none;/);
     expect(helper).toMatch(/if \(decision\.assign\) \{[\s\S]*localStorage\.setItem\(FIRST_RUN_BANNER_RUN_KEY/);
     expect(helper).toMatch(/trackActivationEvent\('first_run_banner_run_assigned', \{ arm: decision\.arm, test: FIRST_RUN_BANNER_RUN_TEST_ID, challengeId: challenge\.id, viewport \}\)/);
     expect(FIRST_RUN_BANNER_RUN_KEY).toBe('sqlquest_first_run_banner_run_v1');
@@ -223,10 +271,17 @@ describe('the app wires it the way the test reads', () => {
     expect(m[0]).toMatch(/\{FIRST_RUN_BANNER_RUN_LABEL\}/);
     expect(FIRST_RUN_BANNER_RUN_LABEL).toBe('Run this query');
   });
-  it('the state lives above the showAuth / dbReady early returns', () => {
-    const decl = app.indexOf('const [bannerRunOffered, setBannerRunOffered] = useState(false);');
-    expect(decl).toBeGreaterThan(-1);
-    expect(decl).toBeLessThan(app.indexOf('if (showAuth) {'));
-    expect(decl).toBeLessThan(app.indexOf('if (!dbReady) return'));
+  it('the state and the effect live above the showAuth / dbReady early returns', () => {
+    for (const hook of [
+      'const [bannerRunOffered, setBannerRunOffered] = useState(false);',
+      'const [bannerRunCandidate, setBannerRunCandidate] = useState(null);',
+      'useEffect(() => {\n    if (!bannerRunCandidate) return;',
+    ]) {
+      const decl = app.indexOf(hook);
+      expect(decl, hook).toBeGreaterThan(-1);
+      // The real early returns, not the comments that name them.
+      expect(decl).toBeLessThan(app.indexOf('\n  if (showAuth) {\n'));
+      expect(decl).toBeLessThan(app.indexOf('\n  if (!dbReady) return ('));
+    }
   });
 });
