@@ -649,14 +649,14 @@ Each comparison page quotes competitor prices and features from that site's own 
 - SQL CASE WHEN Tutorial — Conditional Logic, Pivots, and the Common Bugs | SQLQuest.app — https://sqlquest.app/blog/sql-case-when-tutorial/
 - SQL for AI Company Interviews — What OpenAI and Anthropic Actually Ask (2026) | SQLQuest.app — https://sqlquest.app/blog/sql-for-ai-company-interviews/
 - Time-Series SQL for Hardware Interviews — NVIDIA, Tesla and the Ordering Trap (2026) | SQLQuest.app — https://sqlquest.app/blog/time-series-sql-hardware-interviews/
-- LEFT JOIN vs INNER JOIN — The Difference, Shown With Real NULL Rows | SQLQuest.app — https://sqlquest.app/blog/left-join-vs-inner-join/
+- LEFT JOIN vs INNER JOIN: The Difference, Shown in Rows | SQLQuest.app — https://sqlquest.app/blog/left-join-vs-inner-join/
 - What Is a CTE in SQL? Explained in One Query (With Runnable Examples) | SQLQuest.app — https://sqlquest.app/blog/what-is-a-cte-in-sql/
 - Recursive CTE Explained — Org Chart Example | SQLQuest.app — https://sqlquest.app/blog/recursive-cte-explained/
 - ROW_NUMBER vs RANK vs DENSE_RANK: Ties Explained | SQLQuest.app — https://sqlquest.app/blog/row-number-vs-rank-vs-dense-rank/
 - WHERE vs HAVING in SQL — One Rule, Four Cases, Real Row Counts | SQLQuest.app — https://sqlquest.app/blog/where-vs-having/
-- IS NULL vs = NULL — Why Your WHERE Clause Returns Nothing | SQLQuest.app — https://sqlquest.app/blog/is-null-vs-equals-null/
+- IS NULL vs = NULL in SQL: Why = NULL Returns 0 Rows | SQLQuest.app — https://sqlquest.app/blog/is-null-vs-equals-null/
 - SQL Running Total (Cumulative Sum) With SUM() OVER | SQLQuest.app — https://sqlquest.app/blog/sql-running-total/
-- SQL Anti-Join — Finding Rows With No Match (3 Spellings, 1 Trap) | SQLQuest.app — https://sqlquest.app/blog/sql-anti-join/
+- SQL Anti Join: LEFT JOIN IS NULL, NOT EXISTS, NOT IN | SQLQuest.app — https://sqlquest.app/blog/sql-anti-join/
 - SQL JOIN ve LEFT JOIN Nedir? INNER, LEFT, Anti-Join — Türkçe Örneklerle | SQLQuest.app — https://sqlquest.app/blog/sql-join-nedir/
 - SQL'de CTE (WITH) Nedir? Tek Sorguyla Türkçe Anlatım | SQLQuest.app — https://sqlquest.app/blog/sql-cte-nedir/
 - What the Capital One CodeSignal Data Analyst Assessment Actually Asks (Candidate Reports, 2021–2026) | SQLQuest.app — https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/
