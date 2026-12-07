@@ -24,6 +24,8 @@ export const dataFiles = [
   'gayrimenkul-data.js',
   'uretim-data.js',
   'sector-challenges.js',
+  // The interviewer's follow-ups (challengeFollowUps, dark) — content only.
+  'challenge-follow-ups.js',
   // After every bank file: appends the Debug items only when
   // features.debugQuestions is true (it reads the flag set above).
   'debug-challenges.js',

@@ -1103,6 +1103,12 @@ touch them.
   jump?"), graded by the existing diagnosis. Dark flag, a ledger claim.
   E1 told her both are "on my list". When either ships, E1 drafts the
   "you asked, it's live" note.
+  **Built dark 2026-12-07** (PR feat/challenge-follow-ups, flag
+  `challengeFollowUps`, flag-queue row 29): anchored on 362, the Stripe
+  set's dispute rate per merchant, rather than 280 (Capital One set);
+  step 1 a $250 minimum-volume rule, step 2 the month Copperleaf Books'
+  rate jumped. Ledger "the interviewer's follow-up"; metric
+  `followup_reach`. E1's note waits for the flip, not the merge.
 - **E1 tooling: the Gmail connector rewrites every URL in a draft into a
   `google.com/url` redirect at write time.** Proven 11-29 with a raw read
   of a test draft (bare, `https://` and `<a href>` forms all rewritten).

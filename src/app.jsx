@@ -115,6 +115,7 @@ import { buildWeeklyReport, detectMilestones, getIsoWeekStart, formatDate as for
 import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory } from './utils/mock-interview.js';
 import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
+import { FOLLOW_UP_FLAG, startFollowUp, followUpOpen, followUpStep, stepText, followUpCopy, gradeFollowUp, advanceFollowUp } from './utils/challenge-follow-ups.js';
 import { CHALLENGE_LEFT_EVENT, startOpen, noteTyped, noteFlag, leaveHowForView, shouldSendLeft, markSent, challengeLeftPayload } from './utils/challenge-left.js';
 
 // 2026-09-12 (founder's cleanup item 12): the sector deep-link parameter is
@@ -8429,6 +8430,10 @@ function SQLQuest() {
   // Populated by diagnoseResult() in submitChallenge's failure branch; cleared
   // on challenge open and successful submits. See src/utils/diagnose.js.
   const [challengeDiagnosis, setChallengeDiagnosis] = useState(null);
+  // The interviewer's follow-up after a correct answer (`challengeFollowUps`,
+  // dark): null unless the flag is on — only openFollowUpAfterSolve and
+  // submitFollowUp set it, and both read the flag first.
+  const [followUp, setFollowUp] = useState(null);
   // Collapse state for the wrong-answer diagnostic panel — Murat feedback:
   // the full panel (headline + details + hints + preview table) eats too
   // much vertical space, especially on smaller screens. Click the header
@@ -24276,6 +24281,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     }
     setShowChallengeSkills(false); // reset to hidden on new challenge so students always get think-first time
     setChallengeDiagnosis(null);
+    if (followUp) setFollowUp(null);
     setShowInlineAiHelp(false);
     setInlineAiMessages([]);
     inlineSilentAnsweredRef.current = 0;
@@ -25454,6 +25460,109 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser, dbReady, isSessionLoading]);
 
+  // ── Progressive follow-ups (FB-2026-11-29-2, `challengeFollowUps`, dark) ──
+  // After a correct Submit on an anchor challenge (362), the interviewer's next
+  // question, in a card under the verdict; the editor keeps the correct query.
+  // A follow-up is graded by resultsMatch against its pinned reference and
+  // explained by diagnoseResult — and it is NOT a solve: no attempt, no XP, no
+  // streak, no quota (src/utils/challenge-follow-ups.js; guards
+  // tests/challenge-follow-ups.test.js). Flag off: nothing below runs.
+  const followUpsOn = () => ftbFlag(FOLLOW_UP_FLAG);
+  const isFollowUpOpen = () => followUpsOn() && followUpOpen({ flagOn: true, state: followUp, challengeId: currentChallenge?.id });
+  const openFollowUpAfterSolve = (challenge) => {
+    if (!followUpsOn()) return;
+    const next = startFollowUp({ flagOn: true, challengeId: challenge?.id, current: followUp, registry: window.challengeFollowUpsData });
+    if (!next) return;
+    setFollowUp(next);
+    trackActivationEvent('followup_shown', { challengeId: challenge.id, step: next.step });
+  };
+  const submitFollowUp = () => {
+    if (!followUpsOn()) return;
+    if (!db || !currentChallenge || !challengeQuery.trim()) return;
+    const state = followUp;
+    if (!followUpOpen({ flagOn: true, state, challengeId: currentChallenge.id })) return;
+    const step = followUpStep(state, window.challengeFollowUpsData);
+    if (!step) return;
+    let user;
+    try {
+      const r = db.exec(challengeQuery);
+      user = r.length ? { columns: r[0].columns, rows: r[0].values, error: null } : { columns: [], rows: [], error: null };
+    } catch (err) {
+      user = { columns: [], rows: [], error: err.message };
+    }
+    let expected = null;
+    try {
+      const e = db.exec(step.reference);
+      expected = e.length ? { columns: e[0].columns, rows: e[0].values } : { columns: [], rows: [] };
+    } catch (_) { expected = null; }
+    const graded = gradeFollowUp({ step, user, expected, query: challengeQuery, compare: resultsMatch, diagnose: diagnoseResult, hint: primaryHint });
+    setChallengeResult({ columns: user.columns, rows: user.rows, error: user.error });
+    setChallengeRunAt(Date.now());
+    setChallengeRunMs(null);
+    const next = advanceFollowUp(state, graded);
+    setFollowUp(next);
+    trackActivationEvent('followup_submitted', { challengeId: currentChallenge.id, step: state.step, correct: graded.correct, kind: graded.kind });
+    if (graded.correct) {
+      trackActivationEvent('followup_completed', { challengeId: currentChallenge.id, step: state.step, final: !!next.done });
+      if (!next.done) trackActivationEvent('followup_shown', { challengeId: currentChallenge.id, step: next.step });
+    }
+  };
+  const skipFollowUp = () => {
+    if (!followUpsOn() || !followUp) return;
+    setFollowUp({ ...followUp, done: true, skipped: true });
+  };
+  const renderFollowUpCard = () => {
+    // Registry and copy ride in the same data.js file: no registry, no card.
+    const copy = followUpCopy(window.challengeFollowUpCopy, lang);
+    const step = followUpStep(followUp, window.challengeFollowUpsData);
+    const last = followUp.result;
+    // The step just answered correctly (its closing line shows above the next
+    // prompt, or alone when the follow-up is finished).
+    const answered = last && last.correct ? followUpStep({ ...followUp, step: last.step }, window.challengeFollowUpsData) : null;
+    return (
+      <div className="rounded-lg p-4 bg-[#16181F] border border-[#2A2E38]" data-testid="challenge-follow-up">
+        <div className="flex items-center justify-between gap-3 mb-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#8A8E99]">{copy.eyebrow}</p>
+          {!followUp.done && (
+            <span className="text-xs tabular-nums text-[#8A8E99]">{copy.stepOf(followUp.step, followUp.total)}</span>
+          )}
+        </div>
+        {answered && (
+          <p className="text-sm mb-3 text-[#F2F0EA]">
+            <span className="font-semibold text-green-400">{copy.correct}</span> {stepText(answered, 'done', lang)}
+          </p>
+        )}
+        {followUp.done ? (
+          <p className="text-xs text-[#8A8E99]">{copy.finished} {copy.noSolve}</p>
+        ) : (
+          <>
+            <p className="text-sm mb-1 text-[#F2F0EA]">{stepText(step, 'ask', lang)}</p>
+            <p className="text-xs mb-3 text-[#8A8E99]">{copy.lead} {copy.noSolve}</p>
+            {last && !last.correct && last.step === followUp.step && (
+              <div className="mb-3 text-sm">
+                <p className="text-red-400"><span className="font-semibold">{copy.wrong}</span> {last.line}</p>
+                {last.hint && <p className="mt-1 text-[#8A8E99]">{last.hint}</p>}
+              </div>
+            )}
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={submitFollowUp}
+                disabled={!challengeQuery.trim()}
+                className="px-3 py-1.5 rounded-md text-sm font-semibold disabled:opacity-50 bg-[#1F222B] border border-[#2A2E38] text-[#F2F0EA]"
+              >
+                {copy.submit}
+              </button>
+              <button type="button" onClick={skipFollowUp} className="text-xs underline underline-offset-2 text-[#8A8E99]">
+                {copy.skip}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+    );
+  };
+
   const runChallengeQuery = () => {
     if (pgActive) { runChallengeQueryPg(false); return; }
     if (!db) return;
@@ -25614,6 +25723,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
 
   const submitChallenge = () => {
     if (pgActive) { runChallengeQueryPg(true); return; }
+    // An open follow-up takes Submit (flag off: never open).
+    if (isFollowUpOpen()) { submitFollowUp(); return; }
     // Submit on the empty editor of a first-time opener runs the starter the
     // way Run does — shown, not graded (a SELECT * would be marked wrong
     // before the person has written a line). 2026-11-22.
@@ -25724,6 +25835,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         armOneLayerAtSolve(currentChallenge.id);
         pathLayerAtSolve();
         addToHistory(challengeQuery, true, `challenge #${currentChallenge.id} ✓`);
+        openFollowUpAfterSolve(currentChallenge);
         // First-session warm-up momentum: count distinct challenges solved
         // this session (re-solves don't inflate the goal). Fire an event the
         // first time the session hits the 3-solve buyer threshold so §11 can
@@ -41368,6 +41480,11 @@ RULES:
                     </div>
                   )}
 
+                  {/* The interviewer's follow-up (`challengeFollowUps`, dark):
+                      one card under the verdict, independent of the verdict
+                      panel so a Run does not hide it. Flag off: never rendered. */}
+                  {followUpsOn() && followUp && followUp.challengeId === currentChallenge.id && !followUp.skipped && renderFollowUpCard()}
+
                   {/* The one question no other signal can answer: is this
                       challenge badly written, or honestly hard? Solve rates
                       and error counts look identical in both cases, so without
@@ -41791,7 +41908,10 @@ RULES:
                        spec. The expected-output table is reference material the
                        student consults WHILE writing, so a short scroll-down is
                        fine — better than a long scroll-down before they type. */}
-                  {challengeExpected.rows.length > 0 && (
+                  {/* While a follow-up step is open, the expected rows shown are
+                      the ORIGINAL question's — hidden, so they are not read as
+                      the follow-up's target (flag off: never open). */}
+                  {challengeExpected.rows.length > 0 && !isFollowUpOpen() && (
                     <div className="bg-black/30 rounded-xl border border-blue-500/30 p-4" data-onboarding="expected">
                       <h3 className="font-bold mb-3 text-blue-300">📋 {i18n_t('practice', 'expectedOutput', { n: challengeExpected.rows.length })}</h3>
                       <div className="overflow-auto max-h-48">
