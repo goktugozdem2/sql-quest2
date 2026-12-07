@@ -7,7 +7,7 @@ metric, and a run history in the ledger. How the loop works: README, "The
 skills loop". Sources: the briefs' front-matter, `runs/*.jsonl`, `papercuts.md`.
 
 **30 skills** — 24 active, 4 reduced, 2 paused.
-Ledger as of **2026-12-07**: 205 runs, 116 merged PRs, 2801 minutes over 140 timed runs, 16.3M tokens.
+Ledger as of **2026-12-07**: 206 runs, 116 merged PRs, 2826 minutes over 141 timed runs, 16.3M tokens.
 Papercuts: 5 open, 5 fixed.
 
 "Runs in 28 d" counts 2026-11-10 → 2026-12-07. "Merged PRs" counts distinct merged PRs over the whole ledger. A metric of `undefined` has no entry in `docs/agent/metrics.md` yet (TODO in the brief).
@@ -25,7 +25,7 @@ Papercuts: 5 open, 5 fixed.
 | [B3](B3-content.md) | Content | active | cloud | weekly (Sat) | cloud-A0 | 1.0.0 | `challenge_solve_through` | 2026-11-23 | 1 | 1 | 0 |
 | [B4](B4-money.md) | Money | active | laptop | monthly (1st) or on the founder's ask | founder | 1.0.0 | undefined | — | 0 | 0 | 0 |
 | [B5](B5-onboarding.md) | Onboarding (arrival → first run → first solve → day 2) | active | laptop | weekly (Thu), one experiment at a time | orchestrator | 1.0.0 | `open_to_first_run`, `first_solve_10m`, `second_session_7d` | 2026-11-23 | 2 | 3 | 0 |
-| [B6](B6-competitors.md) | Competitor and market watch | reduced | laptop | weekly (Mon) since 2026-11-25; pricing deep read monthly | orchestrator | 1.0.0 | `content_funnel` | 2026-11-22 | 1 | 0 | 0 |
+| [B6](B6-competitors.md) | Competitor and market watch | reduced | laptop | weekly (Mon) since 2026-11-25; pricing deep read monthly | orchestrator | 1.0.0 | `content_funnel` | 2026-12-07 | 2 | 0 | 0 |
 | [C1](C1-search.md) | Search (SEO) | active | laptop | weekly (Mon, after weekly-seo-dashboard) | orchestrator | 1.0.0 | `gsc_page_clicks`, `bing_weekly_clicks` | 2026-11-30 | 5 | 3 | 0 |
 | [C2](C2-ai-visibility.md) | AI visibility | active | laptop | every other Wednesday | orchestrator | 1.0.0 | `ai_landings_month` | 2026-12-05 | 5 | 4 | 0 |
 | [C3](C3-backlinks.md) | Backlinks & distribution | reduced | laptop | twice a week (Mon, Thu) since 2026-11-25 | orchestrator | 1.0.0 | `external_links` | 2026-12-03 | 6 | 5 | 0 |
