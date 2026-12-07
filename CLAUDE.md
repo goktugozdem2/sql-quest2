@@ -946,7 +946,7 @@ and the annual badge come from `PRICE_TABLE` in `src/utils/regional-price.js`
 the existing Monthly/Annual products — ids in
 docs/plans/monetization-2026-09-24.md. Public pages quote the default region.
 Rewritten Coach-forward:
-- "Free includes the Coach. Pro adds:" → Unlimited AI Tutor, Hard challenges, Full Mock Interview bank, All Daily difficulties, Full Warm-Up bank, 30-Day Challenge, Priority support.
+- "Free includes the Coach. Pro adds:" → AI Tutor without the free daily cap, Hard challenges, Full Mock Interview bank, All Daily difficulties, 30-Day Challenge, Priority support. Warm-ups are free for everyone and are never a Pro feature (PR #592; `tests/pro-modal-no-warmup-claim.test.js`).
 
 **The Stripe side (walked and fixed 2026-09-20).** Checkout is Stripe
 **Payment Links** (`CHECKOUT_LINKS` in app.jsx), so the product name, the
