@@ -8,25 +8,23 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-06, scheduled run)
+### Today (G0, 2026-12-07, scheduled run)
 
-**No new O2 row.** B2's day-23 row stands: 2 / 81 / 4. Two things decide
-12-10:
-- A returning India payer bought again on 12-04 (E1). That is a third payer
-  in the window, but B2 has not counted it yet.
-- The annual trial charges 12-10 14:32 UTC.
-
-If both count, 12-10 reaches 4, and the MISSED call is open again on one
-charge. `indiaPayNow` is still off, day 4. It needs the founder's go plus
-the `INDIA_PAY_NOW` secret.
+**No new O2 row.** B2's day-23 row stands: 2 / 81 / 4. Since it was written:
+- The $29 renewal is lost: the retry failed and the payer asked to cancel.
+  Active subscribers go to 3 once the founder cancels in Stripe.
+- Two trials started on 12-05. Both end 12-12, after the checkpoint.
+- 12-10's best case stays 4, on the 12-03 trial's charge.
+- `indiaPayNow` leaves the daily plan on day 5 (stop rule). It goes into
+  the 12-10 options.
 
 | | Value | As of | Source |
 |---|---|---|---|
 | Payers / 30 d | **2** (+1 uncounted: 12-04 India, E1) | 2026-12-03 | B2 #535 |
 | Six-solvers / 30 d | **81 of 257** | 2026-12-03 | B2 #535 |
-| Active paying subscribers | 4 | 2026-12-03 | B2 #535 |
-| Trial in flight | 1 annual, charge 12-10 14:32 UTC | 2026-12-05 | E1 |
-| Days left | **64** (day 26 of 90) | | |
+| Active paying subscribers | 4 (3 after the requested cancellation) | 2026-12-03 / 12-06 | B2 #535, E1 |
+| Trials in flight | 3: annual to 12-10 14:32; annual and monthly to 12-12 | 2026-12-06 | E1 |
+| Days left | **63** (day 27 of 90) | | |
 | Next checkpoint | **2026-12-10: 4**: best case 4, on one charge | | objectives.md |
 
 ### The gap
@@ -195,6 +193,9 @@ a read date. G0 closes a bet only on its read.
 - **2026-12-06.** A returning India payer bought again on 12-04, after
   "hired". With the 12-10 trial charge, the checkpoint is reachable on
   paper. The founder-row backlog is the blocker: 3 rows, 2 to 4 days old.
+- **2026-12-07.** One payer lost (the $29 renewal, cancel asked), two
+  trials gained (both end 12-12). `indiaPayNow` is closed out of the daily
+  plan by the stop rule after five days not done.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -218,6 +219,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-04 | 2 | 64 (11-22) | money: `indiaPayNow` still off (one India click lost to the trial path) | 3 | 1 half (trial read), 1 not done (founder), 1 due 12-10 | `2026-12-05.md` |
 | 2026-12-05 | 2 | 81 (12-03) | money: the 12-10 trial charge; `indiaPayNow` still off | 3 | 1 not done (founder), 2 due | `2026-12-06.md` |
 | 2026-12-06 | 2 (+1 uncounted) | 81 (12-03) | money: the 12-10 charge, the India go + secret | 4 | 0 of 2 founder rows | `2026-12-07.md` |
+| 2026-12-07 | 2 (+1 uncounted) | 81 (12-03) | money: the 12-10 charge; the Stripe cancellation before 12-11 | 3 | 2 of 3 (note sent, retry read) | `2026-12-08.md` |
 
 ## Weekly
 
