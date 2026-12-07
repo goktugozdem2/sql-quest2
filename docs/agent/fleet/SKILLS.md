@@ -7,7 +7,7 @@ metric, and a run history in the ledger. How the loop works: README, "The
 skills loop". Sources: the briefs' front-matter, `runs/*.jsonl`, `papercuts.md`.
 
 **30 skills** — 24 active, 4 reduced, 2 paused.
-Ledger as of **2026-12-06**: 201 runs, 115 merged PRs, 2736 minutes over 138 timed runs, 16.0M tokens.
+Ledger as of **2026-12-06**: 202 runs, 115 merged PRs, 2766 minutes over 139 timed runs, 16.0M tokens.
 Papercuts: 5 open, 5 fixed.
 
 "Runs in 28 d" counts 2026-11-09 → 2026-12-06. "Merged PRs" counts distinct merged PRs over the whole ledger. A metric of `undefined` has no entry in `docs/agent/metrics.md` yet (TODO in the brief).
@@ -16,12 +16,12 @@ Papercuts: 5 open, 5 fixed.
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | [A0](A0-gate.md) | Gate (decides the go in the founder's place) | active | cloud | after every A1 verdict; a pass every 3 h; merges in two trains a day | founder | 1.0.0 | undefined | — | 0 | 0 | 0 |
 | [A1](A1-reviewer.md) | Reviewer | active | cloud | per PR | cloud-A0 | 1.0.0 | undefined | 2026-11-23 | 8 | 10 | 0 |
-| [A2](A2-live-qa.md) | Live QA | active | laptop | daily, and after every deploy | orchestrator | 1.0.0 | undefined | 2026-12-04 | 13 | 6 | 2 |
+| [A2](A2-live-qa.md) | Live QA | active | laptop | daily, and after every deploy | orchestrator | 1.0.0 | undefined | 2026-12-06 | 14 | 6 | 2 |
 | [A3](A3-errors-feedback.md) | Errors & feedback | active | laptop | daily | orchestrator | 1.0.0 | undefined | 2026-12-06 | 11 | 5 | 0 |
 | [A4](A4-uiux.md) | UI/UX across mobile and desktop | active | actions | daily (uiux-daily.yml, 05:40 UTC); full audit after a shared-layout PR | orchestrator | 1.0.0 | `uiux_findings` | 2026-11-25 | 3 | 2 | 0 |
 | [AN](AN-analytics.md) | Analytics (who arrives, on what, and where they fall out) | active | laptop | daily after the GSC fetch; weekly on Mondays | orchestrator | 1.0.0 | undefined | 2026-11-24 | 2 | 2 | 0 |
 | [B1](B1-funnel.md) | Funnel | active | laptop | weekly (Tue) + when a stop rule fires | orchestrator | 1.0.0 | `visitor_to_payer`, `trial_funnel` | 2026-12-01 | 10 | 8 | 0 |
-| [B2](B2-measurement.md) | Measurement | active | laptop | weekly (Fri) + the A01 human scorecard | orchestrator | 1.0.0 | undefined | 2026-12-03 | 4 | 1 | 0 |
+| [B2](B2-measurement.md) | Measurement | active | laptop | weekly (Fri) + the A01 human scorecard | orchestrator | 1.1.0 | undefined | 2026-12-03 | 4 | 1 | 0 |
 | [B3](B3-content.md) | Content | active | cloud | weekly (Sat) | cloud-A0 | 1.0.0 | `challenge_solve_through` | 2026-11-23 | 1 | 1 | 0 |
 | [B4](B4-money.md) | Money | active | laptop | monthly (1st) or on the founder's ask | founder | 1.0.0 | undefined | — | 0 | 0 | 0 |
 | [B5](B5-onboarding.md) | Onboarding (arrival → first run → first solve → day 2) | active | laptop | weekly (Thu), one experiment at a time | orchestrator | 1.0.0 | `open_to_first_run`, `first_solve_10m`, `second_session_7d` | 2026-11-23 | 2 | 3 | 0 |

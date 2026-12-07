@@ -567,6 +567,50 @@ vendor describes its own test" — never Capital One's own statement.
   report (Oct 2025) is a live Streamlit build with SQL + Python — low.
   Interview Query 429 again.
 
+### Money-page refresh, 2026-12-06: Stripe, Wise
+
+Dossiers: `stripe.md`, `wise.md` (refreshed; 11-22 was the first), with two
+dated counts-only posting snapshots, `stripe-postings-2026-12-06.md` and
+`wise-postings-2026-12-06.md`. Monzo spot-checked: no change. A posting
+count is a count of documents R1 read on a date, never a claim about how
+often anything is asked.
+
+- **C1 / C5 — Wise page: the dialect FAQ is out of date.** Wise's own
+  postings name its warehouse: 3 of the 41 data and analytics postings open
+  on wise.jobs on 2026-12-06 say "our warehouse is Snowflake", and 13 of 41
+  name Snowflake (none names BigQuery, Redshift, PostgreSQL or Databricks).
+  The page answers "We have no source for what Wise runs internally" at
+  `src/wise-sql-interview.html:100` (FAQ JSON-LD) and `:413` (visible FAQ;
+  the two must stay equal, `tests/faq-schema.test.js`). Proposed answer:
+  "Wise's own job postings name Snowflake as its data warehouse (3 of the 41
+  data and analytics postings open on 6 Dec 2026 say so). No source we read
+  says the case study or any SQL test is written in Snowflake SQL, so
+  practise standard SQL: …" (keep the rest). Optionally add one format row
+  in `SOURCED_FORMATS.wise` (`src/data/company-interviews.js` ~line 597)
+  citing the postings with a new source key and the read date. Never word
+  it as "Wise's SQL test uses Snowflake".
+- **C1 — Stripe page: nothing contradicted; one optional line.** 17 of the
+  19 Stripe data postings open on 2026-12-06 (Greenhouse API) name SQL and
+  none names a SQL dialect for an analyst or DS role. That supports the
+  page's "Not stated here" row (`src/data/company-interviews.js:658`) and its
+  FAQ (`src/stripe-sql-interview.html:91`, `:502`); the row could add
+  "Stripe's own data postings name SQL but no dialect (17 of 19, 6 Dec
+  2026)". No change needed.
+- **C1 — Stripe page: keep "candidate reports put …", never "every loop".**
+  A Nov 2026 data-scientist account (PracHub, published 2026-12-03, relayed
+  from Interview Query) lists a general-pool process — manager screen,
+  technical case, written assignment, five finals, team matching — with no
+  SQL named, and a Staff Data Engineer account had no SQL round. The page's
+  current wording already allows this; a future edit must not tighten it.
+- **R1 / FOUNDER — Stripe Business Partner Analyst (new role, low, n = 1).**
+  Recruiter → a 3–5-day take-home on sales data (Excel + presentation) → a
+  hiring-manager interview "with a live SQL assessment" (not yet taken) →
+  three finals. Not page-ready. If the candidate's follow-up appears, read
+  it for the SQL round.
+- **B3 — no new question shape** this run (the new Stripe accounts carry
+  product cases and system design, not SQL).
+- **R1 queue:** Revolut, Amazon, Monzo next (all 11-30).
+
 ## SEO sentinel — S1, 2026-11-22 (docs/reads/seo-sentinel-2026-11.md)
 
 - **C1 — RED: Bing index at 1.94 × the sitemap (`in_index` 833 vs 429
@@ -1191,6 +1235,39 @@ Every competitor fact cited must come from that read (URL + date).
    `claude-sonnet-5-5`. The dollars are only in the Anthropic console: the
    founder checks the month's spend against the $10 cap there — at this
    volume on this model the cap may be close.
+6. **A guest's trial pays onto the guest row after the person signs in to
+   an account** (found 2026-12-07 by the A0 review of #454; residual, not
+   fixed there or in the renewal-idempotency PR). A guest who starts a trial
+   gets `stripeCustomerId` on the guest row
+   (`supabase/functions/stripe-webhook/index.ts:305,446`). If the person then
+   signs in to an EXISTING account, `mergeGuestIntoAccount`
+   (`src/app.jsx:20404-20416`) keeps the account's money
+   (`src/utils/progress-merge.js:136-145`) and `sq_save_user` keeps the
+   account row's own server keys, `stripeCustomerId` among them
+   (`supabase/migrations/20261122130000_billing_issue_server_owned.sql:90-99,229-235`),
+   so the account never gets the customer id. (A NEW registration copies
+   it through `p_carry_pro_from`, lines 117-143, and `pickCustomerRow`
+   then prefers the account — that path is fine.) On day 7 the charge's
+   lookup (`index.ts:108`, `customer-row.ts:31`) finds only `guest_xxx`:
+   the matched branch extends Pro on the guest row (`index.ts:585-595`)
+   while the person, signed in as the account, stays free, and writes the
+   applied `pro_purchase_completed {after_trial: true}` under the guest
+   username (`index.ts:601`). `distinctPayerKeys`
+   (`src/utils/purchase-funnel.js:70-98`) keys an applied row by username
+   alone, so the person is counted as `guest_xxx` — and twice if the
+   account also carries an applied money row. Renewals follow the guest row
+   for the subscription's life.
+   **Fix direction:** move the plan with the person at sign-in, server-side
+   and proven by the guest secret: a `sq_save_user` existing-row branch (or a
+   small `sq_claim_guest_plan` RPC) that, given `p_carry_pro_from` +
+   `p_carry_token` for a paid `guest_*` row, copies `plan_keys` (including
+   `stripeCustomerId`) onto the account when the account holds no paid plan
+   of its own, and clears them on the guest row; `mergeGuestIntoAccount`
+   passes `carryProFrom` like the register path does. Then the webhook's
+   existing guest-loses rule in `pickCustomerRow` does the rest. A one-off
+   read first: `users` rows `guest_*` with `stripeCustomerId` and an
+   account that merged them (`guest_progress_merged.account`), to size it
+   and repair any already split.
 
 ## P1 — the pages that bring buyers
 
