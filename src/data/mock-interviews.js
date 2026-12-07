@@ -2081,6 +2081,152 @@ window.mockInterviewsData = [
     passingScore: 60
   },
   {
+    // ---------------------------------------------------------------------------
+    // Stripe — a practice screen (2026-12-04). Every question runs on the
+    // payments ledger (`finans_payments`, src/data/payments-data.js), the way
+    // the registry requires of a member's mock (src/data/interview-archetypes.js).
+    // What is sourced: the QUESTION SHAPES — the dated reports in
+    // docs/reads/companies/stripe.md (re-read 2026-12-03) describe SQL and
+    // metrics questions where choosing the metric is the hard part, approval
+    // and decline shares, and a dispute rate by merchant. What is OURS: four
+    // written questions in 30 minutes. Only one report gives a length and a
+    // count for an analyst round, and one report is not a format, so this is
+    // labelled a practice screen and never Stripe's. No multiple choice: no
+    // source describes any. Written answers are graded on the rows, like every
+    // other written mock question; `gradingNotes` say what full marks need.
+    // Every reference number is pinned by tests/stripe-mock.test.js.
+    // No `explainApproach`: the box stays only where a live round grades the
+    // reasoning (tests/mock-approach.test.js).
+    // ---------------------------------------------------------------------------
+    id: 'stripe-payments-screen',
+    // Its question shapes come from dated, readable sources. Lists under Company mocks.
+    sourced: true,
+    title: 'Stripe Data Analyst — SQL and Metrics Practice Screen',
+    company: 'Stripe',
+    role: 'Data Analyst',
+    difficulty: 'Medium',
+    totalTime: 30 * 60, // our choice: four written questions, 6 + 8 + 8 + 8 minutes
+    questionsCount: 4,
+    isFree: false,
+    description: 'A practice screen, not Stripe\'s format: four written SQL and metrics questions in 30 minutes on a synthetic payments ledger (merchants, charges, refunds, disputes, fees). Candidate reports describe SQL and metrics questions where choosing the metric is the hard part; these are approval rate, dispute rate by value, refund rate and repeat customers, each with its denominator to get right. The length and the count are ours. Stripe does not publish the format of its rounds, and this mock is not affiliated with or endorsed by Stripe.',
+    title_tr: 'Stripe Data Analyst — SQL ve Metrik Pratik Elemesi',
+    description_tr: 'Bir pratik eleme, Stripe\'ın formatı değil: sentetik bir ödeme defterinde (işyerleri, ödemeler, iadeler, itirazlar, ücretler) 30 dakikada dört yazılı SQL ve metrik sorusu. Aday aktarımları, zor kısmın metriği seçmek olduğu SQL ve metrik sorularını anlatıyor; buradakiler onay oranı, tutara göre itiraz oranı, iade oranı ve tekrar eden müşteriler, her birinde doğru kurulması gereken bir payda var. Süre ve soru sayısı bizim seçimimiz. Stripe turlarının formatını yayımlamaz ve bu mock Stripe ile bağlantılı ya da onun onaylı değildir.',
+    // A practice screen's own lines in the app (2026-12-04, A2's flip
+    // blocker): the Interview tab's target pin reads `pinSub`, the prep card
+    // and the Coach's mock offer read `formatLine`, each before its
+    // sourced-format copy (Capital One's, Revolut's). Every mock that says
+    // "not {company}'s format" carries all five: tests/practice-screen-copy.test.js.
+    pinSub: 'A practice screen, not Stripe\'s format: the question shapes come from candidate reports, the length and the count are ours. Everything below is general practice.',
+    pinSub_tr: 'Bir pratik eleme, Stripe\'ın formatı değil: soru şekilleri aday aktarımlarından, süre ve soru sayısı bizim. Aşağıdakiler genel pratik.',
+    formatLine: 'This mock is our practice screen, not Stripe\'s format. SQL Quest is not affiliated with Stripe, and the result measures our own material.',
+    formatLine_tr: 'Bu mock bizim pratik elememiz, Stripe\'ın formatı değil. SQL Quest Stripe ile bağlantılı değildir; sonuç kendi materyalimizi ölçer.',
+    // English only, like the three surfaces that read it (the curriculum mock
+    // step, the `coach_mock` and `mock_link` Pro modals): instead of "the way
+    // the real round is asked" / "sit the screen before you sit the screen".
+    clockLine: 'Our practice screen, not Stripe\'s format: the reported shapes under a clock.',
+    role_tr: 'Data Analyst',
+    skills: ['Metric Definition', 'Conditional Aggregation', 'JOINs', 'Fan-out', 'CTEs', 'HAVING'],
+    questions: [
+      {
+        id: 'sp-q1',
+        order: 1,
+        title: 'Approval rate by merchant category, October 2026',
+        title_tr: 'Ekim 2026\'da işyeri kategorisine göre onay oranı',
+        description: 'From **charges** joined to **merchants**, report each **category**\'s **attempts** (every charge created in October 2026, any status) and **approval_pct** (succeeded attempts as a percentage of attempts, rounded to 1 decimal). Order by **approval_pct** ascending, then **category**.',
+        description_tr: '**charges** ile **merchants**\'ı join ederek her **category** için **attempts** (Ekim 2026\'da oluşturulan her ödeme, her durum) ve **approval_pct** (başarılı denemelerin denemelere yüzdesi, 1 ondalık) raporla. **approval_pct** artan, sonra **category** sırala.',
+        timeLimit: 6 * 60,
+        difficulty: 'Medium',
+        points: 20,
+        dataset: 'finans_payments',
+        solution: "SELECT m.category, COUNT(*) AS attempts, ROUND(100.0 * SUM(c.status = 'succeeded') / COUNT(*), 1) AS approval_pct FROM charges c JOIN merchants m ON m.merchant_id = c.merchant_id WHERE c.created_at >= '2026-10-01' AND c.created_at < '2026-11-01' GROUP BY m.category ORDER BY approval_pct, m.category",
+        gradingNotes: 'Reference: six rows, marketplace first at 76.5% of 17 attempts, ecommerce and food_delivery last at 100%. Graded on the rows. Full marks need: every attempt in the denominator, failed ones included (filtering status in WHERE makes every rate 100); a half-open October range on created_at; 100.0 so the division is not integer division.',
+        gradingNotes_tr: 'Referans: altı satır; ilk sırada 17 denemede %76,5 ile marketplace, sonda %100 ile ecommerce ve food_delivery. Satırlar üzerinden puanlanır. Tam puan için: paydada başarısızlar dahil her deneme (status\'ü WHERE\'de filtrelemek her oranı 100 yapar); created_at üzerinde yarı açık Ekim aralığı; bölme tam sayı bölmesi olmasın diye 100.0.',
+        hints: [
+          'SUM(c.status = \'succeeded\') counts approvals; COUNT(*) counts attempts',
+          'The status filter belongs in the numerator, not in WHERE'
+        ],
+        hints_tr: [
+          'SUM(c.status = \'succeeded\') onayları, COUNT(*) denemeleri sayar',
+          'Status koşulu WHERE\'e değil paya aittir'
+        ],
+        concepts: ['Conditional Aggregation', 'Rates', 'INNER JOIN', 'Date Filter']
+      },
+      {
+        id: 'sp-q2',
+        order: 2,
+        title: 'Dispute rate by value, per category',
+        title_tr: 'Kategori başına tutara göre itiraz oranı',
+        description: 'Over **succeeded** charges created in **September and October 2026**, report each **category**\'s **gross_usd** (sum of charge **amount**), **disputed_usd** (sum of **disputes.amount** on those charges, 0 if none) and **dispute_rate_pct** (disputed over gross, rounded to 2 decimals); round the dollar columns to 2 decimals. Order by **dispute_rate_pct** descending, then **category**.',
+        description_tr: '**Eylül ve Ekim 2026**\'da oluşturulan **başarılı** ödemeler üzerinden her **category** için **gross_usd** (ödeme **amount** toplamı), **disputed_usd** (bu ödemelerdeki **disputes.amount** toplamı, yoksa 0) ve **dispute_rate_pct** (itiraz edilenin brüte oranı, 2 ondalık) raporla; dolar kolonlarını 2 ondalığa yuvarla. **dispute_rate_pct** azalan, sonra **category** sırala.',
+        timeLimit: 8 * 60,
+        difficulty: 'Medium',
+        points: 25,
+        dataset: 'finans_payments',
+        solution: "SELECT m.category, ROUND(SUM(c.amount), 2) AS gross_usd, ROUND(COALESCE(SUM(d.amount), 0), 2) AS disputed_usd, ROUND(100.0 * COALESCE(SUM(d.amount), 0) / SUM(c.amount), 2) AS dispute_rate_pct FROM charges c JOIN merchants m ON m.merchant_id = c.merchant_id LEFT JOIN disputes d ON d.charge_id = c.charge_id WHERE c.status = 'succeeded' AND c.created_at >= '2026-09-01' AND c.created_at < '2026-11-01' GROUP BY m.category ORDER BY dispute_rate_pct DESC, m.category",
+        gradingNotes: 'Reference: digital_goods 42.06% (172.38 of 409.81), travel 13.28%, marketplace 6.19%, saas 4.35%, then ecommerce and food_delivery at 0. Graded on the rows. Full marks need: a LEFT JOIN, so categories with no dispute stay at 0 instead of vanishing; the window on the charge date, not the dispute date; a value rate, not a count. Say why value and count can rank categories differently: one travel dispute outweighs ten small ones.',
+        gradingNotes_tr: 'Referans: digital_goods %42,06 (409,81\'in 172,38\'i), travel %13,28, marketplace %6,19, saas %4,35, sonra 0 ile ecommerce ve food_delivery. Satırlar üzerinden puanlanır. Tam puan için: itirazı olmayan kategoriler kaybolmasın, 0\'da kalsın diye LEFT JOIN; pencere itiraz tarihine değil ödeme tarihine göre; sayı oranı değil tutar oranı. Tutar ve sayının kategorileri neden farklı sıralayabildiğini söyle: tek bir seyahat itirazı on küçük itirazdan ağır basar.',
+        hints: [
+          'LEFT JOIN disputes and COALESCE the missing sums to 0',
+          'Filter the charge dates; a dispute can open weeks after its charge'
+        ],
+        hints_tr: [
+          'disputes\'u LEFT JOIN et, eksik toplamları COALESCE ile 0 yap',
+          'Ödeme tarihlerini filtrele; bir itiraz ödemeden haftalar sonra açılabilir'
+        ],
+        concepts: ['LEFT JOIN', 'COALESCE', 'Rates', 'Metric Definition']
+      },
+      {
+        id: 'sp-q3',
+        order: 3,
+        title: 'Refund rate per merchant, October charges',
+        title_tr: 'Ekim ödemelerinde işyeri başına iade oranı',
+        description: 'For merchants with **at least 5 succeeded** charges created in **October 2026**, report **merchant** (**merchants.name**), **charges** (those succeeded charges) and **refund_rate_pct**: the **refunds.amount** on those charges, whenever refunded, as a percentage of their **amount**, rounded to 2 decimals (0 if none). A charge can carry **two** partial refunds. Order by **refund_rate_pct** descending, then **merchant**.',
+        description_tr: '**Ekim 2026**\'da oluşturulmuş **en az 5 başarılı** ödemesi olan işyerleri için **merchant** (**merchants.name**), **charges** (o başarılı ödemeler) ve **refund_rate_pct** raporla: bu ödemelerdeki **refunds.amount** toplamı, ne zaman iade edildiğinden bağımsız, ödemelerin **amount** toplamına yüzde olarak, 2 ondalık (yoksa 0). Bir ödemenin **iki** kısmi iadesi olabilir. **refund_rate_pct** azalan, sonra **merchant** sırala.',
+        timeLimit: 8 * 60,
+        difficulty: 'Medium',
+        points: 25,
+        dataset: 'finans_payments',
+        solution: "WITH r AS (SELECT charge_id, SUM(amount) AS refunded FROM refunds GROUP BY charge_id) SELECT m.name AS merchant, COUNT(*) AS charges, ROUND(100.0 * COALESCE(SUM(r.refunded), 0) / SUM(c.amount), 2) AS refund_rate_pct FROM charges c JOIN merchants m ON m.merchant_id = c.merchant_id LEFT JOIN r ON r.charge_id = c.charge_id WHERE c.status = 'succeeded' AND c.created_at >= '2026-10-01' AND c.created_at < '2026-11-01' GROUP BY m.merchant_id, m.name HAVING COUNT(*) >= 5 ORDER BY refund_rate_pct DESC, merchant",
+        gradingNotes: 'Reference: eleven merchants, Harbor Stays first at 20.47%, Pixelvault 11.56% on 7 charges, Lumen Notes 7.31% on 8, Saltbox Kitchen 4.2% on 11. Graded on the rows. The trap: joining refunds row by row repeats a charge that has two partial refunds, so its amount is counted twice; Pixelvault then reads 9.92% on 8 charges. Sum refunds per charge first, then join. HAVING, not WHERE, holds the minimum.',
+        gradingNotes_tr: 'Referans: on bir işyeri; ilk sırada %20,47 ile Harbor Stays, 7 ödemede %11,56 ile Pixelvault, 8 ödemede %7,31 ile Lumen Notes, 11 ödemede %4,2 ile Saltbox Kitchen. Satırlar üzerinden puanlanır. Tuzak: iadeleri satır satır join etmek iki kısmi iadesi olan ödemeyi tekrarlar ve tutarı iki kez sayılır; Pixelvault o zaman 8 ödemede %9,92 görünür. Önce iadeleri ödeme başına topla, sonra join et. Alt sınırı WHERE değil HAVING tutar.',
+        hints: [
+          'Sum refunds per charge_id in a CTE so each charge meets one row',
+          'The minimum of five is a condition on a count: HAVING'
+        ],
+        hints_tr: [
+          'Her ödeme tek satırla eşleşsin diye iadeleri bir CTE\'de charge_id başına topla',
+          'Beşlik alt sınır bir sayım üzerindeki koşuldur: HAVING'
+        ],
+        concepts: ['CTE', 'Fan-out', 'LEFT JOIN', 'HAVING', 'Rates']
+      },
+      {
+        id: 'sp-q4',
+        order: 4,
+        title: 'Repeat customers by category',
+        title_tr: 'Kategoriye göre tekrar eden müşteriler',
+        description: 'A **repeat customer** paid the **same merchant** at least twice (two **succeeded** charges, any dates in the ledger). Per **category**, report **customers** (distinct customer-and-merchant pairs with a succeeded charge), **repeat_customers** and **repeat_pct** (rounded to 1 decimal). Order by **repeat_pct** descending, then **category**.',
+        description_tr: '**Tekrar eden müşteri**, **aynı işyerine** en az iki kez ödemiş müşteridir (iki **başarılı** ödeme, defterdeki herhangi bir tarih). Her **category** için **customers** (başarılı ödemesi olan farklı müşteri ve işyeri çiftleri), **repeat_customers** ve **repeat_pct** (1 ondalık) raporla. **repeat_pct** azalan, sonra **category** sırala.',
+        timeLimit: 8 * 60,
+        difficulty: 'Hard',
+        points: 30,
+        dataset: 'finans_payments',
+        solution: "WITH pc AS (SELECT m.category, c.merchant_id, c.customer_id, COUNT(*) AS paid FROM charges c JOIN merchants m ON m.merchant_id = c.merchant_id WHERE c.status = 'succeeded' GROUP BY m.category, c.merchant_id, c.customer_id) SELECT category, COUNT(*) AS customers, SUM(paid >= 2) AS repeat_customers, ROUND(100.0 * SUM(paid >= 2) / COUNT(*), 1) AS repeat_pct FROM pc GROUP BY category ORDER BY repeat_pct DESC, category",
+        gradingNotes: 'Reference: saas first at 42.3% (22 of 52), ecommerce last at 23.1% (6 of 26). Graded on the rows. Full marks need: the grain first, one row per customer and merchant in a CTE, then a second GROUP BY by category; only succeeded charges, so a declined attempt and its retry are one payment, not a repeat. Say what the metric leaves out: a customer of two merchants in one category counts twice, once per merchant.',
+        gradingNotes_tr: 'Referans: ilk sırada %42,3 ile saas (52\'de 22), sonda %23,1 ile ecommerce (26\'da 6). Satırlar üzerinden puanlanır. Tam puan için: önce tanecik, bir CTE\'de müşteri ve işyeri başına bir satır, sonra kategoriye göre ikinci bir GROUP BY; yalnız başarılı ödemeler, ki reddedilen deneme ve tekrarı tek ödeme sayılsın, tekrar değil. Metriğin neyi dışarıda bıraktığını söyle: aynı kategoride iki işyerinin müşterisi, işyeri başına bir kez olmak üzere iki kez sayılır.',
+        hints: [
+          'Count paid charges per (merchant_id, customer_id) first, then group those rows by category',
+          'SUM(paid >= 2) counts the repeat pairs'
+        ],
+        hints_tr: [
+          'Önce (merchant_id, customer_id) başına ödenen ödemeleri say, sonra o satırları kategoriye göre grupla',
+          'SUM(paid >= 2) tekrar eden çiftleri sayar'
+        ],
+        concepts: ['CTE', 'GROUP BY', 'Grain', 'Conditional Aggregation']
+      }
+    ],
+    passingScore: 60
+  },
+  {
     // ============ METRICS & CASE ROUND (2026-11-22, lanes C5/B3) ============
     // The half of a data interview that is not a query. The company research
     // our pages cite (docs/reads/company-research-2026-11-20.md and -11-22.md)

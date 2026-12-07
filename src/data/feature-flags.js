@@ -338,6 +338,21 @@ window.FEATURE_FLAGS = {
     // webhook — check the first `pro_trial_started` by hand. Ledger: "a
     // 7-day trial at checkout"; `false` restores pay-now.
     checkoutTrial: true,
+    // India pays now, with no trial (orchestrator decision 2026-11-30 —
+    // docs/agent/fleet/orchestrator-decisions.md, "India gets a pay-now
+    // checkout with no trial"). A `priceRegion` IN person sees no "7 days
+    // free" card and no trial terms, and the click asks Stripe for no trial
+    // (payNowRegion in src/utils/checkout-session.js). Why: 0 of 10
+    // India-priced checkouts completed with the trial on (W49 scorecard) — a
+    // trial needs a later off-session charge, which Indian card mandates
+    // refuse. Everyone else keeps the trial. MONEY FLAG: dark until the
+    // founder's written go (A1 REVISE on #499, 2026-12-01). The flip PR sets
+    // this flag AND the function secret INDIA_PAY_NOW=true, which is what
+    // makes create-checkout-session drop an IN trial
+    // (supabase/functions/_shared/india-pay-now.ts); unset, a deploy of the
+    // function changes nothing. Ledger: "India pays now, no trial"; metric
+    // `india_checkout_completion`.
+    indiaPayNow: false,
 
     // ── The Pro modal: plans above the fold (2026-10-08, PLAN item 2) ────
     // A/B by aid (src/utils/modal-layout.js): `plans_first` shows the plan
@@ -729,6 +744,24 @@ window.FEATURE_FLAGS = {
     // merge (chat, 2026-11-26). src/utils/runnable-starter.js; ledger "a
     // runnable starter in the editor"; metric runnable_starter_split.
     runnableStarter: true,
+    // ── The first challenge's banner runs the query (desktop A/B, 2026-12-07)
+    // An A/B by aid (first_run_banner_run_v1, murmur-finalised hash), assigned
+    // at the first open of #91 that places its prefilled query (no solve, no
+    // draft, not already run this page session) while the first-run banner
+    // renders, on a DESKTOP screen (≥ 1024 wide, fine pointer), written once
+    // as `first_run_banner_run_assigned {arm, challengeId, viewport}`. `run`:
+    // while the editor still holds the prefill and nothing has run, the
+    // first-run banner's button reads "Run this query" and runs it in place
+    // (event `first_run_banner_run_clicked`); `control`: "Start writing →".
+    // #91 is outside runnableStarter (skips #91) and companyDirectOpen (opens
+    // a company question); phones are out. Measured 30 d to 12-06: desktop #91
+    // first opens 113 / 233 ran (48.5%); Run sat below the first screen for
+    // 88%. DARK: the orchestrator decides the flip in its own row; not a
+    // third test in the desktop open → first-run cell (orchestrator
+    // 2026-12-07). src/utils/first-run-banner-run.js; ledger "the
+    // first challenge's banner runs the query"; metric
+    // first_run_banner_run_split.
+    firstRunBannerRun: false,
     // ── The tutor-limit signup ask says why (A3, 2026-11-27) ──────────────
     // When a guest's tutor calls run out (ai-tutor 429, plan 'guest'), the
     // signup modal shows "More AI help with a free account" / "Guest AI help
@@ -786,6 +819,68 @@ window.FEATURE_FLAGS = {
     // src/utils/pilot-code.js; ledger "pilot seat codes"; metric
     // pilot_activation.
     pilotCodes: false,
+
+    // ── The first step after checkout (2026-12-01) ────────────────────────
+    // A registered person back from Stripe Checkout (?payment=success, or the
+    // plan-click breadcrumb / a trial started in the last 24 h, and the
+    // SERVER record says Pro) sees one skippable screen: what Pro opens, for
+    // a trial the end date + price + "cancel from Manage plan", and ONE next
+    // step from their record (the company's mock or first Pro question, a
+    // timed mock before a date, else a Hard on their strongest skill). While
+    // the webhook is in flight: "Pro is being switched on…". Once per
+    // account (`userData.proWelcome`). No price, plan, trial or gate change;
+    // never grants Pro. src/utils/pro-welcome.js; tests/pro-welcome.test.js.
+    // Events pro_welcome_shown / _clicked / _closed. DARK on merge; flips in
+    // its own PR (flag-queue row 25). Ledger "the first step after
+    // checkout"; metric pro_welcome.
+    proWelcomeStep: false,
+
+    // The interview debrief (2026-12-02, lane R1). After a `passed` or
+    // `failed` click on the interview-outcome-note link, one inline,
+    // skippable card asks "What did they ask?" with the quote-consent box
+    // (default off) and writes a feedback row (kind interview_debrief,
+    // trigger outcome_note). Activation, not money: no price, plan, trial or
+    // gate. DARK — flag-queue row 26. src/utils/interview-debrief.js; ledger
+    // "the interview debrief"; metric interview_debrief. When it flips, the
+    // founder runs interview-outcome-note with `&debrief=1` so the email says
+    // the one question follows.
+    interviewDebrief: false,
+    // Stripe, the third interview-prep member (signed by Göktuğ 2026-12-04,
+    // chat: "Stripe için başlat"; src/data/interview-archetypes.js,
+    // `payments-platform-analyst`). ON: Stripe is a signed archetype in the
+    // app — the prep flow (readiness, day plan, the `stripe-payments-screen`
+    // mock), the "written for their reported screen" set line, and, under
+    // `companySetGate`, the Stripe company view frees the first 3 of the set
+    // and walls the rest for non-Pro (money-adjacent: needs the founder's
+    // flip). OFF: today's product; the twelve challenges (360-371) and the
+    // Pro mock are in the bank either way. The company page and the
+    // readiness page are rebuilt from the committed value
+    // (scripts/committed-archetypes.mjs), so the flip PR runs `npm run build`.
+    // Ledger: "Stripe: the third interview-prep member"; metric
+    // interview_prep_funnel, split by company, never summed.
+    // ON 2026-12-04 — founder's written go in chat ("öneriyorsan yap"), after
+    // #549 and #552 merged and A2 walked them (docs/reads/live-qa-2026-12-04.md).
+    // Rollback: set `stripeInterviewSet: false`, `npm run build`, commit the
+    // pages (the Stripe page — hero, topic sentence, first screen, FAQ — and
+    // llms.txt are written from this value; tests read it, so they stay green).
+    stripeInterviewSet: true,
+
+    // ── Progressive follow-ups after a correct answer (2026-12-07) ────────
+    // FB-2026-11-29-2 (a paying user preparing for Stripe; B6 run 1 item 10).
+    // After a correct Submit on challenge 362 (the Stripe set's dispute rate
+    // per merchant), one inline card under the verdict, "Follow-up from the
+    // interviewer": step 1 adds a $250 minimum-volume rule, step 2 asks in
+    // which month the new leader's rate jumped. The editor keeps the correct
+    // query; Submit grades the open step with resultsMatch against a pinned
+    // reference and explains a miss with the existing diagnosis; the
+    // unchanged solving query is not graded. Steps and card load on demand
+    // (public/follow-ups.js); off in PostgreSQL mode. Not a
+    // solve: no attempt, XP, streak or free-quota use. No price, plan, trial
+    // or gate. DARK on merge — flag-queue row 29. Off = nothing runs (by
+    // test). src/utils/challenge-follow-ups.js; events followup_shown /
+    // followup_submitted / followup_completed; ledger "the interviewer's
+    // follow-up"; metric followup_reach.
+    challengeFollowUps: false,
   },
 };
 

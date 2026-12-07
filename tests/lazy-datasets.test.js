@@ -127,7 +127,10 @@ describe('missingLazyKeys — the live bank, mocks and tickets', () => {
   const sb = { window: { challengesData: [] }, console: { log() {}, warn() {} } };
   vm.createContext(sb);
   for (const f of [
-    'datasets.js', 'challenges.js', ...Object.values(LAZY_DATASET_FILES), 'sector-challenges.js',
+    // payments-data.js is core (scripts/data-files.js), not lazy: the Stripe set
+    // (360-371) runs on it, and without it a shared table name (merchants) would
+    // resolve to a lazy dataset that the real core bundle never needs.
+    'datasets.js', 'payments-data.js', 'challenges.js', ...Object.values(LAZY_DATASET_FILES), 'sector-challenges.js',
     'daily-challenges-new.js', 'mock-interviews.js',
   ]) vm.runInContext(readData(f), sb);
   const { publicDatasetsData: full, challengesData: bank, dailyChallengesData: daily, mockInterviewsData: mocks } = sb.window;

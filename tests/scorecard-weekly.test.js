@@ -71,7 +71,8 @@ describe('scorecard-weekly.sql — source guards', () => {
     const q = stripComments(Q['1']);
     expect(q).toMatch(/e\.reason = 'stripe_webhook'/);
     expect(q).toMatch(/FILTER \(WHERE e\.event = 'pro_trial_started'\)\s+AS trials/);
-    expect(q).toMatch(/FILTER \(WHERE e\.event = 'pro_purchase_completed'\) AS payments/);
+    // payments: distinct PAYERS from the payer CTE (metrics.md "distinct payers")
+    expect(q).toMatch(/count\(DISTINCT y\.payer_key\) FROM payer y\s+WHERE y\.event = 'pro_purchase_completed'[^)]*\) AS payments/);
   });
 
   it('no query selects an identifier (the repo is public; aggregates only)', () => {
@@ -135,6 +136,20 @@ const ROWS = [
   ev('pro_payment_failed', 'stripe_webhook', 'bob', 6, { invoice_id: 'in_1' }),
   ev('pro_payment_failed', 'stripe_webhook', 'bob', 6.1, { invoice_id: 'in_1' }), // 3DS retry, same invoice
   ev('pro_purchase_completed', 'stripe_webhook', 'test_e', 6, { amount_cents: 9900 }), // internal: never money
+  // W-3: applied:false (stripe-webhook #454) — a paid invoice no account holds.
+  // Counted as money (payments / renewals / paid_usd), labelled in unapplied_payers.
+  ev('pro_renewal_completed', 'stripe_webhook', 'ren', -163, { plan_type: 'monthly', amount_cents: 2900, invoice_id: 'in_r' }),
+  `('pro_renewal_completed', 'stripe_webhook', 'wren', ${T(-162)}, to_jsonb('{"plan_type":"monthly","amount_cents":2900,"applied":false,"matched_by":"subscription_metadata"}'::text))`,
+  ev('pro_purchase_completed', 'stripe_webhook', 'wade', -161, { plan_type: 'monthly', amount_cents: 900, after_trial: true, applied: false }),
+  // Distinct payers (second REVISE): an applied:false row is a NEW payer only
+  // when no applied row carries its username or its Stripe customer.
+  ev('pro_purchase_completed', 'stripe_webhook', 'gina', -160, { amount_cents: 2900, stripe_customer_id: 'cus_g1' }),
+  ev('pro_purchase_completed', 'stripe_webhook', 'guest_123', -159, { amount_cents: 900, stripe_customer_id: 'cus_g1', after_trial: true, applied: false }), // gina's stale guest id
+  ev('pro_purchase_completed', 'stripe_webhook', 'unknown', -158, { amount_cents: 900, stripe_customer_id: 'cus_z', applied: false }),               // nobody else: counted once, by customer
+  ev('pro_purchase_completed', 'stripe_webhook', 'wally', -157, { amount_cents: 2900 }),
+  ev('pro_purchase_completed', 'stripe_webhook', 'wally', 7, { amount_cents: 2900, after_trial: true, applied: false }), // W2's shape, a week later
+  // MRR: alice's newest purchase row is another subscription's — never her price
+  ev('pro_purchase_completed', 'stripe_webhook', 'alice', 24 * 7 + 6, { amount_cents: 900, applied: false }),
 ];
 
 const USERS = [
@@ -196,8 +211,34 @@ describe('scorecard-weekly.sql — runs on Postgres over a hand-computed fixture
     expect(Number(rows[6].failed_charges)).toBe(1);
     expect(Number(rows[7].trials)).toBe(0);
     expect(Number(rows[7].payments)).toBe(1);
-    expect(Number(rows[7].paid_usd)).toBe(29);
+    expect(Number(rows[7].paid_usd)).toBe(38); // 29 + alice's 9 on another subscription (money)
     expect(Number(rows[7].human_visitors)).toBe(0);
+  });
+
+  it('query 1: applied:false payments are counted as money and labelled, never dropped', async () => {
+    const rows = await run('1');
+    const w = rows[5];
+    expect(Number(w.renewals)).toBe(2);          // ren (applied) + wren (applied:false)
+    expect(Number(w.unapplied_payers)).toBe(4);  // wren, wade, guest_123, unknown
+    expect(Number(w.paid_usd)).toBe(85);         // 9 wade + 29 gina + 9 guest_123 + 9 unknown + 29 wally; renewals are not in paid_usd
+    expect(Number(rows[6].unapplied_payers)).toBe(1); // wally
+    expect(Number(rows[7].unapplied_payers)).toBe(1); // alice
+    expect(Number(rows[7].paid_usd)).toBe(38);   // alice 29 applied + 9 applied:false: both money
+  });
+
+  it('query 1: payments are distinct payers — an applied:false row adds a person only when no applied row names them', async () => {
+    const rows = await run('1');
+    // wade (no applied row anywhere), gina, cus:cus_z (the 'unknown' row, by customer), wally.
+    // guest_123 is gina's customer -> not new.
+    expect(Number(rows[5].payments)).toBe(4);
+    expect(Number(rows[6].payments)).toBe(0);    // wally again, a week later: money, not a new payer
+    expect(Number(rows[7].payments)).toBe(1);    // alice once, applied and unapplied
+  });
+
+  it('query 5 carries the identical payer block as query 1', () => {
+    const blk = (q) => q.slice(q.indexOf('-- payer:begin'), q.indexOf('-- payer:end'));
+    expect(blk(Q['1']).length).toBeGreaterThan(200);
+    expect(blk(Q['5'])).toBe(blk(Q['1']));
   });
 
   it('query 2: source, country and page group of the three people', async () => {
@@ -220,7 +261,7 @@ describe('scorecard-weekly.sql — runs on Postgres over a hand-computed fixture
     expect(Number(r.paying_subscribers)).toBe(2);
     expect(Number(r.monthly)).toBe(1);
     expect(Number(r.annual)).toBe(1);
-    expect(Number(r.mrr_usd)).toBe(37.25); // 29 (webhook amount) + 99 / 12 (list price)
+    expect(Number(r.mrr_usd)).toBe(37.25); // 29 (last APPLIED webhook amount, not the newer $9 applied:false row) + 99 / 12 (list price)
     expect(Number(r.in_trial)).toBe(1);
     expect(Number(r.other_live_pro)).toBe(1);
   });

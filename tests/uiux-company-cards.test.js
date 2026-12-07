@@ -29,10 +29,12 @@ describe('company question cards: no text under 12 px', () => {
 describe('format cards: the link is readable on every brand colour', () => {
   it('the Capital One link never takes the company accent', () => {
     expect(offenders(/style="color:\$\{accent\}">Capital One CodeSignal page/)).toEqual([]);
-    expect(offenders(/style="color:inherit;text-decoration:underline">Capital One CodeSignal page/).length).toBeGreaterThan(15);
+    expect(offenders(/style="color:inherit;text-decoration:underline">Capital One CodeSignal page/).length).toBeGreaterThan(14); // 15 → 14 on 2026-12-03: Stripe became sourced
   });
   it('a built page carries it', () => {
-    const built = fs.readFileSync(path.join(ROOT, 'public/stripe-sql-interview/index.html'), 'utf8');
+    // Plaid, a general page (Stripe was the sample until it became a sourced
+    // page on 2026-12-03 and its card stopped pointing at Capital One).
+    const built = fs.readFileSync(path.join(ROOT, 'public/plaid-sql-interview/index.html'), 'utf8');
     expect(built).toContain('style="color:inherit;text-decoration:underline">Capital One CodeSignal page');
     expect(built).toContain('.db{font-size:12px');
   });

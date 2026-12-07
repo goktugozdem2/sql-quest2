@@ -46,6 +46,11 @@ import { SKILL_TO_RADAR, mapTopicToSkill, CANONICAL_SKILLS } from '../src/utils/
 import { isFreePreview } from '../src/utils/challenge-order.js';
 import { bankCountLabel, FREE_SOLVE_QUOTA, COMPANY_SET_FREE_COUNT } from '../src/utils/display-count.js';
 import { archetypeForCompany } from '../src/data/interview-archetypes.js';
+import { companySetFreeIds, companyAuthoredSet } from '../src/utils/free-tier-boundary.js';
+// Signed AND live by the committed flags — a dark member (Stripe until
+// `stripeInterviewSet` flips) is not yet a signed set on the page.
+import { COMMITTED_ARCHETYPES, committedFlag } from './committed-archetypes.mjs';
+const signedSet = name => archetypeForCompany(name, COMMITTED_ARCHETYPES);
 import { t as i18nT, setLang } from '../src/utils/i18n.js';
 import { companyFirstQuestion, companyHeroCtaText } from '../src/utils/company-first-question.js';
 import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
@@ -76,9 +81,7 @@ export const SKIP_UNTIL_READ = new Set([]);
 export const HERO_NAMES_FIRST_QUESTION = true;
 // The app's company set gate decides which questions a company view opens;
 // the pick must agree with the app, so it reads the same flag.
-export const COMPANY_SET_GATE_ON = /\n\s*companySetGate:\s*true,/.test(
-  fs.readFileSync(path.join(path.resolve(import.meta.dirname, '..'), 'src/data/feature-flags.js'), 'utf8'),
-);
+export const COMPANY_SET_GATE_ON = committedFlag('companySetGate');
 // The SQL Interview Health Check (PR #349) — build-time flag `healthCheck`.
 // Off: the readiness block, the nav and the hero keep today's copy and links,
 // byte for byte. On: they open the check with src=company-<slug>.
@@ -183,7 +186,12 @@ export function facts(bank, name) {
     previews: tagged.filter(c => c.difficulty === 'Hard' && isFreePreview(c)).length,
     bank: bankCountLabel(bank.byId.size),
     easy: by('Easy'), medium: by('Medium'), hard: by('Hard'), dist, ordered,
-    first: companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: tagged, setGateOn: COMPANY_SET_GATE_ON }),
+    // `company`: a signed company's first question comes from its authored set,
+    // the same free three the app's company view opens (2026-12-04).
+    // `archetypes`: the COMMITTED registry, never the default — in Node the
+    // default leaves every flagged member dark, so the Stripe page named 174
+    // while the app, flag on, frees 360 (#549 review).
+    first: companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: tagged, setGateOn: COMPANY_SET_GATE_ON, company: name, archetypes: COMMITTED_ARCHETYPES }),
   };
 }
 
@@ -266,9 +274,20 @@ const qslug = id => {
 //     say two paragraphs under a note that says no source exists.
 //
 // The first two come from src/utils/i18n.js so page and app cannot drift.
-export function practiceSentence({ slug, name, bank }) {
-  if (archetypeForCompany(name)) {
-    return `${i18nT('practice', 'companySetSourced', { company: name })} In the app's ${name} set the first ${COMPANY_SET_FREE_COUNT} are free to try.`;
+// How many of a signed set the company view frees, said as the gate decides
+// it: the free ids of the AUTHORED set (companySetFreeIds), which are fewer
+// than COMPANY_SET_FREE_COUNT only when fewer were written (review of #552,
+// item 4). Without the set (`scoped` null) the count is the constant.
+export function signedFreeCount(name, scoped, archetypes = COMMITTED_ARCHETYPES) {
+  return Array.isArray(scoped) ? companySetFreeIds(scoped, name, archetypes).size : COMPANY_SET_FREE_COUNT;
+}
+export function firstFreePhrase(n) {
+  return n === 1 ? 'the first one is free to try' : `the first ${n} are free to try`;
+}
+
+export function practiceSentence({ slug, name, bank, archetypes = COMMITTED_ARCHETYPES, scoped = null }) {
+  if (archetypeForCompany(name, archetypes)) {
+    return `${i18nT('practice', 'companySetSourced', { company: name })} In the app's ${name} set ${firstFreePhrase(signedFreeCount(name, scoped, archetypes))}.`;
   }
   if (SOURCED_SLUGS.has(slug)) return i18nT('practice', 'companySetMatched', { company: name });
   return i18nT('practice', 'companySetGeneral', { company: name, bank });
@@ -283,7 +302,7 @@ export function topicPracticeBlock({ slug, name, dist, ordered = [], bank }) {
 <section id="topic-practice" data-section="topic-practice" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec" style="padding:48px 24px;">
   <span class="sl">Topic practice</span>
   <h2 class="st fd">Every challenge in the ${esc(name)} set, by topic</h2>
-  <p data-practice-kind="${archetypeForCompany(name) ? 'archetype' : SOURCED_SLUGS.has(slug) ? 'sourced' : 'general'}" style="font-size:15px;color:#94a3b8;margin:14px 0 22px;max-width:760px;line-height:1.75;">${esc(practiceSentence({ slug, name, bank }))}</p>
+  <p data-practice-kind="${signedSet(name) ? 'archetype' : SOURCED_SLUGS.has(slug) ? 'sourced' : 'general'}" style="font-size:15px;color:#94a3b8;margin:14px 0 22px;max-width:760px;line-height:1.75;">${esc(practiceSentence({ slug, name, bank, scoped: ordered }))}</p>
   <p data-dialect="note" style="font-size:13px;color:#8b98ab;margin:0 0 16px;max-width:760px;line-height:1.7;">${esc(DIALECT_SENTENCE)}</p>
   <p data-crosslink="topics" style="margin:0 0 16px;max-width:760px;padding:16px 20px;border:1px solid rgba(124,58,237,.25);border-radius:12px;background:rgba(124,58,237,.06);font-size:14px;line-height:1.8;color:#94a3b8;">Drill the skills the ${esc(name)} set leans on, one at a time: ${links.join(' · ')} — or browse every <a href="/sql-exercises/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL practice question</a>.</p>${qs.length ? `
   <p data-crosslink="questions" style="margin:0;max-width:760px;padding:0 20px;font-size:13px;line-height:1.9;color:#8b98ab;">Every question in the ${esc(name)} set, one page each with the schema and a hint: ${qs.join(' · ')}.</p>` : ''}
@@ -337,19 +356,48 @@ export const SOURCED_SLUGS = new Set([
   ...Object.keys(SOURCED_FORMATS), // older pages given a sourced format section
 
   'capital-one', // dated Blind reports 2021-2025 + prep guides Aug 2025 - Feb 2026
-  'revolut',     // interviewquery guide, 27 candidate reports stamped Q3 2026
+  'revolut',     // interviewquery guide (27 reports, Q3 2026) + PracHub Feb 2026 and The Loop Apr 2026 accounts (re-read 2026-12-02)
 ]);
+
+/**
+ * True when an entry declares its company's own domain (`ownDomain`) and every
+ * source it cites is a page on that domain. Such a page is built from the
+ * company's own words, so it must not say "as candidates report it" or credit
+ * "candidates and prep guides" (Monzo, C5 2026-12-07: four monzo.com posts,
+ * no candidate report, and both sentences said otherwise). Computed from the
+ * URLs, never asserted: add one off-domain source and the page goes back to
+ * the candidate wording on the next build.
+ */
+export function firstPartyOnly(d) {
+  if (!d || !d.ownDomain || !d.sources) return false;
+  const keys = Object.keys(d.sources);
+  if (!keys.length) return false;
+  return keys.every(k => {
+    const href = d.sources[k][1];
+    if (!href) return false;
+    let host;
+    try { host = new URL(href).hostname.toLowerCase(); } catch { return false; }
+    return host === d.ownDomain || host.endsWith(`.${d.ownDomain}`);
+  });
+}
 
 export function provenanceBlock({ slug, name }) {
   const sourced = SOURCED_SLUGS.has(slug);
   // An entry whose company publishes part of its process says so in its own
   // `publishes` sentence instead of "does not publish" (Shopify, 2026-11-23).
-  const publishes = (SOURCED_FORMATS[slug] || COMPANY_INTERVIEWS[slug] || {}).publishes;
-  const opener = publishes
+  const entry = SOURCED_FORMATS[slug] || COMPANY_INTERVIEWS[slug] || {};
+  const publishes = entry.publishes;
+  const own = firstPartyOnly(entry);
+  const opener = own
+    ? `${esc(publishes || '')} Every specific about their process on this page comes from those posts`
+    : publishes
     ? `${esc(publishes)} Every other specific about their process on this page is what candidates and prep guides described publicly`
     : `${esc(name)} does not publish its interview format, so every specific about their process on this page is what candidates and prep guides described publicly`;
+  const caveat = own
+    ? 'Formats change; read each one by its date.'
+    : 'Formats change; treat them as reported, not official.';
   const body = sourced
-    ? `<strong style="color:#e2e8f0;">What is sourced:</strong> ${opener} — each one carries its source and the date it showed. Formats change; treat them as reported, not official. <strong style="color:#e2e8f0;">What is ours:</strong> the practice questions are SQL Quest challenges, picked because their SQL matches the patterns those sources report. They are not questions ${esc(name)} has asked.`
+    ? `<strong style="color:#e2e8f0;">What is sourced:</strong> ${opener} — each one carries its source and the date it showed. ${caveat} <strong style="color:#e2e8f0;">What is ours:</strong> the practice questions are SQL Quest challenges, picked because their SQL matches the patterns those sources report. They are not questions ${esc(name)} has asked.`
     : `<strong style="color:#e2e8f0;">What this page is:</strong> we have no dated public source for how ${esc(name)} runs its SQL round, so this page does not state one — no duration, no platform, no stage list. What follows is general SQL interview practice on the kind of data ${esc(name)} works with. <strong style="color:#e2e8f0;">What is ours:</strong> the questions are SQL Quest challenges and the topic emphasis is our editorial judgement, not a measured breakdown of ${esc(name)}'s interview. <a href="/sql-interview-prep/" style="color:#c084fc;text-decoration:none;font-weight:600;">Pages with dated sources</a> say so in this spot.`;
   return `<!-- company-provenance:start -->
 <div data-provenance="${sourced ? 'sourced' : 'general'}" style="max-width:760px;margin:0 auto;padding:0 24px;">
@@ -367,7 +415,9 @@ export function withSourcedFormat(html, slug) {
   let at = out.indexOf('<section id="topics"');
   if (at < 0) at = out.indexOf('<section id="questions"');
   if (at < 0) return out;
-  const block = `<!-- company-format:start -->\n${formatSection(d, { accessed: d.accessed || '14 Sep 2026', role: d.role })}\n<!-- company-format:end -->\n`;
+  // `slug` lets an older page carry the case-round line too, when its entry
+  // has `caseRound` (Stripe, 2026-12-03); an entry without one gets nothing.
+  const block = `<!-- company-format:start -->\n${formatSection(d, { accessed: d.accessed || '14 Sep 2026', role: d.role, slug })}\n<!-- company-format:end -->\n`;
   return out.slice(0, at) + block + out.slice(at);
 }
 
@@ -412,6 +462,7 @@ export function formatSection(d, { accessed, role = null, slug = null } = {}) {
   }).join('');
   const sentence = `Sources: ${srcKeys.map(k => `${d.sources[k][0]} (${d.sources[k][2]})`).join('; ')}.`;
   const direct = srcKeys.some(k => d.sources[k][3] === 'direct');
+  const own = !direct && firstPartyOnly(d);
   // The table scrolls inside its own wrapper (inline, not a page .tbl rule):
   // this block is injected into hand-written pages that carry no .tbl CSS, and
   // its nowrap row headers ran /shopify-sql-interview/ 61 px past a 320 px
@@ -420,15 +471,15 @@ export function formatSection(d, { accessed, role = null, slug = null } = {}) {
   // SOURCED_SLUGS, and the label says why (docs/plans/company-sourced-vs-topical-2026-09-21.md).
   return `<section id="format" data-section="format-sourced" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec">
   <span class="sl">How the interview runs (sourced)</span>
-  <h2 class="st fd">The ${esc(d.name)} SQL interview, as candidates report it</h2>
-  <p style="font-size:15px;color:#94a3b8;margin:14px 0 22px;max-width:760px;line-height:1.75;">${d.publishes ? esc(d.publishes) : `${esc(d.name)} does not publish the format.`} Each row is what ${d.publishes ? `${esc(d.name)}, candidates and prep guides have` : 'candidates and prep guides have'} described ${direct ? '— publicly, or to us directly —' : 'publicly,'} with its source; where sources disagree, the row says so.${direct ? ' A source marked as told to us is one candidate&#39;s account, by email; their name is withheld at their request.' : ''} Formats change — treat every specific as reported, not official.${role ? ` The sources below describe ${esc(role)}; other teams at ${esc(d.name)} may run a different loop.` : ''}</p>
+  <h2 class="st fd">The ${esc(d.name)} SQL interview, ${own ? `as ${esc(d.name)} describes it` : 'as candidates report it'}</h2>
+  <p style="font-size:15px;color:#94a3b8;margin:14px 0 22px;max-width:760px;line-height:1.75;">${d.publishes ? esc(d.publishes) : `${esc(d.name)} does not publish the format.`} Each row is what ${own ? `${esc(d.name)} has` : d.publishes ? `${esc(d.name)}, candidates and prep guides have` : 'candidates and prep guides have'} described ${direct ? '— publicly, or to us directly —' : 'publicly,'} with its source; where sources disagree, the row says so.${direct ? ' A source marked as told to us is one candidate&#39;s account, by email; their name is withheld at their request.' : ''} ${own ? 'Formats change — read every specific by the date beside it.' : 'Formats change — treat every specific as reported, not official.'}${role ? ` The sources below describe ${esc(role)}; other teams at ${esc(d.name)} may run a different loop.` : ''}</p>
   <div class="tbl" style="overflow-x:auto;-webkit-overflow-scrolling:touch;"><table>
     <tbody>
 ${rows}
     </tbody>
   </table></div>
   <ol style="list-style:none;margin-top:18px;font-size:12px;color:#8b98ab;line-height:1.6;">${list}</ol>
-  <p style="font-size:12px;color:#5b6577;margin-top:10px;">${esc(sentence)} Accessed ${esc(accessed)}.</p>${slug && d.caseRound ? `\n${caseRoundLine(d, slug)}` : ''}
+  <p style="font-size:12px;color:#5b6577;margin-top:10px;">${esc(sentence)} Accessed ${esc(accessed)}.</p>${slug && d.caseRound ? `\n${caseRoundLine(d, slug)}` : ''}${slug && d.mock ? `\n${mockLine(d, slug)}` : ''}
 </div></section>`;
 }
 
@@ -475,6 +526,28 @@ export function caseRoundLine(d, slug, mock) {
 <!-- case-round:end -->`;
 }
 
+/**
+ * The company's own Pro mock under the sourced rows (2026-12-04, Stripe).
+ * `d.mock = { id, text, cta }`; the id must be a mock in the bank keyed to
+ * this company, or the build fails — a link to a mock that is not there, or
+ * is another company's, is a claim the page cannot keep.
+ */
+let bankMocks;
+export function mockLine(d, slug, mocks) {
+  if (!d || !d.mock) return '';
+  const all = mocks || (bankMocks ||= (() => {
+    const ctx = { window: {}, console: { log() {}, warn() {} } };
+    vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/data/mock-interviews.js'), 'utf8'), ctx);
+    return ctx.window.mockInterviewsData || [];
+  })());
+  const m = all.find(x => x.id === d.mock.id);
+  if (!m || m.company !== d.name) throw new Error(`[company-pages] ${d.name}: mock ${d.mock.id} is not a ${d.name} mock in src/data/mock-interviews.js`);
+  return `<!-- company-mock:start -->
+  <p data-section="company-mock" style="font-size:14px;color:#94a3b8;margin-top:14px;max-width:760px;line-height:1.75;padding:14px 18px;border:1px solid rgba(124,58,237,.22);border-left:3px solid #7c3aed;border-radius:10px;background:rgba(124,58,237,.05);">${esc(d.mock.text)} <a href="/app/?interview=${encodeURIComponent(m.id)}&amp;src=${slug}" data-track="cta_company_mock" style="color:#c084fc;font-weight:600;">${esc(d.mock.cta)} · Pro →</a></p>
+<!-- company-mock:end -->`;
+}
+
 export function breadcrumbLd(slug, name) {
   return {
     '@context': 'https://schema.org',
@@ -493,11 +566,11 @@ export function breadcrumbLd(slug, name) {
 // only for a signed company set (archetypeForCompany) — the first
 // COMPANY_SET_FREE_COUNT of that set in the company view. Never a count of
 // "free challenges": under the quota there is none.
-export function freeSetAnswer(d, f) {
+export function freeSetAnswer(d, f, archetypes = COMMITTED_ARCHETYPES) {
   const previews = f.previews ? ` or its ${f.previews} Hard preview${f.previews === 1 ? '' : 's'}` : '';
-  const signed = !!archetypeForCompany(d.name);
+  const signed = !!archetypeForCompany(d.name, archetypes);
   const lead = signed
-    ? `In the app's ${d.name} set the first ${COMPANY_SET_FREE_COUNT} are free to try, and they count toward your ${FREE_SOLVE_QUOTA} free challenge solves.`
+    ? `In the app's ${d.name} set ${firstFreePhrase(signedFreeCount(d.name, f.ordered, archetypes))}, and ${signedFreeCount(d.name, f.ordered, archetypes) === 1 ? 'it counts' : 'they count'} toward your ${FREE_SOLVE_QUOTA} free challenge solves.`
     : `Your first ${FREE_SOLVE_QUOTA} challenge solves are free, with no signup — pick them from this set's Easy and Medium challenges${previews}.`;
   return `${lead} Pro ($29/mo or $99/yr) opens all ${f.n}, and the rest of the ${f.bank} bank. Everything runs in the browser, and the readiness check on this page needs no account.`;
 }
@@ -507,7 +580,7 @@ function faqFor(key, d, f) {
   const newest = src.map(s => s[2]).filter(x => /20\d\d/.test(x)).map(x => Number(x.match(/20\d\d/)[0])).sort().pop();
   const top = f.dist.slice(0, 4).map(x => `${x.skill} (${x.count})`).join(', ');
   return [
-    [`How does the ${d.name} SQL interview work?`, `${d.publishes ? `${d.publishes} Every fact on this page carries its public source and the date beside it.` : `${d.name} does not publish the format, so everything on this page is what candidates and prep guides have described publicly, with the source and date beside each fact.`} In short: ${d.format.map(r => r[1]).join(' ')} Sources are dated up to ${newest}; formats change, so treat every specific as reported, not official.`],
+    [`How does the ${d.name} SQL interview work?`, `${d.publishes ? `${d.publishes} Every fact on this page carries its public source and the date beside it.` : `${d.name} does not publish the format, so everything on this page is what candidates and prep guides have described publicly, with the source and date beside each fact.`} In short: ${d.format.map(r => r[1]).join(' ')} Sources are dated up to ${newest}; formats change, so ${firstPartyOnly(d) ? 'read every specific by the date beside it' : 'treat every specific as reported, not official'}.`],
     [`What SQL topics come up in ${d.name} interviews?`, `${d.topicsLabel || 'Reported most often'}: ${d.reportedTopics.slice(0, 5).join('; ')}. ${d.difficulty}`],
     [`Are these the real ${d.name} interview questions?`, `No. The question shapes on this page are paraphrased from the public sources cited beside them, and the practice set is ${f.n} SQL Quest challenges chosen because their SQL matches those reported patterns — not questions ${d.name} has asked. By skill, the set leans on ${top}.`],
     [`Is the ${d.name} practice set free?`, freeSetAnswer(d, f)],
@@ -736,6 +809,42 @@ export function withCurrentSourcesPointer(html) {
   return out;
 }
 
+// ── 4c. a hand-written page's "practice challenges free?" FAQ, by the flag ──
+//
+// The older pages keep their own FAQ, but one answer depends on whether the
+// company is a signed set under `companySetGate` (2026-12-04, the Stripe flip
+// review): flag on, the company view frees the authored set's first three and
+// walls the rest; flag off, the general 10-solve quota is the whole story.
+// Written here from the committed flags so that "flag false + `npm run build`"
+// is a rollback. Only the pages listed; the answer's tail (from "Every
+// challenge runs …") stays the page's own. JSON-LD and the visible array.
+export const FREE_FAQ_PAGES = { stripe: { mockNoun: 'the timed practice screen' } };
+
+export function freeFaqAnswer(name, f, { mockNoun, archetypes = COMMITTED_ARCHETYPES, gateOn = COMPANY_SET_GATE_ON } = {}) {
+  const signed = gateOn && !!archetypeForCompany(name, archetypes);
+  if (signed) {
+    const authored = companyAuthoredSet(f.ordered, name, archetypes).length;
+    const free = signedFreeCount(name, f.ordered, archetypes);
+    return `In the ${name} set in the app, the first ${free} of the ${authored} written for its reported screen are free to try, with no signup — they count toward your ${FREE_SOLVE_QUOTA} free challenge solves. Pro ($29/mo or $99/yr) opens all ${f.n}, ${mockNoun} and the rest of the ${f.bank} bank.`;
+  }
+  const previews = f.previews ? ` or its ${f.previews} Hard preview${f.previews === 1 ? '' : 's'}` : '';
+  return `Your first ${FREE_SOLVE_QUOTA} challenge solves are free, with no signup — pick them from the Easy and Medium challenges in this set${previews}. Pro ($29/mo or $99/yr) opens all ${f.n}, and the rest of the ${f.bank} bank.`;
+}
+
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+/** The page with its free-set FAQ answer as the committed flags say; unchanged for an unlisted page. */
+export function withFreeFaq(html, key, name, f, opts = {}) {
+  const cfg = FREE_FAQ_PAGES[key];
+  if (!cfg) return html;
+  const answer = freeFaqAnswer(name, f, { ...cfg, ...opts });
+  const q = reEsc(`Are the ${name} practice challenges free?`);
+  const tail = ' Every challenge runs in the browser';
+  const json = new RegExp(`("name": "${q}",\\s*"acceptedAnswer": \\{\\s*"@type": "Answer",\\s*"text": ")[^"]*?(${tail})`);
+  const arr = new RegExp(`(\\['${q}',')(?:[^'\\\\]|\\\\.)*?(${tail})`);
+  if (!json.test(html) || !arr.test(html)) throw new Error(`[company-pages] ${key}: the free-set FAQ answer is not where withFreeFaq looks`);
+  return html.replace(json, (_, a, b) => a + answer.replace(/"/g, '\\"') + b).replace(arr, (_, a, b) => a + jsq(answer) + b);
+}
+
 // ── 5. shared modules for the pages that predate the template ─────────────
 // The 23 older company pages keep their copy (several rank and convert); they
 // get the template's readiness/Skillmap block after their question cards and
@@ -758,6 +867,7 @@ export function olderPage(raw, key, bank) {
   html = withSourcedFormat(html, key);
   html = withProvenance(html, { slug: key, name });
   html = withHeroCta(html, { name, first: fx.first });
+  html = withFreeFaq(html, key, name, fx);
   html = withCurrentSourcesPointer(html);
   return html;
 }
