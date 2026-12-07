@@ -27391,7 +27391,6 @@ RULES:
                     {(freeQuotaOn() ? [`Keep solving past your ${FREE_SOLVE_QUOTA} free — all ${bankCountLabel(challenges.length) || challenges.length} challenges open`] : []).concat(['learning', 'job_ready'].includes(getUserIntent()) ? [
                       'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; the daily cap lifted',
                       'Build the 30-day habit — full streak path, no Pro paywall mid-week',
-                      '200+ warm-up questions — micro-drills for daily fluency',
                       'Train on real sector data — banking (FDIC), real estate (NYC), manufacturing',
                       'Protect the habit — 4 streak freezes a month (free plan: 2)',
                       'Grow into the Hard set — the shape interview screens save for last, ready when you are',
@@ -27404,7 +27403,6 @@ RULES:
                       'Train on the tables the fintech screens use — card transactions, a neobank ledger, FDIC banking',
                       'Beat the daily streak — all difficulties of Daily Challenge unlocked',
                       'Build the 30-day habit — full streak path, no Pro paywall mid-week',
-                      '200+ warm-up questions — micro-drills for daily fluency',
                       'Direct support — questions answered by the person who built it',
                     ]).concat(DEBUG_QUESTIONS_ON ? [i18n_t('pro', 'debugFeature')] : []).map(feat => (
                       <div key={feat} className="flex items-start gap-2">
@@ -33686,7 +33684,7 @@ RULES:
                       <p className="font-medium" style={{ color: '#F2F0EA' }} data-testid={proModalReason.companyCopy ? 'milestone-company-copy' : undefined}>{proModalReason.companyCopy ? proModalReason.companyCopy.line : `${proModalReason.solvedCount} challenges solved.`}</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {['learning', 'job_ready'].includes(getUserIntent())
-                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor without the free tier\'s daily cap the moment you\'re stuck, the full 30-day path, and 200+ warm-ups that turn practice into fluency.'
+                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor without the free tier\'s daily cap the moment you\'re stuck, and the full 30-day path.'
                           : 'You\'re past the curiosity phase — this is the spot where most people quit and the few who don\'t get hired. Pro unlocks Hard challenges, the full mock-interview bank, and the AI tutor without the free tier\'s daily cap so you can keep the momentum going.'}
                       </p>
                     </div>
@@ -33854,7 +33852,7 @@ RULES:
                   ) : proModalReason.type === 'rate_limit' ? (
                     <p className="mt-2" style={{ color: '#8A8E99' }}>You've used today's free AI tutor calls. The Coach has more work for you — Pro raises the daily cap so you can keep practicing without waiting until tomorrow.</p>
                   ) : ['learning', 'job_ready'].includes(getUserIntent()) ? (
-                    <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you the moment you're stuck. A 30-day path that builds the habit. 200+ warm-up drills for daily fluency. Real sector data to practice on — and Hard challenges waiting when you're ready.</p>
+                    <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you the moment you're stuck. A 30-day path that builds the habit. Real sector data to practice on — and Hard challenges waiting when you're ready.</p>
                   ) : (
                     <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you at 2am when you're stuck. Hard challenges that mirror real interview questions. Mock interview pressure under a timer. Sector tracks built on real public data.</p>
                   )}

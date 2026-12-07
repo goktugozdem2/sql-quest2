@@ -48,7 +48,10 @@ The 11-10 session never wrote this row; by the process rule below, that gap
 is itself a finding. Read on 2026-11-22 from production, same definitions
 (metrics.md): payers = distinct usernames with `pro_purchase_completed`,
 `reason='stripe_webhook'` (a trial start is not a payer; renewals are not
-counted); six-solvers = `reach_6_rate`'s `solved_6` (people by
+counted; from 2026-12-07 these are **distinct payers by the rule in
+metrics.md**, `purchases` → "Distinct payers": an `applied: false` purchase
+adds a person only when no applied row carries its username or Stripe
+customer — before #454 no such rows existed, so earlier reads stand); six-solvers = `reach_6_rate`'s `solved_6` (people by
 `coalesce(aid, username)` with six distinct `challenge_solved` ids inside the
 window); bots out (`metadata.bot`, the four crawler viewports, `ref:aocr.org`),
 internal usernames out, the founder's 11-20 checkout test out (it bought

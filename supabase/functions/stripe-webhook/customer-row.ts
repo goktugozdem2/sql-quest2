@@ -34,3 +34,14 @@ export function pickCustomerRow<T extends CustomerRow>(rows: T[] | null | undefi
     || a.username.localeCompare(b.username)
   )[0];
 }
+
+// The users lookup's answer, or an error that makes Stripe redeliver
+// (2026-12-07, second A0 REVISE on #454). findUserByCustomer used to read
+// `data` and drop `error`, so a transient PostgREST failure looked like "no
+// row holds this customer": a real subscriber's renewal fell into the no-row
+// branch, was recorded `applied: false`, answered 200 — and was never
+// extended or retried. "Nobody" must only ever mean the database said so.
+export function customerRowsOrThrow<T>(result: { data?: T[] | null; error?: { message?: string } | null } | null | undefined): T[] {
+  if (result?.error) throw new Error(`users lookup failed: ${result.error.message || "unknown error"}`);
+  return Array.isArray(result?.data) ? result!.data! : [];
+}
