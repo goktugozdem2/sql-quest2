@@ -1871,8 +1871,14 @@ with #454. Nothing reads these fields to decide anything.
   stays counted once, by the `applied: false` row; this row is in no money
   reader's event list and must never be summed or counted as a payer.
   Carries `invoice_id`, `supersedes_unapplied: true`, `superseded_event`
-  (the unapplied row's event), `after_trial`, `plan_type`, `pro_expiry`,
-  `stripe_subscription_id`, `stripe_customer_id`, `matched_by`. Read it as
+  (the unapplied row's event), `after_trial`, `plan_type`, `plan_source`,
+  `pro_expiry`, `stripe_subscription_id`, `stripe_customer_id`,
+  `matched_by`. `plan_type` and the days extended come from the INVOICE's
+  own price (`plan_source = 'invoice'`), the account's `proType` only when
+  the price says nothing (`'account'`; `'none'` = the 30-day floor) — a
+  monthly invoice on an annual account extends 30 days. An after-trial
+  invoice writes a `referrals` `pro_conversion` only when the person has
+  none yet (a failed read skips it, logged). Read it as
   "this `applied: false` invoice did, later, grant access" — e.g. MRR or
   "access granted" reads that skip `applied: false` may join on its
   `invoice_id`. The webhook's own dedupe reads it, so a further resend

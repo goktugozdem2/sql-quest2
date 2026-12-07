@@ -11,12 +11,13 @@
 //   7. the after-trial decision and the plan mapping are run, not grepped;
 //   8. a redelivered renewal on a matched account extends and records once;
 //      an applied:false row of the invoice still lets a matched delivery
-//      extend, once, without counting the money twice (#595 review).
+//      extend, once, without counting the money twice (#595 review), by the
+//      invoice's own plan, with no second referral award.
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { intervalPlanType, invoicePlanType, isAfterTrialCharge, alreadyRecordedInvoice, invoiceAlreadyRecorded, invoiceRecordState, readInvoiceRecordState, UNAPPLIED_RESOLVED, MONEY_ROW_EVENTS, parseMetadata } from '../supabase/functions/stripe-webhook/invoice-money.ts';
+import { intervalPlanType, invoicePlanType, isAfterTrialCharge, alreadyRecordedInvoice, invoiceAlreadyRecorded, invoiceRecordState, readInvoiceRecordState, UNAPPLIED_RESOLVED, MONEY_ROW_EVENTS, appliedInvoicePlan, referralAlreadyConverted, parseMetadata } from '../supabase/functions/stripe-webhook/invoice-money.ts';
 import { customerRowsOrThrow } from '../supabase/functions/stripe-webhook/customer-row.ts';
 import { unappliedPaymentRow } from '../supabase/functions/stripe-webhook/attribution.ts';
 import { distinctPayerKeys, computePurchaseFunnel, isPaymentRow } from '../src/utils/purchase-funnel.js';
@@ -271,6 +272,99 @@ describe('item 8: a redelivered renewal on a matched account extends and records
     expect(fn).toContain('.eq("reason", "stripe_webhook")');
     expect(fn).toContain('.eq("username", username)');
     expect(fn).toContain('.in("event", MONEY_ROW_EVENTS)');
+  });
+});
+
+describe('item 8b: applying an unapplied invoice — the invoice\'s plan, no second referral award', () => {
+  const PLAN_DAYS = { monthly: 30, quarterly: 90, annual: 365, lifetime: 36500 };
+  const MAP = { price_us_monthly: 'monthly', price_us_annual: 'annual' };
+  const inv = (price) => ({ id: 'in_w2', lines: { data: [{ price }] } });
+  const DAY = 86_400_000;
+  // The extension the matched branch makes on this path: max(expiry, now) +
+  // the days appliedInvoicePlan gives (index.ts; wiring pinned below).
+  const extend = (account, invoice, now) => {
+    const plan = appliedInvoicePlan(invoice, MAP, account.proType, PLAN_DAYS);
+    const base = Math.max(Date.parse(account.proExpiry), now);
+    return { plan, proExpiry: new Date(base + plan.days * DAY).toISOString() };
+  };
+  const NOW = Date.parse('2026-12-07T00:00:00Z');
+
+  it('a monthly invoice on an annual account extends 30 days, not 365', () => {
+    const r = extend({ proType: 'annual', proExpiry: '2026-11-01T00:00:00Z' }, inv({ id: 'price_us_monthly', recurring: { interval: 'month' } }), NOW);
+    expect(r.plan).toMatchObject({ planType: 'monthly', days: 30, source: 'invoice', floor: false });
+    expect(r.proExpiry).toBe(new Date(NOW + 30 * DAY).toISOString());
+  });
+
+  it('an annual invoice on a monthly account extends 365 days', () => {
+    const r = extend({ proType: 'monthly', proExpiry: '2026-11-01T00:00:00Z' }, inv({ id: 'price_unmapped', recurring: { interval: 'year' } }), NOW);
+    expect(r.plan).toMatchObject({ planType: 'annual', days: 365, source: 'invoice' });
+    expect(r.proExpiry).toBe(new Date(NOW + 365 * DAY).toISOString());
+  });
+
+  it('the account\'s plan only when the price says nothing; the 30-day floor when neither does', () => {
+    expect(appliedInvoicePlan(inv({ id: 'price_x', recurring: null }), MAP, 'annual', PLAN_DAYS)).toEqual({ planType: 'annual', days: 365, source: 'account', floor: false });
+    expect(appliedInvoicePlan({ lines: { data: [] } }, MAP, null, PLAN_DAYS)).toEqual({ planType: null, days: 30, source: 'none', floor: true });
+    expect(appliedInvoicePlan({ lines: { data: [] } }, MAP, 'weird', PLAN_DAYS)).toEqual({ planType: 'weird', days: 30, source: 'account', floor: true });
+  });
+
+  // An in-memory `referrals`, read the way referralConversionsFor reads it,
+  // and the path's decision as index.ts makes it: award only on `false`.
+  const referrals = (rows = []) => ({
+    rows,
+    read: async (username) => ({ data: rows.filter(r => r.event_type === 'pro_conversion' && r.username === username).slice(0, 1), error: null }),
+  });
+  const applyReferral = async (table, read, username) => {
+    const converted = await referralAlreadyConverted(read, username);
+    if (converted === false) table.rows.push({ event_type: 'pro_conversion', username });
+    return converted;
+  };
+
+  it('an existing pro_conversion plus an applied-from-unapplied charge writes no second conversion', async () => {
+    const table = referrals([{ event_type: 'click', username: 'w2' }, { event_type: 'pro_conversion', username: 'w2' }]);
+    expect(await applyReferral(table, table.read, 'w2')).toBe(true);
+    expect(table.rows.filter(r => r.event_type === 'pro_conversion' && r.username === 'w2')).toHaveLength(1);
+  });
+
+  it('no conversion yet: the charge awards one (and only that one)', async () => {
+    const table = referrals([{ event_type: 'click', username: 'w2' }, { event_type: 'pro_conversion', username: 'other' }]);
+    expect(await applyReferral(table, table.read, 'w2')).toBe(false);
+    expect(await applyReferral(table, table.read, 'w2')).toBe(true);
+    expect(table.rows.filter(r => r.event_type === 'pro_conversion' && r.username === 'w2')).toHaveLength(1);
+  });
+
+  it('a failed read is "don\'t know": no award, and no throw', async () => {
+    const table = referrals();
+    expect(await applyReferral(table, async () => ({ data: null, error: { message: 'timeout' } }), 'w2')).toBe(null);
+    expect(await applyReferral(table, async () => { throw new Error('network'); }, 'w2')).toBe(null);
+    expect(table.rows).toHaveLength(0);
+  });
+
+  const matched = () => {
+    const paid = branch('invoice.payment_succeeded');
+    return paid.slice(paid.indexOf('if (userRecord) {'), paid.lastIndexOf('} else {'));
+  };
+
+  it('index.ts: this path extends by appliedInvoicePlan and the marker carries that plan', () => {
+    const m = matched();
+    expect(m).toContain('? appliedInvoicePlan(invoice, PRICE_TO_PLAN_TYPE, userData.proType, PLAN_DAYS)');
+    expect(m).toContain('const renewDays = applied ? (applied.floor ? 0 : applied.days) : PLAN_DAYS[userData.proType];');
+    const marker = m.indexOf('await logProEvent("pro_unapplied_resolved"');
+    expect(m.slice(marker, marker + 500)).toContain('plan_type: extendPlan || "unknown",');
+    expect(m.indexOf('const applied = supersedesUnapplied')).toBeLessThan(m.indexOf('newExpiry.setDate('));
+  });
+
+  it('index.ts: the referral award on this path sits behind referralAlreadyConverted === false', () => {
+    const m = matched();
+    const block = m.slice(m.indexOf('if (supersedesUnapplied) {'), m.indexOf('} else if (afterTrial) {'));
+    const ask = block.indexOf('const converted = await referralAlreadyConverted(referralConversionsFor, userRecord.username);');
+    const award = block.indexOf('await recordReferralConversion(');
+    expect(ask).toBeGreaterThan(-1);
+    expect(award).toBeGreaterThan(ask);
+    expect(block.slice(ask, award)).toContain('if (converted === false) {');
+    const fn = code.slice(code.indexOf('function referralConversionsFor'), code.indexOf('async function findUserByCustomer'));
+    expect(fn).toContain('.from("referrals")');
+    expect(fn).toContain('.eq("event_type", "pro_conversion")');
+    expect(fn).toContain('.eq("username", username)');
   });
 });
 

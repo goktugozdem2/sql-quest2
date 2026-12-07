@@ -141,3 +141,40 @@ export async function invoiceAlreadyRecorded(
 ): Promise<boolean> {
   return (await readInvoiceRecordState(readMoneyRows, username, invoiceId)) !== "new";
 }
+
+// The plan and the days an UNAPPLIED invoice grants when it is applied to an
+// account (2026-12-07, #595 review). The invoice is the money that was paid,
+// so its own price decides (invoicePlanType: the id map, then the interval);
+// the account's proType only when the price says nothing. Before this, a
+// monthly invoice applied to an annual account granted 365 days. A plan with
+// no days extends 30 as the floor, the same rule as the matched renewal.
+export function appliedInvoicePlan(
+  invoice: InvoiceLike | null | undefined,
+  priceToPlanType: Record<string, string>,
+  accountPlan: string | null | undefined,
+  planDays: Record<string, number>,
+): { planType: string | null; days: number; source: "invoice" | "account" | "none"; floor: boolean } {
+  const fromInvoice = invoicePlanType(invoice, priceToPlanType);
+  const planType = fromInvoice || accountPlan || null;
+  const source = fromInvoice ? "invoice" : accountPlan ? "account" : "none";
+  const days = planType ? planDays[planType] : undefined;
+  return { planType, days: days || 30, source, floor: !days };
+}
+
+// Has this person already earned their referrer a conversion? (2026-12-07,
+// #595 review.) Asked before the applied-from-unapplied path records one, so
+// a person whose conversion is already in `referrals` is not awarded twice.
+// The referral is not money truth: a failed read is null ("don't know") and
+// the caller skips the award and logs it — never a throw, never a retry.
+export async function referralAlreadyConverted(
+  readConversions: (username: string) => PromiseLike<{ data?: unknown[] | null; error?: { message?: string } | null } | null | undefined>,
+  username: string,
+): Promise<boolean | null> {
+  try {
+    const result = await readConversions(username);
+    if (result?.error) return null;
+    return Array.isArray(result?.data) && result!.data!.length > 0;
+  } catch (_) {
+    return null;
+  }
+}

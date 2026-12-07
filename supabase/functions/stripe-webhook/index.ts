@@ -44,7 +44,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 import Stripe from "https://esm.sh/stripe@12.0.0?target=deno";
 import { pickCustomerRow, customerRowsOrThrow } from "./customer-row.ts";
-import { intervalPlanType, invoicePlanType, isAfterTrialCharge, invoiceAlreadyRecorded, readInvoiceRecordState, MONEY_ROW_EVENTS } from "./invoice-money.ts";
+import { intervalPlanType, invoicePlanType, isAfterTrialCharge, invoiceAlreadyRecorded, readInvoiceRecordState, MONEY_ROW_EVENTS, appliedInvoicePlan, referralAlreadyConverted } from "./invoice-money.ts";
 import { paymentFailedEmail, stripeInvoiceUrl, startsAtTrialEnd, failedChargeState, PORTAL_URL_DEFAULT } from "./payment-failed-email.ts";
 import { expiredSessionMeta } from "../_shared/checkout-recovery.ts";
 import { attributeEvent, subscriptionUsername, cleanUsername, unappliedPaymentRow } from "./attribution.ts";
@@ -88,6 +88,18 @@ function moneyRowsFor(username: string) {
     .in("event", MONEY_ROW_EVENTS)
     .order("created_at", { ascending: false })
     .limit(500);
+}
+
+// The person's referral conversions, if any (one row is enough to know):
+// what referralAlreadyConverted (./invoice-money.ts) asks before the
+// applied-from-unapplied path awards one.
+function referralConversionsFor(username: string) {
+  return supabase
+    .from("referrals")
+    .select("event_type")
+    .eq("event_type", "pro_conversion")
+    .eq("username", username)
+    .limit(1);
 }
 
 // One lookup, one revocation. Four branches need "who is this Stripe
@@ -584,9 +596,18 @@ serve(async (req) => {
         // used to extend by nothing at all, which reads as "paid and lost
         // access" — so it now extends by a month and says so loudly rather
         // than silently doing nothing.
-        const renewDays = PLAN_DAYS[userData.proType];
+        //
+        // An unapplied invoice being applied (#595 review) extends by the
+        // plan its OWN price bills for (appliedInvoicePlan), the account's
+        // proType only when the price says nothing: a monthly invoice on an
+        // annual account is 30 days, not 365.
+        const applied = supersedesUnapplied
+          ? appliedInvoicePlan(invoice, PRICE_TO_PLAN_TYPE, userData.proType, PLAN_DAYS)
+          : null;
+        const extendPlan = applied ? applied.planType : userData.proType;
+        const renewDays = applied ? (applied.floor ? 0 : applied.days) : PLAN_DAYS[userData.proType];
         if (!renewDays) {
-          console.error(`[stripe-webhook] renewal for unknown plan "${userData.proType}" (${userRecord.username}) — extending 30 days as a floor`);
+          console.error(`[stripe-webhook] renewal for unknown plan "${extendPlan}" (${userRecord.username}) — extending 30 days as a floor`);
         }
         newExpiry.setDate(newExpiry.getDate() + (renewDays || 30));
 
@@ -613,17 +634,27 @@ serve(async (req) => {
             supersedes_unapplied: true,
             superseded_event: afterTrial ? "pro_purchase_completed" : "pro_renewal_completed",
             after_trial: afterTrial,
-            plan_type: userData.proType || "unknown",
+            plan_type: extendPlan || "unknown",
+            plan_source: applied?.source ?? null,
             pro_expiry: newExpiry.toISOString(),
             stripe_subscription_id: subscriptionId,
             stripe_customer_id: customerId,
             matched_by: subscriber.matchedBy,
           });
           // The unapplied branch writes no referral row; the conversion is
-          // the person's now.
+          // the person's now — unless `referrals` already holds one for
+          // them (an earlier subscription converted): no second award. The
+          // referral is not money truth, so a failed read skips it and logs.
           if (afterTrial) {
-            await recordReferralConversion(userRecord, userData, invoice.customer_email || null,
-              userData.proType || "unknown", amountPaid, { invoice_id: invoice.id, after_trial: true, supersedes_unapplied: true });
+            const converted = await referralAlreadyConverted(referralConversionsFor, userRecord.username);
+            if (converted === false) {
+              await recordReferralConversion(userRecord, userData, invoice.customer_email || null,
+                extendPlan || "unknown", amountPaid, { invoice_id: invoice.id, after_trial: true, supersedes_unapplied: true });
+            } else if (converted === null) {
+              console.warn(`[stripe-webhook] referrals read failed for ${userRecord.username} — referral conversion for ${invoice.id} skipped`);
+            } else {
+              console.log(`[stripe-webhook] ${userRecord.username} already has a pro_conversion — no second referral award for ${invoice.id}`);
+            }
           }
         } else if (afterTrial) {
           // The trial's money. This is the ONE purchase row for a trial
