@@ -12,7 +12,11 @@
 //   - "two or three SQL problems" cites exactly the five reports the dossier
 //     names for it (R0, A5, A6, A9, A13);
 //   - a row that counts the relayed Interview Query accounts as "two" says
-//     they were relayed, because they are one family.
+//     they were relayed, because they are one family;
+//   - "Alongside the SQL" cites exactly the reports the dossier lists for
+//     visualisation beside the SQL, and its counts split them the honest
+//     way: candidate reports apart from the accounts relayed from Interview
+//     Query (one family), never one lumped total, never a stale "one report".
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -82,12 +86,14 @@ describe('Amazon dialect FAQ: the postings line, never "the test uses Redshift"'
   }
 });
 
+const DOSSIER_ID = {
+  'amazon-bie': 'A1', 'aced-amzn': 'A3', 'prachub-bie-amzn': 'A4', 'prachub-ba-amzn': 'A5',
+  'prachub-bie-aug-amzn': 'A6', 'prachub-bie-onsite-amzn': 'A7', 'prachub-iq-live-amzn': 'A9',
+  'prachub-iq-oa-amzn': 'A10', 'prachub-iq-timed-amzn': 'A12', 'prachub-iq-mysql-amzn': 'A13',
+  'prachub-iq-twolive-amzn': 'A14',
+};
+
 describe('Amazon sources are dossier rows', () => {
-  const DOSSIER_ID = {
-    'amazon-bie': 'A1', 'aced-amzn': 'A3', 'prachub-bie-amzn': 'A4', 'prachub-ba-amzn': 'A5',
-    'prachub-bie-aug-amzn': 'A6', 'prachub-iq-live-amzn': 'A9', 'prachub-iq-oa-amzn': 'A10',
-    'prachub-iq-mysql-amzn': 'A13',
-  };
 
   it('each listed source has its dossier row and the same URL', () => {
     for (const [key, id] of Object.entries(DOSSIER_ID)) {
@@ -106,7 +112,7 @@ describe('Amazon sources are dossier rows', () => {
 
   it('the sources are shown as read on 8 Dec 2026 at the latest', () => {
     expect(A.accessed).toBe('8 Dec 2026');
-    for (const key of ['prachub-iq-live-amzn', 'prachub-iq-oa-amzn', 'prachub-iq-mysql-amzn']) {
+    for (const key of Object.keys(A.sources).filter(k => k.startsWith('prachub-iq-'))) {
       expect(A.sources[key][2], key).toMatch(/read 8 Dec 2026$/);
       expect(A.sources[key][0], key).toMatch(/relayed from Interview Query; reported [A-Z][a-z]{2} 20\d\d, no interview date shown/);
     }
@@ -143,5 +149,57 @@ describe('Amazon: "two or three SQL problems", and the relayed family said hones
     const [, oa, oaKeys] = row('Online assessment');
     expect(oaKeys).toEqual(['amazon-bie', 'prachub-iq-oa-amzn', 'prachub-iq-mysql-amzn']);
     expect(oa).toContain('Two candidate accounts, both relayed from Interview Query by PracHub');
+  });
+});
+
+describe('Amazon "Alongside the SQL": the visualisation reports, relayed family counted once', () => {
+  const NUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  const [, body, keys] = row('Alongside the SQL');
+  // The dossier's own count and list: "Visualisation beside the SQL: now
+  // seven reports (A4, A6, …)".
+  const d = DOSSIER.match(/\*\*Visualisation beside the SQL: now (\w+) reports\*\* \(([^)]+)\)/);
+  const dossierIds = d[2].split(/,\s*/);
+  const reportKeys = keys.filter(k => k !== 'amazon-bie');
+  const relayedKeys = reportKeys.filter(k => k.startsWith('prachub-iq-'));
+  const directKeys = reportKeys.filter(k => !k.startsWith('prachub-iq-'));
+
+  it('the dossier count and its list agree', () => {
+    expect(NUM[d[1].toLowerCase()]).toBe(dossierIds.length);
+  });
+
+  it('cites Amazon\'s own page and exactly the reports the dossier lists', () => {
+    expect(keys).toContain('amazon-bie');
+    expect(reportKeys.map(k => DOSSIER_ID[k]).sort()).toEqual([...dossierIds].sort());
+  });
+
+  it('the relayed keys are the dossier\'s relayed rows, and shown as relayed', () => {
+    for (const k of relayedKeys) {
+      const line = DOSSIER.split('\n').find(l => l.startsWith(`| ${DOSSIER_ID[k]} |`));
+      expect(line, k).toMatch(/\| relayed report/);
+      expect(A.sources[k][0], k).toMatch(/relayed from Interview Query/);
+    }
+    for (const k of directKeys) {
+      const line = DOSSIER.split('\n').find(l => l.startsWith(`| ${DOSSIER_ID[k]} |`));
+      expect(line, k).not.toMatch(/\| relayed report/);
+    }
+  });
+
+  it('counts the candidate reports and the relayed accounts apart, each matching its sources', () => {
+    const direct = body.match(/\b(\w+) candidate reports?:/);
+    const relayed = body.match(/\b(\w+) more accounts, all relayed from Interview Query by PracHub \(one source/);
+    expect(direct, 'a "<N> candidate reports:" count').toBeTruthy();
+    expect(relayed, 'a "<N> more accounts, all relayed from Interview Query by PracHub (one source" count').toBeTruthy();
+    expect(NUM[direct[1].toLowerCase()]).toBe(directKeys.length);
+    expect(NUM[relayed[1].toLowerCase()]).toBe(relayedKeys.length);
+  });
+
+  it('never lumps them into one total, and drops the stale single-report line', () => {
+    const total = Object.keys(NUM).find(w => NUM[w] === dossierIds.length);
+    expect(body).not.toMatch(new RegExp(`\\b${total}\\b`, 'i'));
+    expect(body).not.toMatch(/\bOne September 2026 report\b/);
+    // Any "<N> (candidate) reports" phrase must be the direct count.
+    for (const m of body.matchAll(/\b(\w+) (?:candidate )?reports\b/gi)) {
+      if (NUM[m[1].toLowerCase()]) expect(NUM[m[1].toLowerCase()], m[0]).toBe(directKeys.length);
+    }
   });
 });
