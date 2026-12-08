@@ -1,7 +1,7 @@
 # Revolut — SQL interview dossier
 
-**Dossier date:** 2026-11-30 (R1, weekly money-page refresh; first written
-2026-11-22). **Refresh by:** 2027-01-29.
+**Dossier date:** 2026-12-08 (R1, weekly money-page refresh; first written
+2026-11-22; refreshed 2026-11-30). **Refresh by:** 2027-02-06.
 **Page:** `/revolut-sql-interview/` (sourced; signed interview-prep archetype
 `neobank-analyst`; mock `revolut-analytics-screen`; set 300–311 Revolut-only).
 Its format section today rests on **one** source: an Interview Query guide read
@@ -52,6 +52,31 @@ Interview Query — 429 (not attempted again after the first 429 of the run);
 Glassdoor — 403 on the run's one Glassdoor fetch (Monzo), not attempted here.
 PracHub's Revolut Data Scientist filter returns no reports.
 
+Added 2026-12-08 (WebFetch; read date 2026-12-08). R14–R19 are **one
+family**: PracHub published them on 2026-12-03, each marked as relayed from
+Interview Query and "AI-anonymized by the source" — retold, edited twice,
+with a "reported" month and no interview date. Per the 12-06 lesson they may
+be the same people as the reports inside R5/R6; none is added to a count
+that was not already high.
+
+| id | source | URL | reported / published | type | fetched |
+|---|---|---|---|---|---|
+| R14 | PracHub: "Revolut Data Analyst interview with cross-border authorization metrics and SQL" | https://prachub.com/interview-experiences/revolut-data-analyst-interview-with-cross-border-authorization-metrics-and-sql-33638 | Oct 2026 / 2026-12-03 | relayed report (offer). **Almost certainly the same candidate as R5a** (same cross-border debit authorisation deep-dive); counted once | 200 |
+| R15 | PracHub: "Revolut Data Analyst recruiter interview on Python projects" | https://prachub.com/interview-experiences/revolut-data-analyst-recruiter-interview-on-python-projects-37309 | Oct 2026 / 2026-12-03 | relayed report (in progress; HR call only) | 200 |
+| R16 | PracHub: "Revolut Operation Manager interview with an HR screen and SHL assessment" | https://prachub.com/interview-experiences/revolut-operation-manager-interview-with-an-hr-screen-and-shl-assessment-39109 | Oct 2026 / 2026-12-03 | relayed report (in progress) | 200 |
+| R17 | PracHub: "Revolut HR screen and planned pandas and math rounds" (Data Scientist) | https://prachub.com/interview-experiences/revolut-hr-screen-and-planned-pandas-and-math-rounds-36319 | Oct 2026 / 2026-12-03 | relayed report (in progress) | 200 |
+| R18 | PracHub: "Revolut Data Scientist interview with a recruiter screen and a planned live pandas round" | https://prachub.com/interview-experiences/revolut-data-scientist-interview-with-a-recruiter-screen-and-a-planned-live-pandas-round-39167 | Nov 2026 / 2026-12-03 | relayed report (in progress) | 200 |
+| R19 | PracHub: "Revolut Data Engineer interview with a Python assessment and technical theory" | https://prachub.com/interview-experiences/revolut-data-engineer-interview-with-a-python-assessment-and-technical-theory-29916 | Sep 2026 / 2026-12-03 | relayed report (offer) | 200 |
+| R20 | aced.io: Revolut Strategy and Ops Manager (Revenue Team), L4, remote | https://www.aced.io/experiences/revolut-bizops-strategy-interview-7e62dd | list card: interviewed Jan 2026; page: "about a year" before it was added "about a month ago" — the dates disagree | first-hand candidate report (rejected after the case) | 200 |
+
+PracHub's Revolut list (page 1 of 14 read) now holds four Data Scientist
+reports; its DS filter returned none on 11-30. Not opened (not data roles):
+the software-engineer reports (one names a "Gorilla" assessment and
+HackerRank-style coding, Dec 2026), a product manager and a product designer
+case. Revolut's own pages: `revolut.com/sitemap-index.xml` answers 200 with
+an HTML page, not a sitemap, so no first-party posting count was possible;
+the careers page was not fetched again (403 on 11-30).
+
 Re-read 2026-12-02 (C5, Apify web-fetch; WebFetch and curl cannot reach
 prachub.com from the cloud): **R3** 200, published 2026-08-25, interview
 Feb 2026, text as summarised below; **R7** 200, published 2026-04-07 (no interview
@@ -84,6 +109,11 @@ live coding → 45-min analysis → 45-min bar raiser → 30-min team (snippet o
 | Data Analyst take-home: none reported. | — | — |
 | **Operations / BizOps roles get SQL in a week-long take-home** that includes a fraud / financial-crime analysis, after an online aptitude test. | R12 (Operations Manager, Jul 2026: "JIRA workflow, process maps, SQL queries, and a full fraud-detection analysis"), R13 (Senior BizOps, Sep 2026: process improvement + a SQL financial-crime analysis; CCAT-style test, 40 questions in 20 minutes) | **medium** (two families); new |
 | Senior Data Analyst (R11): a live coding round, then five case questions on one feature — no SQL detail given for the coding round. | R11 | low |
+| *2026-12-08:* **The timed online test's SQL covers window functions, aggregations, joins and multi-step CTEs on financial data, plus a business problem** (R14 = R5a's candidate, Oct 2026, offer). No platform or length named. | R14 (IQ family) | low — one family, possibly one person; the page's "HackerRank" stays on R5 alone |
+| *2026-12-08:* The technical deep-dive after the test is live with a senior data lead: authorisation rates, transaction routing, unit economics (R14). | R14, R5a (same person) | low |
+| *2026-12-08:* **Data Scientist: three more relayed accounts name a live pandas round and no SQL** (R17: AI-assisted pandas, then a maths round, system design, bar raiser, hiring manager; R18: live pandas problem solving; R17's pandas tasks: joining tables, recurring transactions, retention). | R6, R8, R17, R18 | medium (unchanged: the new three are IQ's family, like R6) |
+| *2026-12-08, new role variant:* **Data Engineer**: CV screen → about ten Python questions in an online test (own IDE) → 30 min live coding → database theory (transactions, race conditions) → team fit. No SQL task named. | R19 | low (one report) |
+| *2026-12-08:* **Operations / strategy roles open with an aptitude test**: CCAT-style, 40 questions in 20 min (R13), "SHL style" (R16), a 45-min maths aptitude test (R20). The SQL take-home comes after it (R12, R13); R16 and R20 did not reach it. | R13, R16, R20 | **high** that an aptitude test comes first (three independent reports, 2026, from two families: aced.io R13 and R20 — different people and roles — and IQ via PracHub R16) |
 | Dialect: not stated. R7 describes a Looker/BigQuery/Trino/dbt stack; R1 lists SQL, Python, Looker, GCP. | R1, R7 | not a format fact |
 
 ## Topics reported
@@ -157,8 +187,31 @@ discussion, not written SQL.
 - **Operations Manager / BizOps & Strategy (new 2026-11-30):** aptitude test →
   week-long take-home with SQL (fraud / financial crime) and a process case
   (R12, R13; medium).
+- **Data Engineer (new 2026-12-08, low):** Python online test → live
+  coding → database theory → team fit; no SQL task named (R19).
 - **Analytics Engineer:** sits inside Data Analytics (R1); R7's candidate was
   an analytics engineer on a Data Analyst loop who ran out of time on Q4.
+
+## What changed since the 2026-11-30 dossier
+
+1. **No new first-hand data-analyst SQL round.** The one new DA account with
+   SQL (R14, Oct 2026) is the Interview Query candidate already counted as
+   R5a; it adds what the timed test covered (window functions, aggregations,
+   joins, multi-step CTEs on financial data) — low, one family.
+2. **Data Scientist stays pandas-first**: two more DS accounts (R17, R18)
+   name a live pandas round and no SQL; R17 adds a maths round and system
+   design.
+3. **New role variant, low:** Data Engineer — a Python online test and
+   database theory, no SQL task named (R19).
+4. **Operations roles: an aptitude test comes first** — now high (R13, R16,
+   R20). The SQL take-home (R12, R13) is unchanged at medium.
+5. No first-party re-read: Revolut's sitemap answers an HTML page, the
+   careers page stays 403. The stage line (R1) is still carried from 11-22.
+6. **For the page (C1/C5):** nothing new is page-ready for the data-analyst
+   format. The "HackerRank screen" card still rests on one family (R5);
+   R14 calls it a timed online test and names no platform. The open 11-30
+   items (cite R3 for the four-question round; the ops take-home line; the
+   case-after-SQL line) are unchanged.
 
 ## What changed since the 2026-11-22 dossier
 

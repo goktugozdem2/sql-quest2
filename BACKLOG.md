@@ -611,6 +611,66 @@ often anything is asked.
   product cases and system design, not SQL).
 - **R1 queue:** Revolut, Amazon, Monzo next (all 11-30).
 
+### Money-page refresh, 2026-12-08: Amazon, Revolut
+
+Dossiers: `amazon.md`, `revolut.md` (refreshed; 11-30 was the last), with a
+dated counts-only posting snapshot, `amazon-postings-2026-12-08.md`. Monzo
+was spot-checked on 12-06 and not repeated. Fourteen of the new accounts are
+PracHub's 12-03/04 relays of Interview Query reports — one family each per
+company, retold, with a "reported" month and no interview date.
+
+- **C1 / C5 — Amazon page: the dialect FAQ is out of date.** Amazon's own
+  Business Intelligence Engineer postings name Redshift: 75 of the 96 BIE
+  postings amazon.jobs' search returned on 2026-12-08 (none names
+  Snowflake, BigQuery, Teradata or SQL Server; MySQL 3, PostgreSQL 1). Most
+  of the 75 are in Amazon's shared qualification lines ("Redshift, Oracle,
+  NoSQL"; "EC2, DynamoDB, S3, and Redshift"). The page answers "We have no
+  source for what Amazon runs internally" at
+  `src/amazon-sql-interview.html:100` (FAQ JSON-LD) and `:502` (visible
+  FAQ; the two must stay equal, `tests/faq-schema.test.js`). Proposed
+  answer: "Amazon's own Business Intelligence Engineer job postings name
+  Redshift, next to Oracle and NoSQL (75 of the 96 on amazon.jobs on 8 Dec
+  2026). No source we read says the online assessment or any interview
+  round is written in Redshift's dialect, so practise standard SQL: …"
+  (keep the rest). Never word it as "Amazon's SQL test uses Redshift" — one
+  candidate report says the OA leaned on MySQL-style syntax.
+- **C1 — Amazon page: "three SQL problems" → "two or three".** Two phone
+  screens (relayed; reported Jul 2026 and Jun 2025) had two SQL problems; three
+  reports have three. Where the page or its "A round reported to us" /
+  "Business analyst" rows (`src/data/company-interviews.js:513–514`) say
+  three as the rule, say "two or three SQL problems" and cite all five
+  (`amazon.md`, format table).
+- **C1 / C5 — Amazon page: the OA's multiple choice (medium, two
+  reports, one family).** Two BIE accounts describe OA multiple-choice items
+  that ask you to find the error in a query (self-joins without aliases) or
+  predict its output. A line under "Online assessment" can say "two
+  candidate reports". C5: when `debugQuestions` flips, link the debug set
+  from the Amazon page — it is this shape.
+- **C1 — Amazon "Alongside the SQL" (still open from 11-30).** Seven BIE
+  reports now put a visualisation or dashboard question beside the SQL (the
+  page says "one September 2026 report").
+- **B3 — Amazon shapes (one report each, low; bank grep 2026-12-08):**
+  (1) top ten and bottom ten records in one result, NULLs handled — no
+  "bottom N" challenge; (2) products shipped **only** in one year — no
+  exclusive-year challenge; (3) titles that sold last year but not this
+  year, flagged; (4) trailing revenue where order status (completed,
+  refunded, cancelled) decides what counts — parts exist (24, 329), not
+  together. (2) and (3) are the same skill, "in one period and not
+  another": two reports, one family.
+- **C2 / B3 — "a stakeholder says this dashboard number is wrong"** (Amazon
+  BIE screen, relayed Jul 2026): a reconciliation case, not written SQL.
+  The First 90 Days tickets and challenge 330 are the nearest surfaces.
+- **Revolut — nothing new is page-ready for the data-analyst format.** The
+  only new DA account with SQL is the Interview Query candidate already
+  counted (R5a); the page's "HackerRank screen" card still rests on one
+  family. The 11-30 items (cite R3 for the four-question round; the ops
+  take-home line; the case-after-SQL line) are unchanged.
+- **C1 — Revolut, optional scope line (high):** three 2026 reports for
+  operations and strategy roles start with an aptitude test (CCAT-style,
+  SHL-style, a 45-minute maths test) before any case or SQL take-home.
+- **R1 queue:** Capital One and Snowflake next (12-02), then Monzo (11-30),
+  Stripe and Wise (12-06).
+
 ## SEO sentinel — S1, 2026-11-22 (docs/reads/seo-sentinel-2026-11.md)
 
 - **C1 — RED: Bing index at 1.94 × the sitemap (`in_index` 833 vs 429
