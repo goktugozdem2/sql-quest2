@@ -13723,6 +13723,9 @@ CRITICAL RULES:
       record: companyAskRecord,
       aid: getAnonId(),
       knownCompany: prepTarget.company || null,
+      // The render is skipped under pathUi.suppressAsks; the decision must
+      // agree, or intake_shown is written for a line nobody saw.
+      suppressed: !!pathUi.suppressAsks,
     });
     if (!decision.assign && !decision.ask) return;
     let next = { ...companyAskRecord };
@@ -14018,12 +14021,12 @@ CRITICAL RULES:
         <div className="border-t border-green-500/20 pt-3 mb-3" data-company-ask="done" data-company-ask-answer={company}>
           <p className="text-sm text-[#F2F0EA]">{i18n_t('companyAsk', 'done', { company })}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" data-company-ask-go="plan" className="px-3 py-1.5 text-xs font-semibold" style={chip}
-              onClick={() => { trackActivationEvent('company_ask_payoff_clicked', { to: 'plan', company }); setCurrentChallenge(null); setActiveTab('guide'); }}>
+            <button type="button" data-company-ask-go="plan" className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}
+              onClick={() => { trackActivationEvent('company_ask_payoff_clicked', { to: 'plan', company }); setCurrentChallenge(null); setActiveTab('guide'); try { window.scrollTo({ top: 0 }); } catch (_) {} }}>
               {i18n_t('companyAsk', 'seePlan', { company })}
             </button>
-            <button type="button" data-company-ask-go="interview" className="px-3 py-1.5 text-xs font-semibold" style={chip}
-              onClick={() => { trackActivationEvent('company_ask_payoff_clicked', { to: 'interview', company }); setCurrentChallenge(null); setActiveTab('trials'); }}>
+            <button type="button" data-company-ask-go="interview" className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}
+              onClick={() => { trackActivationEvent('company_ask_payoff_clicked', { to: 'interview', company }); setCurrentChallenge(null); setActiveTab('trials'); try { window.scrollTo({ top: 0 }); } catch (_) {} }}>
               {i18n_t('companyAsk', 'seeInterview', { company })}
             </button>
           </div>
@@ -14039,17 +14042,17 @@ CRITICAL RULES:
             value={companyAskQuery} placeholder={i18n_t('companyAsk', 'placeholder')}
             onChange={e => setCompanyAskQuery(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && companyAskQuery.trim() && matches[0]) { e.preventDefault(); answerCompanyAsk(matches[0]); } }}
-            className="min-w-0 flex-1 px-3 py-2 text-sm" style={{ ...chip, minWidth: '12rem' }} />
+            className="min-w-0 flex-1 px-3 py-2 text-base sm:text-sm min-h-[44px] sm:min-h-0" style={{ ...chip, minWidth: '12rem' }} />
           <button type="button" data-company-ask-undecided="true" onClick={() => answerCompanyAsk(COMPANY_ASK_UNDECIDED)}
-            className="px-3 py-2 text-xs font-semibold" style={chip}>{i18n_t('companyAsk', 'undecided')}</button>
+            className="px-3 py-2 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}>{i18n_t('companyAsk', 'undecided')}</button>
           <button type="button" data-company-ask-skip="true" onClick={skipCompanyAsk}
-            className="px-2 py-2 text-xs underline" style={muted}>{i18n_t('companyAsk', 'skip')}</button>
+            className="px-2 py-2 text-xs underline min-h-[44px] sm:min-h-0" style={muted}>{i18n_t('companyAsk', 'skip')}</button>
         </div>
         {companyAskQuery.trim() && (
           <div className="mt-2 flex flex-wrap gap-2" data-company-ask-matches="true">
             {matches.length ? matches.map(c => (
               <button key={c} type="button" data-company-ask-option={c} onClick={() => answerCompanyAsk(c)}
-                className="px-3 py-1.5 text-xs font-semibold" style={chip}>{c}</button>
+                className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}>{c}</button>
             )) : <span className="text-xs" style={muted}>{i18n_t('companyAsk', 'noMatch')}</span>}
           </div>
         )}

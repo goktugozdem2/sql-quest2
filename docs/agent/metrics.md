@@ -4647,7 +4647,10 @@ mix in `lastActive` (CLAUDE.md, email lifecycle).
 The company ask (2026-09-25, ledger "one question after the first solve").
 Population: people with a `company_ask_assigned` row since the flip, by
 `arm`. People by aid; internal accounts out; exclude the localhost preview
-aids `0da741eb852fc963…` and `f2777777777777777…`.
+aids `0da741eb852fc963…` and `f2777777777777777…`, and the production walk
+aids `a2a2…` (readiness walk 2026-12-08: `a2a21208…0` to `…4`, all before
+any flip; one more pre-flip row, `7aa1339b…` on 2026-09-25, is the
+founder's walk — `created_at >= :flip` drops both).
 
 - **Answer rate (ask arm):** people with `intake_answered` (step `company`,
   surface `post_solve`) over people with `intake_shown` (same step/surface).
@@ -4669,7 +4672,7 @@ with ev as (
     and created_at >= :flip
 ),
 arm as (select distinct on (pid) pid, m->>'arm' arm, created_at ta from ev where event = 'company_ask_assigned'
-        and pid not like '0da741eb852fc963%' and pid not like 'f2777777777777777%' order by pid, created_at),
+        and pid not like '0da741eb852fc963%' and pid not like 'f2777777777777777%' and pid not like 'a2a2%' order by pid, created_at),
 shown as (select distinct pid from ev where event = 'intake_shown' and m->>'step' = 'company'),
 answered as (select distinct on (pid) pid, m->>'value' v from ev where event = 'intake_answered' and m->>'step' = 'company' order by pid, created_at),
 second as (select distinct e.pid from ev e join arm a using (pid) where e.event = 'challenge_solved'
