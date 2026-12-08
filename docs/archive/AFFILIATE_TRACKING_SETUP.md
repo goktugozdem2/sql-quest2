@@ -14,8 +14,8 @@ The migration is idempotent — safe to re-run if anything fails halfway.
 
 ## 2. Set the dashboard password
 
-Pick a long random string. **Do NOT reuse the in-app `adminadmin`
-password** — this one gates aggregated affiliate data and deserves its
+Pick a long random string (12+ characters; the function refuses a
+shorter one) — this one gates aggregated affiliate data and deserves its
 own credential.
 
 ```bash
@@ -78,7 +78,7 @@ convenient.
    `amount_cents` and `plan_type`.
 
 4. **Dashboard**: Open the in-app admin panel (`?admin=true` or
-   Ctrl+Shift+A → password `adminadmin`), click the **💸 Referrals**
+   Ctrl+Shift+A; no password since 2026-12-09), click the **💸 Referrals**
    tab, enter the `REFERRALS_ADMIN_PASSWORD`, view per-partner clicks,
    signups, conversions, revenue, commission owed.
 

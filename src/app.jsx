@@ -6268,19 +6268,19 @@ function SQLQuest() {
   const [changePasswordSuccess, setChangePasswordSuccess] = useState('');
   
   // Admin state
+  // The panel carries no password (2026-12-09): every tool in it reads and
+  // writes this browser's localStorage only, so a client-side password
+  // guarded nothing and shipped in public/app.js for anyone to read. The one
+  // server read (Referrals) keeps its own server-checked secret.
+  // tests/admin-no-client-password.test.js pins both.
   const [showAdminPanel, setShowAdminPanel] = useState(false);
-  const [adminPassword, setAdminPassword] = useState('');
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
   const [allUsers, setAllUsers] = useState([]);
   const [adminError, setAdminError] = useState('');
-  const [selectedUserForReset, setSelectedUserForReset] = useState(null);
-  const [newPasswordForReset, setNewPasswordForReset] = useState('');
   const [adminTab, setAdminTab] = useState('users'); // 'users' | 'challenges' | 'referrals'
 
-  // Referrals (affiliate dashboard) state. The password here is SEPARATE
-  // from adminPassword above — it gates the referrals-summary edge function
-  // (REFERRALS_ADMIN_PASSWORD secret) so dashboard reads aren't shielded
-  // only by the in-app 'adminadmin' constant.
+  // Referrals (affiliate dashboard) state. The password here gates the
+  // referrals-summary edge function (REFERRALS_ADMIN_PASSWORD secret, checked
+  // server-side); it is typed by the founder and never stored.
   const [referralsPassword, setReferralsPassword] = useState('');
   const [referralsAuthed, setReferralsAuthed] = useState(false);
   const [referralsLoading, setReferralsLoading] = useState(false);
@@ -6303,8 +6303,6 @@ function SQLQuest() {
     core: { title: '', description: '', dataset: 'titanic', hint: '', solution: '', concept: '' },
     insight: { type: 'mcq', question: '', options: ['', '', '', ''], correct: 0, explanation: '' }
   });
-  // Admin password (change this to your desired admin password)
-  const ADMIN_PASSWORD = 'adminadmin';
   
   const [showApiKeyModal, setShowApiKeyModal] = useState(false);
   const [aiDailyUsage, setAiDailyUsage] = useState(() => {
@@ -21138,16 +21136,6 @@ CRITICAL RULES:
   };
 
   // ============ ADMIN FUNCTIONS ============
-  const authenticateAdmin = () => {
-    if (adminPassword === ADMIN_PASSWORD) {
-      setIsAdminAuthenticated(true);
-      setAdminError('');
-      loadAllUsers();
-    } else {
-      setAdminError('Invalid admin password');
-    }
-  };
-
   const loadAllUsers = () => {
     try {
       const users = [];
@@ -21198,7 +21186,7 @@ CRITICAL RULES:
   };
 
   const deleteUser = async (username) => {
-    if (!confirm(`Are you sure you want to delete user "${username}"? This action cannot be undone.`)) {
+    if (!confirm(`Remove the copy of "${username}" saved in this browser? The account in Supabase is not touched.`)) {
       return;
     }
     try {
@@ -21208,50 +21196,10 @@ CRITICAL RULES:
       delete leaderboardData[username];
       localStorage.setItem('sqlquest_leaderboard', JSON.stringify(leaderboardData));
       loadAllUsers();
-      alert(`User "${username}" has been deleted.`);
+      alert(`The copy of "${username}" saved in this browser was removed.`);
     } catch (err) {
       console.error('Error deleting user:', err);
       setAdminError('Error deleting user');
-    }
-  };
-
-  const resetUserPassword = async (username) => {
-    if (!newPasswordForReset || newPasswordForReset.length < 6) {
-      setAdminError('New password must be at least 6 characters');
-      return;
-    }
-    // 2026-09-13: a browser can no longer replace another account's password
-    // (sq_save_user keeps the stored hash). Resets happen in Supabase with the
-    // service role, or through the user's own "Forgot password" email.
-    if (isSupabaseConfigured()) {
-      setAdminError('Password resets run server-side now: ask the user to use "Forgot password", or reset it in Supabase.');
-      return;
-    }
-    try {
-      // Load the latest userData from cloud first — relying on the admin's
-      // own localStorage means we'd often be patching a stale shadow copy
-      // (and writing it back without ever syncing to Supabase, which used
-      // to be this function's silent failure mode).
-      const userData = (await loadUserData(username)) || {};
-
-      // Generate new salt and hash using the same method as registration
-      const salt = generateSalt();
-      const passwordHash = await hashPassword(newPasswordForReset, salt);
-
-      userData.salt = salt;
-      userData.passwordHash = passwordHash;
-
-      // force: true — propagate to Supabase so the target user can actually
-      // log in with the new password (not just on the admin's own browser).
-      await saveUserData(username, userData, { force: true });
-
-      setSelectedUserForReset(null);
-      setNewPasswordForReset('');
-      setAdminError('');
-      alert(`Password reset successfully for "${username}"`);
-    } catch (err) {
-      console.error('Error resetting password:', err);
-      setAdminError('Could not reset password — cloud sync failed. ' + (err?.message || ''));
     }
   };
 
@@ -21295,11 +21243,7 @@ CRITICAL RULES:
 
   const closeAdminPanel = () => {
     setShowAdminPanel(false);
-    setIsAdminAuthenticated(false);
-    setAdminPassword('');
     setAdminError('');
-    setSelectedUserForReset(null);
-    setNewPasswordForReset('');
     setAdminTab('users');
     setEditingChallenge(null);
     setShowChallengeForm(false);
@@ -21320,18 +21264,18 @@ CRITICAL RULES:
   const [adminPanelLoad, setAdminPanelLoad] = useState('idle'); // 'idle' | 'ready' | 'failed'
   useEffect(() => {
     if (showAdminPanel) loadAdminPanel().then(() => setAdminPanelLoad('ready'), () => setAdminPanelLoad('failed'));
+    // No sign-in step any more: the users list (this browser's copies) loads on open.
+    if (showAdminPanel) loadAllUsers();
   }, [showAdminPanel]);
   const renderAdminPanel = (variant) => {
     const api = window.SQLQuestAdminPanel;
     if (api) return api[variant](React, {
-      adminChallenges, adminError, adminPassword, adminTab, allUsers, authenticateAdmin,
-      challengeForm, closeAdminPanel, currentUser, deleteChallenge, deleteUser, duplicateChallenge,
-      editingChallenge, exportAllUsers, exportChallenges, exportUserData, importChallenges, isAdminAuthenticated,
-      loadAdminChallenges, loadAllUsers, loadReferrals, newPasswordForReset, openEditChallengeForm, openNewChallengeForm,
+      adminChallenges, adminError, adminTab, allUsers, challengeForm, closeAdminPanel, currentUser, deleteChallenge,
+      deleteUser, duplicateChallenge, editingChallenge, exportAllUsers, exportChallenges, exportUserData, importChallenges,
+      loadAdminChallenges, loadAllUsers, loadReferrals, openEditChallengeForm, openNewChallengeForm,
       referralsAuthed, referralsError, referralsLoading, referralsPassword, referralsRows, referralsSinceDays,
-      referralsTotals, resetChallengeForm, resetUserPassword, saveChallengeForm, selectedUserForReset, setAdminError,
-      setAdminPassword, setAdminTab, setChallengeForm, setEditingChallenge, setNewPasswordForReset, setReferralsPassword,
-      setReferralsSinceDays, setSelectedUserForReset, setShowChallengeForm, showChallengeForm, unlockUser,
+      referralsTotals, resetChallengeForm, saveChallengeForm, setAdminError, setAdminTab, setChallengeForm,
+      setEditingChallenge, setReferralsPassword, setReferralsSinceDays, setShowChallengeForm, showChallengeForm, unlockUser,
     });
     return (
       <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={closeAdminPanel} data-testid="admin-panel-loading">
