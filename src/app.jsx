@@ -25489,16 +25489,19 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const openFollowUpAfterSolve = (challenge, base) => {
     if (!followUpsOn() || !FOLLOW_UP_ANCHORS.includes(challenge?.id)) return;
     withFollowUps(api => {
-      const next = api.start(challenge.id, followUp, base, trackActivationEvent);
+      // Through the ref: this runs after the solve's own render, and the
+      // closure's tracker would stamp the pre-solve solvedCount (A2 2026-12-08).
+      const next = api.start(challenge.id, followUp, base, followUpTrack);
       if (next) setFollowUp(next);
     });
   };
   // Everything the bundle may touch, for the card and for Submit: the
   // follow-up's own state, "Your Output", the tracker, the app's grader and
   // diagnosis. Nothing that records a solve, an attempt, XP or quota.
+  const followUpTrack = (...a) => trackActivationEventRef.current(...a);
   const followUpCtx = () => ({
     state: followUp, setState: setFollowUp, lang, query: challengeQuery, db,
-    track: trackActivationEvent, compare: resultsMatch, diagnose: diagnoseResult, hint: primaryHint,
+    track: followUpTrack, compare: resultsMatch, diagnose: diagnoseResult, hint: primaryHint,
     show: (user) => { setChallengeResult(user); setChallengeRunAt(Date.now()); setChallengeRunMs(null); },
   });
 

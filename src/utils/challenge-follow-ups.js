@@ -150,3 +150,27 @@ export function submitFollowUpStep({ state, registry, query, run, compare, diagn
   }
   return { next, user, events };
 }
+
+// After each follow-up Submit, the person sees the follow-up's verdict, not
+// 362's old "Accepted!" (A2's walk, 2026-12-08, defect 1: the main Submit
+// graded the step and the answer landed below the fold at 1366×900 and at
+// 375×812). The verdict is the card's first `[data-follow-up-verdict]` (the
+// "Correct." line, "Change your query…", or "Not yet." + diagnosis), else the
+// card. Left where it is when it already sits fully between the top and the
+// bottom `margin` (the phone's fixed Run/Submit bar); otherwise brought to
+// 30% down the screen, up or down. INSTANT window.scrollTo(x, y) — never
+// smooth: smooth scrolling is a no-op in some webviews (CLAUDE.md, 2026-09-19).
+export const FOLLOW_UP_SCROLL_MARGIN = 140;
+export function followUpVerdictScrollY({ top, bottom, scrollY, innerHeight, margin = FOLLOW_UP_SCROLL_MARGIN } = {}) {
+  if (![top, bottom, scrollY, innerHeight].every(Number.isFinite)) return null;
+  if (top >= 0 && bottom <= innerHeight - margin) return null;
+  return Math.max(0, Math.round(scrollY + top - innerHeight * 0.3));
+}
+export function scrollToFollowUpVerdict(doc, win) {
+  const card = doc && doc.querySelector('[data-testid="challenge-follow-up"]');
+  if (!card || !win) return null;
+  const r = (card.querySelector('[data-follow-up-verdict]') || card).getBoundingClientRect();
+  const y = followUpVerdictScrollY({ top: r.top, bottom: r.bottom, scrollY: win.scrollY, innerHeight: win.innerHeight });
+  if (y !== null) win.scrollTo(0, y);
+  return y;
+}

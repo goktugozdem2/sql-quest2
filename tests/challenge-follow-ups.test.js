@@ -21,9 +21,10 @@ import Database from 'better-sqlite3';
 import {
   FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS, MAX_FOLLOW_UP_STEPS, followUpCopy, followUpsFor, startFollowUp,
   followUpOpen, followUpStep, gradeFollowUp, advanceFollowUp, stepText, sameQuery, submitFollowUpStep,
+  followUpVerdictScrollY, scrollToFollowUpVerdict, FOLLOW_UP_SCROLL_MARGIN,
 } from '../src/utils/challenge-follow-ups.js';
 import { FOLLOW_UPS, FOLLOW_UP_COPY } from '../src/data/challenge-follow-ups.js';
-import { followUpsApi } from '../src/follow-ups/entry.jsx';
+import { followUpsApi, FOLLOW_UP_SCROLL_DELAY_MS } from '../src/follow-ups/entry.jsx';
 import { resultsMatch } from '../src/utils/grade.js';
 import { diagnoseResult, primaryHint } from '../src/utils/diagnose.js';
 import { companySetFreeIds } from '../src/utils/free-tier-boundary.js';
@@ -191,8 +192,8 @@ describe('step 2 — the anomaly: in which month did the rate jump?', () => {
 describe('the words', () => {
   it('every number in a step\'s closing line is in the rows (step 2: 15 = 8 + 7 charges before November)', () => {
     const r1 = exec(S1.reference).rows;
-    expect(S1.done).toContain(`${r1[0][3]}%`);
-    expect(S1.done).toContain(r1[0][0]);
+    // The new leader and its rate are step 2's opening line (stated once).
+    expect(S2.ask.startsWith(`${r1[0][0]} now leads at ${r1[0][3]}%.`)).toBe(true);
     for (const gone of ['Mossgrove Games', 'Pixelvault']) {
       expect(exec(anchor.solution).rows.map(r => r[0])).toContain(gone);
       expect(r1.map(r => r[0])).not.toContain(gone);
@@ -203,6 +204,17 @@ describe('the words', () => {
     expect(S2.done).toContain(`no disputes on ${r2[0][1] + r2[1][1]} charges`);
     expect(S2.done).toContain(`${r2[2][2]} on ${r2[2][1]}`);
     expect(S2.done.startsWith('November')).toBe(true);
+  });
+  it('reads naturally after the card\'s "Correct.": no second "Right"/"Correct"/"Doğru" (A2 2026-12-08)', () => {
+    for (const st of cfg.steps) {
+      expect(st.done, 'en').not.toMatch(/^(Right|Correct)\b/i);
+      expect(st.done_tr, 'tr').not.toMatch(/^Doğru\b/i);
+    }
+  });
+  it('says "Copperleaf Books now leads at 25%" once across step 1\'s closing line and step 2\'s question, in each language', () => {
+    const count = (t, re) => (t.match(re) || []).length;
+    expect(count(`${S1.done} ${S2.ask}`, /leads at 25%/g)).toBe(1);
+    expect(count(`${S1.done_tr} ${S2.ask_tr}`, /%25 ile başta/g)).toBe(1);
   });
   it('both languages, for every step and every label', () => {
     for (const s of cfg.steps) for (const k of ['ask', 'done']) {
@@ -373,6 +385,94 @@ describe('the lazy bundle (public/follow-ups.js)', () => {
     const src = readFileSync(here('../src/follow-ups/entry.jsx'), 'utf8');
     expect(src).not.toMatch(/FFE34D|yellow-/i);
     expect(src).not.toMatch(/red-400/);
+  });
+});
+
+describe('after each follow-up Submit, the verdict is on screen (A2 2026-12-08, defect 1)', () => {
+  const y = (o) => followUpVerdictScrollY(o);
+  it('1366×900: "Change your query…" at y 926–946 is brought up to 30% of the screen', () => {
+    expect(y({ top: 926, bottom: 946, scrollY: 400, innerHeight: 900 })).toBe(400 + 926 - 270);
+  });
+  it('375×812: the card at y 855 (nothing of it visible) is brought up; so is a verdict behind the fixed bottom bar', () => {
+    expect(y({ top: 895, bottom: 935, scrollY: 600, innerHeight: 812 })).toBe(Math.round(600 + 895 - 812 * 0.3));
+    expect(y({ top: 700, bottom: 740, scrollY: 600, innerHeight: 812 })).toBe(Math.round(600 + 700 - 812 * 0.3));
+    expect(740).toBeGreaterThan(812 - FOLLOW_UP_SCROLL_MARGIN);
+  });
+  it('a verdict above the screen comes back down into view; one already in view is left alone', () => {
+    expect(y({ top: -200, bottom: -160, scrollY: 1500, innerHeight: 900 })).toBe(1500 - 200 - 270);
+    expect(y({ top: 300, bottom: 360, scrollY: 1500, innerHeight: 900 })).toBeNull();
+    expect(y({ top: 300, bottom: 360, scrollY: 0, innerHeight: 812 })).toBeNull();
+    expect(y({})).toBeNull();
+  });
+  const fakes = (rects) => {
+    const calls = [];
+    const el = (key) => ({ getBoundingClientRect: () => rects[key], querySelector: (q) => (q === '[data-follow-up-verdict]' && rects.verdict ? el('verdict') : null) });
+    const doc = { querySelector: (q) => (q === '[data-testid="challenge-follow-up"]' && rects.card ? el('card') : null) };
+    const win = { scrollY: 500, innerHeight: 812, scrollTo: (...a) => calls.push(a) };
+    return { doc, win, calls };
+  };
+  it('scrolls to the verdict inside the card, not the card, with an instant scrollTo(x, y)', () => {
+    const { doc, win, calls } = fakes({ card: { top: 820, bottom: 1300 }, verdict: { top: 1000, bottom: 1040 } });
+    scrollToFollowUpVerdict(doc, win);
+    expect(calls).toEqual([[0, Math.round(500 + 1000 - 812 * 0.3)]]);
+    expect(calls[0].every(Number.isFinite)).toBe(true);
+  });
+  it('falls back to the card; does nothing with no card or a verdict in view', () => {
+    const a = fakes({ card: { top: 900, bottom: 1300 } });
+    scrollToFollowUpVerdict(a.doc, a.win);
+    expect(a.calls).toEqual([[0, Math.round(500 + 900 - 812 * 0.3)]]);
+    const b = fakes({});
+    expect(scrollToFollowUpVerdict(b.doc, b.win)).toBeNull();
+    expect(b.calls).toEqual([]);
+    const c = fakes({ card: { top: 100, bottom: 700 }, verdict: { top: 200, bottom: 240 } });
+    scrollToFollowUpVerdict(c.doc, c.win);
+    expect(c.calls).toEqual([]);
+  });
+  it('every answer — graded or unchanged — schedules that scroll, after the app\'s own post-Submit scroll', () => {
+    const timers = [];
+    const scrolls = [];
+    const card = { getBoundingClientRect: () => ({ top: 900, bottom: 1300 }), querySelector: () => null };
+    const saved = { window: globalThis.window, document: globalThis.document };
+    globalThis.window = { scrollY: 0, innerHeight: 812, scrollTo: (...a) => scrolls.push(a), setTimeout: (fn, ms) => timers.push([fn, ms]) };
+    globalThis.document = { querySelector: () => card };
+    try {
+      const memDb = { exec: (sql) => { const r = exec(sql); return r.rows.length ? [{ columns: r.columns, values: r.rows }] : []; } };
+      const base = { lang: 'en', db: memDb, compare: resultsMatch, diagnose: diagnoseResult, hint: primaryHint, setState() {}, show() {}, track() {} };
+      const st = followUpsApi.start(362, null, anchor.solution);
+      followUpsApi.answer({ ...base, state: st, query: anchor.solution }); // unchanged
+      followUpsApi.answer({ ...base, state: st, query: S1.reference }); // graded
+      expect(timers.map(t => t[1])).toEqual([FOLLOW_UP_SCROLL_DELAY_MS, FOLLOW_UP_SCROLL_DELAY_MS]);
+      expect(FOLLOW_UP_SCROLL_DELAY_MS).toBeGreaterThan(60); // the app's post-Submit scroll waits 60 ms
+      timers.forEach(([fn]) => fn());
+      expect(scrolls).toHaveLength(2);
+    } finally {
+      globalThis.window = saved.window;
+      globalThis.document = saved.document;
+    }
+  });
+  it('the card marks its verdicts, and the bundle never asks for smooth scrolling', () => {
+    const src = readFileSync(here('../src/follow-ups/entry.jsx'), 'utf8');
+    expect(src.match(/'data-follow-up-verdict': ''/g)).toHaveLength(3);
+    const NOT_INSTANT = /behavior\s*:|['"]smooth['"]|scrollIntoView\(|scrollBy\(/;
+    expect(src).not.toMatch(NOT_INSTANT);
+    expect(readFileSync(here('../src/utils/challenge-follow-ups.js'), 'utf8')).not.toMatch(NOT_INSTANT);
+  });
+});
+
+describe('A2 2026-12-08: the tracker and the touch targets', () => {
+  it('step 1\'s followup_shown goes through the ref, so it carries the post-solve solvedCount', () => {
+    expect(APP).toContain('const followUpTrack = (...a) => trackActivationEventRef.current(...a);');
+    expect(body('openFollowUpAfterSolve')).toContain('api.start(challenge.id, followUp, base, followUpTrack)');
+    expect(body('followUpCtx')).toContain('track: followUpTrack,');
+    expect(body('openFollowUpAfterSolve')).not.toMatch(/trackActivationEvent\b/);
+  });
+  it('Skip and Submit follow-up are at least 44 px touch targets (Skip 44×44)', () => {
+    const src = readFileSync(here('../src/follow-ups/entry.jsx'), 'utf8');
+    const skip = src.slice(src.indexOf("onClick: onSkip"), src.indexOf("copy.skip"));
+    expect(skip).toContain('min-h-[44px]');
+    expect(skip).toContain('min-w-[44px]');
+    const submit = src.slice(src.indexOf("onClick: onSubmit"), src.indexOf("copy.submit"));
+    expect(submit).toContain('min-h-[44px]');
   });
 });
 
