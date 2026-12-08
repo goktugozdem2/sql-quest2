@@ -57,6 +57,7 @@ import { trialEndingLine } from './utils/trial-ending.js';
 import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
 import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, clearPendingPilot, pilotAction, redeemPilotCode, isFinalPilotResult, pilotResultLine } from './utils/pilot-code.js';
+import { createSubmitGate } from './utils/submit-gate.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
 import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
 import { expandStageChallenges, placementStartIndex as roadmapPlacementStartIndex } from './utils/roadmap.js';
@@ -6345,6 +6346,9 @@ function SQLQuest() {
     } catch (_) { return emptyErrorStore(); }
   });
   const lastErrorPatternsRef = useRef([]);
+  // One grading per Submit: a double tap wrote two attempt rows (src/utils/submit-gate.js).
+  const submitGateRef = useRef(null);
+  if (!submitGateRef.current) submitGateRef.current = createSubmitGate();
   // Debug items (debugQuestions): spots correct ÷ attempted, fixes solved ÷
   // attempted — src/utils/debug-questions.js. Never a gate, never a radar axis.
   const [debugStats, setDebugStats] = useState(() => {
@@ -25676,6 +25680,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     // before the person has written a line). 2026-11-22.
     if (db && currentChallenge && !challengeQuery.trim() && starterSqlFromHint(challengeStarterHint)) { runChallengeQuery(); return; }
     if (!db || !challengeQuery.trim() || !currentChallenge) return;
+    if (!submitGateRef.current.admit(currentChallenge.id, challengeQuery, Date.now())) return;
     setRunSubmitNudge(null);
     // The `starter` arm's text submitted as placed is graded like any query —
     // and can never be a solve (forced wrong below).
@@ -26278,6 +26283,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         console.warn('Diagnostic failed in error path:', diagErr);
         setChallengeDiagnosis(null);
       }
+    } finally {
+      submitGateRef.current.settle(Date.now());
     }
   };
 
