@@ -44,6 +44,8 @@
 // {challengeId, step, correct, kind}, followup_completed {challengeId, step,
 // final}. Metric `followup_reach` (docs/agent/metrics.md).
 
+import { SUBMIT_DEDUPE_MS } from './submit-gate.js';
+
 export const FOLLOW_UP_FLAG = 'challengeFollowUps';
 export const MAX_FOLLOW_UP_STEPS = 2;
 // The challenges with follow-ups — the keys of FOLLOW_UPS in
@@ -63,12 +65,13 @@ export function followUpsFor(registry, challengeId) {
 // the challenge has no follow-ups, and when this challenge's follow-up is
 // already open or finished (a re-solve never restarts it mid-way). `base` is
 // the query that solved it: the same query submitted again is not an answer.
-export function startFollowUp({ flagOn, challengeId, current, registry, base = '' } = {}) {
+// `now` is when the card opens: `baseAt`, the start of the echo window below.
+export function startFollowUp({ flagOn, challengeId, current, registry, base = '', now = null } = {}) {
   if (flagOn !== true) return null;
   const cfg = followUpsFor(registry, challengeId);
   if (!cfg) return null;
   if (current && current.challengeId === challengeId) return null;
-  return { challengeId, step: 1, total: cfg.steps.length, result: null, done: false, base };
+  return { challengeId, step: 1, total: cfg.steps.length, result: null, done: false, base, baseAt: now };
 }
 
 // True while a step is waiting for an answer on this challenge. The app routes
@@ -92,6 +95,22 @@ export const stepText = (step, field, lang) => (step ? (lang === 'tr' && step[`$
 // solve re-sent the solving query and was graded "Not yet.")
 export const normalizeQuery = (sql) => String(sql || '').replace(/\s+/g, ' ').trim().replace(/\s*;+\s*$/, '');
 export const sameQuery = (a, b) => normalizeQuery(a) === normalizeQuery(b);
+
+// The second tap of the Submit that just set `base` (review of #623). A fast
+// double tap on Submit after a correct answer on 362: the card opens through a
+// promise, so the second tap (~30 ms later) can land after it opened and was
+// sent here with the unchanged solving query — and got "Change your query…",
+// a verdict nobody asked for. The same happens on the card's own Submit after
+// a right step: the next step's `base` is that query. So the base query again,
+// inside `windowMs` (the challenge's own double-Submit window, submit-gate.js)
+// of `baseAt` — when the card opened or the step moved on — is an echo:
+// ignored, no verdict, no event. Outside the window it is a deliberate re-Submit
+// and keeps "Change your query…". No `baseAt` (a state made without a clock):
+// never an echo.
+export function followUpEcho(state, query, now, windowMs = SUBMIT_DEDUPE_MS) {
+  if (!state || !Number.isFinite(state.baseAt) || !Number.isFinite(now)) return false;
+  return now >= state.baseAt && now - state.baseAt < windowMs && sameQuery(query, state.base);
+}
 
 // Grade one answer. `compare` is grade.js's resultsMatch, `diagnose` and
 // `hint` are diagnose.js's diagnoseResult and primaryHint — passed in so this
@@ -117,13 +136,14 @@ export function gradeFollowUp({ step, user, expected, query, compare, diagnose, 
 
 // The next state after a graded answer. A correct answer on the last step
 // finishes it; a correct answer before that moves to the next step and
-// becomes the new `base`; a wrong one stays on the step with the diagnosis.
-export function advanceFollowUp(state, graded, query) {
+// becomes the new `base` (set at `now`); a wrong one stays on the step with
+// the diagnosis.
+export function advanceFollowUp(state, graded, query, now = null) {
   if (!state || state.done) return state;
   if (graded && graded.correct) {
     const base = query === undefined ? state.base : query;
-    if (state.step >= state.total) return { ...state, base, done: true, result: { correct: true, step: state.step } };
-    return { ...state, base, step: state.step + 1, result: { correct: true, step: state.step } };
+    if (state.step >= state.total) return { ...state, base, baseAt: now, done: true, result: { correct: true, step: state.step } };
+    return { ...state, base, baseAt: now, step: state.step + 1, result: { correct: true, step: state.step } };
   }
   return { ...state, result: { correct: false, step: state.step, kind: graded?.kind || null, line: graded?.line || null, hint: graded?.hint || null } };
 }
@@ -132,16 +152,19 @@ export function advanceFollowUp(state, graded, query) {
 // two runs, the grade, the next state and the events to send. `run(sql)` is
 // the app's executor on its loaded database ({columns, rows, error}).
 // Returns { next, user, events } — `user` null and `events` empty when the
-// query is the unchanged base (nothing graded, nothing sent).
-export function submitFollowUpStep({ state, registry, query, run, compare, diagnose, hint } = {}) {
+// query is the unchanged base (nothing graded, nothing sent). An echo of the
+// tap that set the base (followUpEcho, at `now`) also has `echo: true` and
+// `next` is `state` itself: the caller shows nothing.
+export function submitFollowUpStep({ state, registry, query, run, compare, diagnose, hint, now = null } = {}) {
   const step = followUpStep(state, registry);
   if (!step || state.done) return { next: state, user: null, events: [] };
+  if (followUpEcho(state, query, now)) return { next: state, user: null, events: [], echo: true };
   if (sameQuery(query, state.base)) {
     return { next: { ...state, result: { unchanged: true, step: state.step } }, user: null, events: [] };
   }
   const user = run(query);
   const graded = gradeFollowUp({ step, user, expected: user.error ? {} : run(step.reference), query, compare, diagnose, hint });
-  const next = advanceFollowUp(state, graded, query);
+  const next = advanceFollowUp(state, graded, query, now);
   const at = { challengeId: state.challengeId, step: state.step };
   const events = [['followup_submitted', { ...at, correct: graded.correct, kind: graded.kind }]];
   if (graded.correct) {

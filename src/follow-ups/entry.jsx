@@ -9,8 +9,8 @@
 //
 // window.SQLQuestFollowUps:
 //   start(challengeId, current, base, track) → a new state, or null
-//   submit({ state, query, db, track, compare, diagnose, hint })
-//                                        → { next, user, events }
+//   submit({ state, query, db, track, compare, diagnose, hint, now })
+//                                        → { next, user, events, echo? }
 //   answer(ctx)                         → one Submit, applied through ctx
 //   card(h, ctx)                        → a React element, or null
 // ctx (app.jsx followUpCtx): { state, setState, lang, query, db, track,
@@ -46,7 +46,7 @@ export const runOn = (db) => (sql) => {
 export const followUpsApi = {
   // A new state (and `followup_shown` for step 1 through `track`), or null.
   start(challengeId, current, base, track) {
-    const next = startFollowUp({ flagOn: true, challengeId, current, registry: FOLLOW_UPS, base });
+    const next = startFollowUp({ flagOn: true, challengeId, current, registry: FOLLOW_UPS, base, now: Date.now() });
     if (next && track) track('followup_shown', { challengeId, step: next.step });
     return next;
   },
@@ -60,7 +60,10 @@ export const followUpsApi = {
   // A Submit from the app (an open step) or from the card's own button.
   answer(ctx) {
     if (!ctx.db || !String(ctx.query || '').trim()) return null;
-    const out = followUpsApi.submit({ ...ctx, state: ctx.state });
+    const out = followUpsApi.submit({ ...ctx, state: ctx.state, now: Date.now() });
+    // The second tap of a double Submit that opened this step: no verdict,
+    // no state, no scroll (followUpEcho; review of #623).
+    if (out.echo) return out;
     if (out.user) ctx.show(out.user);
     ctx.setState(out.next);
     // Every answer — graded or "Change your query…" — ends on its verdict.
