@@ -6968,6 +6968,14 @@ with `challengeId` and `step` (1 or 2):
   of #605: a double-click after the solve read as a wrong attempt).
 - `followup_completed {challengeId, step, final}` — a step answered right;
   `final: true` on the last step.
+- `followup_load_failed {challengeId, step: 1}` — public/follow-ups.js
+  failed twice (the first try and one retry 2 s later; a request with no
+  answer after 10 s counts as a failure), so no card opened;
+  at most once per page (2026-12-08, after a net::ERR_TIMED_OUT on A2's
+  phone re-walk). Not a denominator event: a person here was never shown
+  step 1. Count it beside `followup_shown` — if it is more than a few
+  percent of solvers of 362 with the flag on, the bundle's delivery is the
+  problem, not the card.
 
 **Primary — attempt share:** people with `followup_shown {step: 1}` who
 have any `followup_submitted` on the same challenge within 24 h of it,
