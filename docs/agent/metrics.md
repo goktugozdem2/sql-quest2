@@ -1400,6 +1400,16 @@ by hand (the 10-04 → 10-07 waves: docs/reads/p1-guardrail-bing-2026-10-07.md).
   climbs with Google's crawl, not with people. NotebookLM fetches are a
   person putting our page into NotebookLM; read them as an AI-assistant
   signal (mostly the comparison pages), not as visits.
+- **The Baidu app-only crawler, `baidu_app` (C8, 2026-12-08, from
+  12-04).** First `app_opened` with `landingSrc = ref:m.baidu.com` (match
+  `^ref:(.+\.)?baidu\.com$`), no `landing_view` ever. It is `cn_app` with a
+  spoofed source: `cn_app` and `app1lang` both require an empty
+  `landingSrc`, so it passes as a human first opener on the `ref:` "door".
+  Every one in `Asia/Shanghai`, `langs = 1`, a different window size each,
+  one `challenge_opened`, 0 runs, 0 solves. 6 people (1 on 12-04, 5 on
+  12-07, 4 of them inside 52 s); none before 12-04. Its landing-side
+  siblings (Baidu-referred `landing_view`s in Shanghai, no app open) are
+  already `cn_reader`. Read: `docs/reads/c8-traffic-2026-12-08.md`.
 
 **Trap: the crawlers change time zone and borrow a landing source
 (2026-10-18, widened 2026-11-12).** Three window sizes have never, over all
