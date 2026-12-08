@@ -49,7 +49,8 @@ of the verifier and must never be rounded to `FLAT`.
   `SQL_ROADMAP_CHALLENGE_ORDER` — never raw bank order); "Pro opened …"
   (the company's Pro mock only when its mock is not free); "Your free week
   ends on {weekday, month day}. Then {price}/{month|year}." (`trialChargeLead`,
-  shared with the M-10 line); "Open it" and "Manage subscription" (the Stripe
+  shared with the M-10 line; see the review note below for a cancelled trial
+  and an unknown region); "Open it" and "Manage subscription" (the Stripe
   portal). Gone after the third first solve in the trial, or once dismissed
   (per person, per trial, localStorage). While it shows, the last-48-hours
   line yields to it (one card, not two). Card + logic are
@@ -88,6 +89,23 @@ of the verifier and must never be rounded to `FLAT`.
   within 48 h (the card carries "Manage subscription"; baseline 1 of 13), or
   any dispute or refund. Fewer than 5 trials by flip + 60 days → UNREADABLE;
   extend 60 days once, never round to FLAT.
+- **Review of #630 (2026-12-09), folded in before merge.** (1) A trial
+  whose cancellation is scheduled (`proAutoRenew: false`, written by
+  stripe-webhook) is never told it will be charged: the card and the live
+  M-10 line both say "Pro ends on {date}. You cancelled, so nothing is
+  charged." — the M-10 change ships live (it is not behind the new flag; it
+  corrects a false sentence). (2) The record carries no price or region for
+  a trial, so the card quotes an amount only once /api/geo/ has answered
+  (else "Then the {annual|monthly} plan is charged."); a VPN can still show
+  the visitor's region rather than the one bought in — closing that needs
+  the webhook to store the price (an edge deploy, the founder's). The M-10
+  line keeps `planPrices(priceRegion)` as before. (3) The bundle loads
+  through `followUpsLoader` (one retry after 2 s, 10 s timeout). (4) **Known
+  limit of the card's count:** the record keeps the last 500 attempts and
+  pre-tracking accounts hold solves with no attempt, so a pre-trial solve
+  re-solved in the trial can count as a first solve and the card leaves
+  early for such a person; the primary metric reads `challenge_solved` and
+  is not affected.
 - **Series break, flag on only:** `trial_day5_shown` stops firing for a
   trial still under 3 solves in its last 48 h (the M-10 line yields to the
   card); read M-10's claim on trials with 3+ solves from the flip.

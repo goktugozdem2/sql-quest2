@@ -213,12 +213,14 @@ export const FOLLOW_UPS_RETRY_MS = 2000;
 // A request that neither loads nor errors (a hung connection) counts as a
 // failure after this long (review of #610): the tag goes, the retry runs.
 export const FOLLOW_UPS_TIMEOUT_MS = 10000;
-export function followUpsLoader({ doc, win, src = FOLLOW_UPS_SRC, retryMs = FOLLOW_UPS_RETRY_MS, timeoutMs = FOLLOW_UPS_TIMEOUT_MS } = {}) {
+// `name` is the global the bundle sets; the trial start card's bundle
+// (public/trial-start.js, `SQLQuestTrialStart`) loads through the same shape.
+export function followUpsLoader({ doc, win, src = FOLLOW_UPS_SRC, name = 'SQLQuestFollowUps', retryMs = FOLLOW_UPS_RETRY_MS, timeoutMs = FOLLOW_UPS_TIMEOUT_MS } = {}) {
   let pending = null;
   return () => {
     const d = doc || globalThis.document;
     const w = win || globalThis.window;
-    if (w.SQLQuestFollowUps) return Promise.resolve(w.SQLQuestFollowUps);
+    if (w[name]) return Promise.resolve(w[name]);
     const inject = () => new Promise((resolve, reject) => {
       const el = d.createElement('script');
       let timer = null;
@@ -227,14 +229,14 @@ export function followUpsLoader({ doc, win, src = FOLLOW_UPS_SRC, retryMs = FOLL
         w.clearTimeout(timer);
         el.onload = el.onerror = null;
         el.remove();
-        reject(new Error('follow-ups did not load'));
+        reject(new Error(`${src} did not load`));
       };
       el.src = src;
       el.onerror = fail;
       el.onload = () => {
-        if (!w.SQLQuestFollowUps) return fail();
+        if (!w[name]) return fail();
         w.clearTimeout(timer);
-        resolve(w.SQLQuestFollowUps);
+        resolve(w[name]);
       };
       timer = w.setTimeout(fail, timeoutMs);
       d.head.appendChild(el);

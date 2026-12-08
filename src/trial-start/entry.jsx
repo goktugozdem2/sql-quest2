@@ -9,7 +9,7 @@
 // window.SQLQuestTrialStart:
 //   model(ctx) → { copy, pick, meta, ctx } while the card should show, else null
 //   card(h, model) → a React element
-// ctx (app.jsx trialStartCtx): { user, trialEnd, plan, prices, attempts,
+// ctx (app.jsx trialStartCtx): { user, trialEnd, plan, autoRenew, prices, attempts,
 // solved, bank, order, company, companyMap, mocks, manageHref, track, open,
 // refresh }. The app has already read the flag, Pro and the Stripe trial;
 // this checks the trial's end, the solves since its start and the dismissal.
@@ -21,11 +21,17 @@
 import { findPlanTarget, TARGET_KIND } from '../utils/interview-prep.js';
 import {
   shouldShowTrialStartCard, trialStartedAt, trialSolveCount, trialStartDismissKey, trialStartDismissed,
-  pickTrialStartChallenge, trialStartCardCopy, trialStartShownMeta,
+  pickTrialStartChallenge, trialStartCardCopy, trialStartShownMeta, trialCardPrices,
 } from '../utils/trial-start-card.js';
 
 const MUTED = 'text-[#8A8E99]';
 const TEXT = 'text-[#F2F0EA]';
+
+// The country /api/geo/ answered with, cached by the app for the tab; null
+// until it answers (then the card quotes no amount — trialCardPrices).
+function geoCountry() {
+  try { return globalThis.sessionStorage.getItem('sqlquest_geo_country'); } catch (_) { return null; }
+}
 
 function readDismissed(ctx) {
   try { return trialStartDismissed(globalThis.localStorage.getItem(trialStartDismissKey(ctx.user)), ctx.trialEnd); } catch (_) { return false; }
@@ -41,13 +47,14 @@ export const trialStartApi = {
     const dismissed = readDismissed(ctx);
     if (!shouldShowTrialStartCard({ flagOn: true, isPro: true, proTrialEnd: ctx.trialEnd, attempts: ctx.attempts, dismissed, now })) return null;
     const solved = ctx.solved && typeof ctx.solved.size === 'number' ? ctx.solved.size : 0;
-    const key = [ctx.user, ctx.trialEnd, ctx.plan, (ctx.attempts || []).length, solved, ctx.company, (ctx.bank || []).length, ctx.prices && ctx.prices.monthly].join('|');
+    const prices = trialCardPrices({ prices: ctx.prices, geoCountry: geoCountry() });
+    const key = [ctx.user, ctx.trialEnd, ctx.plan, ctx.autoRenew, (ctx.attempts || []).length, solved, ctx.company, (ctx.bank || []).length, prices && prices.monthly].join('|');
     if (cache.key !== key) {
       let target = null;
       try { target = ctx.company ? findPlanTarget(ctx.company, ctx.bank || [], ctx.companyMap || {}, ctx.mocks || []) : null; } catch (_) { target = null; }
       const pick = pickTrialStartChallenge({ target, bank: ctx.bank, solved: ctx.solved, order: ctx.order });
       const mock = target && target.kind === TARGET_KIND.ARCHETYPE && target.mockId ? (ctx.mocks || []).find(m => m && m.id === target.mockId) : null;
-      const copy = trialStartCardCopy({ pick, mockTitle: mock && !mock.isFree ? mock.title : null, proTrialEnd: ctx.trialEnd, plan: ctx.plan, prices: ctx.prices });
+      const copy = trialStartCardCopy({ pick, mockTitle: mock && !mock.isFree ? mock.title : null, proTrialEnd: ctx.trialEnd, plan: ctx.plan, prices, autoRenew: ctx.autoRenew });
       const solves = trialSolveCount(ctx.attempts, trialStartedAt(ctx.trialEnd));
       cache = { key, value: { copy, pick, meta: trialStartShownMeta({ proTrialEnd: ctx.trialEnd, hasTarget: !!target, solves, now }) } };
     }

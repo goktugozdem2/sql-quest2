@@ -52,6 +52,12 @@ describe('trialEndingLine — what it says', () => {
     expect(trialEndingLine({ ...base, plan: 'annual', proTrialEnd: at(30) }).lead).toContain(`${planPrices('default').annual}/year`);
     expect(trialEndingLine({ ...base, plan: 'monthly', prices: planPrices('IN'), proTrialEnd: at(30) }).lead).toContain(`${planPrices('IN').monthly}/month`);
   });
+  it('a cancelled trial (proAutoRenew false, written by stripe-webhook on a scheduled cancel) is told no charge', () => {
+    const line = trialEndingLine({ ...base, proTrialEnd: at(30), autoRenew: false });
+    expect(line.lead).toMatch(/^Pro ends on \w+, \w+ \d+\. You cancelled, so nothing is charged\.$/);
+    expect(line.lead).not.toContain('$');
+    expect(trialEndingLine({ ...base, proTrialEnd: at(30), autoRenew: true }).lead).toContain('Then $29/month.');
+  });
   it('an unknown plan says the date and no price', () => {
     const l = trialEndingLine({ ...base, plan: 'trial', proTrialEnd: at(30) });
     expect(l.lead).toMatch(/^Your free week ends on \w+day, \w+ \d+\.$/);

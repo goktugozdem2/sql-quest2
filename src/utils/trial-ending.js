@@ -22,10 +22,14 @@ export const TRIAL_ENDING_WINDOW_MS = 48 * 3600 * 1000;
 // The date and the charge, in one sentence: "Your free week ends on
 // <weekday, month day>. Then <price>/<month|year>." The price is the plan's
 // from `prices` (planPrices(region)); an unknown plan says the date alone.
+// A cancelled trial (`autoRenew === false` — stripe-webhook
+// writes proAutoRenew=false on a scheduled cancel) is never told it will be
+// charged: "Pro ends on <date>. You cancelled, so nothing is charged."
 // Shared by the last-48-hours line and the trial start card
 // (src/utils/trial-start-card.js), so the two never word the charge apart.
-export function trialChargeLead({ end, plan = null, prices = null, timeZone = undefined } = {}) {
+export function trialChargeLead({ end, plan = null, prices = null, autoRenew = true, timeZone = undefined } = {}) {
   const endsOn = new Date(end).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone });
+  if (autoRenew === false) return { endsOn, lead: `Pro ends on ${endsOn}. You cancelled, so nothing is charged.` };
   const price = plan === 'annual' ? prices?.annual : plan === 'monthly' ? prices?.monthly : null;
   const period = plan === 'annual' ? 'year' : 'month';
   const lead = price
@@ -39,6 +43,7 @@ export function trialEndingLine({
   proTrialEnd = null,
   plan = null,
   prices = null,
+  autoRenew = true,
   hardLeft = 0,
   mockTitle = null,
   now = Date.now(),
@@ -49,7 +54,7 @@ export function trialEndingLine({
   if (!Number.isFinite(end)) return null;
   const left = end - now;
   if (left <= 0 || left > TRIAL_ENDING_WINDOW_MS) return null;
-  const { endsOn, lead } = trialChargeLead({ end, plan, prices, timeZone });
+  const { endsOn, lead } = trialChargeLead({ end, plan, prices, autoRenew, timeZone });
   const held = [];
   const n = Number(hardLeft) || 0;
   if (n > 0) held.push(`${n} Hard challenge${n === 1 ? '' : 's'} you haven't solved`);

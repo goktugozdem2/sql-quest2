@@ -63,6 +63,15 @@ export function trialStartedAt(proTrialEnd) {
  * start, on a challenge with no correct attempt before it. The app's own
  * `challenge_solved` event fires on exactly these, so the card and the
  * metric (`trial_activation`) count the same thing.
+ *
+ * KNOWN LIMIT (review of #630): the record keeps the last 500 attempts, and
+ * accounts from before attempt tracking hold solves with no attempt at all.
+ * For those, a challenge solved before the trial and solved AGAIN in it has
+ * no earlier correct attempt left to see, so the re-solve counts here as a
+ * first solve; the solved set as it stood at the trial's start is not on
+ * the record, so it cannot be known. The error only ever over-counts — the
+ * card leaves a little early for a heavy (500+ attempts) or pre-tracking
+ * user — and the metric, which reads `challenge_solved`, is not affected.
  */
 export function trialSolveCount(attempts, startMs) {
   if (!Number.isFinite(startMs)) return 0;
@@ -140,10 +149,27 @@ export function pickTrialStartChallenge({ target = null, bank = [], solved = nul
 }
 
 /**
- * The words. `prices` is planPrices(region) — never a literal. `mockTitle`
- * only for a company mock that is Pro (the caller checks `isFree`).
+ * The prices the card may quote, or null. The record carries no price or
+ * region for the trial (stripe-webhook writes proType, proExpiry,
+ * proAutoRenew, proTrial, proTrialEnd and the Stripe ids — nothing else), so
+ * the amount can only follow the visitor's region, and that region is known
+ * only once /api/geo/ has answered (the app caches the country in
+ * sessionStorage `sqlquest_geo_country`; until then `priceRegion` is
+ * 'default' by fallback, which would show an India trial the default price). No answer →
+ * null → the charge line names the plan with no amount. A VPN or travel can
+ * still put the visitor in another region than the one bought in; closing
+ * that needs the webhook to store the price on the record (an edge deploy).
  */
-export function trialStartCardCopy({ pick = null, mockTitle = null, proTrialEnd = null, plan = null, prices = null, timeZone = undefined } = {}) {
+export function trialCardPrices({ prices = null, geoCountry = null } = {}) {
+  return typeof geoCountry === 'string' && geoCountry.trim().length > 0 ? prices : null;
+}
+
+/**
+ * The words. `prices` is trialCardPrices(...) of planPrices(region) — never a
+ * literal. `autoRenew === false` (a cancelled trial): no charge is said.
+ * `mockTitle` only for a company mock that is Pro (the caller checks `isFree`).
+ */
+export function trialStartCardCopy({ pick = null, mockTitle = null, proTrialEnd = null, plan = null, prices = null, autoRenew = true, timeZone = undefined } = {}) {
   const ch = pick && pick.challenge;
   const company = pick && pick.company;
   const name = ch ? `${ch.title} (${ch.difficulty})` : null;
@@ -154,7 +180,16 @@ export function trialStartCardCopy({ pick = null, mockTitle = null, proTrialEnd 
       : `Pro opened the full ${company} set, every Hard question and the timed mocks.`)
     : 'Pro opened every Hard question, the full company sets and the timed mocks.';
   const end = toTime(proTrialEnd);
-  const charge = end === null ? null : trialChargeLead({ end, plan, prices, timeZone }).lead;
+  let charge = null;
+  if (end !== null) {
+    const lead = trialChargeLead({ end, plan, prices, autoRenew, timeZone });
+    // No prices (the region is not known yet, trialCardPrices) but a known
+    // plan: name the plan, no amount. Kept here, not in trialChargeLead, so
+    // app.js (which carries that helper for the M-10 line) does not grow.
+    charge = autoRenew !== false && !prices && (plan === 'annual' || plan === 'monthly')
+      ? `Your free week ends on ${lead.endsOn}. Then the ${plan} plan is charged.`
+      : lead.lead;
+  }
   return { title: 'Your trial: start here', next, cta: 'Open it', opened, charge, manage: 'Manage subscription', close: 'Not now' };
 }
 

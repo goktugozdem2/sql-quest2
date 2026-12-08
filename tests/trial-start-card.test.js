@@ -6,16 +6,17 @@
 // its start, not dismissed), what it hands over (the company plan, else the
 // curriculum — never raw bank order), what it says (prices from planPrices,
 // the M-10 sentence), and that flag off leaves the app as it was.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   TRIAL_START_FLAG, TRIAL_START_SOLVES, trialStartedAt, trialSolveCount, shouldShowTrialStartCard,
-  trialStartDismissKey, trialStartDismissed, pickTrialStartChallenge, trialStartCardCopy, trialStartShownMeta,
+  trialStartDismissKey, trialStartDismissed, pickTrialStartChallenge, trialStartCardCopy, trialStartShownMeta, trialCardPrices,
 } from '../src/utils/trial-start-card.js';
 import { trialEndingLine } from '../src/utils/trial-ending.js';
+import { followUpsLoader, FOLLOW_UPS_RETRY_MS, FOLLOW_UPS_TIMEOUT_MS } from '../src/utils/challenge-follow-ups.js';
 import { TRIAL_DAYS } from '../src/utils/checkout-session.js';
 import { findPlanTarget, TARGET_KIND, planLeadIds } from '../src/utils/interview-prep.js';
 import { makeChallengeComparator } from '../src/utils/challenge-order.js';
@@ -152,6 +153,25 @@ describe('what it says', () => {
       }
     }
   });
+  it('a cancelled trial (proAutoRenew false) is never told it will be charged — the card and the M-10 line', () => {
+    const c = trialStartCardCopy({ ...base, autoRenew: false });
+    expect(c.charge).toBe('Pro ends on Monday, December 14. You cancelled, so nothing is charged.');
+    expect(c.charge).not.toMatch(/\$|Then/);
+    const end = new Date(NOW + DAY).toISOString();
+    for (const plan of ['monthly', 'annual']) {
+      const line = trialEndingLine({ proTrial: true, proTrialEnd: end, plan, prices: planPrices('default'), autoRenew: false, now: NOW, timeZone: 'UTC' });
+      expect(line.lead).toBe('Pro ends on Wednesday, December 9. You cancelled, so nothing is charged.');
+      // Renewing (the default, and `true`) still says the charge.
+      expect(trialEndingLine({ proTrial: true, proTrialEnd: end, plan, prices: planPrices('default'), autoRenew: true, now: NOW, timeZone: 'UTC' }).lead).toMatch(/Then \$/);
+    }
+  });
+  it('the region is not known until /api/geo/ answers: no amount, the plan named', () => {
+    expect(trialCardPrices({ prices: planPrices('default'), geoCountry: null })).toBeNull();
+    expect(trialCardPrices({ prices: planPrices('default'), geoCountry: '' })).toBeNull();
+    expect(trialCardPrices({ prices: planPrices('IN'), geoCountry: 'IN' })).toEqual(planPrices('IN'));
+    expect(trialStartCardCopy({ ...base, prices: null }).charge).toBe('Your free week ends on Monday, December 14. Then the annual plan is charged.');
+    expect(trialStartCardCopy({ ...base, plan: 'monthly', prices: null }).charge).toBe('Your free week ends on Monday, December 14. Then the monthly plan is charged.');
+  });
   it('an unknown plan says the date and no price', () => {
     expect(trialStartCardCopy({ ...base, plan: null }).charge).toBe('Your free week ends on Monday, December 14.');
   });
@@ -176,6 +196,8 @@ describe('what it says', () => {
 describe('the lazy bundle (public/trial-start.js)', () => {
   const store = new Map();
   globalThis.localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
+  const session = new Map();
+  globalThis.sessionStorage = { getItem: k => (session.has(k) ? session.get(k) : null), setItem: (k, v) => session.set(k, String(v)) };
   const events = [];
   const opened = [];
   let refreshed = 0;
@@ -203,7 +225,18 @@ describe('the lazy bundle (public/trial-start.js)', () => {
     const three = [ok(91, START + 1), ok(92, START + 2), ok(93, START + 3)];
     expect(trialStartApi.model(appCtx({ attempts: three }), NOW)).toBeNull();
   });
+  it('before /api/geo/ answers the card names the plan, no amount; after, the region\'s price', () => {
+    session.delete('sqlquest_geo_country');
+    expect(trialStartApi.model(appCtx(), NOW).copy.charge).toBe('Your free week ends on Monday, December 14. Then the monthly plan is charged.');
+    session.set('sqlquest_geo_country', 'IN');
+    expect(trialStartApi.model(appCtx({ prices: planPrices('IN') }), NOW).copy.charge).toBe('Your free week ends on Monday, December 14. Then $9/month.');
+  });
+  it('a cancelled trial: the card stays (it is still Pro) and says no charge', () => {
+    session.set('sqlquest_geo_country', 'US');
+    expect(trialStartApi.model(appCtx({ autoRenew: false }), NOW).copy.charge).toBe('Pro ends on Monday, December 14. You cancelled, so nothing is charged.');
+  });
   it('the card: the copy, Open it → the challenge + clicked, Manage subscription → the portal, ✕ → dismissed once', () => {
+    session.set('sqlquest_geo_country', 'US');
     const m = trialStartApi.model(appCtx(), NOW);
     const card = trialStartApi.card(h, m);
     const t = text(card);
@@ -237,6 +270,63 @@ describe('the lazy bundle (public/trial-start.js)', () => {
   });
 });
 
+describe('the loader: one in flight, a retry after 2 s, a 10 s timeout (followUpsLoader, name SQLQuestTrialStart)', () => {
+  afterEach(() => { vi.useRealTimers(); });
+  const page = (outcomes) => {
+    vi.useFakeTimers();
+    const tags = [];
+    const win = { setTimeout: (fn, ms) => globalThis.setTimeout(fn, ms), clearTimeout: (t) => globalThis.clearTimeout(t) };
+    const doc = { createElement: () => ({ removed: false, remove() { this.removed = true; } }), head: { appendChild: (el) => tags.push(el) } };
+    const settle = () => {
+      const el = tags[tags.length - 1];
+      const how = outcomes[tags.length - 1];
+      if (how === 'ok') { win.SQLQuestTrialStart = { api: true }; el.onload(); } else if (how === 'err') el.onerror();
+    };
+    return { tags, win, settle, load: followUpsLoader({ doc, win, src: '/trial-start.js', name: 'SQLQuestTrialStart' }) };
+  };
+  const tick = (ms) => vi.advanceTimersByTimeAsync(ms);
+  it('one tag for two calls; the API is the trial-start global', async () => {
+    const p = page(['ok']);
+    const a = p.load();
+    expect(p.load()).toBe(a);
+    p.settle();
+    expect(await a).toEqual({ api: true });
+    expect(p.tags.map(t => t.src)).toEqual(['/trial-start.js']);
+  });
+  it('a failed tag is removed and retried once 2 s later', async () => {
+    const p = page(['err', 'ok']);
+    const pr = p.load();
+    p.settle();
+    await tick(0);
+    expect(p.tags[0].removed).toBe(true);
+    await tick(FOLLOW_UPS_RETRY_MS - 1);
+    expect(p.tags).toHaveLength(1);
+    await tick(1);
+    expect(p.tags).toHaveLength(2);
+    p.settle();
+    expect(await pr).toEqual({ api: true });
+  });
+  it('a hung load times out at 10 s, retries once, then gives up for the page', async () => {
+    const p = page(['hang', 'hang']);
+    const caught = p.load().catch(e => e);
+    await tick(FOLLOW_UPS_TIMEOUT_MS);
+    expect(p.tags[0].removed).toBe(true);
+    await tick(FOLLOW_UPS_RETRY_MS + FOLLOW_UPS_TIMEOUT_MS);
+    expect(p.tags).toHaveLength(2);
+    expect(p.tags[1].removed).toBe(true);
+    expect(await caught).toBeInstanceOf(Error);
+    expect(p.tags).toHaveLength(2);
+  });
+  it('the follow-ups global is not the trial-start one: a follow-ups API on the page does not satisfy it', async () => {
+    const p = page(['ok']);
+    p.win.SQLQuestFollowUps = { other: true };
+    const pr = p.load();
+    expect(p.tags).toHaveLength(1);
+    p.settle();
+    expect(await pr).toEqual({ api: true });
+  });
+});
+
 describe('app.jsx wiring', () => {
   const app = read('src/app.jsx');
   const flags = read('src/data/feature-flags.js');
@@ -252,11 +342,10 @@ describe('app.jsx wiring', () => {
     expect(line).toContain("activeTab === 'guide'");
     expect(app).toMatch(/const ftbFlag = \(name\) => window\.FF\?\.feature\?\.\(name\) === true;/);
   });
-  it('injects /trial-start.js only behind trialStartOn, and the model only when it is on', () => {
+  it('loads /trial-start.js through the retrying loader, only behind trialStartOn, and the model only when it is on', () => {
     expect(app.match(/['"`]\/trial-start\.js/g)).toHaveLength(1);
-    const at = app.indexOf("s.src = '/trial-start.js'");
-    const effect = app.lastIndexOf('useEffect(() => {', at);
-    expect(app.slice(effect, at)).toContain('if (!trialStartOn ||');
+    expect(app).toContain("const loadTrialStart = followUpsLoader({ src: '/trial-start.js', name: 'SQLQuestTrialStart' });");
+    expect(app).toContain('if (trialStartOn) loadTrialStart().then(bumpTrialStart, () => {});');
     expect(app).toContain('const trialStart = trialStartOn && window.SQLQuestTrialStart ? window.SQLQuestTrialStart.model(');
     expect(app).toContain('{trialStart && window.SQLQuestTrialStart.card(React.createElement, trialStart)}');
   });
@@ -264,6 +353,10 @@ describe('app.jsx wiring', () => {
     const at = app.indexOf('window.SQLQuestTrialStart.model(');
     const call = app.slice(at, app.indexOf('}) : null;', at));
     expect(call).toContain('prices: planPrices(priceRegion)');
+    expect(call).toContain('autoRenew: proAutoRenew');
+    // The M-10 line gets the same: a cancelled trial is never told it will be charged.
+    const m10 = app.slice(app.indexOf('? trialEndingLine({'), app.indexOf('    : null;', app.indexOf('? trialEndingLine({')));
+    expect(m10).toContain('autoRenew: proAutoRenew');
     expect(call).toContain('order: SQL_ROADMAP_CHALLENGE_ORDER');
     expect(call).toContain('manageHref: getManageSubscriptionHref(currentUser, proType)');
     expect(call).toContain('openChallenge(ch)');
@@ -278,7 +371,7 @@ describe('app.jsx wiring', () => {
   it('every hook sits above the `if (showAuth)` / `if (!dbReady) return` early returns', () => {
     const early = Math.min(app.indexOf('\n  if (showAuth) {'), app.indexOf('\n  if (!dbReady) return'));
     expect(early).toBeGreaterThan(0);
-    for (const marker of ['const [, setTrialStartTick] = useState(0);', "s.src = '/trial-start.js'", "trackActivationEvent('trial_start_card_shown'"]) {
+    for (const marker of ['const [, setTrialStartTick] = useState(0);', 'if (trialStartOn) loadTrialStart()', "trackActivationEvent('trial_start_card_shown'"]) {
       const i = app.indexOf(marker);
       expect(i, marker).toBeGreaterThan(0);
       expect(i, marker).toBeLessThan(early);

@@ -1389,6 +1389,9 @@ const FOUNDATIONS_ROADMAP_LESSONS = {
 // One load in flight, one retry after 2 s, then given up for the page
 // (src/utils/challenge-follow-ups.js followUpsLoader).
 const loadFollowUps = followUpsLoader();
+// The trial start card's bundle (public/trial-start.js, `trialStartCard`):
+// the same loader — one in flight, one retry after 2 s, 10 s timeout.
+const loadTrialStart = followUpsLoader({ src: '/trial-start.js', name: 'SQLQuestTrialStart' });
 
 const getFoundationPracticeExercises = (lessonId) => FOUNDATION_PRACTICE_BY_LESSON[String(lessonId)] || [];
 
@@ -26613,21 +26616,17 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   // injected only here; pure half src/utils/trial-start-card.js, guards
   // tests/trial-start-card.test.js. Hooks above the early returns.
   const [, setTrialStartTick] = useState(0);
+  const bumpTrialStart = () => setTrialStartTick(n => n + 1);
   const trialStartOn = ftbFlag('trialStartCard') && userProStatus && !!stripeTrialEnd && !currentChallenge && (activeTab === 'guide' || activeTab === 'quests');
   useEffect(() => {
-    if (!trialStartOn || window.SQLQuestTrialStart || document.getElementById('sq-trial-start')) return;
-    const s = document.createElement('script');
-    s.id = 'sq-trial-start';
-    s.src = '/trial-start.js';
-    s.onload = () => setTrialStartTick(n => n + 1);
-    document.head.appendChild(s);
+    if (trialStartOn) loadTrialStart().then(bumpTrialStart, () => {});
   }, [trialStartOn]);
   const trialStart = trialStartOn && window.SQLQuestTrialStart ? window.SQLQuestTrialStart.model({
-    user: currentUser, trialEnd: stripeTrialEnd, plan: proType, prices: planPrices(priceRegion),
+    user: currentUser, trialEnd: stripeTrialEnd, plan: proType, autoRenew: proAutoRenew, prices: planPrices(priceRegion),
     attempts: challengeAttempts, solved: solvedChallenges, bank: challenges, order: SQL_ROADMAP_CHALLENGE_ORDER,
     company: prepTarget?.company || null, companyMap: window.challengeCompanies || {}, mocks: mockInterviews,
     manageHref: getManageSubscriptionHref(currentUser, proType), track: trackActivationEvent,
-    refresh: () => setTrialStartTick(n => n + 1),
+    refresh: bumpTrialStart,
     open: (ch) => { setActiveTab('quests'); setPracticeSubTab('challenges'); setTimeout(() => openChallenge(ch), 50); },
   }) : null;
   useEffect(() => {
@@ -26643,6 +26642,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         proTrial: true,
         proTrialEnd: stripeTrialEnd,
         plan: proType,
+        autoRenew: proAutoRenew,
         prices: planPrices(priceRegion),
         hardLeft: challenges.filter(c => c.difficulty === 'Hard' && !solvedChallenges.has(c.id)).length,
         mockTitle: companyMockTitle(prepTarget?.company || null),
