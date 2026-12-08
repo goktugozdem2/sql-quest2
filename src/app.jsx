@@ -26607,6 +26607,33 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     trackActivationEvent('header_pro_shown', { solves: practiceSolveCount, trialOffered: trialOfferOn }, { onceKey: 'header_pro_shown' });
   }, [!!headerPro, isSessionLoading, currentUser]);
 
+  // The trial start card (`trialStartCard`, dark, 2026-12-08): a Stripe trial
+  // with < 3 solves since it started leads the Coach and the list with ONE
+  // card. Card + logic are public/trial-start.js (src/trial-start/entry.jsx),
+  // injected only here; pure half src/utils/trial-start-card.js, guards
+  // tests/trial-start-card.test.js. Hooks above the early returns.
+  const [, setTrialStartTick] = useState(0);
+  const trialStartOn = ftbFlag('trialStartCard') && userProStatus && !!stripeTrialEnd && !currentChallenge && (activeTab === 'guide' || activeTab === 'quests');
+  useEffect(() => {
+    if (!trialStartOn || window.SQLQuestTrialStart || document.getElementById('sq-trial-start')) return;
+    const s = document.createElement('script');
+    s.id = 'sq-trial-start';
+    s.src = '/trial-start.js';
+    s.onload = () => setTrialStartTick(n => n + 1);
+    document.head.appendChild(s);
+  }, [trialStartOn]);
+  const trialStart = trialStartOn && window.SQLQuestTrialStart ? window.SQLQuestTrialStart.model({
+    user: currentUser, trialEnd: stripeTrialEnd, plan: proType, prices: planPrices(priceRegion),
+    attempts: challengeAttempts, solved: solvedChallenges, bank: challenges, order: SQL_ROADMAP_CHALLENGE_ORDER,
+    company: prepTarget?.company || null, companyMap: window.challengeCompanies || {}, mocks: mockInterviews,
+    manageHref: getManageSubscriptionHref(currentUser, proType), track: trackActivationEvent,
+    refresh: () => setTrialStartTick(n => n + 1),
+    open: (ch) => { setActiveTab('quests'); setPracticeSubTab('challenges'); setTimeout(() => openChallenge(ch), 50); },
+  }) : null;
+  useEffect(() => {
+    if (trialStart) trackActivationEvent('trial_start_card_shown', trialStart.meta, { onceKey: `trial_start_card_shown_${new Date().toISOString().slice(0, 10)}` });
+  }, [!!trialStart]);
+
   // The last 48 hours of a Stripe trial (M-10, 2026-11-22): the date, the
   // price that follows (planPrices — never a literal) and what Pro still
   // holds, on the Coach and the challenge list, with "Manage plan". Pure
@@ -26621,7 +26648,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         mockTitle: companyMockTitle(prepTarget?.company || null),
       })
     : null;
-  const trialEndingOnSurface = !!trialEnding && (activeTab === 'guide' || (activeTab === 'quests' && !currentChallenge));
+  const trialEndingOnSurface = !!trialEnding && !trialStart && (activeTab === 'guide' || (activeTab === 'quests' && !currentChallenge));
   useEffect(() => {
     if (!trialEndingOnSurface) return;
     const day = new Date().toISOString().slice(0, 10);
@@ -36138,6 +36165,9 @@ RULES:
             without being told what was left; this says the date, the price
             and what Pro still holds, and where to manage it. No accent: it is
             information, not an ask. */}
+        {/* The trial start card (`trialStartCard`, dark): public/trial-start.js. */}
+        {trialStart && window.SQLQuestTrialStart.card(React.createElement, trialStart)}
+
         {trialEndingOnSurface && (
           <div data-testid="trial-ending-line" className="mb-3 rounded-lg px-4 py-3 text-sm flex flex-wrap items-center gap-x-3 gap-y-1" style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}>
             <span className="font-medium">{trialEnding.lead}</span>

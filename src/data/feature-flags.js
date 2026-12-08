@@ -869,6 +869,21 @@ window.FEATURE_FLAGS = {
     // followup_submitted / followup_completed; ledger "the interviewer's
     // follow-up"; metric followup_reach.
     challengeFollowUps: false,
+
+    // The trial start card (2026-12-08, founder-approved). A person in a
+    // Stripe trial (`proTrial` + `proTrialEnd` from the webhook) with fewer
+    // than 3 challenges solved since it started sees ONE card leading the
+    // Coach and the challenge list: "Your trial: start here", one challenge
+    // (their company's plan, else the curriculum's next), what Pro opened,
+    // the date the free week ends + the price after it (planPrices) and
+    // "Manage subscription". Gone after 3 solves in the trial or once
+    // dismissed; while it shows, the last-48-hours line (trialEndingLine)
+    // yields to it. Activation, not money: no price, plan, trial, gate or
+    // checkout change. Card + logic load on demand (public/trial-start.js).
+    // DARK on merge — flag-queue row 30. src/utils/trial-start-card.js;
+    // events trial_start_card_shown / _clicked / _dismissed; ledger "the
+    // trial start card"; metric trial_activation.
+    trialStartCard: false,
   },
 };
 

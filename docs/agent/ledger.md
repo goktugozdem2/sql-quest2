@@ -27,6 +27,74 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### the trial start card: "Your trial: start here" until 3 solves (`trialStartCard`, builder 2026-12-08)
+
+- **Claimed** 2026-12-08 · **Ships dark** (`trialStartCard: false`; off =
+  no script injected, `trialStart` is null, the last-48-hours line exactly
+  as before) · **Flip** its own PR (flag-queue row 30) · **Read** when the
+  8th trial started after the flip is 48 h old, or flip + 60 days, whichever
+  comes first (before/after on the dated flip — not an A/B: ~6 trials a
+  month).
+- **Go** founder-approved 2026-12-08 (builder task). Activation, not money:
+  no price, plan, trial, gate or checkout change; the prices on the card are
+  `planPrices(region)`, the same sentence the M-10 line says.
+- **Change.** A person whose record carries a Stripe trial (`proTrial` +
+  `proTrialEnd`, written by stripe-webhook; trial start = end − 7 days) and
+  who has FIRST-solved fewer than 3 challenges since it started sees ONE
+  card leading the Coach and the challenge list: "Your trial: start here";
+  "Next in your {Company} plan: {title} ({difficulty})." (the next unsolved
+  of `findPlanTarget`'s set — company-view order for a signed archetype,
+  plan leads then curriculum order for a tagged one) or "Next on your path:
+  …" (curriculum order, `pickNextChallengeWith` over
+  `SQL_ROADMAP_CHALLENGE_ORDER` — never raw bank order); "Pro opened …"
+  (the company's Pro mock only when its mock is not free); "Your free week
+  ends on {weekday, month day}. Then {price}/{month|year}." (`trialChargeLead`,
+  shared with the M-10 line); "Open it" and "Manage subscription" (the Stripe
+  portal). Gone after the third first solve in the trial, or once dismissed
+  (per person, per trial, localStorage). While it shows, the last-48-hours
+  line yields to it (one card, not two). Card + logic are
+  `public/trial-start.js`, injected only for a Stripe trial with the flag on
+  (app.js was 0.42 kB from its budget). Events `trial_start_card_shown
+  {daysLeft, hasTarget, solves}`, `trial_start_card_clicked {choice, …}`,
+  `trial_start_card_dismissed`. Pure half `src/utils/trial-start-card.js`;
+  guards `tests/trial-start-card.test.js`.
+- **Why.** A trial nobody uses ends in a cancellation or in a charge the
+  person may dispute. This week a person started an annual trial and solved
+  nothing in five days; in the baseline below, one trial with 0 solves was
+  charged the annual price on day 7.
+- **Metric** `trial_activation` (metrics.md). **Primary:** of Stripe trial
+  starters (first `pro_trial_started`, `stripe_webhook`, internal out), the
+  share with 3+ distinct `challenge_solved` within 48 h of the start.
+- **Baseline** (trials started 2026-10-11 → 12-05, the 60 days to 12-08,
+  read-only Supabase MCP): **9 of 13 (69%)**. The 4 under 3 solved 1, 0, 0
+  and 0 in 48 h; three of them solved nothing in the whole trial (one of
+  those three paid the annual price on day 7; one is still in its trial,
+  ending 12-10). **n is tiny: one person moves the rate by 8 points.**
+- **Money, baseline (beside, not the claim):** of the 10 matured trials, 2
+  paid on day 7 (`after_trial: true`) — one with 0 solves in the trial (the
+  dispute risk this card exists for), one with 12 in 48 h; 4 scheduled a
+  cancellation (all 4 had 3+ solves in 48 h), 1 failed its day-7 charge five
+  times. Scheduled cancellation within 48 h: **1 of 13**. **Stated against
+  the hypothesis, now:** in this baseline, using the trial did not predict
+  paying — 1 of the 7 matured activated trials paid on day 7. The card's
+  claim is that a trial is used; it does not claim it raises trial → paid,
+  and the money lines are guardrails.
+- **Target** ≥ 85% activated in 48 h — at most 1 of the first 8 trials
+  after the flip under 3 solves at 48 h.
+- **Falsification, stated in advance:** 3 or more of the first 8 trials
+  after the flip under 3 solves at 48 h (≤ 62%, no better than the
+  baseline's 4 of 13) → MISS, delete the card. Guardrails, each turning the
+  flag off the same day: 3 or more of the first 8 schedule a cancellation
+  within 48 h (the card carries "Manage subscription"; baseline 1 of 13), or
+  any dispute or refund. Fewer than 5 trials by flip + 60 days → UNREADABLE;
+  extend 60 days once, never round to FLAT.
+- **Series break, flag on only:** `trial_day5_shown` stops firing for a
+  trial still under 3 solves in its last 48 h (the M-10 line yields to the
+  card); read M-10's claim on trials with 3+ solves from the flip.
+- **Not walked:** a real Stripe trial account in the browser (none could be
+  made in the build session). The flip PR walks one: `/app?ff_features_trialStartCard=true`
+  on an account with `proTrial` + `proTrialEnd`.
+
 ### the Snowflake page answers "Can I use AI in a Snowflake interview?" from Snowflake's own post (C5, 2026-12-08)
 
 - **Claimed** 2026-12-08 · **Shipped** on merge (static page, no flag; FAQ

@@ -88,7 +88,9 @@ describe('app.jsx wiring', () => {
     expect(block).toContain('plan: proType');
   });
   it('renders on the Coach and the challenge list only, with the event and the portal link', () => {
-    expect(app).toContain("const trialEndingOnSurface = !!trialEnding && (activeTab === 'guide' || (activeTab === 'quests' && !currentChallenge));");
+    // `!trialStart`: the trial start card (`trialStartCard`, dark) leads
+    // while it shows; with that flag off `trialStart` is null, so unchanged.
+    expect(app).toContain("const trialEndingOnSurface = !!trialEnding && !trialStart && (activeTab === 'guide' || (activeTab === 'quests' && !currentChallenge));");
     expect(app).toMatch(/trackActivationEvent\('trial_day5_shown', \{[^}]*\}, \{ onceKey: `trial_day5_shown_\$\{day\}` \}\)/);
     const r = app.indexOf('data-testid="trial-ending-line"');
     expect(r).toBeGreaterThan(-1);

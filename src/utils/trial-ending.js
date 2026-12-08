@@ -19,6 +19,21 @@
 
 export const TRIAL_ENDING_WINDOW_MS = 48 * 3600 * 1000;
 
+// The date and the charge, in one sentence: "Your free week ends on
+// <weekday, month day>. Then <price>/<month|year>." The price is the plan's
+// from `prices` (planPrices(region)); an unknown plan says the date alone.
+// Shared by the last-48-hours line and the trial start card
+// (src/utils/trial-start-card.js), so the two never word the charge apart.
+export function trialChargeLead({ end, plan = null, prices = null, timeZone = undefined } = {}) {
+  const endsOn = new Date(end).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone });
+  const price = plan === 'annual' ? prices?.annual : plan === 'monthly' ? prices?.monthly : null;
+  const period = plan === 'annual' ? 'year' : 'month';
+  const lead = price
+    ? `Your free week ends on ${endsOn}. Then ${price}/${period}.`
+    : `Your free week ends on ${endsOn}.`;
+  return { endsOn, lead };
+}
+
 export function trialEndingLine({
   proTrial = false,
   proTrialEnd = null,
@@ -34,12 +49,7 @@ export function trialEndingLine({
   if (!Number.isFinite(end)) return null;
   const left = end - now;
   if (left <= 0 || left > TRIAL_ENDING_WINDOW_MS) return null;
-  const endsOn = new Date(end).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone });
-  const price = plan === 'annual' ? prices?.annual : plan === 'monthly' ? prices?.monthly : null;
-  const period = plan === 'annual' ? 'year' : 'month';
-  const lead = price
-    ? `Your free week ends on ${endsOn}. Then ${price}/${period}.`
-    : `Your free week ends on ${endsOn}.`;
+  const { endsOn, lead } = trialChargeLead({ end, plan, prices, timeZone });
   const held = [];
   const n = Number(hardLeft) || 0;
   if (n > 0) held.push(`${n} Hard challenge${n === 1 ? '' : 's'} you haven't solved`);
