@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "pages": {
     "/": {
       "hash": "52cf8e634764ff00",
@@ -31,8 +31,8 @@
       "lastmod": "2026-11-29"
     },
     "/amazon-sql-interview/": {
-      "hash": "88afda24a64a798a",
-      "lastmod": "2026-12-05"
+      "hash": "ea409679b863e4a9",
+      "lastmod": "2026-12-08"
     },
     "/netflix-sql-interview/": {
       "hash": "a68c31ab5fc9e044",

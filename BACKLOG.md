@@ -619,33 +619,19 @@ was spot-checked on 12-06 and not repeated. Fourteen of the new accounts are
 PracHub's 12-03/04 relays of Interview Query reports — one family each per
 company, retold, with a "reported" month and no interview date.
 
-- **C1 / C5 — Amazon page: the dialect FAQ is out of date.** Amazon's own
-  Business Intelligence Engineer postings name Redshift: 75 of the 96 BIE
-  postings amazon.jobs' search returned on 2026-12-08 (none names
-  Snowflake, BigQuery, Teradata or SQL Server; MySQL 3, PostgreSQL 1). Most
-  of the 75 are in Amazon's shared qualification lines ("Redshift, Oracle,
-  NoSQL"; "EC2, DynamoDB, S3, and Redshift"). The page answers "We have no
-  source for what Amazon runs internally" at
-  `src/amazon-sql-interview.html:100` (FAQ JSON-LD) and `:502` (visible
-  FAQ; the two must stay equal, `tests/faq-schema.test.js`). Proposed
-  answer: "Amazon's own Business Intelligence Engineer job postings name
-  Redshift, next to Oracle and NoSQL (75 of the 96 on amazon.jobs on 8 Dec
-  2026). No source we read says the online assessment or any interview
-  round is written in Redshift's dialect, so practise standard SQL: …"
-  (keep the rest). Never word it as "Amazon's SQL test uses Redshift" — one
-  candidate report says the OA leaned on MySQL-style syntax.
-- **C1 — Amazon page: "three SQL problems" → "two or three".** Two phone
-  screens (relayed; reported Jul 2026 and Jun 2025) had two SQL problems; three
-  reports have three. Where the page or its "A round reported to us" /
-  "Business analyst" rows (`src/data/company-interviews.js:513–514`) say
-  three as the rule, say "two or three SQL problems" and cite all five
-  (`amazon.md`, format table).
-- **C1 / C5 — Amazon page: the OA's multiple choice (medium, two
-  reports, one family).** Two BIE accounts describe OA multiple-choice items
-  that ask you to find the error in a query (self-joins without aliases) or
-  predict its output. A line under "Online assessment" can say "two
-  candidate reports". C5: when `debugQuestions` flips, link the debug set
-  from the Amazon page — it is this shape.
+- **DONE 2026-12-08 (branch `content/amazon-page-1208`, guard
+  `tests/amazon-sourced.test.js`): the Amazon dialect FAQ, "two or three SQL
+  problems", and the OA's multiple-choice line.** The FAQ (JSON-LD and
+  visible) carries the postings line (75 of 96, 8 Dec 2026) and says no
+  source puts the OA or any round in Redshift's dialect; "What the SQL round
+  covers" says five reports put two or three SQL problems in one round (R0,
+  A5, A6, A9, A13 — the two single-report rows keep their own "three"); the
+  "Online assessment" row says the two multiple-choice accounts were both
+  relayed from Interview Query by PracHub (one family), not "two candidate
+  reports".
+- **C5 — Amazon page: link the debug set when `debugQuestions` flips.** The
+  OA's multiple-choice items (find the error in a query, predict its output;
+  A10, A13) are the debug set's shape.
 - **C1 — Amazon "Alongside the SQL" (still open from 11-30).** Seven BIE
   reports now put a visualisation or dashboard question beside the SQL (the
   page says "one September 2026 report").
