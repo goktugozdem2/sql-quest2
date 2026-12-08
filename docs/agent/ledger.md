@@ -4066,6 +4066,17 @@ of the verifier and must never be rounded to `FLAT`.
   The mandatory door screen that tried to fix this was withdrawn the same
   night because it sits in front of the first solve.
 - **Metric** `company_ask_split` (docs/agent/metrics.md).
+- **Baseline** (read 2026-12-08, `pro_events`, 28 days 11-10 → 12-07, people
+  by aid, internal accounts, `bot` rows and `a2a2…` walk aids out — the flag
+  has never been on, so these are what control will look like):
+  247 first solvers (≈ 8.8 a day); **second solve within 24 h of the first:
+  69.2% (171 / 247)** — the guardrail's control level; 15 / 247 (6.1%) carried
+  `seg = 'interview_company'` at the first solve (a company already on
+  record, never asked); 196 / 247 (79%) answered the first-solve intent
+  modal within an hour (38 of them "interview") — the question the ask arm
+  gives up; answer rate and named-company rate have no baseline (the line
+  has never been shown outside walks). Readiness note:
+  docs/reads/company-ask-readiness-2026-12-08.md.
 - **Target** ask arm: ≥ 40% of people shown the line answer it (a company or
   "not sure yet") across the two asks; ≥ 25% name a company.
 - **Guardrail** (founder: "first_solve_10m düşmesin, %12,4'ün altına inerse
@@ -4082,6 +4093,14 @@ of the verifier and must never be rounded to `FLAT`.
   does not, by design; read the intent series split by arm from the flip.
   Localhost preview rows 2026-09-25 (aids `0da741eb…`, `f2777777…`) carry
   arms: exclude.
+- **Read dates (2026-12-08)** at ≈ 8.8 first solvers a day a week gives
+  ≈ 30 per arm: the flip + 7 days look (the founder's one week) reads the
+  answer rate, directional, with n; the guardrail cannot see 3 points at
+  that n, so the second-solve verdict is at flip + 28 days (≈ 120 per arm).
+  Proposed flip 2026-12-18 → look 12-25, verdict 2027-01-15 (both move with
+  the merge). Under the first-session tournament (from 12-12) the ask only
+  shows in arm A and to people not enrolled (B and D suppress asks); read by
+  `tArm`, and by segment (orchestrator 2026-11-28).
 - **Verdict** _pending_
 
 ### every person states a goal before using the app (the goal gate)
