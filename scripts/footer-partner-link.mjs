@@ -19,7 +19,13 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export const PARTNER_URL = 'https://datrick.com/sql-server-to-postgresql-migration';
+// Anchor (founder, 2026-12-09): one branded link to the homepage, not one
+// commercial phrase to one page. The old line sent 571 identical exact-match
+// links to /sql-server-to-postgresql-migration; a sitewide footer link counts
+// as one referring domain however many pages carry it, and one repeated
+// money anchor is the pattern search engines discount.
+export const PARTNER_URL = 'https://datrick.com/';
+export const PARTNER_ANCHOR = 'Datrick, Inc.';
 // Colour (A4 UI/UX audit, 2026-11-22): the line used to inherit the footer's
 // text at opacity .55. Where a footer's text is the slate grey (#7f8da1 —
 // every blog post and question page) that painted 2.50:1 on the page, under
@@ -28,7 +34,7 @@ export const PARTNER_URL = 'https://datrick.com/sql-server-to-postgresql-migrati
 export const FOOTER_MUTED = '#8A8E99';
 export const PARTNER_LINE =
   `<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:${FOOTER_MUTED};text-align:center;">` +
-  `SQL Quest is built by Datrick, Inc. · <a href="${PARTNER_URL}" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p>`;
+  `SQL Quest is built by <a href="${PARTNER_URL}" style="color:inherit;text-decoration:underline;">${PARTNER_ANCHOR}</a></p>`;
 
 // Footer links on a phone (same audit): `.flk a` rendered 17 px tall on 60
 // pages — under the 44 px tap target (the homepage sitemap footer, .fnav, too).
