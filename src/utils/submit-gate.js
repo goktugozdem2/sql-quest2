@@ -31,5 +31,10 @@ export function createSubmitGate(windowMs = SUBMIT_DEDUPE_MS) {
     settle(now) {
       if (last) last.at = now;
     },
+    // The verdict left the screen (Run, a reopened challenge): the next
+    // Submit is a new act, even with the same query inside the window.
+    reset() {
+      last = null;
+    },
   };
 }

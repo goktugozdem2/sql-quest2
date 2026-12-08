@@ -24265,6 +24265,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     }
     setChallengeResult({ columns: [], rows: [], error: null });
     setChallengeStatus(null);
+    submitGateRef.current.reset(); // a fresh view grades the next Submit
     setWrongAttemptCount(0);
     setStuckAsk(null);
     setShowAiNudge(false);
@@ -25541,6 +25542,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     // change, leaving users confused whether the Run button actually fired.
     // Real user feedback from a 1:1 SQL teaching session.
     const startTime = performance.now();
+    submitGateRef.current.reset(); // Run clears the verdict, so the next Submit grades
     try {
       if (isStateGraded(currentChallenge)) {
         // Run on a fresh copy: show the person's last SELECT if they wrote

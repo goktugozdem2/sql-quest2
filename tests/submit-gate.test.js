@@ -68,12 +68,27 @@ describe('the gate', () => {
     expect(gate.admit(91, 'q', 4000)).toBe(true);
   });
 
+  it('Submit → Run → Submit of the same query grades again: reset() forgets the last Submit', () => {
+    const gate = createSubmitGate();
+    const rows = [];
+    submit(gate, rows, 91, 'SELECT 1', 1000);
+    gate.reset(); // Run cleared the verdict
+    expect(submit(gate, rows, 91, 'SELECT 1', 1100)).toBe(true);
+    expect(rows).toHaveLength(2);
+  });
+
+  it('reset() on a fresh gate is harmless', () => {
+    const gate = createSubmitGate();
+    gate.reset();
+    expect(gate.admit(91, 'q', 0)).toBe(true);
+  });
+
   it('the window is short: 1.5 s', () => {
     expect(SUBMIT_DEDUPE_MS).toBe(1500);
   });
 });
 
-describe('the wiring in submitChallenge', () => {
+describe('the wiring in src/app.jsx', () => {
   const start = APP.indexOf('const submitChallenge = () => {');
   const end = APP.indexOf('\n  };', start);
   const body = APP.slice(start, end);
@@ -106,5 +121,23 @@ describe('the wiring in submitChallenge', () => {
     expect(settles).toBe(1);
     expect(body).toMatch(/\} finally \{\n\s+submitGateRef\.current\.settle\(Date\.now\(\)\);\n\s+\}$/);
     expect(body).not.toMatch(/submitGateRef\.current\s*=\s*(null|createSubmitGate)/);
+  });
+
+  const fnBody = (decl) => {
+    const i = APP.indexOf(decl);
+    return APP.slice(i, APP.indexOf('\n  };', i));
+  };
+
+  it('Run resets the gate before it runs anything, on every branch', () => {
+    const run = fnBody('const runChallengeQuery = () => {');
+    const at = run.indexOf('submitGateRef.current.reset();');
+    expect(at).toBeGreaterThan(-1);
+    expect(at).toBeLessThan(run.indexOf('    try {'));
+    expect(at).toBeLessThan(run.indexOf('isStateGraded(currentChallenge)'));
+  });
+
+  it('opening a challenge resets the gate where it clears the verdict', () => {
+    const open = fnBody('const openChallenge = (challenge, opts = {}) => {');
+    expect(open).toMatch(/\n {4}setChallengeStatus\(null\);\n {4}submitGateRef\.current\.reset\(\);/);
   });
 });
