@@ -174,3 +174,40 @@ export function scrollToFollowUpVerdict(doc, win) {
   if (y !== null) win.scrollTo(0, y);
   return y;
 }
+
+// The loader for public/follow-ups.js (A2's phone re-walk, 2026-12-08: the
+// one request timed out — net::ERR_TIMED_OUT — and with no onerror and no
+// retry, no card appeared until a second correct Submit).
+//   - One load in flight: every call while it runs gets the same promise, so
+//     a double Submit injects one tag (the loadPgBundle shape).
+//   - A failed tag is removed and the load retried ONCE, `retryMs` later.
+//   - If the retry fails too, the promise rejects and stays rejected for the
+//     page: no more tags. The rejection is one Error object, so the app's
+//     `reportFollowUpLoadFailure` sends `followup_load_failed` once per page.
+// `doc` / `win` default to the page's, read at call time (tests pass fakes).
+export const FOLLOW_UPS_SRC = '/follow-ups.js';
+export const FOLLOW_UPS_RETRY_MS = 2000;
+export function followUpsLoader({ doc, win, src = FOLLOW_UPS_SRC, retryMs = FOLLOW_UPS_RETRY_MS } = {}) {
+  let pending = null;
+  return () => {
+    const d = doc || globalThis.document;
+    const w = win || globalThis.window;
+    if (w.SQLQuestFollowUps) return Promise.resolve(w.SQLQuestFollowUps);
+    const inject = () => new Promise((resolve, reject) => {
+      const el = d.createElement('script');
+      el.src = src;
+      el.onerror = () => { el.remove(); reject(new Error('follow-ups did not load')); };
+      el.onload = () => (w.SQLQuestFollowUps ? resolve(w.SQLQuestFollowUps) : el.onerror());
+      d.head.appendChild(el);
+    });
+    if (!pending) pending = inject().catch(() => new Promise(r => w.setTimeout(r, retryMs)).then(inject));
+    return pending;
+  };
+}
+// True the first time a given load failure is seen, false after: the app
+// reports it once per page however many solves meet the same rejection.
+export function firstReportOf(err) {
+  if (!err || err.reported) return false;
+  err.reported = true;
+  return true;
+}

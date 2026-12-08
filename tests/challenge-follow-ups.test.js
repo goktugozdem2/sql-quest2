@@ -22,6 +22,7 @@ import {
   FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS, MAX_FOLLOW_UP_STEPS, followUpCopy, followUpsFor, startFollowUp,
   followUpOpen, followUpStep, gradeFollowUp, advanceFollowUp, stepText, sameQuery, submitFollowUpStep,
   followUpVerdictScrollY, scrollToFollowUpVerdict, FOLLOW_UP_SCROLL_MARGIN,
+  followUpsLoader, firstReportOf, FOLLOW_UPS_SRC, FOLLOW_UPS_RETRY_MS,
 } from '../src/utils/challenge-follow-ups.js';
 import { FOLLOW_UPS, FOLLOW_UP_COPY } from '../src/data/challenge-follow-ups.js';
 import { followUpsApi, FOLLOW_UP_SCROLL_DELAY_MS } from '../src/follow-ups/entry.jsx';
@@ -84,7 +85,8 @@ describe('the anchor: 362, the Stripe set\'s dispute rate per merchant', () => {
     expect(readFileSync(here('../vite.follow-ups.config.js'), 'utf8')).toContain("fileName: () => 'follow-ups.js'");
     // The app knows only the anchors, and they are the steps' own keys.
     expect(FOLLOW_UP_ANCHORS).toEqual(Object.keys(FOLLOW_UPS).map(Number));
-    expect(APP).toContain("el.src = '/follow-ups.js';");
+    expect(FOLLOW_UPS_SRC).toBe('/follow-ups.js');
+    expect(readFileSync(here('../src/utils/challenge-follow-ups.js'), 'utf8')).toContain('el.src = src;');
   });
   it('only 362 has follow-ups, and no anchor has more than two steps', () => {
     expect(Object.keys(FOLLOW_UPS)).toEqual(['362']);
@@ -476,6 +478,104 @@ describe('A2 2026-12-08: the tracker and the touch targets', () => {
   });
 });
 
+describe('the loader: one in flight, one retry, then quiet (A2 phone re-walk 2026-12-08)', () => {
+  // A page stand-in: each injected tag is recorded; `outcomes` says, tag by
+  // tag, whether it loads ('ok' defines the API) or fails ('err').
+  const page = (outcomes) => {
+    const tags = [];
+    const timers = [];
+    const win = { setTimeout: (fn, ms) => timers.push({ fn, ms }) };
+    const doc = {
+      createElement: () => ({ removed: false, remove() { this.removed = true; } }),
+      head: { appendChild: (el) => tags.push(el) },
+    };
+    const settle = () => {
+      const el = tags[tags.length - 1];
+      const how = outcomes[tags.length - 1];
+      if (how === 'ok') { win.SQLQuestFollowUps = { api: true }; el.onload(); } else el.onerror();
+    };
+    return { tags, timers, win, doc, settle };
+  };
+  const flush = () => new Promise(r => setTimeout(r, 0));
+
+  it('loads /follow-ups.js once and hands over the API', async () => {
+    const p = page(['ok']);
+    const load = followUpsLoader({ doc: p.doc, win: p.win });
+    const pr = load();
+    p.settle();
+    expect(await pr).toEqual({ api: true });
+    expect(p.tags.map(t => t.src)).toEqual([FOLLOW_UPS_SRC]);
+    expect(await load()).toEqual({ api: true });
+    expect(p.tags).toHaveLength(1);
+  });
+  it('no duplicate tags on a double Submit: a second call while loading gets the same promise', async () => {
+    const p = page(['ok']);
+    const load = followUpsLoader({ doc: p.doc, win: p.win });
+    const a = load();
+    const b = load();
+    expect(b).toBe(a);
+    expect(p.tags).toHaveLength(1);
+    p.settle();
+    await a;
+    expect(p.tags).toHaveLength(1);
+  });
+  it('retries once, ~2 s later, after removing the failed tag', async () => {
+    const p = page(['err', 'ok']);
+    const load = followUpsLoader({ doc: p.doc, win: p.win });
+    const pr = load();
+    p.settle();
+    await flush();
+    expect(p.tags[0].removed).toBe(true);
+    expect(p.tags).toHaveLength(1);
+    expect(p.timers.map(t => t.ms)).toEqual([FOLLOW_UPS_RETRY_MS]);
+    expect(FOLLOW_UPS_RETRY_MS).toBe(2000);
+    p.timers[0].fn();
+    await flush();
+    expect(p.tags).toHaveLength(2);
+    p.settle();
+    expect(await pr).toEqual({ api: true });
+  });
+  it('a script that loads without defining the API counts as a failure', async () => {
+    const p = page(['err', 'err']);
+    const load = followUpsLoader({ doc: p.doc, win: p.win });
+    const pr = load();
+    p.tags[0].onload(); // loaded, but window.SQLQuestFollowUps is missing
+    await flush();
+    expect(p.tags[0].removed).toBe(true);
+    expect(p.timers).toHaveLength(1);
+    p.timers[0].fn(); await flush(); p.settle();
+    await expect(pr).rejects.toThrow();
+  });
+  it('two failures: rejected for the page, no third tag, and the failure is reported once', async () => {
+    const p = page(['err', 'err']);
+    const load = followUpsLoader({ doc: p.doc, win: p.win });
+    const pr = load();
+    p.settle(); await flush();
+    p.timers[0].fn(); await flush();
+    p.settle();
+    const err = await pr.catch(e => e);
+    expect(err).toBeInstanceOf(Error);
+    const again = await load().catch(e => e);
+    expect(again).toBe(err);
+    expect(p.tags).toHaveLength(2);
+    expect(p.timers).toHaveLength(1);
+    expect([firstReportOf(err), firstReportOf(again), firstReportOf(err)]).toEqual([true, false, false]);
+    expect(firstReportOf(undefined)).toBe(false);
+  });
+  it('the app: no card if the person left the challenge while it loaded; the failure sent once, as followup_load_failed', () => {
+    const opener = body('openFollowUpAfterSolve');
+    const check = opener.indexOf('if (followUpChallengeRef.current !== challenge.id) return;');
+    expect(check).toBeGreaterThan(-1);
+    expect(check).toBeLessThan(opener.indexOf('api.start('));
+    expect(check).toBeLessThan(opener.indexOf('setFollowUp(next)'));
+    expect(APP).toContain('followUpChallengeRef.current = currentChallenge?.id ?? null;');
+    expect(opener).toContain("if (firstReportOf(err)) followUpTrack('followup_load_failed', { challengeId: challenge.id, step: 1 });");
+    expect(APP.match(/followup_load_failed/g)).toHaveLength(1);
+    // A failed load opens nothing, so Submit keeps grading the challenge.
+    expect(opener.slice(opener.indexOf('}, err => {'))).not.toMatch(/setFollowUp|setChallenge/);
+  });
+});
+
 // ── The app ─────────────────────────────────────────────────────────────────
 // The body of `const <name> = (...) => {` up to its closing `\n  };`.
 const body = (name) => {
@@ -502,8 +602,10 @@ describe('flag off: nothing runs (source guards on app.jsx)', () => {
     expect(APP).toContain('const isFollowUpOpen = () => followUpsOn() && !!followUp && !followUp.done && followUp.challengeId === currentChallenge?.id;');
   });
   it('the bundle is injected from one place, the opener — so flag off, it never loads', () => {
-    expect(APP.match(/withFollowUps\b/g)).toHaveLength(2); // the definition and the opener
-    expect(body('openFollowUpAfterSolve')).toContain('withFollowUps(api => {');
+    expect(APP.match(/loadFollowUps\b/g)).toHaveLength(2); // the one loader and the opener
+    expect(APP).toContain('const loadFollowUps = followUpsLoader();');
+    expect(body('openFollowUpAfterSolve')).toContain('loadFollowUps().then(api => {');
+    expect(APP).not.toContain("'/follow-ups.js'");
   });
   it('setFollowUp gets a value only in the opener and through followUpCtx; everywhere else, null', () => {
     let rest = APP;
