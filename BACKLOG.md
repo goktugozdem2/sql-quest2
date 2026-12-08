@@ -552,7 +552,9 @@ vendor describes its own test" — never Capital One's own statement.
   keep the consecutive-days question as a fact about the mock;
   `tests/snowflake-first-screen.test.js` / `company-first-screen.test.js`
   may pin the sentence.
-- **C1 — Snowflake page: one first-party FAQ line, the AI rule.**
+- **C1 — Snowflake page: one first-party FAQ line, the AI rule.** *Done
+  by C5 2026-12-08 (agent/c5-2026-12-08-snowflake-ai-faq); "take-home" left
+  out of the list, the company-pages format guard reads it as a format.*
   Snowflake's careers blog (published 2026-01-20): AI is fine for
   preparation, not permitted on application answers, written assessments,
   take-homes or technical exercises; coding interviews run without any
