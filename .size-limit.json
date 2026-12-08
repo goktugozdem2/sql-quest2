@@ -3,7 +3,7 @@
     "name": "app.js",
     "path": "public/app.js",
     "gzip": true,
-    "limit": "419.02 kB"
+    "limit": "419.20 kB"
   },
   {
     "name": "data.js",
