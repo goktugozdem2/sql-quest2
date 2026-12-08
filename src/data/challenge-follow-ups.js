@@ -25,8 +25,11 @@ export const FOLLOW_UPS = {
         ask: 'Risk pushes back: a rate on a merchant that processed less than $250 in November is noise. Keep the 5-charge rule, and also drop any merchant whose succeeded November charges total less than $250. Same columns, same order.',
         ask_tr: 'Risk ekibi itiraz ediyor: Kasım\'da 250 dolardan az işlem hacmi olan bir üye işyerinin oranı gürültüdür. 5 işlem kuralını koru ve ayrıca Kasım\'daki başarılı işlemlerinin toplamı 250 dolardan az olan üye işyerlerini çıkar. Aynı kolonlar, aynı sıralama.',
         reference: "SELECT m.name AS merchant, COUNT(*) AS charges, COUNT(d.dispute_id) AS disputes, ROUND(100.0 * COUNT(d.dispute_id) / COUNT(*), 2) AS dispute_rate_pct FROM charges c JOIN merchants m ON m.merchant_id = c.merchant_id LEFT JOIN disputes d ON d.charge_id = c.charge_id WHERE c.status = 'succeeded' AND c.created_at >= '2026-11-01' AND c.created_at < '2026-12-01' GROUP BY m.merchant_id, m.name HAVING COUNT(*) >= 5 AND SUM(c.amount) >= 250 ORDER BY dispute_rate_pct DESC, merchant",
-        done: 'Right: a volume rule is a condition on a SUM, so it sits in HAVING beside the count. Mossgrove Games and Pixelvault drop out, and Copperleaf Books now leads at 25%.',
-        done_tr: 'Doğru: hacim kuralı bir SUM üzerindeki koşuldur, bu yüzden sayımın yanında HAVING\'de durur. Mossgrove Games ve Pixelvault düşer; Copperleaf Books artık %25 ile başta.',
+        // Read after the card's "Correct." — so no "Right:" of its own, and
+        // the new leader is named once, by step 2's question, which must
+        // stand alone once a wrong answer replaces this line.
+        done: 'A volume rule is a condition on a SUM, so it sits in HAVING beside the count. Mossgrove Games and Pixelvault drop out.',
+        done_tr: 'Hacim kuralı bir SUM üzerindeki koşuldur, bu yüzden sayımın yanında HAVING\'de durur. Mossgrove Games ve Pixelvault düşer.',
       },
       {
         // The anomaly: is Copperleaf's 25% new? Every month of the ledger,

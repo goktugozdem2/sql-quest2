@@ -23,8 +23,13 @@
 // it uses h(...) rather than JSX syntax so it needs no JSX transform.
 import { FOLLOW_UPS, FOLLOW_UP_COPY } from '../data/challenge-follow-ups.js';
 import {
-  startFollowUp, followUpStep, stepText, followUpCopy, submitFollowUpStep,
+  startFollowUp, followUpStep, stepText, followUpCopy, submitFollowUpStep, scrollToFollowUpVerdict,
 } from '../utils/challenge-follow-ups.js';
+
+// After the card re-renders with the answer (React commits within the event;
+// 120 ms also lets the app's own post-Submit scroll to 362's verdict run
+// first, so this one is the last word).
+export const FOLLOW_UP_SCROLL_DELAY_MS = 120;
 
 const MUTED = 'text-[#8A8E99]';
 const TEXT = 'text-[#F2F0EA]';
@@ -58,6 +63,10 @@ export const followUpsApi = {
     const out = followUpsApi.submit({ ...ctx, state: ctx.state });
     if (out.user) ctx.show(out.user);
     ctx.setState(out.next);
+    // Every answer — graded or "Change your query…" — ends on its verdict.
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      window.setTimeout(() => scrollToFollowUpVerdict(document, window), FOLLOW_UP_SCROLL_DELAY_MS);
+    }
     return out;
   },
   card(h, ctx = {}) {
@@ -76,23 +85,25 @@ export const followUpsApi = {
       h('div', { className: 'flex items-center justify-between gap-3 mb-2' },
         h('p', { className: `text-xs font-semibold uppercase tracking-wide ${MUTED}` }, copy.eyebrow),
         !state.done && h('span', { className: `text-xs tabular-nums ${MUTED}` }, copy.stepOf(state.step, state.total))),
-      answered && h('p', { className: `text-sm mb-3 ${TEXT}` },
+      answered && h('p', { className: `text-sm mb-3 ${TEXT}`, 'data-follow-up-verdict': '' },
         h('span', { className: 'font-semibold text-[#4ADE80]' }, copy.correct), ' ', stepText(answered, 'done', lang)),
       state.done
         ? h('p', { className: `text-xs ${MUTED}` }, `${copy.finished} ${copy.noSolve}`)
         : [
           h('p', { key: 'a', className: `text-sm mb-1 ${TEXT}` }, stepText(step, 'ask', lang)),
           h('p', { key: 'l', className: `text-xs mb-3 ${MUTED}` }, `${copy.lead} ${copy.noSolve}`),
-          onStep && last.unchanged && h('p', { key: 'u', className: `mb-3 text-sm ${TEXT}`, 'data-testid': 'follow-up-unchanged' }, copy.unchanged),
-          onStep && last.correct === false && h('div', { key: 'w', className: 'mb-3 text-sm', 'data-testid': 'follow-up-wrong' },
+          onStep && last.unchanged && h('p', { key: 'u', className: `mb-3 text-sm ${TEXT}`, 'data-testid': 'follow-up-unchanged', 'data-follow-up-verdict': '' }, copy.unchanged),
+          onStep && last.correct === false && h('div', { key: 'w', className: 'mb-3 text-sm', 'data-testid': 'follow-up-wrong', 'data-follow-up-verdict': '' },
             h('p', { className: 'text-[#FF6B6B]' }, h('span', { className: 'font-semibold' }, copy.wrong), ' ', last.line),
             last.hint && h('p', { className: `mt-1 ${MUTED}` }, last.hint)),
           h('div', { key: 'b', className: 'flex items-center gap-3' },
             h('button', {
               type: 'button', onClick: onSubmit, disabled: !String(query || '').trim(),
-              className: `px-3 py-1.5 rounded-md text-sm font-semibold disabled:opacity-50 bg-[#1F222B] border border-[#2A2E38] ${TEXT}`,
+              className: `min-h-[44px] px-3 py-1.5 rounded-md text-sm font-semibold disabled:opacity-50 bg-[#1F222B] border border-[#2A2E38] ${TEXT}`,
             }, copy.submit),
-            h('button', { type: 'button', onClick: onSkip, className: `text-xs underline underline-offset-2 ${MUTED}` }, copy.skip)),
+            // 44×44 at least: a phone's touch target (A2 2026-12-08 measured
+            // the bare link at 24×16 at 375).
+            h('button', { type: 'button', onClick: onSkip, className: `inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-2 text-xs underline underline-offset-2 ${MUTED}`, 'data-testid': 'follow-up-skip' }, copy.skip)),
         ]);
   },
 };
