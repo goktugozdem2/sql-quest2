@@ -7046,3 +7046,67 @@ select s.cid,
            and e.m->>'challengeId' = s.cid and e.m->>'final' = 'true')) as completed_all
 from shown s group by s.cid;
 ```
+
+## `trial_activation`
+
+Is a Stripe trial USED in its first two days? (The trial start card,
+`trialStartCard`, 2026-12-08; ledger "the trial start card".) People by
+username, internal accounts out (`!~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'`).
+
+- **Trial starter:** the person's first `pro_trial_started` row with
+  `reason='stripe_webhook'` (the webhook is the only truth that a trial
+  started; the client's `redirect_return` row is not counted). Its
+  `created_at` is the trial start.
+- **Primary — activated in 48 h:** 3 or more distinct challenges FIRST solved
+  (`challenge_solved`, `metadata.challengeId`) by the same username within
+  48 hours of the start. `challenge_solved` fires on a first solve only —
+  exactly what the card counts (`trialSolveCount`). **`metadata` is a JSON
+  string in a jsonb column on these rows**: read it as
+  `(metadata #>> '{}')::jsonb ->> 'challengeId'`; `metadata->>'challengeId'`
+  is NULL and silently reads every trial as 0 solves.
+- **Money, beside it:** of trials whose end is at least a day past, the share
+  with `pro_purchase_completed {after_trial: true}` (the day-7 charge that
+  went through) and the share with `pro_trial_cancelled {scheduled: true}`;
+  scheduled within 48 h of the start is the card's guardrail (it carries a
+  "Manage subscription" link).
+- **The card itself:** `trial_start_card_shown {daysLeft, hasTarget, solves}`
+  (once a day per browser per person), `trial_start_card_clicked {choice:
+  challenge | manage, challengeId?, fromCompany?, …}`,
+  `trial_start_card_dismissed`. Click-through = people with a `challenge`
+  click / people shown.
+- Trials are few (13 in the 60 days to 12-08): read people, name them in the
+  read, and never quote a rate without its n. Before/after on the flip date,
+  not an A/B.
+
+```sql
+with t as (
+  select username, min(created_at) started_at
+  from pro_events
+  where event = 'pro_trial_started' and reason = 'stripe_webhook' and username is not null
+    and username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and created_at >= :from and created_at < :to + interval '1 day'
+  group by username
+),
+ev as (
+  select username, created_at,
+         (case when jsonb_typeof(metadata) = 'string' then (metadata #>> '{}')::jsonb else metadata end) ->> 'challengeId' cid
+  from pro_events where event = 'challenge_solved' and created_at >= :from
+),
+s as (
+  select t.username, t.started_at,
+         count(distinct ev.cid) filter (where ev.created_at < t.started_at + interval '48 hours') solves_48h
+  from t left join ev on ev.username = t.username and ev.created_at >= t.started_at
+  group by 1, 2
+)
+select count(*) starters,
+       count(*) filter (where solves_48h >= 3) activated_48h,
+       count(*) filter (where started_at < now() - interval '8 days') matured,
+       count(*) filter (where started_at < now() - interval '8 days' and exists (
+         select 1 from pro_events p where p.username = s.username and p.event = 'pro_purchase_completed'
+           and p.reason = 'stripe_webhook' and p.created_at > s.started_at
+           and ((case when jsonb_typeof(p.metadata) = 'string' then (p.metadata #>> '{}')::jsonb else p.metadata end) ->> 'after_trial') = 'true')) paid_day7
+from s;
+```
+
+Baseline (60 days to 2026-12-08, read-only Supabase MCP): 13 starters,
+**9 activated in 48 h (69%)**; 10 matured, 2 paid on day 7.

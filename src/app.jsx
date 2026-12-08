@@ -1389,6 +1389,9 @@ const FOUNDATIONS_ROADMAP_LESSONS = {
 // One load in flight, one retry after 2 s, then given up for the page
 // (src/utils/challenge-follow-ups.js followUpsLoader).
 const loadFollowUps = followUpsLoader();
+// The trial start card's bundle (public/trial-start.js, `trialStartCard`):
+// the same loader — one in flight, one retry after 2 s, 10 s timeout.
+const loadTrialStart = followUpsLoader({ src: '/trial-start.js', name: 'SQLQuestTrialStart' });
 
 const getFoundationPracticeExercises = (lessonId) => FOUNDATION_PRACTICE_BY_LESSON[String(lessonId)] || [];
 
@@ -26610,6 +26613,29 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     trackActivationEvent('header_pro_shown', { solves: practiceSolveCount, trialOffered: trialOfferOn }, { onceKey: 'header_pro_shown' });
   }, [!!headerPro, isSessionLoading, currentUser]);
 
+  // The trial start card (`trialStartCard`, dark, 2026-12-08): a Stripe trial
+  // with < 3 solves since it started leads the Coach and the list with ONE
+  // card. Card + logic are public/trial-start.js (src/trial-start/entry.jsx),
+  // injected only here; pure half src/utils/trial-start-card.js, guards
+  // tests/trial-start-card.test.js. Hooks above the early returns.
+  const [, setTrialStartTick] = useState(0);
+  const bumpTrialStart = () => setTrialStartTick(n => n + 1);
+  const trialStartOn = ftbFlag('trialStartCard') && userProStatus && !!stripeTrialEnd && !currentChallenge && (activeTab === 'guide' || activeTab === 'quests');
+  useEffect(() => {
+    if (trialStartOn) loadTrialStart().then(bumpTrialStart, () => {});
+  }, [trialStartOn]);
+  const trialStart = trialStartOn && window.SQLQuestTrialStart ? window.SQLQuestTrialStart.model({
+    user: currentUser, trialEnd: stripeTrialEnd, plan: proType, autoRenew: proAutoRenew, prices: planPrices(priceRegion),
+    attempts: challengeAttempts, solved: solvedChallenges, bank: challenges, order: SQL_ROADMAP_CHALLENGE_ORDER,
+    company: prepTarget?.company || null, companyMap: window.challengeCompanies || {}, mocks: mockInterviews,
+    manageHref: getManageSubscriptionHref(currentUser, proType), track: trackActivationEvent,
+    refresh: bumpTrialStart,
+    open: (ch) => { setActiveTab('quests'); setPracticeSubTab('challenges'); setTimeout(() => openChallenge(ch), 50); },
+  }) : null;
+  useEffect(() => {
+    if (trialStart) trackActivationEvent('trial_start_card_shown', trialStart.meta, { onceKey: `trial_start_card_shown_${new Date().toISOString().slice(0, 10)}` });
+  }, [!!trialStart]);
+
   // The last 48 hours of a Stripe trial (M-10, 2026-11-22): the date, the
   // price that follows (planPrices — never a literal) and what Pro still
   // holds, on the Coach and the challenge list, with "Manage plan". Pure
@@ -26619,12 +26645,13 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         proTrial: true,
         proTrialEnd: stripeTrialEnd,
         plan: proType,
+        autoRenew: proAutoRenew,
         prices: planPrices(priceRegion),
         hardLeft: challenges.filter(c => c.difficulty === 'Hard' && !solvedChallenges.has(c.id)).length,
         mockTitle: companyMockTitle(prepTarget?.company || null),
       })
     : null;
-  const trialEndingOnSurface = !!trialEnding && (activeTab === 'guide' || (activeTab === 'quests' && !currentChallenge));
+  const trialEndingOnSurface = !!trialEnding && !trialStart && (activeTab === 'guide' || (activeTab === 'quests' && !currentChallenge));
   useEffect(() => {
     if (!trialEndingOnSurface) return;
     const day = new Date().toISOString().slice(0, 10);
@@ -36141,6 +36168,9 @@ RULES:
             without being told what was left; this says the date, the price
             and what Pro still holds, and where to manage it. No accent: it is
             information, not an ask. */}
+        {/* The trial start card (`trialStartCard`, dark): public/trial-start.js. */}
+        {trialStart && window.SQLQuestTrialStart.card(React.createElement, trialStart)}
+
         {trialEndingOnSurface && (
           <div data-testid="trial-ending-line" className="mb-3 rounded-lg px-4 py-3 text-sm flex flex-wrap items-center gap-x-3 gap-y-1" style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}>
             <span className="font-medium">{trialEnding.lead}</span>
