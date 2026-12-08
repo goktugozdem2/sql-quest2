@@ -1196,6 +1196,21 @@ touch them.
   the rest below it; read `day2` rows for the same theme before building.
   E1's reply says it is "on my list"; when it ships, E1 drafts the "you
   asked, it's live" note.
+- **FB-2026-12-08-1. After the first few solves, nothing shows what is ahead.**
+  A free user (Snowflake door, 11 solves, moving into a data engineer role)
+  replied to the founder: after about six challenges he wanted an overview
+  of the topics still to come. Start (A4 / B5): after solve 5-6, one card or
+  line that names the next two or three canonical skills on his path, with
+  the Skillmap as the source and the curriculum order, never raw id order.
+  This fits B1's open → run leak read: people leave without a next step.
+- **FB-2026-12-08-2. A progress line toward the next level.** Same reply:
+  "something like 'You are halfway through the easy challenges to unlock
+  intermediate'". Nothing is locked by difficulty today, so do not invent a
+  gate. Show the progress honestly, e.g. "6 of 14 Easy on Joins solved;
+  Medium next". It belongs with FB-2026-12-08-1 as one change behind a dark
+  flag, with a ledger claim on `second_session_7d`. The founder's reply
+  said both are "on my list"; when they ship, E1 drafts the "you asked,
+  it's live" note.
 - **FB-2026-12-06-1. "Got the offer?" sets `hired` on one press, and a
   person who had no offer was switched to First 90 Days.** Screen: Coach
   (`renderGotTheJobLink`, `setHiredStatus('coach_link')`). A returning
