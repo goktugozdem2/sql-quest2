@@ -634,9 +634,16 @@ company, retold, with a "reported" month and no interview date.
 - **C5 — Amazon page: link the debug set when `debugQuestions` flips.** The
   OA's multiple-choice items (find the error in a query, predict its output;
   A10, A13) are the debug set's shape.
-- **C1 — Amazon "Alongside the SQL" (still open from 11-30).** Seven BIE
-  reports now put a visualisation or dashboard question beside the SQL (the
-  page says "one September 2026 report").
+- **DONE 2026-12-08 (branch `content/amazon-alongside-sql`, guard
+  `tests/amazon-sourced.test.js`): Amazon "Alongside the SQL" (open from
+  11-30).** The row no longer says "one September 2026 report": it names
+  Amazon's visualisation competency (A1), three candidate reports with a
+  visualisation or dashboard question beside the SQL (A4 Sep 2026, A6 Aug
+  2026, A7 Oct 2025), and four more accounts "all relayed from Interview
+  Query by PracHub (one source)" (A9, A12, A13, A14; reported Jun 2025 → Jul
+  2026) — never "seven reports". A7, A12, A14 added as sources with read
+  dates. The guard binds the cited keys to the dossier's list and each count
+  to its keys.
 - **B3 — Amazon shapes (one report each, low; bank grep 2026-12-08):**
   (1) top ten and bottom ten records in one result, NULLs handled — no
   "bottom N" challenge; (2) products shipped **only** in one year — no
