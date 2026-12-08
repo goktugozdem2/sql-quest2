@@ -6969,7 +6969,8 @@ with `challengeId` and `step` (1 or 2):
 - `followup_completed {challengeId, step, final}` — a step answered right;
   `final: true` on the last step.
 - `followup_load_failed {challengeId, step: 1}` — public/follow-ups.js
-  failed twice (the first try and one retry 2 s later), so no card opened;
+  failed twice (the first try and one retry 2 s later; a request with no
+  answer after 10 s counts as a failure), so no card opened;
   at most once per page (2026-12-08, after a net::ERR_TIMED_OUT on A2's
   phone re-walk). Not a denominator event: a person here was never shown
   step 1. Count it beside `followup_shown` — if it is more than a few

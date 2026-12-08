@@ -115,7 +115,7 @@ import { buildWeeklyReport, detectMilestones, getIsoWeekStart, formatDate as for
 import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory } from './utils/mock-interview.js';
 import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
-import { FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS, followUpsLoader, firstReportOf } from './utils/challenge-follow-ups.js';
+import { FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS, followUpsLoader, openFollowUpWhenLoaded } from './utils/challenge-follow-ups.js';
 import { CHALLENGE_LEFT_EVENT, startOpen, noteTyped, noteFlag, leaveHowForView, shouldSendLeft, markSent, challengeLeftPayload } from './utils/challenge-left.js';
 
 // 2026-09-12 (founder's cleanup item 12): the sector deep-link parameter is
@@ -25477,26 +25477,26 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   // tests/challenge-follow-ups.test.js). Flag off, or PostgreSQL mode: nothing
   // below runs.
   const followUpsOn = () => ftbFlag(FOLLOW_UP_FLAG) && !pgActive;
-  // The challenge on screen now, for the loader's callback (its closure's
-  // currentChallenge is the solve's). A ref write, nothing else.
-  const followUpChallengeRef = useRef(null);
-  followUpChallengeRef.current = currentChallenge?.id ?? null;
+  // What is on screen NOW, for the loader's callback (its closure holds the
+  // solve's): the challenge, and the follow-up state — which the opener also
+  // writes here before React re-renders, so a second callback on the same
+  // load sees the first one's start. Ref writes, nothing else.
+  const followUpLive = useRef({});
+  followUpLive.current.challengeId = currentChallenge?.id ?? null;
+  followUpLive.current.state = followUp;
   // A step waits for an answer on this challenge (same rule as followUpOpen in
   // the util, which the tests pin; inlined for the app.js budget).
   const isFollowUpOpen = () => followUpsOn() && !!followUp && !followUp.done && followUp.challengeId === currentChallenge?.id;
   const openFollowUpAfterSolve = (challenge, base) => {
     if (!followUpsOn() || !FOLLOW_UP_ANCHORS.includes(challenge?.id)) return;
-    loadFollowUps().then(api => {
-      // The person may have left the challenge while it loaded: no card then.
-      if (followUpChallengeRef.current !== challenge.id) return;
-      // Through the ref: this runs after the solve's own render, and the
-      // closure's tracker would stamp the pre-solve solvedCount (A2 2026-12-08).
-      const next = api.start(challenge.id, followUp, base, followUpTrack);
-      if (next) setFollowUp(next);
-    }, err => {
-      // Both tries failed: once per page, then silence. Submit keeps grading
-      // the challenge itself — nothing was opened.
-      if (firstReportOf(err)) followUpTrack('followup_load_failed', { challengeId: challenge.id, step: 1 });
+    // One start per load, no card if the person has left, one failure event
+    // per page (src/utils/challenge-follow-ups.js). The tracker goes through
+    // the ref: the closure's would stamp the pre-solve solvedCount (A2).
+    openFollowUpWhenLoaded({
+      load: loadFollowUps, challengeId: challenge.id, base, track: followUpTrack,
+      onChallenge: () => followUpLive.current.challengeId === challenge.id,
+      getState: () => followUpLive.current.state,
+      setState: (next) => { followUpLive.current.state = next; setFollowUp(next); },
     });
   };
   // Everything the bundle may touch, for the card and for Submit: the
