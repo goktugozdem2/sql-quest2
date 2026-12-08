@@ -27,6 +27,44 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### the Snowflake page answers "Can I use AI in a Snowflake interview?" from Snowflake's own post (C5, 2026-12-08)
+
+- **Claimed** 2026-12-08 · **Shipped** on merge (static page, no flag; FAQ
+  copy only, no funnel step) · **Read** 2027-01-05 (28 d) and 2027-02-02 (56 d).
+- **Change** `/snowflake-sql-interview/` gets a fifth FAQ, in the visible list
+  and the FAQPage JSON-LD (same text, `tests/faq-schema.test.js`): Snowflake's
+  careers post on AI in interviews (published 2026-01-20, read 2026-12-02 by
+  R1, row S7 of `docs/reads/companies/snowflake.md`) says AI is fine for
+  preparation, not on application answers, written assessments or technical
+  exercises; coding interviews run with no coding or AI assistant, one in
+  person. The answer says the post does not tie that to SQL, then points to
+  the timed, scored Hard SQL Interview mock and says it is Pro. No format,
+  length or platform claim; no price.
+- **Why this one:** pick order (a) and (b) had nothing open for C5
+  (customer-voice 12-06: no page request; competitors 12-07: S10-S16 route to
+  C1/C2/C3/B4). Of the seven, Capital One, Monzo, Amazon (#562, 12-05),
+  Wise (#266, 12-07) and Stripe/Revolut (C8 read windows) were changed or
+  under a window; Snowflake had the 11-21 to 11-27 burst and three money
+  events traced to it in C8's 12-04 to 12-06 reads. The BACKLOG line
+  "Snowflake page: one first-party FAQ line, the AI rule" (money-page
+  refresh 2026-12-02) was still open.
+- **Metric** `content_funnel`, page `snowflake-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window; the step it
+  should move is `app_opened` / `landing_people` (the FAQ's mock line) plus
+  Pro modal shows with `modalReason` `mock_link` from `arrivalSrc`
+  `company-snowflake`.
+- **Baseline** the page's 28-day `content_funnel` row to 2026-12-08 (laptop
+  read from the Monday/Thursday mail; cloud run, no production data, per-page
+  numbers never go in the repo). Prior: company pages 2.3% to trial or
+  purchase (`monetization-ideas-2026-11-22.md` §1f).
+- **Target** at 56 d: `trial_or_purchase` per 1,000 landers at or above 23,
+  and `app_opened` / `landing_people` not below the baseline row.
+- **Falsification, written now:** an FAQ is a small lever; if the 56-day row
+  is flat or down at >= 100 landers, record NO EFFECT and do not add more FAQ
+  copy to money pages as a growth move. Under 30 landers in 28 d: noise, read
+  at 56 d. A GSC rise on "snowflake interview ai" with no app opens means the
+  answer serves searchers, not buyers; keep it, credit nothing.
+
 ### the interviewer's follow-up: a second question after a correct answer (`challengeFollowUps`, builder 2026-12-07)
 
 - **Claimed** 2026-12-07 · **Ships dark** (`challengeFollowUps: false`,

@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-07",
+  "updated": "2026-12-08",
   "pages": {
     "/": {
       "hash": "52cf8e634764ff00",
@@ -91,8 +91,8 @@
       "lastmod": "2026-11-29"
     },
     "/snowflake-sql-interview/": {
-      "hash": "94bc3d76f6bf8003",
-      "lastmod": "2026-12-04"
+      "hash": "659d755b31b18428",
+      "lastmod": "2026-12-08"
     },
     "/practice-sql-no-setup/": {
       "hash": "b9b3196c87d692f6",
