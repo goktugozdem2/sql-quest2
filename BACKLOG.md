@@ -733,6 +733,21 @@ Read: `docs/reads/seo-sentinel-2026-12.md` (run 7).
 - **C1 — small:** `bing_crawl_daily` has no 12-04 row (12-03 and 12-05
   exist). Look at `scripts/bing/fetch.mjs` only if a gap repeats.
 
+## Traffic C8, 2026-12-08
+
+Read: `docs/reads/c8-traffic-2026-12-08.md`.
+
+- **B2 — add `baidu_app` to the exclusion block of
+  `scripts/scorecard-weekly.sql`** (and to `person` in any read that copies
+  it), as its own PR: first `app_opened` whose `landingSrc` matches
+  `^ref:(.+\.)?baidu\.com$` and no `landing_view` ever, placed beside
+  `cn_app`. 6 "first openers" 12-04 → 12-07, 0 runs; they sit in the
+  `new_openers` of the weeks of 11-30 and 12-07. A stamp in
+  `src/utils/bot-signals.js` can follow if it grows.
+- **C1 — watch: Revolut page, 0 human landers since 12-04 12:45** (3.8 days,
+  baseline ~1 a day; about 1 in 50 by chance). Check the page's GSC clicks
+  and position before the 12-17 comparison. No page change for it.
+
 ## Funnel findings — B1, 2026-11-22 (docs/reads/funnel-2026-11-22.md)
 
 Six-solvers 209 → 57 (first solvers 500 → 222, reach-six 41.8% → 25.7%;
