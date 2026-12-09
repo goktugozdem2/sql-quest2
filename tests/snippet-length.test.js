@@ -79,6 +79,9 @@ export const SNIPPET_PAGES = [
   // 2026-12-09: the join interview questions page (founder's request; GSC
   // "anti join sql" 29 impressions at 7.8, "join fan out" 9 at 7.3, 0 clicks).
   { src: 'src/sql-join-interview-questions.html', built: 'public/sql-join-interview-questions/index.html' },
+  // 2026-12-10: the data analyst roadmap (founder's go; G1 2026-12-09: "what to
+  // learn after sql" is answered only by course vendors and career blogs).
+  { src: 'src/data-analyst-roadmap.html', built: 'public/data-analyst-roadmap/index.html' },
 ];
 
 // "228 free", "300+ free", "(18 Free)", "first 10 solves", "10 free challenge
