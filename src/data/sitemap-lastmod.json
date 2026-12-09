@@ -1862,20 +1862,20 @@
       "hash": "72cdb4ecc993ef01",
       "lastmod": "2026-11-27"
     },
-    "/sql-interview-prep-plan/": {
-      "hash": "fbc55aea07c78463",
-      "lastmod": "2026-11-27"
-    },
-    "/sql-mock-interview/": {
-      "hash": "a2d729ebe06cfebc",
-      "lastmod": "2026-12-04"
-    },
     "/sql-join-interview-questions/": {
       "hash": "24bab26e7275c488",
       "lastmod": "2026-12-09"
     },
     "/sql-debugging-practice/": {
       "hash": "001b40a7fee266a3",
+      "lastmod": "2026-11-27"
+    },
+    "/sql-mock-interview/": {
+      "hash": "a2d729ebe06cfebc",
+      "lastmod": "2026-12-04"
+    },
+    "/sql-interview-prep-plan/": {
+      "hash": "fbc55aea07c78463",
       "lastmod": "2026-11-27"
     }
   }
