@@ -27,6 +27,58 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### a phone practice loop with no typing (builder 2026-12-10)
+
+- **Claimed** 2026-12-10 · **Shipped** DARK (`phoneQuickLoop: false`;
+  flag-queue row 31; revert = the flag off) · **Read** flip + 28 days
+  (verdict), flip + 14 days (harm look). **No flip before 2026-12-23**, the
+  `mobileRunBar` read: no two phone tests overlap.
+- **Change** On a phone (viewport under 768 wide), one card on the Coach and
+  the challenge list, "5-minute SQL, no typing", opens five tap-only items
+  made from the bank: which query answers the challenge (its reference vs
+  two variants made by one known mistake each, both RUN on the dataset and
+  rejected by the grader), how many rows a query returns (counted by running
+  it), which line holds the bug, and one `concept: true` warm-up. Each tap
+  gets a verdict and one sentence. The end screen: score, the weakest skill
+  touched, "Continue on your laptop" (share sheet / copy of
+  `/app/?challenge=<id>&src=phone_loop` — no new sender; capture-email puts
+  an address on the drip and sends no link, so it is not offered) and "Try
+  one here" (through `openChallenge`). Both point at the next unsolved
+  challenge in curriculum order on the weakest skill touched, never one
+  whose solution a loop showed (this loop's, or any earlier loop's in the
+  browser — a capped localStorage list; orchestrator, review of #647). **Not a
+  solve**: no attempt, XP, streak or free quota. Lazy bundle
+  `public/phone-loop.js`, loaded only on a phone with the flag on.
+  `src/utils/phone-loop.js`, `src/utils/phone-loop-gate.js`.
+- **Metric** `phone_loop` (docs/agent/metrics.md).
+- **Baseline** (Supabase, read-only, 2026-12-10): new phone openers (first
+  `app_opened` 2026-11-12 → 12-09 on a `mobile:` viewport, `returning` false,
+  no `uaBot` / `wd` / `bot`, the `langs = 2` no-source crawler out, shared
+  filters) **110**; with a graded interaction in their first session
+  (30-minute gap rule; `challenge_solved`, `challenge_error_pattern`,
+  `challenge_errored`, `placement_completed`, `quiz_answered`,
+  `concept_question_answered`, `daily_challenge_solved`,
+  `followup_submitted`) **30 (27.3%)**; opened a challenge 92, ran 27,
+  solved 20 (18.2%); came back for a second session 19 (17.3%).
+- **Target** first-session graded interaction for new phone openers
+  **≥ 40%** over the 28 days after the flip (a `phone_loop_answered` counts
+  as graded from the flip; the pre-flip events are the same list), with
+  ≥ 30% of card viewers (`phone_loop_card_shown`) starting a loop and ≥ 60%
+  of starters finishing it.
+- **Guardrail** first-session solves for new phone openers must not fall:
+  under 13% (18.2% − 5 points) at the verdict → flag off, whatever the
+  graded rate did. A loop that replaces a solve with five taps is a loss.
+- **Falsification** (written before the data) graded rate under 35% at flip
+  + 28 days → the loop does not move the step; off, and the card's place
+  goes back to the queued `mobileStarter` design (funnel-2026-12-08 §7).
+  Under 60 new phone openers in the window → extend 28 days once, then
+  `UNREADABLE`. Started-but-not-finished above 60% → the items, not the
+  door, are the problem: read `phone_loop_answered` by `kind` first.
+- **Confound** Before/after, not an A/B (≈ 110 new phone openers in 28
+  days: an A/B would not read before spring). The tournament (from 12-12)
+  and any `mobileStarter` start move the same people: report by `tArm` and
+  by `mobile_starter_assigned` arm if either is live, and never read the
+  loop across a flip of either.
 ### a data analyst roadmap that ends at the interview (/data-analyst-roadmap/, builder 2026-12-10)
 
 - **Claimed** 2026-12-10 · **Shipped** on merge (page copy, no flag; revert:

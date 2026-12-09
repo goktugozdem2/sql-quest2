@@ -884,6 +884,25 @@ window.FEATURE_FLAGS = {
     // events trial_start_card_shown / _clicked / _dismissed; ledger "the
     // trial start card"; metric trial_activation.
     trialStartCard: false,
+
+    // ── The phone practice loop: "5-minute SQL, no typing" (2026-12-10) ───
+    // Founder's go, chat 2026-12-10. On a phone (viewport under 768 wide), a
+    // card on the Coach and the challenge list opens five tap-only items made
+    // from the bank: pick the right query (the reference vs wrong variants
+    // that were RUN and differ), count the rows (counted on the dataset), tap
+    // the buggy line, one concept warm-up; a verdict and one sentence each;
+    // an end screen with the score, the weakest skill touched, "Continue on
+    // your laptop" (share sheet / copy of the challenge link — no new sender)
+    // and "Try one here", both to an unsolved challenge whose solution no
+    // loop has shown. NOT a solve: no attempt, XP, streak or free quota.
+    // The card, the screens and the generator are public/phone-loop.js,
+    // injected only on a phone with this on (src/utils/phone-loop-gate.js);
+    // yields to a built tournament challenger. Not an A/B (~110 new phone
+    // openers in 28 days): before/after. DARK: flag-queue row 31 — no flip
+    // before the `mobileRunBar` read on 2026-12-23 (no overlapping phone
+    // tests). src/utils/phone-loop.js; events phone_loop_*; ledger "a phone
+    // practice loop with no typing"; metric phone_loop.
+    phoneQuickLoop: false,
   },
 };
 
