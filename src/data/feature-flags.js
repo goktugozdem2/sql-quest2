@@ -893,7 +893,8 @@ window.FEATURE_FLAGS = {
     // the buggy line, one concept warm-up; a verdict and one sentence each;
     // an end screen with the score, the weakest skill touched, "Continue on
     // your laptop" (share sheet / copy of the challenge link — no new sender)
-    // and "Try one here". NOT a solve: no attempt, XP, streak or free quota.
+    // and "Try one here", both to an unsolved challenge whose solution no
+    // loop has shown. NOT a solve: no attempt, XP, streak or free quota.
     // The card, the screens and the generator are public/phone-loop.js,
     // injected only on a phone with this on (src/utils/phone-loop-gate.js);
     // yields to a built tournament challenger. Not an A/B (~110 new phone

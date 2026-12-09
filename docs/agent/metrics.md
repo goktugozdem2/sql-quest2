@@ -7340,11 +7340,17 @@ challenge list opens five tap-only items generated from the bank.
     variantKind}` — one tap; `kind` `pick_query` | `row_count` | `spot_bug` |
     `concept`; `variantKind` names the mistake picked on a wrong answer.
     Never the query or the option text.
-  - `phone_loop_finished {score, total, weakestSkill}` — the fifth item
-    answered and "See my score" pressed.
+  - `phone_loop_finished {score, total, weakestSkill, shownIds, targetId,
+    targetVia}` — the fifth item answered and "See my score" pressed.
+    `shownIds` is the size of this browser's list of challenges whose
+    solution a loop has put on screen (`sqlquest_phone_loop_shown_v1`,
+    capped at 200); `targetId` the challenge both CTAs point at (unsolved,
+    curriculum order, on the weakest skill touched — `targetVia`
+    `weakest_skill` — else the curriculum's next, `curriculum`; never one in
+    that list or in this loop), null when nothing is left.
   - `phone_loop_cta {choice, score, …}` — `laptop` (with `how`: `share` |
-    `copy` | `shown` | `cancelled`, and `challengeId`), `try_here`, `again`,
-    `close` (with `at`: the item number, or `end`).
+    `copy` | `shown` | `cancelled`, and `challengeId`), `try_here` (with
+    `challengeId`), `again`, `close` (with `at`: the item number, or `end`).
 - **Primary: first-session graded interaction, new phone openers.**
   People (`aid`) whose FIRST `app_opened` is on a `mobile:` viewport with
   `returning` false, no `uaBot` / `wd` / `bot`, and not the `langs = 2`

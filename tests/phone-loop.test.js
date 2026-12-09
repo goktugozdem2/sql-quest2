@@ -18,6 +18,11 @@
 //   6. The state sits above the showAuth / dbReady early returns.
 //   7. A loop answer is not a solve: nothing touches solved challenges,
 //      attempts, XP, the streak or the free quota.
+//   8. (review of #647) "Spot the bug" and "which query" show the challenge's
+//      title and task; the end screen never says "No misses" over a miss;
+//      "Continue on your laptop" / "Try one here" never point at a challenge
+//      whose solution a loop showed — not this loop's, not an earlier one's
+//      in this browser (a capped localStorage list).
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
@@ -27,7 +32,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   candidateVariants, verifyVariant, verifiedVariants, loopEligible, loopPool, buildPickQueryItem,
   buildRowCountItem, buildSpotBugItem, buildConceptItem, buildPhoneLoop, startLoop, answerLoop, nextLoop,
-  loopScore, loopWeakestSkill, loopFollowChallengeId, answeredPayload, finishedPayload, startedPayload,
+  loopScore, loopWeakestSkill, loopSummary, pickLoopTarget, readShownIds, mergeShownIds, taskText, loopChallengeIds,
+  answeredPayload, finishedPayload, startedPayload, PHONE_LOOP_SHOWN_KEY, PHONE_LOOP_SHOWN_CAP,
   ctaPayload, displaySql, maskSql, seededRandom, VARIANT_KINDS, VARIANT_WHY, variantPattern,
   PHONE_LOOP_PLAN, PHONE_LOOP_EVENTS, PHONE_LOOP_SIZE,
 } from '../src/utils/phone-loop.js';
@@ -37,7 +43,9 @@ import { ERROR_PATTERNS } from '../src/utils/error-patterns.js';
 import { resultsMatch } from '../src/utils/grade.js';
 import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
 import { SIGNED_INTERVIEW_ARCHETYPES } from '../src/data/interview-archetypes.js';
+import { challengeMatchesSkill } from '../src/utils/skill-drill.js';
 import { dataFiles } from '../scripts/data-files.js';
+import { loopSkillFor as PL_skill } from '../src/utils/phone-loop.js';
 
 const read = rel => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
@@ -293,13 +301,24 @@ describe('a loop', () => {
     expect(finishedPayload(st)).toMatchObject({ score: 2, total: 5 });
   });
 
-  it('names the weakest skill touched and the challenge to continue on a laptop', () => {
+  it('names the weakest skill touched', () => {
     const st = {
       items: [{ skill: 'Joins', challengeId: 19 }, { skill: 'Joins', challengeId: 106 }, { skill: 'NULL Handling', qid: 'w134' }, { skill: 'Aggregation & Grouping', challengeId: 107 }],
       answers: [{ correct: true }, { correct: false }, { correct: false }, { correct: true }],
     };
     expect(loopWeakestSkill(st)).toEqual({ skill: 'NULL Handling', right: 0, total: 1 });
-    expect(loopFollowChallengeId(st)).toBe(106);
+    expect(loopSummary(st)).toEqual({ kind: 'weakest', skill: 'NULL Handling', right: 0, total: 1 });
+  });
+
+  it('never says "no misses" over a miss on an item with no skill (a concept question)', () => {
+    const st = {
+      items: [{ kind: 'pick_query', skill: 'Joins', challengeId: 19 }, { kind: 'concept', skill: null, qid: 'w131' }],
+      answers: [{ correct: true }, { correct: false }],
+    };
+    expect(loopSummary(st)).toEqual({ kind: 'unskilled_misses', misses: 1, concept: true });
+    expect(loopSummary({ ...st, answers: [{ correct: true }, { correct: true }] })).toEqual({ kind: 'all_right' });
+    // Every eligible challenge resolves a canonical skill, so a skill-less miss is a concept item.
+    for (const c of eligible) expect(PL_skill(c), `#${c.id}`).toBeTruthy();
   });
 
   it('payloads carry kinds, correctness and the score, never query text', () => {
@@ -397,12 +416,97 @@ describe('app.jsx', () => {
     expect(block).not.toMatch(/\bdb\.exec\(/);
   });
 
-  it('"Try one here" opens the curriculum\'s next question through openChallenge (the quota applies)', () => {
-    const s = block.indexOf('const phoneLoopTryHere = () => {');
+  it('"Try one here" opens the id the bundle picked, through openChallenge (the quota applies), and passes Pro for Hard', () => {
+    const s = block.indexOf('const phoneLoopTryHere = (id) => {');
     const fn = block.slice(s, block.indexOf('\n  };', s));
-    expect(fn).toContain('pickNextChallenge(');
+    expect(s).toBeGreaterThan(0);
+    expect(fn).toContain('.find(c => c.id === id)');
     expect(fn).toContain('openChallenge(ch)');
-    expect(fn).not.toMatch(/challenges\.find\(/);
+    expect(fn).not.toMatch(/pickNextChallenge|difficulty/);
+    expect(block).toContain('allowHard: !!isPro,');
+  });
+});
+
+describe('the task is on screen (review of #647)', () => {
+  it('pick_query and spot_bug carry the challenge title and its task; asides are dropped, requirements kept', () => {
+    const c = byId(106);
+    for (const item of [buildSpotBugItem(c, runFor(c.dataset), seededRandom(3)), buildPickQueryItem(c, runFor(c.dataset), seededRandom(3))]) {
+      expect(item, 'both kinds build from #106').toBeTruthy();
+      expect(item.title).toBe(c.title.replace(/\*\*/g, ''));
+      expect(item.task).toContain('Sort by total_spent descending, then name.');
+      expect(item.task).not.toContain('This is your first encounter');
+      expect(item.titleTr && item.taskTr).toBeTruthy();
+    }
+    expect(taskText('Show a. Sort by b.\n\nThe checker compares values.')).toBe('Show a. Sort by b.');
+    expect(taskText('Labels:\n\n- **x** — y\n- z')).toContain('- x — y');
+  });
+});
+
+describe('where the end screen sends the person (review of #647)', () => {
+  const order = SQL_ROADMAP_CHALLENGE_ORDER;
+  it('the weakest skill first, in curriculum order, never solved, excluded, or a Hard without Pro', () => {
+    const t = pickLoopTarget({ bank, order, solved: new Set(), skill: 'Joins', exclude: [] });
+    expect(t.via).toBe('weakest_skill');
+    expect(challengeMatchesSkill(byId(t.id), 'Joins')).toBe(true);
+    const t2 = pickLoopTarget({ bank, order, solved: new Set([t.id]), skill: 'Joins', exclude: [] });
+    expect(t2.id).not.toBe(t.id);
+    const t3 = pickLoopTarget({ bank, order, solved: new Set(), skill: 'Joins', exclude: [t.id, t2.id] });
+    expect([t.id, t2.id]).not.toContain(t3.id);
+    expect(byId(pickLoopTarget({ bank, order, skill: 'Window Functions', exclude: [] }).id).difficulty).not.toBe('Hard');
+  });
+  it('no skill: the curriculum\'s next unsolved, excluded ids skipped (a cold person past #91 when #91 was shown)', () => {
+    expect(pickLoopTarget({ bank, order, solved: new Set(), skill: null, exclude: [] })).toEqual({ id: 91, via: 'curriculum' });
+    expect(pickLoopTarget({ bank, order, solved: new Set(), skill: null, exclude: [91] }).id).not.toBe(91);
+  });
+  it('the shown list: each id once, newest last, capped', () => {
+    expect(mergeShownIds([1, 2, 3], [2, 4])).toEqual([1, 3, 2, 4]);
+    expect(mergeShownIds([], Array.from({ length: 250 }, (_, i) => i)).length).toBe(PHONE_LOOP_SHOWN_CAP);
+    expect(mergeShownIds([], Array.from({ length: 250 }, (_, i) => i))[0]).toBe(50);
+    expect(readShownIds('nope')).toEqual([]);
+    expect(readShownIds('[1,"x",2]')).toEqual([1, 2]);
+  });
+
+  it('a full loop: shown ids stored, the target is none of them, and the laptop link and "Try one here" use it', async () => {
+    const mem = {};
+    const storage = { getItem: k => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); } };
+    mem[PHONE_LOOP_SHOWN_KEY] = JSON.stringify([93, 94]); // an earlier loop showed these
+    const log = [];
+    const track = (e, p) => log.push([e, p]);
+    let st = phoneLoopApi.open({ bank, datasets, order, solved: new Set(), concepts: warmUps, runQueryFor: runFor, excludeDatasets, mocks: W.mockInterviewsData, seed: 21, track, storage }, 'card');
+    const h = React.createElement;
+    const press = (el, testid, arg) => {
+      const found = [];
+      const walk = n => { if (!n || typeof n !== 'object') return; if (Array.isArray(n)) { n.forEach(walk); return; } if (n.props && n.props['data-testid'] === testid) found.push(n); if (n.props) walk(n.props.children); };
+      walk(el);
+      found[arg || 0].props.onClick();
+    };
+    for (let i = 0; i < 5; i++) {
+      const set = s2 => { st = s2; };
+      press(phoneLoopApi.view(h, { state: st, lang: 'en', setState: set, track, storage }), 'phone-loop-option', 0);
+      press(phoneLoopApi.view(h, { state: st, lang: 'en', setState: set, track, storage }), 'phone-loop-next');
+    }
+    expect(st.done).toBe(true);
+    const loopIds = loopChallengeIds(st);
+    const stored = JSON.parse(mem[PHONE_LOOP_SHOWN_KEY]);
+    for (const id of loopIds) expect(stored).toContain(id);
+    expect(stored).toEqual(expect.arrayContaining([93, 94]));
+    expect(st.target).toBeTruthy();
+    expect([...loopIds, 93, 94]).not.toContain(st.target.id);
+    const fin = log.find(l => l[0] === 'phone_loop_finished')[1];
+    expect(fin.shownIds).toBe(stored.length);
+    expect(fin.targetId).toBe(st.target.id);
+    // No share sheet, no clipboard (node): the link is shown, and it is the target's.
+    let after = null;
+    const end = phoneLoopApi.view(h, { state: st, lang: 'en', origin: 'https://sqlquest.app', setState: s2 => { after = s2; }, track, storage });
+    const laptopBtn = [];
+    const walk = n => { if (!n || typeof n !== 'object') return; if (Array.isArray(n)) { n.forEach(walk); return; } if (n.props && n.props['data-testid'] === 'phone-loop-laptop') laptopBtn.push(n); if (n.props) walk(n.props.children); };
+    walk(end);
+    await laptopBtn[0].props.onClick();
+    expect(after.link).toBe(`https://sqlquest.app/app/?challenge=${st.target.id}&src=phone_loop`);
+    expect(log.filter(l => l[0] === 'phone_loop_cta').pop()[1]).toMatchObject({ choice: 'laptop', challengeId: st.target.id });
+    let opened = 'none';
+    press(phoneLoopApi.view(h, { state: st, lang: 'en', track, storage, onTryHere: id => { opened = id; } }), 'phone-loop-try-here');
+    expect(opened).toBe(st.target.id);
   });
 });
 
@@ -449,9 +553,40 @@ describe('the lazy bundle (public/phone-loop.js)', () => {
     expect(html).toMatch(/min-height:44px/);
   });
 
+  it('a rendered spot-the-bug item shows the challenge title and its task, in both languages', () => {
+    const c = eligible.find(x => buildSpotBugItem(x, runFor(x.dataset), seededRandom(1)) && x.title_tr && x.description_tr);
+    const item = buildSpotBugItem(c, runFor(c.dataset), seededRandom(1));
+    const st = startLoop({ seed: 1, items: [item] });
+    const en = renderToStaticMarkup(phoneLoopApi.view(h, { state: st, lang: 'en' }));
+    expect(en).toContain('This query has one mistake. Tap the line.');
+    expect(en.match(/This query has one mistake/g)).toHaveLength(1);
+    expect(en).toContain(item.title.replace(/&/g, '&amp;').replace(/'/g, '&#x27;'));
+    const firstReq = item.task.split(/(?<=\.)\s/)[0];
+    expect(renderToStaticMarkup(h('i', null, firstReq)).slice(3, -4).length).toBeGreaterThan(10);
+    expect(en).toContain(renderToStaticMarkup(h('i', null, firstReq)).slice(3, -4));
+    const trHtml = renderToStaticMarkup(phoneLoopApi.view(h, { state: st, lang: 'tr' }));
+    expect(trHtml).toContain(renderToStaticMarkup(h('i', null, item.titleTr)).slice(3, -4));
+    expect(trHtml).toContain(renderToStaticMarkup(h('i', null, item.taskTr.split(/(?<=\.)\s/)[0])).slice(3, -4));
+  });
+
+  it('the end screen says "1 miss: a concept question" when that was the only miss', () => {
+    const items = [
+      { kind: 'pick_query', skill: 'Joins', challengeId: 19, options: [{ label: 'a' }, { label: 'b' }], correct: 0, explain: ['', ''] },
+      { kind: 'concept', skill: null, qid: 'w131', prompt: 'q', options: [{ label: 'a' }, { label: 'b' }], correct: 0, explain: ['', ''] },
+    ];
+    let st = startLoop({ seed: 1, items });
+    st = nextLoop(answerLoop(st, 0));
+    st = nextLoop(answerLoop(st, 1));
+    const en = renderToStaticMarkup(phoneLoopApi.view(h, { state: st, lang: 'en' }));
+    expect(en).toContain('1 miss: a concept question.');
+    expect(en).not.toContain('No misses');
+    expect(renderToStaticMarkup(phoneLoopApi.view(h, { state: st, lang: 'tr' }))).toContain('1 hata: bir kavram sorusu.');
+  });
+
   it('the end screen: the score in the accent, the weakest skill, one yellow CTA, "Try one here"', () => {
     let st = startLoop(loop);
     while (!st.done) st = nextLoop(answerLoop(st, 0));
+    st = { ...st, target: { id: 117, via: 'weakest_skill' } };
     const html = renderToStaticMarkup(phoneLoopApi.view(h, { state: st, lang: 'en', origin: 'https://sqlquest.app' }));
     expect(html).toContain('data-testid="phone-loop-score"');
     expect(html).toContain('data-testid="phone-loop-weakest"');
@@ -463,7 +598,7 @@ describe('the lazy bundle (public/phone-loop.js)', () => {
 
   it('every copy key exists in English and Turkish, every placeholder filled', () => {
     expect(Object.keys(PHONE_LOOP_COPY.tr).sort()).toEqual(Object.keys(PHONE_LOOP_COPY.en).sort());
-    const vars = { n: 1, total: 5, score: 3, skill: 'Joins', right: 0 };
+    const vars = { n: 2, total: 5, score: 3, skill: 'Joins', right: 0 };
     for (const lang of ['en', 'tr']) for (const key of Object.keys(PHONE_LOOP_COPY.en)) {
       expect(phoneLoopApi.text(lang, key, vars), `${lang}.${key}`).not.toMatch(/\{\w+\}/);
     }

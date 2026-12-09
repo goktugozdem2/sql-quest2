@@ -49,7 +49,8 @@
 import { resultsMatch } from './grade.js';
 import { formatSqlForDisplay } from './sql-format.js';
 import { SKILL_TO_RADAR, mapTopicToSkill } from './skill-calc.js';
-import { makeChallengeComparator } from './challenge-order.js';
+import { makeChallengeComparator, pickNextChallengeWith } from './challenge-order.js';
+import { challengeMatchesSkill } from './skill-drill.js';
 
 export const PHONE_LOOP_SIZE = 5;
 export const PHONE_LOOP_PLAN = ['pick_query', 'row_count', 'spot_bug', 'concept', 'pick_query'];
@@ -406,9 +407,33 @@ export function loopPool({ bank = [], order = new Map(), solved = new Set(), ...
 
 const plainText = s => String(s || '').replace(/\*\*/g, '').replace(/`/g, '').trim();
 
+// The task as a phone shows it: the description without its teaching and
+// trap asides ("This is the gateway to…", "The checker compares…", "The trap
+// here is…"), which say nothing about the expected result. Every requirement
+// sentence stays — the item must be answerable from what is on screen (a
+// sort or a filter is exactly where a variant differs).
+const ASIDE = /^(This|These|The checker|The trap|Note:|Tip:)\b/;
+export function taskText(description) {
+  return plainText(description)
+    .split(/\n{2,}/)
+    .map(par => (/^\s*-/m.test(par) ? par : par.split(/(?<=[.!?])\s+(?=[A-Z'"])/).filter(x => !ASIDE.test(x.trim())).join(' ')))
+    .map(par => par.trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+// The challenge fields every challenge-based item carries.
+const taskFields = c => ({
+  title: plainText(c.title),
+  task: taskText(c.description),
+  titleTr: c.title_tr ? plainText(c.title_tr) : null,
+  taskTr: c.description_tr ? taskText(c.description_tr) : null,
+});
+
 // ── Item builders ───────────────────────────────────────────────────────────
-// Item: { kind, skill, challengeId?, qid?, prompt, text?, code?, options:
-// [{ label, code }], correct, explain: [one sentence per option] }
+// Item: { kind, skill, challengeId?, qid?, title?, task?, titleTr?, taskTr?,
+// prompt? (concept), code? (row_count), options: [{ label, code }], correct,
+// explain: [one sentence per option] }
 
 /**
  * "Which query answers this?" — the reference and two verified wrong
@@ -425,10 +450,7 @@ export function buildPickQueryItem(challenge, runQuery, rng = Math.random) {
     kind: 'pick_query',
     skill: loopSkillFor(challenge),
     challengeId: challenge.id,
-    prompt: plainText(challenge.title),
-    text: plainText(challenge.description),
-    titleTr: challenge.title_tr ? plainText(challenge.title_tr) : null,
-    textTr: challenge.description_tr ? plainText(challenge.description_tr) : null,
+    ...taskFields(challenge),
     options: opts.map(o => ({ label: displaySql(o.sql), code: true, variantKind: o.right ? null : o.kind })),
     correct,
     explain: opts.map(o => (o.right ? `Right. The trap in the others: ${trap.why}` : o.why)),
@@ -471,7 +493,6 @@ export function buildRowCountItem(challenge, runQuery, rng = Math.random) {
     kind: 'row_count',
     skill: loopSkillFor(challenge),
     challengeId: challenge.id,
-    prompt: 'How many rows does this query return?',
     code: displaySql(sql),
     options: options.map(x => ({ label: String(x), code: false })),
     correct,
@@ -497,9 +518,9 @@ export function buildSpotBugItem(challenge, runQuery, rng = Math.random) {
     kind: 'spot_bug',
     skill: loopSkillFor(challenge),
     challengeId: challenge.id,
-    prompt: 'This query has one mistake. Tap the line.',
-    text: plainText(challenge.title),
-    titleTr: challenge.title_tr ? plainText(challenge.title_tr) : null,
+    // The task the query was written for: without it "which line is wrong"
+    // has no answer (review of #647).
+    ...taskFields(challenge),
     options: lines.map(l => ({ label: l, code: true })),
     correct,
     variantKind: v.kind,
@@ -619,14 +640,62 @@ export function loopWeakestSkill(state) {
 }
 
 /**
- * The challenge "Continue on your laptop" links to: the first item the person
- * got wrong that came from a challenge, else the loop's first challenge.
+ * What the end screen says under the score:
+ *   { kind: 'weakest', skill, right, total } — a skill with a miss;
+ *   { kind: 'unskilled_misses', misses, concept } — the only misses were on
+ *     items with no canonical skill (a concept question on performance):
+ *     never "No misses" over a miss (review of #647);
+ *   { kind: 'all_right' } — every answer right.
  */
-export function loopFollowChallengeId(state) {
-  const items = (state && state.items) || [];
-  const missed = items.find((it, i) => it.challengeId && state.answers[i] && !state.answers[i].correct);
-  const any = items.find(it => it.challengeId);
-  return (missed || any || {}).challengeId || null;
+export function loopSummary(state) {
+  const weak = loopWeakestSkill(state);
+  if (weak && weak.right < weak.total) return { kind: 'weakest', ...weak };
+  const missed = ((state && state.items) || []).filter((_, i) => state.answers[i] && !state.answers[i].correct);
+  if (missed.length) return { kind: 'unskilled_misses', misses: missed.length, concept: missed.every(it => it.kind === 'concept') };
+  return { kind: 'all_right' };
+}
+
+// ── Where the end screen sends the person ───────────────────────────────────
+// Every challenge item shows the challenge's reference solution (as an
+// option, as the query to count, or line by line). So "Continue on your
+// laptop" and "Try one here" never point at a challenge whose solution the
+// person has seen (orchestrator, review of #647): not one used in this loop,
+// and not one any earlier loop in this browser showed (a capped list in
+// localStorage, PHONE_LOOP_SHOWN_KEY).
+
+export const PHONE_LOOP_SHOWN_KEY = 'sqlquest_phone_loop_shown_v1';
+export const PHONE_LOOP_SHOWN_CAP = 200;
+
+/** The stored list (JSON array of ids), tolerant of anything else. */
+export function readShownIds(raw) {
+  let list;
+  try { list = JSON.parse(raw || '[]'); } catch { list = []; }
+  return Array.isArray(list) ? list.filter(Number.isInteger) : [];
+}
+
+/** prev + ids, each once, newest last, at most `cap` (the oldest drop off). */
+export function mergeShownIds(prev = [], ids = [], cap = PHONE_LOOP_SHOWN_CAP) {
+  const add = ids.filter(Number.isInteger);
+  const out = prev.filter(id => Number.isInteger(id) && !add.includes(id)).concat([...new Set(add)]);
+  return out.slice(Math.max(0, out.length - cap));
+}
+
+export const loopChallengeIds = state => ((state && state.items) || []).filter(i => i.challengeId).map(i => i.challengeId);
+
+/**
+ * The next challenge to send the person to: unsolved, not excluded (this
+ * loop's challenges + every id a loop has shown), openable (Hard only with
+ * `allowHard`), in curriculum order — first on `skill` (the weakest skill
+ * the loop touched), else the curriculum's next. { id, via } or null.
+ */
+export function pickLoopTarget({ bank = [], order = new Map(), solved = new Set(), skill = null, exclude = [], allowHard = false } = {}) {
+  const ex = new Set(exclude);
+  const has = id => (solved && typeof solved.has === 'function' ? solved.has(id) : false);
+  const open = c => c && Number.isInteger(c.id) && !has(c.id) && !ex.has(c.id) && (allowHard || c.difficulty !== 'Hard');
+  const onSkill = skill ? pickNextChallengeWith(order, bank, c => open(c) && challengeMatchesSkill(c, skill)) : null;
+  if (onSkill) return { id: onSkill.id, via: 'weakest_skill' };
+  const next = pickNextChallengeWith(order, bank, open);
+  return next ? { id: next.id, via: 'curriculum' } : null;
 }
 
 // ── Event payloads (never the query text, never an answer's text) ───────────
@@ -653,10 +722,11 @@ export function answeredPayload(state, idx) {
   };
 }
 
-export function finishedPayload(state) {
+export function finishedPayload(state, { shownIds = 0 } = {}) {
   const { score, total } = loopScore(state);
   const weak = loopWeakestSkill(state);
-  return { score, total, weakestSkill: weak ? weak.skill : null };
+  const target = state.target || null;
+  return { score, total, weakestSkill: weak ? weak.skill : null, shownIds, targetId: target ? target.id : null, targetVia: target ? target.via : null };
 }
 
 export const ctaPayload = (choice, state, extra = {}) => ({

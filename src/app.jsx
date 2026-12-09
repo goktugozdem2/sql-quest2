@@ -26696,13 +26696,16 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     const st = phoneLoopApi && phoneLoopApi.open({
       bank: window.challengesData || challenges, datasets: publicDatasets, order: SQL_ROADMAP_CHALLENGE_ORDER,
       solved: solvedChallenges, concepts: warmUpQuestions, mocks: mockInterviews, runQueryFor: phoneLoopQuery, track: trackActivationEvent,
-      excludeDatasets: SIGNED_INTERVIEW_ARCHETYPES.map(a => a.dataset),
+      excludeDatasets: SIGNED_INTERVIEW_ARCHETYPES.map(a => a.dataset), allowHard: !!isPro,
     }, via);
     if (st) setPhoneLoop(st);
   };
-  const phoneLoopTryHere = () => {
+  // The bundle picked the id (curriculum order, the weakest skill touched,
+  // never a challenge whose solution a loop showed); openChallenge applies
+  // the quota. No id: the list, nothing opened.
+  const phoneLoopTryHere = (id) => {
     setPhoneLoop(null);
-    const ch = pickNextChallenge(window.challengesData || challenges, c => !solvedChallenges.has(c.id) && (isPro || c.difficulty !== 'Hard'));
+    const ch = id == null ? null : (window.challengesData || challenges).find(c => c.id === id);
     setActiveTab('quests');
     setPracticeSubTab('challenges');
     if (ch) setTimeout(() => openChallenge(ch), 50);

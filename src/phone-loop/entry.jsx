@@ -13,9 +13,14 @@
 //   card(h, { lang, surface, onOpen }) → the entry card
 //   open(ctx, via) → a started loop state (and `phone_loop_started`), or null
 //     ctx: { bank, datasets, order, solved, concepts, mocks, runQueryFor,
-//            track, excludeDatasets (every signed archetype's), seed? }
-//   view(h, { state, lang, setState, track, onTryHere, onAgain, onClose,
-//             origin? }) → the full-screen loop (an item, or the end screen)
+//            track, excludeDatasets (every signed archetype's), allowHard
+//            (Pro: a Hard may be a CTA target), storage?, seed? }
+//   view(h, { state, lang, setState, track, onTryHere(challengeId),
+//             onAgain, onClose, origin?, storage? }) → the full-screen loop
+//     (an item, or the end screen). "Continue on your laptop" and "Try one
+//     here" go to state.target, picked when the loop ends: unsolved, in
+//     curriculum order, on the weakest skill touched, never a challenge this
+//     loop used or any loop in this browser showed (PHONE_LOOP_SHOWN_KEY).
 // `h` is React.createElement from the app (React stays the app's); the
 // loop's state lives in ONE useState in app.jsx and every change goes back
 // through setState, so this file holds no hooks.
@@ -27,8 +32,9 @@
 // uses h(...) rather than JSX syntax so it needs no JSX transform, and inline
 // styles from DESIGN.md's tokens, so styles.css does not grow.
 import {
-  buildPhoneLoop, startLoop, answerLoop, nextLoop, loopScore, loopWeakestSkill, loopFollowChallengeId,
-  startedPayload, answeredPayload, finishedPayload, ctaPayload, PHONE_LOOP_EVENTS,
+  buildPhoneLoop, startLoop, answerLoop, nextLoop, loopScore, loopWeakestSkill, loopSummary, loopChallengeIds,
+  pickLoopTarget, readShownIds, mergeShownIds, startedPayload, answeredPayload, finishedPayload, ctaPayload,
+  PHONE_LOOP_EVENTS, PHONE_LOOP_SHOWN_KEY,
 } from '../utils/phone-loop.js';
 
 // DESIGN.md tokens. The accent (#FFE34D) only on the end screen's score and
@@ -60,6 +66,10 @@ export const PHONE_LOOP_COPY = {
     doneTitle: '{score} of {total} right',
     weakest: 'Weakest here: {skill} ({right} of {total} right).',
     allRight: 'No misses. The next step is writing one yourself.',
+    missConcept: '1 miss: a concept question.',
+    missesConcept: '{n} misses: concept questions.',
+    missOne: '1 miss.',
+    missMany: '{n} misses.',
     laptop: 'Continue on your laptop',
     laptopSub: 'Send yourself the link and pick it up where you can type.',
     copied: 'Link copied. Paste it into a note or a message to yourself.',
@@ -85,6 +95,10 @@ export const PHONE_LOOP_COPY = {
     doneTitle: '{total} sorudan {score} doğru',
     weakest: 'Burada en zayıf: {skill} ({total} sorudan {right} doğru).',
     allRight: 'Hiç hata yok. Sıradaki adım, birini kendin yazmak.',
+    missConcept: '1 hata: bir kavram sorusu.',
+    missesConcept: '{n} hata: kavram soruları.',
+    missOne: '1 hata.',
+    missMany: '{n} hata.',
     laptop: 'Bilgisayarında devam et',
     laptopSub: 'Bağlantıyı kendine gönder, yazabileceğin bir ekranda devam et.',
     copied: 'Bağlantı kopyalandı. Kendine bir not ya da mesaj olarak yapıştır.',
@@ -103,6 +117,29 @@ function text(lang, key, vars = {}) {
 }
 
 const KIND_PROMPT = { pick_query: 'pickPrompt', row_count: 'countPrompt', spot_bug: 'bugPrompt', concept: 'conceptPrompt' };
+
+// The line under the score (loopSummary): never "No misses" over a miss.
+function summaryLine(lang, sum) {
+  if (sum.kind === 'weakest') return text(lang, 'weakest', sum);
+  if (sum.kind === 'unskilled_misses') {
+    const key = sum.concept ? (sum.misses === 1 ? 'missConcept' : 'missesConcept') : (sum.misses === 1 ? 'missOne' : 'missMany');
+    return text(lang, key, { n: sum.misses });
+  }
+  return text(lang, 'allRight');
+}
+
+// The ids whose reference solution a loop has put on screen, per browser
+// (PHONE_LOOP_SHOWN_KEY, capped): the end screen's links never point at one.
+function loadShown(storage) {
+  try { return readShownIds(storage && storage.getItem(PHONE_LOOP_SHOWN_KEY)); } catch { return []; }
+}
+function rememberShown(storage, ids) {
+  const list = mergeShownIds(loadShown(storage), ids);
+  try { if (storage) storage.setItem(PHONE_LOOP_SHOWN_KEY, JSON.stringify(list)); } catch { /* private mode */ }
+  return list;
+}
+const defaultStorage = () => { try { return globalThis.localStorage || null; } catch { return null; } };
+const currentId = st => (st && !st.done && st.items[st.at] && st.items[st.at].challengeId) || null;
 
 // The brand's SQL palette (DESIGN.md): keywords blue, strings green, numbers orange.
 const SQL_TOKEN = /('(?:[^']|'')*')|\b(\d+(?:\.\d+)?)\b|\b(SELECT|FROM|WHERE|GROUP|BY|ORDER|HAVING|LIMIT|LEFT|RIGHT|INNER|OUTER|JOIN|ON|AND|OR|NOT|IN|IS|NULL|AS|CASE|WHEN|THEN|ELSE|END|DISTINCT|WITH|ASC|DESC|BETWEEN|LIKE|EXISTS|UNION|ALL|OVER|PARTITION)\b/gi;
@@ -135,7 +172,7 @@ async function shareLink(url, title) {
   } catch (e) {
     if (e && e.name === 'AbortError') return 'cancelled';
   }
-  try { await nav.clipboard.writeText(url); return 'copy'; } catch (_) { /* fall through */ }
+  try { await nav.clipboard.writeText(url); return 'copy'; } catch { /* fall through */ }
   return 'shown';
 }
 
@@ -166,15 +203,20 @@ export const phoneLoopApi = {
         mockSolutions: (ctx.mocks || []).flatMap(m => (m && m.questions) || []).map(q => q && q.solution).filter(Boolean),
         seed: ctx.seed || Date.now(),
       });
-    } catch (_) { return null; }
-    const state = startLoop(loop);
-    if (!state.items.length) return null;
+    } catch { return null; }
+    const started = startLoop(loop);
+    if (!started.items.length) return null;
+    // What the end screen needs to pick where to send the person.
+    const state = { ...started, cta: { bank: ctx.bank, order: ctx.order, solved: ctx.solved, allowHard: ctx.allowHard === true } };
+    const first = currentId(state);
+    if (first != null) rememberShown(ctx.storage || defaultStorage(), [first]);
     if (typeof ctx.track === 'function') ctx.track(PHONE_LOOP_EVENTS.started, startedPayload(state, via));
     return state;
   },
 
-  view(h, { state, lang, setState, track, onTryHere, onAgain, onClose, origin } = {}) {
+  view(h, { state, lang, setState, track, onTryHere, onAgain, onClose, origin, storage } = {}) {
     if (!state) return null;
+    const store = storage || defaultStorage();
     const log = (event, payload) => { if (typeof track === 'function') track(event, payload); };
     const close = () => { log(PHONE_LOOP_EVENTS.cta, ctaPayload('close', state, { at: state.done ? 'end' : state.at + 1 })); onClose && onClose(); };
     const shell = (body) => h('div', {
@@ -192,8 +234,7 @@ export const phoneLoopApi = {
 
     if (state.done) {
       const { score, total } = loopScore(state);
-      const weak = loopWeakestSkill(state);
-      const followId = loopFollowChallengeId(state);
+      const followId = state.target ? state.target.id : null;
       const base = origin || (globalThis.location && globalThis.location.origin) || '';
       const link = followId ? `${base}/app/?challenge=${followId}&src=phone_loop` : null;
       const laptop = async () => {
@@ -205,7 +246,7 @@ export const phoneLoopApi = {
         h('p', { 'data-testid': 'phone-loop-score', style: { fontFamily: NUM, fontVariantNumeric: 'tabular-nums', fontSize: 40, fontWeight: 600, color: C.accent, margin: 0 } }, `${score}/${total}`),
         h('p', { style: { color: C.text, fontWeight: 600, margin: '4px 0 8px' } }, text(lang, 'doneTitle', { score, total })),
         h('p', { 'data-testid': 'phone-loop-weakest', style: { color: C.muted, fontSize: 14, margin: '0 0 24px' } },
-          weak && weak.right < weak.total ? text(lang, 'weakest', weak) : text(lang, 'allRight')),
+          summaryLine(lang, loopSummary(state))),
         link && h('button', {
           type: 'button', onClick: laptop, 'data-testid': 'phone-loop-laptop',
           style: { minHeight: TAP, width: '100%', background: C.accent, color: C.ink, border: 0, borderRadius: 6, fontWeight: 700, fontSize: 16 },
@@ -215,7 +256,7 @@ export const phoneLoopApi = {
         state.linkHow === 'shown' && h('p', { style: { color: C.text, fontSize: 13, margin: '6px 0 0', wordBreak: 'break-all', userSelect: 'all' } }, `${text(lang, 'shown')} ${state.link}`),
         h('button', {
           type: 'button', 'data-testid': 'phone-loop-try-here',
-          onClick: () => { log(PHONE_LOOP_EVENTS.cta, ctaPayload('try_here', state)); onTryHere && onTryHere(); },
+          onClick: () => { log(PHONE_LOOP_EVENTS.cta, ctaPayload('try_here', state, { challengeId: followId })); onTryHere && onTryHere(followId); },
           style: { minHeight: TAP, width: '100%', marginTop: 16, background: 'transparent', color: C.text, border: `1px solid ${C.border}`, borderRadius: 6, fontWeight: 600, fontSize: 15 },
         }, text(lang, 'tryHere')),
         h('button', {
@@ -235,18 +276,32 @@ export const phoneLoopApi = {
       setState && setState(answerLoop(state, idx));
     };
     const next = () => {
-      const n = nextLoop(state);
-      if (n.done && !finished.has(state)) { finished.add(state); log(PHONE_LOOP_EVENTS.finished, finishedPayload(n)); }
+      let n = nextLoop(state);
+      if (n === state) return;
+      const shownNow = currentId(n);
+      let shown = shownNow != null ? rememberShown(store, [shownNow]) : loadShown(store);
+      if (n.done) {
+        // Where the end screen sends the person: never a challenge this loop
+        // used, never one any loop in this browser has shown.
+        const weak = loopWeakestSkill(n);
+        const target = pickLoopTarget({ ...(n.cta || {}), skill: weak ? weak.skill : null, exclude: [...loopChallengeIds(n), ...shown] });
+        n = { ...n, target };
+        if (!finished.has(state)) { finished.add(state); log(PHONE_LOOP_EVENTS.finished, finishedPayload(n, { shownIds: shown.length })); }
+      }
       setState && setState(n);
     };
-    const title = lang === 'tr' && item.titleTr ? item.titleTr : item.prompt;
-    const body = lang === 'tr' && item.textTr ? item.textTr : item.text;
-    const head = item.kind === 'pick_query' ? title : text(lang, KIND_PROMPT[item.kind]);
-    const sub = item.kind === 'pick_query' ? body : item.kind === 'spot_bug' ? title : item.kind === 'concept' ? item.prompt : null;
+    const tr = lang === 'tr';
+    const title = tr && item.titleTr ? item.titleTr : item.title;
+    const task = tr && item.taskTr ? item.taskTr : item.task;
+    // pick_query and spot_bug carry their challenge: the instruction as a
+    // label, then the title and the task — the item is answerable only
+    // against what was asked (review of #647). row_count shows the query.
+    const label = item.kind === 'row_count' ? null : text(lang, KIND_PROMPT[item.kind]);
+    const head = item.kind === 'row_count' ? text(lang, 'countPrompt') : item.kind === 'concept' ? item.prompt : title;
     return shell(h('div', { 'data-testid': 'phone-loop-item', 'data-kind': item.kind },
-      item.kind === 'pick_query' && h('p', { style: { color: C.muted, fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '8px 0 4px' } }, text(lang, 'pickPrompt')),
-      h('p', { style: { fontWeight: 600, fontSize: 17, margin: '8px 0 6px' } }, head),
-      sub && h('p', { style: { color: item.kind === 'concept' ? C.text : C.muted, fontSize: 14, margin: '0 0 12px' } }, sub),
+      label && h('p', { style: { color: C.muted, fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em', margin: '8px 0 4px' } }, label),
+      h('p', { 'data-testid': 'phone-loop-head', style: { fontWeight: 600, fontSize: 17, margin: '8px 0 6px' } }, head),
+      task && item.kind !== 'concept' && h('p', { 'data-testid': 'phone-loop-task', style: { color: C.muted, fontSize: 14, margin: '0 0 12px', whiteSpace: 'pre-line' } }, task),
       item.code && h('div', { style: { background: C.surface, border: `1px solid ${C.border}`, borderRadius: 6, padding: 12, marginBottom: 12 } }, codeBlock(h, item.code)),
       h('div', { style: { display: 'flex', flexDirection: 'column', gap: item.kind === 'spot_bug' ? 4 : 8 } },
         item.options.map((o, i) => {

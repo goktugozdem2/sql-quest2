@@ -43,7 +43,10 @@ of the verifier and must never be rounded to `FLAT`.
   touched, "Continue on your laptop" (share sheet / copy of
   `/app/?challenge=<id>&src=phone_loop` — no new sender; capture-email puts
   an address on the drip and sends no link, so it is not offered) and "Try
-  one here" (the curriculum's next question through `openChallenge`). **Not a
+  one here" (through `openChallenge`). Both point at the next unsolved
+  challenge in curriculum order on the weakest skill touched, never one
+  whose solution a loop showed (this loop's, or any earlier loop's in the
+  browser — a capped localStorage list; orchestrator, review of #647). **Not a
   solve**: no attempt, XP, streak or free quota. Lazy bundle
   `public/phone-loop.js`, loaded only on a phone with the flag on.
   `src/utils/phone-loop.js`, `src/utils/phone-loop-gate.js`.
