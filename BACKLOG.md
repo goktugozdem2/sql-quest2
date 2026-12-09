@@ -183,6 +183,11 @@ G1 builds none of these. Each one names the lane that owns it. Baseline:
 - **C2 — the #8 AI-tutor page, third time.** The search summary still names SQL Quest first for it. Once re-crawled, the citation can only land on `sqlquest.app/llms.txt`, a text file. Under the 11-30 focus, build it only as a first-solve door: the page opens on a runnable wrong query and its diagnosis, and links into the app.
 - **C3 — three new #1 list citations, not yet checked for us:** marktechpost.com `/2023/12/07/best-platforms-to-practice-sql/`, designgurus.io `/answers/detail/where-to-practice-sql-questions-for-interview`, positioniseverything.net `/6-platforms-to-practice-your-sql-skills/`. Fetch, check for "SQL Quest", and draft only behind the founder.
 
+**G1, 2026-12-09 (docs/reads/geo-weekly-2026-12-09.md).** The search proxy had 2 of 15 (#8, #14), still on the Vercel host. Google had 5 of 15, flat. `ai:*` landings were 106 people in 30 d, and 41 in 7 d against 20.
+- **C3 — the dev.to price line is now inside a panel answer.** For #8, the search summary that names SQL Quest first also cites the founder's dev.to post and repeats its "$19/month for unlimited AI tutor". It is the same item as `docs/reads/backlinks-2026-11.md` item 2, raised in priority: it is the only wrong fact about us in any panel answer. The founder edits it; C3 keeps the one-line replacement ready.
+- **C3 — a new free competitor in #7:** egrosman1.github.io, a free, no-signup 135-question set aimed at analyst interviews. It is a GitHub Pages course, not a list, so there is nothing to draft. It is context for C2/B6.
+- **B6 — SQL Noir is now in alternativeto's DataLemur list** (#4), next to LeetCode, HackerRank and InterviewBit. SQL Quest is still absent (the C3 listing draft of 11-22 stands).
+
 ## Company research — R1, 2026-11-22 (docs/reads/companies/)
 
 R1 builds none of these; each names the lane that owns it. Dossiers:
@@ -552,7 +557,9 @@ vendor describes its own test" — never Capital One's own statement.
   keep the consecutive-days question as a fact about the mock;
   `tests/snowflake-first-screen.test.js` / `company-first-screen.test.js`
   may pin the sentence.
-- **C1 — Snowflake page: one first-party FAQ line, the AI rule.**
+- **C1 — Snowflake page: one first-party FAQ line, the AI rule.** *Done
+  by C5 2026-12-08 (agent/c5-2026-12-08-snowflake-ai-faq); "take-home" left
+  out of the list, the company-pages format guard reads it as a format.*
   Snowflake's careers blog (published 2026-01-20): AI is fine for
   preparation, not permitted on application answers, written assessments,
   take-homes or technical exercises; coding interviews run without any
@@ -610,6 +617,59 @@ often anything is asked.
 - **B3 — no new question shape** this run (the new Stripe accounts carry
   product cases and system design, not SQL).
 - **R1 queue:** Revolut, Amazon, Monzo next (all 11-30).
+
+### Money-page refresh, 2026-12-08: Amazon, Revolut
+
+Dossiers: `amazon.md`, `revolut.md` (refreshed; 11-30 was the last), with a
+dated counts-only posting snapshot, `amazon-postings-2026-12-08.md`. Monzo
+was spot-checked on 12-06 and not repeated. Fourteen of the new accounts are
+PracHub's 12-03/04 relays of Interview Query reports — one family each per
+company, retold, with a "reported" month and no interview date.
+
+- **DONE 2026-12-08 (branch `content/amazon-page-1208`, guard
+  `tests/amazon-sourced.test.js`): the Amazon dialect FAQ, "two or three SQL
+  problems", and the OA's multiple-choice line.** The FAQ (JSON-LD and
+  visible) carries the postings line (75 of 96, 8 Dec 2026) and says no
+  source puts the OA or any round in Redshift's dialect; "What the SQL round
+  covers" says five reports put two or three SQL problems in one round (R0,
+  A5, A6, A9, A13 — the two single-report rows keep their own "three"); the
+  "Online assessment" row says the two multiple-choice accounts were both
+  relayed from Interview Query by PracHub (one family), not "two candidate
+  reports".
+- **C5 — Amazon page: link the debug set when `debugQuestions` flips.** The
+  OA's multiple-choice items (find the error in a query, predict its output;
+  A10, A13) are the debug set's shape.
+- **DONE 2026-12-08 (branch `content/amazon-alongside-sql`, guard
+  `tests/amazon-sourced.test.js`): Amazon "Alongside the SQL" (open from
+  11-30).** The row no longer says "one September 2026 report": it names
+  Amazon's visualisation competency (A1), three candidate reports with a
+  visualisation or dashboard question beside the SQL (A4 Sep 2026, A6 Aug
+  2026, A7 Oct 2025), and four more accounts "all relayed from Interview
+  Query by PracHub (one source)" (A9, A12, A13, A14; reported Jun 2025 → Jul
+  2026) — never "seven reports". A7, A12, A14 added as sources with read
+  dates. The guard binds the cited keys to the dossier's list and each count
+  to its keys.
+- **B3 — Amazon shapes (one report each, low; bank grep 2026-12-08):**
+  (1) top ten and bottom ten records in one result, NULLs handled — no
+  "bottom N" challenge; (2) products shipped **only** in one year — no
+  exclusive-year challenge; (3) titles that sold last year but not this
+  year, flagged; (4) trailing revenue where order status (completed,
+  refunded, cancelled) decides what counts — parts exist (24, 329), not
+  together. (2) and (3) are the same skill, "in one period and not
+  another": two reports, one family.
+- **C2 / B3 — "a stakeholder says this dashboard number is wrong"** (Amazon
+  BIE screen, relayed Jul 2026): a reconciliation case, not written SQL.
+  The First 90 Days tickets and challenge 330 are the nearest surfaces.
+- **Revolut — nothing new is page-ready for the data-analyst format.** The
+  only new DA account with SQL is the Interview Query candidate already
+  counted (R5a); the page's "HackerRank screen" card still rests on one
+  family. The 11-30 items (cite R3 for the four-question round; the ops
+  take-home line; the case-after-SQL line) are unchanged.
+- **C1 — Revolut, optional scope line (high):** three 2026 reports for
+  operations and strategy roles start with an aptitude test (CCAT-style,
+  SHL-style, a 45-minute maths test) before any case or SQL take-home.
+- **R1 queue:** Capital One and Snowflake next (12-02), then Monzo (11-30),
+  Stripe and Wise (12-06).
 
 ## SEO sentinel — S1, 2026-11-22 (docs/reads/seo-sentinel-2026-11.md)
 
@@ -732,6 +792,21 @@ Read: `docs/reads/seo-sentinel-2026-12.md` (run 7).
   fell, so #488's noindex on `/app/?` is honoured.
 - **C1 — small:** `bing_crawl_daily` has no 12-04 row (12-03 and 12-05
   exist). Look at `scripts/bing/fetch.mjs` only if a gap repeats.
+
+## Traffic C8, 2026-12-08
+
+Read: `docs/reads/c8-traffic-2026-12-08.md`.
+
+- **B2 — add `baidu_app` to the exclusion block of
+  `scripts/scorecard-weekly.sql`** (and to `person` in any read that copies
+  it), as its own PR: first `app_opened` whose `landingSrc` matches
+  `^ref:(.+\.)?baidu\.com$` and no `landing_view` ever, placed beside
+  `cn_app`. 6 "first openers" 12-04 → 12-07, 0 runs; they sit in the
+  `new_openers` of the weeks of 11-30 and 12-07. A stamp in
+  `src/utils/bot-signals.js` can follow if it grows.
+- **C1 — watch: Revolut page, 0 human landers since 12-04 12:45** (3.8 days,
+  baseline ~1 a day; about 1 in 50 by chance). Check the page's GSC clicks
+  and position before the 12-17 comparison. No page change for it.
 
 ## Funnel findings — B1, 2026-11-22 (docs/reads/funnel-2026-11-22.md)
 
@@ -1126,6 +1201,21 @@ touch them.
   the rest below it; read `day2` rows for the same theme before building.
   E1's reply says it is "on my list"; when it ships, E1 drafts the "you
   asked, it's live" note.
+- **FB-2026-12-08-1. After the first few solves, nothing shows what is ahead.**
+  A free user (Snowflake door, 11 solves, moving into a data engineer role)
+  replied to the founder: after about six challenges he wanted an overview
+  of the topics still to come. Start (A4 / B5): after solve 5-6, one card or
+  line that names the next two or three canonical skills on his path, with
+  the Skillmap as the source and the curriculum order, never raw id order.
+  This fits B1's open → run leak read: people leave without a next step.
+- **FB-2026-12-08-2. A progress line toward the next level.** Same reply:
+  "something like 'You are halfway through the easy challenges to unlock
+  intermediate'". Nothing is locked by difficulty today, so do not invent a
+  gate. Show the progress honestly, e.g. "6 of 14 Easy on Joins solved;
+  Medium next". It belongs with FB-2026-12-08-1 as one change behind a dark
+  flag, with a ledger claim on `second_session_7d`. The founder's reply
+  said both are "on my list"; when they ship, E1 drafts the "you asked,
+  it's live" note.
 - **FB-2026-12-06-1. "Got the offer?" sets `hired` on one press, and a
   person who had no offer was switched to First 90 Days.** Screen: Coach
   (`renderGotTheJobLink`, `setHiredStatus('coach_link')`). A returning

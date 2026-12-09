@@ -721,6 +721,76 @@
       "date": "2026-12-07T11:18:00Z",
       "by": "laptop-orchestrator",
       "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/amazon-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:21:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/monzo-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:22:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/paypal-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:22:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/coinbase-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:23:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/sql-anti-join/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:24:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/is-null-vs-equals-null/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:24:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/left-join-vs-inner-join/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:25:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-datalemur/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:26:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-mock-interview/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:26:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:27:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
     }
   ],
   "unrecorded": [

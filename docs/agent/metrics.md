@@ -1400,6 +1400,16 @@ by hand (the 10-04 → 10-07 waves: docs/reads/p1-guardrail-bing-2026-10-07.md).
   climbs with Google's crawl, not with people. NotebookLM fetches are a
   person putting our page into NotebookLM; read them as an AI-assistant
   signal (mostly the comparison pages), not as visits.
+- **The Baidu app-only crawler, `baidu_app` (C8, 2026-12-08, from
+  12-04).** First `app_opened` with `landingSrc = ref:m.baidu.com` (match
+  `^ref:(.+\.)?baidu\.com$`), no `landing_view` ever. It is `cn_app` with a
+  spoofed source: `cn_app` and `app1lang` both require an empty
+  `landingSrc`, so it passes as a human first opener on the `ref:` "door".
+  Every one in `Asia/Shanghai`, `langs = 1`, a different window size each,
+  one `challenge_opened`, 0 runs, 0 solves. 6 people (1 on 12-04, 5 on
+  12-07, 4 of them inside 52 s); none before 12-04. Its landing-side
+  siblings (Baidu-referred `landing_view`s in Shanghai, no app open) are
+  already `cn_reader`. Read: `docs/reads/c8-traffic-2026-12-08.md`.
 
 **Trap: the crawlers change time zone and borrow a landing source
 (2026-10-18, widened 2026-11-12).** Three window sizes have never, over all
@@ -4637,7 +4647,10 @@ mix in `lastActive` (CLAUDE.md, email lifecycle).
 The company ask (2026-09-25, ledger "one question after the first solve").
 Population: people with a `company_ask_assigned` row since the flip, by
 `arm`. People by aid; internal accounts out; exclude the localhost preview
-aids `0da741eb852fc963…` and `f2777777777777777…`.
+aids `0da741eb852fc963…` and `f2777777777777777…`, and the production walk
+aids `a2a2…` (readiness walk 2026-12-08: `a2a21208…0` to `…4`, all before
+any flip; one more pre-flip row, `7aa1339b…` on 2026-09-25, is the
+founder's walk — `created_at >= :flip` drops both).
 
 - **Answer rate (ask arm):** people with `intake_answered` (step `company`,
   surface `post_solve`) over people with `intake_shown` (same step/surface).
@@ -4659,7 +4672,7 @@ with ev as (
     and created_at >= :flip
 ),
 arm as (select distinct on (pid) pid, m->>'arm' arm, created_at ta from ev where event = 'company_ask_assigned'
-        and pid not like '0da741eb852fc963%' and pid not like 'f2777777777777777%' order by pid, created_at),
+        and pid not like '0da741eb852fc963%' and pid not like 'f2777777777777777%' and pid not like 'a2a2%' order by pid, created_at),
 shown as (select distinct pid from ev where event = 'intake_shown' and m->>'step' = 'company'),
 answered as (select distinct on (pid) pid, m->>'value' v from ev where event = 'intake_answered' and m->>'step' = 'company' order by pid, created_at),
 second as (select distinct e.pid from ev e join arm a using (pid) where e.event = 'challenge_solved'
@@ -6968,6 +6981,14 @@ with `challengeId` and `step` (1 or 2):
   of #605: a double-click after the solve read as a wrong attempt).
 - `followup_completed {challengeId, step, final}` — a step answered right;
   `final: true` on the last step.
+- `followup_load_failed {challengeId, step: 1}` — public/follow-ups.js
+  failed twice (the first try and one retry 2 s later; a request with no
+  answer after 10 s counts as a failure), so no card opened;
+  at most once per page (2026-12-08, after a net::ERR_TIMED_OUT on A2's
+  phone re-walk). Not a denominator event: a person here was never shown
+  step 1. Count it beside `followup_shown` — if it is more than a few
+  percent of solvers of 362 with the flag on, the bundle's delivery is the
+  problem, not the card.
 
 **Primary — attempt share:** people with `followup_shown {step: 1}` who
 have any `followup_submitted` on the same challenge within 24 h of it,
@@ -7025,3 +7046,182 @@ select s.cid,
            and e.m->>'challengeId' = s.cid and e.m->>'final' = 'true')) as completed_all
 from shown s group by s.cid;
 ```
+
+## `trial_activation`
+
+Is a Stripe trial USED in its first two days? (The trial start card,
+`trialStartCard`, 2026-12-08; ledger "the trial start card".) People by
+username, internal accounts out (`!~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'`).
+
+- **Trial starter:** the person's first `pro_trial_started` row with
+  `reason='stripe_webhook'` (the webhook is the only truth that a trial
+  started; the client's `redirect_return` row is not counted). Its
+  `created_at` is the trial start.
+- **Primary — activated in 48 h:** 3 or more distinct challenges FIRST solved
+  (`challenge_solved`, `metadata.challengeId`) by the same username within
+  48 hours of the start. `challenge_solved` fires on a first solve only —
+  exactly what the card counts (`trialSolveCount`). **`metadata` is a JSON
+  string in a jsonb column on these rows**: read it as
+  `(metadata #>> '{}')::jsonb ->> 'challengeId'`; `metadata->>'challengeId'`
+  is NULL and silently reads every trial as 0 solves.
+- **Money, beside it:** of trials whose end is at least a day past, the share
+  with `pro_purchase_completed {after_trial: true}` (the day-7 charge that
+  went through) and the share with `pro_trial_cancelled {scheduled: true}`;
+  scheduled within 48 h of the start is the card's guardrail (it carries a
+  "Manage subscription" link).
+- **The card itself:** `trial_start_card_shown {daysLeft, hasTarget, solves}`
+  (once a day per browser per person), `trial_start_card_clicked {choice:
+  challenge | manage, challengeId?, fromCompany?, …}`,
+  `trial_start_card_dismissed`. Click-through = people with a `challenge`
+  click / people shown.
+- Trials are few (13 in the 60 days to 12-08): read people, name them in the
+  read, and never quote a rate without its n. Before/after on the flip date,
+  not an A/B.
+
+```sql
+with t as (
+  select username, min(created_at) started_at
+  from pro_events
+  where event = 'pro_trial_started' and reason = 'stripe_webhook' and username is not null
+    and username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and created_at >= :from and created_at < :to + interval '1 day'
+  group by username
+),
+ev as (
+  select username, created_at,
+         (case when jsonb_typeof(metadata) = 'string' then (metadata #>> '{}')::jsonb else metadata end) ->> 'challengeId' cid
+  from pro_events where event = 'challenge_solved' and created_at >= :from
+),
+s as (
+  select t.username, t.started_at,
+         count(distinct ev.cid) filter (where ev.created_at < t.started_at + interval '48 hours') solves_48h
+  from t left join ev on ev.username = t.username and ev.created_at >= t.started_at
+  group by 1, 2
+)
+select count(*) starters,
+       count(*) filter (where solves_48h >= 3) activated_48h,
+       count(*) filter (where started_at < now() - interval '8 days') matured,
+       count(*) filter (where started_at < now() - interval '8 days' and exists (
+         select 1 from pro_events p where p.username = s.username and p.event = 'pro_purchase_completed'
+           and p.reason = 'stripe_webhook' and p.created_at > s.started_at
+           and ((case when jsonb_typeof(p.metadata) = 'string' then (p.metadata #>> '{}')::jsonb else p.metadata end) ->> 'after_trial') = 'true')) paid_day7
+from s;
+```
+
+Baseline (60 days to 2026-12-08, read-only Supabase MCP): 13 starters,
+**9 activated in 48 h (69%)**; 10 matured, 2 paid on day 7.
+
+## `concept_set_use`
+
+Defined 2026-12-09, in the PR that adds its two events, before any read
+(rule 6b). The "Interview concepts" card on the Interview tab opens the
+Warm-Up questions tagged `concept: true` (w131-w136 at the start: index
+cost, SCAN vs SEARCH, filter before the join, NOT IN with a NULL,
+micro-partition pruning, QUALIFY) on demand; the daily Warm-Up shows them
+only when the rotation comes round. `src/utils/concept-set.js`.
+
+- **Events** (`reason = 'activation_funnel'`, so they carry the shared /app
+  stamps: `aid`, `arrivalSrc`, `landingSrc`, `tz`, `viewport`, `isGuest`,
+  `solvedCount`):
+  - `concept_set_opened {total, answeredBefore, via}` — the set opened in
+    the Warm-Up modal. `total` is the set's size at that moment (it grows
+    when a question is tagged — never compare counts across a change in
+    `total` without saying so), `answeredBefore` how many of it this browser
+    had already got right, `via` `card` (the Interview tab card) or `again`
+    (the done screen's "Go through it again").
+  - `concept_question_answered {qid, correct}` — one pick in the set. A
+    question can be answered again on a later open, so count distinct
+    person-`qid` pairs for reach and rows only for volume.
+- **Definition:** of people (`coalesce(aid, username)`) with an
+  `interview_tab_viewed` in the window, the share with a
+  `concept_set_opened {via: 'card'}`; of those, the share with 3+ distinct
+  `qid` in `concept_question_answered`, and the share of first answers per
+  `qid` that are `correct` (a question nobody gets right, or everybody does,
+  is a content read, not a product one).
+- **Start date:** the deploy of feat/interview-concept-set. Baseline 0: the
+  events did not exist, and warm-up answers in the daily modal are not
+  logged per question, so there is no before.
+- **Traps:** the set shares the Warm-Up's answered record
+  (`sqlquest_warmup_answered`) and its +5 XP on a first right answer — a
+  question answered right in the daily Warm-Up counts in `answeredBefore`
+  and gives no XP in the set. Not a challenge: it never moves
+  `solvedCount`, the free quota or `challenge_solved`. Apply the bot and
+  internal filters (Shared filters).
+
+## `join_questions_page`
+
+The landing funnel of /sql-join-interview-questions/ (registered 2026-12-09
+with the page; ledger "a page for SQL join interview questions"), read beside
+the same funnel on /challenges/joins/ in the same window — the comparison
+page, so a site-wide swing moves both. A funnel of **people** (`aid`), each
+step a subset of the one before, every step within 7 days of the landing:
+
+1. **landed**: the person's first `landing_engaged` on the page in the window
+   (`page` = `sql-join-interview-questions`, or `challenges/joins` for the
+   comparison; `track.js` derives `page` from the path). `landing_engaged`,
+   not `landing_view`, so a renderer that never touches the page is not a
+   person (`landing_people`);
+2. **app open**: an `app_opened` by the same `aid` after the landing. The
+   door split rides beside it: `arrivalSrc = 'join-questions'` (the page's
+   own links) vs anything else;
+3. **first run**: a `challenge_first_run` (any challenge) after the landing;
+4. **solve**: a `challenge_solved` (any challenge) after the landing. The
+   cited-question split (`challengeId` in `JQ_CHALLENGES`,
+   src/data/sql-join-questions.js) is reported beside it.
+
+Excluded on top of the shared filters: any aid with `metadata.bot`, internal
+browsers (the `internal` CTE of `landing_click_through`), and the rendering
+crawler fingerprints of the shared traps. The search half is
+`gsc_page_clicks` on `https://sqlquest.app/sql-join-interview-questions/`
+(page slice for the totals, query × page slice for "anti join" / "join fan
+out" / "join interview" queries).
+
+```sql
+-- :d = deploy date; window :d .. :until (:until at most today - 7 days for a full 7-day tail)
+WITH ev AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid'  AS aid, event, created_at,
+         ((metadata #>> '{}')::jsonb)          AS m
+  FROM pro_events
+  WHERE event IN ('landing_engaged', 'app_opened', 'challenge_first_run', 'challenge_solved')
+    AND created_at >= :d AND created_at < :until + interval '7 days'
+    AND <shared filters>
+    AND coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+),
+landed AS (
+  SELECT m->>'page' AS page, aid, min(created_at) AS at
+  FROM ev
+  WHERE event = 'landing_engaged' AND aid IS NOT NULL
+    AND m->>'page' IN ('sql-join-interview-questions', 'challenges/joins')
+    AND created_at < :until
+  GROUP BY 1, 2
+),
+step AS (
+  SELECT l.page, l.aid,
+    bool_or(e.event = 'app_opened')                                          AS opened,
+    bool_or(e.event = 'app_opened' AND e.m->>'arrivalSrc' = 'join-questions') AS opened_from_page,
+    bool_or(e.event = 'challenge_first_run')                                 AS ran,
+    bool_or(e.event = 'challenge_solved')                                    AS solved,
+    bool_or(e.event = 'challenge_solved'
+            AND e.m->>'challengeId' IN ('372','377','154','374','19','376','373','149','375','378','379')) AS solved_cited
+  FROM landed l
+  LEFT JOIN ev e ON e.aid = l.aid AND e.created_at >= l.at AND e.created_at < l.at + interval '7 days'
+  GROUP BY 1, 2
+)
+SELECT page, count(*) AS landed,
+       count(*) FILTER (WHERE opened)           AS app_open,
+       count(*) FILTER (WHERE opened_from_page) AS app_open_via_page_link,
+       count(*) FILTER (WHERE opened AND ran)   AS first_run,
+       count(*) FILTER (WHERE opened AND solved) AS solved,
+       count(*) FILTER (WHERE solved_cited)     AS solved_a_cited_question,
+       round(100.0 * count(*) FILTER (WHERE opened) / nullif(count(*), 0), 0) AS app_open_pct
+FROM step GROUP BY page ORDER BY page;
+```
+
+- **Under 10 landers on the page the rate is not read** (report the counts,
+  verdict UNREADABLE for the rate). The comparison page has more traffic;
+  compare rates only, never counts.
+- `app_opened` fires once per browser per UTC day: a person who already had
+  the app open that day and then reads the page shows no app open. That
+  under-counts both pages the same way; it is why the read is a comparison.
+- Keep the challenge id list equal to `JQ_CHALLENGES`; if the page's cards
+  change, the list changes with them and the claim says so.

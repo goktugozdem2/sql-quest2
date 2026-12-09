@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SQL CASE WHEN Practice — 56 Challenges: Buckets, Conditional Aggregation, Pivots | SQLQuest.app</title>
+  <title>SQL CASE WHEN Practice — 57 Challenges: Buckets, Conditional Aggregation, Pivots | SQLQuest.app</title>
   <!-- 2026-09-07: new topic page (docs/reads/keywords-2026-09-07.md row #13 / §3.1). Every count is computed, not typed: the page total is challengeMatchesSkill(c, 'Conditional Logic') over the FULL bank (src/data/challenges.js + sector-challenges.js, the same list the app shows everyone — the read's "35 challenges, 29 free" was the core bank alone; the full bank gives 43 / 36), "free" = Easy + Medium + Hard freePreview, and each section is a predicate over the reference solution inside that total: a CASE outside any aggregate in a query without GROUP BY (#labels) or with one (#bucketing), and SUM / COUNT / AVG / MIN / MAX opening on CASE (#conditional-aggregation). TOPIC_PAGES in tests/site-counts.test.js binds all of them — re-run the test, do not retype. Two Easy calculated-column challenges (ROUND, arithmetic) sit in the radar skill without a CASE, so they count toward the total and appear in no section. Dropped for want of three challenges: CASE in ORDER BY (2 in the bank), nested CASE (0). Cards were generated from the bank in Easy → Medium → Hard order, curriculum order inside each band (CLAUDE.md, the raw-array trap). -->
-  <meta name="description" content="SQL CASE WHEN practice: 56 challenges — CASE that labels a row, CASE that buckets rows for GROUP BY, and SUM(CASE WHEN …) for conditional counts, rates and pivots. From a first CASE to FAANG-style funnels. Runs in your browser, no signup. September 2026.">
+  <meta name="description" content="SQL CASE WHEN practice: 57 challenges — CASE that labels a row, CASE that buckets rows for GROUP BY, and SUM(CASE WHEN …) for conditional counts, rates and pivots. From a first CASE to FAANG-style funnels. Runs in your browser, no signup. September 2026.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sqlquest.app/challenges/case-when/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sqlquest.app/challenges/case-when/">
-  <meta property="og:title" content="SQL CASE WHEN Practice — 56 Challenges: Buckets, Conditional Aggregation, Pivots | SQLQuest.app">
-  <meta property="og:description" content="56 SQL CASE WHEN challenges: labels, buckets, conditional aggregation and pivots on real datasets, with AI tutoring.">
+  <meta property="og:title" content="SQL CASE WHEN Practice — 57 Challenges: Buckets, Conditional Aggregation, Pivots | SQLQuest.app">
+  <meta property="og:description" content="57 SQL CASE WHEN challenges: labels, buckets, conditional aggregation and pivots on real datasets, with AI tutoring.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"SQL CASE WHEN Practice","description":"56 SQL CASE WHEN challenges: labels, buckets, conditional aggregation and pivots on real datasets.","url":"https://sqlquest.app/challenges/case-when/","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlquest.app/"},{"@type":"ListItem","position":2,"name":"SQL Exercises","item":"https://sqlquest.app/sql-exercises/"},{"@type":"ListItem","position":3,"name":"SQL CASE WHEN","item":"https://sqlquest.app/challenges/case-when/"}]}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"SQL CASE WHEN Practice","description":"57 SQL CASE WHEN challenges: labels, buckets, conditional aggregation and pivots on real datasets.","url":"https://sqlquest.app/challenges/case-when/","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlquest.app/"},{"@type":"ListItem","position":2,"name":"SQL Exercises","item":"https://sqlquest.app/sql-exercises/"},{"@type":"ListItem","position":3,"name":"SQL CASE WHEN","item":"https://sqlquest.app/challenges/case-when/"}]}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
@@ -53,12 +53,12 @@
 </div></nav>
 <div class="wrap">
   <p class="breadcrumb"><a href="/">SQL Quest</a> › <a href="/sql-exercises/">SQL Exercises</a> › SQL CASE WHEN</p>
-  <h1 class="fd">SQL CASE WHEN Practice — <span style="background:linear-gradient(135deg,#c084fc,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">56 Challenges</span></h1>
-  <p>56 hands-on challenges counted from the live bank — 8 Easy, 35 Medium, 13 Hard — every one on the Skillmap's Conditional Logic axis: a CASE that labels each row, a CASE that buckets rows for GROUP BY, and a CASE inside SUM or COUNT for conditional counts, rates and pivots. The Hard ones are Pro; cards marked Free are open to free accounts — your first 10 challenge solves are free — and Pro opens every card. Real datasets, AI tutoring.</p>
+  <h1 class="fd">SQL CASE WHEN Practice — <span style="background:linear-gradient(135deg,#c084fc,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">57 Challenges</span></h1>
+  <p>57 hands-on challenges counted from the live bank — 8 Easy, 36 Medium, 13 Hard — every one on the Skillmap's Conditional Logic axis: a CASE that labels each row, a CASE that buckets rows for GROUP BY, and a CASE inside SUM or COUNT for conditional counts, rates and pivots. The Hard ones are Pro; cards marked Free are open to free accounts — your first 10 challenge solves are free — and Pro opens every card. Real datasets, AI tutoring.</p>
   <a href="/app/?challenge=127&amp;src=challenges-case-when" class="cta">Start Practicing Free →</a>
   <p style="margin-top:28px;font-size:14px;">Two Easy warm-ups on calculated columns (ROUND and arithmetic, no CASE) share the radar skill and count toward the total; they appear in no section below. CASE is an expression — it goes anywhere a value goes — so the three sections are the three places you will meet it.</p>
   <section class="sec" id="labels">
-    <h2 class="fd">CASE in SELECT — label every row: 13 challenges</h2>
+    <h2 class="fd">CASE in SELECT — label every row: 14 challenges</h2>
     <p>A searched CASE — <code>CASE WHEN salary &gt;= 100000 THEN 'Senior' WHEN salary &gt;= 60000 THEN 'Mid' ELSE 'Junior' END AS tier</code> — adds a computed column and groups nothing. Start with <strong>Comp Tier Labels</strong> and <strong>Membership Display Labels</strong>, written for the syntax (searched and simple CASE); the Medium ones combine conditions with AND and dates; the Hard ones put the CASE after a window function or a self-join, and <strong>Self-Join: Manager Salary Comparison</strong> sorts by it — CASE in ORDER BY. For the syntax and the NULL trap, read the <a href="/blog/sql-case-when-tutorial/">CASE WHEN tutorial</a>.</p>
     <p class="stamp">Counted from the challenge bank, September 2026. Easy first, then Medium, then Hard.</p>
     <div class="q-grid">
@@ -115,6 +115,12 @@
         <h3><a href="/questions/customer-signup-quarter-date-case/" style="color:inherit;">Customer Signup Quarter (Date + CASE)</a></h3>
         <p class="concepts">Uses: <code>Date Functions</code> <code>strftime</code> <code>CASE</code></p>
         <a href="/app/?challenge=152&amp;src=challenges-case-when" class="btn-practice">Try it →</a>
+      </div>
+      <div class="q-card">
+        <span class="tag medium">Medium</span> <span class="tag free">Free</span>
+        <h3><a href="/questions/missing-from-payroll-or-missing-from-hr/" style="color:inherit;">Missing From Payroll, or Missing From HR</a></h3>
+        <p class="concepts">Uses: <code>FULL JOIN</code> <code>COALESCE</code> <code>IS NULL</code> <code>CASE</code></p>
+        <a href="/app/?challenge=377&amp;src=challenges-case-when" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
@@ -423,7 +429,7 @@
 <!-- related-links:start -->
 <p data-crosslink="related" style="max-width:760px;margin:32px auto;padding:0 20px;font-size:14px;line-height:1.8;color:#94a3b8;">Preparing for an analyst interview: <a href="/sql-interview-questions-data-analyst/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL interview questions for data analysts</a>.</p>
 <!-- related-links:end -->
-<footer class="ft"><p><strong>SQL Quest</strong> — Master SQL through hands-on practice. <a href="/">Home</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a></p><p style="margin-top:8px;font-size:12px;">© 2026 SQL Quest</p><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by Datrick, Inc. · <a href="https://datrick.com/sql-server-to-postgresql-migration" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p></footer>
+<footer class="ft"><p><strong>SQL Quest</strong> — Master SQL through hands-on practice. <a href="/">Home</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a></p><p style="margin-top:8px;font-size:12px;">© 2026 SQL Quest</p><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
   <script defer src="/track.js"></script>
 </body>
 </html>

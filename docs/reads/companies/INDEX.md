@@ -20,7 +20,7 @@ Impressions / clicks: gsc_daily page slice, 28 days to 2026-11-21.
 | company | sector | dossier | confidence of the format | 28-day imp / clk | what is new / older read |
 |---|---|---|---|---|---|
 | Capital One | fintech | **2026-12-02** | high (DA screen = CodeSignal DAA, 6 quiz → 1 SQL → 8 quiz) | 106 / 9 (+ blog 658 / 39; to 11-21) | 12-02: CodeSignal's own DAA papers (Aug 2021 + brief): three parts, standard SQL (MySQL/PostgreSQL/MS SQL), stats items; a first-hand Capital One report (interview Oct 2025) matches item for item. Loop after the screen: data challenge + cases (3 DA reports). DS screen high (3 reports); BA no SQL (3). Help Center 403 to WebFetch. |
-| Revolut | fintech | **2026-11-30** | medium (four-question SQL round); high (a case round follows) | 157 / 21 (to 11-28) | 11-30: aced.io Senior DA (Jul 2026) makes "case after the SQL round" high; **new role variant, medium**: Ops Manager + BizOps take-homes with fraud SQL (PracHub Jul, aced Sep 2026); PracHub's second DA page is R3's round twice. Careers page 403. |
+| Revolut | fintech | **2026-12-08** | medium (four-question SQL round); high (a case round follows); **high** (ops roles: aptitude test first) | 157 / 21 (to 11-28) | 12-08: seven new accounts, no new first-hand DA SQL round — the one DA account with SQL (Oct 2026, relayed from IQ) is R5a's candidate; it adds the timed test's topics (window, aggregation, joins, CTEs). DS: two more pandas-first, no SQL. **New role, low:** DE — Python test, no SQL task. Ops: aptitude test first, now high (3 reports). Sitemap answers HTML; careers 403. |
 | Stripe | fintech | **2026-12-06** | high (live SQL in DS/DA loops; DS take-home; first round no coding) | 69 / 4 | 12-06: four Nov 2026 PracHub accounts (relayed from IQ; may overlap S8–S9): DS general pool names no SQL (low); **new role, low:** Business Partner Analyst — 3–5-day sales take-home (Excel + deck), then an HM round "with a live SQL assessment"; Staff DE loop had no SQL. Postings: 17 of 19 name SQL, **none names a dialect**. Page not contradicted. |
 | Wise | fintech | **2026-12-06** | high (analyst take-home, first-party) | 206 / 53 | 12-06: **Wise's own postings name the warehouse** — "our warehouse is Snowflake" in 3 of 41 open data/analytics postings, Snowflake in 13 (counts file `wise-postings-2026-12-06.md`); page FAQ "no source for what Wise runs internally" is out of date (fix proposed). No data-role candidate report found (PracHub: 5, all engineering). Greenhouse `wise` board is a different company. |
 | JPMorgan | fintech | **2026-11-22** | low (nothing page-ready) | 56 / 3 | Only generic first-party lines; the JPMC application PDF (HireVue / HackerRank) needs a hand read. |
@@ -33,7 +33,7 @@ Impressions / clicks: gsc_daily page slice, 28 days to 2026-11-21.
 | Goldman Sachs | fintech | **2026-11-22** | high for the engineering Analyst track (OA without SQL; SQL inside live mixed rounds); none for data analyst | 5 / 0 | Three readable reports (GfG 2024, GfG campus 2023, lets-code Summer Analyst Jul 2025) agree. All are engineering "Analysts" (the corporate title). No data-analyst report could be read (IQ, Dataford, AmbitionBox, naukri refused). goldmansachs.com still 403. |
 | Morgan Stanley | fintech | **2026-11-22** | low (nothing page-ready) | 49 / 2 | Only opened SQL-test report: GfG DE 2021 (2 h HackerRank with an SQL section). First-party: video interviews in screening, interview types generic. DA reports are Glassdoor/IQ, unreadable. |
 | Bloomberg | fintech | **2026-11-23** | low (data roles thinly reported) | 1 / 0 | One DE screen (Jul 2025): 40 min, one SQL (Postgres; string extraction + weekday pivot + ties as a list) + one Python OOD. The page's DA stage rows rest on one guide (OphyAI) that names no sources; two of its six ranked topics came from unopened snippets. bloomberg.com 403. |
-| Amazon | bigtech | **2026-11-30** | first-party (BIE stages, OA, loop) + **high** (3 SQL problems per round; visualisation beside SQL) | 121 / 2 (to 11-28) | 11-30: PracHub BIE screen Aug 2026 (3 SQL: two-key join, WHERE vs ON, window) and BIE onsite Oct 2025 (5 rounds; SQL round of 2: device-overlap shares, hours from in/out events); OA graded by test cases (1 report). |
+| Amazon | bigtech | **2026-12-08** | first-party (BIE stages, OA, loop) + **high** (two or three SQL problems per screen; visualisation beside SQL, 7 reports) | 121 / 2 (to 11-28) | 12-08: **Amazon's own BIE postings name Redshift in 75 of 96** (counts file `amazon-postings-2026-12-08.md`) — page FAQ "no source for what Amazon runs internally" is out of date (fix proposed). Seven relayed BIE reports (IQ via PracHub, Mar 2025 → Jul 2026): OA contents match Amazon's three parts; **medium:** MCQs that ask you to find a query's bug or predict its output; a screen can hold two SQL problems, not three. A1 re-read, unchanged. |
 | Google | bigtech | **2026-11-22** | high (SQL early in analyst-type loops); no dialect | 75 / 2 | SQL sits in the first technical round of Engineering Analyst / product DS / BI analyst loops (3 reports); one 2026 report: five SQL questions per round in a shared Google Doc. Three 2026 DS loops had **no SQL**. "BigQuery" has no opened source. |
 | Meta | bigtech | **2026-11-22** | high (DS screen: SQL + product case); DE count contested | 90 / 7 | First DS sources: 3 reports (Jun 2025, Aug 2025, Sep 2026) — one 45-min screen, 1–2 SQL questions, define the metric first. The page's DE "3 SQL + 2 Python" and "not runnable" are now contested by a 2026 guide (5 + 5, test cases). |
 | Apple | bigtech | **2026-11-23** | medium (DS screen: SQL + Python) | 46 / 5 | Two 2026 DS reports: SQL + a Python task in the technical screen (one live on CoderPad with the HM); HM rounds can be metrics-only. Page's JSON-LD claims "every pattern asked in Apple … interviews" — unsourced. |
@@ -54,7 +54,7 @@ Impressions / clicks: gsc_daily page slice, 28 days to 2026-11-21.
 | Anthropic | ailab | **2026-11-25** | high (DS recruiter screen = why Anthropic); none for a SQL round | 26 / 2 | First-party, dated: take-homes and live interviews without AI unless told (candidate AI guidance, 2025-07-10) — page-ready. 3 DS reports: CodeSignal coding OA (1), conversion rate from a dataset (1), AI-safety round (2); none describes SQL. |
 | Tesla | industrial | **2026-11-23** | low (nothing page-ready) | 74 / 3 | One DA report (Oct 2025): one SQL question (Fibonacci, recursive CTE), then a panel with a 10-min presentation. tesla.com 403, Glassdoor 403, IQ 429. Page meta/hero say what "Tesla screens for" with no source. |
 
-Money-page refresh 2026-11-30 (weekly since 11-25): Monzo (first dossier), Revolut, Amazon. 2026-12-02: Capital One, Snowflake. 2026-12-06: Stripe, Wise (+ a Monzo spot-check: no change). **Next: Revolut, Amazon, Monzo** (all 11-30), then Capital One and Snowflake.
+Money-page refresh 2026-11-30 (weekly since 11-25): Monzo (first dossier), Revolut, Amazon. 2026-12-02: Capital One, Snowflake. 2026-12-06: Stripe, Wise (+ a Monzo spot-check: no change). 2026-12-08: Amazon, Revolut (Monzo spot-checked on 12-06, not repeated). **Next: Capital One and Snowflake** (12-02), then Monzo (11-30), Stripe and Wise (12-06).
 
 Coverage on 2026-11-25: **23 of 34** with a dossier younger than 60 days (second batch: Plaid, Ramp, Morgan Stanley; third: Goldman Sachs, Amazon, Snowflake; fourth: Meta, Google, Shopify, Databricks; fifth: Tesla, TikTok, Apple, Bloomberg; sixth: Netflix, Airbnb, NVIDIA, Anthropic).
 
@@ -85,6 +85,32 @@ re-check monthly.
 7. **Re-tries for batch 4:** datainterview Google DA guide (429 ×2); 1point3acres Shopify and Databricks threads (403) — hand reads more likely to work.
 
 ## Run notes
+
+- **2026-12-08, weekly money-page refresh (Amazon, Revolut).** WebFetch for
+  third-party pages; plain curl GETs of first-party data: Amazon's public
+  job-search JSON (`amazon.jobs/en/search.json`, four requests 1.5 s apart;
+  robots.txt disallows only `/internal`), Revolut's robots.txt and sitemap
+  index. No Apify, no other fetcher.
+  - **Not usable:** `revolut.com/sitemap-index.xml` answers 200 with an HTML
+    page, not XML (robots.txt allows `/sitemap-*.xml`); no Revolut posting
+    count is possible from it. The careers page was not fetched again (403
+    on 11-30).
+  - **Not attempted:** Glassdoor, Blind, Interview Query, 1point3acres,
+    Dataford.
+  - **Worked:** PracHub company and role lists (Revolut page 1 of 14;
+    Amazon BIE 12), nine PracHub report pages, aced.io's Revolut list
+    (filtered, 2 pages; page 1 read) and one report, atoz.amazon (A1),
+    amazon.jobs search JSON.
+  - **PracHub's 12-03/04 batch** relayed a large set of Interview Query
+    accounts across companies (Amazon BIE 7, Revolut 6 opened). They show
+    only a "reported" month and are AI-anonymised. Treat each batch as one
+    family; check whether one is a candidate already counted through the
+    IQ guide (Revolut R14 = R5a).
+  - Lesson: `amazon.jobs/en/search.json` returns each posting's description
+    and both qualification lists — the fastest first-party read for
+    Amazon. Its BIE postings share boilerplate lines (Redshift / Oracle /
+    NoSQL; EC2, DynamoDB, S3, Redshift); count those separately before
+    reading Redshift as "the warehouse".
 
 - **2026-12-06, weekly money-page refresh (Stripe, Wise; Monzo spot-check).**
   WebFetch only for third-party pages; plain curl GETs of first-party

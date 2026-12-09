@@ -84,8 +84,17 @@ export function normalizeCompanyAskRecord(raw) {
  * Only a person whose first solve happens while the flag is on is ever in
  * the test: someone with 40 solves before the flip is never assigned, so the
  * two arms are the same population.
+ *
+ * `suppressed` — the screen asks nothing on this solve (the first-session
+ * tournament's arm B on its ladder: `pathUi.suppressAsks`, where the line is
+ * not rendered). The arm is still assigned, so the denominator is unchanged
+ * and the read splits by `tArm`; but nothing is asked, so no `intake_shown`
+ * is written for a line nobody saw and `asks` is not counted (readiness
+ * walk 2026-12-08: before this, the effect logged the ask and counted it
+ * while the render was suppressed). Arm B's four-question ladder normally
+ * spans solves 1 and 3, so its `ask`-arm people are, in practice, not asked.
  */
-export function companyAskDecision({ flagOn = false, solves = 0, record = null, aid = null, knownCompany = null } = {}) {
+export function companyAskDecision({ flagOn = false, solves = 0, record = null, aid = null, knownCompany = null, suppressed = false } = {}) {
   const none = { assign: false, arm: null, ask: false, askNumber: 0 };
   if (!flagOn) return none;
   const r = normalizeCompanyAskRecord(record);
@@ -98,6 +107,7 @@ export function companyAskDecision({ flagOn = false, solves = 0, record = null, 
   }
   const base = { assign, arm, ask: false, askNumber: 0 };
   if (arm !== 'ask') return base;
+  if (suppressed) return base;
   if (r.answer) return base;
   if (knownCompany) return base;
   if (solves === COMPANY_ASK_SOLVES[0] && r.asks === 0) return { ...base, ask: true, askNumber: 1 };
