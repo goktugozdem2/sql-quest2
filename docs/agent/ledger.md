@@ -27,6 +27,30 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### Interview concepts: the concept warm-ups on demand from the Interview tab (builder 2026-12-09)
+
+- **Claimed** 2026-12-09 · **Shipped** live on merge (no flag: additive,
+  free, below the mock list, so the tab's first screen is unchanged; revert:
+  remove the card block `data-testid="interview-concept-set"` in
+  `src/app.jsx`) · **Read** 2027-01-06 (28 d).
+- **Change** The six concept questions #638 added to the Warm-Up (w131-w136)
+  reached people only when the 10-a-day rotation came round. A card on the
+  Interview tab opens every Warm-Up question tagged `concept: true` in the
+  Warm-Up's own modal and scoring, answer then explanation. Free, not a
+  challenge, outside the 10-solve quota. More questions join by tagging.
+- **Metric** `concept_set_use` (docs/agent/metrics.md).
+- **Baseline** 0 — the events are new; nobody could open these questions on
+  demand before.
+- **Target** 20+ people open the set from the card in 28 days, and half of
+  them answer 3 or more of its questions.
+- **Falsification** (written before the data) fewer than 10 people open it
+  from the card: the card below the mock list is not seen — a move up the
+  tab would change the first screen and goes behind a flag. Openers who
+  answer 0-2 in the majority: the questions, not the door, are the problem;
+  read the per-`qid` correct share first. Under 10 openers is `UNREADABLE`
+  for the second half of the target.
+- **Confound** The Interview tab's own traffic sets the ceiling: read the
+  opener share against `interview_tab_viewed` people, not the raw count.
 ### a page for SQL join interview questions (/sql-join-interview-questions/, builder 2026-12-09)
 
 - **Claimed** 2026-12-09 · **Shipped** on merge (page copy, no flag; revert:

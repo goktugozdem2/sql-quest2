@@ -7111,6 +7111,43 @@ from s;
 Baseline (60 days to 2026-12-08, read-only Supabase MCP): 13 starters,
 **9 activated in 48 h (69%)**; 10 matured, 2 paid on day 7.
 
+## `concept_set_use`
+
+Defined 2026-12-09, in the PR that adds its two events, before any read
+(rule 6b). The "Interview concepts" card on the Interview tab opens the
+Warm-Up questions tagged `concept: true` (w131-w136 at the start: index
+cost, SCAN vs SEARCH, filter before the join, NOT IN with a NULL,
+micro-partition pruning, QUALIFY) on demand; the daily Warm-Up shows them
+only when the rotation comes round. `src/utils/concept-set.js`.
+
+- **Events** (`reason = 'activation_funnel'`, so they carry the shared /app
+  stamps: `aid`, `arrivalSrc`, `landingSrc`, `tz`, `viewport`, `isGuest`,
+  `solvedCount`):
+  - `concept_set_opened {total, answeredBefore, via}` — the set opened in
+    the Warm-Up modal. `total` is the set's size at that moment (it grows
+    when a question is tagged — never compare counts across a change in
+    `total` without saying so), `answeredBefore` how many of it this browser
+    had already got right, `via` `card` (the Interview tab card) or `again`
+    (the done screen's "Go through it again").
+  - `concept_question_answered {qid, correct}` — one pick in the set. A
+    question can be answered again on a later open, so count distinct
+    person-`qid` pairs for reach and rows only for volume.
+- **Definition:** of people (`coalesce(aid, username)`) with an
+  `interview_tab_viewed` in the window, the share with a
+  `concept_set_opened {via: 'card'}`; of those, the share with 3+ distinct
+  `qid` in `concept_question_answered`, and the share of first answers per
+  `qid` that are `correct` (a question nobody gets right, or everybody does,
+  is a content read, not a product one).
+- **Start date:** the deploy of feat/interview-concept-set. Baseline 0: the
+  events did not exist, and warm-up answers in the daily modal are not
+  logged per question, so there is no before.
+- **Traps:** the set shares the Warm-Up's answered record
+  (`sqlquest_warmup_answered`) and its +5 XP on a first right answer — a
+  question answered right in the daily Warm-Up counts in `answeredBefore`
+  and gives no XP in the set. Not a challenge: it never moves
+  `solvedCount`, the free quota or `challenge_solved`. Apply the bot and
+  internal filters (Shared filters).
+
 ## `join_questions_page`
 
 The landing funnel of /sql-join-interview-questions/ (registered 2026-12-09
