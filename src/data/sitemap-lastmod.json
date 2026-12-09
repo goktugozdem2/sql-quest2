@@ -3,8 +3,8 @@
   "updated": "2026-12-09",
   "pages": {
     "/": {
-      "hash": "c1ad543489a3be11",
-      "lastmod": "2026-12-07"
+      "hash": "06109092505b6375",
+      "lastmod": "2026-12-09"
     },
     "/turkce-sql-ogren/": {
       "hash": "2c4140e779d6b431",
@@ -55,8 +55,8 @@
       "lastmod": "2026-12-04"
     },
     "/capital-one-sql-interview/": {
-      "hash": "51012015be0632e7",
-      "lastmod": "2026-12-01"
+      "hash": "b35f1b38a05578b1",
+      "lastmod": "2026-12-09"
     },
     "/wise-sql-interview/": {
       "hash": "d8e4b9c36c561b26",
@@ -147,8 +147,8 @@
       "lastmod": "2026-11-29"
     },
     "/sql-interview-prep/": {
-      "hash": "569beb6602a0e4fc",
-      "lastmod": "2026-12-04"
+      "hash": "27ad48777a591fcf",
+      "lastmod": "2026-12-09"
     },
     "/learn-sql/": {
       "hash": "9e0d6ae6c5d89f78",
@@ -167,8 +167,8 @@
       "lastmod": "2026-12-04"
     },
     "/learn-sql-for-beginners/": {
-      "hash": "52a2a8620b7ace1a",
-      "lastmod": "2026-12-01"
+      "hash": "dd4fa544022af696",
+      "lastmod": "2026-12-09"
     },
     "/sql-find-duplicates/": {
       "hash": "6f1127731e9333f0",
@@ -179,19 +179,19 @@
       "lastmod": "2026-11-29"
     },
     "/sql-interview-questions-data-analyst/": {
-      "hash": "f4efa9c9df6cd6a6",
-      "lastmod": "2026-11-29"
+      "hash": "1e0ea4ba146117fd",
+      "lastmod": "2026-12-09"
     },
     "/sql-exercises/": {
-      "hash": "c68f94d4db30f553",
+      "hash": "74b3a2968152c994",
       "lastmod": "2026-12-09"
     },
     "/after-the-sql-course/": {
-      "hash": "fdb7a2516daa2610",
-      "lastmod": "2026-11-27"
+      "hash": "e7d826ae94095a43",
+      "lastmod": "2026-12-09"
     },
     "/after-bootcamp/": {
-      "hash": "3172017cb82f99a5",
+      "hash": "73302d7f394a6960",
       "lastmod": "2026-12-09"
     },
     "/sql-for-the-ai-era/": {
@@ -1862,20 +1862,24 @@
       "hash": "f33dbc6b6062f594",
       "lastmod": "2026-11-27"
     },
-    "/sql-join-interview-questions/": {
-      "hash": "00a89a42f796e1d3",
-      "lastmod": "2026-12-09"
-    },
-    "/sql-debugging-practice/": {
-      "hash": "b20588aea40ffb90",
+    "/sql-interview-prep-plan/": {
+      "hash": "94bf8a82573f428a",
       "lastmod": "2026-11-27"
     },
     "/sql-mock-interview/": {
       "hash": "e956d318c370d253",
       "lastmod": "2026-12-04"
     },
-    "/sql-interview-prep-plan/": {
-      "hash": "94bf8a82573f428a",
+    "/sql-join-interview-questions/": {
+      "hash": "00a89a42f796e1d3",
+      "lastmod": "2026-12-09"
+    },
+    "/data-analyst-roadmap/": {
+      "hash": "33fa2d26041005f7",
+      "lastmod": "2026-12-09"
+    },
+    "/sql-debugging-practice/": {
+      "hash": "b20588aea40ffb90",
       "lastmod": "2026-11-27"
     }
   }

@@ -7226,6 +7226,101 @@ FROM step GROUP BY page ORDER BY page;
 - Keep the challenge id list equal to `JQ_CHALLENGES`; if the page's cards
   change, the list changes with them and the claim says so.
 
+## `roadmap_page`
+
+The landing funnel of /data-analyst-roadmap/ (registered 2026-12-10 with the
+page; ledger "a data analyst roadmap that ends at the interview"), and its
+money read against the company pages — the second opinion's test from the
+2026-12-09 design doc ("a roadmap attracts people with no date, who don't
+pay"). A funnel of **people** (`aid`), each step a subset of the landing,
+every step within 7 days of it:
+
+1. **landed**: the person's first `landing_engaged` on the page in the window
+   (`page` = `data-analyst-roadmap`; `track.js` derives it from the path).
+   `landing_engaged`, not `landing_view`, so a renderer that never touches
+   the page is not a person (`landing_people`);
+2. **app open**: an `app_opened` by the same `aid` after the landing. Door
+   split beside it: `arrivalSrc = 'roadmap'` (the page's own links) vs
+   anything else;
+3. **first run**: a `challenge_first_run` (any challenge) after the landing,
+   counted among the app openers;
+4. **readiness start**: a `readiness_started` by the same `aid` after the
+   landing. **Not** a subset of step 3: the page links the readiness test
+   directly (`cta_roadmap_readiness`, `cta_roadmap_readiness_box`), so a
+   person can start it without opening the app. Reported beside the
+   app-open → first-run chain, never multiplied into it.
+
+The click half rides beside it: `cta_roadmap_practice`,
+`cta_roadmap_stage_app {stage}`, `cta_roadmap_app`, `cta_roadmap_readiness*`
+per landing person, so a stage that sends nobody is visible.
+
+Excluded on top of the shared filters: any aid with `metadata.bot`, internal
+browsers (the `internal` CTE of `landing_click_through`), and the rendering
+crawler fingerprints of the shared traps. The search half is
+`gsc_page_clicks` on `https://sqlquest.app/data-analyst-roadmap/` (page
+slice), and the assistant half is `ai:*` `landingSrc` on the landing row
+(Gemini strips everything; read it as a floor).
+
+```sql
+-- :d = deploy date; window :d .. :until (:until at most today - 7 days for a full 7-day tail)
+WITH ev AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid'  AS aid, event, created_at,
+         ((metadata #>> '{}')::jsonb)          AS m
+  FROM pro_events
+  WHERE event IN ('landing_engaged', 'app_opened', 'challenge_first_run', 'readiness_started')
+    AND created_at >= :d AND created_at < :until + interval '7 days'
+    AND <shared filters>
+    AND coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+),
+landed AS (
+  SELECT aid, min(created_at) AS at,
+         bool_or(m->>'landingSrc' LIKE 'ai:%') AS from_ai
+  FROM ev
+  WHERE event = 'landing_engaged' AND aid IS NOT NULL
+    AND m->>'page' = 'data-analyst-roadmap'
+    AND created_at < :until
+  GROUP BY 1
+),
+step AS (
+  SELECT l.aid, l.from_ai,
+    bool_or(e.event = 'app_opened')                                     AS opened,
+    bool_or(e.event = 'app_opened' AND e.m->>'arrivalSrc' = 'roadmap')  AS opened_from_page,
+    bool_or(e.event = 'challenge_first_run')                            AS ran,
+    bool_or(e.event = 'readiness_started')                              AS readiness
+  FROM landed l
+  LEFT JOIN ev e ON e.aid = l.aid AND e.created_at >= l.at AND e.created_at < l.at + interval '7 days'
+  GROUP BY 1, 2
+)
+SELECT count(*)                                   AS landed,
+       count(*) FILTER (WHERE from_ai)            AS landed_from_ai,
+       count(*) FILTER (WHERE opened)             AS app_open,
+       count(*) FILTER (WHERE opened_from_page)   AS app_open_via_page_link,
+       count(*) FILTER (WHERE opened AND ran)     AS first_run,
+       count(*) FILTER (WHERE readiness)          AS readiness_start,
+       round(100.0 * count(*) FILTER (WHERE opened) / nullif(count(*), 0), 0) AS app_open_pct
+FROM step;
+```
+
+**The money read (the second opinion's test).** From `content_funnel`
+(28- and 60-day rows; per-page numbers go by mail only, never into a commit):
+`trial_or_purchase` per 1,000 `landing_people` on `data-analyst-roadmap`
+against the same ratio pooled over every company page (`page LIKE
+'%-sql-interview'`), summed counts first, ratio second — never an average of
+per-page ratios. The ledger records the verdict and which side of the line
+the roadmap fell, not the per-page counts.
+
+- **Under 10 landers the rates are not read** (report the counts, verdict
+  UNREADABLE for every rate). Under 1,000 landers the money ratio is a count
+  of trials and purchases (0, 1, 2 …) beside the company pages' ratio, read
+  as "any or none", never as a rate.
+- `app_opened` fires once per browser per UTC day: a person who had the app
+  open that day and then reads the page shows no app open. Read
+  `app_open_via_page_link` beside it.
+- `content_funnel` credits the first page landed on inside the window; a
+  person who landed on a company page first and the roadmap second is the
+  company page's. That favours the company pages in the money comparison,
+  which is the conservative direction for this claim.
+
 ## `phone_loop`
 
 Defined 2026-12-10, in the PR that adds its events, before any read (rule
