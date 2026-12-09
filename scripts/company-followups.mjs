@@ -37,8 +37,19 @@ export const FOLLOWUPS = {
     name: 'Stripe',
     src: 'company-stripe',
     dataset: 'finans_fraud',
-    dataLabel: 'our card ledger sample data (accounts, merchants, transactions, chargebacks)',
+    dataLabel: 'our sample data: a merchant payments ledger (charges, refunds, disputes, fees, payouts) for the Stripe set\'s own questions, and a card ledger (accounts, merchants, transactions, chargebacks) for the rest',
     groups: [
+      // 2026-12-09 (C5): the twelve questions written for the Stripe set
+      // (360-371, `stripeInterviewSet`, on finans_payments) lead the block.
+      // Before this only 360 had an app link on the page; the other eleven sat
+      // in the grey question-page list. Order = the set view's own order
+      // (facts().ordered), so the first three are the set's free three
+      // (tests/company-followups.test.js binds both).
+      {
+        label: 'Written for the Stripe set',
+        ids: [360, 361, 362, 363, 364, 365, 370, 371, 366, 367, 368, 369],
+        note: 'twelve questions on our merchant payments ledger: approvals and declines, disputes, refunds, fees and payouts. The first three are the ones free to try in the Stripe set view.',
+      },
       { label: 'Merchants', ids: [286, 276, 292, 293, 279] },
       { label: 'Disputes and chargebacks', ids: [280, 287, 290, 291, 298, 274] },
       {
