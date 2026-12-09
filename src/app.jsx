@@ -39,6 +39,7 @@ import { companySetMatch } from './utils/company-set-match.js';
 import { buildPracticePlan, PLAN_MIN_SOLVES_FOR_SKILLS } from './utils/practice-plan.js';
 import { FIRST_SCREEN_STORAGE_KEY, firstScreenDecision } from './utils/first-screen.js';
 import { MOBILE_RUN_BAR_STORAGE_KEY, MOBILE_RUN_BAR_TEST_ID, isNarrowTouch, isShortViewport, mobileRunBarDecision, runBarLabel, keyboardOffset } from './utils/mobile-run-bar.js';
+import { PHONE_LOOP_FLAG, PHONE_LOOP_SRC, PHONE_LOOP_GLOBAL, phoneLoopSurface } from './utils/phone-loop-gate.js';
 
 import { MOBILE_ONE_LAYER_STORAGE_KEY, MOBILE_ONE_LAYER_TEST_ID, ONE_LAYER_EXTRAS, isNarrowTouch as oneLayerNarrowTouch, mobileOneLayerDecision, oneLayerPick, oneLayerRelease } from './utils/mobile-one-layer.js';
 import { INTAKE_KEY, INTAKE_GOALS, INTAKE_ROLES, INTAKE_STEPS, INTAKE_COMPANIES, INTAKE_LEVELS, intakeStepsFor, intakeGoalFor, intakeGoalForIntent, nextIntakeStep, isIntakeStepRequired, isIntakeLevel, isValidIntakeDate, buildIntakeRecord, isIntakeComplete, readIntakeRecord, intakeEventPayload, newCoachGoalState, shouldShowIntake } from './utils/onboarding-intake.js';
@@ -65,7 +66,7 @@ import { shouldEmitLockEvent, lockEventKey } from './utils/lock-events.js';
 import { shouldAskForReview, enabledReviewPlatforms, REVIEW_ASK_REASONS } from './utils/review-ask.js';
 import { milestoneCompanyCopy, milestoneCompanyEventMeta } from './utils/milestone-company-copy.js';
 import { eligibleTargets, findTarget, planTargets, findPlanTarget, companyReadiness, planToDate, daysUntil, readinessBucket, MIN_EVIDENCE_SOLVES, MIN_TAGGED_CHALLENGES, PREP_PLAN_STATUS, TARGET_KIND } from './utils/interview-prep.js';
-import { archetypeForCompany } from './data/interview-archetypes.js';
+import { archetypeForCompany, SIGNED_INTERVIEW_ARCHETYPES } from './data/interview-archetypes.js';
 import { getPrimarySkeleton, getAllSkeletons } from './utils/skeletons.js';
 import { diagnoseResult, diagnosisShort, primaryHint, rowDiffSummary } from './utils/diagnose.js';
 import { formatSqlForDisplay } from './utils/sql-format.js';
@@ -1399,6 +1400,10 @@ const loadAdminPanel = followUpsLoader({ src: '/admin-panel.js', name: 'SQLQuest
 // Interview concepts (public/concept-set.js, src/concept-set/entry.jsx):
 // injected the first time the Interview tab opens — the same loader.
 const loadConceptSet = followUpsLoader({ src: '/concept-set.js', name: 'SQLQuestConceptSet' });
+// The phone practice loop (public/phone-loop.js, src/phone-loop/entry.jsx,
+// flag `phoneQuickLoop`): injected only when phoneLoopSurface says a phone
+// shows its card — the same loader.
+const loadPhoneLoop = followUpsLoader({ src: PHONE_LOOP_SRC, name: PHONE_LOOP_GLOBAL });
 
 const getFoundationPracticeExercises = (lessonId) => FOUNDATION_PRACTICE_BY_LESSON[String(lessonId)] || [];
 
@@ -26657,6 +26662,52 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     if (trialStart) trackActivationEvent('trial_start_card_shown', trialStart.meta, { onceKey: `trial_start_card_shown_${new Date().toISOString().slice(0, 10)}` });
   }, [!!trialStart]);
 
+  // The phone practice loop — "5-minute SQL, no typing" (`phoneQuickLoop`,
+  // dark, 2026-12-10). On a phone (under 768 wide) the Coach and the
+  // challenge list carry one card; it opens five tap-only items made from the
+  // bank. The card, the screens and the generator are public/phone-loop.js,
+  // injected only here (src/utils/phone-loop-gate.js). A loop answer is NOT
+  // a solve: nothing below touches solvedChallenges, attempts, XP, the
+  // streak or the free quota. Each item's queries run on a Database of their
+  // own per dataset (ticketDbFor), never the shared `db`. Hooks above the
+  // early returns; guards tests/phone-loop.test.js.
+  const [phoneLoop, setPhoneLoop] = useState(null);
+  const [, setPhoneLoopTick] = useState(0);
+  const phoneLoopWhere = phoneLoopSurface({
+    flagOn: ftbFlag(PHONE_LOOP_FLAG) && !tournamentSupersedesNow(),
+    width: window.innerWidth, activeTab, practiceSubTab, inChallenge: !!currentChallenge,
+  });
+  useEffect(() => {
+    if (phoneLoopWhere) loadPhoneLoop().then(() => setPhoneLoopTick(n => n + 1), () => {});
+  }, [!!phoneLoopWhere]);
+  const phoneLoopApi = (phoneLoopWhere || phoneLoop) ? (window[PHONE_LOOP_GLOBAL] || null) : null;
+  const phoneLoopShownRef = useRef(null);
+  useEffect(() => {
+    if (!phoneLoopWhere || !phoneLoopApi || phoneLoopShownRef.current === phoneLoopWhere) return;
+    phoneLoopShownRef.current = phoneLoopWhere;
+    trackActivationEvent(phoneLoopApi.EVENTS.shown, { surface: phoneLoopWhere });
+  }, [phoneLoopWhere, !!phoneLoopApi]);
+  const phoneLoopQuery = (dataset) => {
+    const pdb = ticketDbFor(dataset);
+    if (!pdb) return null;
+    return (sql) => { const res = pdb.exec(sql); const last = res[res.length - 1]; return last ? { columns: last.columns, rows: last.values } : { columns: [], rows: [] }; };
+  };
+  const openPhoneLoop = (via) => {
+    const st = phoneLoopApi && phoneLoopApi.open({
+      bank: window.challengesData || challenges, datasets: publicDatasets, order: SQL_ROADMAP_CHALLENGE_ORDER,
+      solved: solvedChallenges, concepts: warmUpQuestions, mocks: mockInterviews, runQueryFor: phoneLoopQuery, track: trackActivationEvent,
+      excludeDatasets: SIGNED_INTERVIEW_ARCHETYPES.map(a => a.dataset),
+    }, via);
+    if (st) setPhoneLoop(st);
+  };
+  const phoneLoopTryHere = () => {
+    setPhoneLoop(null);
+    const ch = pickNextChallenge(window.challengesData || challenges, c => !solvedChallenges.has(c.id) && (isPro || c.difficulty !== 'Hard'));
+    setActiveTab('quests');
+    setPracticeSubTab('challenges');
+    if (ch) setTimeout(() => openChallenge(ch), 50);
+  };
+
   // The last 48 hours of a Stripe trial (M-10, 2026-11-22): the date, the
   // price that follows (planPrices — never a literal) and what Pro still
   // holds, on the Coach and the challenge list, with "Manage plan". Pure
@@ -35580,6 +35631,10 @@ RULES:
             information, not an ask. */}
         {/* The trial start card (`trialStartCard`, dark): public/trial-start.js. */}
         {trialStart && window.SQLQuestTrialStart.card(React.createElement, trialStart)}
+
+        {/* The phone practice loop (`phoneQuickLoop`, dark): public/phone-loop.js. */}
+        {phoneLoopApi && phoneLoopWhere && !phoneLoop && phoneLoopApi.card(React.createElement, { lang, surface: phoneLoopWhere, onOpen: () => openPhoneLoop('card') })}
+        {phoneLoopApi && phoneLoop && phoneLoopApi.view(React.createElement, { state: phoneLoop, lang, setState: setPhoneLoop, track: trackActivationEvent, onTryHere: phoneLoopTryHere, onAgain: () => openPhoneLoop('again'), onClose: () => setPhoneLoop(null) })}
 
         {trialEndingOnSurface && (
           <div data-testid="trial-ending-line" className="mb-3 rounded-lg px-4 py-3 text-sm flex flex-wrap items-center gap-x-3 gap-y-1" style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}>

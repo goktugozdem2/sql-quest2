@@ -7225,3 +7225,91 @@ FROM step GROUP BY page ORDER BY page;
   under-counts both pages the same way; it is why the read is a comparison.
 - Keep the challenge id list equal to `JQ_CHALLENGES`; if the page's cards
   change, the list changes with them and the claim says so.
+
+## `phone_loop`
+
+Defined 2026-12-10, in the PR that adds its events, before any read (rule
+6b). The phone practice loop (flag `phoneQuickLoop`, dark; ledger "a phone
+practice loop with no typing"): on a phone, a card on the Coach and the
+challenge list opens five tap-only items generated from the bank.
+`src/utils/phone-loop.js`.
+
+- **Events** (`reason = 'activation_funnel'`, so they carry the shared /app
+  stamps: `aid`, `arrivalSrc`, `landingSrc`, `tz`, `viewport`, `isGuest`,
+  `solvedCount`, `tArm`):
+  - `phone_loop_card_shown {surface}` — the card rendered, once per page
+    session per surface (`coach` | `list`). The denominator of the door.
+  - `phone_loop_started {via, items, kinds, challengeIds}` — a loop built
+    and opened; `via` `card` | `again`.
+  - `phone_loop_answered {kind, correct, position, challengeId, qid, skill,
+    variantKind}` — one tap; `kind` `pick_query` | `row_count` | `spot_bug` |
+    `concept`; `variantKind` names the mistake picked on a wrong answer.
+    Never the query or the option text.
+  - `phone_loop_finished {score, total, weakestSkill}` — the fifth item
+    answered and "See my score" pressed.
+  - `phone_loop_cta {choice, score, …}` — `laptop` (with `how`: `share` |
+    `copy` | `shown` | `cancelled`, and `challengeId`), `try_here`, `again`,
+    `close` (with `at`: the item number, or `end`).
+- **Primary: first-session graded interaction, new phone openers.**
+  People (`aid`) whose FIRST `app_opened` is on a `mobile:` viewport with
+  `returning` false, no `uaBot` / `wd` / `bot`, and not the `langs = 2`
+  no-`landingSrc` crawler, shared filters applied; the share with at least
+  one graded event in the first session (events of that `aid` from the first
+  `app_opened` on, a gap over 30 minutes ends the session). Graded events:
+  `challenge_solved`, `challenge_error_pattern`, `challenge_errored`,
+  `placement_completed`, `quiz_answered`, `concept_question_answered`,
+  `daily_challenge_solved`, `followup_submitted` and, from the flip,
+  `phone_loop_answered`. Baseline 2026-11-12 → 12-09: **30 / 110 = 27.3%**.
+- **Guardrail: first-session `challenge_solved`, same population.** Baseline
+  **20 / 110 = 18.2%**.
+- **Secondary (the door):** `phone_loop_card_shown` people → `started` →
+  5 answered (`finished`) → each `cta` choice; and of `try_here` clickers the
+  share with a `challenge_first_run` in the same session.
+
+```sql
+-- :from / :until = the window of FIRST app opens; events read to :until + 1 day
+WITH ev AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid' AS aid, event, created_at, ((metadata #>> '{}')::jsonb) AS m
+  FROM pro_events
+  WHERE created_at >= :from - interval '1 day' AND created_at < :until + interval '1 day'
+    AND username !~* '^(test|demo|admin|qa)[0-9]*$' AND username <> 'sqlquest' AND username NOT ILIKE '%fabletest%'
+    AND username NOT ILIKE 'linktest%' AND username NOT ILIKE 'internalroutine%' AND username <> 'elena'
+),
+first_open AS (SELECT DISTINCT ON (aid) aid, created_at AS at, m FROM ev WHERE event = 'app_opened' AND aid IS NOT NULL ORDER BY aid, created_at),
+openers AS (
+  SELECT aid, at FROM first_open
+  WHERE at >= :from AND at < :until AND m->>'viewport' LIKE 'mobile:%' AND coalesce(m->>'returning','false') = 'false'
+    AND coalesce(m->>'uaBot','false') <> 'true' AND coalesce(m->>'wd','false') <> 'true' AND coalesce(m->>'bot','false') <> 'true'
+    AND NOT (coalesce(m->>'langs','') = '2' AND m->>'landingSrc' IS NULL)
+    AND NOT EXISTS (SELECT 1 FROM pro_events p WHERE ((p.metadata #>> '{}')::jsonb)->>'aid' = first_open.aid
+                    AND p.event = 'app_opened' AND p.created_at < :from - interval '1 day' AND p.created_at > '2026-07-01')
+),
+gaps AS (
+  SELECT e.aid, e.event, e.created_at,
+    CASE WHEN e.created_at - lag(e.created_at) OVER (PARTITION BY e.aid ORDER BY e.created_at) > interval '30 minutes' THEN 1 ELSE 0 END AS brk
+  FROM ev e JOIN openers o ON o.aid = e.aid AND e.created_at >= o.at
+),
+sess AS (SELECT *, sum(brk) OVER (PARTITION BY aid ORDER BY created_at) AS s FROM gaps),
+per AS (
+  SELECT aid,
+    bool_or(s = 0 AND event IN ('challenge_solved','challenge_error_pattern','challenge_errored','placement_completed','quiz_answered',
+                                'concept_question_answered','daily_challenge_solved','followup_submitted','phone_loop_answered')) AS graded,
+    bool_or(s = 0 AND event = 'challenge_solved') AS solved,
+    bool_or(s = 0 AND event = 'phone_loop_started') AS looped
+  FROM sess GROUP BY 1
+)
+SELECT count(*) AS openers,
+  count(*) FILTER (WHERE graded) AS graded, round(100.0 * count(*) FILTER (WHERE graded) / nullif(count(*), 0), 1) AS graded_pct,
+  count(*) FILTER (WHERE solved) AS solved, round(100.0 * count(*) FILTER (WHERE solved) / nullif(count(*), 0), 1) AS solved_pct,
+  count(*) FILTER (WHERE looped) AS started_a_loop
+FROM per;
+```
+
+- **Start date:** the merge of the flip PR (flag-queue row 31), never the
+  build PR: dark, the events cannot fire. Before/after, not an A/B.
+- **Traps:** the window of first opens must end at least one day before the
+  read (a session still open is not over). A loop answer is not a solve: it
+  never moves `solvedCount`, `challenge_solved` or the free quota, so read
+  the guardrail on `challenge_solved` only. The card yields to a built
+  tournament challenger (`tournamentSupersedesNow()`), so split by `tArm`
+  when the tournament is live. A tablet (768–1023) never sees the card.
