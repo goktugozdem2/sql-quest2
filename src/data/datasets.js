@@ -1319,5 +1319,155 @@ window.publicDatasetsData = {
       "SELECT customers.name, COUNT(orders.order_id) as order_count, SUM(orders.total) as total_spent FROM customers LEFT JOIN orders ON customers.customer_id = orders.customer_id GROUP BY customers.name",
       "SELECT category, COUNT(*) as count, SUM(total) as revenue FROM orders GROUP BY category ORDER BY revenue DESC",
     ]
+  },
+  // A small HR + projects dataset (2026-12-09) for the joins-and-records
+  // pack, challenges 372-379: RIGHT and FULL OUTER JOIN, the anti-join and
+  // its NOT IN + NULL trap, many-to-many assignments, a payroll feed whose
+  // resent rows duplicate a business key (join fan-out), and salary_history,
+  // a slowly-changing table with valid_from / valid_to (valid_to is the first
+  // day the row no longer applies; NULL = current). Hand-written, fixed rows.
+  // Table names are unique across every dataset on purpose: `employees` is
+  // borrowed by challenge 27 and lives in the employees dataset, and a second
+  // provider would make that borrow ambiguous (tests/challenge-datasets.test.js).
+  // Every numeric column has a non-NULL value in its first row, because the
+  // app types a column from its first row (app.jsx loadDataset).
+  hr_projects: {
+    name: "HR & Projects",
+    icon: "Users",
+    description: "16 staff in 5 departments, 7 projects, many-to-many assignments, a payroll feed and salary history",
+    source: "Sample HR Data",
+    tables: {
+      departments: {
+        columns: ["dept_id", "dept_name", "location"],
+        data: [
+          [1,"Data","London"],
+          [2,"Engineering","Berlin"],
+          [3,"Finance","London"],
+          [4,"Sales","New York"],
+          [5,"Legal","New York"]
+        ]
+      },
+      staff: {
+        columns: ["staff_id", "full_name", "dept_id", "manager_id", "salary", "hire_date"],
+        data: [
+          [1,"Maya Chen",1,2,72000,"2021-03-01"],
+          [2,"Omar Haddad",1,15,98000,"2019-06-10"],
+          [3,"Lena Fischer",1,2,64000,"2022-09-12"],
+          [4,"Tom Baker",1,2,81000,"2020-01-20"],
+          [5,"Priya Nair",2,6,88000,"2021-11-01"],
+          [6,"Jonas Weber",2,15,115000,"2018-04-03"],
+          [7,"Sara Rossi",2,6,92000,"2020-07-15"],
+          [8,"Ken Ito",2,6,70000,"2023-02-06"],
+          [9,"Ana Souza",2,6,79000,"2022-05-23"],
+          [10,"David Kim",3,15,105000,"2017-10-02"],
+          [11,"Grace Obi",3,10,61000,"2023-08-14"],
+          [12,"Luis Ortega",4,15,99000,"2019-02-11"],
+          [13,"Emma Novak",4,12,58000,"2022-03-07"],
+          [14,"Ravi Shah",4,12,66000,"2021-06-28"],
+          [15,"Claire Dubois",3,null,140000,"2016-01-04"],
+          [16,"Noah Brown",4,12,54000,"2024-11-18"]
+        ]
+      },
+      projects: {
+        columns: ["project_id", "project_name", "dept_id", "is_active", "start_date", "end_date"],
+        data: [
+          [1,"Churn Model",1,1,"2024-01-08",null],
+          [2,"Warehouse Migration",2,1,"2023-09-01",null],
+          [3,"Billing Revamp",2,0,"2022-02-14","2023-06-30"],
+          [4,"Quarterly Forecast",3,1,"2024-04-01",null],
+          [5,"Partner Portal",4,0,"2023-01-09","2024-02-29"],
+          [6,"Pricing Dashboard",1,1,"2024-06-03",null],
+          [7,"Audit Readiness",3,0,"2023-03-01","2023-12-15"]
+        ]
+      },
+      assignments: {
+        columns: ["staff_id", "project_id", "role", "hours_per_week"],
+        data: [
+          [1,1,"Analyst",20],
+          [1,6,"Analyst",15],
+          [2,1,"Lead",5],
+          [2,2,"Sponsor",2],
+          [2,6,"Lead",5],
+          [3,6,"Analyst",30],
+          [3,6,"QA",5],
+          [4,3,"Analyst",10],
+          [5,2,"Engineer",30],
+          [6,2,"Lead",10],
+          [7,2,"Engineer",25],
+          [7,3,"Engineer",10],
+          [8,3,"Engineer",20],
+          [9,5,"Engineer",30],
+          [10,4,"Lead",10],
+          [10,7,"Lead",5],
+          [11,4,"Analyst",30],
+          [12,5,"Lead",5],
+          [13,5,"Sales Rep",10],
+          [null,1,"Analyst (open role)",20]
+        ]
+      },
+      payroll_feed: {
+        columns: ["staff_id", "full_name", "monthly_pay", "pay_month"],
+        data: [
+          [1,"Maya Chen",6000,"2024-11"],
+          [2,"Omar Haddad",8167,"2024-11"],
+          [3,"Lena Fischer",5333,"2024-11"],
+          [4,"Tom Baker",6750,"2024-11"],
+          [5,"Priya Nair",7333,"2024-11"],
+          [6,"Jonas Weber",9583,"2024-11"],
+          [7,"Sara Rossi",7667,"2024-11"],
+          [8,"Ken Ito",5833,"2024-11"],
+          [9,"Ana Souza",6583,"2024-11"],
+          [10,"David Kim",8750,"2024-11"],
+          [11,"Grace Obi",5083,"2024-11"],
+          [12,"Luis Ortega",8250,"2024-11"],
+          [13,"Emma Novak",4833,"2024-11"],
+          [14,"Ravi Shah",5500,"2024-11"],
+          [17,"Ivan Petrov",6333,"2024-11"],
+          [3,"Lena Fischer",5333,"2024-11"],
+          [7,"Sara Rossi",7667,"2024-11"],
+          [12,"Luis Ortega",8250,"2024-11"]
+        ]
+      },
+      salary_history: {
+        columns: ["staff_id", "title", "salary", "valid_from", "valid_to"],
+        data: [
+          [1,"Junior Analyst",58000,"2021-03-01","2022-07-01"],
+          [1,"Analyst",66000,"2022-07-01","2024-07-01"],
+          [1,"Analyst",72000,"2024-07-01",null],
+          [2,"Analytics Lead",88000,"2019-06-10","2023-01-01"],
+          [2,"Head of Data",98000,"2023-01-01",null],
+          [3,"Analyst",60000,"2022-09-12","2024-10-01"],
+          [3,"Analyst",64000,"2024-10-01",null],
+          [4,"Analyst",70000,"2020-01-20","2022-04-01"],
+          [4,"Senior Analyst",81000,"2022-04-01",null],
+          [5,"Engineer",82000,"2021-11-01","2024-03-01"],
+          [5,"Engineer",88000,"2024-03-01",null],
+          [6,"Head of Engineering",115000,"2018-04-03",null],
+          [7,"Engineer",84000,"2020-07-15","2023-07-01"],
+          [7,"Senior Engineer",92000,"2023-07-01",null],
+          [8,"Engineer",66000,"2023-02-06","2024-09-01"],
+          [8,"Engineer",70000,"2024-09-01",null],
+          [9,"Engineer",74000,"2022-05-23","2024-07-01"],
+          [9,"Engineer",79000,"2024-07-01",null],
+          [10,"Finance Manager",96000,"2017-10-02","2021-01-01"],
+          [10,"Head of Finance",105000,"2021-01-01",null],
+          [11,"Accountant",61000,"2023-08-14",null],
+          [12,"Head of Sales",99000,"2019-02-11",null],
+          [13,"Sales Rep",58000,"2022-03-07",null],
+          [14,"Sales Rep",60000,"2021-06-28","2024-01-01"],
+          [14,"Account Manager",66000,"2024-01-01",null],
+          [15,"COO",140000,"2016-01-04",null],
+          [16,"Sales Rep",54000,"2024-11-18",null],
+          [17,"Engineer",76000,"2021-02-01","2024-10-01"],
+          [18,"Analyst",62000,"2022-01-10","2023-06-01"],
+          [18,"Analyst",65000,"2023-06-01","2024-04-01"]
+        ]
+      }
+    },
+    sampleQueries: [
+      "SELECT * FROM staff",
+      "SELECT s.full_name, p.project_name, a.role FROM assignments a JOIN staff s ON s.staff_id = a.staff_id JOIN projects p ON p.project_id = a.project_id",
+      "SELECT * FROM salary_history WHERE staff_id = 1 ORDER BY valid_from",
+    ]
   }
 };

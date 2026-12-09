@@ -27,6 +27,47 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### Joins and records pack: hr_projects, challenges 372-379, warm-ups w131-w136 (builder 2026-12-09)
+
+- **Claimed** 2026-12-09 · **Shipped** on merge (no flag; revert: drop ids
+  372-379 from `src/data/challenges.js`, `hr_projects` from
+  `src/data/datasets.js`, w131-w136 from `src/data/warm-up-questions.js`,
+  then `npm run build`) · **Read** 2027-01-06 (28 d).
+- **Change** A gap audit of the bank on 2026-12-09 against common
+  analyst-screen topics found no RIGHT JOIN and no FULL OUTER JOIN in any solution, thin many-to-many
+  practice, no "how many rows will this join return" question, no slowly-
+  changing table, and no concept questions on indexes, plans, filtering early
+  or micro-partition pruning. New dataset `hr_projects` (departments, staff,
+  projects, assignments, a payroll feed with three resent rows, a
+  salary_history table with valid_from / valid_to) and eight cards: 372 RIGHT
+  JOIN (Easy), 373 more than one project (Easy), 374 the anti-join with the
+  NOT IN + NULL trap (Medium), 375 above the department average (Medium), 376
+  the join row count under duplicate keys (Medium), 377 FULL OUTER JOIN
+  reconciliation (Medium), 378 latest row per person incl. leavers (Medium),
+  379 as-of lookup on the history table (Hard, Pro). Six concept warm-ups
+  (w131-w136) and a QUALIFY row in the app's dialect table. To fit the
+  data.js budget, the never-read `days` list of `window.thirtyDayChallenge`
+  came out (~14 kB gz; `tests/thirty-day-data.test.js`).
+- **Metric** `challenge_solve_through` (docs/agent/metrics.md) per card, read
+  within its band (Easy for 372-373, Medium for 374-378, Hard for 379).
+- **Baseline** Not readable from this session. The read takes it in the same
+  window: the median solve-through of every Easy, Medium and Hard card with
+  10+ openers, 2026-12-10 → 2027-01-06, same shared filters.
+- **Target** 374-378 pooled within 5 points of the Medium median or above;
+  372-373 within 5 points of the Easy median; 379 within 10 points of the
+  Hard median.
+- **Falsification** (written before the data) 374-378 pooled more than 10
+  points under the Medium median, or any card with 10+ openers under 40%:
+  read its `challenge_errored` rows and its wrong submits first (a FULL OUTER
+  JOIN or RIGHT JOIN syntax error means an engine older than 3.39 somewhere,
+  which is tooling, not content). Fewer than 10 openers on a card is
+  `UNREADABLE` for that card; under 30 pooled openers on 374-378 the claim is
+  `UNREADABLE`.
+- **Confound** The cards join the joins, aggregation, subqueries, CTE,
+  window-functions, NULL-handling, CASE WHEN and date-functions topic pages,
+  so they get those pages' openers; read the door beside the rate. Warm-ups
+  rotate ten a day over 136 questions, so w131-w136 are not read here.
+
 ### the trial start card: "Your trial: start here" until 3 solves (`trialStartCard`, builder 2026-12-08)
 
 - **Claimed** 2026-12-08 · **Ships dark** (`trialStartCard: false`; off =
