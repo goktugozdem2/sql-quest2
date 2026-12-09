@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SQL Date Functions Practice — 41 Challenges: strftime, julianday, Date Ranges | SQLQuest.app</title>
+  <title>SQL Date Functions Practice — 47 Challenges: strftime, julianday, Date Ranges | SQLQuest.app</title>
   <!-- 2026-09-08: new topic page (docs/reads/keywords-2026-09-07.md §3 deferred list — "Date/String concept pages (content-gated: 2 Easy Date…)"; the full bank gives 6 Easy, so the gate is open on the Date side. String Functions still is not). Every count is computed, not typed: the page total is challengeMatchesSkill(c, 'Date Functions') over the FULL bank (src/data/challenges.js + sector-challenges.js), "free" = Easy + Medium + Hard freePreview — this skill has NO Hard freePreview, so free is exactly Easy + Medium. Sections are predicates over the reference solution: strftime() or SUBSTR() over a date column (#truncation — SQLite has no DATE_TRUNC, and the FDIC and NYC columns are text dates SUBSTR is the only way into), julianday() (#date-arithmetic), and a date column on the left of a range operator or BETWEEN (#date-ranges). TOPIC_PAGES in tests/site-counts.test.js binds all of them — re-run the test, do not retype. #rolling-windows was DROPPED: eight challenges here open an OVER(), and all eight are already listed in a section of /challenges/window-functions/ — it would have been that page under a second name. Three challenges carry the skill and land in no section (two are those window ones, one pins a year with LIKE). Cards are Easy → Medium → Hard, curriculum order inside each band (CLAUDE.md, the raw-array trap) — never id order. -->
-  <meta name="description" content="SQL date function practice: 41 challenges — strftime to group by month or weekday, julianday for spans and age, and the half-open date window that does not drop the last day. Runs in your browser, no signup. September 2026.">
+  <meta name="description" content="SQL date function practice: 47 challenges — strftime to group by month or weekday, julianday for spans and age, and the half-open date window that does not drop the last day. Runs in your browser, no signup. September 2026.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sqlquest.app/challenges/date-functions/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sqlquest.app/challenges/date-functions/">
-  <meta property="og:title" content="SQL Date Functions Practice — 41 Challenges: strftime, julianday, Date Ranges | SQLQuest.app">
-  <meta property="og:description" content="41 SQL date challenges: strftime truncation, julianday arithmetic and half-open date ranges on real datasets, with AI tutoring.">
+  <meta property="og:title" content="SQL Date Functions Practice — 47 Challenges: strftime, julianday, Date Ranges | SQLQuest.app">
+  <meta property="og:description" content="47 SQL date challenges: strftime truncation, julianday arithmetic and half-open date ranges on real datasets, with AI tutoring.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"SQL Date Functions Practice","description":"41 SQL date function challenges: strftime truncation, julianday date arithmetic and date-range filters on real datasets.","url":"https://sqlquest.app/challenges/date-functions/","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlquest.app/"},{"@type":"ListItem","position":2,"name":"SQL Exercises","item":"https://sqlquest.app/sql-exercises/"},{"@type":"ListItem","position":3,"name":"SQL Date Functions","item":"https://sqlquest.app/challenges/date-functions/"}]}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"SQL Date Functions Practice","description":"47 SQL date function challenges: strftime truncation, julianday date arithmetic and date-range filters on real datasets.","url":"https://sqlquest.app/challenges/date-functions/","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlquest.app/"},{"@type":"ListItem","position":2,"name":"SQL Exercises","item":"https://sqlquest.app/sql-exercises/"},{"@type":"ListItem","position":3,"name":"SQL Date Functions","item":"https://sqlquest.app/challenges/date-functions/"}]}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{background:#06060f;color:#e2e8f0;font-family:'DM Sans',sans-serif}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{scroll-padding-top:80px}@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}body{background:#06060f;color:#e2e8f0;font-family:'DM Sans',sans-serif}
     .fd{font-family:'Space Grotesk',sans-serif}a{color:#c084fc;text-decoration:none}a:hover{text-decoration:underline}
     .nav{background:rgba(6,6,15,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06);position:fixed;top:0;left:0;right:0;z-index:100}
     .ni{max-width:1100px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
@@ -42,7 +42,7 @@
     .tag{font-size:11px;font-weight:700;padding:3px 10px;border-radius:100px;display:inline-block}.tag.easy{background:rgba(124,196,255,.12);color:#7CC4FF}.tag.medium{background:rgba(255,176,32,.15);color:#FFB020}.tag.hard{background:rgba(255,107,107,.15);color:#FF6B6B}.tag.free{background:rgba(74,222,128,.12);color:#4ADE80}.tag.pro{background:rgba(255,255,255,.06);color:#94a3b8}
     .btn-practice{font-size:13px;color:#c084fc;border:1px solid rgba(124,58,237,.3);padding:7px 16px;border-radius:8px;display:inline-block;transition:all .2s;text-decoration:none}.btn-practice:hover{background:rgba(124,58,237,.12);text-decoration:none}
   </style>
-<style data-footer-fit>@media(max-width:600px){.flk{row-gap:0}.flk a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 4px}.fnav a{display:flex;align-items:center;min-height:44px;padding:0}}</style><style data-phone-fit>.btn.bo{min-height:44px}@media(max-width:600px){.ni a,.ni .bp,.nl .btn{min-height:44px}}</style></head>
+<style data-footer-fit>@media(max-width:600px){.flk{row-gap:0}.flk a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 4px}.fnav a{display:flex;align-items:center;min-height:44px;padding:0}.flegal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}[data-partner] a{display:inline-flex;align-items:center;min-height:44px}}</style><style data-phone-fit>.btn.bo{min-height:44px}@media(max-width:600px){.ni a,.ni .bp,.nl .btn{min-height:44px}}</style></head>
 <body>
 <nav class="nav"><div class="ni">
   <a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;">
@@ -53,8 +53,8 @@
 </div></nav>
 <div class="wrap">
   <p class="breadcrumb"><a href="/">SQL Quest</a> › <a href="/sql-exercises/">SQL Exercises</a> › SQL Date Functions</p>
-  <h1 class="fd">SQL Date Functions Practice — <span style="background:linear-gradient(135deg,#c084fc,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">41 Challenges</span></h1>
-  <p>41 hands-on challenges counted from the live bank — 8 Easy, 21 Medium, 12 Hard — every one on the Skillmap's Date Functions axis: cut a timestamp down to the month or the weekday you want to group by, measure a span in days between two dates, and filter to a window without silently dropping its last day. The Hard ones are Pro; cards marked Free are open to free accounts — your first 10 challenge solves are free — and Pro opens every card. Real datasets, AI tutoring.</p>
+  <h1 class="fd">SQL Date Functions Practice — <span style="background:linear-gradient(135deg,#c084fc,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">47 Challenges</span></h1>
+  <p>47 hands-on challenges counted from the live bank — 8 Easy, 22 Medium, 17 Hard — every one on the Skillmap's Date Functions axis: cut a timestamp down to the month or the weekday you want to group by, measure a span in days between two dates, and filter to a window without silently dropping its last day. The Hard ones are Pro; cards marked Free are open to free accounts — your first 10 challenge solves are free — and Pro opens every card. Real datasets, AI tutoring.</p>
   <a href="/app/?challenge=138&amp;src=challenges-date-functions" class="cta">Start Practicing Free →</a>
   <p style="margin-top:28px;font-size:14px;">SQLite is the dialect here, which is the useful case to learn: there is no <code>DATE_TRUNC</code> and no <code>INTERVAL</code>, so you do the work with <code>strftime</code> and <code>julianday</code> — and two of the public datasets store their dates as text, where <code>SUBSTR</code> is the only way in. Three challenges on the axis land in none of the three sections below: two put a date inside a window function and are listed on the <a href="/challenges/window-functions/">window functions page</a>, and one pins a year with <code>LIKE</code>.</p>
   <section class="sec" id="truncation">
@@ -179,7 +179,7 @@
     </div>
   </section>
   <section class="sec" id="date-arithmetic">
-    <h2 class="fd">Date arithmetic with julianday — spans, age and latency: 17 challenges</h2>
+    <h2 class="fd">Date arithmetic with julianday — spans, age and latency: 18 challenges</h2>
     <p><code>julianday(a) - julianday(b)</code> is a number of days, fractions included, and everything else is division: <code>/ 365</code> for years of tenure, <code>* 24</code> for hours between two swipes, <code>* 86400</code> for seconds. Start with <strong>Date Functions: How Long Ago?</strong> and <strong>Tenure in Months (Date Math)</strong>; the Hard ones use the same span as a rule — a session gap, a repeat purchase, a velocity check on a card.</p>
     <p class="stamp">Counted from the challenge bank, September 2026. Easy first, then Medium, then Hard.</p>
     <div class="q-grid">
@@ -285,10 +285,16 @@
         <p class="concepts">Uses: <code>CTE</code> <code>Window Functions</code> <code>LAG</code> <code>Date Functions</code></p>
         <a href="/app/?challenge=319&amp;src=challenges-date-functions" class="btn-practice">Try it →</a>
       </div>
+      <div class="q-card">
+        <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
+        <h3><a href="/questions/declined-then-recovered/" style="color:inherit;">Declined, Then Recovered</a></h3>
+        <p class="concepts">Uses: <code>EXISTS</code> <code>Correlated Subquery</code> <code>Date Functions</code> <code>GROUP BY</code></p>
+        <a href="/app/?challenge=367&amp;src=challenges-date-functions" class="btn-practice">Try it →</a>
+      </div>
     </div>
   </section>
   <section class="sec" id="date-ranges">
-    <h2 class="fd">Date ranges — the half-open window: 4 challenges</h2>
+    <h2 class="fd">Date ranges — the half-open window: 6 challenges</h2>
     <p>Write a window as <code>d &gt;= start AND d &lt; end</code>, not <code>BETWEEN start AND end</code>. Against a column that stores a time as well as a date, the closed upper bound matches only midnight and drops the whole last day — the bug that makes a weekly report quietly miss a Sunday. <strong>The Ledger's First Week, Day by Day</strong> is the half-open form written out; <strong>Dormant Cards</strong> is the open-ended one, and the two Hard ones put the window inside a join condition so a row is compared against its own neighbours in time.</p>
     <p class="stamp">Counted from the challenge bank, September 2026. Easy first, then Medium, then Hard.</p>
     <div class="q-grid">
@@ -305,6 +311,12 @@
         <a href="/app/?challenge=278&amp;src=challenges-date-functions" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
+        <span class="tag medium">Medium</span> <span class="tag free">Free</span>
+        <h3><a href="/questions/daily-approval-and-decline-share/" style="color:inherit;">Daily Approval and Decline Share</a></h3>
+        <p class="concepts">Uses: <code>GROUP BY</code> <code>COUNT</code> <code>SUM</code> <code>CASE</code></p>
+        <a href="/app/?challenge=361&amp;src=challenges-date-functions" class="btn-practice">Try it →</a>
+      </div>
+      <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/detect-repeat-buyers-within-7-days/" style="color:inherit;">Detect Repeat Buyers Within 7 Days</a></h3>
         <p class="concepts">Uses: <code>Self-Join</code> <code>Date Functions</code> <code>DISTINCT</code> <code>BETWEEN</code></p>
@@ -315,6 +327,12 @@
         <h3><a href="/questions/velocity-rule-5-transactions-in-5-minutes/" style="color:inherit;">Velocity Rule — 5+ Transactions in 5 Minutes</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>JOIN</code> <code>GROUP BY</code> <code>Date Functions</code> <code>Self-Join</code></p>
         <a href="/app/?challenge=271&amp;src=challenges-date-functions" class="btn-practice">Try it →</a>
+      </div>
+      <div class="q-card">
+        <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
+        <h3><a href="/questions/declined-then-recovered/" style="color:inherit;">Declined, Then Recovered</a></h3>
+        <p class="concepts">Uses: <code>EXISTS</code> <code>Correlated Subquery</code> <code>Date Functions</code> <code>GROUP BY</code></p>
+        <a href="/app/?challenge=367&amp;src=challenges-date-functions" class="btn-practice">Try it →</a>
       </div>
     </div>
     <p>A date on its own is a small skill; it earns its keep next to the others. The monthly trend needs <a href="/challenges/aggregation/">aggregation</a>, the month-over-month change needs <a href="/challenges/window-functions/">a window function</a>, and the cohort table needs <a href="/challenges/cte/">a CTE</a>.</p>
@@ -333,7 +351,7 @@
 <!-- related-links:start -->
 <p data-crosslink="related" style="max-width:760px;margin:32px auto;padding:0 20px;font-size:14px;line-height:1.8;color:#94a3b8;">Preparing for an analyst interview: <a href="/sql-interview-questions-data-analyst/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL interview questions for data analysts</a>.</p>
 <!-- related-links:end -->
-<footer class="ft"><p><strong>SQL Quest</strong> — Master SQL through hands-on practice. <a href="/">Home</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a></p><p style="margin-top:8px;font-size:12px;">© 2026 SQL Quest</p><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by Datrick, Inc. · <a href="https://datrick.com/sql-server-to-postgresql-migration" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p></footer>
+<footer class="ft"><p><strong>SQL Quest</strong> — Master SQL through hands-on practice. <a href="/">Home</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a></p><p style="margin-top:8px;font-size:12px;">© 2026 SQL Quest</p><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
   <script defer src="/track.js"></script>
 </body>
 </html>

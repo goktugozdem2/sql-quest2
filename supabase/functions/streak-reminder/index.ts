@@ -16,7 +16,7 @@
 //
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY.
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -112,6 +112,12 @@ async function sendAndLog(supabase: any, apiKey: string, args: {
 // statement timeout together: 500s, and no welcome-back or skill-decay mail
 // either day, while pg_cron logged "succeeded" (A3, docs/reads/errors-2026-11-23.md).
 // INLINED in skill-decay, welcome-back and streak-reminder — keep in sync.
+// The tz map's window (see the comment where it is built): 48 h of
+// activation rows, read 1,000 at a time, at most 20,000 rows.
+const TZ_WINDOW_HOURS = 48
+const TZ_PAGE = 1000
+const TZ_MAX_ROWS = 20000
+
 const USERS_PAGE = 200
 async function loadUsersWithEmail(supabase: any): Promise<any[]> {
   const all: any[] = []
@@ -169,20 +175,35 @@ Deno.serve(async (req) => {
     // stamp (client Intl timezone, recorded since 2026-07-16). Runs
     // hourly; a user is only mailed when THEIR local clock reads 18:xx —
     // 18:00 UTC was 11am in California and 23:30 in India.
+    //
+    // The window is TIME, not a row count (A3, 2026-12-04). It used to be the
+    // newest 1,000 rows, which on 12-03 reached back only ~19 h (1,625
+    // activation rows a day). A person who practised yesterday morning had
+    // fallen out by their own 18:00, so they got the UTC fallback: 28 of 93
+    // streak_save sends in the 30 days to 12-04 (23 people) went at 18:00 UTC
+    // to someone whose own zone is not UTC. Everyone this job can mail
+    // practised on their local yesterday, i.e. within the last 42 h, so a
+    // 48 h window read in pages holds every eligible person's zone.
     const tzByUser = new Map<string, string>()
     try {
-      const { data: tzRows } = await supabase
-        .from('pro_events')
-        .select('username, metadata')
-        .eq('reason', 'activation_funnel')
-        .order('created_at', { ascending: false })
-        .limit(1000)
-      for (const row of (tzRows || [])) {
-        if (!row.username || tzByUser.has(row.username)) continue
-        try {
-          const tz = JSON.parse(row.metadata)?.tz
-          if (typeof tz === 'string' && tz.includes('/')) tzByUser.set(row.username, tz)
-        } catch (_) { /* skip */ }
+      const since = new Date(Date.now() - TZ_WINDOW_HOURS * 3600 * 1000).toISOString()
+      for (let from = 0; from < TZ_MAX_ROWS; from += TZ_PAGE) {
+        const { data: tzRows, error: tzErr } = await supabase
+          .from('pro_events')
+          .select('username, metadata')
+          .eq('reason', 'activation_funnel')
+          .gte('created_at', since)
+          .order('created_at', { ascending: false })
+          .range(from, from + TZ_PAGE - 1)
+        if (tzErr) break
+        for (const row of (tzRows || [])) {
+          if (!row.username || tzByUser.has(row.username)) continue
+          try {
+            const tz = JSON.parse(row.metadata)?.tz
+            if (typeof tz === 'string' && tz.includes('/')) tzByUser.set(row.username, tz)
+          } catch (_) { /* skip */ }
+        }
+        if (!tzRows || tzRows.length < TZ_PAGE) break
       }
     } catch (_) { /* tz map is best-effort; users fall back to UTC */ }
 

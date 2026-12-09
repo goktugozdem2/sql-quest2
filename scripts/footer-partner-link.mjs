@@ -19,7 +19,13 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-export const PARTNER_URL = 'https://datrick.com/sql-server-to-postgresql-migration';
+// Anchor (founder, 2026-12-09): one branded link to the homepage, not one
+// commercial phrase to one page. The old line sent 571 identical exact-match
+// links to /sql-server-to-postgresql-migration; a sitewide footer link counts
+// as one referring domain however many pages carry it, and one repeated
+// money anchor is the pattern search engines discount.
+export const PARTNER_URL = 'https://datrick.com/';
+export const PARTNER_ANCHOR = 'Datrick, Inc.';
 // Colour (A4 UI/UX audit, 2026-11-22): the line used to inherit the footer's
 // text at opacity .55. Where a footer's text is the slate grey (#7f8da1 —
 // every blog post and question page) that painted 2.50:1 on the page, under
@@ -28,14 +34,17 @@ export const PARTNER_URL = 'https://datrick.com/sql-server-to-postgresql-migrati
 export const FOOTER_MUTED = '#8A8E99';
 export const PARTNER_LINE =
   `<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:${FOOTER_MUTED};text-align:center;">` +
-  `SQL Quest is built by Datrick, Inc. · <a href="${PARTNER_URL}" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p>`;
+  `SQL Quest is built by <a href="${PARTNER_URL}" style="color:inherit;text-decoration:underline;">${PARTNER_ANCHOR}</a></p>`;
 
 // Footer links on a phone (same audit): `.flk a` rendered 17 px tall on 60
 // pages — under the 44 px tap target (the homepage sitemap footer, .fnav, too).
 // One rule for every page, here, because
 // the footers are not one template. Phones only; desktop is unchanged.
+// Extended 2026-11-23 (A2 live QA): the homepage's `.flegal` links
+// (Privacy, Terms, Refund) were 17 px tall and the Datrick link on this
+// line 28–35 px on every page; both get the same 44 px box.
 export const FOOTER_FIT_STYLE =
-  '<style data-footer-fit>@media(max-width:600px){.flk{row-gap:0}.flk a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 4px}.fnav a{display:flex;align-items:center;min-height:44px;padding:0}}</style>';
+  '<style data-footer-fit>@media(max-width:600px){.flk{row-gap:0}.flk a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 4px}.fnav a{display:flex;align-items:center;min-height:44px;padding:0}.flegal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}[data-partner] a{display:inline-flex;align-items:center;min-height:44px}}</style>';
 
 // The product shell and its legacy alias are not marketing pages.
 const SKIP = new Set(['app.html', 'app/index.html']);

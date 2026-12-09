@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { withPartnerLink, PARTNER_URL } from '../scripts/footer-partner-link.mjs';
+import { withPartnerLink, PARTNER_URL, PARTNER_LINE } from '../scripts/footer-partner-link.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const PUB = path.join(ROOT, 'public');
@@ -17,7 +17,7 @@ function* htmlFiles(dir, rel = '') {
 }
 
 describe('Datrick footer link', () => {
-  it('every built page with a footer carries exactly one link to the migration page, inside the footer', () => {
+  it('every built page with a footer carries exactly one link to datrick.com, inside the footer', () => {
     let pages = 0;
     for (const rel of htmlFiles(PUB)) {
       if (rel === 'app.html' || rel.startsWith('app/')) continue;
@@ -35,6 +35,13 @@ describe('Datrick footer link', () => {
       expect(html.indexOf('</footer>', at), rel).toBeGreaterThan(at);
     }
     expect(pages).toBeGreaterThan(400);
+  });
+
+  it('is one branded link to the homepage, not a commercial anchor (2026-12-09)', () => {
+    expect(PARTNER_URL).toBe('https://datrick.com/');
+    const anchors = [...PARTNER_LINE.matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map(m => m[1]);
+    expect(anchors).toEqual(['Datrick, Inc.']);
+    expect(PARTNER_LINE).not.toMatch(/migration/i);
   });
 
   it('never on the app', () => {

@@ -35,6 +35,45 @@ export const END = '<!-- related-links:end -->';
 /** The page the 2026-11-23 push links to (see the block at the end of RELATED). */
 export const DA = '/sql-interview-questions-data-analyst/';
 
+/** /sql-join-interview-questions/ (2026-12-09, scripts/build-join-questions-page.mjs):
+ * linked in the same commit from the joins topic page and the three join posts
+ * below. Guard: tests/sql-join-questions.test.js. */
+export const JQ = '/sql-join-interview-questions/';
+
+/**
+ * 2026-11-30 (C1): company pages first until 2027-01-15
+ * (orchestrator-decisions.md, 2026-11-28), and the traffic-drop read
+ * (docs/reads/traffic-drop-2026-11-28.md, action 1) asks C1 to link the
+ * company pages from the Google pages that are gaining. Google clicks
+ * 11-01 → 11-28 (page slice): the Capital One CodeSignal post 43,
+ * /challenges/aggregation/ 16, /challenges/subqueries/ 12 — and none of the
+ * three linked a company page outside Capital One. Each gets three company
+ * pages whose tagged set exercises the page's own skill most (facts() over
+ * the bank, 2026-11-30): aggregation → Amazon 28, Revolut 28, Stripe 27;
+ * subqueries & CTEs → Amazon 25, Stripe 18, Meta 9 (the depth trio);
+ * the card-ledger post → Stripe, Revolut, Wise (payments and card data).
+ * /challenges/cte/ and /challenges/window-functions/ are left out: #260's
+ * read runs on them. Ledger: "company pages linked from the gaining Google
+ * pages". Guard: tests/company-links-from-gainers.test.js.
+ */
+export const COMPANY_LINKS = {
+  aggregation: [
+    ['/amazon-sql-interview/', 'Amazon SQL interview prep'],
+    ['/revolut-sql-interview/', 'Revolut SQL interview prep'],
+    ['/stripe-sql-interview/', 'Stripe SQL interview prep'],
+  ],
+  subqueries: [
+    ['/amazon-sql-interview/', 'Amazon SQL interview prep'],
+    ['/stripe-sql-interview/', 'Stripe SQL interview prep'],
+    ['/meta-sql-interview/', 'Meta SQL interview prep'],
+  ],
+  codesignal: [
+    ['/stripe-sql-interview/', 'Stripe SQL interview prep'],
+    ['/revolut-sql-interview/', 'Revolut SQL interview prep'],
+    ['/wise-sql-interview/', 'Wise SQL interview prep'],
+  ],
+};
+
 /** source file (under src/) → { lang, lead, links: [[href, text], …] } */
 export const RELATED = {
   'challenges/index.html': { lead: 'Also practise', links: [
@@ -99,6 +138,9 @@ export const RELATED = {
     ['/coinbase-sql-interview/', 'Coinbase'],
     ['/chime-sql-interview/', 'Chime'],
     ['/monzo-sql-interview/', 'Monzo'],
+    // 2026-11-23: the two finance sector guides (docs/reads/sector-articles-keywords-2026-11-23.md).
+    ['/blog/payments-sql-interview-questions/', 'payments SQL interview questions'],
+    ['/blog/banking-sql-interview-questions/', 'banking SQL interview questions'],
     [DA, 'SQL interview questions for data analysts'],
   ] },
   'blog/sql-for-fraud-analytics.html': { lead: 'Practise it for a fintech interview', links: [
@@ -107,6 +149,9 @@ export const RELATED = {
     ['/coinbase-sql-interview/', 'Coinbase'],
     ['/chime-sql-interview/', 'Chime'],
     ['/monzo-sql-interview/', 'Monzo'],
+    // 2026-11-23: the two finance sector guides (docs/reads/sector-articles-keywords-2026-11-23.md).
+    ['/blog/payments-sql-interview-questions/', 'payments SQL interview questions'],
+    ['/blog/banking-sql-interview-questions/', 'banking SQL interview questions'],
     [DA, 'SQL interview questions for data analysts'],
   ] },
   'turkce-sql-ogren.html': { lead: 'Karşılaştırma', links: [
@@ -143,6 +188,7 @@ export const RELATED = {
   ] },
   'challenges/aggregation.html': { lead: 'Preparing for an analyst interview', links: [
     [DA, 'SQL interview questions for data analysts'],
+    ...COMPANY_LINKS.aggregation,
   ] },
   'challenges/case-when.html': { lead: 'Preparing for an analyst interview', links: [
     [DA, 'SQL interview questions for data analysts'],
@@ -155,6 +201,7 @@ export const RELATED = {
   ] },
   'challenges/joins.html': { lead: 'Preparing for an analyst interview', links: [
     [DA, 'SQL interview questions for data analysts'],
+    [JQ, 'SQL join interview questions and their traps'],
   ] },
   'challenges/null-handling.html': { lead: 'Preparing for an analyst interview', links: [
     [DA, 'SQL interview questions for data analysts'],
@@ -164,12 +211,14 @@ export const RELATED = {
   ] },
   'challenges/subqueries.html': { lead: 'Preparing for an analyst interview', links: [
     [DA, 'SQL interview questions for data analysts'],
+    ...COMPANY_LINKS.subqueries,
   ] },
   'challenges/window-functions.html': { lead: 'Preparing for an analyst interview', links: [
     [DA, 'SQL interview questions for data analysts'],
   ] },
   'blog/capital-one-codesignal-data-analyst-assessment.html': { lead: 'Beyond one company\'s screen', links: [
     [DA, 'SQL interview questions for data analysts, by experience level'],
+    ...COMPANY_LINKS.codesignal,
   ] },
   'blog/revolut-data-analyst-sql-screen.html': { lead: 'Beyond one company\'s screen', links: [
     [DA, 'SQL interview questions for data analysts, by experience level'],
@@ -181,12 +230,15 @@ export const RELATED = {
     [DA, 'SQL interview questions for data analysts'],
   ] },
   'blog/sql-joins-explained.html': { lead: 'Where joins come up in interviews', links: [
+    [JQ, 'SQL join interview questions, what each one tests'],
     [DA, 'SQL interview questions for data analysts'],
   ] },
   'blog/left-join-vs-inner-join.html': { lead: 'Where this comes up in interviews', links: [
+    [JQ, 'SQL join interview questions and their traps'],
     [DA, 'SQL interview questions for data analysts'],
   ] },
   'blog/sql-anti-join.html': { lead: 'Where this comes up in interviews', links: [
+    [JQ, 'SQL join interview questions, anti-joins included'],
     [DA, 'SQL interview questions for data analysts'],
   ] },
   'blog/where-vs-having.html': { lead: 'Where this comes up in interviews', links: [

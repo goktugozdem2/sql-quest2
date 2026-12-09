@@ -67,6 +67,18 @@ export const SNIPPET_PAGES = [
   // plan" or "timed SQL mock interview online" (panel prompts #13 and #11).
   { src: 'src/sql-interview-prep-plan.html', built: 'public/sql-interview-prep-plan/index.html' },
   { src: 'src/sql-mock-interview.html', built: 'public/sql-mock-interview/index.html' },
+  // 2026-12-07 (C1, docs/reads/c1-search-week-2026-12-07.md): three blog posts
+  // on Google's first or second page, clicked 0–2 times in 28 days to 12-05 —
+  // /blog/left-join-vs-inner-join/ 763 impressions at 9.9 (2 clicks),
+  // /blog/is-null-vs-equals-null/ 522 at 10.4 (0), /blog/sql-anti-join/ 338 at
+  // 12.2 (0), against a site median CTR of 0.75–1.13% at that position. Titles
+  // ran 73–86 characters and descriptions 194–211. Pinned further below.
+  { src: 'src/blog/left-join-vs-inner-join.html', built: 'public/blog/left-join-vs-inner-join/index.html' },
+  { src: 'src/blog/is-null-vs-equals-null.html', built: 'public/blog/is-null-vs-equals-null/index.html' },
+  { src: 'src/blog/sql-anti-join.html', built: 'public/blog/sql-anti-join/index.html' },
+  // 2026-12-09: the join interview questions page (founder's request; GSC
+  // "anti join sql" 29 impressions at 7.8, "join fan out" 9 at 7.3, 0 clicks).
+  { src: 'src/sql-join-interview-questions.html', built: 'public/sql-join-interview-questions/index.html' },
 ];
 
 // "228 free", "300+ free", "(18 Free)", "first 10 solves", "10 free challenge
@@ -270,6 +282,58 @@ describe('the 2026-11-19 striking-distance snippets answer their query', () => {
   });
 });
 
+// 2026-12-07: the three blog snippets lead with the searcher's own words (GSC
+// query slice, 28 days to 12-05: "inner join vs left join" 113 at 9.5, "left
+// join vs inner join" 87 at 9.0; "is null vs = null sql" 16 at 6.0, "= null vs
+// is null sql" 12 at 5.8; "anti join sql" 22 at 7.8, "sql anti join" 18 at
+// 8.5), and every number a snippet states is one the page's body shows.
+describe('the 2026-12-07 blog snippets say the query and only numbers the body shows', () => {
+  const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
+  const bodyText = html => decode(html.slice(html.indexOf('<body')).replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+
+  it('/blog/left-join-vs-inner-join/ leads with the comparison and states the 40 and 46 the page runs', () => {
+    const html = read('src/blog/left-join-vs-inner-join.html');
+    const f = snippetFields(html);
+    expect(f.title).toMatch(/^LEFT JOIN vs INNER JOIN: /);
+    expect(f.description).toMatch(/^LEFT JOIN vs INNER JOIN /);
+    expect(f.description).toMatch(/INNER returns 40 rows, LEFT returns 46/);
+    expect(f.description).toMatch(/the 6 extra are customers with no orders/);
+    const body = bodyText(html);
+    expect(body).toContain('INNER JOIN — 40 rows');
+    expect(body).toContain('LEFT JOIN — 46 rows');
+    expect(body).toMatch(/6 of the 16 customers have never placed an order/);
+  });
+
+  it('/blog/is-null-vs-equals-null/ leads with the comparison and states the 7 and 0 the page runs', () => {
+    const html = read('src/blog/is-null-vs-equals-null.html');
+    const f = snippetFields(html);
+    expect(f.title).toMatch(/^IS NULL vs = NULL in SQL: /);
+    expect(f.description).toMatch(/^IS NULL vs = NULL in SQL /);
+    expect(f.description).toMatch(/IS NULL returns 7 rows, = NULL returns 0/);
+    const body = bodyText(html);
+    expect(body).toMatch(/WHERE manager_id IS NULL returns 7 rows/);
+    expect(body).toMatch(/WHERE manager_id = NULL returns 0 rows/);
+  });
+
+  it('/blog/sql-anti-join/ leads with "anti join" and states the 6 the page runs', () => {
+    const html = read('src/blog/sql-anti-join.html');
+    const f = snippetFields(html);
+    expect(f.title).toMatch(/^SQL Anti Join: /);
+    expect(f.description).toMatch(/^Anti join in SQL: /);
+    expect(f.description).toMatch(/all return 6/);
+    for (const spelling of ['LEFT JOIN … IS NULL', 'NOT EXISTS', 'NOT IN']) expect(f.description).toContain(spelling);
+    expect(bodyText(html)).toMatch(/all three return the same 6 customers/);
+  });
+
+  it('the Article headline is the title, so the share card and the result agree', () => {
+    for (const p of ['left-join-vs-inner-join', 'is-null-vs-equals-null', 'sql-anti-join']) {
+      const html = read(`src/blog/${p}.html`);
+      const headline = (/"@type":"Article","headline":"([^"]*)"/.exec(html) || [])[1];
+      expect(headline, p).toBe(stripBrand(snippetFields(html).title));
+    }
+  });
+});
+
 // The count in the Capital One title is the set's, not a typed number.
 describe('the Capital One title states the tagged set it opens', () => {
   it('N in "N Questions" equals the challenges tagged Capital One', async () => {
@@ -280,8 +344,37 @@ describe('the Capital One title states the tagged set it opens', () => {
     const tagged = Object.values(ctx.window.challengeCompanies).filter(v => Array.isArray(v) && v.includes('Capital One')).length;
     const { title, description } = snippetFields(fs.readFileSync(path.join(ROOT, 'src/capital-one-sql-interview.html'), 'utf8'));
     expect(title).toMatch(/\(\d{4}\)/);
-    expect(Number(title.match(/(\d+) Questions/)[1])).toBe(tagged);
+    // 2026-12-01 (C5, B6 S2): the title spends its room on "Data Analyst" and
+    // "CodeSignal"; the count moved to the description. A count, if one comes
+    // back to the title, is still the set's.
+    const inTitle = title.match(/(\d+) Questions/);
+    if (inTitle) expect(Number(inTitle[1])).toBe(tagged);
     expect(Number(description.match(/(\d+) runnable questions/)[1])).toBe(tagged);
+  });
+});
+
+// B6 S2 (competitors-2026-11-30 §8): the page was invisible on "Capital One
+// SQL interview" while guides naming the data-analyst CodeSignal screen
+// ranked. Title and H1 name the role and the platform; the platform only as
+// candidates report it (CLAUDE.md: never as Capital One's own statement).
+describe('the Capital One title and H1 name the data-analyst CodeSignal screen', () => {
+  const html = fs.readFileSync(path.join(ROOT, 'src/capital-one-sql-interview.html'), 'utf8');
+  const { title } = snippetFields(html);
+  const h1 = decode((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+  it('the title names Capital One, Data Analyst, SQL and CodeSignal', () => {
+    for (const w of ['Capital One', 'Data Analyst', 'SQL', 'CodeSignal']) expect(title, w).toContain(w);
+  });
+
+  it('the H1 names the role and the platform, framed as what candidates report', () => {
+    expect(h1).toContain('Capital One SQL Interview');
+    expect(h1).toMatch(/Data Analyst CodeSignal assessment, as candidates report it/);
+  });
+
+  it('neither says CodeSignal is Capital One\'s own statement', () => {
+    for (const t of [title, h1]) {
+      expect(t).not.toMatch(/Capital One(?:'s)? (?:uses|says|requires|official)|official Capital One|Capital One's CodeSignal/i);
+    }
   });
 });
 
@@ -319,9 +412,6 @@ export const TITLE_OVER_CAP_2026_11_23 = new Set([
   'walmart-sql-interview.html',
   'wise-sql-interview.html',
   'blog/capital-one-codesignal-data-analyst-assessment.html',
-  'blog/is-null-vs-equals-null.html',
-  'blog/left-join-vs-inner-join.html',
-  'blog/sql-anti-join.html',
   'blog/sql-case-when-tutorial.html',
   'blog/sql-cte-tutorial.html',
   'blog/sql-for-ai-company-interviews.html',
@@ -362,4 +452,20 @@ describe('every company page and blog post: title within the cap (ratchet)', () 
       expect(TITLE_OVER_CAP_2026_11_23.has(p)).toBe(false);
     }
   });
+});
+
+describe('C1 12-07 snippets: the Article JSON-LD says what the meta says, and no engine-universal claim', () => {
+  // Q1 on #588 (2026-12-07): the Article description still held the old
+  // text on all three pages, and "= NULL returns 0, on every engine" is
+  // false (SQL Server with ANSI_NULLS OFF).
+  for (const slug of ['left-join-vs-inner-join', 'is-null-vs-equals-null', 'sql-anti-join']) {
+    it(`${slug}: Article description equals the meta description`, () => {
+      const html = fs.readFileSync(path.join(ROOT, `src/blog/${slug}.html`), 'utf8');
+      const meta = html.match(/<meta name="description" content="([^"]*)"/)[1];
+      const art = html.match(/"@type":"Article"[^}]*?"description":"([^"]*)"/);
+      expect(art, 'Article JSON-LD description missing').toBeTruthy();
+      expect(art[1]).toBe(meta);
+      expect(html).not.toMatch(/on every engine/i);
+    });
+  }
 });

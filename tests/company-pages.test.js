@@ -67,7 +67,7 @@ export const SOURCED_PAGES = {
   // "as described publicly in September 2026 … Revolut does not publish the
   // format". The registry entry is written and unsigned
   // (src/data/interview-archetypes.js, PENDING_INTERVIEW_ARCHETYPES).
-  'revolut-sql-interview': 'interviewquery guide synthesised from 27 candidate reports stamped Q3 2026, cited on the page',
+  'revolut-sql-interview': 'interviewquery guide synthesised from 27 candidate reports stamped Q3 2026, plus two dated first-hand accounts of the live round (PracHub, The Loop), cited on the page',
   // 2026-09-13: the seven pages generated from the company template
   // (scripts/build-company-pages.mjs). Every format row cites source keys that
   // resolve to a dated source in src/data/company-interviews.js, listed on the
@@ -105,6 +105,13 @@ export const SOURCED_PAGES = {
   'monzo-sql-interview': "Monzo's own hiring posts: Data Science (27 Apr 2026), Analytics Engineering (25 May 2026), data hiring (21 Mar 2022), a 2022 joiner's account",
   // 2026-11-22: docs/reads/company-research-2026-11-22.md.
   'chime-sql-interview': 'PracHub candidate reports: DS technical screen (interview Oct 2025), DS hiring-manager screen (Nov 2025), SWE (Oct 2025); no tool or analyst loop sourced and the page says so',
+  // 2026-11-30 (C5): docs/reads/companies/wise.md — Wise's own careers pages
+  // (stages, the analytics take-home: 7 days, about 2 h, at most 3 h) + prep guides.
+  'wise-sql-interview': "Wise's own careers pages (stages, the analytics take-home case, AI rules; read 22 Nov 2026), an older TransferWise analyst post, four prep guides (Oct-Nov 2026); no SQL test tool or length sourced and the page says so",
+  // 2026-12-03 (C5, B6 routing S6): docs/reads/companies/stripe.md — the high
+  // and medium rows, every source re-read 3 Dec 2026; the one analyst round
+  // with a tool and a length is worded as one report.
+  'stripe-sql-interview': 'PracHub DS candidate reports (interviews Oct - Nov 2025), Interview Query DA and DS guides with Q4 2026 reports, aced.io guide; read 3 Dec 2026; no dialect sourced and the page says so',
 };
 
 // ---------------------------------------------------------------------------
@@ -368,15 +375,43 @@ export function findTopicsProblems(pageSource, facts) {
 // ---------------------------------------------------------------------------
 export const OFF_SET_LINKS = {
   'google-sql-interview': [163, 172, 84],
+  // 2026-11-25 (C5): the Wise first screen's "debug this query" item links to
+  // Debug 341, the same average-of-averages bug (src/wise-sql-interview.html).
+  // It is a Debug item, not Wise-tagged, and the button says so.
+  'wise-sql-interview': [341],
+  // 2026-11-28 (C5): the Snowflake first screen's debug item links to Debug
+  // 340, the same join that repeats rows (src/snowflake-sql-interview.html).
+  // It is a Debug item, not Snowflake-tagged, and the button line says so.
+  'snowflake-sql-interview': [340],
+  // 2026-12-06 (C5): the Capital One first screen's debug item links to Debug
+  // 333, the same whole-number division (src/capital-one-sql-interview.html).
+  // It is a Debug item, not Capital One-tagged, and the button line says so.
+  'capital-one-sql-interview': [333],
   // 2026-11-24 (C5): the first-screen "debug this query" item links to the
   // app's Debug question with the same bug (scripts/company-first-screen.mjs).
   // It is a Debug item, not Monzo-tagged, and the button says so.
   'monzo-sql-interview': [336],
+  // 2026-11-26 (C5): Amazon's first screen links Debug 334, the same
+  // COUNT(*) against COUNT(column) difference on another dataset.
+  'amazon-sql-interview': [334],
+  // 2026-11-29 (C5, FB-2026-11-29-1/-2): the Stripe page's payments-practice
+  // block (scripts/company-followups.mjs) links the bank's merchant, dispute
+  // and activation challenges by topic. These are not Stripe-tagged; the
+  // block marks the tagged ones "Stripe set" and says the rest are outside it.
+  // 2026-12-03 (C5): + 331, the first screen's debug item (Debug 331, the
+  // same BETWEEN on a timestamp); its button line says "from our Debug set".
+  // tests/company-followups.test.js parses this line: keep it on one line.
+  'stripe-sql-interview': [276, 279, 287, 290, 291, 274, 277, 303, 284, 282, 331],
 };
 // What each page says about its off-set links (the waiver holds only while it does).
 export const OFF_SET_NOTE = {
   'google-sql-interview': /-tagged window-function challenges in the set/,
+  'wise-sql-interview': /from our Debug set, not the Wise set/,
   'monzo-sql-interview': /from our Debug set, not the Monzo set/,
+  'amazon-sql-interview': /from our Debug set, not the Amazon set/,
+  'snowflake-sql-interview': /from our Debug set, not the Snowflake set/,
+  'capital-one-sql-interview': /from our Debug set, not the Capital One set/,
+  'stripe-sql-interview': /the rest are outside the Stripe set, picked from the bank by topic/,
 };
 // The Debug items (src/data/debug-challenges.js) live outside the main bank.
 const debugIds = () => {
@@ -386,7 +421,9 @@ const debugIds = () => {
   return new Set((sb.window.debugChallengesData || []).map(c => c.id));
 };
 const CARD_ANCHOR = /<a href="[^"]*[?&]challenge=(\d+)[^"]*"[^>]*>([\s\S]*?)<\/a>/g;
-const ANY_LINK = /[?&]challenge=(\d+)\b/g;
+// `&amp;challenge=` too (2026-11-29): a link written src-first escaped this
+// check until the Stripe followups block met it.
+const ANY_LINK = /(?:[?&]|&amp;)challenge=(\d+)\b/g;
 
 export function findChallengeLinkProblems(text, facts, offSet = new Set()) {
   const problems = [];
@@ -720,7 +757,9 @@ describe('1. no company page pairs a company with an unsourced duration, platfor
   it('is not vacuous — the exempted page does state one, and says where it comes from', () => {
     const cap = pages.find(p => SOURCED_PAGES[p.slug]);
     expect(findFormatClaims(cap.text, cap.name).length, 'the sourced page should still trip the raw rule').toBeGreaterThan(0);
-    expect(cap.text).toMatch(/does not publish the format/);
+    // Either "does not publish the format", or (Amazon from 2026-11-26, a
+    // first-party prep page) the entry's own `publishes` sentence.
+    expect(cap.text).toMatch(/does not publish the format|publishes the stages of its/);
   });
 });
 
@@ -917,7 +956,9 @@ describe('mocks: company claims only where sourced', () => {
   const blocks = mocksSrc.split(/\n {2}\{\n {4}(?:\/\/[^\n]*\n {4})*id: '/).slice(1).map(b => ({ id: b.slice(0, b.indexOf("'")), body: b }));
   const head = b => b.body.slice(0, b.body.indexOf('questions:') > 0 ? b.body.indexOf('questions:') : 1500);
   const code = b => head(b).split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
-  const SOURCED = ['capital-one-codesignal', 'capital-one-live-sql', 'revolut-analytics-screen'];
+  // 2026-12-04: the Stripe practice screen — its question shapes cite the dated
+  // Stripe reports; its length and count are ours, and its copy says so.
+  const SOURCED = ['capital-one-codesignal', 'capital-one-live-sql', 'revolut-analytics-screen', 'stripe-payments-screen'];
 
   it('exactly the sourced mocks carry sourced: true', () => {
     const flagged = blocks.filter(b => /\n\s*sourced: true,/.test(code(b))).map(b => b.id).sort();
@@ -938,6 +979,8 @@ describe('mocks: company claims only where sourced', () => {
   it('the Interview tab renders the two sections from that flag', () => {
     const app = _rf(new URL('../src/app.jsx', import.meta.url), 'utf8');
     expect(app).toContain("i18n_t('interviewList', interview.sourced ? 'sectionCompany' : 'sectionGeneral')");
-    expect(app).toContain('[...shownMocks.filter(i => i.sourced), ...shownMocks.filter(i => !i.sourced)]');
+    // 2026-11-22: a mock with free leading questions opens the general
+    // section (the Metrics & Case Round); the two sections are unchanged.
+    expect(app).toContain('...shownMocks.filter(i => i.sourced),\n                ...shownMocks.filter(i => !i.sourced && freePreviewCount(i) > 0),\n                ...shownMocks.filter(i => !i.sourced && freePreviewCount(i) === 0),');
   });
 });

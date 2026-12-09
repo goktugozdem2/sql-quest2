@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SQL_PATTERNS, PATTERN_PUBLISHED, patternTitle } from '../src/data/sql-patterns.js';
 import { loadQuestionBank, questionSlugs } from './question-slugs.mjs';
+import { JQ_SLUG, JQ_TRAPS } from '../src/data/sql-join-questions.js';
 import { debugFlagOn, loadDebugItems, debugItemForTrap, trapDebugLine } from './debug-discovery.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -153,7 +154,8 @@ export function renderPattern(p, { slugs, bank, year = new Date().getFullYear(),
   <h2 class="fd">The fix</h2>${p.fixes.map(fix).join('')}
   <p class="res" style="margin-top:14px;"><strong style="font-family:inherit;color:#4ADE80;">Right answer:</strong> ${inline(p.right)}</p>
   <p class="rule"><strong>Rule of thumb.</strong> ${inline(p.rule)}</p>
-  ${p.readMore ? `<p style="font-size:15px;color:#94a3b8;margin-top:14px;">Read next: <a href="${p.readMore.href}">${esc(p.readMore.text)}</a></p>` : ''}
+  ${p.readMore ? `<p style="font-size:15px;color:#94a3b8;margin-top:14px;">Read next: <a href="${p.readMore.href}">${esc(p.readMore.text)}</a></p>` : ''}${JQ_TRAPS.includes(p.slug) ? `
+  <p style="font-size:15px;color:#94a3b8;margin-top:8px;">The join questions this trap sits in: <a href="/${JQ_SLUG}/">SQL join interview questions, what each one tests</a></p>` : ''}
 
   <h2 class="fd">Where this trap is tested</h2>
   <p class="lead">This trap is ${mockLine(p.mock)}${p.alsoIn ? `, and again in ${mockLine(p.alsoIn)}` : ''} — a timed practice screen on the same kind of data. The mock asks it in a different form, so this page does not give its answer away.</p>

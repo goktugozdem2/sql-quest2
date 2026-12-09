@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LEFT JOIN vs INNER JOIN — The Difference, Shown With Real NULL Rows | SQLQuest.app</title>
-  <meta name="description" content="INNER JOIN keeps matches; LEFT JOIN keeps every left row and NULL-pads the misses. See both on the same data, the WHERE-vs-ON trap that silently converts one into the other, and when to use each.">
+  <title>LEFT JOIN vs INNER JOIN: The Difference, Shown in Rows | SQLQuest.app</title>
+  <meta name="description" content="LEFT JOIN vs INNER JOIN on the same tables: INNER returns 40 rows, LEFT returns 46, and the 6 extra are customers with no orders. When to use each, and the WHERE trap.">
   <meta name="keywords" content="left join vs inner join, difference between left join and inner join, inner join vs left join, sql left join, sql inner join, left outer join vs inner join, when to use left join, left join null rows, null-padded rows sql join">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sqlquest.app/blog/left-join-vs-inner-join/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://sqlquest.app/blog/left-join-vs-inner-join/">
-  <meta property="og:title" content="LEFT JOIN vs INNER JOIN — The Difference, Shown With Real NULL Rows">
-  <meta property="og:description" content="Same data, both joins, row counts shown. Plus the WHERE-vs-ON trap that silently turns a LEFT JOIN into an INNER JOIN.">
+  <meta property="og:title" content="LEFT JOIN vs INNER JOIN: The Difference, Shown in Rows">
+  <meta property="og:description" content="LEFT JOIN vs INNER JOIN on the same tables: INNER returns 40 rows, LEFT returns 46, and the 6 extra are customers with no orders. When to use each, and the WHERE trap.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Article","headline":"LEFT JOIN vs INNER JOIN — The Difference, Shown With Real NULL Rows","description":"INNER JOIN keeps matches; LEFT JOIN keeps every left row and NULL-pads the misses. Both run on the same data with row counts shown, plus the WHERE-vs-ON trap.","url":"https://sqlquest.app/blog/left-join-vs-inner-join/","datePublished":"2026-08-02","dateModified":"2026-09-07","author":{"@type":"Organization","name":"SQL Quest","url":"https://sqlquest.app/"},"publisher":{"@type":"Organization","name":"SQL Quest","logo":{"@type":"ImageObject","url":"https://sqlquest.app/og-image.png"}}}
+  {"@context":"https://schema.org","@type":"Article","headline":"LEFT JOIN vs INNER JOIN: The Difference, Shown in Rows","description":"LEFT JOIN vs INNER JOIN on the same tables: INNER returns 40 rows, LEFT returns 46, and the 6 extra are customers with no orders. When to use each, and the WHERE trap.","url":"https://sqlquest.app/blog/left-join-vs-inner-join/","datePublished":"2026-08-02","dateModified":"2026-09-07","author":{"@type":"Organization","name":"SQL Quest","url":"https://sqlquest.app/"},"publisher":{"@type":"Organization","name":"SQL Quest","logo":{"@type":"ImageObject","url":"https://sqlquest.app/og-image.png"}}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlquest.app/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://sqlquest.app/blog/"},{"@type":"ListItem","position":3,"name":"LEFT JOIN vs INNER JOIN","item":"https://sqlquest.app/blog/left-join-vs-inner-join/"}]}
@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}body{background:#06060f;color:#e2e8f0;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html{scroll-padding-top:80px}@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}body{background:#06060f;color:#e2e8f0;font-family:'DM Sans',sans-serif;overflow-x:hidden}
     .fd{font-family:'Space Grotesk',sans-serif}.fm{font-family:'JetBrains Mono','Fira Code',monospace}
     a{color:#c084fc;text-decoration:none}a:hover{text-decoration:underline}
     .nav{background:rgba(6,6,15,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06);position:fixed;top:0;left:0;right:0;z-index:100}
@@ -222,7 +222,7 @@
 </article>
 
 <!-- related-links:start -->
-<p data-crosslink="related" style="max-width:760px;margin:32px auto;padding:0 20px;font-size:14px;line-height:1.8;color:#94a3b8;">Where this comes up in interviews: <a href="/sql-interview-questions-data-analyst/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL interview questions for data analysts</a>.</p>
+<p data-crosslink="related" style="max-width:760px;margin:32px auto;padding:0 20px;font-size:14px;line-height:1.8;color:#94a3b8;">Where this comes up in interviews: <a href="/sql-join-interview-questions/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL join interview questions and their traps</a> · <a href="/sql-interview-questions-data-analyst/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL interview questions for data analysts</a>.</p>
 <!-- related-links:end -->
 <footer class="ft">
   <p>© 2026 SQL Quest · <a href="/">Home</a> · <a href="/blog/">Blog</a> · <a href="/learn-sql/">Learn SQL</a> · <a href="/sql-cheat-sheet/">Cheat Sheet</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a> · <a href="/privacy/">Privacy</a></p>

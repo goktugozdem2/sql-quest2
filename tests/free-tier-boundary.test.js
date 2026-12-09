@@ -28,7 +28,8 @@ const SET = [
   { id: 105, difficulty: 'Easy' },
   { id: 47, difficulty: 'Hard' },
 ];
-const ON = { flagOn: true, isPro: false, companyFilter: 'Stripe', scoped: SET, solved: new Set() };
+// An authored set (a signed archetype member) — the only kind the gate walls.
+const ON = { flagOn: true, isPro: false, companyFilter: 'Capital One', authored: true, scoped: SET, solved: new Set() };
 
 describe('M1 · the company set — first three free, then the wall', () => {
   it('orders the set the way the company view lists it: difficulty, then id', () => {
@@ -168,7 +169,10 @@ describe('M2 + M5 · the interview-prep goal meets the wall at step 4', () => {
   it('names the company\'s own Pro mock when one exists, else the generic interview mock, never a free one', () => {
     expect(pickProMockId(mocks, 'Capital One')).toBe('capital-one-codesignal');
     expect(pickProMockId(mocks, 'capital one ')).toBe('capital-one-codesignal');
-    expect(pickProMockId(mocks, 'Stripe')).toBe(DEFAULT_PRO_MOCK_ID);
+    // 2026-12-04: Stripe has its own Pro mock now (stripe-payments-screen);
+    // a company with none still gets the generic one.
+    expect(pickProMockId(mocks, 'Stripe')).toBe('stripe-payments-screen');
+    expect(pickProMockId(mocks, 'Snowflake')).toBe(DEFAULT_PRO_MOCK_ID);
     expect(pickProMockId(mocks, null)).toBe(DEFAULT_PRO_MOCK_ID);
     expect(mocks.find(m => m.id === DEFAULT_PRO_MOCK_ID).isFree).toBe(false);
     expect(pickProMockId([{ id: FREE_MOCK_ID, isFree: true }], 'General')).toBeNull();
@@ -241,7 +245,7 @@ describe('the free quota — ten solves, then Pro (founder, 2026-09-12, item 2)'
     expect(block.indexOf('presentQuotaWall(')).toBeGreaterThan(-1);
     expect(block.indexOf('openColdStartInstead(challenge.id)')).toBeLessThan(block.indexOf('presentQuotaWall('));
     expect(block).toMatch(/type: 'free_quota'/);
-    expect(app).toMatch(/const isQuotaLocked = quotaGate\(\{ flagOn: ftbFlag\('freeQuota'\)/);
+    expect(app).toMatch(/const isQuotaLocked = quotaGate\(\{ flagOn: freeQuotaOn\(\)/);
     expect(app).toMatch(/data-testid="free-quota-counter"/);
     expect(app).toMatch(/data-testid="pro-modal-free-quota"/);
     // the quota sits AFTER the Hard gate and the company-set gate in openChallenge
@@ -302,16 +306,48 @@ describe('the free quota — ten solves, then Pro (founder, 2026-09-12, item 2)'
   // banner, the catcher, the Focus Tracks pill, the company banner.
   it('the in-app "free" surfaces read the quota', () => {
     const app = read('../src/app.jsx');
-    expect(app).toMatch(/const freeQuotaSpent = \(\) => quotaGate\(\{ flagOn: ftbFlag\('freeQuota'\), isPro, solvedCount: solvedChallenges\.size \}\)\.gated;/);
+    expect(app).toMatch(/const freeQuotaSpent = \(\) => quotaGate\(\{ flagOn: freeQuotaOn\(\), isPro, solvedCount: solvedChallenges\.size \}\)\.gated;/);
     const catcher = app.indexOf('setPreviewCatcher({ challengeId: challenge.id, at: Date.now() });');
     const spent = app.lastIndexOf('if (freeQuotaSpent()) {', catcher);
     expect(spent).toBeGreaterThan(-1);
     expect(catcher - spent).toBeLessThan(400);
-    expect(app).toMatch(/const isPreview = !isPro && isFreePreview\(c\) && !isQuotaLocked;/);
+    expect(app).toMatch(/const isPreview = !isPro && isFreePreview\(c\) && !isQuotaLocked && !isLocked;/);
     expect(app).toMatch(/&& !\(freeQuotaSpent\(\) && previewCounts\.previewUnsolved > 0\)/);
     expect(app).toMatch(/!isPro && freePreviewCount > 0 && !freeQuotaSpent\(\) &&/);
     expect(app).toMatch(/if \(freeQuotaSpent\(\)\) \{\n\s+const solvedHere/);
-    expect(app).toMatch(/ftbFlag\('freeQuota'\) \? 'coachStripLineQuota' : 'coachStripLine'/);
+    expect(app).toMatch(/freeQuotaOn\(\) \? 'coachStripLineQuota' : 'coachStripLine'/);
+  });
+
+  // 2026-12-04 (A2): in a signed company's view a free-preview Hard past
+  // the free three wore "🔒 Pro" AND "Free preview", then met the wall
+  // (Revolut 11, 24; Stripe, flag on, 11, 24, 30, 50, 86). A row the
+  // company-set gate walls is not a preview: the pill, the blue border and
+  // the `preview_list` stamp all read isPreview, and isPreview reads isLocked.
+  it('a row the company-set gate walls never says "Free preview"', () => {
+    const app = read('../src/app.jsx');
+    const at = app.indexOf('const isPreview = !isPro && isFreePreview(c)');
+    expect(at).toBeGreaterThan(-1);
+    const row = app.slice(app.lastIndexOf('rows.map((c, idx) => {', at), at + 200);
+    // isLocked carries the company-set gate, and is decided before isPreview
+    expect(row).toMatch(/const isLocked = isContentLocked\('challenge', c\)\n\s+\|\| companySetGate\(\{[^\n]*\}\)\.gated;/);
+    expect(row.slice(row.indexOf('const isPreview'))).toMatch(/^const isPreview = [^;]*&& !isLocked;/);
+    // and the pill renders only from isPreview
+    const pill = app.indexOf("i18n_t('paywall', 'previewPill')", at);
+    expect(app.slice(at, pill)).toMatch(/\{isPreview && \(\s*<span[^>]*>\s*\{$/);
+  });
+
+  // 2026-12-04 (review of #554): in a signed company view the Hard filter's
+  // banner said "N of the 90 Hard challenges are free previews — the unlocked
+  // rows on top" above rows the company gate walls. Hard-list mode (banner +
+  // previews-first sort) is off wherever companyGateFreeIds() is non-null.
+  it('the Hard-list preview banner never shows in a gated company view', () => {
+    const app = read('../src/app.jsx');
+    expect(app).toMatch(/const hardListMode = !isPro && difficultyFilter === 'hard' && !companyGateFreeIds\(\);/);
+    // the banner and the previews-first sort both hang off hardListMode only
+    expect(app).toMatch(/const rows = hardListMode\n\s+\? filtered\.slice\(\)\.sort\(makeChallengeComparator\(SQL_ROADMAP_CHALLENGE_ORDER, \{ previewsFirst: true \}\)\)/);
+    expect(app).toMatch(/const showPreviewBanner = !!previewCounts && /);
+    // companyGateFreeIds is non-null exactly in a gated, authored company view
+    expect(app).toMatch(/const companyGateFreeIds = \(\) => \(\n\s+ftbFlag\('companySetGate'\) && companyFilter && !isPro && companyHasAuthoredSet\(companyFilter\)/);
   });
 
   it('item 1 (live): the sixth-solve ask waits for the celebration, once-keys written at once', () => {
@@ -393,7 +429,7 @@ describe('source guards — the five flags are wired, and off', () => {
     // untouched there — only tier 10 steps aside, and only with the quota on.
     const ftbSrc = readFileSync(new URL('../src/utils/free-tier-boundary.js', import.meta.url), 'utf8');
     expect(ftbSrc).toMatch(/const tier = n >= 50 \? 50 : n >= 25 \? 25 : n >= 10 \? 10 : n >= 6 \? 6 : 0;/);
-    expect(app).toMatch(/const tier = milestoneTier\(n, \{ quotaOn: ftbFlag\('freeQuota'\) \}\);/);
+    expect(app).toMatch(/const tier = milestoneTier\(n, \{ quotaOn: freeQuotaOn\(\) \}\);/);
     expect(app).toMatch(/case 'challenge': return item\?\.difficulty === 'Hard' && !item\?\.freePreview;/);
   });
 });
@@ -407,6 +443,41 @@ describe('companySetGate applies to authored sets only', () => {
     const app = fs.readFileSync(new URL('../src/app.jsx', import.meta.url), 'utf8');
     expect(app).toContain('const companyHasAuthoredSet = (company) =>');
     expect(app).toMatch(/ftbFlag\('companySetGate'\) && companyFilter && !isPro && companyHasAuthoredSet\(companyFilter\)/);
+  });
+  // 2026-11-26 (founder's go): the 09-20 rule lived only in the banner's
+  // `companyGateFreeIds`; the gate itself walled Snowflake's, Wise's, Meta's …
+  // topical sets (pro_modal_shown {reason:'company_set'} from 09-26).
+  it('the pure gate never walls a set that was not authored for the company', () => {
+    for (const authored of [false, undefined, null, 'yes', 1]) {
+      for (const id of [91, 6, 7, 20, 47, 50]) {
+        expect(companySetGate({ ...ON, companyFilter: 'Snowflake', authored, challenge: { id } }).gated).toBe(false);
+      }
+    }
+    const { authored: _drop, ...noArg } = ON;
+    expect(companySetGate({ ...noArg, challenge: { id: 7 } }).gated).toBe(false);
+  });
+  it('an authored set keeps the wall exactly as before: first three free, the fourth walled', () => {
+    expect(companySetGate({ ...ON, challenge: { id: 6 } }).gated).toBe(false);
+    expect(companySetGate({ ...ON, challenge: { id: 7 } })).toMatchObject({ gated: true, position: 4, freeCount: 3, setSize: 7 });
+  });
+  it('every companySetGate( call in app.jsx passes authored: companyHasAuthoredSet(companyFilter)', () => {
+    const app = read('../src/app.jsx');
+    const calls = [];
+    const re = /\bcompanySetGate\(/g;
+    let m;
+    while ((m = re.exec(app))) {
+      // the argument object: from the call to its matching close paren
+      let depth = 0, i = m.index + m[0].length - 1, end = -1;
+      for (; i < app.length; i++) {
+        if (app[i] === '(') depth++;
+        else if (app[i] === ')') { depth--; if (depth === 0) { end = i; break; } }
+      }
+      calls.push({ at: app.slice(0, m.index).split('\n').length, args: app.slice(m.index, end + 1) });
+    }
+    // the import line names it without calling it, so every match is a call
+    expect(calls.length).toBeGreaterThanOrEqual(3);
+    const missing = calls.filter(c => !/\bauthored:\s*companyHasAuthoredSet\(companyFilter\)/.test(c.args)).map(c => `app.jsx:${c.at}`);
+    expect(missing).toEqual([]);
   });
   it('the signed members are the gated ones', async () => {
     const { archetypeForCompany, archetypeMemberCompanies } = await import('../src/data/interview-archetypes.js');
@@ -468,6 +539,6 @@ describe('milestoneTier — no tenth-solve ask in front of the quota wall', () =
   });
   it('the app asks through it, with the live quota flag', () => {
     const app = readFileSync(new URL('../src/app.jsx', import.meta.url), 'utf8');
-    expect(app).toMatch(/const tier = milestoneTier\(n, \{ quotaOn: ftbFlag\('freeQuota'\) \}\);/);
+    expect(app).toMatch(/const tier = milestoneTier\(n, \{ quotaOn: freeQuotaOn\(\) \}\);/);
   });
 });

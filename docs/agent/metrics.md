@@ -46,6 +46,18 @@ And two standing traps:
   of `aid` reads 03-11 the same way, and so would a door's. Key the same
   query by `aid` presence or by door when that is what you are dating. A
   metric that jumped because the event shipped mid-window is not a result.
+- **`isGuest` on `app_opened` (noted 2026-11-27):** isGuest on app_opened is unreliable before the deploy of fix/app-opened-isguest (2026-11-27 or later: date it as the first day with 5+ `app_opened` rows whose `isGuest` is `'true'`); use username LIKE 'guest_%' instead.
+  Until then the event stamped the `isGuest` state, which a cold visitor's
+  first render reads as false before guest mode starts — 11,763 of 11,764
+  rows since 08-01 said `'false'`
+  (docs/reads/retention-drivers-2026-11-27.md). From the fix it is
+  `isGuestSession()` (src/utils/session-boot.js): true unless a non-guest
+  account is signed in, so a pre-login visitor is a guest. On the deploy
+  day itself both kinds of row exist; skip that day. An `app_opened` row
+  written before guest mode starts still carries username `guest`
+  (unchanged on purpose), so the `guest_%` fallback misses those rows:
+  join them by `aid` to the browser's later `guest_<ts>` rows. The shared
+  `isGuest` on other /app events is unchanged (it reads the state).
 - **Local traffic before 2026-09-03 is in the data.** Until the localhost
   guard shipped (`ANALYTICS_MUTED` in app.jsx, the same test in track.js),
   smoke runs and browser QA against localhost wrote real rows with a fresh
@@ -101,6 +113,41 @@ And two standing traps:
   reading arrivals; the week-over-week "drop" that follows is the burst
   leaving, not demand falling (weekly read 2026-09-07).
 
+## Reading an A/B with gbstats (2026-11-24)
+
+Our A/Bs are small: a few people per arm per week. From 2026-11-24 a live
+A/B on a yes/no metric is read with GrowthBook's stats engine (`gbstats`,
+MIT, pinned in `scripts/ab/requirements.txt`) as well as by its count.
+- **How:** `node scripts/ab/read-test.mjs <test>` prints the test's
+  read-only SQL (the metric as defined in this file, plus the README step-2
+  filters). Run it through `mcp__supabase__execute_sql`, then pass the rows
+  back: `node scripts/ab/read-test.mjs <test> --counts '<rows>'
+  --python <venv>/bin/python`. `--list` shows the tests it knows
+  (`companyDirectOpen`, `mobileOneLayer`, and `mobileRunBar` with `--since`
+  once it is on). For a test it does not know, run `python3 -I
+  scripts/ab/read.py --control <arm> --arm <arm>:<users>:<conversions> …`
+  on counts from this file's SQL. Python 3.11 in a venv, never the system
+  site-packages.
+- **Report one line per comparison:** n per arm, each arm's rate, the
+  chance to beat control, the absolute difference in points with its 95%
+  credible interval, and the frequentist p-value. Example: `direct 6/17
+  (35%) vs list 3/14 (21%): P(beat) 81%, +13.9 pts [−17, +45], p = 0.52,
+  directional (n < 15)`.
+- **gbstats informs; the claim decides.** The pre-registered rule in the
+  ledger (minimum n, points above control, stop dates) is still the verdict.
+  A chance to beat control of 95% at 6 per arm is not a HIT if the claim
+  says 120 per arm. Never rewrite a claim's falsification rule to a
+  probability after the data is in.
+- **When gbstats declines, say so.** Its tests are normal approximations.
+  An arm at 0% or 100% (zero variance), an empty arm, or a 0% control
+  for the relative uplift return no number (`ZERO_NEGATIVE_VARIANCE`,
+  `NO_UNITS_IN_VARIATION`, `ZERO_NEGATIVE_BASELINE_VARIATION`). Report the
+  counts and "gbstats declined". Never fill the gap with a formula of your
+  own. Under 15 people in an arm the line is marked directional.
+- **Not A/Bs:** `exitReasonAsk` and `day2Ask` have no arms (everyone in
+  scope gets the ask), so there is nothing for gbstats to compare. Read
+  them by their answer counts.
+
 ## `challenge_solve_through`
 
 Of the people who opened a challenge, how many solved it. The content-quality
@@ -143,7 +190,9 @@ The items are challenge ids **331–342** (`type: 'debug'`,
 **t0 → t0 + 28 days**, and the baseline band is read **from the same window**,
 never from an earlier period.
 
-People are `coalesce(aid, username)`. Leave out internal accounts,
+People are `coalesce(aid, username)`, where `aid` is
+`((metadata #>> '{}')::jsonb)->>'aid'` (pro_events has no aid column; the
+short form is shorthand everywhere in this file). Leave out internal accounts,
 `metadata.bot`, and the crawler window sizes and fingerprints at the top of
 docs/reads/funnel-2026-11-22.md.
 
@@ -179,6 +228,8 @@ the prefill moves them by construction.
   - the Practice chip (`debug_filter_on`);
   - the trap pages (`src=pattern-debug-<slug>`);
   - the AI pages (`src=ai-era-debug`, `src=validate-ai-debug`).
+  - the Coach's Debug door (from its deploy, PR #373):
+    `challenge_opened.openedFrom = 'coach_debug_door'`; see `coach_debug_door`.
 
   Split openers by source before reading a change in one of them.
 
@@ -217,6 +268,102 @@ order by case diff when 'Easy' then 0 when 'Medium' then 1 else 2 end;
     12;
   - solve-through more than 20 points below the band → fix the UX before
     adding items.
+
+## `coach_debug_door`
+
+The Coach's Debug door (registered 2026-11-25, in its own PR per rule 6b;
+the product change is PR #373, flag `coachDebugDoor`, ledger "the Coach's
+Debug door"). A funnel of **people**, each step a subset of the one before:
+
+1. **shown**: a `coach_debug_door_shown` row (written once per browser
+   session per UTC day while the card renders);
+2. **clicked**: a `coach_debug_door_clicked` with `target = 'item'` after
+   their first shown. `target = 'see_all'` is counted on its own line, never
+   in this step;
+3. **first run**: a `challenge_first_run` on the `challengeId` they clicked,
+   after the click;
+4. **solved**: a `challenge_solved` on that `challengeId`, after the click.
+
+A person is `((metadata #>> '{}')::jsonb)->>'aid'`; with no aid the row is
+dropped, not counted by username, because a guest can mint a second username
+in the same browser. Steps 3–4 are read on **unlocked** clicks
+(`locked = false`); a locked click meets the wall by design, and its
+`content_lock_reached` / `pro_modal_shown {reason: 'debug_lock'}` rows are
+reported beside the funnel, not in it.
+
+Excluded on top of the shared filters and the fleet's bot filters
+(`docs/agent/fleet/README.md`, Data): aid
+`363dfb2bc1314757acc88c8438c4d2ea` (the 11-25 investigation walk,
+Europe/Istanbul, desktop 1024x768), and any aid with `metadata.bot`.
+
+```sql
+-- :d = the deploy date of PR #373; window d .. d + 28 days
+WITH ev AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid'          AS aid,
+         event, created_at,
+         ((metadata #>> '{}')::jsonb)                  AS m
+  FROM pro_events
+  WHERE event IN ('coach_debug_door_shown', 'coach_debug_door_clicked',
+                  'challenge_first_run', 'challenge_solved')
+    AND created_at >= :d AND created_at < :d + interval '28 days'
+    AND <shared filters>
+    AND coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+),
+p AS (SELECT * FROM ev WHERE aid IS NOT NULL
+        AND aid <> '363dfb2bc1314757acc88c8438c4d2ea'),
+shown AS (SELECT aid, min(created_at) AS at FROM p
+          WHERE event = 'coach_debug_door_shown' GROUP BY aid),
+clicks AS (
+  SELECT c.aid, c.created_at AS at, (c.m->>'challengeId') AS cid,
+         coalesce((c.m->>'locked')::boolean, false) AS locked
+  FROM p c JOIN shown s ON s.aid = c.aid AND c.created_at >= s.at
+  WHERE c.event = 'coach_debug_door_clicked' AND c.m->>'target' = 'item'
+),
+first_click AS (SELECT DISTINCT ON (aid) * FROM clicks ORDER BY aid, at),
+ran AS (SELECT DISTINCT f.aid FROM first_click f
+        JOIN p r ON r.aid = f.aid AND r.event = 'challenge_first_run'
+         AND r.m->>'challengeId' = f.cid AND r.created_at >= f.at
+        WHERE NOT f.locked),
+won AS (SELECT DISTINCT f.aid FROM first_click f
+        JOIN p r ON r.aid = f.aid AND r.event = 'challenge_solved'
+         AND r.m->>'challengeId' = f.cid AND r.created_at >= f.at
+        WHERE NOT f.locked)
+SELECT
+  (SELECT count(*) FROM shown)                                  AS shown,
+  (SELECT count(*) FROM first_click)                            AS clicked,
+  (SELECT count(*) FROM first_click WHERE NOT locked)           AS clicked_unlocked,
+  (SELECT count(*) FROM first_click WHERE locked)               AS clicked_locked,
+  (SELECT count(*) FROM ran)                                    AS first_run,
+  (SELECT count(*) FROM won)                                    AS solved,
+  (SELECT count(DISTINCT c.aid) FROM p c JOIN shown s ON s.aid = c.aid
+    WHERE c.event = 'coach_debug_door_clicked' AND c.m->>'target' = 'see_all'
+      AND c.created_at >= s.at)                                 AS see_all_people;
+```
+
+Rates: clicked ÷ shown; first_run ÷ clicked_unlocked; solved ÷
+clicked_unlocked. The person's first item click is the one followed. A
+second click on another item does not add a second funnel.
+
+**Confounds, stated in advance.**
+- A Debug item opens with the AI's query prefilled, so `first_run` is
+  inflated by construction (see `debug_solve_through`). Read the solve step,
+  not the run step, as the outcome.
+- `shown` is written per session-day, not per render. A person who reloads
+  the Coach in a new tab on the same day may be written twice. The funnel
+  counts people, so that does not matter.
+- Born on the deploy date of PR #373. Do not read any window before it, and
+  check birth with the shared "5+ rows" rule.
+
+**Thresholds, copied from the ledger claim (written before the data).**
+- **Target** (28 days): ≥ 150 people shown; clicked ÷ shown ≥ 8%; ≥ 40
+  people open a Debug item from the door (`challenge_opened.openedFrom =
+  'coach_debug_door'`); solved ÷ clicked_unlocked ≥ 40%.
+- **Falsification:** with ≥ 150 shown, clicked ÷ shown under 3% → the door
+  does not pull. Under 150 shown → `UNREADABLE`. Solved ÷ clicked_unlocked
+  under 20% → read `challenge_error_pattern` on 331–342 first.
+- **Guardrail:** `first_solve_10m` and `coach_step_started` people per Coach
+  viewer, 28 days before D vs 28 days after. A fall of more than 5 points in
+  either → the card moves under the goal's next-step card.
 
 ## `first_contact_share`
 
@@ -1045,12 +1192,54 @@ first_solve_10m 12.4%, opened a challenge within 10 minutes 54.7%.
 ## `post_hire_retention`
 
 First 90 Days (2026-10-04). Of PAYERS (stripe webhook) who set the status
-hired (`post_hire_status_set {status:'hired'}`), the share still subscribed
-60 days after setting it; compared with payers whose `prepTarget` date passed
-without the status. n is payers, so tiny: read the verbatims too.
+hired (`post_hire_status_set {status:'hired', confirmed: true}`), the share
+still subscribed 60 days after setting it; compared with payers whose
+`prepTarget` date passed without the status. n is payers, so tiny: read the
+verbatims too.
+**Only `confirmed` rows count, from 2026-12-06 (FB-2026-12-06-1).** Before
+that date the Coach's "Got the offer?" wrote the status on ONE press, and a
+paying user did exactly that without an offer; a `hired` row without
+`confirmed: true` is not evidence of an offer. A pre-12-06 row (the 10-19
+Coach row among them) counts only after a by-hand check that the person
+had one. Subtract a person whose `post_hire_status_set {status:'preparing',
+source:'first90_back'}` follows the hired row — they left the status.
 Baseline (2026-10-04): no payer has ever had a hired status; of the payers to
 date, one monthly payer cancelled after the interview (sabar2001, 09-23) —
 **unreadable as a rate**.
+
+## `hired_confirm`
+
+The hired status's mis-tap rate (2026-12-06, FB-2026-12-06-1; defined
+before any data). The Coach's "Got the offer?" opens a question; only its
+yes writes the status. Events: `hired_confirm_shown {source:'coach_link'}`,
+`hired_confirm_answered {source, outcome:'confirmed'|'not_yet'}`, and the
+existing `post_hire_status_set` — `{status:'hired', source, confirmed:true}`
+on the yes (Coach or the `?outcome=passed` dialog, `source='outcome_link'`),
+`{status:'preparing', source:'first90_back', backTo, minutesHired}` on the
+undo. People are `coalesce(aid, username)`; internal accounts and bots out.
+
+- **Primary:** of the people with `hired_confirm_shown`, the share answering
+  `not_yet` — the presses that would have switched the product before the
+  confirm existed.
+- **Secondary:** of the people with `post_hire_status_set {status:'hired',
+  confirmed:true}`, the share with a `first90_back` row within 60 minutes
+  — mis-taps the confirm did not catch. Split by `source`.
+
+Traps:
+- **`minutesHired` is null for a guest who reloaded** (F5 of the #575
+  review): the intent record a page load rebuilds from the browser key has
+  `at: null`, and only a signed-in account brings `at` back from
+  `users.data.intent`. Never read a null as "a long time"; for those rows
+  take the gap between the hired row and the undo row's `created_at`.
+- `backTo` is the goal restored (interview / job_ready / learning); a
+  missing earlier goal reads `interview`, so `backTo='interview'` is not
+  proof the person was preparing for an interview.
+
+Baseline: none (born 2026-12-06). n will be tiny (one hired status in
+10-04 → 11-21): read the rows, not a rate, until 20 people have been shown
+the question. **Decision rule, stated in advance:** if, at 20 shown, the
+secondary is above 0 (a confirmed yes undone within the hour), the confirm
+is not doing its job: read those rows by hand before changing the flow.
 
 ## `ticket_completion`
 
@@ -1182,6 +1371,45 @@ by hand (the 10-04 → 10-07 waves: docs/reads/p1-guardrail-bing-2026-10-07.md).
   `landing_engaged` per company/topic page, often with no `landing_view`
   (so it lands in "no source, no landing" buckets). 21 people on 11-22,
   7 on 11-23, none on 11-24; never ran a query. Drop the viewport.
+- **Two app-only crawlers older than the stamps (A01, 2026-11-25).** Both
+  write `app_opened` and never a `landing_view`, so a landing filter never
+  sees them, and both reach back before `langs` existed (2026-10-08), so
+  `app1lang` / `langs2` cannot see their early rows.
+  - **`utc1280`:** first `app_opened` in `tz = 'UTC'` at
+    `desktop:1280x720`, no `landing_view` ever, **whatever its
+    `landingSrc`**. 1,347 "people" in the week of 2026-09-28 carried a
+    spoofed `search:google` (the old pre-stamp rule required an empty
+    source, so it walked past it); of 1,356 ever, 0 ran a query.
+  - **`cn_app`:** first `app_opened` with no `landingSrc` in
+    `Asia/Shanghai`, `Asia/Hong_Kong` or `Asia/Singapore`, no
+    `landing_view` ever. 1,629 people 2026-08-23 → 11-25 (101 in the week
+    of 09-28, 359 in the week of 10-05), 0 ran a query, 1 solve.
+  Both are in `scripts/scorecard-weekly.sql`'s exclusion block and README
+  rule 2. Still unfingerprinted (A01): landing-only readers in
+  `Asia/Hong_Kong` / `Asia/Singapore` — 20–61 "people" a week, 0 app opens
+  in HK in seven of eight weeks.
+
+- **Google's unstamped fetchers (C8, 2026-11-25).** `landing_view.ua`
+  (from 2026-09-13) carries `GoogleOther` (802 people since 10-01) or
+  `Google-NotebookLM` (108). Every one: `tz = America/Los_Angeles`, no
+  `landingSrc`, no window size, one `landing_view`, never `landing_engaged`
+  or `app_opened`, never stamped `bot`/`uaBot`. Drop a person whose
+  `landing_view.ua` matches `(GoogleOther|Google-NotebookLM)` and who
+  never opens the app. GoogleOther rose from ~30 a week (early October)
+  to 172 (week of 11-09), so a "human visitors" series that keeps it
+  climbs with Google's crawl, not with people. NotebookLM fetches are a
+  person putting our page into NotebookLM; read them as an AI-assistant
+  signal (mostly the comparison pages), not as visits.
+- **The Baidu app-only crawler, `baidu_app` (C8, 2026-12-08, from
+  12-04).** First `app_opened` with `landingSrc = ref:m.baidu.com` (match
+  `^ref:(.+\.)?baidu\.com$`), no `landing_view` ever. It is `cn_app` with a
+  spoofed source: `cn_app` and `app1lang` both require an empty
+  `landingSrc`, so it passes as a human first opener on the `ref:` "door".
+  Every one in `Asia/Shanghai`, `langs = 1`, a different window size each,
+  one `challenge_opened`, 0 runs, 0 solves. 6 people (1 on 12-04, 5 on
+  12-07, 4 of them inside 52 s); none before 12-04. Its landing-side
+  siblings (Baidu-referred `landing_view`s in Shanghai, no app open) are
+  already `cn_reader`. Read: `docs/reads/c8-traffic-2026-12-08.md`.
 
 **Trap: the crawlers change time zone and borrow a landing source
 (2026-10-18, widened 2026-11-12).** Three window sizes have never, over all
@@ -1217,6 +1445,22 @@ fingerprints as `botSignals()` (one table, test-bound). From that date a
 landing read filters `->>'bot' is null` like an app read; before it, drop
 `tz = 'Asia/Shanghai'` with no landing source and say the LA no-source rows
 are unreadable (they hold both the crawler and real people).
+**Google's non-search fetchers are stamped from the merge of
+`fix/track-google-fetchers` (2026-11-25, C8 / PR #391).** A landing row
+whose user agent contains `GoogleOther` (incl. -Image / -Video) carries
+`bot = 'google_other'`; `Google-NotebookLM` carries `bot = 'notebooklm'`
+(its own id: a person asked NotebookLM to read the page, so count it as an
+AI-assistant signal, not a reader). Before that date they passed the filter
+(~130–170 a week from mid-October): drop them by hand with
+`((metadata #>> '{}')::jsonb->>'ua') ~* 'googleother|notebooklm'`.
+**After the merge, keep that UA filter anyway (C8, 2026-11-27).** #392 went
+live on 2026-11-26 at about 11:00 UTC. In the day that followed, the stamp
+caught NotebookLM 3 of 3 times but GoogleOther only 2 of 16. Every unstamped
+GoogleOther row lacks the `viewport` key that `track.js` has written since
+#79 (11-22), so Google's renderer runs a cached `track.js` from before #79,
+although the file is served `max-age=0, must-revalidate`. A read that
+filters only `->>'bot' IS NULL` still counts about 10–12 GoogleOther
+"people" a day. Never drop the UA rule from a person filter.
 **Still open:** landing_view carries no window size, so the 1280x1200
 crawler's landing views cannot be told apart — 214 (W1) and 295 (W0)
 landing people are Asia/Shanghai with no source. Read landing people with
@@ -1245,6 +1489,48 @@ the share with a `challenge_first_run` for the same challenge (born
 existed, 30 days to 09-23: of opens that never became a solve, 92.3% had no
 submit at all (no `challenge_error_pattern`, no `challenge_errored`). Read
 split by `via` and by first-contact vs later opens. Scorecard §1.
+
+## `open_to_run_exit`
+
+Registered 2026-11-24, in the PR that adds its event (rule 6b: the
+definition ships with the event, before any experiment reads it). From
+B1's read `docs/reads/funnel-2026-11-24.md` §4: in the 28 days to 11-24,
+225 of 631 new app openers opened a challenge and never ran it, and 73–80%
+of them left no event after the open. This metric says how those opens
+ended.
+
+- **Event:** `challenge_left {challengeId, ms_on_page, typed, scrolled,
+  hint_opened, device_class, how}` (`src/utils/challenge-left.js`). At most
+  one per challenge open, only for an open with **no run and no submit**
+  (`challenge_first_run` never precedes it in the same open). `how`:
+  `navigate` (the challenge page left the screen inside the app), `hidden`
+  (the browser tab hidden or the page unloaded; sent with a keepalive
+  fetch), `switch` (another challenge opened over it). `typed` counts
+  characters the person inserted in the editor (deletions not subtracted);
+  `scrolled` is the person's own wheel / touch / page-key scroll, never the
+  app's scroll to the editor; `hint_opened` is the hint toggle or the
+  inline Help. No query text, nothing personal. Guests and accounts alike.
+- **Denominator:** person-challenge opens (`challenge_opened`, by
+  `coalesce(aid, username)` and `challengeId`) with no
+  `challenge_first_run` for that challenge in the same session (30-minute
+  gap rule). Rows less than an hour old are left out.
+- **Numerator and splits:** the share of the denominator with a
+  `challenge_left`, then the split of those by `how`, by `typed = 0` vs
+  `> 0`, by `scrolled`, by `hint_opened`, by `device_class`, and the median
+  `ms_on_page`. A **bounce** is `typed = 0`, not scrolled, under 15 s; a
+  **give-up** is `typed > 0` or over 60 s. The remainder of the denominator
+  (no `challenge_left`) is the still-unmeasured share: browsers that never
+  fire `visibilitychange`/`pagehide` before dying, and the bot rows.
+- **Start date:** the deploy of `measure/challenge-left` (the first
+  `challenge_left` row). Never read across it; there is no before.
+- **Traps:** `how = 'hidden'` includes a tab switch the person came back
+  from. A `challenge_first_run` for the same challenge after a
+  `challenge_left` in the same session means they returned and ran: count
+  that open as a return, not an exit. An open never seen on screen (opened
+  from a card while another tab is up) sends nothing. Apply the fleet's bot
+  and internal-account filters (fleet README, Data).
+- No target yet: this is a measurement, read first by B1 two weeks after
+  the start date.
 
 **The mobile band (defined 2026-11-23, before `mobileRunBar` ships).**
 - *Device* is the `viewport` stamp on the `challenge_opened` row itself
@@ -1353,6 +1639,53 @@ Of people whose first `app_opened` falls in the window (and at least seven
 days before the read), the share with another `app_opened` more than one hour
 and at most seven days after it. Crawler filter from `first_solve_10m`.
 Baseline, first opens 2026-08-17 → 09-16: **16.2%** (n = 1,177). Scorecard §4.
+
+**2026-11-25 (B1, `docs/reads/second-session-2026-11-25.md`): the drop to
+6.9–7.9% is real; `app_opened` is not broken.** The share of return days
+that carry an `app_opened` is 82–89% in every week from 08-10 to 11-16, flat
+across #49 (10-08); what halved is the number of return days. Day-0 solvers'
+7-day return stepped from 40–53% to 18–33% with the first opens of
+09-25/26 (the six-flag batch of 09-26), inside the same doors.
+
+- **Restated baseline:** under today's crawler filter (`metadata.bot`, the
+  three viewports `tablet:800x600`, `desktop:1280x1200`, `desktop:1919x992`,
+  a person with any such row dropped whole) the 08-17 → 09-16 cohort reads
+  **18.7%** (n = 1,067). Compare new reads against that, not 16.2%.
+- **Known bias, constant over time:** `app_opened` fires once per browser
+  per UTC day, so a same-day return never counts, and a tab left open across
+  midnight returns without one (likely most of the 11–18% of return days
+  that carry none). Read the cross-check
+  below beside it; do not swap definitions mid-series.
+
+Cross-check — any app event (not `reason='landing'`) on a later UTC day
+within seven days. This query as written, run 2026-11-25: 08-17 → 09-16
+**21.7%** (n 1,061); 10-18 → 10-31 **9.1%** (n 563); 11-01 → 11-14 **9.2%**
+(n 401) — the read's 21.6 / 8.9 / 8.7 differ only by the bot-row window:
+
+```sql
+with e2 as (
+  select created_at, event, reason,
+         coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid,
+         (((metadata #>> '{}')::jsonb)->>'bot' is not null
+          or coalesce(((metadata #>> '{}')::jsonb)->>'viewport','')
+             in ('tablet:800x600','desktop:1280x1200','desktop:1919x992')) isbot
+  from pro_events
+  where created_at >= :from - interval '30 days' and created_at < :to + interval '7 days'
+    and coalesce(username,'') !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and coalesce(((metadata #>> '{}')::jsonb)->>'aid','') <> '363dfb2bc1314757acc88c8438c4d2ea'
+),
+p as (select pid, bool_or(isbot) b, min(created_at) filter (where event='app_opened') f
+      from e2 group by pid),
+c as (select pid, f from p where not b and f >= :from and f < :to)
+select count(*) people,
+  round(100.0*avg((exists (select 1 from e2 x where x.pid=c.pid
+     and x.reason is distinct from 'landing'
+     and x.created_at::date > c.f::date and x.created_at <= c.f + interval '7 days'))::int),1) pct_returned
+from c;
+```
+
+(The 30 days loaded before `:from` keep a person who opened earlier out of
+the cohort; the 11-25 read loaded from 2026-08-01.)
 
 ## `visitor_to_payer`
 
@@ -1505,7 +1838,120 @@ where event = 'pro_purchase_completed'
   and created_at >= :since;
 ```
 
-Renewals: same query with `event='pro_renewal_completed'`.
+Renewals: same query with `event='pro_renewal_completed'`. A renewal row
+carries `amount_cents` only from the deploy of stripe-webhook #454 (the
+founder's; earlier renewal rows have none — price those from the plan and say
+so). Count an `invoice_id` once: a redelivered event writes a second row.
+
+### Webhook row shapes: `applied`, `matched_by`, decline fields (2026-12-07, #454)
+
+Instrumentation only; counts from the founder's deploy of `stripe-webhook`
+with #454. Nothing reads these fields to decide anything.
+
+- **`applied: false`** — on `pro_purchase_completed` and
+  `pro_renewal_completed`. A paid invoice on a subscription no `users` row
+  holds the customer id of (a second subscription moved `stripeCustomerId`
+  on): the person paid, **nothing was extended**. Which event follows the
+  matched branch's rule: the first charge after a trial is
+  `pro_purchase_completed {after_trial: true, applied: false}`, any other
+  paid cycle `pro_renewal_completed {applied: false}`. Both carry
+  `amount_cents`, `plan_type` (from the invoice's price; `unknown` only when
+  the price says nothing), `invoice_id`, `billing_reason`,
+  `stripe_subscription_id`, `matched_by`. No `auto_renew`, no referral row.
+  A row **without** `applied` is applied (every row before #454, and every
+  row on a matched account).
+  **Rule: `applied: false` is money, not access, and usually not a new
+  person.** Its amount counts wherever money is summed (`paid_usd`, the NRPV
+  numerator), its username counts as having paid (`renewals`, `lapsed-pro`'s
+  `everPaid`), and it is labelled beside them (`unapplied_payers`,
+  `purchases_unapplied_people`, `pro_payments_unapplied_events`), never
+  subtracted. Where **distinct payers** are counted (O2, the scorecard's
+  `payments`, the purchase funnel's `purchased`) it adds a person only by
+  the rule below. Never read it as access granted, an MRR subscriber or
+  price (MRR prices from the last *applied* purchase), or an extended
+  `proExpiry`. Each one is a second live subscription for the founder to
+  resolve in Stripe. One invoice is recorded once: the webhook checks the
+  person's rows for the `invoice_id` before writing (from the #454 deploy;
+  the matched account's renewal and after-trial charge too, from #595).
+- **`pro_unapplied_resolved`** (#595) — **not a money row.** When an
+  `applied: false` invoice is delivered again after a `users` row holds its
+  customer (the founder fixed `stripeCustomerId` and resent the event), the
+  webhook extends that account's `proExpiry` and writes this marker instead
+  of a second `pro_purchase_completed` / `pro_renewal_completed`. The money
+  stays counted once, by the `applied: false` row; this row is in no money
+  reader's event list and must never be summed or counted as a payer.
+  Carries `invoice_id`, `supersedes_unapplied: true`, `superseded_event`
+  (the unapplied row's event), `after_trial`, `plan_type`, `plan_source`,
+  `pro_expiry`, `stripe_subscription_id`, `stripe_customer_id`,
+  `matched_by`. `plan_type` and the days extended come from the INVOICE's
+  own price (`plan_source = 'invoice'`), the account's `proType` only when
+  the price says nothing (`'account'`; `'none'` = the 30-day floor) — a
+  monthly invoice on an annual account extends 30 days. An after-trial
+  invoice writes a `referrals` `pro_conversion` only when the person has
+  none yet (a failed read skips it, logged). Read it as
+  "this `applied: false` invoice did, later, grant access" — e.g. MRR or
+  "access granted" reads that skip `applied: false` may join on its
+  `invoice_id`. The webhook's own dedupe reads it, so a further resend
+  answers "Already recorded".
+- **`matched_by`** — on **every** row the webhook writes in the branches that
+  go through `resolveSubscriber` (`invoice.payment_succeeded` /
+  `.payment_failed`, `customer.subscription.updated` / `.deleted`,
+  `charge.refunded`), matched account rows included (`customer`), from the
+  #454 deploy (`tests/stripe-webhook-invoice-money.test.js` pins it): how the
+  row's username was found. A row from before the deploy has no key — read
+  it as `customer` when the row was written to an account. `customer` = a `users` row holds the event's
+  Stripe customer id (the only match the webhook writes to);
+  `subscription_metadata` = the subscription's own `metadata.username`;
+  `checkout_session` = the `client_reference_id` of the Checkout Session that
+  created the subscription; `null` = nobody, the row is under `unknown`.
+  Anything but `customer` means no account was touched by that event.
+  `stripe_subscription_id` rides with it, and money rows carry
+  `stripe_customer_id` (checkout purchase, after-trial purchase, renewal,
+  unapplied). (`pro_card_setup_failed` has its own older `matched_by`:
+  `customer` | `email` | null — see `trial_funnel`.)
+
+### Distinct payers (2026-12-07, #454 second revision)
+
+The ONE rule wherever payers are counted as people — O2's payers, the
+scorecard's `payments` (the `payer` CTE in `scripts/scorecard-weekly.sql`,
+identical in queries 1 and 5), the purchase funnel's `purchased`
+(`distinctPayerKeys` in `src/utils/purchase-funnel.js`), `payer_churn`'s
+denominator, NRPV's payment conversion. Over `stripe_webhook`
+`pro_purchase_completed` (and, for the funnel, `pro_renewal_completed`)
+rows, internal usernames out:
+
+1. An applied row (no `applied` key, or anything but `false`) makes its
+   username a payer.
+2. An `applied: false` row makes a payer **only if no applied money row,
+   at any time, carries its username or its `stripe_customer_id`**. Then it
+   counts once, keyed by its username — or, when that is `unknown` or empty,
+   by `cus:<stripe_customer_id>`, else `sub:<stripe_subscription_id>`.
+   Never `unknown` as a person.
+
+So W2's second subscription (applied:false under her own username) is money
+and not a second payer; an unapplied row on a stale `guest_*` id whose
+customer an account's applied row carries adds nobody. Limit: applied rows
+carry `stripe_customer_id` only from the #454 deploy, so a stale `guest_*`
+row whose customer appears only on an older applied row still counts once —
+check its `stripe_subscription_id` in Stripe before reporting it as new.
+- **Decline fields** — on both `pro_payment_failed` rows (`at_checkout: true`
+  and dunning) and on `pro_card_setup_failed`. Read from the PaymentIntent +
+  its latest Charge, or the SetupIntent + its latest SetupAttempt; all null
+  when Stripe has nothing or the read failed (never a guess):
+  `decline_code` (the issuer's, e.g. `do_not_honor`, `insufficient_funds`,
+  `authentication_required`), `error_code` (Stripe's error code, e.g.
+  `card_declined`, `payment_intent_authentication_failure`), `failure_code`
+  (the Charge's), `error_type` (`card_error`, …), `intent_status`
+  (`requires_payment_method`, `requires_action`, …), `next_action` (its
+  type, e.g. `use_stripe_sdk`), `three_d_secure` (true when customer authentication
+  was in play — an `*authentication*` error code, status `requires_action`,
+  a `use_stripe_sdk` / `redirect_to_url` next action, or a 3DS block on the
+  card; false when Stripe answered with none of those; null when there was
+  nothing to read),
+  `three_d_secure_result` (`authenticated`, `failed`, …), `network_status`
+  and `outcome_reason` (the Charge's `outcome`). Read card friction by
+  `decline_code` / `three_d_secure`, by person, never summed across attempts
+  of one invoice.
 
 ## `door_solve_rate`
 
@@ -1804,6 +2250,105 @@ paid. Desktop 19.7% (n = 1,109), mobile 2.6% (n = 196). Page median 20.0%
 Rules (brief): n < 30 never acted on; CONVERTS ≥ 1.5 × the page median;
 DEAD ≥ 100 landers and 0 opens in 28 days; MOVED |z| > 2 for a country or
 device's 7-day rate against its 28-day rate, n7 ≥ 30.
+
+## `human_visitors`
+
+**The investor plan's A01 denominator (2026-11-25):** people who reached the
+site or the app in an ISO week, after every crawler and internal filter —
+kept beside the raw count, never instead of it. Query 1 (`raw_visitors`,
+`human_visitors`, `gap_pct`) and Query 4 (the gap by rule) of
+`scripts/scorecard-weekly.sql`; read every Friday by B2 into
+`docs/agent/scorecard.md`.
+
+- **Visitor:** a person (`COALESCE(aid, username)`) with a `landing_view`,
+  `landing_engaged` or `app_opened` in the week (Monday 00:00 UTC → next
+  Monday). Raw counts every such person.
+- **Human:** a visitor none of whose rows, at any time, matches an
+  exclusion — one row marks the whole browser. The exclusions are fleet
+  README rule 2 plus the two app-only crawlers found by A01 (shared traps):
+  internal usernames; the founder's walk aids (`363dfb2b…`, `e5fcbad1a022…`),
+  11-20 checkout tests and 11-24 walk guests; A2's live-QA walk aids (every
+  `aid` starting `a2a2`, plus `d9fe96e2…` of 11-26; B2 2026-11-27); `metadata.bot` / `wd` /
+  `uaBot`; viewports `tablet:800x600`, `desktop:1280x1200`,
+  `desktop:1919x992`, `desktop:1024x1024`; `ref:aocr.org` and `verify-test`;
+  `app1lang`, `topic1lang`, the LA/1920x1080 pre-stamp shape, `utc1280`,
+  `cn_app`, the UTC landing crawler (from 11-22), the Asia/Shanghai landing
+  reader, `google_ua`, the `langs = 2` no-landing group. Query 4 names the
+  first rule that removed each person, in that order.
+- **`google_ua` (C8, 2026-11-25; PR #391's shared trap):** a person whose
+  `landing_view` carries `ua` (from 2026-09-13; read as
+  `((metadata #>> '{}')::jsonb)->>'ua'`) matching
+  `(GoogleOther|Google-NotebookLM)` and who never writes an `app_opened`.
+  Both fetchers are unstamped, all `tz = America/Los_Angeles`, no
+  `landingSrc`, no window size; no such person has ever opened the app.
+  GoogleOther added 29–172 "people" a week to human visitors (W40 → W47,
+  rising with Google's crawl from mid-October), all in `direct/home` and
+  the US row. **NotebookLM is not a visit but is worth reading:** it is a
+  fetch a person asked for (mostly the comparison pages), so Query 4
+  reports it apart as `google_ua:notebooklm` (5–23 a week) — an
+  AI-assistant signal, never a human visitor.
+- **A new rule changes the whole series.** The query re-reads all eight
+  weeks every run, so a fingerprint added on a Friday rewrites earlier rows:
+  compare a week only with weeks read by the same version of the file, and
+  say in the Friday note when the block changed.
+
+Baseline (read 2026-11-25 with `google_ua`, week 2026-W47 = 11-16 → 11-22):
+**569 human of 1,199 raw (52.5% not human)**; the eight weeks 09-28 → 11-22
+ran 504–826 human against 1,002–2,326 raw. Before `google_ua` the same read
+gave 715 (639–888), and the series looked flat because the crawler rose as
+people fell. The 2026-W40 raw count (2,326) is 1,347 `utc1280` people;
+without the A01 rules it would read 2,111 human.
+
+**Trap: what is still inside "human".** Landing-only readers in
+`Asia/Hong_Kong` and `Asia/Singapore` (20–61 a week; HK opened the app once
+in eight weeks) and the US no-source landing rows (the `none: landed on a
+page` row C8 calls an upper bound) have no fingerprint yet. They sit in the
+`direct/home` source and the HK / SG / US country rows. Read human visitors
+as a ceiling and app openers as the firm count.
+
+## `scorecard_weekly`
+
+**One weekly table on people (A01, 2026-11-25).** `scripts/scorecard-weekly.sql`,
+Queries 1–3; filled every Friday by B2 (`docs/agent/fleet/B2-measurement.md`)
+into `docs/agent/scorecard.md`, "A01 human scorecard". Eight complete ISO
+weeks, oldest first; every person column is human (`human_visitors`).
+
+| Column | Definition |
+|---|---|
+| `app_openers` | people with an `app_opened` in the week |
+| `new_openers` | people whose first `app_opened` ever is in the week |
+| `activated_7d` | of `new_openers`, first `challenge_solved` within 7 days of that first open (activation = ≥ 1 solve) |
+| `solvers` | people with ≥ 1 `challenge_solved` in the week |
+| `new_six_solvers` | people whose **6th distinct** solved challenge (lifetime, first solve of each id) fell in the week — additive across weeks; O2's "six-solvers / 30 d" (`reach_6_rate`, six inside the window) is a different count |
+| `day0_solvers` / `returned_7d` | of `new_openers`, those who solved on the UTC day of the first open; of them, any non-landing event on a later UTC day within 7 days — the 2026-11-25 second-session read's definition (`second_session_7d` notes) |
+| `runway_complete` | false while the week's cohort has under 7 days of follow-up; `activated_7d` and `returned_7d` are floors until it is true |
+| `modal_people` / `checkout_people` | people with `pro_modal_shown` / `pro_checkout_clicked` in the week |
+| `trials` / `payments` / `renewals` / `refunds` | distinct usernames with `pro_trial_started` / `pro_purchase_completed` / `pro_renewal_completed` / `pro_refunded`, **`reason = 'stripe_webhook'` only**, internal usernames out — except `payments`, which counts **distinct payers** (`purchases` → "Distinct payers": an `applied: false` purchase adds a person only when no applied row carries its username or Stripe customer). A trial is never a payment; the columns are never added. `renewals` counts `applied: false` usernames (they paid). |
+| `unapplied_payers` | distinct usernames with an `applied: false` payment or renewal in the week — inside `payments` / `renewals`, labelled here, never subtracted. Non-zero = a second live subscription to resolve. |
+| `failed_charges` | distinct invoices with `pro_payment_failed` (webhook); a 3DS retry on one invoice counts once. Includes checkout declines (`billing_reason = subscription_create`) and dunning. |
+| `paid_usd` | sum of `amount_cents` on the week's `pro_purchase_completed` rows (first charges, incl. a trial's conversion, `applied: false` ones included). Renewals are not in it — they carry `amount_cents` only from the #454 deploy, so a sum over them would not be one series. |
+
+Query 2 splits human visitors per week by source (first non-empty
+`landingSrc` on an entry row: `search:google`, `search:bing`, `ai`,
+`direct/home`, `other`), country (`country` if present, else the zone →
+country proxy of `scripts/analytics/daily.sql`; top 5 over the eight weeks)
+and first landing page group (company `*-sql-interview`, `sql-exercises`,
+topic/question, blog, home, other, `(app only)`).
+
+Query 3 is the **MRR snapshot**: `users.data` rows with a live monthly or
+annual plan, a Stripe customer, auto-renew on and not inside a trial, at the
+person's last *applied* webhook purchase `amount_cents` (an `applied: false`
+row is another subscription's price; else $29 / $99); annual ÷ 12. It is a
+snapshot, not a series — `users.data` keeps no history — so each Friday's
+row records that Friday. It is not the Stripe dashboard read; a subscription
+in dunning (`past_due`) drops out once `proExpiry` passes.
+
+Baseline (read 2026-11-25, `google_ua` excluded), week 2026-W47: 569 human
+visitors, 188 app openers, 148 new, 50 activated within 7 days (runway
+incomplete), 59
+solvers, 14 new six-solvers, 46 day-0 solvers of whom 7 returned (floor),
+29 shown the modal, 3 checkout clicks, 1 trial, 1 payment ($99), 0 refunds,
+1 failed charge. MRR $49.58 (4 paying: 1 monthly, 3 annual; 1 in trial).
 
 ## `blog_practice_exit`
 
@@ -2436,7 +2981,7 @@ instrumentation, not behaviour.
 | event | question it answers |
 |---|---|
 | `leaderboard_tab_viewed` | how many people are ever on the only screen the invite button lives on (one per user per day, same shape as `coach_tab_viewed`) |
-| `referral_modal_opened` | of those, how many press 🎁 — carries `hasCode`, `isGuest` |
+| `referral_modal_opened` | of those, how many press 🎁 — carries `hasCode`, `isGuest` (the state at the press; the `app_opened` caveat in Shared filters is about an event fired before guest mode starts) |
 | `referral_link_copied` | how many take the link away |
 | `share_clicked` | which platform, and whether it came from the invite modal (`fromReferralModal`) or the general share button — carries `platform`, `shareKind`, `hasCode` |
 | `referrals.event_type='click'` on an 8-char code | someone on the other end actually arrived |
@@ -2594,7 +3139,11 @@ Traps, stated before the first read:
   a member** — go and read that diff before reading the funnel. **It appeared
   on 2026-09-12: Revolut**, signed by Göktuğ, on the `finans_neobank` ledger
   with the `revolut-analytics-screen` mock — a second archetype, not a change
-  to Capital One's set. Split every read on `company` from that date. (The old bar
+  to Capital One's set. Split every read on `company` from that date. **A third
+  value, Stripe, was signed on 2026-12-04** (`payments-platform-analyst` on the
+  authored `finans_payments` ledger, mock `stripe-payments-screen`) but ships
+  dark behind `stripeInterviewSet`: it can appear in this column only from the
+  flip date, and that date — not the signature — starts its series. (The old bar
   had the property that co-tagging the target set for a second issuer removed
   the *first* company too, which would have shown up here as the column going
   empty rather than gaining a value. That failure mode no longer exists.)
@@ -3363,6 +3912,13 @@ Baseline 30 days to 2026-09-12: 169 company arrivals, 45 solved anything,
 21 reached six (12.4%), 19 hit any wall, 2 clicked, 0 paid. All-time
 purchases attributed to a company arrival: 1 (2026-07-22, `company:Amazon`).
 
+**Discontinuity 2026-12-04 (merge of `fix/company-gate-authored-free-three`):**
+a signed company's free three are the first three of its AUTHORED set (the
+tags on its archetype dataset), not of every tagged challenge. Revolut's
+change from 275/277/300 to 300/301/303, so Revolut `company_set` rows with
+`setPosition` 1–3 (275, 277) exist only after that date; Capital One's free
+three did not change. Split Revolut reads at the merge; never pool across it.
+
 Shared trap: the payment-geography finding (docs/plans/free-tier-boundary-
 2026-09-12.md §3) — of the seven non-US people who ever reached Stripe, none
 paid, and the Stripe dashboard (checked 2026-09-12) shows no failed or
@@ -3539,11 +4095,143 @@ company-present when any of their rows carries `company` or an `arrivalSrc`
 starting `company:` — 09-26 → 11-21: **5 / 26 = 19.2%** clicked with a
 company vs **14 / 118 = 11.9%** without (bots and internal accounts out).
 
+## `free_quota_holdout`
+
+Defined 2026-11-25, in this PR's first commit, before the code (rule 6b).
+The read of the `freeQuota` holdout (flag `freeQuotaHoldout`, founder's
+written go 2026-11-25; design: docs/reads/returns-0926-flags-2026-11-25.md
+§5, PR #383; definitions: PR #382).
+
+- *Person* = the `aid`. *Arm* = `free_quota_arm_assigned.arm` (`quota` or
+  `holdout`), written once per browser at its first app open inside the
+  enrolment window (2026-11-28 → 2026-12-26 exclusive, i.e. first opens
+  11-28 through 12-25; fixed constants in `src/utils/free-quota-holdout.js`,
+  moved from 11-26 on 2026-11-26 and from 11-27 on 2026-11-27, each time
+  because the start had come before the merge). Only browsers with no
+  earlier app state are assigned; every later `pro_events` row from an
+  assigned browser carries `fqArm`. Read by assignment (intent to treat):
+  a holdout browser that signs into an account created before the window
+  gets the quota back and stays in `holdout`.
+- *t0* = the assignment row's `created_at` (it fires on the first open).
+  *Day-0 solver* = at least one `challenge_solved` on t0's UTC day.
+  *Day-0 solves* = distinct `challengeId` on those rows.
+- **Primary: 7-day return of day-0 solvers, by arm.** Returned = any row
+  with `reason` not `landing` on a later UTC day than t0 and within 7 days
+  of t0 (the #382/#383 definition). Report it whole and split **1–9 vs
+  10+ day-0 solves**: the wall reaches only the 10+ group, so a recovery in
+  1–9 says the counter and the copy are the cause, one in 10+ alone says
+  the wall is.
+- **Guardrails (money), per arm, over everyone assigned:** people with a
+  `pro_checkout_clicked` (client row, carries `fqArm`); trials
+  (`pro_trial_started`) and purchases (`pro_purchase_completed`,
+  `reason='stripe_webhook'`) — server rows carry no `fqArm`, so join them
+  to the arm through the username: any client row of the aid that names a
+  non-`guest` username. Stripe stays the only money truth.
+- Population: the bot and internal filters of `docs/agent/fleet/README.md`
+  step 2 (one bot row drops the person). A person needs 7 full days after
+  t0: rows younger than that are left out of the denominator.
+- **n target:** ~125 day-0 solvers per arm (~65 a week, both arms; detects
+  ≥ 16 points at 80% power). Below 85 per arm at the read → UNREADABLE.
+- **Baseline** (PR #383, read 2026-11-25): day-0 solver 7-day return 44.3%
+  (n 497, first opens 08-17 → 09-25 22:45 UTC, quota off) vs 23.7% (n 494,
+  09-25 22:45 → 11-18, quota on); 1–9 solves 39.6% → 23.1% (n 414 → 445),
+  10+ 67.5% → 28.6% (n 83 → 49). Purchases 2 per 30 days before and after;
+  10 trials since 10-01, 4 of them had touched a `free_quota` ask.
+- **Decision rule, written before the data:** holdout − quota ≥ 12 points
+  (two-sided p < 0.05) → the quota cost the returns; weigh that against the
+  trials and purchases the wall brings. Gap ≤ 5 points → it did not; look
+  elsewhere (the 09-25 deploy's diff). In between → extend enrolment by 4
+  weeks, once.
+- **Money stop (halfway read, 2 weeks into enrolment, 2026-12-12):** the
+  holdout arm shows 0 trials while `quota` shows ≥ 3 → report it to the
+  founder the same day (he decides whether to stop; the agent does not
+  turn the flag off on its own). A dispute or refund tied to the holdout
+  arm → report the same day.
+- **Arm-balance check 2026-12-04** (7 days into enrolment; written before
+  the data, ledger "the free-quota holdout"): over **every** bot-filtered
+  browser with a `free_quota_arm_assigned` row — the query below's `arm`
+  CTE, not its `assigned` column, which keeps only browsers 7 days past t0
+  and would hold almost nobody on 12-04 — the split must pass a two-sided
+  binomial test against 50/50 at p ≥ 0.01, i.e. each arm within
+  ±2.58·50/√n points (n = 200 → 40.9–59.1%; n = 400 → 43.6–56.4%). A fixed
+  ±5-point band would trip by chance ~16% of the time at n = 200. Needs
+  ≥ 200 assigned; if fewer on 12-04, re-run daily until 200. Fails (p <
+  0.01) → falsified: pause enrolment the same day (flag
+  `freeQuotaHoldout` off, which returns everyone to today's quota) and
+  report to the founder; investigate the hash (stored arm vs
+  `freeQuotaArm(aid)`, and whether one arm loses or bot-flags its
+  assignment row more often), fix, re-enrol from zero under a new test id.
+  Nothing else is read before it passes. Run it as the query below with
+  the final `select` replaced by:
+
+  ```sql
+  select arm, count(*) assigned,
+         round(100.0 * count(*) / sum(count(*)) over (), 1) pct
+  from arm group by arm order by arm;
+  ```
+- **Read** 2027-01-02, the 7th day after enrolment ends.
+- **Cells:** the holdout sits on its own cell, first open → 7-day return,
+  all devices. It nests the quota-wall tests (`quotaWallInline`,
+  `modalPlansFirst` on `free_quota` asks): holdout browsers never meet the
+  wall, so read those tests only on rows whose `fqArm` is not `holdout`,
+  and show the 2×2 where a person carries both.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, username, event, reason, created_at,
+         (metadata #>> '{}')::jsonb m
+  from pro_events
+  where created_at >= :since - interval '1 day'
+    and coalesce(username, '') !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+),
+bots as (
+  select distinct pid from ev
+  where coalesce(m->>'bot', '') in ('true', '1')
+     or coalesce(m->>'viewport', '') in ('tablet:800x600', 'desktop:1280x1200', 'desktop:1919x992')
+),
+clean as (select * from ev where pid not in (select pid from bots)),
+arm as (
+  select distinct on (pid) pid, created_at t0, m->>'arm' arm
+  from clean where event = 'free_quota_arm_assigned' order by pid, created_at
+),
+names as (select distinct pid, username from clean where username is not null and username <> 'guest'),
+pp as (
+  select a.pid, a.arm, a.t0,
+    count(distinct x.m->>'challengeId') filter (where x.event = 'challenge_solved' and x.created_at::date = a.t0::date) solves0,
+    bool_or(x.reason is distinct from 'landing' and x.created_at::date > a.t0::date
+            and x.created_at <= a.t0 + interval '7 days') ret,
+    bool_or(x.event = 'pro_checkout_clicked') checkout
+  from arm a join clean x on x.pid = a.pid
+  where a.t0 < now() - interval '7 days'
+  group by a.pid, a.arm, a.t0
+),
+money as (
+  select n.pid,
+    bool_or(w.event = 'pro_trial_started') trial,
+    bool_or(w.event = 'pro_purchase_completed') paid
+  from names n join pro_events w on w.username = n.username and w.reason = 'stripe_webhook'
+  group by n.pid
+)
+select pp.arm,
+  count(*) assigned,
+  count(*) filter (where solves0 > 0) day0_solvers,
+  round(100.0 * avg(ret::int) filter (where solves0 > 0), 1) ret7_solvers,
+  count(*) filter (where solves0 between 1 and 9) s1_9,
+  round(100.0 * avg(ret::int) filter (where solves0 between 1 and 9), 1) ret7_1_9,
+  count(*) filter (where solves0 >= 10) s10,
+  round(100.0 * avg(ret::int) filter (where solves0 >= 10), 1) ret7_10,
+  count(*) filter (where checkout) checkout_people,
+  count(*) filter (where money.trial) trials,
+  count(*) filter (where money.paid) purchases
+from pp left join money using (pid)
+group by pp.arm order by pp.arm;
+```
+
 ## `payer_churn`
 
-Denominator: people (by username) with `pro_purchase_completed`,
-`reason='stripe_webhook'`, non-lifetime plan, in the trailing 30 days on the
-read date. Numerator: of those, the ones whose Stripe subscription is
+Denominator: distinct payers (the rule in `purchases` → "Distinct payers")
+with `pro_purchase_completed`, `reason='stripe_webhook'`, non-lifetime plan,
+in the trailing 30 days on the read date. Numerator: of those, the ones whose Stripe subscription is
 cancelled or set to cancel at period end before its first renewal. **Source is
 Stripe → Subscriptions, never `users.data.proAutoRenew`.** That flag was
 written by the app's own cancel button until 2026-09-03 (a press that never
@@ -3567,7 +4255,12 @@ handler writes `pro_subscription_cancelled` with `scheduled: true` and
 and `pro_subscription_cancelled {ended: true}` when the subscription ends;
 each row carries `days_since_purchase`. `proAutoRenew` is then Stripe's
 truth again, and the churn column is read from these rows, by username,
-`reason='stripe_webhook'`. Until the deploy lands (and the endpoint
+`reason='stripe_webhook'`, **and only rows with
+`coalesce(m->>'matched_by', 'customer') = 'customer'`** (2026-12-07, #454): a
+cancel or end of a subscription no account holds carries the person's
+username too, and is a duplicate subscription being cleaned up, not a payer
+leaving. Read those (`matched_by` = `subscription_metadata` /
+`checkout_session` / null) beside the column as "duplicates closed". Until the deploy lands (and the endpoint
 subscribes to `customer.subscription.updated`), the dashboard remains the
 source. Rows from before the deploy do not exist: sab3r's and jeromezhao's
 cancellations stay dashboard facts.
@@ -3656,7 +4349,8 @@ no link and the field was never written.
   `pro_trial_started` for the same username in the 8 days before.
 - **Numerator — recovered:** within 14 days of the invoice's FIRST failure,
   for the same username, a `pro_purchase_completed {after_trial: true}` (a
-  trial's first charge), a `pro_renewal_completed`, or a
+  trial's first charge), a `pro_renewal_completed` (`applied: false`
+  included — the invoice was paid, on a subscription no row holds), or a
   `pro_subscription_status {status: 'active', from_status: 'past_due'}`.
   Report the days to recovery (first failure → first of those rows); the
   target is read at 7 days, the falsification at 14.
@@ -3953,7 +4647,10 @@ mix in `lastActive` (CLAUDE.md, email lifecycle).
 The company ask (2026-09-25, ledger "one question after the first solve").
 Population: people with a `company_ask_assigned` row since the flip, by
 `arm`. People by aid; internal accounts out; exclude the localhost preview
-aids `0da741eb852fc963…` and `f2777777777777777…`.
+aids `0da741eb852fc963…` and `f2777777777777777…`, and the production walk
+aids `a2a2…` (readiness walk 2026-12-08: `a2a21208…0` to `…4`, all before
+any flip; one more pre-flip row, `7aa1339b…` on 2026-09-25, is the
+founder's walk — `created_at >= :flip` drops both).
 
 - **Answer rate (ask arm):** people with `intake_answered` (step `company`,
   surface `post_solve`) over people with `intake_shown` (same step/surface).
@@ -3975,7 +4672,7 @@ with ev as (
     and created_at >= :flip
 ),
 arm as (select distinct on (pid) pid, m->>'arm' arm, created_at ta from ev where event = 'company_ask_assigned'
-        and pid not like '0da741eb852fc963%' and pid not like 'f2777777777777777%' order by pid, created_at),
+        and pid not like '0da741eb852fc963%' and pid not like 'f2777777777777777%' and pid not like 'a2a2%' order by pid, created_at),
 shown as (select distinct pid from ev where event = 'intake_shown' and m->>'step' = 'company'),
 answered as (select distinct on (pid) pid, m->>'value' v from ev where event = 'intake_answered' and m->>'step' = 'company' order by pid, created_at),
 second as (select distinct e.pid from ev e join arm a using (pid) where e.event = 'challenge_solved'
@@ -4120,6 +4817,193 @@ from arm a
 group by a.arm;
 ```
 
+## `runnable_starter_split`
+
+A runnable starter in the editor, desktop A/B (`runnableStarter`, builder
+2026-11-26; ledger "a runnable starter in the editor"). Defined before the
+code ships (fleet README rule 6b). Evidence:
+`docs/reads/open-without-run-2026-11-25.md` §1, §4.
+
+- **Population:** people with a `runnable_starter_assigned` row since the
+  flip, by `arm` (`starter` | `control`), one row per person (the first,
+  by `created_at`). The row fires once per browser, at the person's first
+  challenge open that would show an empty editor (no solve yet, no saved
+  draft, not #91, not a Debug item, the challenge's solution is not the
+  starter itself) on a desktop screen (`innerWidth` ≥ 1024 and a fine
+  pointer). Its metadata carries `challengeId` and `viewport`. People by
+  `coalesce(((metadata #>> '{}')::jsonb)->>'aid', username)`. Filters: the
+  fleet README step 2 bot / internal / walk exclusions. Keep only rows whose
+  `viewport` starts `desktop:`.
+- t0 = the assignment row.
+- **Primary — ran:** share with a `challenge_first_run` for the assigned
+  `challengeId` at or after t0, any `via`. `via` is `run` | `submit` |
+  `starter`: `starter` is a run of the untouched starter, in either arm
+  (control: Run on the empty editor runs the grey placeholder's query;
+  `starter` arm: Run on the starter text as placed). From the code PR on,
+  `challenge_first_run` also carries `starterArm` (the person's arm, null
+  when not in the test). Report the `via` split per arm beside the rate.
+- **Secondary — ran within 10 minutes:** the same, `created_at` ≤ t0 + 10
+  min (the A05 read's 10-minute cut, §5).
+- **Guardrails:**
+  - **first solve in the session:** share with a `challenge_solved` (any
+    challenge) within 30 minutes of t0. The app has no session id; 30
+    minutes after the assignment open is the session proxy. Also report
+    within 24 h.
+  - **`open_to_first_run` on the challenges after:** of the person's
+    `challenge_opened` rows after t0 on other challenges (person-challenge
+    pairs), the share with a `challenge_first_run` for the same pair. The
+    starter arm must not teach people to wait for a prefilled editor.
+  - **untouched-starter submits:** people whose `challenge_first_run` on
+    the assigned challenge has `via = 'submit'` and `starterUntouched =
+    true` (a field the code PR adds), by arm, as a count. The untouched
+    starter graded wrong is a wrong answer the person did not write.
+- **Report n per arm**, always. **Split 2×2 by `companyDirectOpen`'s arm:**
+  join each person's `company_direct_assigned.arm` (`direct` | `list`, or
+  `none` when the person never arrived from a company page) and show the
+  arm rates inside each column; never pool across a flip date of either
+  test. When `runSubmitNudge` flips, split the guardrails by its arm the
+  same way.
+- **Read the 11-22 starter claims inside `control` only.** The 12-20 reads
+  of "Run on an empty editor runs the starter" and the deep-link swap
+  change the same starter; the `starter` arm replaces it.
+- **Sample:** baseline 59% (desktop, `open_to_first_run`, 263 / 449, 28 d
+  to 2026-11-23); ~110 desktop first-contact openers a week, ~55 per arm.
+  +15 points needs ~160 per arm (≈ 3 weeks, **interim read 2026-12-17**);
+  +10 points needs ~360 per arm (≈ 6.5 weeks, **final read 2027-01-07**),
+  two-sided α 0.05, power 0.8. The interim read is for harm only.
+- **Falsification, written before data:** at the final read, if the
+  `starter` arm's ran-rate is not ≥ `control` + 5 points, **or** its first
+  solve in the session is below `control`'s, the flag goes off. At the
+  interim read, `starter` ≥ 10 points below `control` on first solve in
+  the session → off the same day.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, event, created_at, (metadata #>> '{}')::jsonb m
+  from pro_events
+  where username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and created_at >= :flip
+),
+arm as (select distinct on (pid) pid, m->>'arm' arm, (m->>'challengeId')::int cid, created_at t0
+        from ev where event = 'runnable_starter_assigned' and coalesce(m->>'bot','false') <> 'true'
+          and m->>'viewport' like 'desktop:%'
+        order by pid, created_at),
+cd as (select distinct on (pid) pid, m->>'arm' cd_arm from ev
+       where event = 'company_direct_assigned' order by pid, created_at)
+select a.arm, coalesce(cd.cd_arm, 'none') company_direct,
+  count(*) n,
+  round(100.0 * avg((exists (select 1 from ev e where e.pid = a.pid and e.event = 'challenge_first_run'
+    and (e.m->>'challengeId')::int = a.cid and e.created_at >= a.t0))::int), 1) pct_ran,
+  round(100.0 * avg((exists (select 1 from ev e where e.pid = a.pid and e.event = 'challenge_first_run'
+    and (e.m->>'challengeId')::int = a.cid and e.created_at between a.t0 and a.t0 + interval '10 minutes'))::int), 1) pct_ran_10m,
+  round(100.0 * avg((exists (select 1 from ev e where e.pid = a.pid and e.event = 'challenge_solved'
+    and e.created_at between a.t0 and a.t0 + interval '30 minutes'))::int), 1) pct_solve_session,
+  round(100.0 * avg((exists (select 1 from ev e where e.pid = a.pid and e.event = 'challenge_solved'
+    and e.created_at between a.t0 and a.t0 + interval '24 hours'))::int), 1) pct_solve_24h
+from arm a left join cd on cd.pid = a.pid
+group by rollup (a.arm, coalesce(cd.cd_arm, 'none'))
+order by 1, 2;
+```
+
+## `first_run_banner_run_split`
+
+The first challenge's banner runs the query, desktop A/B
+(`firstRunBannerRun`, builder 2026-12-07; ledger "the first challenge's
+banner runs the query"). Defined before the code ships (fleet README rule
+6b), in the same PR as its event.
+
+- **Population:** people with a `first_run_banner_run_assigned` row since
+  the flip, by `arm` (`run` | `control`), one row per person (the first, by
+  `created_at`). The row fires once per browser, at the first open of #91
+  that places the prefilled query (no solve yet, no saved draft) on a
+  desktop screen (`innerWidth` ≥ 1024 and a fine pointer), only while the
+  first-run banner renders for that open (`showFirstRunSimpleShell &&
+  !pathUi.active`, decided on the render after the open), #91 has not
+  already run in the same page session, and no built tournament challenger
+  supersedes today's first screen. Metadata:
+  `challengeId` (always 91), `viewport`, `test`. People by
+  `coalesce(((metadata #>> '{}')::jsonb)->>'aid', username)`. Filters: the
+  fleet README step 2 bot / internal / walk exclusions (the
+  `scripts/scorecard-weekly.sql` base block); keep only `viewport` starting
+  `desktop:`.
+- t0 = the assignment row.
+- **Primary — ran within 10 minutes:** share with a `challenge_first_run`
+  for challenge 91 at or before t0 + 10 min, any `via`. From the code PR,
+  `challenge_first_run` carries `bannerRunArm` while the flag is on and the
+  person holds an arm (absent otherwise — the flag-off row is unchanged).
+- **Secondary — ran at all** (any time after t0), and the press count:
+  people with `first_run_banner_run_clicked` (the `run` arm's button; it
+  calls the same handler as Run, so every press is a run).
+- **Guardrails:**
+  - **first solve within 30 minutes of t0** (any challenge). On #91 nearly
+    every runner solves (baseline below), so a lift in runs should carry into
+    solves; a run lift with a solve drop means the output, not the Run
+    button, is the problem.
+  - `first_run_start_writing` in `control` (today's button), as a count.
+- **Report n per arm**, always, and **split 2×2** by the person's
+  `first_screen_assigned` arm (the door into #91), and by tournament arm
+  (`tArm`) once `firstSessionTournament` is on. `runnableStarter` and
+  `companyDirectOpen` never assign at a #91 open; report how many people
+  hold an arm of either (they meet those tests on later opens) and read
+  their guardrails with this arm split out.
+- **Baseline (measured 2026-12-07, 30 days to 12-06):** human people whose
+  first app open was in the window, their first challenge open in the first
+  2 h being #91 on a desktop screen: **233; ran ≤ 10 min 105 (45.1%); ran
+  in the session 113 (48.5%); first solve ≤ 30 min 104 (44.6%)**. 22 pressed
+  "Start writing →" (16 of them ran). About 56 a week, ~28 per arm before
+  the tournament; fewer after it, when only arm A and non-enrolled people
+  can enter.
+- **Sample:** +15 points (45 → 60) needs ~170 per arm, two-sided α 0.05,
+  power 0.8. ~28 per arm a week at today's rate (before the banner
+  condition and the tournament, both of which lower it) → ~6 weeks.
+- **When to read (revised 2026-12-07 on the review of #601, before data):**
+  - **Primary read** when both arms hold ~170 assigned, or at flip + 56
+    days, whichever is first. **Keep** only if the 95% interval for
+    (`run` − `control`) on ran-#91-≤-10-min lies entirely above 0; else off.
+  - **Cap:** flip + 56 days with either arm under 170 → UNREADABLE, flag
+    off, no extension.
+  - **One interim harm look**, when both arms first reach 60: if the 95%
+    upper bound of (`run` − `control`) on first solve ≤ 30 min is below −5
+    points → off the same day. No other outcome look before the primary
+    read (no continuous peeking). Assignment counts (arm balance, rows
+    still arriving) may be checked any time; they are not outcomes.
+- **Other tests:** `runnableStarter` never assigns at a #91 open (it skips
+  #91), so the two never share an open. Its reads are split by
+  `bannerRunArm` (on `challenge_first_run`) from this flag's flip
+  (orchestrator decision 2026-12-07, in the flag-queue row).
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, event, created_at, (metadata #>> '{}')::jsonb m
+  from pro_events
+  where username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and created_at >= :flip
+),
+arm as (select distinct on (pid) pid, m->>'arm' arm, created_at t0
+        from ev where event = 'first_run_banner_run_assigned' and coalesce(m->>'bot','false') <> 'true'
+          and m->>'viewport' like 'desktop:%' and pid not like 'a2a2%'
+        order by pid, created_at),
+fs as (select distinct on (pid) pid, m->>'arm' fs_arm from ev
+       where event = 'first_screen_assigned' order by pid, created_at)
+select a.arm, coalesce(fs.fs_arm, 'none') first_screen,
+  count(*) n,
+  round(100.0 * avg((exists (select 1 from ev e where e.pid = a.pid and e.event = 'challenge_first_run'
+    and e.m->>'challengeId' = '91' and e.created_at between a.t0 and a.t0 + interval '10 minutes'))::int), 1) pct_ran_10m,
+  round(100.0 * avg((exists (select 1 from ev e where e.pid = a.pid and e.event = 'challenge_first_run'
+    and e.m->>'challengeId' = '91' and e.created_at >= a.t0))::int), 1) pct_ran,
+  round(100.0 * avg((exists (select 1 from ev e where e.pid = a.pid and e.event = 'challenge_solved'
+    and e.created_at between a.t0 and a.t0 + interval '30 minutes'))::int), 1) pct_solve_30m,
+  count(*) filter (where exists (select 1 from ev e where e.pid = a.pid and e.event = 'first_run_banner_run_clicked')) pressed_run,
+  count(*) filter (where exists (select 1 from ev e where e.pid = a.pid and e.event = 'first_run_start_writing')) pressed_start_writing
+from arm a left join fs on fs.pid = a.pid
+group by rollup (a.arm, coalesce(fs.fs_arm, 'none'))
+order by 1, 2;
+```
+
+The `ev` filter above is the short form. Before quoting a number, run the
+read through the `scripts/scorecard-weekly.sql` base block (join `person`
+where `excl is null`), as the baseline was.
+
 ## `pattern_to_checkout`
 
 SQL trap page → paid, end to end (2026-09-25). People by `aid` (the landing
@@ -4226,6 +5110,55 @@ where query is not null and page = 'https://sqlquest.app/<slug>/'
   still grow. Read with a window ending at least three days before the read.
 - Position is impression-weighted (the query above), never a plain average of
   daily positions.
+
+## `case_round_funnel`
+
+The Metrics & Case Round's funnel (`metrics-case-round`), from the first time
+a person opens it to money (2026-11-22; named `content_funnel` in the PR
+until 2026-11-25, renamed because main's `content_funnel` above is the
+per-landing-page funnel). People by `aid` (the landing script and the app
+stamp the same one); internal accounts out (shared filters). Scope every
+step to the set:
+
+1. **Entered** — `interview_started` with
+   `interviewId = 'metrics-case-round'`. Split by `preview` (true: a free
+   person on the free questions; false: Pro, the whole set) and by door:
+   `cta_case_round` (`reason='landing'`, `m.page` = the company page) before
+   it within 30 minutes is the page door; none is the in-app door (the
+   Interview tab).
+2. **Finished the free part** — `interview_completed` with the same
+   `interviewId` and `questions` = the mock's `freeQuestionCount` (3 on
+   2026-11-25).
+3. **Saw the ask** — `pro_modal_shown` with `reason = 'case_round'`, fired
+   when the free run ends. A page link to this set opens the free run, so it
+   never produces a `mock_link` row.
+4. **Went to Stripe** — `pro_checkout_clicked` with `modalReason =
+   'case_round'`.
+5. **Trial or paid** — `pro_trial_started` or `pro_purchase_completed`
+   (`reason='stripe_webhook'`), joined by **username** (the webhook row has
+   no aid) within 24 h of step 4.
+
+```sql
+-- step 1, people per door, the window :start .. :start + 27
+with e as (
+  select distinct aid, ((metadata #>> '{}')::jsonb)->>'preview' as preview
+  from pro_events
+  where event = 'interview_started'
+    and ((metadata #>> '{}')::jsonb)->>'interviewId' = 'metrics-case-round'
+    and created_at >= :start and created_at < :start + 28
+)
+select preview, count(*) from e group by 1;
+-- step 3
+select count(distinct aid) from pro_events
+where event = 'pro_modal_shown'
+  and ((metadata #>> '{}')::jsonb)->>'reason' = 'case_round'
+  and created_at >= :start and created_at < :start + 28;
+```
+
+- Born 2026-11-22 (this PR). Before it, no `case_round` row exists; the
+  comparison for step 3 → 5 is `reason = 'interview_locked'` over the same
+  window.
+- Small n: read people, never rates, below 20 entries.
 
 ## `gsc_ai_queries`
 
@@ -4724,7 +5657,8 @@ Plus what each door already stamps: on static pages (`reason = 'landing'`,
 `src/track.js`) `aid`, `page`, `variant`, `utm`, `landingSrc`, `tz`,
 `viewport`, `ctaArm`; on /app (`reason = 'activation_funnel'`,
 `trackActivationEvent`) `aid`, `arrivalSrc`, `landingSrc`, `intent`, `tz`,
-`viewport`, `solvedCount`, `isGuest`.
+`viewport`, `solvedCount`, `isGuest`. (2026-11-27: isGuest on app_opened is unreliable before the deploy of fix/app-opened-isguest (2026-11-27 or later: date it as the first day with 5+ `app_opened` rows whose `isGuest` is `'true'`); use username LIKE 'guest_%' instead.
+See Shared filters.)
 
 **Never on the row:** the referrer (`ref`, which can carry another site's
 query string — dropped for this event only), the user agent, any URL or
@@ -4816,3 +5750,1478 @@ Traps:
   if they took ≥ 104 ms (the browser's buffered event-timing floor).
 - The landing pages and /app are measured by the same library but from
   different documents; never blend `app` into a "site" p75.
+
+## `interview_pass_test`
+
+The one-time Interview Pass against today's subscription (investor plan
+A06; design `docs/plans/interview-pass-test-2026-11-25.md`). Registered
+2026-11-25, in its own commit, before any code, flag or Stripe object
+exists (rule 6b). Nothing before the flip can be a pass purchase. Read
+only from the flip date, never across it.
+
+**Who is counted (the denominator).** People are `coalesce(aid, username)`.
+An eligible visitor is a browser with an `interview_pass_arm_assigned` row
+whose `status = 'enrolled'`, written at the browser's first app open inside
+the enrolment window. The arm is fixed at that moment, before anyone sees a
+price, so the treatment cannot change who is counted. Then remove:
+- internal accounts and `metadata.bot`, plus the crawler viewports and
+  fingerprints in the shared filters above and in
+  docs/reads/funnel-2026-11-22.md;
+- people whose `pro_modal_shown` ever carried `priceRegion = 'IN'`. India
+  sees the India control prices in both arms; its own test is a separate,
+  later hypothesis;
+- usernames with a `stripe_webhook` `pro_purchase_completed` or
+  `pro_trial_started` dated before their enrolment (past payers). The app
+  should never enrol them. This filter is a second check, and a non-zero
+  count here is a bug to report.
+
+**The money (the numerator).** Only `reason = 'stripe_webhook'` rows, joined
+to the person through the **username**. Webhook rows carry no `aid` (see
+`purchases`). Each person has a **45-day horizon** that starts at their own
+enrolment. The 45 days cover a trial's day-7 charge, the 7-day money-back
+window after it, a monthly plan's first renewal (day 30, or day 37 after a
+trial) and a week of retries.
+- `pro_purchase_completed`: `+ amount_cents`. This includes a trial's
+  `after_trial` charge and a `plan_type = 'pass_60d'` purchase.
+- `pro_renewal_completed`: `+ amount_cents`. Every renewal row carries it
+  from the deploy of stripe-webhook #454 (the founder's); a renewal row
+  written before that has none — price it from the plan's price for the
+  person's region and say so in the read.
+- `applied: false` purchase and renewal rows (#454: a paid invoice on a
+  subscription no account holds) **count** — the person paid. Report how
+  many there were per arm beside the verdict. Count an `invoice_id` once.
+- `pro_refunded`: `- amount_refunded_cents`, both full and partial.
+- Disputes: `- (disputed amount + the $15 Stripe dispute fee)`. This is a
+  hand read from Stripe → Disputes until the endpoint sends
+  `charge.dispute.created`.
+- Stripe processing fees are left out in both arms. Amounts are USD, since
+  sessions are created with Adaptive Pricing off. A Payment Link fallback
+  row in another currency is converted at the charge's own
+  `balance_transaction` rate and flagged.
+
+**Primary: net revenue per eligible visitor (NRPV), per arm** =
+sum of the person's net cents in the horizon ÷ eligible visitors in the arm.
+
+**Secondary, per arm (context for the verdict):**
+1. **Payment conversion.** Payers ÷ eligible. A payer has at least one
+   `pro_purchase_completed` in the horizon and no full refund of it, counted
+   as a distinct payer (`purchases` → "Distinct payers"). Split
+   by plan (`pass_60d` / `monthly` / `annual`) and by path (direct, or
+   after a trial).
+2. **Refunds.** Full refunds ÷ purchases, by plan. Also days from purchase
+   to refund.
+3. **Usage.** For each payer: distinct active days (`app_opened`) and
+   distinct solves (`challenge_solved`) in days 1–30 and 31–60 after the
+   purchase, by plan. The read runs once the last payer reaches day 60.
+4. **Support load.** `feedback` rows plus support@ threads about billing,
+   refund, renewal or cancelling, per payer, counted by hand. Read the
+   verbatims and do not aggregate them.
+5. **The Stripe page.** `pro_checkout_started` → paid, and
+   `pro_checkout_expired`, by `plan`. Add `pro_payment_failed
+   {at_checkout}` and `pro_card_setup_failed` (3D Secure) by plan.
+6. **Balance and guardrails.** Enrolled per arm, which must be within
+   45–55% by day 2. `pro_modal_shown` people ÷ eligible (the modal's
+   triggers are the same in both arms, so a gap here is a bug). Plan
+   clicks ÷ modal viewers.
+7. **After the pass (descriptive, read at day 120).** Pass holders who buy
+   again, or subscribe, within 30 days of their pass expiring.
+
+```sql
+-- :start / :end = enrolment window. Run on or after :end + 45 days.
+with ev as (
+  select event, reason, username, created_at, (metadata #>> '{}')::jsonb m
+  from pro_events
+  where created_at >= :start - interval '400 days'   -- past-payer lookback
+    and created_at <  :end + interval '45 days'
+),
+bad as (
+  select distinct coalesce(m->>'aid', username) pid from ev
+  where m->>'bot' is not null
+     or m->>'viewport' in ('tablet:800x600','desktop:1280x1200','desktop:1919x992')
+     or m->>'landingSrc' = 'ref:aocr.org'
+     or coalesce(username,'') ~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+),
+enrolled as (
+  select coalesce(m->>'aid', username) pid, min(m->>'arm') arm, min(created_at) t0
+  from ev
+  where event = 'interview_pass_arm_assigned' and m->>'status' = 'enrolled'
+    and created_at >= :start and created_at < :end
+  group by 1
+),
+india as (
+  select distinct coalesce(m->>'aid', username) pid from ev
+  where event = 'pro_modal_shown' and m->>'priceRegion' = 'IN'
+),
+-- one username per person: the first real username an enrolled aid wrote
+who as (
+  select distinct on (m->>'aid') m->>'aid' pid, username
+  from ev
+  where m->>'aid' is not null and username is not null and username <> 'guest'
+    and m->>'ipArm' is not null
+  order by m->>'aid', created_at
+),
+money as (
+  select username, created_at, event, m->>'plan_type' plan,
+         -- applied:false rows count (the person paid); a renewal from before
+         -- the #454 deploy has no amount: coalesce 0, then price it by hand
+         case when event in ('pro_purchase_completed','pro_renewal_completed')
+                then coalesce((m->>'amount_cents')::int, 0)
+              when event = 'pro_refunded'
+                then -coalesce((m->>'amount_refunded_cents')::int, 0) end cents,
+         (event = 'pro_refunded' and m->>'full' = 'true') full_refund
+  from ev
+  where reason = 'stripe_webhook'
+    and event in ('pro_purchase_completed','pro_renewal_completed','pro_refunded','pro_trial_started')
+),
+past_payer as (
+  select distinct w.pid from enrolled e join who w on w.pid = e.pid
+  join money mo on mo.username = w.username
+  where mo.event in ('pro_purchase_completed','pro_trial_started') and mo.created_at < e.t0
+),
+per_person as (
+  select e.pid, e.arm,
+         coalesce(sum(mo.cents) filter (where mo.event <> 'pro_trial_started'), 0) net_cents,
+         bool_or(mo.event = 'pro_purchase_completed') bought,
+         bool_or(mo.full_refund) refunded,
+         string_agg(distinct mo.plan, ',') filter (where mo.event = 'pro_purchase_completed') plans
+  from enrolled e
+  left join who w on w.pid = e.pid
+  left join money mo on mo.username = w.username
+                    and mo.created_at >= e.t0 and mo.created_at < e.t0 + interval '45 days'
+  where e.pid not in (select pid from bad)
+    and e.pid not in (select pid from india)
+    and e.pid not in (select pid from past_payer)
+  group by 1, 2
+)
+select arm,
+       count(*)                                              eligible,
+       count(*) filter (where bought and not refunded)       payers,
+       count(*) filter (where plans like '%pass_60d%')       pass_buyers,
+       count(*) filter (where plans like '%annual%')         annual_buyers,
+       count(*) filter (where plans like '%monthly%')        monthly_buyers,
+       count(*) filter (where refunded)                      full_refunds,
+       round(sum(net_cents) / 100.0, 2)                      net_usd,
+       round(sum(net_cents) / 100.0 / nullif(count(*), 0), 4) nrpv_usd
+from per_person
+group by arm
+order by arm;
+```
+
+Also run `select count(*) from past_payer`. It should be 0.
+
+**The verdict (written before the data; copied from the plan, which owns
+the reasoning).** Payers will be few. At ~2 payments a month, 12 weeks of
+enrolment gives roughly 3 payers per arm, so read the rows, not a p-value.
+Also report a bootstrap P(NRPV_pass > NRPV_control) over people, 10,000
+resamples, as a number, never as a gate.
+- **ADOPT** (the pass takes the monthly card's place for the default
+  region) only if all four hold: NRPV_pass ≥ 1.2 × NRPV_control;
+  payers_pass ≥ payers_control − 1; full refunds of passes ≤ 20% of pass
+  sales; annual buyers in the pass arm ≥ annual buyers in control − 1.
+- **REVERT** if any one holds: NRPV_pass ≤ 0.8 × NRPV_control;
+  payers_pass ≤ payers_control − 3; annual buyers in the pass arm ≤ annual
+  buyers in control − 2; pass full-refund rate > 30% (with at least 3
+  passes sold).
+- **INCONCLUSIVE** otherwise. Extend enrolment once, by 8 weeks, under the
+  same rules, and do one combined read. If it is still inconclusive, today's
+  plans stay. The test must earn the change.
+- No early winner. The only reads before the end are the safety stops in
+  the plan (§8).
+
+Traps:
+- The client-side duplicate `pro_purchase_completed`
+  (`reason = 'activation_funnel'`, username `guest`) doubles revenue if the
+  reason filter is dropped (see `purchases`).
+- The achievement id `interview_pass` (src/data/config.js, "Hired!") is not
+  this product. The plan type is `pass_60d`. Never filter events on the
+  string `interview_pass`.
+- A pass row whose `plan_type` reads `quarterly` (90 days, auto-renew on)
+  is the webhook's amount fallback: $59 is ≥ $49. Treat it as an access bug
+  and a stop (plan §8), not as a quarterly sale.
+- Read the free-quota holdout (`fqArm`) before this test, never inside it.
+  The test starts after the founder's quota decision. If the free tier
+  changes during enrolment, read the parts before and after the change
+  separately and never pool them.
+- The static pages (homepage pricing, the company pages) show $29 / $99 in
+  both arms. That is a known confound and it is the same in both arms.
+
+## `outcome_ask_answer`
+
+The in-app outcome ask (First 90 Days F1,
+`docs/plans/first-90-days-2026-11-25.md`). Defined 2026-11-25, before the
+code ships (rule 6b). The events it reads do not exist yet; the measure PR
+adds them:
+- `outcome_ask_shown {surface: 'coach'|'interview_tab', trigger: 'date_passed'|'return_21d'}`
+  is written once per person per 30 days when the line is on screen;
+- the answer is the existing `interview_outcome`, with `source='in_app'`
+  and `outcome` ∈ passed | failed | moved ("not yet" is `moved`).
+
+**Primary:** of the people with `outcome_ask_shown` in the window, the share
+with an `interview_outcome {source:'in_app'}` within 7 days, split by
+`outcome`. **Secondary:** of the people who answered `passed`, the share with
+`post_hire_status_set {status:'hired'}` within 7 days (the offer ask's
+take-up). People are `coalesce(aid, username)`. Internal accounts,
+`metadata.bot` and the crawler fingerprints in the fleet README rule 2 are out.
+
+Traps:
+- Read `source='in_app'` apart from `source='link'` (the email). Never sum
+  the two into one answer rate: their denominators differ (shown vs sent).
+- `moved` here means "not yet". The email's `moved` also means "I never had
+  one". Read it as its own line, never as a miss.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, event, created_at,
+         (metadata #>> '{}')::jsonb m
+  from pro_events
+  where username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+    and created_at >= :from and created_at < :to + interval '7 days'
+    and event in ('outcome_ask_shown', 'interview_outcome', 'post_hire_status_set')
+),
+shown as (select pid, min(created_at) t0 from ev
+          where event = 'outcome_ask_shown' and created_at < :to group by pid),
+ans as (select distinct on (s.pid) s.pid, e.m->>'outcome' outcome, e.created_at ta
+        from shown s join ev e on e.pid = s.pid and e.event = 'interview_outcome'
+          and e.m->>'source' = 'in_app' and e.created_at between s.t0 and s.t0 + interval '7 days'
+        order by s.pid, e.created_at),
+hired as (select distinct a.pid from ans a join ev e on e.pid = a.pid
+          and e.event = 'post_hire_status_set' and e.m->>'status' = 'hired'
+          and e.created_at between a.ta and a.ta + interval '7 days'
+          where a.outcome = 'passed')
+select count(*) shown,
+       count(a.pid) answered_7d,
+       count(*) filter (where a.outcome = 'passed') passed,
+       count(*) filter (where a.outcome = 'failed') failed,
+       count(*) filter (where a.outcome = 'moved')  not_yet,
+       (select count(*) from hired) passed_to_hired
+from shown s left join ans a using (pid);
+```
+
+**Baseline (2026-11-25):** the ask does not exist. `interview_outcome` has 0
+rows ever (the email sender never ran). Eligible population: ~14 interview
+or job-ready people a month come back 14+ days after stating the intent
+(76 in the 120 days to 11-25). **Decision rule:** the plan's §8, F1.
+
+## `ticket_door`
+
+The ticket-1 Coach card for people who look like "first job" (First 90 Days
+F2). Defined 2026-11-25, before the code ships (rule 6b). New event:
+`ticket_card_shown {source: 'analyst_day_one'|'job_ready'|'hired'}`, written
+once per person per day when the card is on screen. The rest are existing
+events: `ticket_opened {ticketId, index, locked}`, `ticket_solved`.
+
+**Primary:** of the people with `ticket_card_shown` in the window, the share
+with an unlocked `ticket_opened` within 7 days, and of those, the share with
+`ticket_solved` for the same `ticketId`. Split by `source`; never one
+blended rate. **Secondary (F3):** locked opens (`locked: true`) → a
+`pro_plan_clicked` within 30 minutes. **Guardrail:** `reach_6_rate` of
+card-shown people against the same goal's people in the 28 days before the
+flip. Same people rule and filters as `outcome_ask_answer`.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, event, created_at,
+         (metadata #>> '{}')::jsonb m
+  from pro_events
+  where username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+    and created_at >= :from and created_at < :to + interval '7 days'
+    and event in ('ticket_card_shown', 'ticket_opened', 'ticket_solved', 'pro_plan_clicked')
+),
+shown as (select distinct on (pid) pid, m->>'source' src, created_at t0 from ev
+          where event = 'ticket_card_shown' and created_at < :to order by pid, created_at),
+opened as (select distinct s.pid, e.m->>'ticketId' tid from shown s join ev e on e.pid = s.pid
+           and e.event = 'ticket_opened' and coalesce(e.m->>'locked', 'false') <> 'true'
+           and e.created_at between s.t0 and s.t0 + interval '7 days'),
+solved as (select distinct o.pid from opened o join ev e on e.pid = o.pid
+           and e.event = 'ticket_solved' and e.m->>'ticketId' = o.tid),
+locked as (select e.pid, e.created_at tl from ev e where e.event = 'ticket_opened' and e.m->>'locked' = 'true'),
+locked_click as (select distinct l.pid from locked l join ev e on e.pid = l.pid
+                 and e.event = 'pro_plan_clicked' and e.created_at between l.tl and l.tl + interval '30 minutes')
+select s.src, count(distinct s.pid) shown,
+       count(distinct o.pid) opened_7d,
+       count(distinct so.pid) solved,
+       count(distinct l.pid) locked_openers,
+       count(distinct lc.pid) locked_to_plan_click
+from shown s
+left join opened o using (pid) left join solved so using (pid)
+left join locked l using (pid) left join locked_click lc using (pid)
+group by s.src;
+```
+
+**Baseline (2026-11-25):** 0 ticket opens by non-internal people since the
+tickets shipped on 2026-10-04. Audience: 226 job-ready solvers in 90 days;
+28 people chose Analyst Day-One in 90 days. **Decision rule:** the plan's
+§8, F2 and F3.
+
+## `stack_content_reach`
+
+Whether the current-stack content can be reached at all (Moving up U1,
+`docs/plans/moving-up-current-stack-2026-11-25.md`). Defined 2026-11-25. Per
+28-day window, distinct people (`coalesce(aid, username)`, same filters as
+above) with:
+- a `challenge_opened` on the Debug set (ids 331–342);
+- a `challenge_opened` on the DDL/DML items (ids 325–329, 355–359; extend
+  the list when C6 adds items, in its own PR);
+- a `dialect_notes_opened` (any challenge).
+
+Each set is read on its own; never summed into one reach. A person who opens
+both sets counts in both.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, event,
+         (metadata #>> '{}')::jsonb m
+  from pro_events
+  where username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+    and created_at >= :from and created_at < :from + interval '28 days'
+    and event in ('challenge_opened', 'dialect_notes_opened')
+)
+select
+  count(distinct pid) filter (where event = 'challenge_opened' and m->>'challengeId' ~ '^[0-9]+$'
+                              and (m->>'challengeId')::int between 331 and 342) debug_openers,
+  count(distinct pid) filter (where event = 'challenge_opened' and m->>'challengeId' ~ '^[0-9]+$'
+                              and ((m->>'challengeId')::int between 325 and 329
+                                   or (m->>'challengeId')::int between 355 and 359)) ddl_dml_openers,
+  count(distinct pid) filter (where event = 'dialect_notes_opened') dialect_note_openers
+from ev;
+```
+
+**Baseline (2026-11-25):** Debug 0 and DDL/DML 0. No `challenge_opened`
+above id 321 has been recorded since 2026-11-15, internal traffic included,
+so check reachability before reading anything. Dialect notes: 96 people in
+the 90 days to 11-25. **Decision rule:** the plan's §8, U1.
+
+## `at_work_share`
+
+Who already works with SQL (Moving up U2). Defined 2026-11-25, before the
+code ships (rule 6b). It needs one new value of an existing event:
+`intent_captured {intent: 'at_work'}`.
+
+**Primary:** of the people with an `intent_captured` in the window (their
+latest answer in it), the share whose answer is `at_work`. **Secondary,**
+per intent value: the share reaching 6 distinct solves within 28 days of the
+answer (`reach_6_rate`'s solve definition), and the webhook payers among
+them by username. People, filters and crawler rules as above. Only people
+with at least one `challenge_solved` in the window count; this drops the
+crawlers that answer nothing else.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, username, event, created_at,
+         (metadata #>> '{}')::jsonb m
+  from pro_events
+  where username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+    and created_at >= :from and created_at < :to + interval '28 days'
+    and event in ('intent_captured', 'challenge_solved')
+),
+answer as (select distinct on (pid) pid, m->>'intent' intent, created_at ta from ev
+           where event = 'intent_captured' and created_at < :to and m->>'intent' is not null
+           order by pid, created_at desc),
+solves as (select a.pid, count(distinct e.m->>'challengeId') n from answer a join ev e on e.pid = a.pid
+           and e.event = 'challenge_solved' and e.created_at between a.ta and a.ta + interval '28 days'
+           group by a.pid),
+payers as (select distinct username from pro_events
+           where reason = 'stripe_webhook' and event = 'pro_purchase_completed' and created_at >= :from),
+usernames as (select distinct pid, username from ev)
+select a.intent, count(distinct a.pid) answered,
+       round(100.0 * count(distinct a.pid) / sum(count(distinct a.pid)) over (), 1) pct_of_answers,
+       count(distinct a.pid) filter (where s.n >= 6) reached_6,
+       count(distinct u.username) filter (where u.username in (select username from payers)) payers
+from answer a join solves s using (pid)
+left join usernames u on u.pid = a.pid
+group by a.intent order by answered desc;
+```
+
+**Baseline (2026-11-25):** the answer does not exist. The intake's role
+field is on 12 rows, so there is no current measure of employed users.
+Volume check (this query, answers 10-01 → 10-29): 241 solvers answered,
+interview 119 (49%), job_ready 62, learning 60; so 10% `at_work` would be
+about 24 people per 28 days, and the window is readable.
+**Decision rule:** the plan's §8, U2. Guardrail: `first_solve_10m`, because
+the intent question is on the first screen.
+
+## `moving_up_goal`
+
+The "Moving up" and "SQL with AI" Coach goals (Moving up U3/U4), if the
+founder approves them. Defined 2026-11-25. It is `coach_goal_to_step`
+restricted to the new goal ids (`moving-up`, `sql-with-ai`; the exact ids
+are fixed in the goal PR and must match here), with the same two sources:
+- **record:** `users.data.coachState.goalId`, and `stepsCompleted` length
+  ≥ 1 and ≥ 5;
+- **events:** `goal_selected {goalId}` → a non-placement `coach_step_started`
+  within 14 days.
+
+Read per goal id beside Analyst Day-One in the same window. Never as one
+"new goals" rate.
+
+```sql
+select data->'coachState'->>'goalId' goal,
+       count(*) holders,
+       count(*) filter (where jsonb_typeof(data->'coachState'->'stepsCompleted') = 'array'
+                        and jsonb_array_length(data->'coachState'->'stepsCompleted') >= 1) one_step,
+       count(*) filter (where jsonb_typeof(data->'coachState'->'stepsCompleted') = 'array'
+                        and jsonb_array_length(data->'coachState'->'stepsCompleted') >= 5) five_steps
+from users
+where jsonb_typeof(data->'coachState') = 'object'
+  and data->'coachState'->>'goalId' in ('moving-up', 'sql-with-ai', 'analyst-day-one')
+  and (data->'coachState'->>'startedAt')::timestamptz >= :flip
+  and username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$|demo|admin)'
+group by 1;
+```
+
+**Baseline (2026-11-25, all time, record):** the two goals do not exist.
+Comparison: Analyst Day-One 15 of 64 holders with ≥ 1 step; Fundamentals 9
+of 85; Interview Prep 1 of 67. **Decision rule:** the plan's §8, U3/U4.
+
+## `first_session_tournament`
+
+The first-session tournament's decision metric. Plan:
+`docs/plans/first-session-tournament-2026-11-26.md` §5. Defined 2026-11-26,
+before any code (fleet README rule 6b). The read query is
+`scripts/tournament-read.sql`, shipped in the tournament's PR 1, before any
+arm changes behaviour.
+
+- **Population.** People with a `tournament_assigned` row, one per person
+  (the first, by `created_at`), by `arm` **and** `armVersion`. Never pool
+  across versions, or across a change of `TOURNAMENT_SLOTS`; inside a
+  stratum, never across a change of its `weightsVersion`.
+  - Person = `coalesce(((metadata #>> '{}')::jsonb)->>'aid', username)`.
+  - Humans only: the exclusion block of `scripts/scorecard-weekly.sql`
+    (#387), every rule, applied to the person's rows at any time.
+  - t0 = the assignment row's `created_at`. A person counts only when
+    t0 + 7 days ≤ the read time (eligible).
+  - Every client row of an enrolled browser carries `tArm` / `tArmV`. Use
+    them only to cross-check the assignment row, never in place of it.
+- **Decision metric.** The share of eligible people with **6 or more
+  distinct `challengeId`s** on `challenge_solved` rows in [t0, t0 + 7 d].
+  Mock answers do not count.
+  - Baseline 11.8%: new human app openers 2026-10-05 → 11-18, 108 of 915;
+    desktop 13.0%, mobile 0 of 84.
+- **Secondary (reported, never decisive).**
+  - **quota wall in 7 d:** a `content_lock_reached` with `wall =
+    'free_quota'` or a `pro_modal_shown` with `reason = 'free_quota'` in
+    [t0, t0 + 7 d]. Read only where the person's `fqArm` is not `holdout`.
+    Baseline 5.2%.
+  - **plan click in 7 d:** `pro_plan_clicked` or `pro_checkout_clicked`.
+    Baseline 1.5%.
+  - **trial / paid in 30 d:** `reason = 'stripe_webhook'` rows
+    `pro_trial_started` / `pro_purchase_completed`, joined through any
+    non-guest username the person's rows carry. Each webhook username is
+    credited to one person (the earliest t0), as in
+    `docs/reads/funnel-by-segment-2026-11-26.md`. Trials and payments are
+    separate columns, never summed into "revenue". Baseline 4 + 3 in 915.
+- **Guardrails.**
+  - **`first_solve_10m`:** a `challenge_solved` in [t0, t0 + 10 min].
+    Baseline 23.3%.
+  - **`second_session_7d`:** any non-landing row on a later UTC day than
+    t0, within 7 days. Baseline 16.0%.
+- **Strata (2026-11-26, founder: "kişinin profilini anlamadan onu bir
+  gruba alamayız. profile göre gruba almalıyız").** The app reads a
+  profile at the first open (`buildVisitorProfile`, src/utils/tournament.js:
+  door, company, interview-target, device, country if cached, price
+  region, language, timezone bucket, landing-before, readiness band; no
+  PII), the profile puts the person in ONE of four strata, and the arm is
+  drawn at random INSIDE the stratum (FNV + murmur3 over
+  `${aid}:first_session_tournament_v1:${stratum}`, the stratum's weights).
+  The arm is never chosen from the profile — that would make arm and
+  profile one variable. `tournament_assigned` carries `stratum`, `profile`,
+  `weights`, `weightsVersion`, `draw` and `reason` (a sentence: "interview-
+  target (Capital One page) · desktop → stratum IT-D; equal weights A/B/D;
+  hash draw 0.41 → B").
+  - **IT-D / IT-M / NI-D / NI-M**: interview-target (a company page, a
+    `?company=` link, the readiness test or its stored result, the Capital
+    One blog — #409's entry definition, read from the URL before the app
+    stamps `arrivalSrc`) × desktop (or an unreadable device) / phone or
+    tablet. Four only: ~23 new people a day.
+  - **Expected volume** (first app openers 2026-10-05 → 11-22, cheap human
+    filter, scaled to #409's ~161 a week): IT-D ~28 a week, IT-M ~5, NI-D
+    ~116, NI-M ~12. Per arm at three arms: ~9, ~1.6, ~39, ~4 a week.
+  - A row written before the profile existed is placed by its arrival door
+    and viewport band (the read's cohort block).
+- **Per-stratum read** (query 4 of the read file + `tournament-posteriors.mjs
+  --strata`): every stratum × arm, at the stratum's current
+  `weightsVersion`, with P(best in stratum). **Elimination and promotion
+  stay pooled** (no stratum alone reaches 150 per arm in time). Once any
+  stratum is routed, the pool is **post-stratified** (each stratum weighted
+  by its share of eligible people), never the plain pool.
+- **Routing rule (written before the data).** A stratum is routed to an arm
+  only when that arm has **P(best in the stratum) ≥ 0.95 on two
+  consecutive Friday reads** with **≥ 100 eligible per arm in that
+  stratum**. Routing is an orchestrator decision row that adds the stratum
+  to `TOURNAMENT_STRATUM_WEIGHTS` with the winner at **≤ 80%**; every other
+  active arm keeps a share (**≥ 20% explores**, `TOURNAMENT_MIN_EXPLORE`;
+  a table that breaks it is ignored and the test fails). A weights change
+  bumps the stratum's `version` and restarts its per-arm counts. At the
+  volumes above only NI-D can reach 100 per arm within ~3 weeks of launch;
+  IT-D needs ~11 weeks; IT-M and NI-M are explore-only in practice.
+- **People, one row each** (`scripts/tournament-people.sql`): a hashed
+  8-character person, the date, the stratum, the profile fields, the arm,
+  the reason and the progress (first run, first solve, solves in 7 d,
+  quota wall, plan click, trial / paid in 30 d). It feeds a founder-visible
+  page.
+- **Splits on every read:**
+  - **segment.** Interview-target is the first half of the logged stratum
+    (above). A row with no stratum falls back to the entry version of
+    #409's segment A: the first `app_opened`'s `arrivalSrc` is a company
+    page (`*-sql-interview`), `company:<Name>`, `blog-capital-one` or
+    `readiness`. Everyone else is the other segment.
+  - **device band** (`viewport` prefix on the assignment row).
+  - **`fqArm`** (2×2 with the freeQuota holdout).
+  - **stratum.**
+- **Posteriors.** Beta(1 + successes, 1 + failures) per arm, uniform prior,
+  20,000 Monte-Carlo draws, computed from the query's per-arm counts:
+  P(worst among challengers) and P(better than control). The rules,
+  written before the data, are in the plan §5.5. In short:
+  - nothing is decided until every challenger has 150 eligible;
+  - eliminate at P(worst) ≥ 0.80, or the lowest posterior mean 6 weeks
+    after a challenger's start;
+  - promote at P(better than control) ≥ 0.95 (two consecutive Friday reads
+    if the orchestrator accepts the amendment);
+  - harm stop: `first_solve_10m` ≥ 10 points below control at 100 per arm;
+  - control is never eliminated.
+- **Report n per arm, always.**
+
+Core SQL (the decision metric; the read file adds the secondaries, the
+guardrails and the splits). `human` is the `person` CTE of
+scorecard-weekly.sql with `excl IS NULL`:
+
+```sql
+WITH evp AS (
+  SELECT e.event, e.reason, e.username, e.created_at, x.m,
+         COALESCE(x.m->>'aid', e.username) AS pid
+  FROM public.pro_events e
+  CROSS JOIN LATERAL (SELECT (e.metadata #>> '{}')::jsonb AS m) x
+),
+-- facts / person: copied verbatim from scripts/scorecard-weekly.sql base:begin..base:end
+asg AS (
+  SELECT DISTINCT ON (e.pid) e.pid, e.created_at AS t0,
+         e.m->>'arm' AS arm, e.m->>'armVersion' AS v, e.m->>'arrivalSrc' AS door
+  FROM evp e JOIN person p ON p.pid = e.pid AND p.excl IS NULL
+  WHERE e.event = 'tournament_assigned'
+  ORDER BY e.pid, e.created_at
+)
+SELECT a.arm, a.v,
+  count(*) AS eligible,
+  count(*) FILTER (WHERE s.n >= 6) AS six_in_7d
+FROM asg a
+LEFT JOIN LATERAL (
+  SELECT count(DISTINCT e.m->>'challengeId') AS n
+  FROM evp e
+  WHERE e.pid = a.pid AND e.event = 'challenge_solved'
+    AND e.created_at >= a.t0 AND e.created_at <= a.t0 + interval '7 days'
+) s ON true
+WHERE a.t0 + interval '7 days' <= now()
+GROUP BY 1, 2 ORDER BY 1, 2;
+```
+
+## `single_path_split`
+
+Arm B's diagnostics inside the tournament (`B_single_path`; plan §3).
+**It never decides anything**: `first_session_tournament` decides. It
+explains why arm B won or lost, and it re-measures the ladder's
+thresholds. Defined 2026-11-26, before the code.
+
+- **Population.** People whose `tournament_assigned.arm =
+  'B_single_path'`, by `armVersion`, humans only (as above). t0 = the
+  assignment.
+- **Event names as built (arm B's PR, 2026-11-26).** The orchestrator's
+  brief renamed the arm's events; this section reads them as:
+  `ladder_question_resolved` = `tournament_ladder_step` (`q, rung,
+  challengeId, outcome, secs, wrongs, hint, nextRung, trigger`; `trigger`
+  is `wrongs` / `timer` on a B3 step-down, null on a solve — so
+  `path_stepdown_clicked` = the rows with a trigger; a "shown" row is not
+  logged); `path_plan_built` = `tournament_plan_shown`; `path_next_clicked`
+  = `tournament_path_next` (`from: line | verdict | ladder_end`);
+  `path_tabs_revealed` = `tournament_tabs_revealed`; `path_plan_end_shown`
+  = `tournament_plan_end_shown`. `placement_completed {source: 'ladder'}`
+  keeps its name.
+- **Ladder funnel:**
+  - share with `ladder_question_resolved` for q = 1, 2, 3, 4;
+  - share with `placement_completed {source: 'ladder'}` (the ladder
+    ended);
+  - the median minutes from t0 to the ladder's end.
+- **Tier mix:** `placement_completed.levelId` among ladder-enders. Compare
+  with `placement_mix`'s quiz tiers.
+- **Stuck rate per rung:**
+  - share of `ladder_question_resolved` with `outcome = 'stuck'`, by
+    `rung` and `challengeId`;
+  - `path_stepdown_clicked / path_stepdown_shown`, by `trigger`.
+- **Threshold check:** the p50 / p75 of `secs` for `solved` + `fast`
+  outcomes per `challengeId`, against T0 = 150 s, T1 = 300 s, T2 = 420 s.
+  Re-set the thresholds once (with a version bump) if a rung's `fast`
+  share is outside 25–60%.
+- **Plan uptake:** of people with `path_plan_built`:
+  - share with ≥ 1 `path_next_clicked`;
+  - median `k` at 7 days;
+  - share reaching `path_plan_end_shown`.
+  Split by `goalId` and by whether `fillN > 0`.
+- **Tabs:** `path_tabs_revealed` reach. Of people revealed, the share whose
+  next challenge open after the reveal came from `path_next_clicked` (the
+  plan) rather than the list.
+  The reveal is NOT the ladder's end (walk fix, 2026-11-26, before any
+  data): it fires at the 3rd plan step after the ladder, "All steps", or
+  no free step left — split by `trigger` (`plan_steps` / `all_steps` /
+  `plan_end`). Sign-up prompts are held on the ladder, so
+  `signup_prompt_shown` for arm B lands at the ladder's end, at most one.
+- **Splits:** segment (interview-target vs other), device band, `fqArm`.
+- **Report n always.** At ~8 arm-B people a day, rung-level rows under 20
+  are directional only.
+
+## `ai_limit_ask`
+
+The guest's signup ask when the tutor runs out (`ai-tutor` 429 with
+`plan: 'guest'`, five calls a day). Defined 2026-11-27 with the fix that
+first counts it (A3; `docs/reads/errors-2026-11-27.md`). Before that the
+ask opened with no event, so there is no before: never read across the
+deploy.
+
+- **Event.** `signup_prompt_shown {promptReason: 'ai_limit'}` (sent by
+  `triggerSignupPrompt`; at most one per open of the modal).
+- **Coverage check.** Against `function_edge_logs` for `ai-tutor` with
+  status 429 from a guest: each guest 429 day with a call through the
+  inline Help or a lesson should carry one `ai_limit` row for that person.
+  A 429 with no row means the ask did not open (the modal was already up,
+  or the caller is not a guest in the client).
+- **Conversion.** Share of `ai_limit` askers (by
+  `coalesce(meta->>'aid', username)`) with `signup_completed` within 24 h,
+  humans only (fleet README, Data). n will be tiny: read the people, do
+  not compute a rate under 10.
+- **Traps.** `signup_prompt_shown` also carries `third_solve`,
+  `first_challenge` and other reasons; always filter by `promptReason`.
+  The live nudge's own 429 (`#nudge` bucket) never opens this ask.
+
+## `plan_steps_done_7d`
+
+Did people follow the personal roadmap? It attributes the tournament arms'
+results to the roadmap; it never decides (`first_session_tournament`
+decides). Plan: `docs/plans/personalized-roadmap-2026-11-26.md` §8. Engine:
+`src/utils/personal-roadmap.js`. Defined 2026-11-26, in the engine's PR,
+**before** any code that logs `path_plan_built` (fleet README rule 6b: the
+engine is not wired, and the arms' PRs that measure it come after).
+**As built (arm B's PR, 2026-11-26): the event is `tournament_plan_shown`**
+(`length, dailyCount, wallAt, planDays, k, planIds, proSteps, recompute,
+profile`; `planIds` are strings, a mock as `mock:<id>`), and each plan step
+solved after it logs `tournament_plan_step_done {challengeId, stepIndex, k,
+n, wallAt, day}`. Read `path_plan_built` below as `tournament_plan_shown`.
+Arm D (its PR, 2026-11-26) logs the same two, after
+`tournament_sprint_shown {doorCompany}` and `tournament_sprint_set {company,
+companySource: door | tap | undecided | learning | skipped, goal: interview |
+learning, days: 7 | 14 | null, daysSource: tap | no_date | skipped,
+planKind}`; its `tournament_tabs_revealed` fires when the first day's count
+is done or at the first solve of day 2. Split D's read on `goal` — a
+learner's fundamentals sprint and a company sprint are different plans.
+Walk fixes (2026-11-26, before any data): a company link's opened question
+is the plan's step 1 (`planIds[0]`, part `lead`); with no readiness band the
+level is assumed (`profile.levelSource` = `default` on the first
+`tournament_plan_shown`), the first two plan steps solved are read with the
+ladder's thresholds, `tournament_sprint_level {levelId, outcomes}` fires at
+the second, and a `tournament_plan_shown {recompute: true}` follows with
+`profile.levelSource = 'sprint_probe'` (or `readiness` when the band set
+it). Read N, `wallAt` and the level from the LAST `tournament_plan_shown`.
+
+- **Population.** People with a `path_plan_built` row whose
+  `tournament_assigned.arm` is a plan arm (`B_single_path`,
+  `D_interview_sprint`, later `C_proof_first`), by arm **and** armVersion,
+  humans only (the `first_session_tournament` exclusion block). t0 = the
+  person's first `path_plan_built`. Eligible when t0 + 7 d ≤ the read time.
+- **The plan.** `planIds` on that first row: the challenge ids in order. A
+  later row with `recompute: true` replaces the set from its own time on.
+  Ids solved before t0 are not counted.
+- **Per person.**
+  - `done` = distinct `challengeId`s on `challenge_solved` in
+    [t0, t0 + 7 d] that are in the plan;
+  - `all` = distinct `challengeId`s solved in the same window;
+  - adherence = done / all (people with all = 0 count in the zero row,
+    never in the ratio).
+- **Reported per arm × stratum.** The four strata are #409's entry
+  segment (interview-target: the first `app_opened`'s `arrivalSrc` is a
+  company page, `company:<Name>`, `blog-capital-one` or `readiness`; else
+  other) × the device band (desktop, or phone + tablet, from the assignment
+  row's `viewport`). Report:
+  - n;
+  - median `done`;
+  - share with `done ≥ 6`;
+  - share with `done ≥ wallAt` (reached the 10th free solve on the plan);
+  - median adherence.
+- **Personalization slices** (`scope`, `targetKind`, `level`,
+  `levelSource`, `focusSource`, `deadlineSource` from the row's `profile`
+  block) are listed as n only, and directional. At ~8 people per arm a day,
+  a slice is a handful a month. Never decide on one.
+- **How it is read** (written before the data):
+  - **An arm wins or loses on the decision metric with adherence ≥ 60%:**
+    the roadmap is part of the cause.
+  - **The result comes with adherence < 40%:** people did not follow the
+    plan, and the arm's result says nothing about the roadmap's content.
+    The presentation (the arm) is the suspect, not the engine.
+  - **Adherence ≥ 60% and `done ≥ 6` below control's 6+ in 7 days in the
+    same stratum:** following the plan produces fewer solves than the free
+    product. Open the slices of that stratum before the next replacement.
+- **Report n always.** Under 20 per cell is directional only.
+
+```sql
+WITH evp AS (
+  SELECT e.event, e.created_at, x.m, COALESCE(x.m->>'aid', e.username) AS pid
+  FROM public.pro_events e
+  CROSS JOIN LATERAL (SELECT (e.metadata #>> '{}')::jsonb AS m) x
+),
+-- person: the human filter, copied from scripts/scorecard-weekly.sql
+plan AS (
+  SELECT DISTINCT ON (pid) pid, created_at AS t0, m->'planIds' AS ids, (m->>'wallAt')::int AS wall_at
+  FROM evp WHERE event = 'tournament_plan_shown' AND COALESCE(m->>'recompute','false') <> 'true'
+  ORDER BY pid, created_at
+),
+asg AS (
+  SELECT DISTINCT ON (pid) pid, m->>'arm' AS arm, m->>'armVersion' AS v,
+         CASE WHEN m->>'arrivalSrc' ~ '(-sql-interview$|^company:|^blog-capital-one$|^readiness$)' THEN 'interview' ELSE 'other' END AS seg,
+         CASE WHEN split_part(m->>'viewport','x',1)::int >= 1024 THEN 'desktop' ELSE 'phone_tablet' END AS dev
+  FROM evp WHERE event = 'tournament_assigned' ORDER BY pid, created_at
+),
+solves AS (
+  SELECT p.pid,
+         count(DISTINCT e.m->>'challengeId') AS all_n,
+         count(DISTINCT e.m->>'challengeId') FILTER (WHERE p.ids ? (e.m->>'challengeId')) AS done
+  FROM plan p JOIN evp e ON e.pid = p.pid AND e.event = 'challenge_solved'
+   AND e.created_at >= p.t0 AND e.created_at <= p.t0 + interval '7 days'
+  GROUP BY p.pid
+)
+SELECT a.arm, a.v, a.seg, a.dev, count(*) AS n,
+  percentile_cont(0.5) WITHIN GROUP (ORDER BY COALESCE(s.done,0)) AS median_done,
+  avg((COALESCE(s.done,0) >= 6)::int) AS share_done6,
+  avg((COALESCE(s.done,0) >= p.wall_at)::int) AS share_to_wall,
+  percentile_cont(0.5) WITHIN GROUP (ORDER BY s.done::numeric / NULLIF(s.all_n,0)) AS median_adherence
+FROM plan p JOIN asg a USING (pid) LEFT JOIN solves s USING (pid)
+WHERE p.t0 + interval '7 days' <= now()
+GROUP BY 1,2,3,4 ORDER BY 1,2,3,4;
+```
+
+`planIds` must be logged as a JSON array of **strings** for the `?`
+operator above (or the read casts each element); the arm PR that writes
+the event pins the shape in its test.
+
+## `segment_mix`
+
+**What share of people are in each canonical segment, and how each converts.**
+Defined 2026-11-27 in the PR that adds the `seg` stamp (fleet README rule
+6b: the stamp is a measurement and changes no funnel step, so nothing this
+metric reads is graded by the same PR). Segment: `segmentOf` in
+`src/utils/segment.js` — interview_dated, interview_company,
+interview_general, job_ready, at_work, learner, unknown, first match wins,
+the #409 table's order (`docs/reads/funnel-by-segment-2026-11-26.md`).
+
+- **Stamp.** Every client `pro_events` row carries `seg` (the label) and
+  `segV` (rule version) from 2026-11-27; never the company, the date or the
+  profile. The signed-in account keeps `users.data.segment = {seg, at, v}`
+  (`at` = when the label last changed). Never pool across `segV`.
+- **Primary.** Of the week's new human openers (first `app_opened` ever in
+  the week; scorecard-weekly's human filter), the share per `seg`:
+  - **entry** = the `seg` on the first `app_opened` (fair at every step);
+  - **latest** = the last `seg` on any row (read from the plan click on:
+    intent is asked after the first solve, so it is selected on solving).
+- **Secondary, per seg** (scripts/scorecard-weekly.sql Query 5):
+  `first_solve_10m`, six distinct solves in 7 days, a plan click in 7 days,
+  trial and paid from `stripe_webhook` through the #409 bridge (each webhook
+  username credited to one person, the earliest first open). n per cell
+  always; under 20 is directional.
+- **`unstamped`** = a row without `seg` (before 2026-11-27, or a cached old
+  bundle). It should fall to ~0 within a week of the deploy; if it does not,
+  the stamp is broken, not the segment.
+- **Baseline (approximate, re-derived 2026-11-27).**
+  `scripts/segment-mix-baseline.sql` re-derives the segment from events that
+  existed before the stamp, for the 637 humans with an `app_opened`
+  2026-10-28 → 11-27 (ever version: any signal up to 11-27):
+  unknown 51.5% (328) · interview_company 25.7% (164) · job_ready 8.0% (51) ·
+  learner 8.0% (51) · interview_general 6.8% (43) · interview_dated 0 ·
+  at_work 0. Approximate: the first-open profile is read from `arrivalSrc`,
+  the Coach goal from `users.data` and `goal_selected`; `at_work` is not an
+  answer anyone can give yet (#376, dark), and a future `prepTarget.date` is
+  set on almost no account (#409: 7 in all of `users`).
+- **How it is read** (written before the stamped data):
+  - The first stamped week's `latest` mix more than 10 points off this
+    baseline in any segment → check the stamp (a module-load profile that
+    does not match `arrivalSrc`) before reading any rate.
+  - `unknown` is the size of "left before anyone asked"; a change there is
+    the intent ask's reach, not the traffic mix.
+  - Senders switch to `users.data.segment` only after two stamped weeks agree
+    with this re-derivation (`docs/plans/segment-adoption-2026-11-27.md`).
+
+## `daily_challenge_use`
+
+Defined 2026-11-27, in the PR that adds its two events, before any read
+(rule 6b). From B1's read `docs/reads/retention-drivers-2026-11-27.md`: the
+daily challenge is one of the few free things left after the quota, and
+"did the daily in session 1" could not be read because it had no event.
+
+- **Events** (`reason = 'activation_funnel'`, so they carry the shared /app
+  stamps: `aid`, `arrivalSrc`, `landingSrc`, `tz`, `viewport`, `isGuest`):
+  - `daily_challenge_opened {date, difficulty, state}` — the daily modal was
+    shown (`openDailyChallenge`, after its no-challenge / no-database
+    return; it is the only place that shows the daily, so every door into
+    it — the notifications, the quota wall's free path — goes through it).
+    `date` is the daily's own day string (`YYYY-MM-DD`, reset 11:00 GMT+3,
+    the key of `completedDailyChallenges`), never the person's local date.
+    `difficulty` is the tier it opens on (the saved one, else the selected
+    or recommended tier: `Easy` | `Medium` | `Hard`). `state`: `fresh`,
+    `resumed` (saved progress) or `done` (already completed today — the
+    completion screen).
+  - `daily_challenge_solved {date, difficulty, practice}` — the core SQL
+    step was submitted and matched the expected result
+    (`submitDailyChallenge`). Not the warm-up or the insight step, and not
+    the "Complete Challenge" click that awards XP. `difficulty` is the tier
+    of the challenge that was solved. `practice` is true when today's daily
+    was already completed or is in practice mode.
+- **Definition:** of people (`coalesce(aid, username)`) with an
+  `app_opened` in the window, the share with a `daily_challenge_opened`,
+  and of those, the share with a `daily_challenge_solved` with
+  `practice = false` for the same `date`. Count distinct person-`date`
+  pairs, never rows: a resubmit of a correct query writes a second
+  `daily_challenge_solved`, and every reopen writes another
+  `daily_challenge_opened`. Split by `isGuest`, by first session vs later,
+  by `difficulty`.
+- **Start date:** the deploy of fix/app-opened-isguest (the first day with
+  5+ `daily_challenge_opened` rows). There is no before; the
+  `completedDailyChallenges` map in `users.data` covers synced accounts only
+  and is not this series.
+- **Traps:** a daily done before the deploy and reopened after writes
+  `state = 'done'` with no `solved` row — count it as an open, not a solve.
+  Apply the bot and internal filters (Shared filters; fleet README, Data).
+- No target: this is a measurement, read first by B1 two weeks after the
+  start date.
+
+## `practice_plan_lead_open`
+
+Does the Learning Path's "Your <Company> plan" card send a company target to
+that company's lead questions? Defined 2026-11-29 for the ledger claim "a
+Stripe plan leads with Stripe's six card-ledger questions", whose first
+metric (`interview_prep_funnel`, `prep_plan_item_opened`) reads a surface a
+Stripe target does not normally see. The card a Stripe target sees is the
+one built by `buildPracticePlan` (src/utils/practice-plan.js); its Today
+list leads with `planLeadIds` (src/data/company-plan-leads.js) from the PR
+that defined this metric. Each tap on a Today item writes
+`plan_item_started {challengeId, skill, company, daysLeft}`, with `company`
+= the plan's scoped company as the person spelled it (compare lower-case).
+
+People are `coalesce(aid, username)`, shared filters, `metadata.bot` out.
+
+- **Primary:** of people whose first `plan_item_started` naming the company
+  falls in the window, the share whose first such tap is on a lead id. For
+  Stripe the playable leads are 280, 286, 292, 293, 294 (298 is a locked
+  Hard and the card never plans it).
+- **Rows:** all `plan_item_started` rows naming the company, and those on a
+  lead id (descriptive).
+- **Baseline (read 2026-11-29, 60 days to that date):** 47 people / 53 rows
+  tapped the card, companies Amazon, Revolut, Shopify, Snowflake, Wise;
+  **Stripe 0 people, 0 rows**. There is no before-share to compare to.
+
+**Confound.** n is tiny: expect 0–3 Stripe people by any read date, so the
+verdict is `UNREADABLE` unless n ≥ 5; read the person's own words instead.
+`streak_solve_started {from: 'plan'}` opens the same plan's first Today item
+(the streak card's "Solve one now") and is the secondary door; count it
+separately, never added.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, created_at,
+         (metadata #>> '{}')::jsonb m
+  from pro_events
+  where event = 'plan_item_started'
+    and username !~* '^(test|demo|admin|qa)[0-9]*$' and username <> 'sqlquest'
+    and username not ilike '%fabletest%' and username not ilike 'linktest%'
+    and username not ilike 'internalroutine%' and username <> 'elena'
+    and coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+    and lower(((metadata #>> '{}')::jsonb)->>'company') = lower(:company)   -- 'Stripe'
+    and created_at >= :start and created_at < :end
+),
+firsts as (select distinct on (pid) pid, m->>'challengeId' cid from ev order by pid, created_at)
+select
+  (select count(*) from firsts)                                             people,
+  (select count(*) from firsts where cid = any(:lead_ids))                  first_tap_on_lead,
+  round(100.0 * (select count(*) from firsts where cid = any(:lead_ids))
+        / nullif((select count(*) from firsts), 0), 1)                      pct_first_tap_on_lead,
+  (select count(*) from ev)                                                 rows_all,
+  (select count(*) from ev where m->>'challengeId' = any(:lead_ids))        rows_on_lead;
+-- :lead_ids for Stripe = array['280','286','292','293','294']
+```
+
+## `milestone_company_copy`
+
+**Does the 6-solve milestone ask sell better to company people when it names
+their company?** Defined 2026-11-29 in the PR that adds the flag
+(`companyMilestoneCopy`, dark), before any data. Decision row:
+docs/agent/fleet/orchestrator-decisions.md, 2026-11-29.
+
+- **Population.** People whose `pro_modal_shown` has `reason =
+  'milestone_solves'` and `seg = 'interview_company'` (the stamp, from
+  2026-11-27), bots and internal accounts out (shared filters). The copy only
+  shows at the 6 tier; a person's FIRST `milestone_solves` modal is that tier
+  (10 steps aside under the quota; 25 / 50 come later and are untouched), so
+  the read keys on it.
+- **Primary.** modal → plan: of those people, the share with a
+  `pro_plan_clicked` (`modalReason = 'milestone_solves'`) within 30 minutes of
+  the modal, split on `companyCopy` (true / false-or-absent). Before/after,
+  not an A/B: ≈ 17 company people reach 6 solves a month.
+- **Event.** `pro_modal_shown` carries `companyCopy` (bool) and `companySlug`
+  (lower-case, hyphenated company name) from this PR; never the date. A row
+  with `companyCopy` absent is from a bundle before this PR.
+- **Baseline.** 6% (3 of 48 interview_company people, milestone → plan,
+  docs/reads/segment-profiles-2026-11-28.md).
+- **Reads.** 28 and 56 days after the flip. Under 20 people with
+  `companyCopy = true` → directional only.
+- **Guardrails.** refunds and disputes (`checkout_disputes`), from
+  `stripe_webhook` only; trial → paid for people who saw the company copy.
+- **Confounds.** `freeQuotaHoldout` changes the line's wording (quota vs Hard
+  phrasing) but both arms see company copy — never split this read on the
+  holdout arm as if it were the treatment. `deadlineOffer` keeps its headline
+  inside 45 days: report `deadline = true` rows separately.
+
+```sql
+WITH shown AS (
+  SELECT DISTINCT ON (coalesce(m->>'aid', username))
+         coalesce(m->>'aid', username) pid, created_at at,
+         coalesce((m->>'companyCopy')::boolean, false) company_copy
+  FROM (SELECT username, created_at, (metadata #>> '{}')::jsonb m FROM pro_events
+        WHERE event = 'pro_modal_shown' AND created_at >= :since AND <shared filters>) e
+  WHERE m->>'reason' = 'milestone_solves' AND m->>'seg' = 'interview_company'
+  ORDER BY coalesce(m->>'aid', username), created_at
+), clicked AS (
+  SELECT DISTINCT coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, created_at
+  FROM pro_events
+  WHERE event = 'pro_plan_clicked' AND created_at >= :since AND <shared filters>
+    AND ((metadata #>> '{}')::jsonb)->>'modalReason' = 'milestone_solves'
+)
+SELECT s.company_copy, count(*) people,
+       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM clicked c WHERE c.pid = s.pid
+         AND c.created_at BETWEEN s.at AND s.at + interval '30 minutes')) plan_clicked
+FROM shown s GROUP BY 1 ORDER BY 1;
+```
+
+## `india_checkout_completion`
+
+**Do India-priced people who click a plan pay?** Defined 2026-11-30 with the
+`indiaPayNow` flag (India pays now, no 7-day trial), before any data.
+Decision: docs/agent/fleet/orchestrator-decisions.md, 2026-11-30, "India
+gets a pay-now checkout with no trial".
+
+- **Population.** People (`coalesce(meta->>'aid', username)`) with a
+  `pro_checkout_clicked` whose `priceRegion = 'IN'`, first such click in the
+  window; the humans-only block of `scripts/scorecard-weekly.sql` (written
+  with `CASE WHEN` / `COALESCE`, never `WHERE NOT (a OR b)` — the NULL trap
+  in docs/reads/india-checkout-2026-11-28.md, "How it was read").
+- **Completed.** A `pro_purchase_completed` with `reason = 'stripe_webhook'`
+  for any username that person's client rows carry, within 24 h of the
+  first India click. `stripe_webhook` is the only money truth. Report
+  `pro_trial_started` separately: after the flip an India session cannot
+  start one, so a row there means the `INDIA_PAY_NOW` secret is not set (or
+  the function was not deployed with the gate).
+- **Window.** From the flip: the PR that sets `indiaPayNow: true` together
+  with the function secret `INDIA_PAY_NOW=true` (the build ships dark, both
+  halves off). If the secret lands later than the client flag, start at the
+  later of the two and say so.
+- **Baseline.** 0 of 10 India-priced people who reached a trial session,
+  2026-09-30 → 2026-11-28 (docs/reads/india-checkout-2026-11-28.md §2; that
+  read counted a trial start as a completion too).
+- **Read.** At 10 India-priced people after the window opens, or
+  flip + 28 days, whichever comes first. Under 5 people by 12-28 → UNREADABLE,
+  extend to 10 people.
+- **Secondary.** `pro_payment_failed {at_checkout: true}` per India person
+  (card declines now land on the session itself, on-session), and
+  `pro_checkout_returned.secondsAway`. Guardrail: the first India renewal at
+  day 30 — an `invoice.payment_failed` there is the off-session problem
+  again.
+
+```sql
+WITH clicks AS (
+  SELECT coalesce(m->>'aid', username) pid, min(created_at) at
+  FROM (SELECT username, created_at, (metadata #>> '{}')::jsonb m FROM pro_events
+        WHERE event = 'pro_checkout_clicked' AND created_at >= :since AND <humans only>) e
+  WHERE m->>'priceRegion' = 'IN'
+  GROUP BY 1
+), names AS (
+  SELECT DISTINCT coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, username
+  FROM pro_events WHERE created_at >= :since - interval '1 minute' AND username IS NOT NULL
+), paid AS (
+  SELECT username, created_at FROM pro_events
+  WHERE event = 'pro_purchase_completed' AND reason = 'stripe_webhook' AND created_at >= :since
+)
+SELECT count(*) india_clickers,
+       count(*) FILTER (WHERE EXISTS (
+         SELECT 1 FROM names n JOIN paid p ON p.username = n.username
+         WHERE n.pid = c.pid AND p.created_at BETWEEN c.at AND c.at + interval '24 hours')) completed
+FROM clicks c;
+```
+
+## `pro_welcome`
+
+**Do new Pro accounts start a Pro item in their first 24 hours?** Defined
+2026-12-01 in the PR that adds the flag (`proWelcomeStep`, dark), before
+any data. Ledger: "the first step after checkout".
+
+- **Population.** New Pro accounts: a username's FIRST `pro_trial_started`,
+  or its first `pro_purchase_completed` without `after_trial = true`
+  (`reason = 'stripe_webhook'`, the only money truth), in the window.
+  Internal usernames out (`^(test|qa_|fabletest|linktest|internalroutine|
+  sqlquest$|elena$)`). Webhook rows are real Stripe events, so the bot
+  filters do not apply; the client rows are joined by username.
+- **Primary.** Share of those accounts with a Pro item opened within 24 h
+  of the webhook row: `challenge_opened` whose `challengeId` is a Hard that
+  is not a free preview (11, 23, 24, 30, 50, 86 on 2026-12-01 — re-read
+  `freePreview` from src/data/challenges.js) or in a signed archetype set
+  (Capital One 275–284, Revolut 300–311), or `interview_started` with
+  `isFree` and `preview` false.
+- **Secondary.** `pro_welcome_shown` / `pro_welcome_clicked` by `nextKind`
+  and `choice` (rows exist only after the flip).
+- **Guardrails.** (1) cancellation scheduled within 24 h of the start
+  (`pro_trial_cancelled` with `scheduled = true`, by username); (2) trial →
+  paid on day 7 (`pro_purchase_completed {after_trial: true}`) among trials
+  whose `trial_end` has passed.
+- **Baseline** (60 days to 2026-12-01): primary 4 / 11 (36%); any practice
+  in 24 h 9 / 11; cancellation scheduled ≤ 24 h 2 / 11; trial → paid on
+  day 7 1 / 9 matured.
+- **Design.** Before/after on the dated flip (merge time in flag-queue row
+  23), not an A/B: about 5 new Pro accounts a month. Under 8 accounts in
+  the read window → UNREADABLE.
+- **Confounds.** `checkoutTrial`, regional prices, `indiaPayNow` (#499, if
+  merged) and any company-door change move WHO buys; report the door and
+  region next to the rate.
+
+```sql
+WITH starts AS (
+  SELECT DISTINCT ON (username) username, event, created_at t0
+  FROM pro_events
+  WHERE reason = 'stripe_webhook' AND created_at >= :since AND created_at < :until
+    AND username IS NOT NULL
+    AND username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    AND (event = 'pro_trial_started'
+      OR (event = 'pro_purchase_completed'
+          AND coalesce(((metadata #>> '{}')::jsonb)->>'after_trial', 'false') <> 'true'))
+  ORDER BY username, created_at
+), client AS (
+  SELECT username, event, created_at, (metadata #>> '{}')::jsonb md FROM pro_events
+  WHERE created_at >= :since AND coalesce(reason, '') <> 'stripe_webhook'
+    AND username IN (SELECT username FROM starts)
+)
+SELECT count(*) AS new_pro,
+  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM client c WHERE c.username = s.username
+    AND c.created_at BETWEEN s.t0 AND s.t0 + interval '24 hours'
+    AND ((c.event = 'challenge_opened'
+          AND (((c.md->>'difficulty') = 'Hard' AND (c.md->>'challengeId')::int NOT IN (11,23,24,30,50,86))
+               OR (c.md->>'challengeId')::int BETWEEN 275 AND 284
+               OR (c.md->>'challengeId')::int BETWEEN 300 AND 311))
+      OR (c.event = 'interview_started' AND coalesce(c.md->>'isFree', 'false') = 'false'
+          AND coalesce(c.md->>'preview', 'false') = 'false')))) AS pro_item_24h,
+  count(*) FILTER (WHERE EXISTS (SELECT 1 FROM pro_events x WHERE x.username = s.username
+    AND x.reason = 'stripe_webhook' AND x.event = 'pro_trial_cancelled'
+    AND ((x.metadata #>> '{}')::jsonb)->>'scheduled' = 'true'
+    AND x.created_at BETWEEN s.t0 AND s.t0 + interval '24 hours')) AS cancel_scheduled_24h
+FROM starts s;
+```
+
+## `pilot_activation`
+
+**Do the people an institution hands a pilot code to take the seat and
+practise?** Defined 2026-12-01 in the PR that adds pilot seat codes
+(`pilotCodes`, dark), before any data. Decision row:
+docs/agent/fleet/orchestrator-decisions.md, 2026-11-30, "(a) P1 pilots as
+drafted". Runbook: docs/plans/pilot-codes.md.
+
+- **Unit.** One code (`public.pilot_codes`), i.e. one institution's pilot.
+  Never summed across codes: each has its own size and its own send date.
+- **Primary — seats taken.** `pilot_redemptions` rows for the code ÷
+  `pilot_codes.seats`, read **14 days after the code was sent** to the
+  institution (the send date is recorded in `docs/outreach/partners.md`; it
+  is not in the database). `pilot_redemptions` is the truth, service role
+  only. Never count `pro_events.pilot_redeemed` instead: `pro_events` takes
+  anon inserts.
+- **Secondary — practised.** Of the redeemed accounts, the share with at
+  least one `challenge_solved` in the 30 days after their own `redeemed_at`
+  (internal accounts out, shared filters), read 30 days after the 14-day
+  read.
+- **Funnel, for the "why" only.** `pilot_link_opened` (a browser that
+  opened `?pilot=`, no code in it) → `signup_prompt_shown {promptReason:
+  'pilot'}` → `signup_completed` → seat. `pilot_redeem_failed {reason}`
+  names every refusal the app showed (`full`, `expired`, `paid_pro` …).
+- **Guardrail.** Tutor spend: pilot accounts are Pro at the monthly cap
+  (50 a day). The decision row's rule: > 60% of a code's seats taken in its
+  first week, or the tutor budget alarm, caps new pilots at 20 seats.
+- **No baseline:** there has never been a pilot. The first two reads ARE
+  the baseline; the decision row expects about a third of seats.
+
+```sql
+-- seats taken per code (run with the service role)
+SELECT c.org, c.seats, count(r.username) AS redeemed,
+       round(100.0 * count(r.username) / c.seats, 1) AS pct_taken,
+       count(r.username) FILTER (WHERE r.redeemed_at < :sent_at + interval '14 days') AS redeemed_14d
+FROM pilot_codes c LEFT JOIN pilot_redemptions r USING (code)
+WHERE c.code = :code
+GROUP BY c.code, c.org, c.seats;
+
+-- practised within 30 days of their own redemption
+SELECT count(*) AS redeemed,
+       count(*) FILTER (WHERE EXISTS (
+         SELECT 1 FROM pro_events e
+         WHERE e.username = r.username AND e.event = 'challenge_solved'
+           AND e.created_at >= r.redeemed_at AND e.created_at < r.redeemed_at + interval '30 days'
+       )) AS solved_30d
+FROM pilot_redemptions r
+WHERE r.code = :code;
+```
+
+## `first_question_door`
+
+**Does a content page's named first question take its readers into a
+question?** Defined 2026-12-02 in the PR that names one on
+`/sql-query-explainer/` (challenge 168) and `/turkce-sql-ogren/` (challenge
+91), from C8's lever 3 (`docs/reads/c8-traffic-2026-12-02.md`). The company
+pages carry the same click (`cta_first_question`) and are read under
+`company_page_door`; this metric is for the non-company pages.
+
+- **Landing people.** Distinct `coalesce(aid, username)` whose first
+  `landing_view` in the window carries the page's `page` (the slug, no
+  slashes). Human by fleet README rule 2 — the person rules of Query 1 in
+  `scripts/scorecard-weekly.sql` (one matching row marks the whole browser).
+  Report Google landers (`landingSrc` `search:google…`) beside the total.
+- **Page → app.** The same person's `app_opened` within 1 hour of the
+  landing (the `company_page_door` M-02 shape).
+- **Clicked.** A `cta_first_question` row (`reason='landing'`) with the
+  same `page`.
+- **Opened the question.** The same person's `challenge_opened` with
+  `challengeId` = the named id within 1 hour of the click. This is the
+  headline count: people a week who reached the named question from the page.
+- **Ran / solved.** `challenge_first_run` within 24 hours and
+  `challenge_solved` within 7 days, on any challenge.
+- Never sum the two pages: each has its own audience and its own baseline.
+  Below 12 landing people on a page, report the counts and call the rate
+  UNREADABLE.
+
+## `interview_debrief`
+
+**Do the people who tell us how the screen went also tell us what it
+asked — and let us quote it?** Defined 2026-12-02 in the PR that adds the
+card (`interviewDebrief`, dark), before any data (lane R1: our own users as
+the first-hand source for company interview research).
+
+Events (none carries the answer's words or the interview date — the words
+stay in the `feedback` row, which anon cannot read back):
+- `interview_debrief_shown {outcome, hasCompany, daysSince}` — once per
+  arrival, when the card is on screen (never under the offer ask or the Pro
+  modal, never in a timed mock). Armed only by the outcome door
+  (`interview_outcome {source:'link'}`) on `passed` / `failed`.
+- `interview_debrief_submitted {outcome, hasCompany, consent, length}` —
+  `consent` is the quote box (default off), `length` a bucket
+  (`1-49` · `50-199` · `200-499` · `500+`).
+- `interview_debrief_skipped {outcome, hasCompany, via: skip|close}`.
+- The row itself: `feedback` with `context->>'kind' = 'interview_debrief'`,
+  `context->>'trigger' = 'outcome_note'`, `context->>'company'`,
+  `quote_consent` / `quote_consent_at` (null unless ticked). This table is
+  the truth for "submitted" and "consented"; the event is the funnel.
+
+**Primary:** shown → submitted, people (`coalesce(aid, username)`).
+**Secondary:** submitted with `quote_consent is true` — the count of
+quotable first-hand reports, by company. Internal accounts, `metadata.bot`
+and the fleet README rule 2 fingerprints are out.
+
+Traps:
+- The denominator is tiny by construction: the card needs a click on the
+  outcome note, which needs a date on record. On 2026-12-02 one registered
+  account had ever had a date (`users.data.prepTarget.date`; 44 had a
+  company) and the note had never been sent. Report counts; below 5 shown,
+  call the rate UNREADABLE.
+- A consent is per row, stamped when the box was ticked. Never treat a
+  person's earlier consent (the widget's) as covering a debrief row.
+- If #374's `outcomeDebriefAsk` also ships, its `outcome_debrief` kind is a
+  different question ("what do you wish you had practised"); never sum the
+  two kinds.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, event, created_at,
+         (metadata #>> '{}')::jsonb m
+  from pro_events
+  where username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+    and created_at >= :from and created_at < :to + interval '1 day'
+    and event in ('interview_debrief_shown', 'interview_debrief_submitted', 'interview_debrief_skipped')
+)
+select count(distinct pid) filter (where event = 'interview_debrief_shown')     as shown,
+       count(distinct pid) filter (where event = 'interview_debrief_submitted') as submitted,
+       count(distinct pid) filter (where event = 'interview_debrief_submitted' and m->>'consent' = 'true') as submitted_consent,
+       count(distinct pid) filter (where event = 'interview_debrief_skipped')   as skipped
+from ev;
+
+-- the rows (service role): what came up, by company, quotable or not
+select created_at::date, context->>'company' as company, context->>'outcome' as outcome,
+       quote_consent, char_length(message) as len
+from feedback
+where context->>'kind' = 'interview_debrief' and created_at >= :from
+order by created_at;
+```
+
+## `followup_reach`
+
+**Of the people the interviewer's follow-up is shown to, how many try it —
+and how many finish both steps?** Defined 2026-12-07 in the PR that adds
+the card (`challengeFollowUps`, dark; FB-2026-11-29-2), before any data.
+
+Events (src/app.jsx; pure half src/utils/challenge-follow-ups.js), each
+with `challengeId` and `step` (1 or 2):
+- `followup_shown {challengeId, step}` — step 1 when a correct Submit on
+  the anchor (362) opens the card; step 2 when step 1 is answered right.
+  A correct re-submit while the follow-up is open or finished does not
+  fire it again; reopening the challenge resets it, so a person can be
+  shown step 1 more than once — count people, not rows.
+- `followup_submitted {challengeId, step, correct, kind}` — every graded
+  answer; `kind` is the diagnosis kind on a miss (`row_count`,
+  `cell_values`, `runtime_error`, …), null when right. A Submit of the
+  query that was last accepted (the solve's, or the previous step's),
+  equal up to whitespace and a trailing semicolon, is NOT graded and sends
+  nothing — the card says "Change your query for the follow-up" (review
+  of #605: a double-click after the solve read as a wrong attempt).
+- `followup_completed {challengeId, step, final}` — a step answered right;
+  `final: true` on the last step.
+- `followup_load_failed {challengeId, step: 1}` — public/follow-ups.js
+  failed twice (the first try and one retry 2 s later; a request with no
+  answer after 10 s counts as a failure), so no card opened;
+  at most once per page (2026-12-08, after a net::ERR_TIMED_OUT on A2's
+  phone re-walk). Not a denominator event: a person here was never shown
+  step 1. Count it beside `followup_shown` — if it is more than a few
+  percent of solvers of 362 with the flag on, the bundle's delivery is the
+  problem, not the card.
+
+**Primary — attempt share:** people with `followup_shown {step: 1}` who
+have any `followup_submitted` on the same challenge within 24 h of it,
+over people shown step 1. People = `coalesce(aid, username)`.
+**Secondary:** shown step 1 → `followup_completed {step: 1}`; shown step 1
+→ `followup_completed {final: true}`; median submits per completed step
+(from `followup_submitted`).
+**Guardrail (counts, not a rate at this n):** people shown step 1 who solve
+another challenge within 24 h, against 362's solvers in the same window
+who were never shown it (none before the flip; read it as counts).
+
+Traps:
+- n is tiny by construction: the card exists on one challenge. 362 was
+  opened by 3 people and solved by 0 from 12-04 (the Stripe set's flip) to
+  12-07 (bots and internal accounts out). Report counts; under 5 people
+  shown step 1, the rate is UNREADABLE, never FLAT.
+- A follow-up is not a solve: it writes no `challenge_solved`, no attempt
+  and no XP. Never add `followup_completed` to a solve count, and never
+  read a 362 solve-through change as the card's (the card appears after
+  the solve).
+- `followup_shown` fires when the state opens (step 1: once
+  public/follow-ups.js has loaded after the solve), which renders the card
+  under the verdict. It is NOT a seen-on-screen event: the same correct
+  Submit can open the first-solve milestone (Pro) modal, the signup prompt
+  or the intent ask over the page, and the card is then behind it. Read
+  "shown" as "opened"; if the attempt share looks low, split shown people
+  by whether `pro_modal_shown` / `signup_prompt_shown` fired within a
+  minute of it before concluding anything. A Run does not hide the card;
+  leaving the challenge, Skip and PostgreSQL mode do.
+
+```sql
+with ev as (
+  select coalesce(((metadata #>> '{}')::jsonb)->>'aid', username) pid, event, created_at,
+         (metadata #>> '{}')::jsonb m
+  from pro_events
+  where username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+    and created_at >= :from and created_at < :to + interval '1 day'
+    and event in ('followup_shown', 'followup_submitted', 'followup_completed')
+),
+shown as (
+  select pid, m->>'challengeId' cid, min(created_at) at
+  from ev where event = 'followup_shown' and m->>'step' = '1' group by 1, 2
+)
+select s.cid,
+       count(distinct s.pid) as shown_step1,
+       count(distinct s.pid) filter (where exists (
+         select 1 from ev e where e.pid = s.pid and e.event = 'followup_submitted'
+           and e.m->>'challengeId' = s.cid and e.created_at between s.at and s.at + interval '24 hours')) as attempted,
+       count(distinct s.pid) filter (where exists (
+         select 1 from ev e where e.pid = s.pid and e.event = 'followup_completed'
+           and e.m->>'challengeId' = s.cid and e.m->>'step' = '1')) as completed_step1,
+       count(distinct s.pid) filter (where exists (
+         select 1 from ev e where e.pid = s.pid and e.event = 'followup_completed'
+           and e.m->>'challengeId' = s.cid and e.m->>'final' = 'true')) as completed_all
+from shown s group by s.cid;
+```
+
+## `trial_activation`
+
+Is a Stripe trial USED in its first two days? (The trial start card,
+`trialStartCard`, 2026-12-08; ledger "the trial start card".) People by
+username, internal accounts out (`!~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'`).
+
+- **Trial starter:** the person's first `pro_trial_started` row with
+  `reason='stripe_webhook'` (the webhook is the only truth that a trial
+  started; the client's `redirect_return` row is not counted). Its
+  `created_at` is the trial start.
+- **Primary — activated in 48 h:** 3 or more distinct challenges FIRST solved
+  (`challenge_solved`, `metadata.challengeId`) by the same username within
+  48 hours of the start. `challenge_solved` fires on a first solve only —
+  exactly what the card counts (`trialSolveCount`). **`metadata` is a JSON
+  string in a jsonb column on these rows**: read it as
+  `(metadata #>> '{}')::jsonb ->> 'challengeId'`; `metadata->>'challengeId'`
+  is NULL and silently reads every trial as 0 solves.
+- **Money, beside it:** of trials whose end is at least a day past, the share
+  with `pro_purchase_completed {after_trial: true}` (the day-7 charge that
+  went through) and the share with `pro_trial_cancelled {scheduled: true}`;
+  scheduled within 48 h of the start is the card's guardrail (it carries a
+  "Manage subscription" link).
+- **The card itself:** `trial_start_card_shown {daysLeft, hasTarget, solves}`
+  (once a day per browser per person), `trial_start_card_clicked {choice:
+  challenge | manage, challengeId?, fromCompany?, …}`,
+  `trial_start_card_dismissed`. Click-through = people with a `challenge`
+  click / people shown.
+- Trials are few (13 in the 60 days to 12-08): read people, name them in the
+  read, and never quote a rate without its n. Before/after on the flip date,
+  not an A/B.
+
+```sql
+with t as (
+  select username, min(created_at) started_at
+  from pro_events
+  where event = 'pro_trial_started' and reason = 'stripe_webhook' and username is not null
+    and username !~* '^(test|qa_|fabletest|linktest|internalroutine|sqlquest$|elena$)'
+    and created_at >= :from and created_at < :to + interval '1 day'
+  group by username
+),
+ev as (
+  select username, created_at,
+         (case when jsonb_typeof(metadata) = 'string' then (metadata #>> '{}')::jsonb else metadata end) ->> 'challengeId' cid
+  from pro_events where event = 'challenge_solved' and created_at >= :from
+),
+s as (
+  select t.username, t.started_at,
+         count(distinct ev.cid) filter (where ev.created_at < t.started_at + interval '48 hours') solves_48h
+  from t left join ev on ev.username = t.username and ev.created_at >= t.started_at
+  group by 1, 2
+)
+select count(*) starters,
+       count(*) filter (where solves_48h >= 3) activated_48h,
+       count(*) filter (where started_at < now() - interval '8 days') matured,
+       count(*) filter (where started_at < now() - interval '8 days' and exists (
+         select 1 from pro_events p where p.username = s.username and p.event = 'pro_purchase_completed'
+           and p.reason = 'stripe_webhook' and p.created_at > s.started_at
+           and ((case when jsonb_typeof(p.metadata) = 'string' then (p.metadata #>> '{}')::jsonb else p.metadata end) ->> 'after_trial') = 'true')) paid_day7
+from s;
+```
+
+Baseline (60 days to 2026-12-08, read-only Supabase MCP): 13 starters,
+**9 activated in 48 h (69%)**; 10 matured, 2 paid on day 7.
+
+## `concept_set_use`
+
+Defined 2026-12-09, in the PR that adds its two events, before any read
+(rule 6b). The "Interview concepts" card on the Interview tab opens the
+Warm-Up questions tagged `concept: true` (w131-w136 at the start: index
+cost, SCAN vs SEARCH, filter before the join, NOT IN with a NULL,
+micro-partition pruning, QUALIFY) on demand; the daily Warm-Up shows them
+only when the rotation comes round. `src/utils/concept-set.js`.
+
+- **Events** (`reason = 'activation_funnel'`, so they carry the shared /app
+  stamps: `aid`, `arrivalSrc`, `landingSrc`, `tz`, `viewport`, `isGuest`,
+  `solvedCount`):
+  - `concept_set_opened {total, answeredBefore, via}` — the set opened in
+    the Warm-Up modal. `total` is the set's size at that moment (it grows
+    when a question is tagged — never compare counts across a change in
+    `total` without saying so), `answeredBefore` how many of it this browser
+    had already got right, `via` `card` (the Interview tab card) or `again`
+    (the done screen's "Go through it again").
+  - `concept_question_answered {qid, correct}` — one pick in the set. A
+    question can be answered again on a later open, so count distinct
+    person-`qid` pairs for reach and rows only for volume.
+- **Definition:** of people (`coalesce(aid, username)`) with an
+  `interview_tab_viewed` in the window, the share with a
+  `concept_set_opened {via: 'card'}`; of those, the share with 3+ distinct
+  `qid` in `concept_question_answered`, and the share of first answers per
+  `qid` that are `correct` (a question nobody gets right, or everybody does,
+  is a content read, not a product one).
+- **Start date:** the deploy of feat/interview-concept-set. Baseline 0: the
+  events did not exist, and warm-up answers in the daily modal are not
+  logged per question, so there is no before.
+- **Traps:** the set shares the Warm-Up's answered record
+  (`sqlquest_warmup_answered`) and its +5 XP on a first right answer — a
+  question answered right in the daily Warm-Up counts in `answeredBefore`
+  and gives no XP in the set. Not a challenge: it never moves
+  `solvedCount`, the free quota or `challenge_solved`. Apply the bot and
+  internal filters (Shared filters).
+
+## `join_questions_page`
+
+The landing funnel of /sql-join-interview-questions/ (registered 2026-12-09
+with the page; ledger "a page for SQL join interview questions"), read beside
+the same funnel on /challenges/joins/ in the same window — the comparison
+page, so a site-wide swing moves both. A funnel of **people** (`aid`), each
+step a subset of the one before, every step within 7 days of the landing:
+
+1. **landed**: the person's first `landing_engaged` on the page in the window
+   (`page` = `sql-join-interview-questions`, or `challenges/joins` for the
+   comparison; `track.js` derives `page` from the path). `landing_engaged`,
+   not `landing_view`, so a renderer that never touches the page is not a
+   person (`landing_people`);
+2. **app open**: an `app_opened` by the same `aid` after the landing. The
+   door split rides beside it: `arrivalSrc = 'join-questions'` (the page's
+   own links) vs anything else;
+3. **first run**: a `challenge_first_run` (any challenge) after the landing;
+4. **solve**: a `challenge_solved` (any challenge) after the landing. The
+   cited-question split (`challengeId` in `JQ_CHALLENGES`,
+   src/data/sql-join-questions.js) is reported beside it.
+
+Excluded on top of the shared filters: any aid with `metadata.bot`, internal
+browsers (the `internal` CTE of `landing_click_through`), and the rendering
+crawler fingerprints of the shared traps. The search half is
+`gsc_page_clicks` on `https://sqlquest.app/sql-join-interview-questions/`
+(page slice for the totals, query × page slice for "anti join" / "join fan
+out" / "join interview" queries).
+
+```sql
+-- :d = deploy date; window :d .. :until (:until at most today - 7 days for a full 7-day tail)
+WITH ev AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid'  AS aid, event, created_at,
+         ((metadata #>> '{}')::jsonb)          AS m
+  FROM pro_events
+  WHERE event IN ('landing_engaged', 'app_opened', 'challenge_first_run', 'challenge_solved')
+    AND created_at >= :d AND created_at < :until + interval '7 days'
+    AND <shared filters>
+    AND coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+),
+landed AS (
+  SELECT m->>'page' AS page, aid, min(created_at) AS at
+  FROM ev
+  WHERE event = 'landing_engaged' AND aid IS NOT NULL
+    AND m->>'page' IN ('sql-join-interview-questions', 'challenges/joins')
+    AND created_at < :until
+  GROUP BY 1, 2
+),
+step AS (
+  SELECT l.page, l.aid,
+    bool_or(e.event = 'app_opened')                                          AS opened,
+    bool_or(e.event = 'app_opened' AND e.m->>'arrivalSrc' = 'join-questions') AS opened_from_page,
+    bool_or(e.event = 'challenge_first_run')                                 AS ran,
+    bool_or(e.event = 'challenge_solved')                                    AS solved,
+    bool_or(e.event = 'challenge_solved'
+            AND e.m->>'challengeId' IN ('372','377','154','374','19','376','373','149','375','378','379')) AS solved_cited
+  FROM landed l
+  LEFT JOIN ev e ON e.aid = l.aid AND e.created_at >= l.at AND e.created_at < l.at + interval '7 days'
+  GROUP BY 1, 2
+)
+SELECT page, count(*) AS landed,
+       count(*) FILTER (WHERE opened)           AS app_open,
+       count(*) FILTER (WHERE opened_from_page) AS app_open_via_page_link,
+       count(*) FILTER (WHERE opened AND ran)   AS first_run,
+       count(*) FILTER (WHERE opened AND solved) AS solved,
+       count(*) FILTER (WHERE solved_cited)     AS solved_a_cited_question,
+       round(100.0 * count(*) FILTER (WHERE opened) / nullif(count(*), 0), 0) AS app_open_pct
+FROM step GROUP BY page ORDER BY page;
+```
+
+- **Under 10 landers on the page the rate is not read** (report the counts,
+  verdict UNREADABLE for the rate). The comparison page has more traffic;
+  compare rates only, never counts.
+- `app_opened` fires once per browser per UTC day: a person who already had
+  the app open that day and then reads the page shows no app open. That
+  under-counts both pages the same way; it is why the read is a comparison.
+- Keep the challenge id list equal to `JQ_CHALLENGES`; if the page's cards
+  change, the list changes with them and the claim says so.

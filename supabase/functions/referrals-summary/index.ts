@@ -6,17 +6,17 @@
 // joined with the manually-maintained referral_partners directory.
 //
 // Auth: a single shared secret in the REFERRALS_ADMIN_PASSWORD env var.
-// This intentionally uses a separate password from the in-app
-// `'adminadmin'` constant — that one has no rate-limiting and is too
-// easy to leak. The referrals dashboard exposes signup/conversion data
-// for every partner in aggregate, so it deserves its own gate.
+// It is checked here, server-side, never in the client (the app's admin
+// panel carried a client-side password until 2026-12-09; it is gone). The
+// referrals dashboard exposes signup/conversion data for every partner in
+// aggregate, so it deserves its own gate.
 //
 //   supabase secrets set REFERRALS_ADMIN_PASSWORD=<long-random-string>
 //
 // Body: { admin_password: string, since_days?: number (1..365, default 90) }
 // Returns: { ok: true, totals: {...}, rows: [{ref_code,...}] }
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',

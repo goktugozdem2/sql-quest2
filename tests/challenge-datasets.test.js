@@ -36,7 +36,7 @@ const here = rel => fileURLToPath(new URL(rel, import.meta.url));
 const sb = { window: { challengesData: [] }, console: { log() {}, warn() {} } };
 vm.createContext(sb);
 for (const f of [
-  'datasets.js', 'challenges.js', 'finans-data.js', 'finans-fraud-data.js', 'neobank-data.js',
+  'datasets.js', 'challenges.js', 'finans-data.js', 'finans-fraud-data.js', 'neobank-data.js', 'payments-data.js',
   'gayrimenkul-data.js', 'uretim-data.js', 'sector-challenges.js', 'daily-challenges-new.js', 'mock-interviews.js',
 ]) vm.runInContext(readFileSync(here(`../src/data/${f}`), 'utf8'), sb);
 const { publicDatasetsData: datasets, challengesData: bank, dailyChallengesData: daily, mockInterviewsData: mocks } = sb.window;
@@ -200,7 +200,11 @@ function runOnPlan(c) {
   }
 }
 
-describe('the runner: every reference solution on exactly the tables the app loads', () => {
+// These run real SQLite over every row of the data; at vitest's default 5 s they
+// time out when the machine is loaded (fleet lanes in parallel, load ~18-20).
+// A per-block timeout, not a global one: only the DB-heavy blocks get the room.
+const DB_HEAVY = { timeout: 30_000 };
+describe('the runner: every reference solution on exactly the tables the app loads', DB_HEAVY, () => {
   it('runs without an error', () => {
     const bad = [];
     let ran = 0;
