@@ -11,6 +11,11 @@
 // overlay until it lands. Every state, setter and handler stays in
 // src/app.jsx (hooks above the early returns); this file only renders.
 //
+// No password (2026-12-09): the panel's tools read and change this
+// browser's localStorage only, so a client-side password guarded nothing
+// and shipped in public/app.js. The Referrals tab's own secret is checked
+// by the referrals-summary edge function. tests/admin-no-client-password.test.js.
+//
 // window.SQLQuestAdminPanel:
 //   auth(React, bag) → the panel over the sign-in screen (users only)
 //   main(React, bag) → the panel over the app (users, challenges, referrals)
@@ -22,43 +27,23 @@
 // The admin panel over the sign-in screen (no tabs: user management only).
 function auth(R, a) {
   const {
-    adminError, adminPassword, allUsers, authenticateAdmin, closeAdminPanel, deleteUser,
-    exportAllUsers, exportUserData, isAdminAuthenticated, loadAllUsers, newPasswordForReset, resetUserPassword,
-    selectedUserForReset, setAdminPassword, setNewPasswordForReset, setSelectedUserForReset, unlockUser,
+    adminError, allUsers, closeAdminPanel, deleteUser, exportAllUsers, exportUserData, loadAllUsers, unlockUser,
   } = a;
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={closeAdminPanel}>
       <div className="bg-gray-900 rounded-2xl border border-red-500/30 p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-red-400">🔐 Admin Panel</h2>
+          <div>
+            <h2 className="text-2xl font-bold text-red-400">Admin Panel</h2>
+            <p className="text-gray-400 text-xs mt-1" data-testid="admin-local-only">Local tools: they read and change this browser's storage only. Accounts live in Supabase.</p>
+          </div>
           <button onClick={closeAdminPanel} className="text-gray-400 hover:text-[#F2F0EA] text-xl">✕</button>
         </div>
 
-        {!isAdminAuthenticated ? (
-          <div className="max-w-md mx-auto">
-            <p className="text-gray-400 mb-4 text-center">Enter admin password to access user management.</p>
-            <input
-              type="password"
-              value={adminPassword}
-              onChange={(e) => setAdminPassword(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && authenticateAdmin()}
-              placeholder="Admin password"
-              className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-[#F2F0EA] mb-3 focus:border-red-500 focus:outline-none"
-              autoFocus
-            />
-            {adminError && <p className="text-red-400 text-sm mb-3">{adminError}</p>}
-            <button
-              onClick={authenticateAdmin}
-              className="w-full py-3 bg-red-600 hover:bg-red-700 rounded-lg font-bold transition-all"
-            >
-              Access Admin Panel
-            </button>
-          </div>
-        ) : (
           <div>
             <div className="flex items-center justify-between mb-4 p-3 bg-gray-800/50 rounded-lg">
               <div className="text-sm text-gray-400">
-                <span className="font-bold text-[#F2F0EA]">{allUsers.length}</span> registered users
+                <span className="font-bold text-[#F2F0EA]">{allUsers.length}</span> accounts saved in this browser
               </div>
               <div className="flex gap-2">
                 <button onClick={loadAllUsers} className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm">🔄 Refresh</button>
@@ -67,17 +52,6 @@ function auth(R, a) {
             </div>
 
             {adminError && <p className="text-red-400 text-sm mb-3 p-2 bg-red-500/10 rounded">{adminError}</p>}
-
-            {selectedUserForReset && (
-              <div className="mb-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                <h4 className="font-bold text-yellow-400 mb-2">Reset Password for "{selectedUserForReset}"</h4>
-                <div className="flex gap-2">
-                  <input type="text" value={newPasswordForReset} onChange={(e) => setNewPasswordForReset(e.target.value)} placeholder="New password (min 6 chars)" className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded text-[#F2F0EA] text-sm focus:border-yellow-500 focus:outline-none" />
-                  <button onClick={() => resetUserPassword(selectedUserForReset)} className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 rounded text-sm font-medium">Reset</button>
-                  <button onClick={() => { setSelectedUserForReset(null); setNewPasswordForReset(''); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm">Cancel</button>
-                </div>
-              </div>
-            )}
 
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
@@ -118,7 +92,6 @@ function auth(R, a) {
                           {user.isLocked && (
                             <button onClick={() => unlockUser(user.username)} className="px-2 py-1 bg-green-600/20 hover:bg-green-600/40 text-green-400 rounded text-xs" title="Unlock account">🔓</button>
                           )}
-                          <button onClick={() => setSelectedUserForReset(user.username)} className="px-2 py-1 bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-400 rounded text-xs" title="Reset password">🔑</button>
                           <button onClick={() => exportUserData(user.username)} className="px-2 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 rounded text-xs" title="Export">📥</button>
                           <button onClick={() => deleteUser(user.username)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete">🗑️</button>
                         </div>
@@ -131,11 +104,10 @@ function auth(R, a) {
             </div>
 
             <div className="mt-6 p-4 bg-gray-800/50 rounded-lg text-xs text-gray-500">
-              <p><strong>Note:</strong> User data is stored in browser localStorage. Passwords are hashed with SHA-256 + salt.</p>
+              <p><strong>Note:</strong> These are the copies saved in this browser's localStorage. Deleting one here never touches the account in Supabase.</p>
               <p className="mt-1"><strong>Security:</strong> 5 failed attempts within 5 minutes = 5 minute lock.</p>
             </div>
           </div>
-        )}
       </div>
     </div>
   );
@@ -144,43 +116,24 @@ function auth(R, a) {
 // The admin panel over the app: users, challenges, referrals.
 function main(R, a) {
   const {
-    adminChallenges, adminError, adminPassword, adminTab, allUsers, authenticateAdmin,
-    challengeForm, closeAdminPanel, currentUser, deleteChallenge, deleteUser, duplicateChallenge,
-    editingChallenge, exportAllUsers, exportChallenges, exportUserData, importChallenges, isAdminAuthenticated,
-    loadAdminChallenges, loadAllUsers, loadReferrals, newPasswordForReset, openEditChallengeForm, openNewChallengeForm,
+    adminChallenges, adminError, adminTab, allUsers, challengeForm, closeAdminPanel, currentUser, deleteChallenge,
+    deleteUser, duplicateChallenge, editingChallenge, exportAllUsers, exportChallenges, exportUserData, importChallenges,
+    loadAdminChallenges, loadAllUsers, loadReferrals, openEditChallengeForm, openNewChallengeForm,
     referralsAuthed, referralsError, referralsLoading, referralsPassword, referralsRows, referralsSinceDays,
-    referralsTotals, resetChallengeForm, resetUserPassword, saveChallengeForm, selectedUserForReset, setAdminError,
-    setAdminPassword, setAdminTab, setChallengeForm, setEditingChallenge, setNewPasswordForReset, setReferralsPassword,
-    setReferralsSinceDays, setSelectedUserForReset, setShowChallengeForm, showChallengeForm, unlockUser,
+    referralsTotals, resetChallengeForm, saveChallengeForm, setAdminError, setAdminTab, setChallengeForm,
+    setEditingChallenge, setReferralsPassword, setReferralsSinceDays, setShowChallengeForm, showChallengeForm, unlockUser,
   } = a;
   return (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={closeAdminPanel}>
       <div className="bg-gray-900 rounded-2xl border border-red-500/30 p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-red-400">🔐 Admin Panel</h2>
+          <div>
+            <h2 className="text-2xl font-bold text-red-400">Admin Panel</h2>
+            <p className="text-gray-400 text-xs mt-1" data-testid="admin-local-only">Local tools: they read and change this browser's storage only. Accounts live in Supabase.</p>
+          </div>
           <button onClick={closeAdminPanel} className="text-gray-400 hover:text-[#F2F0EA] text-xl">✕</button>
         </div>
 
-        {!isAdminAuthenticated ? (
-          <div className="max-w-md mx-auto">
-            <p className="text-gray-400 mb-4 text-center">Enter admin password to access user management.</p>
-            <input
-              type="password"
-              value={adminPassword}
-              onChange={(e) => setAdminPassword(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && authenticateAdmin()}
-              placeholder="Admin password"
-              className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-[#F2F0EA] mb-3 focus:border-red-500 focus:outline-none"
-            />
-            {adminError && <p className="text-red-400 text-sm mb-3">{adminError}</p>}
-            <button
-              onClick={authenticateAdmin}
-              className="w-full py-3 bg-red-600 hover:bg-red-700 rounded-lg font-bold transition-all"
-            >
-              Access Admin Panel
-            </button>
-          </div>
-        ) : (
           <div>
             {/* Admin Tabs */}
             <div className="flex gap-2 mb-4">
@@ -211,31 +164,13 @@ function main(R, a) {
                 {/* Admin Actions Bar */}
                 <div className="flex items-center justify-between mb-4 p-3 bg-gray-800/50 rounded-lg">
                   <div className="text-sm text-gray-400">
-                    <span className="font-bold text-[#F2F0EA]">{allUsers.length}</span> registered users
+                    <span className="font-bold text-[#F2F0EA]">{allUsers.length}</span> accounts saved in this browser
                   </div>
                   <div className="flex gap-2">
                     <button onClick={loadAllUsers} className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm">🔄 Refresh</button>
                     <button onClick={exportAllUsers} className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm">📥 Export All</button>
                   </div>
                 </div>
-
-                {/* Password Reset Modal */}
-                {selectedUserForReset && (
-                  <div className="mb-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                    <h4 className="font-bold text-yellow-400 mb-2">Reset Password for "{selectedUserForReset}"</h4>
-                    <div className="flex gap-2">
-                      <input
-                        type="text"
-                        value={newPasswordForReset}
-                        onChange={(e) => setNewPasswordForReset(e.target.value)}
-                        placeholder="New password (min 6 chars)"
-                        className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded text-[#F2F0EA] text-sm focus:border-yellow-500 focus:outline-none"
-                      />
-                      <button onClick={() => resetUserPassword(selectedUserForReset)} className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 rounded text-sm font-medium">Reset</button>
-                      <button onClick={() => { setSelectedUserForReset(null); setNewPasswordForReset(''); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm">Cancel</button>
-                    </div>
-                  </div>
-                )}
 
                 {/* Users Table */}
                 <div className="overflow-x-auto">
@@ -284,7 +219,6 @@ function main(R, a) {
                               {user.isLocked && (
                                 <button onClick={() => unlockUser(user.username)} className="px-2 py-1 bg-green-600/20 hover:bg-green-600/40 text-green-400 rounded text-xs" title="Unlock">🔓</button>
                               )}
-                              <button onClick={() => setSelectedUserForReset(user.username)} className="px-2 py-1 bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-400 rounded text-xs" title="Reset password">🔑</button>
                               <button onClick={() => exportUserData(user.username)} className="px-2 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 rounded text-xs" title="Export">📥</button>
                               <button onClick={() => deleteUser(user.username)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete" disabled={user.username === currentUser}>🗑️</button>
                             </div>
@@ -652,7 +586,6 @@ function main(R, a) {
               </>
             )}
           </div>
-        )}
       </div>
     </div>
   );
@@ -661,8 +594,8 @@ function main(R, a) {
 // Every name each panel reads from the app (tests/admin-panel-bundle.test.js
 // checks the app's bag carries all of them).
 export const ADMIN_PANEL_NAMES = {
-  auth: ['adminError', 'adminPassword', 'allUsers', 'authenticateAdmin', 'closeAdminPanel', 'deleteUser', 'exportAllUsers', 'exportUserData', 'isAdminAuthenticated', 'loadAllUsers', 'newPasswordForReset', 'resetUserPassword', 'selectedUserForReset', 'setAdminPassword', 'setNewPasswordForReset', 'setSelectedUserForReset', 'unlockUser'],
-  main: ['adminChallenges', 'adminError', 'adminPassword', 'adminTab', 'allUsers', 'authenticateAdmin', 'challengeForm', 'closeAdminPanel', 'currentUser', 'deleteChallenge', 'deleteUser', 'duplicateChallenge', 'editingChallenge', 'exportAllUsers', 'exportChallenges', 'exportUserData', 'importChallenges', 'isAdminAuthenticated', 'loadAdminChallenges', 'loadAllUsers', 'loadReferrals', 'newPasswordForReset', 'openEditChallengeForm', 'openNewChallengeForm', 'referralsAuthed', 'referralsError', 'referralsLoading', 'referralsPassword', 'referralsRows', 'referralsSinceDays', 'referralsTotals', 'resetChallengeForm', 'resetUserPassword', 'saveChallengeForm', 'selectedUserForReset', 'setAdminError', 'setAdminPassword', 'setAdminTab', 'setChallengeForm', 'setEditingChallenge', 'setNewPasswordForReset', 'setReferralsPassword', 'setReferralsSinceDays', 'setSelectedUserForReset', 'setShowChallengeForm', 'showChallengeForm', 'unlockUser'],
+  auth: ['adminError', 'allUsers', 'closeAdminPanel', 'deleteUser', 'exportAllUsers', 'exportUserData', 'loadAllUsers', 'unlockUser'],
+  main: ['adminChallenges', 'adminError', 'adminTab', 'allUsers', 'challengeForm', 'closeAdminPanel', 'currentUser', 'deleteChallenge', 'deleteUser', 'duplicateChallenge', 'editingChallenge', 'exportAllUsers', 'exportChallenges', 'exportUserData', 'importChallenges', 'loadAdminChallenges', 'loadAllUsers', 'loadReferrals', 'openEditChallengeForm', 'openNewChallengeForm', 'referralsAuthed', 'referralsError', 'referralsLoading', 'referralsPassword', 'referralsRows', 'referralsSinceDays', 'referralsTotals', 'resetChallengeForm', 'saveChallengeForm', 'setAdminError', 'setAdminTab', 'setChallengeForm', 'setEditingChallenge', 'setReferralsPassword', 'setReferralsSinceDays', 'setShowChallengeForm', 'showChallengeForm', 'unlockUser'],
 };
 
 export const adminPanelApi = { auth, main };

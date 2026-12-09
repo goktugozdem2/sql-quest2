@@ -38,11 +38,11 @@ const bag = (o = {}) => {
   const base = {};
   for (const name of ADMIN_PANEL_NAMES.main) base[name] = fn(name);
   Object.assign(base, {
-    adminChallenges: [], adminError: '', adminPassword: '', adminTab: 'users', allUsers: [],
-    challengeForm: FORM, currentUser: 'admin', editingChallenge: null, isAdminAuthenticated: false,
-    newPasswordForReset: '', referralsAuthed: false, referralsError: '', referralsLoading: false, referralsPassword: '',
+    adminChallenges: [], adminError: '', adminTab: 'users', allUsers: [],
+    challengeForm: FORM, currentUser: 'admin', editingChallenge: null,
+    referralsAuthed: false, referralsError: '', referralsLoading: false, referralsPassword: '',
     referralsRows: [], referralsSinceDays: 90, referralsTotals: { clicks: 0, signups: 0, conversions: 0, mrr_cents: 0 },
-    selectedUserForReset: null, showChallengeForm: false,
+    showChallengeForm: false,
   }, o);
   return { a: base, calls };
 };
@@ -59,47 +59,37 @@ const USERS = [
 
 describe('the bundle renders the panel the app rendered', () => {
   for (const variant of ['auth', 'main']) {
-    it(`${variant}: signed out, the password box — typing, Enter and the button reach the app's handlers; ✕ and a click outside close it`, () => {
+    it(`${variant}: no sign-in step — the panel opens on the tools, says they are this browser's only; ✕ and a click outside close it`, () => {
       const { a, calls } = bag();
       const tree = adminPanelApi[variant](R, a);
       expect(text(tree)).toContain('Admin Panel');
-      expect(text(tree)).toContain('Enter admin password to access user management.');
-      const input = findAll(tree, n => n.type === 'input' && n.props.type === 'password')[0];
-      input.props.onChange({ target: { value: 'pw' } });
-      input.props.onKeyDown({ key: 'a' });
-      input.props.onKeyDown({ key: 'Enter' });
-      button(tree, 'Access Admin Panel').props.onClick();
+      expect(text(tree)).toContain("Local tools: they read and change this browser's storage only.");
+      expect(text(tree)).not.toContain('Enter admin password');
+      expect(findAll(tree, n => n.type === 'input' && n.props.type === 'password')).toHaveLength(0);
       button(tree, '✕').props.onClick();
       tree.props.onClick();
-      expect(calls).toEqual([['setAdminPassword', 'pw'], ['authenticateAdmin'], ['authenticateAdmin'], ['closeAdminPanel'], ['closeAdminPanel']]);
+      expect(calls).toEqual([['closeAdminPanel'], ['closeAdminPanel']]);
     });
 
-    it(`${variant}: signed in, one row per user with unlock (locked only), reset, export, delete`, () => {
-      const { a, calls } = bag({ isAdminAuthenticated: true, allUsers: USERS, adminError: 'Error loading users' });
+    it(`${variant}: one row per user with unlock (locked only), export, delete — and no password reset`, () => {
+      const { a, calls } = bag({ allUsers: USERS, adminError: 'Error loading users' });
       const tree = adminPanelApi[variant](R, a);
-      expect(text(tree)).toContain('2 registered users');
+      expect(text(tree)).toContain('2 accounts saved in this browser');
       expect(text(tree)).toContain('Error loading users');
       expect(findAll(tree, n => n.type === 'tbody')[0].children.map(tr => tr.props.key)).toEqual(['ana', 'ben']);
       expect(findAll(tree, n => n.type === 'button' && /^Unlock/.test(n.props.title || ''))).toHaveLength(1);
-      for (const [title, name] of [['Unlock', 'unlockUser'], ['Reset password', 'setSelectedUserForReset'], ['Export', 'exportUserData'], ['Delete', 'deleteUser']]) {
+      for (const [title, name] of [['Unlock', 'unlockUser'], ['Export', 'exportUserData'], ['Delete', 'deleteUser']]) {
         findAll(tree, n => n.type === 'button' && (n.props.title || '').startsWith(title))[0].props.onClick();
         expect(calls.at(-1)).toEqual([name, 'ana']);
       }
       button(tree, 'Export All').props.onClick();
       expect(calls.at(-1)[0]).toBe('exportAllUsers');
-    });
-
-    it(`${variant}: the reset box for a chosen user calls resetUserPassword with that user`, () => {
-      const { a, calls } = bag({ isAdminAuthenticated: true, allUsers: USERS, selectedUserForReset: 'ben' });
-      const tree = adminPanelApi[variant](R, a);
-      expect(text(tree)).toContain('Reset Password for "ben"');
-      button(tree, 'Reset').props.onClick();
-      expect(calls.at(-1)).toEqual(['resetUserPassword', 'ben']);
+      expect(findAll(tree, n => n.type === 'button' && /Reset password/.test(n.props.title || ''))).toHaveLength(0);
     });
   }
 
   it('main: the three tabs switch through setAdminTab and load their data', () => {
-    const { a, calls } = bag({ isAdminAuthenticated: true });
+    const { a, calls } = bag();
     const tree = adminPanelApi.main(R, a);
     button(tree, 'Users').props.onClick();
     button(tree, 'Daily Challenges').props.onClick();
@@ -108,7 +98,7 @@ describe('the bundle renders the panel the app rendered', () => {
   });
 
   it('main: the challenges tab counts custom ones and opens the form', () => {
-    const { a, calls } = bag({ isAdminAuthenticated: true, adminTab: 'challenges', adminChallenges: [{ id: 1, isCustom: true }, { id: 2 }] });
+    const { a, calls } = bag({ adminTab: 'challenges', adminChallenges: [{ id: 1, isCustom: true }, { id: 2 }] });
     const tree = adminPanelApi.main(R, a);
     expect(text(tree)).toContain('2 daily challenges');
     expect(text(tree)).toContain('(1 custom)');
@@ -117,7 +107,7 @@ describe('the bundle renders the panel the app rendered', () => {
   });
 
   it('main: the challenge form saves through saveChallengeForm; Cancel closes, clears and resets it', () => {
-    const { a, calls } = bag({ isAdminAuthenticated: true, adminTab: 'challenges', showChallengeForm: true });
+    const { a, calls } = bag({ adminTab: 'challenges', showChallengeForm: true });
     const tree = adminPanelApi.main(R, a);
     expect(text(tree)).toContain('New Challenge');
     button(tree, 'Save Challenge').props.onClick();
@@ -128,7 +118,7 @@ describe('the bundle renders the panel the app rendered', () => {
   });
 
   it('main: the referrals tab asks for its own password and loads through loadReferrals', () => {
-    const { a, calls } = bag({ isAdminAuthenticated: true, adminTab: 'referrals' });
+    const { a, calls } = bag({ adminTab: 'referrals' });
     const tree = adminPanelApi.main(R, a);
     expect(text(tree)).toContain('REFERRALS_ADMIN_PASSWORD');
     button(tree, 'Load Referrals').props.onClick();
@@ -137,7 +127,7 @@ describe('the bundle renders the panel the app rendered', () => {
 
   it('the panel reads exactly the names ADMIN_PANEL_NAMES lists, and auth reads a subset of main', () => {
     for (const variant of ['auth', 'main']) {
-      for (const state of [{}, { isAdminAuthenticated: true }, { isAdminAuthenticated: true, adminTab: 'challenges', showChallengeForm: true }, { isAdminAuthenticated: true, adminTab: 'referrals' }]) {
+      for (const state of [{}, { adminTab: 'challenges', showChallengeForm: true }, { adminTab: 'referrals' }]) {
         const read = new Set();
         const { a } = bag(state);
         const proxy = new Proxy(a, { get: (t, k) => { read.add(k); return t[k]; } });
@@ -204,7 +194,7 @@ describe('the build', () => {
     expect(fs.existsSync(join(ROOT, 'public/admin-panel.js'))).toBe(true);
     const bundle = read('public/admin-panel.js');
     expect(bundle).toContain('SQLQuestAdminPanel');
-    expect(bundle).toContain('Access Admin Panel');
+    expect(bundle).toContain('admin-local-only');
     // React is the app's, passed in: the bundle carries no copy of it.
     expect(bundle).not.toContain('react.element');
     // public/app.js itself is not read here: CI runs the tests before it
