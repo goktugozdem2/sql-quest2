@@ -177,6 +177,19 @@ export function readSitemapPages(rootDir = ROOT) {
   return pages;
 }
 
+// llms.txt spec v2.1 (https://llmstxt.org; reference parser AnswerDotAI/llms-txt
+// 0.0.8): an H2 section is an optional one-paragraph summary and then a list of
+// `- [name](url)` items with optional `: notes`; any other markdown, H3
+// subheadings included, goes in the top section before the first H2. The
+// top-section lists (Start here, the buyer questions) use the same link form.
+// scripts/llms-txt-spec.mjs checks the whole file; tests/llms-txt.test.js runs it.
+export function linkName(title) {
+  return String(title).replace(/\s*\|\s*SQL ?Quest(?:\.app)?\s*$/i, '').replace(/\[/g, '(').replace(/\]/g, ')').trim();
+}
+export function fileLink(name, url, notes) {
+  return `- [${linkName(name)}](${url})${notes ? `: ${notes}` : ''}`;
+}
+
 function formatPageList(pages) {
   const byGroup = new Map();
   for (const p of pages) {
@@ -187,7 +200,8 @@ function formatPageList(pages) {
   for (const group of GROUP_ORDER) {
     const list = byGroup.get(group);
     if (!list || !list.length) continue;
-    blocks.push(`**${group}**\n` + list.map(p => `- ${p.title} — ${p.url}`).join('\n'));
+    // One H2 per group: a bold group label inside a file list is not allowed.
+    blocks.push(`## Pages: ${group}\n\n` + list.map(p => fileLink(p.title, p.url)).join('\n'));
   }
   return blocks.join('\n\n');
 }
@@ -349,7 +363,7 @@ export const BUYER_QUESTIONS = [
   { panel: 6, q: 'How do I practice SQL window functions for interviews?', paths: ['/challenges/window-functions/', '/blog/window-functions-tutorial/'],
     a: 'Runnable window-function challenges from Easy to Hard, and a tutorial on RANK, LAG and running totals.' },
   { panel: 7, q: 'Where can I practice SQL free, on real interview-style questions?', paths: ['/sql-exercises/'],
-    a: 'Exercises by topic with five worked solutions; the free tier is said in one sentence under "Facts" above.' },
+    a: 'Exercises by topic with five worked solutions; the free tier is said in one sentence under "Facts" below.' },
   { panel: 8, q: 'Is there a SQL practice site with an AI tutor that explains my mistakes?', paths: ['/', '/vs-chatgpt/'],
     a: 'In the app a wrong query gets a diagnosis that names the gap (missing rows, wrong values, wrong grain), and the AI tutor reads that diagnosis before it answers; the second page explains why a fixed expected result matters when an AI explains your SQL.' },
   { panel: 9, q: 'How do I prepare for a Revolut data analyst SQL interview?', paths: ['/revolut-sql-interview/'],
@@ -372,9 +386,14 @@ export const BUYER_QUESTIONS = [
 
 export function buyerQuestionList(pages) {
   const onSitemap = new Set(pages.map(p => p.path));
+  const titleOf = new Map(pages.map(p => [p.path, p.title]));
   return BUYER_QUESTIONS.map(({ q, paths, a }) => {
     for (const p of paths) if (!onSitemap.has(p)) throw new Error(`llms.txt buyer question "${q}" links ${p}, which is not on the sitemap`);
-    return `- **${q}** ${paths.map(p => `${SITE}${p}`).join(' , ')} — ${a}`;
+    // The first page is the item's link; any further page follows the answer
+    // as a markdown link too, named by its <title>.
+    const [first, ...more] = paths;
+    const also = more.map(p => `[${linkName(titleOf.get(p) || p)}](${SITE}${p})`).join(', ');
+    return fileLink(q, `${SITE}${first}`, more.length ? `${a} Also: ${also}` : a);
   }).join('\n');
 }
 
@@ -385,9 +404,10 @@ const FEATURED_OPTIONAL = new Set(['Chime']);
 
 export function entryPointList(pages) {
   const onSitemap = new Set(pages.map(p => p.path));
+  const titleOf = new Map(pages.map(p => [p.path, p.title]));
   return ENTRY_POINTS.map(([p, line]) => {
     if (p !== '/app/' && !onSitemap.has(p)) throw new Error(`llms.txt entry point ${p} is not on the sitemap`);
-    return `- ${SITE}${p} — ${line}`;
+    return fileLink(p === '/app/' ? 'SQL Quest practice app' : titleOf.get(p) || p, `${SITE}${p}`, line);
   }).join('\n');
 }
 
@@ -402,7 +422,7 @@ export function featuredCompanyList(companies, mockCompanies = archetypeMemberCo
     }
     const parts = [c.taggedChallenges > 0 ? `${c.taggedChallenges} tagged challenges` : 'practice mapped onto the sector track'];
     if (mockCompanies.includes(name)) parts.push(`a set authored for it (the first ${COMPANY_SET_FREE_COUNT} free to try) and a timed mock screen (Pro)`);
-    lines.push(`- ${c.name} — ${parts.join(', ')} — ${c.url}`);
+    lines.push(fileLink(c.name, c.url, parts.join(', ')));
   }
   return lines.join('\n');
 }
@@ -444,11 +464,11 @@ export function templateValues(facts, generatedOn) {
     taggedCompanyCount: facts.companies.filter(c => c.taggedChallenges > 0).length,
     companies: facts.companies.map(c => c.name).join(', '),
     companyList: facts.companies
-      .map(c => `- ${c.name} — ${c.taggedChallenges > 0 ? `${c.taggedChallenges} tagged challenges` : 'no company-tagged challenges; the page maps the screen onto sector-track challenges'} — ${c.url}`)
+      .map(c => fileLink(c.name, c.url, c.taggedChallenges > 0 ? `${c.taggedChallenges} tagged challenges` : 'no company-tagged challenges; the page maps the screen onto sector-track challenges'))
       .join('\n'),
     sectorCount: facts.sectors.length,
     sectorList: facts.sectors
-      .map(s => `- ${s.name} — ${s.challengeCount} challenges — ${s.url}${s.attribution ? ` — data: ${s.attribution}` : ''}`)
+      .map(s => fileLink(s.name, s.url, `${s.challengeCount} challenges${s.attribution ? ` — data: ${s.attribution}` : ''}`))
       .join('\n'),
     lessonCount: facts.lessonCount,
     lessonList: facts.lessonTitles.join(', '),

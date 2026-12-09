@@ -8,26 +8,25 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-06, scheduled run)
+### Today (G0, 2026-12-09, scheduled run)
 
-**No new O2 row.** B2's day-23 row stands: 2 / 81 / 4. Two things decide
-12-10:
-- A returning India payer bought again on 12-04 (E1). That is a third payer
-  in the window, but B2 has not counted it yet.
-- The annual trial charges 12-10 14:32 UTC.
+**The checkpoint is tomorrow.** D2's W50 stands: 3 / 86 / 6. One charge
+(the US annual trial, 12-10 14:32 UTC) makes 4. No money moved 12-07 →
+12-08. The one checkout was India-priced on the trial path and went
+nowhere, again. Activation work is scheduled:
+- `firstRunBannerRun` flips 12-11;
+- `intakeAfterFirstSolve` flips 12-18.
 
-If both count, 12-10 reaches 4, and the MISSED call is open again on one
-charge. `indiaPayNow` is still off, day 4. It needs the founder's go plus
-the `INDIA_PAY_NOW` secret.
+E1 has not run for three days.
 
 | | Value | As of | Source |
 |---|---|---|---|
-| Payers / 30 d | **2** (+1 uncounted: 12-04 India, E1) | 2026-12-03 | B2 #535 |
-| Six-solvers / 30 d | **81 of 257** | 2026-12-03 | B2 #535 |
-| Active paying subscribers | 4 | 2026-12-03 | B2 #535 |
-| Trial in flight | 1 annual, charge 12-10 14:32 UTC | 2026-12-05 | E1 |
-| Days left | **64** (day 26 of 90) | | |
-| Next checkpoint | **2026-12-10: 4**: best case 4, on one charge | | objectives.md |
+| Payers / 30 d | **3** | 2026-12-06 | D2 W50 #591 |
+| Six-solvers / 30 d | **86 of 261** | 2026-12-06 | D2 W50 #591 |
+| Active paying subscribers | 6, $87.58 MRR (one asked to cancel) | 2026-12-06 | D2 W50, E1 |
+| Trials in flight | 3: annual to 12-10 14:32; annual and monthly to 12-12 | 2026-12-06 | E1 |
+| Days left | **61** (day 29 of 90) | | |
+| Next checkpoint | **2026-12-10: 4**: 3 in hand, one charge away | | objectives.md |
 
 ### The gap
 
@@ -195,6 +194,16 @@ a read date. G0 closes a bet only on its read.
 - **2026-12-06.** A returning India payer bought again on 12-04, after
   "hired". With the 12-10 trial charge, the checkpoint is reachable on
   paper. The founder-row backlog is the blocker: 3 rows, 2 to 4 days old.
+- **2026-12-07.** One payer lost (the $29 renewal, cancel asked), two
+  trials gained (both end 12-12). `indiaPayNow` is closed out of the daily
+  plan by the stop rule after five days not done.
+- **2026-12-08.** D2 counted the 12-04 India payer: 3 payers / 30 d. 12-10
+  is one charge away. The short factor is still six-solvers (86 vs ~290);
+  D2 asks for half the builder tokens on first-session activation.
+- **2026-12-09.** Quiet money days, and E1 has been silent for three days.
+  The founder's Stripe cancellation has under 32 hours left. Activation is
+  now on a calendar (12-11, 12-18). That is the first time the short factor
+  has dated work against it.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -218,6 +227,9 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-04 | 2 | 64 (11-22) | money: `indiaPayNow` still off (one India click lost to the trial path) | 3 | 1 half (trial read), 1 not done (founder), 1 due 12-10 | `2026-12-05.md` |
 | 2026-12-05 | 2 | 81 (12-03) | money: the 12-10 trial charge; `indiaPayNow` still off | 3 | 1 not done (founder), 2 due | `2026-12-06.md` |
 | 2026-12-06 | 2 (+1 uncounted) | 81 (12-03) | money: the 12-10 charge, the India go + secret | 4 | 0 of 2 founder rows | `2026-12-07.md` |
+| 2026-12-07 | 2 (+1 uncounted) | 81 (12-03) | money: the 12-10 charge; the Stripe cancellation before 12-11 | 3 | 2 of 3 (note sent, retry read) | `2026-12-08.md` |
+| 2026-12-08 | 3 | 86 (12-06) | volume: half the builder tokens on activation (D2 opt 1); money: the 12-10 charge | 4 | unreadable (no E1 run since 12-06) | `2026-12-09.md` |
+| 2026-12-09 | 3 | 86 (12-06) | money: the 12-10 charge; volume: firstRunBannerRun 12-11 | 3 | 1 of 2 readable done (activation row) | `2026-12-10.md` |
 
 ## Weekly
 

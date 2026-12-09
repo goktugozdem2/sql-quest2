@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SQL CTE Practice — 75 Challenges: Multiple CTEs to Recursive | SQLQuest.app</title>
+  <title>SQL CTE Practice — 76 Challenges: Multiple CTEs to Recursive | SQLQuest.app</title>
   <!-- 2026-09-07: moved from public/ to src/challenges/ so build-static-pages.js injects track.js. The population here is "reference solution uses WITH" over the FULL bank (the method the 47/18/13/3 figures below were already counted with, and which /blog/sql-cte-tutorial/ quotes), not the CTE tag (37 tagged, 14 free — 11 sector solutions reach for WITH without carrying the tag). TOPIC_PAGES in tests/site-counts.test.js binds every number on this page to that count — re-run the test, do not retype. -->
   <!-- 2026-09-07: "15+" replaced with the bank count (47 solutions use WITH, 18 free, 13 multi-CTE, 3 recursive) — counted from src/data via scripts/build-llms-txt.js loadBank(); re-count before editing. -->
-  <meta name="description" content="SQL CTE practice: 75 challenges solved with a WITH clause — including 25 that chain multiple CTEs and 3 recursive. Runs in your browser, no signup. September 2026.">
+  <meta name="description" content="SQL CTE practice: 76 challenges solved with a WITH clause — including 25 that chain multiple CTEs and 3 recursive. Runs in your browser, no signup. September 2026.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sqlquest.app/challenges/cte/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sqlquest.app/challenges/cte/">
-  <meta property="og:title" content="SQL CTE Practice — 75 Challenges: Multiple CTEs to Recursive | SQLQuest.app">
-  <meta property="og:description" content="75 SQL CTE challenges — including 25 that chain multiple CTEs and 3 recursive. Runs in your browser, no signup.">
+  <meta property="og:title" content="SQL CTE Practice — 76 Challenges: Multiple CTEs to Recursive | SQLQuest.app">
+  <meta property="og:description" content="76 SQL CTE challenges — including 26 that chain multiple CTEs and 3 recursive. Runs in your browser, no signup.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"SQL CTEs (Common Table Expressions) Practice","url":"https://sqlquest.app/challenges/cte/","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlquest.app/"},{"@type":"ListItem","position":2,"name":"SQL Exercises","item":"https://sqlquest.app/sql-exercises/"},{"@type":"ListItem","position":3,"name":"SQL CTEs (Common Table Expressions)","item":"https://sqlquest.app/challenges/cte/"}]}}</script>
@@ -89,8 +89,8 @@
 </div></nav>
 <div class="wrap">
   <p class="breadcrumb"><a href="/">SQL Quest</a> › <a href="/sql-exercises/">SQL Exercises</a> › SQL CTEs (Common Table Expressions)</p>
-  <h1 class="fd">SQL CTE Practice — <span style="background:linear-gradient(135deg,#c084fc,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">75 Challenges</span></h1>
-  <p>Master SQL Common Table Expressions (WITH clauses) on 75 challenges whose reference solution uses WITH — 1 Easy, 25 Medium, 49 Hard. 25 chain two or more CTEs and 3 are recursive. Cards marked Free (including the 3 Hard previews) are open to free accounts — your first 10 challenge solves are free — and Pro opens every card. Write cleaner, more readable SQL.</p>
+  <h1 class="fd">SQL CTE Practice — <span style="background:linear-gradient(135deg,#c084fc,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">76 Challenges</span></h1>
+  <p>Master SQL Common Table Expressions (WITH clauses) on 76 challenges whose reference solution uses WITH — 1 Easy, 25 Medium, 50 Hard. 26 chain two or more CTEs and 3 are recursive. Cards marked Free (including the 3 Hard previews) are open to free accounts — your first 10 challenge solves are free — and Pro opens every card. Write cleaner, more readable SQL.</p>
   <a href="/app/?challenge=154&amp;src=challenges-cte" class="cta">Start Practicing Free →</a>
 <!-- topic-learn:start -->
 <section class="tl tl-in" id="learn" data-topic-learn="cte">
@@ -261,7 +261,7 @@ ORDER BY minutes DESC;</textarea>
        Hard rows without freePreview are Pro — a guest gets the preview dialog, not a wall. Re-count before
        changing any number here. -->
   <section class="sec" id="multiple-ctes">
-    <h2 class="fd">Multiple CTEs in one query: 25 chained-CTE challenges</h2>
+    <h2 class="fd">Multiple CTEs in one query: 26 chained-CTE challenges</h2>
     <p>Every challenge below is solved with a chain — <code>WITH a AS (…), b AS (…)</code> — where a later CTE reads from an earlier one and the final <code>SELECT</code> pulls from the last step. Start with <strong>Multi-CTE Revenue Pipeline</strong>, the one written for exactly this pattern. The five Medium ones and the two Hard previews are marked Free.</p>
     <p class="stamp">Counted from the challenge bank, September 2026.</p>
     <div class="q-grid">
@@ -415,6 +415,12 @@ ORDER BY minutes DESC;</textarea>
         <p class="concepts">Uses: <code>CTE</code> <code>UNION ALL</code> <code>INNER JOIN</code> <code>SUM</code></p>
         <a href="/app/?challenge=369&amp;src=challenges-cte" class="btn-practice">Try it →</a>
       </div>
+      <div class="q-card">
+        <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
+        <h3><a href="/questions/title-and-salary-on-a-past-date/" style="color:inherit;">Title and Salary on a Past Date</a></h3>
+        <p class="concepts">Uses: <code>CTE</code> <code>LEFT JOIN</code> <code>IS NULL</code> <code>Date Functions</code></p>
+        <a href="/app/?challenge=379&amp;src=challenges-cte" class="btn-practice">Try it →</a>
+      </div>
     </div>
     <p>Chaining is what people usually mean by "nested CTEs". For the walkthrough — and the difference from a <code>WITH</code> literally nested inside another CTE — see <a href="/blog/sql-cte-tutorial/#multi">multiple CTEs in the CTE tutorial</a>. A CTE that references itself is a different mechanism: <a href="/blog/recursive-cte-explained/">recursive CTEs explained</a>.</p>
   </section>
@@ -459,7 +465,7 @@ ORDER BY minutes DESC;</textarea>
 <!-- related-links:start -->
 <p data-crosslink="related" style="max-width:760px;margin:32px auto;padding:0 20px;font-size:14px;line-height:1.8;color:#94a3b8;">Preparing for an analyst interview: <a href="/sql-interview-questions-data-analyst/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL interview questions for data analysts</a>.</p>
 <!-- related-links:end -->
-<footer class="ft"><p><strong>SQL Quest</strong> — Master SQL through hands-on practice. <a href="/">Home</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a></p><p style="margin-top:8px;font-size:12px;">© 2026 SQL Quest</p><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by Datrick, Inc. · <a href="https://datrick.com/sql-server-to-postgresql-migration" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p></footer>
+<footer class="ft"><p><strong>SQL Quest</strong> — Master SQL through hands-on practice. <a href="/">Home</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a></p><p style="margin-top:8px;font-size:12px;">© 2026 SQL Quest</p><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
   <script defer src="/track.js"></script>
 </body>
 </html>

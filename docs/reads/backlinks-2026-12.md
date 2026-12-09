@@ -252,3 +252,96 @@ Notes for whoever drafts them:
 **Next:** read York/NYU/Penn from 2026-12-10. The next run (restart
 2026-12-14, or earlier if asked) drafts 18 and 19 first. The 11-28 rule
 stands: 0 links from types 1 and 2 by 2026-12-31 → C3 drops to weekly.
+
+---
+
+## 2026-12-08 (C3, laptop, Tuesday run on the orchestrator's ask)
+
+C3 is still paused to 2026-12-14 (orchestrator row 2026-11-30); the
+orchestrator asked for this run by name. It does what the 12-06 run left for
+"the next run": read the replies, check the live links, draft candidates 18
+and 19. **Nothing was sent, posted, opened or submitted.** Two Gmail drafts
+were created. No PR to a list, no issue, no form.
+
+### Gmail (searched ~08:15 UTC, read-only; customer threads not opened)
+
+| Note | State |
+|---|---|
+| NYU Data Services (14), Penn Libraries (16), sent 12-05 | No reply, no bounce (~2.5 days, one weekend). |
+| York Library (15), sent 12-05 | Only the automatic acknowledgement of 12-05 ("within three working days" → from 12-10). |
+| Northwestern RCDS (13), MIT CAPD (12), onjob.io via Pitch N Hire (7b), Analytics Insight (10), boot.dev, Data Science Weekly | No human reply. |
+| Data Analysis Journal (11), Data Career Jumpstart (6) | Still drafts with no recipient (founder steps). |
+
+**Human replies to C3 outreach: 0. Reply drafts: 0.** No earlier C3 draft
+to the two offices below exists in Gmail (searched sent and drafts), so
+neither is a duplicate.
+
+### Live-link check (curl + GitHub code search, ~08:30 UTC)
+
+All 15 pages answered 200; none carries an `href` to `sqlquest.app`:
+the four GitHub lists (awesome-data-analysis, data-science-interviews
+`awesome.md`, amartinson193, Extremesarova), onjob.io, boot.dev, Revarta,
+thequerylab (plain-text mention only, unchanged), MIT CAPD, Northwestern
+RCDS docs (site root), NYU, York, Penn, and the two pages drafted today
+(Denver, Colorado State). Analytics Insight and UCSD were not re-fetched
+this run.
+
+`gh search code "sqlquest.app"` outside our repos: the four known repos plus
+one new hit, `Littlekongg69/TUBES-Mobile-Web` (0 stars), which is an Xcode
+bundle name `sqlquest.app`, not a link. **Links earned since 11-01: 0.**
+
+### Today's two targets (candidates 18 and 19 of 12-06)
+
+| # | Target | Re-read | What it lists now | Route | Our page | Odds |
+|---|---|---|---|---|---|---|
+| 18 | University of Denver Career & Professional Development, "Technical Interview Preparation" (career.du.edu/resources/technical-interview-preparation/) | 2026-12-08 | An Online Resources list (RAIN Careers, Big Interview, Indeed, LinkedIn Learning, O*NET, LeetCode, one SQL interview-question site); a Data Analytics sample question "Write a SQL query to find the top-selling product"; no update date on the page (the 12-06 read had 2026-10-06) | Career Advising's team inbox, published on career.du.edu/contact/ | `/sql-interview-readiness-test/`, `/sql-exercises/` as the second link | medium |
+| 19 | Colorado State University, College of Business Career Management Center, "Preparing for Technical Interviews" (bizcareers.colostate.edu/resources/preparing-for-technical-interviews/) | 2026-12-08 | A Data Science block of five entries (three SQL/data practice sites, Kaggle, Awesome Data Science), plus general coding-interview platforms; written for "students applying to technical roles" | the Career Management Center's team inbox, published on the page | `/sql-interview-readiness-test/` | low–medium |
+
+#### 18. University of Denver — Gmail draft
+- **Why it helps the reader.** The page already asks a SQL question and
+  already sends students to SQL practice; what it does not give a student is
+  a way to find which SQL skill is weak before practising. The readiness
+  check does that in ten questions with no signup (checked live today: 200,
+  "Ten questions, no signup, about five minutes"). `/sql-exercises/` is
+  offered second, for a worked example (checked live: 200, solutions block
+  present).
+- **Draft:** "From the person who builds SQL Quest — a SQL check for your
+  Technical Interview Preparation page". Quotes the page's own sample
+  question, names no other site, discloses the paid tier in the gates'
+  words, one question, no follow-up.
+
+#### 19. Colorado State College of Business — Gmail draft
+- **Why it helps the reader.** The Data Science block is a list of places
+  to practise; the check is a first step that says where to start. The ask
+  is a sixth entry in that block.
+- **Draft:** "SQL Quest's founder here — one link for the Data Science block
+  of 'Preparing for Technical Interviews'". Different wording from 18
+  throughout (no shared paragraph beyond the free-tier facts); the time
+  figure is the page's own ("about five minutes").
+
+Both drafts name the founder in the subject, say the note is written by hand
+to a short list, sign "Göktuğ / Founder, SQL Quest", state no competitor
+fact and no claim about how often anything is asked in interviews.
+
+### Held, not drafted
+
+| # | Why |
+|---|---|
+| 17 GMU Libraries | Fifth library guide in a row; held until York or NYU answers (12-06 rule). |
+| 20 Eastern, 21 SNHU | Thin pages with old dates; only if 18 or 19 is answered (12-06 rule). |
+
+No new type 1 search this run (the last two found nobody with a route).
+
+### FOUNDER
+
+1. Read the two new drafts in Gmail (University of Denver career office,
+   Colorado State College of Business career center) and send or delete each.
+2. Still open from November: the amartinson193 PR, the awesome-data-analysis
+   PR, the Data Analysis Journal reply (subscribe first), the Data Career
+   Jumpstart draft (no recipient), the alternativeto.net edit, the dev.to
+   price line, the Capital One thread answer (queue item 4).
+
+**Next:** read York/NYU/Penn from 2026-12-10, Denver/Colorado State once
+sent. The restart on 2026-12-14 continues with 17 only if a library answers.
+The 11-28 rule stands: 0 links from types 1 and 2 by 2026-12-31 → C3 drops
+to weekly and the effort moves to the dataset.

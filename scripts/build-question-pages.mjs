@@ -22,6 +22,7 @@
 
 import { SQL_PATTERNS, PATTERNS_FOR_CHALLENGE } from '../src/data/sql-patterns.js';
 import { ROLLUP_PRACTICE, ROLLUP_SLUG } from '../src/data/sql-rollup.js';
+import { JQ_CHALLENGES, JQ_SLUG } from '../src/data/sql-join-questions.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -325,7 +326,8 @@ export function renderQuestion(c, ctx) {
   ${topicLinks.length ? `<p style="font-size:15px;color:#94a3b8;margin-top:8px;">Practise the topic: ${topicLinks.join(' · ')}</p>` : ''}
   <p style="font-size:15px;color:#94a3b8;margin-top:8px;">Read the concept: <a href="${guideFor(c)[0]}">${esc(guideFor(c)[1])}</a></p>${(PATTERNS_FOR_CHALLENGE[c.id] || []).length ? `
   <p style="font-size:15px;color:#94a3b8;margin-top:8px;">The trap to watch for: ${PATTERNS_FOR_CHALLENGE[c.id].map(s => SQL_PATTERNS.find(p => p.slug === s)).map(p => `<a href="/${p.slug}/">${esc(p.short)}</a>`).join(' · ')}</p>` : ''}${ROLLUP_PRACTICE.includes(c.id) ? `
-  <p style="font-size:15px;color:#94a3b8;margin-top:8px;">Subtotals, grand totals and tree rollups: <a href="/${ROLLUP_SLUG}/">SQL rollup interview questions, worked</a></p>` : ''}
+  <p style="font-size:15px;color:#94a3b8;margin-top:8px;">Subtotals, grand totals and tree rollups: <a href="/${ROLLUP_SLUG}/">SQL rollup interview questions, worked</a></p>` : ''}${JQ_CHALLENGES.includes(c.id) ? `
+  <p style="font-size:15px;color:#94a3b8;margin-top:8px;">What an interviewer tests with this one, and its trap: <a href="/${JQ_SLUG}/">SQL join interview questions</a></p>` : ''}
 
   ${cos.length ? `<h2 class="fd">In these company practice sets</h2>
   <p style="font-size:15px;color:#94a3b8;">${cos.map(x => `<a href="${x.url}">${esc(x.name)}</a>`).join(' · ')}</p>

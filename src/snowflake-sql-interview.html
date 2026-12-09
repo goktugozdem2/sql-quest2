@@ -70,6 +70,14 @@
       },
       {
         "@type": "Question",
+        "name": "Can I use AI in a Snowflake interview?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Not in the interview itself, as Snowflake describes it. Its careers blog post on AI in interviews (published 20 Jan 2026, read 2 Dec 2026) says AI is fine for preparation, such as polishing a resume or practising mock questions, but not on application answers, written assessments or technical exercises. Coding interviews run without any coding or AI assistant, and one coding interview is held in person. The post does not say whether a coding interview includes SQL, so this page does not claim it does. If you practise with an AI tutor, ours included, also practise writing the query with nothing beside you: the Hard SQL Interview mock on this page is timed and scored, and it is Pro."
+        }
+      },
+      {
+        "@type": "Question",
         "name": "Which SQL skills does the Snowflake practice set cover?",
         "acceptedAnswer": {
           "@type": "Answer",
@@ -387,6 +395,7 @@ document.getElementById('format-cards').innerHTML=[
 // read the JSON-LD.
 const FAQS=[
   ['Does this page know what SQL questions Snowflake asks?','No, and it does not claim to. Snowflake does not publish its interview questions; we cite two dated reports of question shapes from its data-engineering interviews (in the debug note on this page), and we have no source for the length, tool or process of an analyst round, so this page states none. What it has instead is the 95 challenges tagged Snowflake in the SQL Quest bank (2 Easy, 45 Medium, 48 Hard), chosen because their SQL matches the analytics work, with the reference solution shown once you solve one. Pages that do carry dated public sources for a company\'s screen, such as the Capital One page, list them on the page with their dates.'],
+  ['Can I use AI in a Snowflake interview?','Not in the interview itself, as Snowflake describes it. Its careers blog post on AI in interviews (published 20 Jan 2026, read 2 Dec 2026) says AI is fine for preparation, such as polishing a resume or practising mock questions, but not on application answers, written assessments or technical exercises. Coding interviews run without any coding or AI assistant, and one coding interview is held in person. The post does not say whether a coding interview includes SQL, so this page does not claim it does. If you practise with an AI tutor, ours included, also practise writing the query with nothing beside you: the Hard SQL Interview mock on this page is timed and scored, and it is Pro.'],
   ['Which SQL skills does the Snowflake practice set cover?','Resolving every challenge tag onto the nine canonical skills the app\'s radar uses, the 95 tagged challenges lean on Querying Basics (95), Aggregation & Grouping (66), Subqueries & CTEs (47) and Window Functions (30) — counts, not shares of an interview. A challenge exercises several skills, so the counts add up to more than 95. The composition section on this page shows all 8 skills the set touches.'],
   ['Are the Snowflake practice challenges free?','Your first 10 challenge solves are free, with no signup — pick them from the Easy and Medium challenges in this set or its 6 Hard previews. Pro ($29/mo or $99/yr) opens all 95, and the rest of the 300+ bank. Every challenge runs in the browser and shows its solution once solved.'],
   ['What SQL dialect should I practice for Snowflake?','We have no source for what Snowflake runs internally, so this page does not guess at it. Practise standard SQL: everything here runs on SQLite in the browser, and joins, GROUP BY, CTEs, window functions and date logic transfer unchanged to PostgreSQL, MySQL, Snowflake and BigQuery. Vendor-specific syntax is rarely what an analytics question is actually testing.']

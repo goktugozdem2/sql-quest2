@@ -139,7 +139,7 @@ const DOCS_NAMED_NOT_READ = {
 function buildChainFiles() {
   const pkg = JSON.parse(read('package.json')).scripts;
   const seen = new Set();
-  const files = new Set(['vite.config.js', 'vite.pg-mode.config.js', 'tailwind.config.js']);
+  const files = new Set(['vite.config.js', 'vite.pg-mode.config.js', 'vite.follow-ups.config.js', 'vite.trial-start.config.js', 'vite.concept-set.config.js', 'tailwind.config.js']);
   const expand = (name) => {
     if (seen.has(name) || !pkg[name]) return;
     seen.add(name);

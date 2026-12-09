@@ -732,6 +732,24 @@ window.FEATURE_FLAGS = {
     // merge (chat, 2026-11-26). src/utils/runnable-starter.js; ledger "a
     // runnable starter in the editor"; metric runnable_starter_split.
     runnableStarter: true,
+    // ── The first challenge's banner runs the query (desktop A/B, 2026-12-07)
+    // An A/B by aid (first_run_banner_run_v1, murmur-finalised hash), assigned
+    // at the first open of #91 that places its prefilled query (no solve, no
+    // draft, not already run this page session) while the first-run banner
+    // renders, on a DESKTOP screen (≥ 1024 wide, fine pointer), written once
+    // as `first_run_banner_run_assigned {arm, challengeId, viewport}`. `run`:
+    // while the editor still holds the prefill and nothing has run, the
+    // first-run banner's button reads "Run this query" and runs it in place
+    // (event `first_run_banner_run_clicked`); `control`: "Start writing →".
+    // #91 is outside runnableStarter (skips #91) and companyDirectOpen (opens
+    // a company question); phones are out. Measured 30 d to 12-06: desktop #91
+    // first opens 113 / 233 ran (48.5%); Run sat below the first screen for
+    // 88%. DARK: the orchestrator decides the flip in its own row; not a
+    // third test in the desktop open → first-run cell (orchestrator
+    // 2026-12-07). src/utils/first-run-banner-run.js; ledger "the
+    // first challenge's banner runs the query"; metric
+    // first_run_banner_run_split.
+    firstRunBannerRun: false,
     // ── The tutor-limit signup ask says why (A3, 2026-11-27) ──────────────
     // When a guest's tutor calls run out (ai-tutor 429, plan 'guest'), the
     // signup modal shows "More AI help with a free account" / "Guest AI help
@@ -834,6 +852,38 @@ window.FEATURE_FLAGS = {
     // pages (the Stripe page — hero, topic sentence, first screen, FAQ — and
     // llms.txt are written from this value; tests read it, so they stay green).
     stripeInterviewSet: true,
+
+    // ── Progressive follow-ups after a correct answer (2026-12-07) ────────
+    // FB-2026-11-29-2 (a paying user preparing for Stripe; B6 run 1 item 10).
+    // After a correct Submit on challenge 362 (the Stripe set's dispute rate
+    // per merchant), one inline card under the verdict, "Follow-up from the
+    // interviewer": step 1 adds a $250 minimum-volume rule, step 2 asks in
+    // which month the new leader's rate jumped. The editor keeps the correct
+    // query; Submit grades the open step with resultsMatch against a pinned
+    // reference and explains a miss with the existing diagnosis; the
+    // unchanged solving query is not graded. Steps and card load on demand
+    // (public/follow-ups.js); off in PostgreSQL mode. Not a
+    // solve: no attempt, XP, streak or free-quota use. No price, plan, trial
+    // or gate. DARK on merge — flag-queue row 29. Off = nothing runs (by
+    // test). src/utils/challenge-follow-ups.js; events followup_shown /
+    // followup_submitted / followup_completed; ledger "the interviewer's
+    // follow-up"; metric followup_reach.
+    challengeFollowUps: false,
+
+    // The trial start card (2026-12-08, founder-approved). A person in a
+    // Stripe trial (`proTrial` + `proTrialEnd` from the webhook) with fewer
+    // than 3 challenges solved since it started sees ONE card leading the
+    // Coach and the challenge list: "Your trial: start here", one challenge
+    // (their company's plan, else the curriculum's next), what Pro opened,
+    // the date the free week ends + the price after it (planPrices) and
+    // "Manage subscription". Gone after 3 solves in the trial or once
+    // dismissed; while it shows, the last-48-hours line (trialEndingLine)
+    // yields to it. Activation, not money: no price, plan, trial, gate or
+    // checkout change. Card + logic load on demand (public/trial-start.js).
+    // DARK on merge — flag-queue row 30. src/utils/trial-start-card.js;
+    // events trial_start_card_shown / _clicked / _dismissed; ledger "the
+    // trial start card"; metric trial_activation.
+    trialStartCard: false,
   },
 };
 
