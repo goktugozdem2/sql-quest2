@@ -183,6 +183,11 @@ G1 builds none of these. Each one names the lane that owns it. Baseline:
 - **C2 — the #8 AI-tutor page, third time.** The search summary still names SQL Quest first for it. Once re-crawled, the citation can only land on `sqlquest.app/llms.txt`, a text file. Under the 11-30 focus, build it only as a first-solve door: the page opens on a runnable wrong query and its diagnosis, and links into the app.
 - **C3 — three new #1 list citations, not yet checked for us:** marktechpost.com `/2023/12/07/best-platforms-to-practice-sql/`, designgurus.io `/answers/detail/where-to-practice-sql-questions-for-interview`, positioniseverything.net `/6-platforms-to-practice-your-sql-skills/`. Fetch, check for "SQL Quest", and draft only behind the founder.
 
+**G1, 2026-12-09 (docs/reads/geo-weekly-2026-12-09.md).** The search proxy had 2 of 15 (#8, #14), still on the Vercel host. Google had 5 of 15, flat. `ai:*` landings were 106 people in 30 d, and 41 in 7 d against 20.
+- **C3 — the dev.to price line is now inside a panel answer.** For #8, the search summary that names SQL Quest first also cites the founder's dev.to post and repeats its "$19/month for unlimited AI tutor". It is the same item as `docs/reads/backlinks-2026-11.md` item 2, raised in priority: it is the only wrong fact about us in any panel answer. The founder edits it; C3 keeps the one-line replacement ready.
+- **C3 — a new free competitor in #7:** egrosman1.github.io, a free, no-signup 135-question set aimed at analyst interviews. It is a GitHub Pages course, not a list, so there is nothing to draft. It is context for C2/B6.
+- **B6 — SQL Noir is now in alternativeto's DataLemur list** (#4), next to LeetCode, HackerRank and InterviewBit. SQL Quest is still absent (the C3 listing draft of 11-22 stands).
+
 ## Company research — R1, 2026-11-22 (docs/reads/companies/)
 
 R1 builds none of these; each names the lane that owns it. Dossiers:

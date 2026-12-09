@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-08",
+  "updated": "2026-12-09",
   "pages": {
     "/": {
       "hash": "c1ad543489a3be11",
@@ -39,8 +39,8 @@
       "lastmod": "2026-11-29"
     },
     "/stripe-sql-interview/": {
-      "hash": "c7fdc1df80a81386",
-      "lastmod": "2026-12-05"
+      "hash": "03ad53002defe997",
+      "lastmod": "2026-12-09"
     },
     "/plaid-sql-interview/": {
       "hash": "ff80f8ccfa979d3a",
@@ -159,8 +159,8 @@
       "lastmod": "2026-11-27"
     },
     "/sql-cheat-sheet/": {
-      "hash": "b1115d917ce1ace4",
-      "lastmod": "2026-12-04"
+      "hash": "5a88d5252f5e6933",
+      "lastmod": "2026-12-09"
     },
     "/sql-tutorial/": {
       "hash": "66d701f8146e23b8",
@@ -183,84 +183,84 @@
       "lastmod": "2026-11-29"
     },
     "/sql-exercises/": {
-      "hash": "f24fb1668178eda7",
-      "lastmod": "2026-12-04"
+      "hash": "c68f94d4db30f553",
+      "lastmod": "2026-12-09"
     },
     "/after-the-sql-course/": {
       "hash": "fdb7a2516daa2610",
       "lastmod": "2026-11-27"
     },
     "/after-bootcamp/": {
-      "hash": "d02977b39d3b664a",
-      "lastmod": "2026-11-27"
+      "hash": "3172017cb82f99a5",
+      "lastmod": "2026-12-09"
     },
     "/sql-for-the-ai-era/": {
       "hash": "ac3d4b573b111527",
       "lastmod": "2026-11-27"
     },
     "/challenges/": {
-      "hash": "210043f681cc4e9f",
-      "lastmod": "2026-12-04"
+      "hash": "75eb93c8ea092ded",
+      "lastmod": "2026-12-09"
     },
     "/challenges/aggregation/": {
-      "hash": "3569894630047904",
-      "lastmod": "2026-12-04"
+      "hash": "87b6efe3ecfe5ed4",
+      "lastmod": "2026-12-09"
     },
     "/challenges/case-when/": {
-      "hash": "c426dce686f2d4da",
-      "lastmod": "2026-12-04"
+      "hash": "5dfffd8b7d8e0f37",
+      "lastmod": "2026-12-09"
     },
     "/challenges/cte/": {
-      "hash": "afe054e39f378733",
-      "lastmod": "2026-12-04"
+      "hash": "bbce9b8562557a5b",
+      "lastmod": "2026-12-09"
     },
     "/challenges/date-functions/": {
-      "hash": "2c8adc442c8e536c",
-      "lastmod": "2026-12-04"
+      "hash": "5788a83951b626dd",
+      "lastmod": "2026-12-09"
     },
     "/challenges/null-handling/": {
-      "hash": "296b08d0b90f42c7",
-      "lastmod": "2026-12-04"
+      "hash": "c934ee7ae8fbc695",
+      "lastmod": "2026-12-09"
     },
     "/challenges/string-functions/": {
       "hash": "e84e71e9560e3565",
       "lastmod": "2026-11-29"
     },
     "/challenges/joins/": {
-      "hash": "e6b885e7669a3694",
-      "lastmod": "2026-12-04"
+      "hash": "3b3854a88d45e5f7",
+      "lastmod": "2026-12-09"
     },
     "/challenges/subqueries/": {
-      "hash": "9595dfa850355f90",
-      "lastmod": "2026-12-04"
+      "hash": "8df8ca6e0d571537",
+      "lastmod": "2026-12-09"
     },
     "/challenges/window-functions/": {
-      "hash": "b9a53e53fe61fdb5",
-      "lastmod": "2026-12-04"
+      "hash": "6f5f82bb8cc6178b",
+      "lastmod": "2026-12-09"
     },
     "/challenges/ranking-functions/": {
-      "hash": "70f787c1acd49c54",
-      "lastmod": "2026-12-04"
+      "hash": "29ae7107d9913256",
+      "lastmod": "2026-12-09"
     },
     "/challenges/advanced/": {
-      "hash": "24bcacf742a53f96",
-      "lastmod": "2026-12-04"
+      "hash": "ce026e8c264bb25f",
+      "lastmod": "2026-12-09"
     },
     "/blog/": {
       "hash": "e3a0b3a205d97714",
       "lastmod": "2026-11-29"
     },
     "/blog/faang-sql-interview-guide/": {
-      "hash": "c9fc54ee9022cd94",
-      "lastmod": "2026-12-04"
+      "hash": "46520f4eb38b8286",
+      "lastmod": "2026-12-09"
     },
     "/blog/sql-joins-explained/": {
-      "hash": "db2a733f83e01b33",
-      "lastmod": "2026-12-04"
+      "hash": "38e9da0e0671e3f3",
+      "lastmod": "2026-12-09"
     },
     "/blog/window-functions-tutorial/": {
-      "hash": "600acbcd19d68d58",
-      "lastmod": "2026-12-04"
+      "hash": "0ff64165c1bf6b1f",
+      "lastmod": "2026-12-09"
     },
     "/blog/null-handling-mistakes/": {
       "hash": "4264b3d1ae235337",
@@ -279,8 +279,8 @@
       "lastmod": "2026-11-29"
     },
     "/blog/sql-case-when-tutorial/": {
-      "hash": "149870eff715fc47",
-      "lastmod": "2026-12-04"
+      "hash": "c505a2e7eaf8ce8e",
+      "lastmod": "2026-12-09"
     },
     "/privacy/": {
       "hash": "835f62e47dacb046",
@@ -323,8 +323,8 @@
       "lastmod": "2026-11-29"
     },
     "/blog/left-join-vs-inner-join/": {
-      "hash": "5d27dd739529ebb0",
-      "lastmod": "2026-12-07"
+      "hash": "3616536d88a52a15",
+      "lastmod": "2026-12-09"
     },
     "/blog/what-is-a-cte-in-sql/": {
       "hash": "fd566e49987c4f97",
@@ -339,8 +339,8 @@
       "lastmod": "2026-11-29"
     },
     "/blog/where-vs-having/": {
-      "hash": "a40b521c01c7ab97",
-      "lastmod": "2026-12-04"
+      "hash": "a75a64e9c835afeb",
+      "lastmod": "2026-12-09"
     },
     "/blog/is-null-vs-equals-null/": {
       "hash": "c60faae74242b999",
@@ -351,8 +351,8 @@
       "lastmod": "2026-11-29"
     },
     "/blog/sql-anti-join/": {
-      "hash": "635f27fd31c835ae",
-      "lastmod": "2026-12-07"
+      "hash": "0cec4c44e67a5f7f",
+      "lastmod": "2026-12-09"
     },
     "/blog/sql-join-nedir/": {
       "hash": "f8f09717835fe742",
@@ -463,20 +463,20 @@
       "lastmod": "2026-11-27"
     },
     "/questions/": {
-      "hash": "1ea9bde19bf37a42",
-      "lastmod": "2026-12-04"
+      "hash": "dec98ba381bd8597",
+      "lastmod": "2026-12-09"
     },
     "/questions/class-survival-breakdown/": {
       "hash": "0b76e58bbd35cfb0",
       "lastmod": "2026-12-04"
     },
     "/questions/salary-percentile-ranking/": {
-      "hash": "34bcaf155e1fe4ef",
-      "lastmod": "2026-11-27"
+      "hash": "65527915902b7df3",
+      "lastmod": "2026-12-09"
     },
     "/questions/wealthy-survivor-profile/": {
-      "hash": "5c236302807b7f42",
-      "lastmod": "2026-12-04"
+      "hash": "6bdb2929c8f93332",
+      "lastmod": "2026-12-09"
     },
     "/questions/department-roster-with-group-concat/": {
       "hash": "ad1c8fd4beaa897a",
@@ -499,24 +499,24 @@
       "lastmod": "2026-11-27"
     },
     "/questions/order-sessionization-by-customer/": {
-      "hash": "06ee32de4a5dfba4",
-      "lastmod": "2026-12-04"
+      "hash": "fcae310920dda3a6",
+      "lastmod": "2026-12-09"
     },
     "/questions/consistent-director-analysis/": {
       "hash": "c3eef1c52cac3307",
       "lastmod": "2026-11-27"
     },
     "/questions/cumulative-distinct-customers-over-time/": {
-      "hash": "5153107d9e55e484",
-      "lastmod": "2026-12-04"
+      "hash": "5242535012cbacb3",
+      "lastmod": "2026-12-09"
     },
     "/questions/first-and-last-order-per-customer/": {
-      "hash": "3cd792ab9acda3f7",
-      "lastmod": "2026-11-27"
+      "hash": "5afc487853c9e725",
+      "lastmod": "2026-12-09"
     },
     "/questions/cumulative-revenue-share-pareto/": {
-      "hash": "b57f7ae90604f295",
-      "lastmod": "2026-11-27"
+      "hash": "ddb512422a76b03d",
+      "lastmod": "2026-12-09"
     },
     "/questions/pivot-order-status-by-country/": {
       "hash": "3516f19032e47792",
@@ -531,24 +531,24 @@
       "lastmod": "2026-11-27"
     },
     "/questions/employees-earning-more-than-manager/": {
-      "hash": "c51ed8b98af91daf",
-      "lastmod": "2026-12-04"
+      "hash": "06f664dacd368472",
+      "lastmod": "2026-12-09"
     },
     "/questions/highest-total-salary-budget-department/": {
       "hash": "e591e0b12bf84563",
       "lastmod": "2026-11-27"
     },
     "/questions/customers-who-never-ordered/": {
-      "hash": "043843a883897f02",
-      "lastmod": "2026-11-27"
+      "hash": "2805aadd64d9d939",
+      "lastmod": "2026-12-09"
     },
     "/questions/top-spender-per-country/": {
       "hash": "0afc81fccb5dde2d",
       "lastmod": "2026-11-27"
     },
     "/questions/employees-with-similar-salaries/": {
-      "hash": "c8cecd0278b018d0",
-      "lastmod": "2026-12-04"
+      "hash": "cb8448eb5160388c",
+      "lastmod": "2026-12-09"
     },
     "/questions/moving-average-with-dynamic-window/": {
       "hash": "a18f2cd0dd9099f9",
@@ -567,8 +567,8 @@
       "lastmod": "2026-11-27"
     },
     "/questions/detect-repeat-buyers-within-7-days/": {
-      "hash": "9353d729e83e0a9f",
-      "lastmod": "2026-12-04"
+      "hash": "64445b7806872246",
+      "lastmod": "2026-12-09"
     },
     "/questions/union-all-dedup-cross-dataset-search/": {
       "hash": "5b0ac5cd6ab4d471",
@@ -599,8 +599,8 @@
       "lastmod": "2026-11-27"
     },
     "/questions/left-join-null-semantics-inactive-customers/": {
-      "hash": "01cd0e5efb48bf2b",
-      "lastmod": "2026-11-27"
+      "hash": "ddb7b52bc2c2a8cd",
+      "lastmod": "2026-12-09"
     },
     "/questions/exists-vs-in-departments-with-top-performers/": {
       "hash": "8edfc8edf55d8086",
@@ -631,8 +631,8 @@
       "lastmod": "2026-11-27"
     },
     "/questions/management-hierarchy-overview/": {
-      "hash": "b92dbf94bd973e8c",
-      "lastmod": "2026-11-27"
+      "hash": "41ab4e010149e2c6",
+      "lastmod": "2026-12-09"
     },
     "/questions/count-direct-reports/": {
       "hash": "92eb09c3c1632bfd",
@@ -1059,8 +1059,8 @@
       "lastmod": "2026-11-27"
     },
     "/questions/earning-more-than-the-boss-self-join/": {
-      "hash": "2ab1aeb03cc24690",
-      "lastmod": "2026-11-27"
+      "hash": "08ce11ea1d949f14",
+      "lastmod": "2026-12-09"
     },
     "/questions/same-year-hires-in-same-department-self-join/": {
       "hash": "572b2c7a5ffda267",
@@ -1079,8 +1079,8 @@
       "lastmod": "2026-11-27"
     },
     "/questions/country-category-coverage-matrix-cross-join/": {
-      "hash": "19f0b8e3bdb1eaff",
-      "lastmod": "2026-11-27"
+      "hash": "3c85931ba4b5704c",
+      "lastmod": "2026-12-09"
     },
     "/questions/bonus-what-if-matrix-cross-join-values/": {
       "hash": "5d4d61fd09c9fc92",
@@ -1171,16 +1171,16 @@
       "lastmod": "2026-11-27"
     },
     "/questions/a-subquery-that-returns-one-value/": {
-      "hash": "92fd1df7e8e9b70c",
-      "lastmod": "2026-12-04"
+      "hash": "35edbb5a9b3fa05d",
+      "lastmod": "2026-12-09"
     },
     "/questions/a-subquery-that-returns-a-set-in/": {
-      "hash": "99a04e81b433196b",
-      "lastmod": "2026-12-04"
+      "hash": "5e2a7d772b6e9f1b",
+      "lastmod": "2026-12-09"
     },
     "/questions/give-a-query-a-name-with/": {
-      "hash": "cb64d76e69525ef1",
-      "lastmod": "2026-12-04"
+      "hash": "368d8d5a88b4d5c5",
+      "lastmod": "2026-12-09"
     },
     "/questions/insert-a-new-customer/": {
       "hash": "b33f0816460eec67",
@@ -1523,8 +1523,8 @@
       "lastmod": "2026-11-27"
     },
     "/questions/signup-month-cohort-spend/": {
-      "hash": "e4cf83fa9e19aef3",
-      "lastmod": "2026-11-27"
+      "hash": "82aa9a27655d71b1",
+      "lastmod": "2026-12-09"
     },
     "/questions/dormant-cards-no-transactions-in-the-last-14-days/": {
       "hash": "1a1472fe917ed4bf",
@@ -1555,12 +1555,12 @@
       "lastmod": "2026-11-27"
     },
     "/questions/card-spend-by-country/": {
-      "hash": "61b0b694e4c64663",
-      "lastmod": "2026-11-27"
+      "hash": "1a81b95f04f839e0",
+      "lastmod": "2026-12-09"
     },
     "/questions/transactions-at-high-risk-merchants/": {
-      "hash": "4fb29374595a4d86",
-      "lastmod": "2026-11-27"
+      "hash": "9026d84f131c82c8",
+      "lastmod": "2026-12-09"
     },
     "/questions/chargeback-reason-codes-resolved-and-still-open/": {
       "hash": "0ddc1203aadb9033",
@@ -1587,12 +1587,12 @@
       "lastmod": "2026-11-27"
     },
     "/questions/each-merchants-share-of-its-category/": {
-      "hash": "f86e65e273c34991",
-      "lastmod": "2026-11-27"
+      "hash": "711776058279d226",
+      "lastmod": "2026-12-09"
     },
     "/questions/running-total-of-daily-card-spend/": {
-      "hash": "c32bc50acf4d4548",
-      "lastmod": "2026-11-27"
+      "hash": "9014f543f85e6db5",
+      "lastmod": "2026-12-09"
     },
     "/questions/how-long-has-each-card-been-active/": {
       "hash": "bad509b45decaef0",
@@ -1639,8 +1639,8 @@
       "lastmod": "2026-12-04"
     },
     "/questions/users-who-never-sent-money/": {
-      "hash": "0dc54908946c568f",
-      "lastmod": "2026-12-04"
+      "hash": "a27625b5b3cac320",
+      "lastmod": "2026-12-09"
     },
     "/questions/fx-fee-take-rate-by-currency/": {
       "hash": "d1bbb4302104df34",
@@ -1683,8 +1683,8 @@
       "lastmod": "2026-11-27"
     },
     "/questions/reviewed-twice-scored-higher-the-second-time/": {
-      "hash": "e2ce67c1fba31b63",
-      "lastmod": "2026-11-27"
+      "hash": "405c130453e8522a",
+      "lastmod": "2026-12-09"
     },
     "/questions/three-day-login-streaks/": {
       "hash": "630c09499478cc03",
@@ -1767,52 +1767,84 @@
       "lastmod": "2026-12-04"
     },
     "/questions/dispute-rate-per-merchant-last-30-days/": {
-      "hash": "80afdda0e288d351",
-      "lastmod": "2026-12-04"
+      "hash": "cf78ce6e117433d8",
+      "lastmod": "2026-12-09"
     },
     "/questions/gross-refunded-and-net-volume-without-the-fan-out/": {
-      "hash": "19d22c791fa59bba",
-      "lastmod": "2026-12-04"
+      "hash": "38b25ae05aa66749",
+      "lastmod": "2026-12-09"
     },
     "/questions/take-rate-by-pricing-plan/": {
-      "hash": "6e3dc13abe8c56d2",
-      "lastmod": "2026-12-04"
+      "hash": "0079859f54cc5aaa",
+      "lastmod": "2026-12-09"
     },
     "/questions/merchants-with-no-successful-charge-in-november/": {
-      "hash": "97283c955daf30c3",
-      "lastmod": "2026-12-04"
+      "hash": "ae6da7c05475fe5e",
+      "lastmod": "2026-12-09"
     },
     "/questions/week-over-week-gross-volume/": {
       "hash": "416250a4356e5443",
       "lastmod": "2026-12-04"
     },
     "/questions/declined-then-recovered/": {
-      "hash": "abbed7fcd67ee178",
-      "lastmod": "2026-12-04"
+      "hash": "f9746d190dcb1e2a",
+      "lastmod": "2026-12-09"
     },
     "/questions/the-day-the-decline-rate-spiked/": {
-      "hash": "4096c38980b8dc10",
-      "lastmod": "2026-12-04"
+      "hash": "9d26b8541940f77b",
+      "lastmod": "2026-12-09"
     },
     "/questions/reconcile-payouts-against-the-ledger/": {
-      "hash": "6523206434b8b374",
-      "lastmod": "2026-12-04"
+      "hash": "48443c1da57a03bd",
+      "lastmod": "2026-12-09"
     },
     "/questions/dispute-win-rate-by-reason/": {
       "hash": "9e2393a74226c3af",
       "lastmod": "2026-12-04"
     },
     "/questions/top-merchant-per-category-november/": {
-      "hash": "746d3c0ec8ecd04f",
-      "lastmod": "2026-12-04"
+      "hash": "159c0769978a7706",
+      "lastmod": "2026-12-09"
+    },
+    "/questions/every-department-even-the-empty-one/": {
+      "hash": "9a9dda1933ff15ff",
+      "lastmod": "2026-12-09"
+    },
+    "/questions/staff-on-more-than-one-project/": {
+      "hash": "278ee07cbf7f04b4",
+      "lastmod": "2026-12-09"
+    },
+    "/questions/nobody-on-an-active-project/": {
+      "hash": "0cc49e89172c0443",
+      "lastmod": "2026-12-09"
+    },
+    "/questions/paid-above-their-departments-average/": {
+      "hash": "ce51e05f10e4523b",
+      "lastmod": "2026-12-09"
+    },
+    "/questions/how-many-rows-will-this-join-return/": {
+      "hash": "0bde227d0bd3f251",
+      "lastmod": "2026-12-09"
+    },
+    "/questions/missing-from-payroll-or-missing-from-hr/": {
+      "hash": "4107d7d67880adbb",
+      "lastmod": "2026-12-09"
+    },
+    "/questions/each-persons-latest-salary-record/": {
+      "hash": "2128ebd37f9af8bb",
+      "lastmod": "2026-12-09"
+    },
+    "/questions/title-and-salary-on-a-past-date/": {
+      "hash": "e65004e18ccc1bfb",
+      "lastmod": "2026-12-09"
     },
     "/sql-not-in-null/": {
-      "hash": "8cc29c419b45c11b",
-      "lastmod": "2026-11-27"
+      "hash": "1ea0a4bcf64e3f07",
+      "lastmod": "2026-12-09"
     },
     "/sql-join-fan-out/": {
-      "hash": "8d66bc648716ebc5",
-      "lastmod": "2026-11-27"
+      "hash": "ecea9f9caff8578e",
+      "lastmod": "2026-12-09"
     },
     "/sql-between-timestamp/": {
       "hash": "9096a5c3ff147647",
@@ -1823,23 +1855,27 @@
       "lastmod": "2026-11-27"
     },
     "/sql-left-join-where-filter/": {
-      "hash": "4a36c837b6aef218",
-      "lastmod": "2026-11-27"
+      "hash": "24556271a62a557b",
+      "lastmod": "2026-12-09"
     },
     "/sql-rollup-interview-questions/": {
       "hash": "f33dbc6b6062f594",
       "lastmod": "2026-11-27"
     },
-    "/sql-interview-prep-plan/": {
-      "hash": "94bf8a82573f428a",
+    "/sql-join-interview-questions/": {
+      "hash": "00a89a42f796e1d3",
+      "lastmod": "2026-12-09"
+    },
+    "/sql-debugging-practice/": {
+      "hash": "b20588aea40ffb90",
       "lastmod": "2026-11-27"
     },
     "/sql-mock-interview/": {
       "hash": "e956d318c370d253",
       "lastmod": "2026-12-04"
     },
-    "/sql-debugging-practice/": {
-      "hash": "b20588aea40ffb90",
+    "/sql-interview-prep-plan/": {
+      "hash": "94bf8a82573f428a",
       "lastmod": "2026-11-27"
     }
   }

@@ -41,6 +41,19 @@ export const DIALECT_ROWS = [
     what: 'Join two strings',
     cells: ["a || ' ' || b", "a || ' ' || b", "CONCAT(a, ' ', b)", "a || ' ' || b"],
   },
+  {
+    // Snowflake's QUALIFY (2026-12-09, challenges 372-379): the one window
+    // spelling that differs. SQLite 3.39, PostgreSQL and MySQL 8 have no
+    // QUALIFY; the subquery form runs on all four.
+    what: 'Keep the top row per group',
+    cells: [
+      'SELECT * FROM (SELECT *, ROW_NUMBER() OVER (…) AS rn FROM t) WHERE rn = 1',
+      'SELECT * FROM (SELECT *, ROW_NUMBER() OVER (…) AS rn FROM t) AS x WHERE rn = 1',
+      'SELECT * FROM (SELECT *, ROW_NUMBER() OVER (…) AS rn FROM t) AS x WHERE rn = 1',
+      'SELECT * FROM t QUALIFY ROW_NUMBER() OVER (…) = 1',
+    ],
+    note: 'QUALIFY filters on a window function the way HAVING filters on an aggregate. Only Snowflake of these four has it; elsewhere compute ROW_NUMBER() one level down and filter outside (PostgreSQL and MySQL need the AS x alias).',
+  },
 ];
 
 // One sentence for a page that cannot carry the table.
