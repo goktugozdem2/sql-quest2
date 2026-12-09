@@ -77,7 +77,7 @@ import { buildUserSkill, pickNextBySkill, toCanonicalSkill, isLegacyMasteryRecor
 import { classifyErrorPatterns, recordErrorPatterns, describeErrorPatterns, patternCount, emptyErrorStore } from './utils/error-patterns.js';
 import { isDebugChallenge, debugQuestionsOn, brokenQueryFor, debugEditorValue, emptyDebugStats, recordDebugSpot, recordDebugFix, debugStatsSummary, debugBugLine, withDebugLock, proModalReasonLabel, debugLockedAs } from './utils/debug-questions.js';
 import { coachDebugDoorOn, coachDebugDoorModel } from './utils/coach-debug-door.js';
-import { nudgeAllowed, nudgeHeaders, nudgeUsername, personalNudgeLines } from './utils/live-nudge.js';
+import { nudgeAllowed, nudgeCappedToday, utcDay, nudgeHeaders, nudgeUsername, personalNudgeLines } from './utils/live-nudge.js';
 import { HIRED_INTENT, isHired, ticketLocked, shouldAskOffer, hiredConfirmStep, intentAfterLeavingHired, hiredRecordPrev, minutesHired } from './utils/post-hire.js';
 import { gradeTicket, ticketFeedback } from './utils/ticket-grade.js';
 import { isStateGraded, gradeStateChallenge, runStateAttempt } from './utils/state-grade.js';
@@ -1396,6 +1396,9 @@ const loadTrialStart = followUpsLoader({ src: '/trial-start.js', name: 'SQLQuest
 // injected the first time the panel opens (`?admin=true`, Ctrl+Shift+A), never
 // for anyone else — the same loader, one retry after 2 s, 10 s timeout.
 const loadAdminPanel = followUpsLoader({ src: '/admin-panel.js', name: 'SQLQuestAdminPanel' });
+// Interview concepts (public/concept-set.js, src/concept-set/entry.jsx):
+// injected the first time the Interview tab opens — the same loader.
+const loadConceptSet = followUpsLoader({ src: '/concept-set.js', name: 'SQLQuestConceptSet' });
 
 const getFoundationPracticeExercises = (lessonId) => FOUNDATION_PRACTICE_BY_LESSON[String(lessonId)] || [];
 
@@ -8326,6 +8329,10 @@ function SQLQuest() {
   const [warmUpQuestion, setWarmUpQuestion] = useState(null);
   const [warmUpAnswer, setWarmUpAnswer] = useState(null);
   const [warmUpCorrect, setWarmUpCorrect] = useState(null);
+  // Interview concepts (2026-12-09): the same modal, opened on the concept
+  // set from the Interview tab instead of today's ten. src/utils/concept-set.js.
+  const [warmUpMode, setWarmUpMode] = useState('daily');
+  const [, setConceptSetTick] = useState(0);
   
   // Explain This Query
   const [explainQuery, setExplainQuery] = useState(null);
@@ -8687,6 +8694,9 @@ function SQLQuest() {
   // only when the diagnosis kind changed (src/utils/live-nudge.js) — ~100 wrong
   // submits a day against a $10/month tutor budget (2026-10-03).
   const nudgeBudgetRef = useRef({ challengeId: null, sent: 0, lastKind: null });
+  // The UTC day the server's nudge cap answered 429 (live-nudge.js): no more
+  // nudge calls from this tab until that day is over.
+  const nudgeCappedDayRef = useRef(null);
   const requestSmartTutorNudge = async (challenge, userQuery, diagnosis) => {
     // Local telemetry — surfaces in the browser console when the live
     // tutor declines to fire so we can debug "why didn't help reach the
@@ -8698,6 +8708,10 @@ function SQLQuest() {
     }
     if (!diagnosis) {
       console.debug('[live-tutor] no-fire: diagnosis was null', { challengeId: challenge.id, userQueryLen: (userQuery || '').length });
+      return;
+    }
+    if (nudgeCappedToday(nudgeCappedDayRef.current, Date.now())) {
+      console.debug('[live-tutor] no-fire: server day cap reached', { challengeId: challenge.id });
       return;
     }
     const budget = nudgeAllowed(nudgeBudgetRef.current, challenge.id, diagnosis.kind);
@@ -8772,6 +8786,7 @@ function SQLQuest() {
         }),
       });
       if (!response.ok) {
+        if (response.status === 429) nudgeCappedDayRef.current = utcDay(Date.now());
         trackActivationEvent('tutor_nudge_failed', { challengeId: challenge.id, status: response.status });
         return;
       }
@@ -10290,7 +10305,25 @@ function SQLQuest() {
   });
 
   const [warmUpXPAwarded, setWarmUpXPAwarded] = useState(false);
+  // The concept set: the Warm-Up questions tagged `concept: true`, in bank
+  // order, read through the lazy bundle (loaded when the Interview tab opens).
+  useEffect(() => {
+    if (activeTab === 'trials') loadConceptSet().then(() => setConceptSetTick(n => n + 1), () => {});
+  }, [activeTab]);
+  const conceptApi = window.SQLQuestConceptSet || null;
+  const conceptSet = conceptApi ? conceptApi.questions(warmUpQuestions) : [];
+  const openConceptSet = (via = 'card') => {
+    if (conceptSet.length === 0) return;
+    trackActivationEvent(conceptApi.EVENTS.opened, { ...conceptApi.opened(conceptSet, warmUpAnswered), via });
+    setWarmUpMode('concepts');
+    setWarmUpQuestion(conceptSet[0]);
+    setWarmUpAnswer(null);
+    setWarmUpCorrect(null);
+    setWarmUpXPAwarded(false);
+    setShowWarmUp(true);
+  };
   const startWarmUp = () => {
+    setWarmUpMode('daily');
     // Get today's 10 questions (rotates daily)
     const todaysQuestions = getTodaysWarmUpQuestions();
     const unanswered = todaysQuestions.filter(q => !warmUpAnswered.has(q.id));
@@ -10320,6 +10353,14 @@ function SQLQuest() {
   };
 
   const nextWarmUp = () => {
+    if (warmUpMode === 'concepts') {
+      const nq = conceptApi.next(conceptSet, warmUpQuestion?.id);
+      setWarmUpQuestion(nq || { id: 'done', q: '', options: [], correct: -1, topic: null });
+      setWarmUpAnswer(null);
+      setWarmUpCorrect(null);
+      setWarmUpXPAwarded(false);
+      return;
+    }
     // Get today's 10 questions (rotates daily)
     const todaysQuestions = getTodaysWarmUpQuestions();
     const unanswered = todaysQuestions.filter(q => !warmUpAnswered.has(q.id) && q.id !== warmUpQuestion?.id);
@@ -10348,6 +10389,7 @@ function SQLQuest() {
     setWarmUpAnswer(idx);
     const isCorrect = idx === warmUpQuestion.correct;
     setWarmUpCorrect(isCorrect);
+    if (warmUpMode === 'concepts' && conceptApi) trackActivationEvent(conceptApi.EVENTS.answered, conceptApi.answered(warmUpQuestion, idx));
     if (isCorrect) {
       playSound('success');
       // Only award XP for first correct answer on this question
@@ -28425,18 +28467,21 @@ RULES:
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setShowWarmUp(false)}>
           <div className="bg-gray-900 rounded-2xl border border-yellow-500/30 w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-1">
-              <h2 className="text-lg font-bold flex items-center gap-2">🧠 Quick Warm Up</h2>
+              <h2 className="text-lg font-bold flex items-center gap-2">{warmUpMode === 'concepts' && conceptApi ? conceptApi.text(lang, 'title') : '🧠 Quick Warm Up'}</h2>
               <button onClick={() => setShowWarmUp(false)} className="text-gray-400 hover:text-[#F2F0EA]">✕</button>
             </div>
             <p className="text-xs text-gray-500 mb-4">
               {(() => {
+                if (warmUpMode === 'concepts' && conceptApi) return conceptApi.text(lang, 'count', conceptApi.progress(conceptSet, warmUpAnswered));
                 const todaysQs = getTodaysWarmUpQuestions();
                 const answeredToday = todaysQs.filter(q => warmUpAnswered.has(q.id)).length;
                 return `${answeredToday}/10 today`;
               })()} • {warmUpQuestion.topic && <span className="text-purple-400">{warmUpQuestion.topic}</span>}
             </p>
             
-            {warmUpQuestion.id === 'done' ? (
+            {warmUpQuestion.id === 'done' && warmUpMode === 'concepts' && conceptApi ? (
+              conceptApi.done(React.createElement, { set: conceptSet, answered: warmUpAnswered, lang, onAgain: () => openConceptSet('again'), onClose: () => setShowWarmUp(false) })
+            ) : warmUpQuestion.id === 'done' ? (
               <>
                 <div className="text-center py-8">
                   <p className="text-4xl mb-4">🎉</p>
@@ -42165,6 +42210,11 @@ RULES:
                 );
               }); })()}
             </div>
+
+            {/* Interview concepts (2026-12-09): the Warm-Up's concept-tagged
+                questions on demand — free, not a challenge, no quota. Below
+                the mock list, so the tab's first screen is unchanged. */}
+            {conceptApi && conceptApi.card(React.createElement, { set: conceptSet, answered: warmUpAnswered, lang, onOpen: () => openConceptSet('card') })}
 
             {/* Interview History */}
             {interviewHistory.length > 0 && (
