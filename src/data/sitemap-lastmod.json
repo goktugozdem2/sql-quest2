@@ -183,7 +183,7 @@
       "lastmod": "2026-11-29"
     },
     "/sql-exercises/": {
-      "hash": "225910e58542dd5f",
+      "hash": "6344032154382109",
       "lastmod": "2026-12-09"
     },
     "/after-the-sql-course/": {
@@ -227,7 +227,7 @@
       "lastmod": "2026-11-29"
     },
     "/challenges/joins/": {
-      "hash": "6125e52a53ff497c",
+      "hash": "0f4c3c963f6f56ac",
       "lastmod": "2026-12-09"
     },
     "/challenges/subqueries/": {
@@ -255,7 +255,7 @@
       "lastmod": "2026-12-09"
     },
     "/blog/sql-joins-explained/": {
-      "hash": "314b9afb675e127e",
+      "hash": "d93c46d6ce8a1998",
       "lastmod": "2026-12-09"
     },
     "/blog/window-functions-tutorial/": {
@@ -323,8 +323,8 @@
       "lastmod": "2026-11-29"
     },
     "/blog/left-join-vs-inner-join/": {
-      "hash": "ee1711ef3e0362ba",
-      "lastmod": "2026-12-07"
+      "hash": "059b66001e910f6a",
+      "lastmod": "2026-12-09"
     },
     "/blog/what-is-a-cte-in-sql/": {
       "hash": "362a6614f227caee",
@@ -351,8 +351,8 @@
       "lastmod": "2026-11-29"
     },
     "/blog/sql-anti-join/": {
-      "hash": "d0f0cdc56c35090e",
-      "lastmod": "2026-12-07"
+      "hash": "aa977f4f55a01271",
+      "lastmod": "2026-12-09"
     },
     "/blog/sql-join-nedir/": {
       "hash": "49f5087e109d8fd5",
@@ -539,7 +539,7 @@
       "lastmod": "2026-11-27"
     },
     "/questions/customers-who-never-ordered/": {
-      "hash": "372e407c2ac6e537",
+      "hash": "d2ee8991638e36a0",
       "lastmod": "2026-12-09"
     },
     "/questions/top-spender-per-country/": {
@@ -1059,8 +1059,8 @@
       "lastmod": "2026-11-27"
     },
     "/questions/earning-more-than-the-boss-self-join/": {
-      "hash": "bca7d72239a6d1cd",
-      "lastmod": "2026-11-27"
+      "hash": "38c28e6f79a4a218",
+      "lastmod": "2026-12-09"
     },
     "/questions/same-year-hires-in-same-department-self-join/": {
       "hash": "c859d8a8b558e3c3",
@@ -1079,8 +1079,8 @@
       "lastmod": "2026-11-27"
     },
     "/questions/country-category-coverage-matrix-cross-join/": {
-      "hash": "2676381c5d58d28e",
-      "lastmod": "2026-11-27"
+      "hash": "f86451f021637d43",
+      "lastmod": "2026-12-09"
     },
     "/questions/bonus-what-if-matrix-cross-join-values/": {
       "hash": "1495c77d77a6b04b",
@@ -1807,44 +1807,44 @@
       "lastmod": "2026-12-09"
     },
     "/questions/every-department-even-the-empty-one/": {
-      "hash": "bcd4e303bed89ee8",
+      "hash": "eb097ed756efdbb5",
       "lastmod": "2026-12-09"
     },
     "/questions/staff-on-more-than-one-project/": {
-      "hash": "69ad614fae867ce5",
+      "hash": "de57f08f765a1591",
       "lastmod": "2026-12-09"
     },
     "/questions/nobody-on-an-active-project/": {
-      "hash": "7642ff6269512827",
+      "hash": "5767b87eb7f18610",
       "lastmod": "2026-12-09"
     },
     "/questions/paid-above-their-departments-average/": {
-      "hash": "b84f47212b56bb9d",
+      "hash": "0bcf782bf274441f",
       "lastmod": "2026-12-09"
     },
     "/questions/how-many-rows-will-this-join-return/": {
-      "hash": "fecc9ff8488dc124",
+      "hash": "aefcb40755d8a646",
       "lastmod": "2026-12-09"
     },
     "/questions/missing-from-payroll-or-missing-from-hr/": {
-      "hash": "b1e332ff72ffada8",
+      "hash": "1a26870b2e0486a0",
       "lastmod": "2026-12-09"
     },
     "/questions/each-persons-latest-salary-record/": {
-      "hash": "16a6437b6a5c3316",
+      "hash": "deecda814ad26d13",
       "lastmod": "2026-12-09"
     },
     "/questions/title-and-salary-on-a-past-date/": {
-      "hash": "bf248ec1ea34d32a",
+      "hash": "0dfe7deb45f41096",
       "lastmod": "2026-12-09"
     },
     "/sql-not-in-null/": {
-      "hash": "c18d7c1ed3bc7f6e",
-      "lastmod": "2026-11-27"
+      "hash": "207372cc23572d3b",
+      "lastmod": "2026-12-09"
     },
     "/sql-join-fan-out/": {
-      "hash": "a8ee7821a7a1609a",
-      "lastmod": "2026-11-27"
+      "hash": "7ddb54db6f33364a",
+      "lastmod": "2026-12-09"
     },
     "/sql-between-timestamp/": {
       "hash": "8e1eba3a88f22e31",
@@ -1855,23 +1855,27 @@
       "lastmod": "2026-11-27"
     },
     "/sql-left-join-where-filter/": {
-      "hash": "e5ec5bbbe2a87db3",
-      "lastmod": "2026-11-27"
+      "hash": "018deafe0ffd1370",
+      "lastmod": "2026-12-09"
     },
     "/sql-rollup-interview-questions/": {
       "hash": "72cdb4ecc993ef01",
       "lastmod": "2026-11-27"
     },
-    "/sql-interview-prep-plan/": {
-      "hash": "fbc55aea07c78463",
+    "/sql-join-interview-questions/": {
+      "hash": "24bab26e7275c488",
+      "lastmod": "2026-12-09"
+    },
+    "/sql-debugging-practice/": {
+      "hash": "001b40a7fee266a3",
       "lastmod": "2026-11-27"
     },
     "/sql-mock-interview/": {
       "hash": "a2d729ebe06cfebc",
       "lastmod": "2026-12-04"
     },
-    "/sql-debugging-practice/": {
-      "hash": "001b40a7fee266a3",
+    "/sql-interview-prep-plan/": {
+      "hash": "fbc55aea07c78463",
       "lastmod": "2026-11-27"
     }
   }

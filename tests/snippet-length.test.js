@@ -76,6 +76,9 @@ export const SNIPPET_PAGES = [
   { src: 'src/blog/left-join-vs-inner-join.html', built: 'public/blog/left-join-vs-inner-join/index.html' },
   { src: 'src/blog/is-null-vs-equals-null.html', built: 'public/blog/is-null-vs-equals-null/index.html' },
   { src: 'src/blog/sql-anti-join.html', built: 'public/blog/sql-anti-join/index.html' },
+  // 2026-12-09: the join interview questions page (founder's request; GSC
+  // "anti join sql" 29 impressions at 7.8, "join fan out" 9 at 7.3, 0 clicks).
+  { src: 'src/sql-join-interview-questions.html', built: 'public/sql-join-interview-questions/index.html' },
 ];
 
 // "228 free", "300+ free", "(18 Free)", "first 10 solves", "10 free challenge

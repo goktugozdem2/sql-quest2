@@ -548,7 +548,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/blog/left-join-vs-inner-join/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -590,7 +590,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/blog/sql-anti-join/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1655,7 +1655,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/earning-more-than-the-boss-self-join/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1685,7 +1685,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/country-category-coverage-matrix-cross-join/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -2828,13 +2828,13 @@
   <!-- patterns:start -->
   <url>
     <loc>https://sqlquest.app/sql-not-in-null/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/sql-join-fan-out/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2852,7 +2852,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/sql-left-join-where-filter/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2867,14 +2867,23 @@
   </url>
   <!-- rollup:end -->
 
-  <!-- prep-plan:start -->
+  <!-- join-questions:start -->
   <url>
-    <loc>https://sqlquest.app/sql-interview-prep-plan/</loc>
+    <loc>https://sqlquest.app/sql-join-interview-questions/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <!-- join-questions:end -->
+
+  <!-- debug-hub:start -->
+  <url>
+    <loc>https://sqlquest.app/sql-debugging-practice/</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
-  <!-- prep-plan:end -->
+  <!-- debug-hub:end -->
 
   <!-- mock-page:start -->
   <url>
@@ -2885,12 +2894,12 @@
   </url>
   <!-- mock-page:end -->
 
-  <!-- debug-hub:start -->
+  <!-- prep-plan:start -->
   <url>
-    <loc>https://sqlquest.app/sql-debugging-practice/</loc>
+    <loc>https://sqlquest.app/sql-interview-prep-plan/</loc>
     <lastmod>2026-11-27</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
-  <!-- debug-hub:end -->
+  <!-- prep-plan:end -->
 </urlset>
