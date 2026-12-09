@@ -41,6 +41,21 @@ export function nudgeAllowed(state, challengeId, kind) {
   return { ok: true, next: { challengeId, sent: s.sent + 1, lastKind: kind } };
 }
 
+// The server's day cap (ai-tutor NUDGE_DAILY_LIMIT, one `#nudge` bucket per
+// person per UTC day). Once it answers 429 the bucket is spent until UTC
+// midnight, so every later nudge that day fails the same way. Found
+// 2026-12-09 (A3): the first 429 in 30 days — one guest at 17 solves sent 13
+// more nudges in 94 minutes after the cap, each a futile call and a
+// `tutor_nudge_failed` row. After a 429 the tab stops asking until the UTC
+// day turns; the first 429 is still recorded, once.
+export function utcDay(nowMs) {
+  return new Date(nowMs).toISOString().slice(0, 10);
+}
+
+export function nudgeCappedToday(cappedDay, nowMs) {
+  return typeof cappedDay === 'string' && cappedDay === utcDay(nowMs);
+}
+
 // From buildChallengeTutorContext's parts, the lines about the PERSON:
 // mastery on this challenge's skills, and goal / company / days to the date.
 // The query and the diagnosis are already in the nudge; the REPEAT line comes

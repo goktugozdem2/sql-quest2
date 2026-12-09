@@ -77,7 +77,7 @@ import { buildUserSkill, pickNextBySkill, toCanonicalSkill, isLegacyMasteryRecor
 import { classifyErrorPatterns, recordErrorPatterns, describeErrorPatterns, patternCount, emptyErrorStore } from './utils/error-patterns.js';
 import { isDebugChallenge, debugQuestionsOn, brokenQueryFor, debugEditorValue, emptyDebugStats, recordDebugSpot, recordDebugFix, debugStatsSummary, debugBugLine, withDebugLock, proModalReasonLabel, debugLockedAs } from './utils/debug-questions.js';
 import { coachDebugDoorOn, coachDebugDoorModel } from './utils/coach-debug-door.js';
-import { nudgeAllowed, nudgeHeaders, nudgeUsername, personalNudgeLines } from './utils/live-nudge.js';
+import { nudgeAllowed, nudgeCappedToday, utcDay, nudgeHeaders, nudgeUsername, personalNudgeLines } from './utils/live-nudge.js';
 import { HIRED_INTENT, isHired, ticketLocked, shouldAskOffer, hiredConfirmStep, intentAfterLeavingHired, hiredRecordPrev, minutesHired } from './utils/post-hire.js';
 import { gradeTicket, ticketFeedback } from './utils/ticket-grade.js';
 import { isStateGraded, gradeStateChallenge, runStateAttempt } from './utils/state-grade.js';
@@ -8689,6 +8689,9 @@ function SQLQuest() {
   // only when the diagnosis kind changed (src/utils/live-nudge.js) — ~100 wrong
   // submits a day against a $10/month tutor budget (2026-10-03).
   const nudgeBudgetRef = useRef({ challengeId: null, sent: 0, lastKind: null });
+  // The UTC day the server's nudge cap answered 429 (live-nudge.js): no more
+  // nudge calls from this tab until that day is over.
+  const nudgeCappedDayRef = useRef(null);
   const requestSmartTutorNudge = async (challenge, userQuery, diagnosis) => {
     // Local telemetry — surfaces in the browser console when the live
     // tutor declines to fire so we can debug "why didn't help reach the
@@ -8700,6 +8703,10 @@ function SQLQuest() {
     }
     if (!diagnosis) {
       console.debug('[live-tutor] no-fire: diagnosis was null', { challengeId: challenge.id, userQueryLen: (userQuery || '').length });
+      return;
+    }
+    if (nudgeCappedToday(nudgeCappedDayRef.current, Date.now())) {
+      console.debug('[live-tutor] no-fire: server day cap reached', { challengeId: challenge.id });
       return;
     }
     const budget = nudgeAllowed(nudgeBudgetRef.current, challenge.id, diagnosis.kind);
@@ -8774,6 +8781,7 @@ function SQLQuest() {
         }),
       });
       if (!response.ok) {
+        if (response.status === 429) nudgeCappedDayRef.current = utcDay(Date.now());
         trackActivationEvent('tutor_nudge_failed', { challengeId: challenge.id, status: response.status });
         return;
       }
