@@ -634,9 +634,16 @@ company, retold, with a "reported" month and no interview date.
 - **C5 — Amazon page: link the debug set when `debugQuestions` flips.** The
   OA's multiple-choice items (find the error in a query, predict its output;
   A10, A13) are the debug set's shape.
-- **C1 — Amazon "Alongside the SQL" (still open from 11-30).** Seven BIE
-  reports now put a visualisation or dashboard question beside the SQL (the
-  page says "one September 2026 report").
+- **DONE 2026-12-08 (branch `content/amazon-alongside-sql`, guard
+  `tests/amazon-sourced.test.js`): Amazon "Alongside the SQL" (open from
+  11-30).** The row no longer says "one September 2026 report": it names
+  Amazon's visualisation competency (A1), three candidate reports with a
+  visualisation or dashboard question beside the SQL (A4 Sep 2026, A6 Aug
+  2026, A7 Oct 2025), and four more accounts "all relayed from Interview
+  Query by PracHub (one source)" (A9, A12, A13, A14; reported Jun 2025 → Jul
+  2026) — never "seven reports". A7, A12, A14 added as sources with read
+  dates. The guard binds the cited keys to the dossier's list and each count
+  to its keys.
 - **B3 — Amazon shapes (one report each, low; bank grep 2026-12-08):**
   (1) top ten and bottom ten records in one result, NULLs handled — no
   "bottom N" challenge; (2) products shipped **only** in one year — no
@@ -1189,6 +1196,21 @@ touch them.
   the rest below it; read `day2` rows for the same theme before building.
   E1's reply says it is "on my list"; when it ships, E1 drafts the "you
   asked, it's live" note.
+- **FB-2026-12-08-1. After the first few solves, nothing shows what is ahead.**
+  A free user (Snowflake door, 11 solves, moving into a data engineer role)
+  replied to the founder: after about six challenges he wanted an overview
+  of the topics still to come. Start (A4 / B5): after solve 5-6, one card or
+  line that names the next two or three canonical skills on his path, with
+  the Skillmap as the source and the curriculum order, never raw id order.
+  This fits B1's open → run leak read: people leave without a next step.
+- **FB-2026-12-08-2. A progress line toward the next level.** Same reply:
+  "something like 'You are halfway through the easy challenges to unlock
+  intermediate'". Nothing is locked by difficulty today, so do not invent a
+  gate. Show the progress honestly, e.g. "6 of 14 Easy on Joins solved;
+  Medium next". It belongs with FB-2026-12-08-1 as one change behind a dark
+  flag, with a ledger claim on `second_session_7d`. The founder's reply
+  said both are "on my list"; when they ship, E1 drafts the "you asked,
+  it's live" note.
 - **FB-2026-12-06-1. "Got the offer?" sets `hired` on one press, and a
   person who had no offer was switched to First 90 Days.** Screen: Coach
   (`renderGotTheJobLink`, `setHiredStatus('coach_link')`). A returning

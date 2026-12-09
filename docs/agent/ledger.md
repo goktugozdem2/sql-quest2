@@ -27,6 +27,92 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### the trial start card: "Your trial: start here" until 3 solves (`trialStartCard`, builder 2026-12-08)
+
+- **Claimed** 2026-12-08 · **Ships dark** (`trialStartCard: false`; off =
+  no script injected, `trialStart` is null, the last-48-hours line exactly
+  as before) · **Flip** its own PR (flag-queue row 30) · **Read** when the
+  8th trial started after the flip is 48 h old, or flip + 60 days, whichever
+  comes first (before/after on the dated flip — not an A/B: ~6 trials a
+  month).
+- **Go** founder-approved 2026-12-08 (builder task). Activation, not money:
+  no price, plan, trial, gate or checkout change; the prices on the card are
+  `planPrices(region)`, the same sentence the M-10 line says.
+- **Change.** A person whose record carries a Stripe trial (`proTrial` +
+  `proTrialEnd`, written by stripe-webhook; trial start = end − 7 days) and
+  who has FIRST-solved fewer than 3 challenges since it started sees ONE
+  card leading the Coach and the challenge list: "Your trial: start here";
+  "Next in your {Company} plan: {title} ({difficulty})." (the next unsolved
+  of `findPlanTarget`'s set — company-view order for a signed archetype,
+  plan leads then curriculum order for a tagged one) or "Next on your path:
+  …" (curriculum order, `pickNextChallengeWith` over
+  `SQL_ROADMAP_CHALLENGE_ORDER` — never raw bank order); "Pro opened …"
+  (the company's Pro mock only when its mock is not free); "Your free week
+  ends on {weekday, month day}. Then {price}/{month|year}." (`trialChargeLead`,
+  shared with the M-10 line; see the review note below for a cancelled trial
+  and an unknown region); "Open it" and "Manage subscription" (the Stripe
+  portal). Gone after the third first solve in the trial, or once dismissed
+  (per person, per trial, localStorage). While it shows, the last-48-hours
+  line yields to it (one card, not two). Card + logic are
+  `public/trial-start.js`, injected only for a Stripe trial with the flag on
+  (app.js was 0.42 kB from its budget). Events `trial_start_card_shown
+  {daysLeft, hasTarget, solves}`, `trial_start_card_clicked {choice, …}`,
+  `trial_start_card_dismissed`. Pure half `src/utils/trial-start-card.js`;
+  guards `tests/trial-start-card.test.js`.
+- **Why.** A trial nobody uses ends in a cancellation or in a charge the
+  person may dispute. This week a person started an annual trial and solved
+  nothing in five days; in the baseline below, one trial with 0 solves was
+  charged the annual price on day 7.
+- **Metric** `trial_activation` (metrics.md). **Primary:** of Stripe trial
+  starters (first `pro_trial_started`, `stripe_webhook`, internal out), the
+  share with 3+ distinct `challenge_solved` within 48 h of the start.
+- **Baseline** (trials started 2026-10-11 → 12-05, the 60 days to 12-08,
+  read-only Supabase MCP): **9 of 13 (69%)**. The 4 under 3 solved 1, 0, 0
+  and 0 in 48 h; three of them solved nothing in the whole trial (one of
+  those three paid the annual price on day 7; one is still in its trial,
+  ending 12-10). **n is tiny: one person moves the rate by 8 points.**
+- **Money, baseline (beside, not the claim):** of the 10 matured trials, 2
+  paid on day 7 (`after_trial: true`) — one with 0 solves in the trial (the
+  dispute risk this card exists for), one with 12 in 48 h; 4 scheduled a
+  cancellation (all 4 had 3+ solves in 48 h), 1 failed its day-7 charge five
+  times. Scheduled cancellation within 48 h: **1 of 13**. **Stated against
+  the hypothesis, now:** in this baseline, using the trial did not predict
+  paying — 1 of the 7 matured activated trials paid on day 7. The card's
+  claim is that a trial is used; it does not claim it raises trial → paid,
+  and the money lines are guardrails.
+- **Target** ≥ 85% activated in 48 h — at most 1 of the first 8 trials
+  after the flip under 3 solves at 48 h.
+- **Falsification, stated in advance:** 3 or more of the first 8 trials
+  after the flip under 3 solves at 48 h (≤ 62%, no better than the
+  baseline's 4 of 13) → MISS, delete the card. Guardrails, each turning the
+  flag off the same day: 3 or more of the first 8 schedule a cancellation
+  within 48 h (the card carries "Manage subscription"; baseline 1 of 13), or
+  any dispute or refund. Fewer than 5 trials by flip + 60 days → UNREADABLE;
+  extend 60 days once, never round to FLAT.
+- **Review of #630 (2026-12-09), folded in before merge.** (1) A trial
+  whose cancellation is scheduled (`proAutoRenew: false`, written by
+  stripe-webhook) is never told it will be charged: the card and the live
+  M-10 line both say "Pro ends on {date}. You cancelled, so nothing is
+  charged." — the M-10 change ships live (it is not behind the new flag; it
+  corrects a false sentence). (2) The record carries no price or region for
+  a trial, so the card quotes an amount only once /api/geo/ has answered
+  (else "Then the {annual|monthly} plan is charged."); a VPN can still show
+  the visitor's region rather than the one bought in — closing that needs
+  the webhook to store the price (an edge deploy, the founder's). The M-10
+  line keeps `planPrices(priceRegion)` as before. (3) The bundle loads
+  through `followUpsLoader` (one retry after 2 s, 10 s timeout). (4) **Known
+  limit of the card's count:** the record keeps the last 500 attempts and
+  pre-tracking accounts hold solves with no attempt, so a pre-trial solve
+  re-solved in the trial can count as a first solve and the card leaves
+  early for such a person; the primary metric reads `challenge_solved` and
+  is not affected.
+- **Series break, flag on only:** `trial_day5_shown` stops firing for a
+  trial still under 3 solves in its last 48 h (the M-10 line yields to the
+  card); read M-10's claim on trials with 3+ solves from the flip.
+- **Not walked:** a real Stripe trial account in the browser (none could be
+  made in the build session). The flip PR walks one: `/app?ff_features_trialStartCard=true`
+  on an account with `proTrial` + `proTrialEnd`.
+
 ### the Snowflake page answers "Can I use AI in a Snowflake interview?" from Snowflake's own post (C5, 2026-12-08)
 
 - **Claimed** 2026-12-08 · **Shipped** on merge (static page, no flag; FAQ
@@ -4066,6 +4152,17 @@ of the verifier and must never be rounded to `FLAT`.
   The mandatory door screen that tried to fix this was withdrawn the same
   night because it sits in front of the first solve.
 - **Metric** `company_ask_split` (docs/agent/metrics.md).
+- **Baseline** (read 2026-12-08, `pro_events`, 28 days 11-10 → 12-07, people
+  by aid, internal accounts, `bot` rows and `a2a2…` walk aids out — the flag
+  has never been on, so these are what control will look like):
+  247 first solvers (≈ 8.8 a day); **second solve within 24 h of the first:
+  69.2% (171 / 247)** — the guardrail's control level; 15 / 247 (6.1%) carried
+  `seg = 'interview_company'` at the first solve (a company already on
+  record, never asked); 196 / 247 (79%) answered the first-solve intent
+  modal within an hour (38 of them "interview") — the question the ask arm
+  gives up; answer rate and named-company rate have no baseline (the line
+  has never been shown outside walks). Readiness note:
+  docs/reads/company-ask-readiness-2026-12-08.md.
 - **Target** ask arm: ≥ 40% of people shown the line answer it (a company or
   "not sure yet") across the two asks; ≥ 25% name a company.
 - **Guardrail** (founder: "first_solve_10m düşmesin, %12,4'ün altına inerse
@@ -4082,6 +4179,14 @@ of the verifier and must never be rounded to `FLAT`.
   does not, by design; read the intent series split by arm from the flip.
   Localhost preview rows 2026-09-25 (aids `0da741eb…`, `f2777777…`) carry
   arms: exclude.
+- **Read dates (2026-12-08)** at ≈ 8.8 first solvers a day a week gives
+  ≈ 30 per arm: the flip + 7 days look (the founder's one week) reads the
+  answer rate, directional, with n; the guardrail cannot see 3 points at
+  that n, so the second-solve verdict is at flip + 28 days (≈ 120 per arm).
+  Proposed flip 2026-12-18 → look 12-25, verdict 2027-01-15 (both move with
+  the merge). Under the first-session tournament (from 12-12) the ask only
+  shows in arm A and to people not enrolled (B and D suppress asks); read by
+  `tArm`, and by segment (orchestrator 2026-11-28).
 - **Verdict** _pending_
 
 ### every person states a goal before using the app (the goal gate)
