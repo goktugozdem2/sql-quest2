@@ -1813,3 +1813,5 @@ Metrics defined in `docs/agent/metrics.md` (rule 6b): `outcome_ask_answer`,
 - Python in or out of O2.
 
 The full list is in §9 of each plan.
+
+- **B6/B4 — DataCamp read (2026-12-09):** `docs/reads/datacamp-2026-12-09.md` — differences, seven ranked ideas (Interview Pass and paid mock need the founder), and what a future `/datacamp-alternatives/` may quote (no DataCamp price until a browser re-read).
