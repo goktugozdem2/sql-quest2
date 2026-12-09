@@ -7110,3 +7110,81 @@ from s;
 
 Baseline (60 days to 2026-12-08, read-only Supabase MCP): 13 starters,
 **9 activated in 48 h (69%)**; 10 matured, 2 paid on day 7.
+
+## `join_questions_page`
+
+The landing funnel of /sql-join-interview-questions/ (registered 2026-12-09
+with the page; ledger "a page for SQL join interview questions"), read beside
+the same funnel on /challenges/joins/ in the same window — the comparison
+page, so a site-wide swing moves both. A funnel of **people** (`aid`), each
+step a subset of the one before, every step within 7 days of the landing:
+
+1. **landed**: the person's first `landing_engaged` on the page in the window
+   (`page` = `sql-join-interview-questions`, or `challenges/joins` for the
+   comparison; `track.js` derives `page` from the path). `landing_engaged`,
+   not `landing_view`, so a renderer that never touches the page is not a
+   person (`landing_people`);
+2. **app open**: an `app_opened` by the same `aid` after the landing. The
+   door split rides beside it: `arrivalSrc = 'join-questions'` (the page's
+   own links) vs anything else;
+3. **first run**: a `challenge_first_run` (any challenge) after the landing;
+4. **solve**: a `challenge_solved` (any challenge) after the landing. The
+   cited-question split (`challengeId` in `JQ_CHALLENGES`,
+   src/data/sql-join-questions.js) is reported beside it.
+
+Excluded on top of the shared filters: any aid with `metadata.bot`, internal
+browsers (the `internal` CTE of `landing_click_through`), and the rendering
+crawler fingerprints of the shared traps. The search half is
+`gsc_page_clicks` on `https://sqlquest.app/sql-join-interview-questions/`
+(page slice for the totals, query × page slice for "anti join" / "join fan
+out" / "join interview" queries).
+
+```sql
+-- :d = deploy date; window :d .. :until (:until at most today - 7 days for a full 7-day tail)
+WITH ev AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid'  AS aid, event, created_at,
+         ((metadata #>> '{}')::jsonb)          AS m
+  FROM pro_events
+  WHERE event IN ('landing_engaged', 'app_opened', 'challenge_first_run', 'challenge_solved')
+    AND created_at >= :d AND created_at < :until + interval '7 days'
+    AND <shared filters>
+    AND coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+),
+landed AS (
+  SELECT m->>'page' AS page, aid, min(created_at) AS at
+  FROM ev
+  WHERE event = 'landing_engaged' AND aid IS NOT NULL
+    AND m->>'page' IN ('sql-join-interview-questions', 'challenges/joins')
+    AND created_at < :until
+  GROUP BY 1, 2
+),
+step AS (
+  SELECT l.page, l.aid,
+    bool_or(e.event = 'app_opened')                                          AS opened,
+    bool_or(e.event = 'app_opened' AND e.m->>'arrivalSrc' = 'join-questions') AS opened_from_page,
+    bool_or(e.event = 'challenge_first_run')                                 AS ran,
+    bool_or(e.event = 'challenge_solved')                                    AS solved,
+    bool_or(e.event = 'challenge_solved'
+            AND e.m->>'challengeId' IN ('372','377','154','374','19','376','373','149','375','378','379')) AS solved_cited
+  FROM landed l
+  LEFT JOIN ev e ON e.aid = l.aid AND e.created_at >= l.at AND e.created_at < l.at + interval '7 days'
+  GROUP BY 1, 2
+)
+SELECT page, count(*) AS landed,
+       count(*) FILTER (WHERE opened)           AS app_open,
+       count(*) FILTER (WHERE opened_from_page) AS app_open_via_page_link,
+       count(*) FILTER (WHERE opened AND ran)   AS first_run,
+       count(*) FILTER (WHERE opened AND solved) AS solved,
+       count(*) FILTER (WHERE solved_cited)     AS solved_a_cited_question,
+       round(100.0 * count(*) FILTER (WHERE opened) / nullif(count(*), 0), 0) AS app_open_pct
+FROM step GROUP BY page ORDER BY page;
+```
+
+- **Under 10 landers on the page the rate is not read** (report the counts,
+  verdict UNREADABLE for the rate). The comparison page has more traffic;
+  compare rates only, never counts.
+- `app_opened` fires once per browser per UTC day: a person who already had
+  the app open that day and then reads the page shows no app open. That
+  under-counts both pages the same way; it is why the read is a comparison.
+- Keep the challenge id list equal to `JQ_CHALLENGES`; if the page's cards
+  change, the list changes with them and the claim says so.

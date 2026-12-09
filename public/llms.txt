@@ -580,6 +580,7 @@ Company pages for fintech and banking SQL screens:
 - [SQL Rollup Interview Questions With Worked Answers](https://sqlquest.app/sql-rollup-interview-questions/)
 - [2-Week SQL Interview Prep Plan, Day by Day](https://sqlquest.app/sql-interview-prep-plan/)
 - [Timed SQL Mock Interview Online, Scored in the Browser](https://sqlquest.app/sql-mock-interview/)
+- [SQL Join Interview Questions and the Traps They Test](https://sqlquest.app/sql-join-interview-questions/)
 - [SQL Debugging Practice: Find and Fix the Bug](https://sqlquest.app/sql-debugging-practice/)
 
 ## Pages: Comparisons
