@@ -7110,3 +7110,118 @@ from s;
 
 Baseline (60 days to 2026-12-08, read-only Supabase MCP): 13 starters,
 **9 activated in 48 h (69%)**; 10 matured, 2 paid on day 7.
+
+## `concept_set_use`
+
+Defined 2026-12-09, in the PR that adds its two events, before any read
+(rule 6b). The "Interview concepts" card on the Interview tab opens the
+Warm-Up questions tagged `concept: true` (w131-w136 at the start: index
+cost, SCAN vs SEARCH, filter before the join, NOT IN with a NULL,
+micro-partition pruning, QUALIFY) on demand; the daily Warm-Up shows them
+only when the rotation comes round. `src/utils/concept-set.js`.
+
+- **Events** (`reason = 'activation_funnel'`, so they carry the shared /app
+  stamps: `aid`, `arrivalSrc`, `landingSrc`, `tz`, `viewport`, `isGuest`,
+  `solvedCount`):
+  - `concept_set_opened {total, answeredBefore, via}` — the set opened in
+    the Warm-Up modal. `total` is the set's size at that moment (it grows
+    when a question is tagged — never compare counts across a change in
+    `total` without saying so), `answeredBefore` how many of it this browser
+    had already got right, `via` `card` (the Interview tab card) or `again`
+    (the done screen's "Go through it again").
+  - `concept_question_answered {qid, correct}` — one pick in the set. A
+    question can be answered again on a later open, so count distinct
+    person-`qid` pairs for reach and rows only for volume.
+- **Definition:** of people (`coalesce(aid, username)`) with an
+  `interview_tab_viewed` in the window, the share with a
+  `concept_set_opened {via: 'card'}`; of those, the share with 3+ distinct
+  `qid` in `concept_question_answered`, and the share of first answers per
+  `qid` that are `correct` (a question nobody gets right, or everybody does,
+  is a content read, not a product one).
+- **Start date:** the deploy of feat/interview-concept-set. Baseline 0: the
+  events did not exist, and warm-up answers in the daily modal are not
+  logged per question, so there is no before.
+- **Traps:** the set shares the Warm-Up's answered record
+  (`sqlquest_warmup_answered`) and its +5 XP on a first right answer — a
+  question answered right in the daily Warm-Up counts in `answeredBefore`
+  and gives no XP in the set. Not a challenge: it never moves
+  `solvedCount`, the free quota or `challenge_solved`. Apply the bot and
+  internal filters (Shared filters).
+
+## `join_questions_page`
+
+The landing funnel of /sql-join-interview-questions/ (registered 2026-12-09
+with the page; ledger "a page for SQL join interview questions"), read beside
+the same funnel on /challenges/joins/ in the same window — the comparison
+page, so a site-wide swing moves both. A funnel of **people** (`aid`), each
+step a subset of the one before, every step within 7 days of the landing:
+
+1. **landed**: the person's first `landing_engaged` on the page in the window
+   (`page` = `sql-join-interview-questions`, or `challenges/joins` for the
+   comparison; `track.js` derives `page` from the path). `landing_engaged`,
+   not `landing_view`, so a renderer that never touches the page is not a
+   person (`landing_people`);
+2. **app open**: an `app_opened` by the same `aid` after the landing. The
+   door split rides beside it: `arrivalSrc = 'join-questions'` (the page's
+   own links) vs anything else;
+3. **first run**: a `challenge_first_run` (any challenge) after the landing;
+4. **solve**: a `challenge_solved` (any challenge) after the landing. The
+   cited-question split (`challengeId` in `JQ_CHALLENGES`,
+   src/data/sql-join-questions.js) is reported beside it.
+
+Excluded on top of the shared filters: any aid with `metadata.bot`, internal
+browsers (the `internal` CTE of `landing_click_through`), and the rendering
+crawler fingerprints of the shared traps. The search half is
+`gsc_page_clicks` on `https://sqlquest.app/sql-join-interview-questions/`
+(page slice for the totals, query × page slice for "anti join" / "join fan
+out" / "join interview" queries).
+
+```sql
+-- :d = deploy date; window :d .. :until (:until at most today - 7 days for a full 7-day tail)
+WITH ev AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid'  AS aid, event, created_at,
+         ((metadata #>> '{}')::jsonb)          AS m
+  FROM pro_events
+  WHERE event IN ('landing_engaged', 'app_opened', 'challenge_first_run', 'challenge_solved')
+    AND created_at >= :d AND created_at < :until + interval '7 days'
+    AND <shared filters>
+    AND coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+),
+landed AS (
+  SELECT m->>'page' AS page, aid, min(created_at) AS at
+  FROM ev
+  WHERE event = 'landing_engaged' AND aid IS NOT NULL
+    AND m->>'page' IN ('sql-join-interview-questions', 'challenges/joins')
+    AND created_at < :until
+  GROUP BY 1, 2
+),
+step AS (
+  SELECT l.page, l.aid,
+    bool_or(e.event = 'app_opened')                                          AS opened,
+    bool_or(e.event = 'app_opened' AND e.m->>'arrivalSrc' = 'join-questions') AS opened_from_page,
+    bool_or(e.event = 'challenge_first_run')                                 AS ran,
+    bool_or(e.event = 'challenge_solved')                                    AS solved,
+    bool_or(e.event = 'challenge_solved'
+            AND e.m->>'challengeId' IN ('372','377','154','374','19','376','373','149','375','378','379')) AS solved_cited
+  FROM landed l
+  LEFT JOIN ev e ON e.aid = l.aid AND e.created_at >= l.at AND e.created_at < l.at + interval '7 days'
+  GROUP BY 1, 2
+)
+SELECT page, count(*) AS landed,
+       count(*) FILTER (WHERE opened)           AS app_open,
+       count(*) FILTER (WHERE opened_from_page) AS app_open_via_page_link,
+       count(*) FILTER (WHERE opened AND ran)   AS first_run,
+       count(*) FILTER (WHERE opened AND solved) AS solved,
+       count(*) FILTER (WHERE solved_cited)     AS solved_a_cited_question,
+       round(100.0 * count(*) FILTER (WHERE opened) / nullif(count(*), 0), 0) AS app_open_pct
+FROM step GROUP BY page ORDER BY page;
+```
+
+- **Under 10 landers on the page the rate is not read** (report the counts,
+  verdict UNREADABLE for the rate). The comparison page has more traffic;
+  compare rates only, never counts.
+- `app_opened` fires once per browser per UTC day: a person who already had
+  the app open that day and then reads the page shows no app open. That
+  under-counts both pages the same way; it is why the read is a comparison.
+- Keep the challenge id list equal to `JQ_CHALLENGES`; if the page's cards
+  change, the list changes with them and the claim says so.
