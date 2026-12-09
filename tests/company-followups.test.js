@@ -124,7 +124,7 @@ describe('the challenge lists come from the live bank', () => {
     for (const id of ids) {
       const c = bank.byId.get(id);
       expect(c, `challenge ${id}`).toBeTruthy();
-      expect(['finans_fraud', 'finans_neobank'], `${id} dataset`).toContain(c.dataset);
+      expect(['finans_fraud', 'finans_neobank', 'finans_payments'], `${id} dataset`).toContain(c.dataset);
       expect(text(html), `${id} title + level`).toContain(`${c.title} ${setLabel(c, inSet, 'Stripe')}`);
       expect(setLabel(c, inSet, 'Stripe').includes('Stripe set'), `${id} marked as the tag says`).toBe(inSet.has(id));
     }
@@ -145,9 +145,52 @@ describe('the challenge lists come from the live bank', () => {
   });
 
   it('the merchant and dispute groups hold what their names say', () => {
-    const [merchants, disputes] = cfg.groups;
+    const group = label => cfg.groups.find(g => g.label === label);
+    const [merchants, disputes] = [group('Merchants'), group('Disputes and chargebacks')];
     for (const id of merchants.ids) expect(bank.byId.get(id).tables, `${id}`).toContain('merchants');
     for (const id of disputes.ids) expect(bank.byId.get(id).tables, `${id}`).toContain('chargebacks');
+  });
+
+  // 2026-12-09 (C5): the questions written for the Stripe set lead the block.
+  // Proven by two breaks: dropping 369 from the group failed "holds every
+  // finans_payments question …"; swapping 361 and 363 failed "… in the set
+  // view's order, so its first three are the free three".
+  describe('the Stripe set\'s own questions lead the block', () => {
+    const own = () => cfg.groups[0];
+    const written = () => facts(bank, 'Stripe').ordered.filter(c => c.dataset === 'finans_payments').map(c => c.id);
+
+    it('the first group is the Stripe set\'s own, and holds every finans_payments question tagged Stripe', () => {
+      expect(own().label).toBe('Written for the Stripe set');
+      expect(written().length).toBe(12);
+      expect([...own().ids].sort((a, b) => a - b)).toEqual([...written()].sort((a, b) => a - b));
+      for (const id of own().ids) expect(inSet.has(id), `${id} in the Stripe set`).toBe(true);
+    });
+
+    it('in the set view\'s order, so its first three are the free three', async () => {
+      expect(own().ids).toEqual(written());
+      const { companySetFreeIds } = await import('../src/utils/free-tier-boundary.js');
+      const { COMMITTED_ARCHETYPES } = await import('../scripts/committed-archetypes.mjs');
+      const free = [...companySetFreeIds(facts(bank, 'Stripe').ordered, 'Stripe', COMMITTED_ARCHETYPES)];
+      if (free.length) {
+        expect(own().ids.slice(0, free.length)).toEqual(free);
+        expect(own().note).toMatch(/The first three are the ones free to try/);
+        expect(free.length).toBe(3);
+      }
+    });
+
+    it('the committed page links each of the twelve into the app, Hards marked Pro', () => {
+      const html = read('src/stripe-sql-interview.html');
+      for (const id of own().ids) {
+        expect(html, `${id}`).toContain(`/app/?src=company-stripe&amp;challenge=${id}"`);
+        const c = bank.byId.get(id);
+        if (c.difficulty === 'Hard' && !c.freePreview) expect(setLabel(c, inSet, 'Stripe')).toBe('(Hard, Pro, Stripe set)');
+      }
+    });
+
+    it('the intro names both ledgers, so no reader thinks every question runs on the card data', () => {
+      expect(cfg.dataLabel).toMatch(/merchant payments ledger/);
+      expect(cfg.dataLabel).toMatch(/card ledger/);
+    });
   });
 
   it('the page says the bank has no product-adoption question', () => {
