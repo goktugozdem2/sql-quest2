@@ -70,8 +70,8 @@
     .sources{font-size:13px;color:#8b98ab;line-height:1.8}.sources li{font-size:13px;color:#8b98ab;margin-bottom:4px}
     .faq details{border-bottom:1px solid rgba(255,255,255,.06);padding:14px 0}.faq summary{font-size:16px;font-weight:700;color:#e2e8f0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}.faq summary::after{content:'+';color:#3b82f6;font-size:22px;flex-shrink:0;margin-left:16px}.faq details[open] summary::after{content:'−'}.faq details p{margin:12px 0 0;font-size:14px}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
     .practice-list li{margin-bottom:8px}.pl-meta{color:#8b98ab;font-size:13px}
   </style>
   <!-- Microsoft Clarity behavioral analytics. Project wovalt3jwh.
@@ -144,9 +144,9 @@
        <span class="kw">ROUND</span>(<span class="kw">SUM</span>(<span class="kw">CASE</span> <span class="kw">WHEN</span> status = <span class="str">'completed'</span> <span class="kw">THEN</span> total <span class="kw">END</span>), <span class="num">2</span>) <span class="kw">AS</span> net_revenue,
        <span class="kw">ROUND</span>(<span class="kw">AVG</span>(<span class="kw">CASE</span> <span class="kw">WHEN</span> status = <span class="str">'completed'</span> <span class="kw">THEN</span> total <span class="kw">END</span>), <span class="num">2</span>) <span class="kw">AS</span> aov
 <span class="kw">FROM</span> orders;</code></pre></div>
-  <table><thead><tr><th>orders</th><th>gross_gmv</th><th>completed_orders</th><th>net_revenue</th><th>aov</th></tr></thead><tbody>
+  <div class="tbl-scroll"><table><thead><tr><th>orders</th><th>gross_gmv</th><th>completed_orders</th><th>net_revenue</th><th>aov</th></tr></thead><tbody>
     <tr><td>40</td><td>8156.44</td><td>37</td><td>7971.51</td><td>215.45</td></tr>
-  </tbody></table>
+  </tbody></table></div>
   <p>The average order value uses <code>AVG(CASE WHEN … THEN total END)</code> with no <code>ELSE</code>, so non-completed orders become NULL and drop out of both the sum and the count. Write <code>ELSE 0</code> and they would stay in the count as zero-value orders, pulling the average down. On real order-line data, AOV also needs the order grain: sum the lines per order first, then average the orders, or a three-line order counts three times.</p>
 
   <h2 id="repeat">Question 2: a repeat purchase rate, and its denominator</h2>
@@ -163,9 +163,9 @@
        <span class="kw">ROUND</span>(<span class="num">100.0</span> * <span class="kw">SUM</span>(orders &gt;= <span class="num">2</span>) / <span class="kw">SUM</span>(orders &gt;= <span class="num">1</span>), <span class="num">1</span>) <span class="kw">AS</span> repeat_rate_of_buyers,
        <span class="kw">ROUND</span>(<span class="num">100.0</span> * <span class="kw">SUM</span>(orders &gt;= <span class="num">2</span>) / <span class="kw">COUNT</span>(*), <span class="num">1</span>) <span class="kw">AS</span> repeat_rate_of_customers
 <span class="kw">FROM</span> per_customer;</code></pre></div>
-  <table><thead><tr><th>customers</th><th>buyers</th><th>repeat_buyers</th><th>repeat_rate_of_buyers</th><th>repeat_rate_of_customers</th></tr></thead><tbody>
+  <div class="tbl-scroll"><table><thead><tr><th>customers</th><th>buyers</th><th>repeat_buyers</th><th>repeat_rate_of_buyers</th><th>repeat_rate_of_customers</th></tr></thead><tbody>
     <tr><td>16</td><td>10</td><td>10</td><td>100</td><td>62.5</td></tr>
-  </tbody></table>
+  </tbody></table></div>
   <p>100% and 62.5% are both correct, for different questions; say which one you computed. Three details carry the answer. <code>COUNT(o.order_id)</code> counts matched orders only, so a customer with none gets 0, where <code>COUNT(*)</code> would give them 1. The status filter sits in the <code>ON</code> clause, so customers whose only order was cancelled stay in the table with zero orders; in a <code>WHERE</code> it would delete them (see <a href="/sql-left-join-where-filter/">the LEFT JOIN WHERE filter trap</a>). And a real repeat-rate question usually adds a window, such as a second order within 30 days of the first, which needs each customer's first order date.</p>
 
   <h2 id="affinity">Question 3: affinity, with lift and not just confidence</h2>
@@ -186,9 +186,9 @@
        <span class="kw">ROUND</span>((<span class="num">1.0</span> * <span class="kw">SUM</span>(furniture <span class="kw">AND</span> electronics) / <span class="kw">SUM</span>(furniture))
              / (<span class="num">1.0</span> * <span class="kw">SUM</span>(electronics) / <span class="kw">COUNT</span>(*)), <span class="num">2</span>) <span class="kw">AS</span> lift
 <span class="kw">FROM</span> flags;</code></pre></div>
-  <table><thead><tr><th>buyers</th><th>furniture_buyers</th><th>both_categories</th><th>confidence</th><th>electronics_base_rate</th><th>lift</th></tr></thead><tbody>
+  <div class="tbl-scroll"><table><thead><tr><th>buyers</th><th>furniture_buyers</th><th>both_categories</th><th>confidence</th><th>electronics_base_rate</th><th>lift</th></tr></thead><tbody>
     <tr><td>10</td><td>8</td><td>5</td><td>0.63</td><td>0.7</td><td>0.89</td></tr>
-  </tbody></table>
+  </tbody></table></div>
   <p>Confidence says 63% of furniture buyers also bought electronics, which sounds like a strong pairing. Lift says otherwise: 70% of <em>all</em> buyers bought electronics, so furniture buyers are slightly <em>less</em> likely than average, a lift of 0.89. A lift above 1 is an affinity; below 1 is the opposite. Interviewers ask about lift precisely because confidence alone rewards whatever is popular. On order-line data the same idea starts from a self-join of the lines on the order id with <code>a.product &lt; b.product</code>, so each pair appears once and no product pairs with itself.</p>
   <p><code>MAX(category = 'Furniture')</code> turns many orders into one yes-or-no per customer. Summing the comparison instead would count a customer with three furniture orders three times, and the ratios would stop being shares of people.</p>
 

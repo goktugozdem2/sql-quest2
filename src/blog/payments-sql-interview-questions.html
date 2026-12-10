@@ -70,8 +70,8 @@
     .sources{font-size:13px;color:#8b98ab;line-height:1.8}.sources li{font-size:13px;color:#8b98ab;margin-bottom:4px}
     .faq details{border-bottom:1px solid rgba(255,255,255,.06);padding:14px 0}.faq summary{font-size:16px;font-weight:700;color:#e2e8f0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}.faq summary::after{content:'+';color:#3b82f6;font-size:22px;flex-shrink:0;margin-left:16px}.faq details[open] summary::after{content:'−'}.faq details p{margin:12px 0 0;font-size:14px}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
     .practice-list li{margin-bottom:8px}.pl-meta{color:#8b98ab;font-size:13px}
   </style>
   <!-- Microsoft Clarity behavioral analytics. Project wovalt3jwh.
@@ -150,10 +150,10 @@
 <span class="kw">WHERE</span> t.type = <span class="str">'card_payment'</span>
 <span class="kw">GROUP BY</span> corridor
 <span class="kw">ORDER BY</span> corridor;</code></pre></div>
-  <table><thead><tr><th>corridor</th><th>attempts</th><th>authorised</th><th>settled</th><th>reversed</th><th>auth_rate_pct</th><th>reversal_rate_pct</th></tr></thead><tbody>
+  <div class="tbl-scroll"><table><thead><tr><th>corridor</th><th>attempts</th><th>authorised</th><th>settled</th><th>reversed</th><th>auth_rate_pct</th><th>reversal_rate_pct</th></tr></thead><tbody>
     <tr><td>cross_border</td><td>255</td><td>249</td><td>247</td><td>2</td><td>97.6</td><td>0.8</td></tr>
     <tr><td>domestic</td><td>1536</td><td>1498</td><td>1478</td><td>20</td><td>97.5</td><td>1.3</td></tr>
-  </tbody></table>
+  </tbody></table></div>
   <p>Each rate has its own denominator, and that is what the interviewer is checking. The authorisation rate is over attempts. The reversal rate is over authorised payments, because a declined payment cannot be reversed; divide by attempts and the rate looks lower than it is. Filter <code>type = 'card_payment'</code> before any of it: a <code>transfer_in</code> is never declined, so leaving it in would push every approval rate up. And note <code>100.0</code>: with <code>100</code>, SQLite divides integers and the rate rounds down to a whole number.</p>
   <p>On this ledger the two corridors authorise at almost the same rate, 97.6% and 97.5%. Say that out loud too: a question built to find a difference is also allowed to find none.</p>
 
@@ -189,11 +189,11 @@
 <span class="kw">WHERE</span> o.type = <span class="str">'transfer_out'</span>
 <span class="kw">GROUP BY</span> o.status
 <span class="kw">ORDER BY</span> transfers_out <span class="kw">DESC</span>;</code></pre></div>
-  <table><thead><tr><th>status</th><th>transfers_out</th><th>unmatched_on_amount</th><th>unmatched_on_gbp</th></tr></thead><tbody>
+  <div class="tbl-scroll"><table><thead><tr><th>status</th><th>transfers_out</th><th>unmatched_on_amount</th><th>unmatched_on_gbp</th></tr></thead><tbody>
     <tr><td>completed</td><td>345</td><td>209</td><td>0</td></tr>
     <tr><td>declined</td><td>7</td><td>7</td><td>7</td></tr>
     <tr><td>reversed</td><td>1</td><td>1</td><td>1</td></tr>
-  </tbody></table>
+  </tbody></table></div>
   <p>Matched on the charged amount, 209 completed transfers look broken, out of 345. Matched on the converted amount, none are, and every unmatched row is a transfer that was declined or reversed, which is exactly what should have no incoming leg. A good reconciliation answer has that shape: the exceptions are few, and each one has a reason you can name. When the match rate looks terrible, suspect the key before the data.</p>
   <p><code>NOT EXISTS</code> keeps one row per outgoing transfer, so the counts cannot fan out the way a <code>LEFT JOIN</code> to a leg with duplicate rows would. To check both directions (incoming legs with no outgoing one), run the mirror query. For the pattern in general, see <a href="/blog/sql-anti-join/">the SQL anti-join</a>.</p>
   <div class="callout"><p><strong>Fraud and disputes are their own interview.</strong> Velocity rules, duplicate swipes and chargeback chains are covered in <a href="/blog/sql-for-fraud-analytics/">SQL for fraud analytics</a> and the <a href="/fraud-analytics-sql/">fraud analytics practice set</a>; credit buckets and dispute timing in <a href="/blog/banking-sql-interview-questions/">banking SQL interview questions</a>.</p></div>

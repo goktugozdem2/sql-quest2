@@ -251,36 +251,36 @@
       "lastmod": "2026-11-29"
     },
     "/blog/faang-sql-interview-guide/": {
-      "hash": "46520f4eb38b8286",
-      "lastmod": "2026-12-09"
+      "hash": "c2f2b68b98eae3f7",
+      "lastmod": "2026-12-10"
     },
     "/blog/sql-joins-explained/": {
-      "hash": "38e9da0e0671e3f3",
-      "lastmod": "2026-12-09"
+      "hash": "9d0e9fde4b210ddd",
+      "lastmod": "2026-12-10"
     },
     "/blog/window-functions-tutorial/": {
-      "hash": "0ff64165c1bf6b1f",
-      "lastmod": "2026-12-09"
+      "hash": "72d977b2b9af79c4",
+      "lastmod": "2026-12-10"
     },
     "/blog/null-handling-mistakes/": {
       "hash": "4264b3d1ae235337",
       "lastmod": "2026-11-29"
     },
     "/blog/sql-cte-tutorial/": {
-      "hash": "9bb2f1fb05712916",
-      "lastmod": "2026-11-29"
+      "hash": "aca15cc50870d78e",
+      "lastmod": "2026-12-10"
     },
     "/blog/sql-for-fraud-analytics/": {
-      "hash": "8ea09496f28a02b2",
-      "lastmod": "2026-11-29"
+      "hash": "9abef056c311de1f",
+      "lastmod": "2026-12-10"
     },
     "/blog/sql-group-by-tutorial/": {
-      "hash": "cb7ee5705e697772",
-      "lastmod": "2026-11-29"
+      "hash": "91bb8ada6161ed2e",
+      "lastmod": "2026-12-10"
     },
     "/blog/sql-case-when-tutorial/": {
-      "hash": "c505a2e7eaf8ce8e",
-      "lastmod": "2026-12-09"
+      "hash": "aee32e9c4250ebc7",
+      "lastmod": "2026-12-10"
     },
     "/privacy/": {
       "hash": "835f62e47dacb046",
@@ -319,24 +319,24 @@
       "lastmod": "2026-11-29"
     },
     "/blog/time-series-sql-hardware-interviews/": {
-      "hash": "6157cbdeb0540dd5",
-      "lastmod": "2026-11-29"
+      "hash": "a24d48885332ac3a",
+      "lastmod": "2026-12-10"
     },
     "/blog/left-join-vs-inner-join/": {
-      "hash": "3616536d88a52a15",
-      "lastmod": "2026-12-09"
+      "hash": "b22e8bab74061caa",
+      "lastmod": "2026-12-10"
     },
     "/blog/what-is-a-cte-in-sql/": {
       "hash": "fd566e49987c4f97",
       "lastmod": "2026-11-29"
     },
     "/blog/recursive-cte-explained/": {
-      "hash": "8567e954ae1556b8",
-      "lastmod": "2026-11-29"
+      "hash": "5dd2e2bf7b8cd585",
+      "lastmod": "2026-12-10"
     },
     "/blog/row-number-vs-rank-vs-dense-rank/": {
-      "hash": "7d8dfa7e18db6eb6",
-      "lastmod": "2026-11-29"
+      "hash": "80bf1179173713a1",
+      "lastmod": "2026-12-10"
     },
     "/blog/where-vs-having/": {
       "hash": "a75a64e9c835afeb",
@@ -347,44 +347,44 @@
       "lastmod": "2026-12-07"
     },
     "/blog/sql-running-total/": {
-      "hash": "f160268e9128489e",
-      "lastmod": "2026-11-29"
+      "hash": "a73821c23b2f6413",
+      "lastmod": "2026-12-10"
     },
     "/blog/sql-anti-join/": {
       "hash": "0cec4c44e67a5f7f",
       "lastmod": "2026-12-09"
     },
     "/blog/sql-join-nedir/": {
-      "hash": "f8f09717835fe742",
-      "lastmod": "2026-11-29"
+      "hash": "0fd57ddf315d57bd",
+      "lastmod": "2026-12-10"
     },
     "/blog/sql-cte-nedir/": {
       "hash": "3c0e3fa796a21b09",
       "lastmod": "2026-11-29"
     },
     "/blog/capital-one-codesignal-data-analyst-assessment/": {
-      "hash": "a0fe89976573a54e",
-      "lastmod": "2026-11-30"
+      "hash": "a9a2054656359c66",
+      "lastmod": "2026-12-10"
     },
     "/blog/revolut-data-analyst-sql-screen/": {
-      "hash": "1a34eabb3c369a5f",
-      "lastmod": "2026-12-04"
+      "hash": "0e092695e8949f1f",
+      "lastmod": "2026-12-10"
     },
     "/blog/validate-ai-generated-sql/": {
       "hash": "cce40b1b919a56d4",
       "lastmod": "2026-11-29"
     },
     "/blog/banking-sql-interview-questions/": {
-      "hash": "50e406f3067c39c9",
-      "lastmod": "2026-11-29"
+      "hash": "326c466e0da18e1a",
+      "lastmod": "2026-12-10"
     },
     "/blog/payments-sql-interview-questions/": {
-      "hash": "ff36deb8711cc9cf",
-      "lastmod": "2026-12-06"
+      "hash": "028cc0773473e62a",
+      "lastmod": "2026-12-10"
     },
     "/blog/ecommerce-sql-interview-questions/": {
-      "hash": "930e40dd4b94b116",
-      "lastmod": "2026-11-29"
+      "hash": "40335f6da2002bd6",
+      "lastmod": "2026-12-10"
     },
     "/doordash-sql-interview/": {
       "hash": "66d0b0426a53c005",
