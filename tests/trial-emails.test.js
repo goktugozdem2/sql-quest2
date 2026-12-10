@@ -29,7 +29,7 @@ describe('every email states the amount and the day, or is not sent', () => {
       expect(m).not.toBeNull();
       expect(m.subject).toMatch(/^From SQL Quest's founder — /);
       expect(m.text).toContain('$99.00');
-      expect(m.text).toContain('Thursday, December 10');
+      if (template !== 'trial_cancelled') expect(m.text).toContain('cancel before Thursday, December 10');
       expect(m.text.trim().endsWith('Göktuğ\nFounder, SQL Quest')).toBe(true);
       expect(m.html).toContain('Göktuğ<br>Founder, SQL Quest');
       expect(m.text.startsWith('Hi Sam,')).toBe(true);
@@ -43,10 +43,28 @@ describe('every email states the amount and the day, or is not sent', () => {
   }
   it('the started email says what recurs and that cancelling first costs nothing', () => {
     const m = trialEmail({ ...base, template: 'trial_started' });
-    expect(m.text).toContain('then $99.00 every year until you cancel');
-    expect(m.text).toContain('cancel any time before Thursday, December 10 and you pay nothing');
+    expect(m.text).toContain('Stripe will charge $99.00 for a year of Pro, and then $99.00 every year until you cancel');
+    expect(m.text).toContain('cancel before Thursday, December 10 and you pay nothing');
     const monthly = trialEmail({ ...base, template: 'trial_started', planType: 'monthly', amountCents: 2900 });
     expect(monthly.text).toContain('$29.00 for a month of Pro, and then $29.00 every month');
+  });
+  it('the stated day is only ever the day to cancel before, never "the day Stripe charges"', () => {
+    for (const template of TRIAL_EMAIL_TEMPLATES) {
+      const m = trialEmail({ ...base, template });
+      expect(m.text, template).not.toMatch(/on (Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day, \w+ \d+,? (Stripe|that day)/);
+      expect(m.text, template).not.toContain('that day Stripe');
+      expect(m.subject, template).not.toMatch(/December/);
+    }
+  });
+  it('a discount: the first charge is stated as discounted, then the plan price; a $0 or unknown first charge sends nothing', () => {
+    const d = trialEmail({ ...base, template: 'trial_started', firstAmountCents: 4950 });
+    expect(d.text).toContain('Stripe will charge $49.50 for your first year of Pro, and then $99.00 every year until you cancel');
+    const e = trialEmail({ ...base, template: 'trial_ending', firstAmountCents: 4950 });
+    expect(e.text).toContain('$49.50 for your first year');
+    expect(trialEmail({ ...base, template: 'trial_started', firstAmountCents: 0 })).toBeNull();
+    expect(trialEmail({ ...base, template: 'trial_ending', firstAmountCents: 0 })).toBeNull();
+    const c = trialEmail({ ...base, template: 'trial_cancelled', firstAmountCents: 4950 });
+    expect(c.text).toContain('you will not be charged $49.50.');
   });
   it('the ending and started emails carry the cancel link and the reply line; the cancelled one carries neither', () => {
     for (const template of ['trial_started', 'trial_ending']) {
@@ -56,7 +74,8 @@ describe('every email states the amount and the day, or is not sent', () => {
     }
     const c = trialEmail({ ...base, template: 'trial_cancelled' });
     expect(hrefs(c.html)).toEqual([]);
-    expect(c.text).toContain('you will not be charged $99.00 on Thursday, December 10');
+    expect(c.text).toContain('you will not be charged $99.00.');
+    expect(c.text).not.toContain('ever after');
   });
   it('escapes a hostile cardholder name instead of rendering it', () => {
     const m = trialEmail({ ...base, template: 'trial_started', name: '<img src=x>', username: 'guest_123' });
@@ -113,30 +132,52 @@ describe('small pieces', () => {
 });
 
 describe('the webhook sends them, once each, only when right', () => {
-  it('trial start sends trial_started on both the matched and the pending path', () => {
+  it('trial start sends trial_started on both the matched and the pending path, each inside `if (isTrial)`', () => {
     const start = webhook.indexOf('if (event.type === "checkout.session.completed")');
     const end = webhook.indexOf('if (event.type === "invoice.payment_succeeded")');
     const branch = webhook.slice(start, end);
     expect(branch).toMatch(/template: "trial_started"/);
     expect((branch.match(/await trialStartedMail\(/g) || []).length).toBe(2);
-    expect(branch.indexOf('await trialStartedMail(username || null, null)')).toBeLessThan(branch.indexOf('"User not found, trial stored for later"'));
-    expect(branch.indexOf('await trialStartedMail(userRecord.username')).toBeLessThan(branch.indexOf('"Trial started"'));
+    // Each call sits in an `if (isTrial) {` block that returns before the paid path.
+    const blocks = [...branch.matchAll(/if \(isTrial\) \{([\s\S]*?)return new Response\("([^"]+)"/g)];
+    const calls = blocks.filter(b => b[1].includes('await trialStartedMail(')).map(b => b[2]);
+    expect(calls.sort()).toEqual(['Trial started', 'User not found, trial stored for later']);
+    // The paid path (after the trial block) never mails a trial note.
+    const paid = branch.slice(branch.indexOf('Successfully activated Pro'));
+    expect(paid).not.toContain('trialStartedMail');
   });
   it('trial_will_end sends trial_ending only to a trialing subscription that is not cancelling', () => {
     const start = webhook.indexOf('if (event.type === "customer.subscription.trial_will_end")');
     expect(start).toBeGreaterThan(-1);
     const branch = webhook.slice(start, webhook.indexOf('if (event.type === "customer.subscription.updated")'));
-    const guard = branch.indexOf('subscription.status !== "trialing" || subscription.cancel_at_period_end');
-    expect(guard).toBeGreaterThan(-1);
+    const fresh = branch.indexOf('await stripe.subscriptions.retrieve(snapshot.id)');
+    const guard = branch.indexOf('subscription.status !== "trialing" || subscription.cancel_at_period_end || subscription.cancel_at');
+    expect(fresh).toBeGreaterThan(-1);
+    expect(guard).toBeGreaterThan(fresh);
+    expect(branch.slice(guard, guard + 200)).toContain('subscription.trial_end * 1000 < Date.now()');
     expect(guard).toBeLessThan(branch.indexOf('template: "trial_ending"'));
   });
   it('a trial set to cancel gets trial_cancelled, only when the cancel flag flipped on', () => {
     const start = webhook.indexOf('if (event.type === "customer.subscription.updated")');
     const branch = webhook.slice(start, webhook.indexOf('if (event.type === "customer.subscription.deleted")'));
-    expect(branch).toMatch(/if \(flipped && subscription\.cancel_at_period_end\) \{\s*await sendTrialEmail\(\{\s*template: "trial_cancelled"/);
+    expect(branch).toMatch(/if \(flipped && subscription\.cancel_at_period_end\) \{\s*const cust = await readCustomer\(customerId\);\s*await sendTrialEmail\(\{\s*template: "trial_cancelled"/);
+  });
+  it('a trial cancelled outright (subscription.deleted inside the trial, not for non-payment) gets trial_cancelled', () => {
+    const start = webhook.indexOf('if (event.type === "customer.subscription.deleted")');
+    const branch = webhook.slice(start, webhook.indexOf('if (event.type === "charge.refunded")'));
+    const gate = branch.indexOf('if (!endedForNonPayment && endedAt && subscription.trial_end && endedAt < subscription.trial_end - 3600)');
+    expect(gate).toBeGreaterThan(-1);
+    expect(branch.slice(gate, gate + 400)).toContain('template: "trial_cancelled"');
+  });
+  it('a discounted first charge is priced from Stripe\'s upcoming invoice, or not stated at all', () => {
+    const fn = webhook.slice(webhook.indexOf('async function firstChargeCents('), webhook.indexOf('// A person\'s money rows from this webhook'));
+    expect(fn).toContain('stripe.invoices.retrieveUpcoming({ subscription: sub.id })');
+    expect(fn).toMatch(/catch \(_\) \{\s*return 0;/);
+    expect(webhook).toContain('firstAmountCents,');
+    expect(webhook).toContain('signal: AbortSignal.timeout(5000)');
   });
   it('one send per subscription per template: the dedupe reads email_events by subscription_id before sending', () => {
-    const fn = webhook.slice(webhook.indexOf('async function sendTrialEmail('), webhook.indexOf('// The Stripe customer\'s own email and name'));
+    const fn = webhook.slice(webhook.indexOf('async function sendTrialEmail('), webhook.indexOf('// A person\'s money rows from this webhook'));
     const dedupe = fn.indexOf('.filter("meta->>subscription_id", "eq", subId)');
     expect(dedupe).toBeGreaterThan(-1);
     expect(dedupe).toBeLessThan(fn.indexOf('https://api.resend.com/emails'));

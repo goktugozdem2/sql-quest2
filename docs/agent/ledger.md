@@ -8137,20 +8137,25 @@ that needs its own path — the current rule is written down in the handler.
   and subscribes the Stripe endpoint to `customer.subscription.trial_will_end`
   · **Read** 2027-01-10 (coverage) and 2027-02-10 (surprise).
 - **Change.** Three transactional emails from the founder, sent by the
-  webhook: at trial start (price, the day of the first charge, what recurs,
-  how to cancel, "reply and I'll cancel it myself"), three days before the
-  charge, and on cancellation ("you won't be charged"). The stated day is
-  read in UTC-12, so it never gives anyone more time than they have.
+  webhook: at trial start (price — the discounted first charge when a promo
+  code applies — what recurs, the day to cancel before, "reply and I'll
+  cancel it myself"), three days before the charge, and on cancellation,
+  scheduled or immediate ("you won't be charged"). The only day stated is
+  the day to cancel before, read in UTC-12, so it never gives anyone more
+  time than they have.
 - **Why.** On 2026-12-10 a $99 annual trial converted for someone who had
-  clicked "Cancel subscription" a minute after starting it, never got
-  through Stripe's login-code page, and had received no email about the
-  trial. 0 trial emails had gone out in 60 days across 14 Stripe trials.
+  opened "Manage subscription" a minute after starting it and never
+  finished Stripe's login-code page. She had been told the date and the
+  amount only because the founder wrote to her by hand twice (12-05,
+  12-09); she did not reply. 0 automatic trial emails had gone out in 60
+  days across 14 Stripe trials: the notice depended on the founder having
+  the time that week.
   Visa's rule for a trial of 7 days or less asks for the price, the charge
   date and a cancel route in the signup confirmation. Founder: prestige
   comes first.
 - **Metric** `trial_notice` (metrics.md).
-- **Baseline** coverage 0%, reminder coverage 0%; surprise: 1 known case
-  (2026-12-10) among 4 after-trial charges.
+- **Baseline** coverage 0%, reminder coverage 0% (automatic); surprise: 0
+  disputes and 0 refunds among 4 after-trial charges to 2026-12-10.
 - **Target** coverage and reminder coverage 100% of trials started after the
   deploy; 0 disputes from trial conversions; refunds after a trial charge
   stay at or under 1 in the read window.

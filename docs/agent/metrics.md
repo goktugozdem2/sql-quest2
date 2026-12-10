@@ -4590,8 +4590,9 @@ Guardrail: company arrivals' first-solve rate (27% baseline).
 ## `trial_notice`
 
 Nobody is charged by surprise (2026-12-10, after an annual trial converted to
-$99 for someone who had tried to cancel on day one and had heard nothing from
-us since checkout). The stripe-webhook sends three transactional emails,
+$99 for someone who had opened "Manage subscription" on day one; the only
+notice she had was two emails the founder wrote by hand — nothing automatic
+existed, so a week the founder could not write would have meant no notice). The stripe-webhook sends three transactional emails,
 logged in `email_events` with `meta->>subscription_id`
 (supabase/functions/stripe-webhook/trial-email.ts):
 `trial_started` (at the trial's checkout), `trial_ending` (on Stripe's

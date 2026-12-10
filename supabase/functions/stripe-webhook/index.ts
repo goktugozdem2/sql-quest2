@@ -110,20 +110,23 @@ async function sendTrialEmail(opts: {
       }
     }
     const charge = subscriptionCharge(opts.subscription);
-    const planType = opts.planType && opts.planType !== "unknown"
-      ? opts.planType
-      : charge.interval === "year" ? "annual" : charge.interval === "month" ? "monthly" : null;
+    // The subscription's own interval first; a stored plan type can be stale.
+    const planType = charge.interval === "year" ? "annual" : charge.interval === "month" ? "monthly"
+      : (opts.planType && opts.planType !== "unknown" ? opts.planType : null);
+    const firstAmountCents = await firstChargeCents(opts.subscription);
     const mail = trialEmail({
       template: opts.template,
       name: opts.name,
       username: opts.username,
       planType,
       amountCents: charge.amountCents,
+      firstAmountCents,
       currency: charge.currency,
       trialEndIso: opts.trialEndIso,
       portalUrl: Deno.env.get("STRIPE_CUSTOMER_PORTAL_URL") || null,
     });
-    const why = !to ? "no_address" : !RESEND_API_KEY ? "no_key" : !mail ? "missing_facts" : null;
+    const why = !to ? "no_address" : !RESEND_API_KEY ? "no_key"
+      : !mail ? (firstAmountCents === 0 ? "discounted" : "missing_facts") : null;
     if (why || !mail || !to || !RESEND_API_KEY) {
       await supabase.from("email_events").insert({
         username: opts.username || "unknown", email: to, template: opts.template, event: "not_sent",
@@ -143,6 +146,9 @@ async function sendTrialEmail(opts: {
         html: mail.html,
         text: mail.text,
       }),
+      // A slow mail provider must not push the reply past Stripe's timeout:
+      // a redelivered pending checkout would write its rows twice.
+      signal: AbortSignal.timeout(5000),
     });
     let rid: string | null = null;
     try { rid = (await res.clone().json())?.id ?? null; } catch (_) { /* non-JSON body */ }
@@ -157,28 +163,39 @@ async function sendTrialEmail(opts: {
   }
 }
 
-// The Stripe customer's own email and name (where the card was entered),
-// cached per invocation. A failed read falls back to the account's address.
-const customerCache = new Map<string, { email: string | null; name: string | null }>();
-async function readCustomer(customerId: string | null) {
+// The Stripe customer's own email and name (where the card was entered).
+// Read once per event by the caller; a failed read falls back to the
+// account's address.
+async function readCustomer(customerId: string | null): Promise<{ email: string | null; name: string | null }> {
   if (!customerId) return { email: null, name: null };
-  if (customerCache.has(customerId)) return customerCache.get(customerId)!;
-  let out = { email: null as string | null, name: null as string | null };
   try {
     const c = await stripe.customers.retrieve(customerId);
     if (c && !(c as { deleted?: boolean }).deleted) {
-      out = { email: (c as Stripe.Customer).email || null, name: (c as Stripe.Customer).name || null };
+      return { email: (c as Stripe.Customer).email || null, name: (c as Stripe.Customer).name || null };
     }
   } catch (_) { /* fall back below */ }
-  customerCache.set(customerId, out);
-  return out;
+  return { email: null, name: null };
 }
-async function customerEmail(customerId: string | null, row: { email?: unknown; data?: Record<string, unknown> } | null) {
-  const c = await readCustomer(customerId);
-  return c.email || (row?.email as string) || (row?.data?.email as string) || null;
+function rowEmail(row: { email?: unknown; data?: Record<string, unknown> } | null): string | null {
+  return (row?.email as string) || (row?.data?.email as string) || null;
 }
-async function customerName(customerId: string | null) {
-  return (await readCustomer(customerId)).name;
+
+// The first charge when a discount changes it (review of #664): a promo
+// code can make the first charge $49.50 or $0, and an email that says $99
+// would be the surprise this exists to prevent. No discount: null (the plan
+// price is the first charge). A discount Stripe cannot price for us: 0, and
+// the email is not sent (trialEmail answers null on a $0 first charge).
+async function firstChargeCents(sub: Stripe.Subscription | null): Promise<number | null> {
+  if (!sub) return null;
+  const discounts = (sub as { discounts?: unknown[] }).discounts;
+  const hasDiscount = !!(sub as { discount?: unknown }).discount || (Array.isArray(discounts) && discounts.length > 0);
+  if (!hasDiscount) return null;
+  try {
+    const upcoming = await stripe.invoices.retrieveUpcoming({ subscription: sub.id });
+    return typeof upcoming.amount_due === "number" ? upcoming.amount_due : 0;
+  } catch (_) {
+    return 0;
+  }
 }
 
 // A person's money rows from this webhook (and the pro_unapplied_resolved
@@ -1147,6 +1164,37 @@ serve(async (req) => {
       return new Response("Checkout expiry recorded", { status: 200 });
     }
 
+    // Three days before a trial ends (Stripe's own timing). The reminder is
+    // for someone about to be charged: read the subscription fresh (a retried
+    // delivery carries the snapshot from when the event was made, possibly
+    // before a cancel), and send nothing to a trial set to cancel, one with a
+    // cancel date, one no longer trialing, or one whose trial already ended.
+    // The endpoint must subscribe to this event in the Stripe dashboard
+    // (founder) or it never arrives.
+    if (event.type === "customer.subscription.trial_will_end") {
+      const snapshot = event.data.object as Stripe.Subscription;
+      const subscription = await stripe.subscriptions.retrieve(snapshot.id);
+      if (subscription.status !== "trialing" || subscription.cancel_at_period_end || subscription.cancel_at
+        || !subscription.trial_end || subscription.trial_end * 1000 < Date.now()) {
+        console.log(`[trial-email] trial_will_end skipped for ${subscription.id} (${subscription.status}${subscription.cancel_at_period_end || subscription.cancel_at ? ", cancelling" : ""})`);
+        return new Response("Trial reminder not needed", { status: 200 });
+      }
+      const customerId = subscription.customer as string;
+      const subscriber = await resolveSubscriber(customerId, subscription, subscription.id);
+      const cust = await readCustomer(customerId);
+      await sendTrialEmail({
+        template: "trial_ending",
+        subscription,
+        subscriptionId: subscription.id,
+        username: subscriber.username,
+        toEmail: cust.email || rowEmail(subscriber.row),
+        name: cust.name,
+        planType: subscriber.row?.data?.proType || null,
+        trialEndIso: new Date(subscription.trial_end * 1000).toISOString(),
+      });
+      return new Response("Trial reminder handled", { status: 200 });
+    }
+
     // Handle a scheduled cancellation, or its undo. The Customer Portal sets
     // cancel_at_period_end=true the moment a person cancels; the subscription
     // stays active until the period ends, and the only event we used to hear
@@ -1157,31 +1205,6 @@ serve(async (req) => {
     // fact again (docs/agent/metrics.md, payer_churn). Access is never
     // shortened here — Pro runs to the period end. The Stripe endpoint must
     // subscribe to customer.subscription.updated for this to fire.
-    // Three days before a trial ends (Stripe's own timing). The reminder is
-    // for someone about to be charged: a trial already set to cancel, or no
-    // longer trialing, gets nothing. The endpoint must subscribe to this
-    // event in the Stripe dashboard (founder) or it never arrives.
-    if (event.type === "customer.subscription.trial_will_end") {
-      const subscription = event.data.object as Stripe.Subscription;
-      if (subscription.status !== "trialing" || subscription.cancel_at_period_end || !subscription.trial_end) {
-        console.log(`[trial-email] trial_will_end skipped for ${subscription.id} (${subscription.status}${subscription.cancel_at_period_end ? ", cancelling" : ""})`);
-        return new Response("Trial reminder not needed", { status: 200 });
-      }
-      const customerId = subscription.customer as string;
-      const subscriber = await resolveSubscriber(customerId, subscription, subscription.id);
-      await sendTrialEmail({
-        template: "trial_ending",
-        subscription,
-        subscriptionId: subscription.id,
-        username: subscriber.username,
-        toEmail: await customerEmail(customerId, subscriber.row),
-        name: await customerName(customerId),
-        planType: subscriber.row?.data?.proType || null,
-        trialEndIso: new Date(subscription.trial_end * 1000).toISOString(),
-      });
-      return new Response("Trial reminder handled", { status: 200 });
-    }
-
     if (event.type === "customer.subscription.updated") {
       const subscription = event.data.object as Stripe.Subscription;
       const previous = ((event.data as { previous_attributes?: Record<string, unknown> }).previous_attributes) || {};
@@ -1317,13 +1340,14 @@ serve(async (req) => {
         );
         console.log(`${subscription.cancel_at_period_end ? "⚠️ Trial cancellation scheduled" : "↩️ Trial cancellation undone"} for ${userRecord?.username || customerId}`);
         if (flipped && subscription.cancel_at_period_end) {
+          const cust = await readCustomer(customerId);
           await sendTrialEmail({
             template: "trial_cancelled",
             subscription,
             subscriptionId: subscription.id,
             username: subscriber.username,
-            toEmail: await customerEmail(customerId, userRecord),
-            name: await customerName(customerId),
+            toEmail: cust.email || rowEmail(userRecord),
+            name: cust.name,
             planType: userData?.proType || null,
             trialEndIso: subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null,
           });
@@ -1424,6 +1448,24 @@ serve(async (req) => {
             matched_by: subscriber.matchedBy,
           });
           console.log(`⚠️ Trial ended unpaid for ${userRecord.username} (${cancelReason || subscription.status})`);
+          // Cancelled outright during the trial (the dashboard's "cancel
+          // immediately", the founder honouring "reply and I'll cancel it"):
+          // the same "you won't be charged" note a scheduled cancel gets.
+          // Not for a trial that simply reached its end, nor for non-payment;
+          // the dedupe skips it after a scheduled cancel already sent one.
+          if (!endedForNonPayment && endedAt && subscription.trial_end && endedAt < subscription.trial_end - 3600) {
+            const cust = await readCustomer(customerId);
+            await sendTrialEmail({
+              template: "trial_cancelled",
+              subscription,
+              subscriptionId: subscription.id,
+              username: userRecord.username,
+              toEmail: cust.email || rowEmail(userRecord),
+              name: cust.name,
+              planType: userData.proType || null,
+              trialEndIso: trialEndIso,
+            });
+          }
           return new Response("Trial cancelled", { status: 200 });
         }
 

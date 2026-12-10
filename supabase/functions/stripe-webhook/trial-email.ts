@@ -39,9 +39,12 @@ export function chargeDayLabel(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return null;
-  return new Date(t).toLocaleDateString("en-US", {
-    timeZone: "Etc/GMT+12", weekday: "long", month: "long", day: "numeric",
-  });
+  // UTC-12 by arithmetic, not by an IANA zone name: no dependency on the
+  // runtime's time-zone data, and a missing zone can never throw here.
+  const d = new Date(t - 12 * 3600 * 1000);
+  const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  return `${DAYS[d.getUTCDay()]}, ${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
 }
 
 export function priceLabel(amountCents: unknown, currency: unknown): string | null {
@@ -72,7 +75,8 @@ export type TrialEmailInput = {
   name?: string | null;            // cardholder name from Stripe
   username?: string | null;
   planType?: string | null;        // "annual" | "monthly"
-  amountCents?: number | null;     // the price that will be charged
+  amountCents?: number | null;     // the plan's price, what recurs
+  firstAmountCents?: number | null; // the first charge when a discount changes it
   currency?: string | null;
   trialEndIso?: string | null;
   portalUrl?: string | null;
@@ -81,14 +85,24 @@ export type TrialEmailInput = {
 // null when the facts the email states are missing — an email that cannot
 // say the amount and the date is not sent at all (the caller logs it).
 export function trialEmail(input: TrialEmailInput): { subject: string; html: string; text: string } | null {
+  // The cancel deadline is the only day stated. A charge day read in UTC-12
+  // is a day early for most of the world, so it is never said as "the day
+  // Stripe charges"; it is said as the day to cancel before.
   const day = chargeDayLabel(input.trialEndIso);
   const price = priceLabel(input.amountCents, input.currency);
-  if (!day || !price) return null;
+  const firstGiven = input.firstAmountCents !== undefined && input.firstAmountCents !== null;
+  const first = firstGiven ? priceLabel(input.firstAmountCents, input.currency) : price;
+  // A discount that makes the first charge $0 (or unreadable) is not a charge
+  // this email can describe truthfully; the caller logs it, nothing is sent.
+  if (!day || !price || !first) return null;
   const annual = input.planType === "annual";
   const per = annual ? "a year" : "a month";
   const period = annual ? "year" : "month";
   const portal = safePortalUrl(input.portalUrl);
   const name = greetingName(input.name, input.username);
+  const what = first === price
+    ? `Stripe will charge ${price} for ${per === "a year" ? "a year" : "a month"} of Pro, and then ${price} every ${period} until you cancel`
+    : `Stripe will charge ${first} for your first ${period} of Pro, and then ${price} every ${period} until you cancel`;
 
   let subject: string;
   let body: string[];
@@ -98,20 +112,20 @@ export function trialEmail(input: TrialEmailInput): { subject: string; html: str
     subject = "From SQL Quest's founder — your free week of Pro has started";
     body = [
       `I'm Göktuğ, and I build SQL Quest. Your free week of Pro started today. I'm writing so the terms are in your inbox and not only on the checkout page.`,
-      `Nothing is charged during the free week. On ${day}, Stripe will charge ${price} for ${annual ? "a year" : "a month"} of Pro, and then ${price} every ${period} until you cancel.`,
-      `If Pro isn't for you, cancel any time before ${day} and you pay nothing. Pro stays open to the end of the week either way.`,
+      `Nothing is charged during the free week. When it ends, ${what}.`,
+      `If Pro isn't for you, cancel before ${day} and you pay nothing. Pro stays open to the end of the week either way.`,
     ];
   } else if (input.template === "trial_ending") {
-    subject = `From SQL Quest's founder — your free week ends on ${day}`;
+    subject = "From SQL Quest's founder — your free week ends in three days";
     body = [
-      `I'm Göktuğ, and I build SQL Quest. A short note so nothing comes as a surprise: your free week of Pro ends on ${day}, and that day Stripe will charge ${price} (${price} ${per} after that, until you cancel).`,
+      `I'm Göktuğ, and I build SQL Quest. A short note so nothing comes as a surprise: your free week of Pro ends in three days. When it does, ${what}.`,
       `If you want to keep Pro, there's nothing to do. If you don't, cancel before ${day} and you won't be charged anything.`,
     ];
   } else {
     subject = "From SQL Quest's founder — you won't be charged";
     button = null;
     body = [
-      `I'm Göktuğ, and I build SQL Quest. Your cancellation went through: your free week of Pro will not turn into a paid plan, and you will not be charged ${price} on ${day} or ever after.`,
+      `I'm Göktuğ, and I build SQL Quest. Your cancellation went through: your free week of Pro will not turn into a paid plan, and you will not be charged ${first}.`,
       `Pro stays open until the free week ends. Your progress, your Skillmap and the free part of SQL Quest stay yours after that.`,
       `If you have a minute, I'd like to know one thing: what was missing? Just reply, it comes straight to me.`,
     ];
