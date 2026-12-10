@@ -8,16 +8,14 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-09, scheduled run)
+### Today (G0, 2026-12-10, scheduled run). Day 30.
 
-**The checkpoint is tomorrow.** D2's W50 stands: 3 / 86 / 6. One charge
-(the US annual trial, 12-10 14:32 UTC) makes 4. No money moved 12-07 →
-12-08. The one checkout was India-priced on the trial path and went
-nowhere, again. Activation work is scheduled:
-- `firstRunBannerRun` flips 12-11;
-- `intakeAfterFirstSolve` flips 12-18.
-
-E1 has not run for three days.
+**The checkpoint is read today after 14:32 UTC**, not by this run. D2's
+W50 stands: 3 / 86 / 6. Still no money moving (A3, 12-09). Two other things:
+- AI-assistant landings doubled (20 → 41 a week), and one assistant quotes
+  a stale $19 price from the founder's dev.to post.
+- E1 has been silent four days. Its row goes to the orchestrator under the
+  stop rule.
 
 | | Value | As of | Source |
 |---|---|---|---|
@@ -25,8 +23,8 @@ E1 has not run for three days.
 | Six-solvers / 30 d | **86 of 261** | 2026-12-06 | D2 W50 #591 |
 | Active paying subscribers | 6, $87.58 MRR (one asked to cancel) | 2026-12-06 | D2 W50, E1 |
 | Trials in flight | 3: annual to 12-10 14:32; annual and monthly to 12-12 | 2026-12-06 | E1 |
-| Days left | **61** (day 29 of 90) | | |
-| Next checkpoint | **2026-12-10: 4**: 3 in hand, one charge away | | objectives.md |
+| Days left | **60** (day 30 of 90) | | |
+| Checkpoint | **2026-12-10: 4**: 3 in hand, one charge away; read after 14:32 UTC | | objectives.md |
 
 ### The gap
 
@@ -204,6 +202,9 @@ a read date. G0 closes a bet only on its read.
   The founder's Stripe cancellation has under 32 hours left. Activation is
   now on a calendar (12-11, 12-18). That is the first time the short factor
   has dated work against it.
+- **2026-12-10.** Day 30. Two quiet money days in a row. The assistant
+  door is growing, and it carries a stale price from a founder-owned post.
+  E1's silence is now the orchestrator's problem, not a G0 row.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -230,6 +231,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-07 | 2 (+1 uncounted) | 81 (12-03) | money: the 12-10 charge; the Stripe cancellation before 12-11 | 3 | 2 of 3 (note sent, retry read) | `2026-12-08.md` |
 | 2026-12-08 | 3 | 86 (12-06) | volume: half the builder tokens on activation (D2 opt 1); money: the 12-10 charge | 4 | unreadable (no E1 run since 12-06) | `2026-12-09.md` |
 | 2026-12-09 | 3 | 86 (12-06) | money: the 12-10 charge; volume: firstRunBannerRun 12-11 | 3 | 1 of 2 readable done (activation row) | `2026-12-10.md` |
+| 2026-12-10 | 3 | 86 (12-06) | money: the 14:32 charge; L2: the $19 dev.to line | 4 | 0 of 2 readable (E1 silent, cancel unreadable) | `2026-12-11.md` |
 
 ## Weekly
 
