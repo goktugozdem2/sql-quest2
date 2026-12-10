@@ -2779,6 +2779,60 @@ of the verifier and must never be rounded to `FLAT`.
   in the card and "Ultra" in place of "subscription" each failed their test
   by name.
 
+### the Wise dialect FAQ names Wise's own warehouse, and says no test is sourced to it (C5)
+
+- **Claimed** 2026-12-10 · **Shipped** on merge (static page, one FAQ answer in JSON-LD and visible text; no flag, no app change) · **Read** 2027-01-07 (28 d) and 2027-02-04 (56 d).
+- **Change** `/wise-sql-interview/`'s FAQ "What SQL dialect should I practice
+  for Wise?" said "We have no source for what Wise runs internally". R1's
+  dated count of 2026-12-06 (`docs/reads/companies/wise-postings-2026-12-06.md`)
+  settled it: 3 of the 41 data and analytics postings open on wise.jobs say
+  "our warehouse is Snowflake", and none names BigQuery, Redshift or
+  PostgreSQL. The answer now says that, says no source puts the case study
+  or any SQL test in Snowflake SQL, and gives the one date spelling and the
+  QUALIFY difference from the app's own dialect table
+  (`src/utils/dialect-notes.js`). It drops "date logic transfers unchanged",
+  which the same table contradicts. Nothing else on the page moves.
+- **Why this one:** pick order. (a) `customer-voice-2026-12-06.md` holds no
+  open company-page request. (b) `competitors-2026-12-07.md` routes no open
+  item to C5 (S1 is C2's, S5 B4's). Then the open R1 money-page items in
+  BACKLOG: Monzo's (11-30) wait because the page changed 12-07 (#593);
+  Revolut is under C1's no-change watch to the 12-17 / 12-18 reads; Capital
+  One changed 12-10 (#646); Amazon, Stripe and Snowflake changed 12-08 /
+  12-09. Wise's dialect FAQ is the one open, page-ready, first-party item
+  on an unchanged money page. Amazon's twin fix shipped 12-08 (#618).
+- **Not shipped, and why:** a sourced "Warehouse" row in the format box.
+  `tests/wise-sourced.test.js` binds every Wise source to the dossier and to
+  the 12-01 re-fetch; a posting source needs a dossier row and a re-read on
+  the day, and this cloud run's network refused wise.jobs (proxy 403,
+  2026-12-10). The FAQ cites the 12-06 read, four days old.
+- **Metric** `content_funnel`, page `wise-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window, and the
+  step it should move, landers who open the app (`app_opened` with
+  `arrivalSrc` `company-wise`) per lander.
+- **Baseline** the page's 28-day `content_funnel` row to 2026-12-09, read by
+  the laptop from the Monday/Thursday mail (cloud run, no production data;
+  per-page numbers never go in the repo).
+- **Target** honesty first: app opens per lander within ±30% of baseline at
+  28 d, and `trial_or_purchase` per 1,000 landers not below baseline at
+  56 d. The page's job for a Wise candidate is to answer the Snowflake
+  question truthfully and send them to question 1.
+- **Falsification, written now:** app opens per lander down ≥ 30% at ≥ 100
+  landers → the answer reads as "go learn Snowflake elsewhere"; cut it to
+  the postings sentence and the no-source sentence. Under 50 landers at
+  28 d → noise, read at 56 d. A Wise-sourced report that the SQL test runs
+  on Snowflake would make the no-source sentence false: rewrite it the day
+  R1 records one.
+- **Confound, stated:** none on this page from C5 in the window. The open →
+  first-run A/Bs, the free-quota holdout and the tournament meet the same
+  people: split by arms. Google may re-read the FAQ JSON-LD on its own
+  schedule; FAQ rich results are not the target.
+- **Guard** `tests/wise-dialect-faq.test.js`: the counts come from the read
+  file, JSON-LD equals visible text (src and public), the no-source
+  sentence is present and is the only one tying Snowflake to a test, round
+  or case, the date spelling equals the dialect table's cells. Breaks
+  caught: the visible count changed to "13 of the 41" (2 tests failed by
+  name); the dialect table's Snowflake month cell changed (4 failed).
+
 ### a founder-led live mock — would people pay for it? (asked by hand)
 
 - **Claimed** 2026-11-22 · **Shipped** as 3 Gmail drafts, written by E1 at
