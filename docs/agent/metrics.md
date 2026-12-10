@@ -4587,6 +4587,35 @@ same `aid` within 1 hour. Baseline **19.1%** (247 / 1,290, 2026-10-08 →
 words name question 1 — read the click rate per page from that date only.
 Guardrail: company arrivals' first-solve rate (27% baseline).
 
+## `trial_notice`
+
+Nobody is charged by surprise (2026-12-10, after an annual trial converted to
+$99 for someone who had opened "Manage subscription" on day one; the only
+notice she had was two emails the founder wrote by hand — nothing automatic
+existed, so a week the founder could not write would have meant no notice). The stripe-webhook sends three transactional emails,
+logged in `email_events` with `meta->>subscription_id`
+(supabase/functions/stripe-webhook/trial-email.ts):
+`trial_started` (at the trial's checkout), `trial_ending` (on Stripe's
+`customer.subscription.trial_will_end`, three days before the charge, only
+to a trial still set to charge), `trial_cancelled` (when a trialing
+subscription is set to cancel). `not_sent` rows carry `why`
+(`no_address` | `no_key` | `missing_facts`); `send_failed` is Resend refusing.
+
+1. **Coverage** — of `pro_trial_started` (`reason='stripe_webhook'`) from the
+   deploy date, the share with a `trial_started` `sent` row for the same
+   subscription id. Target 100%; every miss is read by hand.
+2. **Reminder coverage** — of trials whose `trial_end` has passed and that
+   were not cancelled, the share with a `trial_ending` `sent` row. Below 100%
+   after the deploy usually means the Stripe endpoint is not subscribed to
+   `customer.subscription.trial_will_end` (dashboard).
+3. **Guardrail: surprise** — of `pro_purchase_completed {after_trial: true}`,
+   the share followed within 30 days by `pro_refunded` or a dispute. The 7-day
+   trial's own rule stands: one dispute from a trial conversion turns
+   `checkoutTrial` off the same day.
+
+Before the deploy there are no rows at all (0 trial emails in the 60 days to
+2026-12-10, across 14 Stripe trials) — read from the deploy date only.
+
 ## `landing_to_trial`
 
 Per page, from 2026-11-22 (C5). The number C5 is judged by: trials and
