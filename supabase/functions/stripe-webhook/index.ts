@@ -76,6 +76,23 @@ async function logProEvent(event: string, username: string | null, reason: strin
   }
 }
 
+// After the reply (2026-12-10): this endpoint already answers in up to ~7 s
+// on a slow event, and a reply Stripe gives up waiting for is redelivered —
+// on the pending-checkout path that writes its rows twice. Email is never
+// worth that, so the trial emails run after the response through the edge
+// runtime's waitUntil; where it does not exist (a test harness, a local
+// run) they are awaited as before. A failure inside is logged by the task
+// itself and can never touch the reply.
+function afterReply(task: () => Promise<unknown>): Promise<void> {
+  const run = () => task().catch((err) => console.error("[stripe-webhook] after-reply task failed:", err));
+  const rt = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+  if (rt && typeof rt.waitUntil === "function") {
+    rt.waitUntil(run());
+    return Promise.resolve();
+  }
+  return run().then(() => undefined);
+}
+
 // The trial emails (./trial-email.ts, 2026-12-10): confirmation at the start,
 // a reminder three days before the charge, a "you won't be charged" note on
 // cancel. One send per subscription per template, keyed in email_events
@@ -582,7 +599,7 @@ serve(async (req) => {
             stripe_subscription_id: subscriptionId,
             pending: true,
           });
-          await trialStartedMail(username || null, null);
+          await afterReply(() => trialStartedMail(username || null, null));
           return new Response("User not found, trial stored for later", { status: 200 });
         }
         await logProEvent("pro_purchase_pending", username || null, "stripe_webhook", {
@@ -645,7 +662,8 @@ serve(async (req) => {
           recovered_from: recoveredFrom,
           stripe_subscription_id: subscriptionId,
         });
-        await trialStartedMail(userRecord.username, (userRecord.email as string) || (userData.email as string) || null);
+        const startRowEmail = (userRecord.email as string) || (userData.email as string) || null;
+        await afterReply(() => trialStartedMail(userRecord.username, startRowEmail));
         return new Response("Trial started", { status: 200 });
       }
 
@@ -1200,16 +1218,19 @@ serve(async (req) => {
       }
       const customerId = subscription.customer as string;
       const subscriber = await resolveSubscriber(customerId, subscription, subscription.id);
-      const cust = await readCustomer(customerId);
-      await sendTrialEmail({
-        template: "trial_ending",
-        subscription,
-        subscriptionId: subscription.id,
-        username: subscriber.username,
-        toEmail: cust.email || rowEmail(subscriber.row),
-        name: cust.name,
-        planType: subscriber.row?.data?.proType || null,
-        trialEndIso: new Date(subscription.trial_end * 1000).toISOString(),
+      const reminderEndIso = new Date(subscription.trial_end * 1000).toISOString();
+      await afterReply(async () => {
+        const cust = await readCustomer(customerId);
+        await sendTrialEmail({
+          template: "trial_ending",
+          subscription,
+          subscriptionId: subscription.id,
+          username: subscriber.username,
+          toEmail: cust.email || rowEmail(subscriber.row),
+          name: cust.name,
+          planType: subscriber.row?.data?.proType || null,
+          trialEndIso: reminderEndIso,
+        });
       });
       return new Response("Trial reminder handled", { status: 200 });
     }
@@ -1359,16 +1380,18 @@ serve(async (req) => {
         );
         console.log(`${subscription.cancel_at_period_end ? "⚠️ Trial cancellation scheduled" : "↩️ Trial cancellation undone"} for ${userRecord?.username || customerId}`);
         if (flipped && subscription.cancel_at_period_end) {
-          const cust = await readCustomer(customerId);
-          await sendTrialEmail({
-            template: "trial_cancelled",
-            subscription,
-            subscriptionId: subscription.id,
-            username: subscriber.username,
-            toEmail: cust.email || rowEmail(userRecord),
-            name: cust.name,
-            planType: userData?.proType || null,
-            trialEndIso: subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null,
+          await afterReply(async () => {
+            const cust = await readCustomer(customerId);
+            await sendTrialEmail({
+              template: "trial_cancelled",
+              subscription,
+              subscriptionId: subscription.id,
+              username: subscriber.username,
+              toEmail: cust.email || rowEmail(userRecord),
+              name: cust.name,
+              planType: userData?.proType || null,
+              trialEndIso: subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null,
+            });
           });
         }
         return new Response("Trial update recorded", { status: 200 });
@@ -1473,16 +1496,20 @@ serve(async (req) => {
           // Not for a trial that simply reached its end, nor for non-payment;
           // the dedupe skips it after a scheduled cancel already sent one.
           if (!endedForNonPayment && endedAt && subscription.trial_end && endedAt < subscription.trial_end - 3600) {
-            const cust = await readCustomer(customerId);
-            await sendTrialEmail({
-              template: "trial_cancelled",
-              subscription,
-              subscriptionId: subscription.id,
-              username: userRecord.username,
-              toEmail: cust.email || rowEmail(userRecord),
-              name: cust.name,
-              planType: userData.proType || null,
-              trialEndIso: trialEndIso,
+            const endedRow = userRecord;
+            const endedPlan = userData.proType || null;
+            await afterReply(async () => {
+              const cust = await readCustomer(customerId);
+              await sendTrialEmail({
+                template: "trial_cancelled",
+                subscription,
+                subscriptionId: subscription.id,
+                username: endedRow.username,
+                toEmail: cust.email || rowEmail(endedRow),
+                name: cust.name,
+                planType: endedPlan,
+                trialEndIso: trialEndIso,
+              });
             });
           }
           return new Response("Trial cancelled", { status: 200 });
