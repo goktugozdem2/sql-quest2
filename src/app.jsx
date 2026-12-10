@@ -58,6 +58,7 @@ import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-pr
 import { trialEndingLine } from './utils/trial-ending.js';
 import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
+import { requestPortalUrl, launchPortal, readBillingReturn, stripBillingParam } from './utils/billing-portal.js';
 import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, clearPendingPilot, pilotAction, redeemPilotCode, isFinalPilotResult, pilotResultLine } from './utils/pilot-code.js';
 import { createSubmitGate } from './utils/submit-gate.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
@@ -18253,18 +18254,37 @@ CRITICAL RULES:
   // Customer Portal (or the support mailbox until that link is configured,
   // see STRIPE_CUSTOMER_PORTAL_URL) and record the intent, so demand for a
   // self-serve door is measurable.
-  const openManageSubscription = (intent = 'manage') => {
-    writeProEvent('manage_subscription_clicked', 'subscription', {
-      intent,
-      proType: proType || null,
-      autoRenew: !!proAutoRenew,
-      portal: !!STRIPE_CUSTOMER_PORTAL_URL,
-    });
+  //
+  // One click (2026-12-10): a trial customer pressed Cancel a minute in, met
+  // the portal LOGIN link (email + emailed code), never got through, and was
+  // charged $99 on day 7. A signed-in account now gets a portal SESSION from
+  // supabase/functions/billing-portal (for a cancel, Stripe's own cancel flow
+  // on the subscription). The blank tab opens inside the click (popup
+  // blockers); any failure or 6 s sends it to STRIPE_CUSTOMER_PORTAL_URL, the
+  // old door (src/utils/billing-portal.js, launchPortal).
+  const openManageSubscription = (intent = 'manage', surface = null) => {
     const href = getManageSubscriptionHref(currentUser, proType, intent);
-    try {
-      if (href.startsWith('mailto:')) window.location.href = href;
-      else window.open(href, '_blank', 'noopener');
-    } catch (_) {}
+    const token = currentUser && !isGuestUsername(currentUser) && href === STRIPE_CUSTOMER_PORTAL_URL ? sessionTokenFor(currentUser) : null;
+    const meta = { intent, proType: proType || null, autoRenew: !!proAutoRenew, portal: !!STRIPE_CUSTOMER_PORTAL_URL, surface };
+    writeProEvent('manage_subscription_clicked', 'subscription', { ...meta, via: token ? 'session' : 'login_link' });
+    if (!token) {
+      try {
+        if (href.startsWith('mailto:')) window.location.href = href;
+        else window.open(href, '_blank', 'noopener');
+      } catch (_) {}
+      writeProEvent('manage_subscription_opened', 'subscription', { ...meta, via: 'login_link', error: isGuestUsername(currentUser) ? 'guest' : 'no_session' });
+      return;
+    }
+    const username = currentUser;
+    launchPortal({
+      openTab: () => window.open('', '_blank'),
+      navigateSelf: (url) => { window.location.href = url; },
+      fallbackUrl: STRIPE_CUSTOMER_PORTAL_URL,
+      request: () => requestPortalUrl({
+        fetchImpl: window.fetch.bind(window), endpoint: `${window.SUPABASE_URL}/functions/v1/billing-portal`,
+        anonKey: window.SUPABASE_ANON_KEY, username, token, intent,
+      }),
+    }).then((r) => writeProEvent('manage_subscription_opened', 'subscription', { ...meta, via: r.via, error: r.error, tab: r.tab }), () => {});
   };
   const cancelProSubscription = () => openManageSubscription('cancel');
   
@@ -26667,7 +26687,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     user: currentUser, trialEnd: stripeTrialEnd, plan: proType, autoRenew: proAutoRenew, prices: planPrices(priceRegion),
     attempts: challengeAttempts, solved: solvedChallenges, bank: challenges, order: SQL_ROADMAP_CHALLENGE_ORDER,
     company: prepTarget?.company || null, companyMap: window.challengeCompanies || {}, mocks: mockInterviews,
-    manageHref: getManageSubscriptionHref(currentUser, proType), track: trackActivationEvent,
+    manageHref: getManageSubscriptionHref(currentUser, proType), onManage: () => openManageSubscription('manage', 'trial_start'), track: trackActivationEvent,
     refresh: bumpTrialStart,
     open: (ch) => { setActiveTab('quests'); setPracticeSubTab('challenges'); setTimeout(() => openChallenge(ch), 50); },
   }) : null;
@@ -26957,6 +26977,20 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   // breadcrumb's time when the account came back already Pro.
   const proWelcomeReturnRef = useRef(false);
   const proWelcomeMarkerAtRef = useRef(null);
+  // Back from the Stripe portal (2026-12-10): billing-portal's sessions return
+  // to ?billing=returned, its cancel flow to ?billing=cancelled. Recorded once
+  // per load (metric cancel_path), after the session loads so the row carries
+  // the username, then taken off the URL. Stripe's own pro_trial_cancelled /
+  // pro_subscription_cancelled stay the truth of whether anything was cancelled.
+  const billingReturnRef = useRef(typeof window === 'undefined' ? null : readBillingReturn(window.location.search));
+  useEffect(() => {
+    if (!billingReturnRef.current || isSessionLoading) return;
+    const result = billingReturnRef.current;
+    billingReturnRef.current = null;
+    writeProEvent('manage_subscription_returned', 'subscription', { result, proType: proType || null, autoRenew: !!proAutoRenew });
+    try { window.history.replaceState({}, document.title, window.location.pathname + stripBillingParam(window.location.search) + window.location.hash); } catch (_) { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSessionLoading]);
   const pendingPaymentSuccessRef = useRef((() => {
     if (typeof window === 'undefined') return false;
     try { return new URLSearchParams(window.location.search).get('payment') === 'success'; } catch (_) { return false; }
@@ -35661,7 +35695,7 @@ RULES:
               target="_blank"
               rel="noopener noreferrer"
               data-testid="trial-ending-manage"
-              onClick={() => trackActivationEvent('trial_day5_manage_clicked', { plan: proType || null, hoursLeft: trialEnding.hoursLeft })}
+              onClick={(e) => { trackActivationEvent('trial_day5_manage_clicked', { plan: proType || null, hoursLeft: trialEnding.hoursLeft }); e.preventDefault(); openManageSubscription('manage', 'trial_ending'); }}
               className="ml-auto text-xs font-bold underline"
               style={{ color: '#C4B5FD' }}
             >

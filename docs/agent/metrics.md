@@ -7463,3 +7463,78 @@ workspace's monthly budget; above it the flag goes off the same day.
 no server table of results to count — count events. `not_a_profile` gives
 the quota back once a month per account; a second one counts.
 
+
+## `cancel_path`
+
+**Does a press on Cancel / Manage reach Stripe, and does a cancel get
+done?** Defined 2026-12-10 in the PR that builds the one-click door
+(`supabase/functions/billing-portal`, `src/utils/billing-portal.js`), before
+any data. Why: a trial customer pressed Cancel a minute after starting, met
+the portal's LOGIN link (email, then an emailed code), never got through,
+and was charged $99 on day 7. Stripe recorded nothing, and neither did we:
+the old path logged the click and no outcome.
+
+Events (`reason='subscription'`, src/app.jsx `openManageSubscription`):
+- `manage_subscription_clicked {intent, surface, via}` — written in the
+  click, before the outcome. `via` is the path **attempted**: `session` for
+  a signed-in registered account with a session token, `login_link`
+  otherwise (a guest, no token). `surface` is `trial_ending` / `trial_start`
+  for the two trial lines, null for the profile buttons. Born 2026-09-03;
+  `via` and `surface` from this PR.
+- `manage_subscription_opened {intent, via, error, tab}` — when the tab was
+  sent somewhere. `via = 'session'`: a portal session from billing-portal
+  (for `intent = 'cancel'`, Stripe's cancel flow on the subscription).
+  `via = 'login_link'`: the fallback, with `error` saying why (`guest`,
+  `no_session`, `no_customer`, `session_required`, `unavailable`,
+  `timeout` (6 s), `network`, `bad_url`, `http_<n>` — `http_404` with no
+  body means the function is not deployed). `tab: false` means the popup
+  was blocked and the app page itself went to Stripe.
+- `manage_subscription_returned {result}` — the person came back to
+  `/app/?billing=cancelled` (the cancel flow completed) or
+  `?billing=returned` (they left the portal by its back link). Only a
+  session can produce it; the login link has no return URL.
+
+**The truth is Stripe's:** `pro_trial_cancelled` / `pro_subscription_cancelled
+{scheduled: true}` from stripe-webhook (`reason='stripe_webhook'`, the
+`matched_by` rule above). `returned {cancelled}` is the person seeing it
+done; the webhook row is it being done.
+
+**Primary — reach:** of registered (non-guest) `manage_subscription_opened`
+rows after the function is deployed, the share with `via = 'session'`.
+**Secondary — done:** of people with `manage_subscription_clicked {intent:
+'cancel'}`, the share with a `pro_trial_cancelled` or
+`pro_subscription_cancelled {scheduled: true}` row within 1 hour (by
+username).
+
+```sql
+-- reach: where the opened tabs went (registered accounts only)
+SELECT ((metadata #>> '{}')::jsonb)->>'intent' AS intent,
+       ((metadata #>> '{}')::jsonb)->>'via'    AS via,
+       ((metadata #>> '{}')::jsonb)->>'error'  AS error,
+       count(*) AS opens, count(DISTINCT username) AS people
+FROM pro_events
+WHERE event = 'manage_subscription_opened' AND username NOT LIKE 'guest%'
+  AND created_at >= :since AND <shared filters>
+GROUP BY 1, 2, 3 ORDER BY 1, 2, 3;
+
+-- done: cancel clicks followed by Stripe's cancellation within 1 hour
+SELECT c.username, c.created_at AS clicked_at,
+       ((c.metadata #>> '{}')::jsonb)->>'via' AS via,
+       min(s.created_at) AS stripe_cancelled_at
+FROM pro_events c
+LEFT JOIN pro_events s
+  ON s.username = c.username AND s.reason = 'stripe_webhook'
+ AND (s.event = 'pro_trial_cancelled'
+      OR (s.event = 'pro_subscription_cancelled' AND ((s.metadata #>> '{}')::jsonb)->>'scheduled' = 'true'))
+ AND s.created_at BETWEEN c.created_at AND c.created_at + interval '1 hour'
+WHERE c.event = 'manage_subscription_clicked'
+  AND ((c.metadata #>> '{}')::jsonb)->>'intent' = 'cancel'
+  AND c.created_at >= :since
+GROUP BY 1, 2, 3 ORDER BY 2;
+```
+
+**Traps.** n is a handful a month: read rows, not rates, until 20+. A
+`login_link` row with `error = 'no_customer'` is a paying person whose
+account row does not hold the Stripe customer (bought as a guest and signed
+in to an older account) — a fix by hand, not noise. Before the deploy every
+registered row is `login_link` / `http_404`; read from the deploy date.
