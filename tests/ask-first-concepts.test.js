@@ -33,17 +33,28 @@ describe('ask-first concept questions, w137-w141', () => {
   it('the right answer is a question about the data, never about tooling, naming, format or speed', () => {
     expect(right(Q[0])).toMatch(/same project twice/);
     expect(right(Q[1])).toMatch(/active.*no assignment/);
-    expect(right(Q[2])).toMatch(/unique/);
-    expect(right(Q[3])).toMatch(/same.*latest timestamp|share the latest timestamp/);
+    expect(right(Q[2])).toMatch(/unique in payroll_feed/);
+    expect(right(Q[3])).toMatch(/tie/);
     expect(right(Q[4])).toMatch(/refunds/);
-    for (const q of Q) expect(right(q)).not.toMatch(/CTE|alias|faster|slow|chart|round|window function|NOT EXISTS|GROUP BY two/i);
+    for (const q of Q) expect(right(q)).not.toMatch(/CTE|alias|faster|slow|chart|round|window function|NOT EXISTS|decimals|sorted/i);
   });
   it('the right option sits in more than two positions (no answer-position pattern)', () => {
     expect(new Set(Q.map(q => q.correct)).size).toBeGreaterThan(2);
   });
+  it('the right option is not always the longest (review of #655: "pick the longest" answered the set)', () => {
+    const longest = q => q.options.reduce((b, o, i) => (o.length > q.options[b].length ? i : b), 0);
+    expect(Q.filter(q => longest(q) === q.correct).length).toBeLessThan(3);
+  });
+  it('each question has one plausible data question as a distractor, not only tooling strawmen', () => {
+    for (const q of Q) {
+      const dataDistractors = q.options.filter((o, i) => i !== q.correct && /\b(project|people|person|customers?|merchants?|zero|ended|several)\b/i.test(o) && !/alias|CTE|column called/i.test(o));
+      expect(dataDistractors.length, q.id).toBeGreaterThan(0);
+    }
+  });
   it('each explanation says what the answer changes in the query', () => {
     expect(Q[0].explain).toMatch(/COUNT\(DISTINCT project_id\)/);
     expect(Q[2].explain).toMatch(/HAVING COUNT\(\*\) > 1/);
+    expect(Q[2].explain).toMatch(/the side you SUM/);
     expect(Q[3].explain).toMatch(/ROW_NUMBER\(\).*tie-breaker/);
     for (const q of Q) expect(q.explain.length).toBeGreaterThan(80);
   });

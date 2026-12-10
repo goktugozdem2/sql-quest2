@@ -1412,7 +1412,7 @@ window.publicDatasetsData = {
           [2,"Omar Haddad",8167,"2024-11"],
           [3,"Lena Fischer",5333,"2024-11"],
           [4,"Tom Baker",6750,"2024-11"],
-          [5,"Priya Nair",7333,"2024-11"],
+          [5,"Priya Nair",7667,"2024-11"],
           [6,"Jonas Weber",9583,"2024-11"],
           [7,"Sara Rossi",7667,"2024-11"],
           [8,"Ken Ito",5833,"2024-11"],

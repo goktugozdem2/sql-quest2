@@ -62,9 +62,10 @@ describe('376 step 1: find the resent rows', () => {
     expect(r.columns).toEqual(['staff_id', 'copies']);
     expect(r.rows).toEqual([[3, 2], [7, 2], [12, 2]]);
   });
-  it('the extras match 376\'s own fan-out: 24 joined rows, 19 expected', () => {
-    const [[joined, expected, extra]] = exec(anchor.solution).rows;
-    expect([joined, expected, extra]).toEqual([24, 19, 5]);
+  it('step 1 explains 376: the copies beyond the first, times each person\'s assignment rows, are 376\'s extra rows', () => {
+    const [[, , extra]] = exec(anchor.solution).rows;
+    const fromStep = exec(`SELECT SUM((d.copies - 1) * (SELECT COUNT(*) FROM assignments a WHERE a.staff_id = d.staff_id)) FROM (${S1.reference}) d`).rows[0][0];
+    expect(fromStep).toBe(extra);
   });
   it('a COUNT without HAVING (every staff_id) is not accepted', () => {
     expect(grade(S1, 'SELECT staff_id, COUNT(*) AS copies FROM payroll_feed GROUP BY staff_id ORDER BY staff_id').correct).toBe(false);
@@ -76,7 +77,7 @@ describe('376 step 2: the bill, one full row per person', () => {
     const r = exec(S2.reference);
     expect(r.columns).toEqual(['project_name', 'monthly_cost']);
     expect(r.rows).toEqual([
-      ['Warehouse Migration', 32750],
+      ['Warehouse Migration', 33084],
       ['Billing Revamp', 20250],
       ['Partner Portal', 19666],
       ['Pricing Dashboard', 19500],
@@ -87,7 +88,7 @@ describe('376 step 2: the bill, one full row per person', () => {
   });
   it('trap 1, the raw join (resent rows paid twice), fails the grader', () => {
     const sql = COST('payroll_feed');
-    expect(exec(sql).rows[0]).toEqual(['Warehouse Migration', 40417]);
+    expect(exec(sql).rows[0]).toEqual(['Warehouse Migration', 40751]);
     expect(grade(S2, sql).correct).toBe(false);
   });
   it('trap 2, the feed de-duplicated but two roles on one project left in, fails the grader', () => {
@@ -95,13 +96,34 @@ describe('376 step 2: the bill, one full row per person', () => {
     expect(exec(sql).rows.find(r => r[0] === 'Pricing Dashboard')).toEqual(['Pricing Dashboard', 24833]);
     expect(grade(S2, sql).correct).toBe(false);
   });
+  it('trap 3, SUM(DISTINCT monthly_pay) over the raw join, fails the grader: two people on Warehouse Migration share a pay', () => {
+    const sql = "SELECT pr.project_name, SUM(DISTINCT p.monthly_pay) AS monthly_cost FROM assignments a JOIN payroll_feed p ON p.staff_id = a.staff_id JOIN projects pr ON pr.project_id = a.project_id GROUP BY pr.project_id, pr.project_name ORDER BY monthly_cost DESC, pr.project_name";
+    const pays = exec("SELECT staff_id, monthly_pay FROM payroll_feed WHERE staff_id IN (5, 7) GROUP BY staff_id").rows;
+    expect(pays).toEqual([[5, 7667], [7, 7667]]);
+    expect(grade(S2, sql).correct).toBe(false);
+  });
+  it('a filter to active projects only is rejected, and the ask says ended projects are in', () => {
+    expect(S2.ask).toMatch(/including ended ones/);
+    expect(S2.ask_tr).toMatch(/bitmiş projeler dahil/);
+    const sql = S2.reference.replace('GROUP BY', 'WHERE pr.is_active = 1 GROUP BY');
+    expect(exec(sql).rows).toHaveLength(4);
+    expect(grade(S2, sql).correct).toBe(false);
+  });
+  it('the step names the projects table, which 376 itself does not list', () => {
+    expect(anchor.tables).toEqual(['assignments', 'payroll_feed']);
+    expect(S2.ask).toMatch(/projects \(project_id, project_name/);
+    expect(S2.ask_tr).toMatch(/projects \(project_id, project_name/);
+  });
+  it('the done line never puts a window function in WHERE (w136): rn is computed in a subquery', () => {
+    expect(S2.done).toMatch(/AS rn in a subquery, then rn = 1 outside it/);
+    expect(S2.done).not.toMatch(/OVER \([^)]*\) = 1/);
+  });
   it('a DISTINCT over the full feed row plus de-duplicated assignments is accepted (the resent rows are identical)', () => {
     const sql = COST('(SELECT DISTINCT staff_id, monthly_pay FROM payroll_feed)', '(SELECT DISTINCT staff_id, project_id FROM assignments)');
     expect(grade(S2, sql).correct).toBe(true);
   });
   it('the reference keeps a full row with ROW_NUMBER, the pattern 378 teaches', () => {
     expect(S2.reference).toMatch(/ROW_NUMBER\(\) OVER \(PARTITION BY staff_id/);
-    expect(S2.done).toContain('ROW_NUMBER() OVER (PARTITION BY staff_id) = 1');
   });
 });
 
