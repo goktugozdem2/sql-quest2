@@ -8138,15 +8138,19 @@ that needs its own path — the current rule is written down in the handler.
   until the function answers: every failure, a 404 included, opens the old
   login link) · the server half when the founder runs `supabase functions
   deploy billing-portal --no-verify-jwt` · **Read** 2027-01-10.
-- **Change** "Cancel or change subscription", the profile's "Manage
-  subscription" and the two trial lines' "Manage plan" / "Manage
-  subscription" no longer open Stripe's no-code portal LOGIN link (email,
-  then an emailed code). For a signed-in registered account the app opens a
-  blank tab inside the click, asks `billing-portal` (session token checked
-  against `account_sessions`, the Stripe customer read from the row) for a
-  portal session — for a cancel, Stripe's `subscription_cancel` flow on the
-  newest trialing/active subscription not already ending — and sends the
-  tab there. Any refusal, a non-`billing.stripe.com` URL or 6 s without an
+- **Change** The Pro panel's one "Cancel or change subscription" button
+  becomes two: "Cancel subscription" (intent `cancel`) and "Change plan or
+  card" (intent `manage`). They, the profile's "Manage subscription" (now
+  `manage`, never `cancel`) and the two trial lines' "Manage plan" /
+  "Manage subscription" no longer open Stripe's no-code portal LOGIN link
+  (email, then an emailed code). For a signed-in registered account the app
+  opens a blank tab inside the click, asks `billing-portal` (session token
+  checked against `account_sessions`, the Stripe customer read from the
+  row) for a portal session — for a cancel, Stripe's `subscription_cancel`
+  flow on the one trialing/active subscription not already ending (several
+  → the plain portal, which lists them); for manage, the portal home — and
+  sends the tab there. A second click while the first is opening is
+  dropped; a blank tab closed while waiting is left alone. Any refusal, a non-`billing.stripe.com` URL or 6 s without an
   answer sends the same tab to the login link. Guests keep the login link.
   New events `manage_subscription_opened {via, error}` and
   `manage_subscription_returned {result}`; `manage_subscription_clicked`

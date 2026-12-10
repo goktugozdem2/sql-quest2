@@ -55,19 +55,28 @@ export function isCustomerId(v: unknown): v is string {
 }
 
 // The subscription a cancel is about: trialing or active, not already set to
-// end (cancel_at_period_end, or a cancel_at date), newest first. null when
-// there is none — the caller then opens the plain portal.
+// end (cancel_at_period_end, or a cancel_at date). Exactly one → its id.
+// None → `none`, more than one → `multiple` (review of #665: guessing the
+// newest could cancel the wrong one); either way the caller opens the plain
+// portal, which lists them all.
 export type SubLike = { id?: unknown; status?: unknown; created?: unknown; cancel_at_period_end?: unknown; cancel_at?: unknown };
-export function pickCancellableSubscription(subs: SubLike[] | null | undefined): string | null {
-  const list = (Array.isArray(subs) ? subs : []).filter((s) =>
+export function pickCancellable(subs: SubLike[] | null | undefined): { id: string } | { id: null; reason: "none" | "multiple" } {
+  const list = cancellableSubs(subs);
+  if (list.length === 0) return { id: null, reason: "none" };
+  if (list.length > 1) return { id: null, reason: "multiple" };
+  return { id: list[0].id as string };
+}
+function cancellableSubs(subs: SubLike[] | null | undefined): SubLike[] {
+  return (Array.isArray(subs) ? subs : []).filter((s) =>
     s && typeof s.id === "string" && s.id.startsWith("sub_")
     && (s.status === "trialing" || s.status === "active")
     && s.cancel_at_period_end !== true
     && (s.cancel_at === null || s.cancel_at === undefined)
   );
-  if (list.length === 0) return null;
-  list.sort((a, b) => (Number(b.created) || 0) - (Number(a.created) || 0));
-  return list[0].id as string;
+}
+// The id alone (null for none or several), for callers that need no reason.
+export function pickCancellableSubscription(subs: SubLike[] | null | undefined): string | null {
+  return pickCancellable(subs).id;
 }
 
 // The parameters for stripe.billingPortal.sessions.create. With a

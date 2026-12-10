@@ -10,6 +10,9 @@
 // door is never worse than it was. Import-free; tests/billing-portal.test.js.
 
 export const BILLING_PORTAL_TIMEOUT_MS = 6000;
+// A second click inside this window is dropped before window.open (app.jsx
+// reads it through checkoutInFlight); longer than the timeout above.
+export const PORTAL_REENTRY_MS = 7000;
 
 // Only the headers on billing-portal's Access-Control-Allow-Headers (a header
 // outside it drops every browser call at the preflight; the test binds them).
@@ -66,6 +69,8 @@ export async function requestPortalUrl({ fetchImpl, endpoint, anonKey, username,
 // (or, with no tab, this page) is on its way:
 //   via 'session'    — a portal session URL from the function;
 //   via 'login_link' — the fallback.
+// If the person closed the blank tab while waiting, nothing navigates — not
+// the tab, not this page (error 'tab_closed').
 export async function launchPortal({ openTab, navigateSelf, request, fallbackUrl }) {
   let tab = null;
   try { tab = openTab() || null; } catch { tab = null; }
@@ -76,6 +81,7 @@ export async function launchPortal({ openTab, navigateSelf, request, fallbackUrl
   let res;
   try { res = await request(); } catch { res = { ok: false, error: 'network' }; }
   const ok = !!(res && res.ok && isBillingPortalUrl(res.url));
+  if (tab && tab.closed) return { via: ok ? 'session' : 'login_link', error: 'tab_closed', tab: true };
   const target = ok ? res.url : fallbackUrl;
   const go = (url) => {
     if (tab) { try { tab.location.href = url; return; } catch { /* fall through */ } }

@@ -6,8 +6,8 @@
 // customer pressed Cancel a minute after starting, never got through, and
 // was charged $99 on day 7. This answers a signed-in account with a portal
 // SESSION URL for its own Stripe customer — for intent `cancel`, Stripe's
-// `subscription_cancel` flow on the newest trialing/active subscription that
-// is not already ending. Pure half: ./portal.ts (tests/billing-portal.test.js).
+// `subscription_cancel` flow on its one trialing/active subscription that
+// is not already ending (several → the plain portal, which lists them). Pure half: ./portal.ts (tests/billing-portal.test.js).
 //
 //   Body:    { username, token, intent: 'manage' | 'cancel' }
 //   Returns: { ok: true, url }            url is always https://billing.stripe.com/…
@@ -32,7 +32,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 import Stripe from "https://esm.sh/stripe@12.0.0?target=deno";
-import { httpStatusFor, isCustomerId, parsePortalRequest, pickCancellableSubscription, portalAnswer, portalSessionParams } from "./portal.ts";
+import { httpStatusFor, isCustomerId, parsePortalRequest, pickCancellable, portalAnswer, portalSessionParams } from "./portal.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
   apiVersion: "2023-10-16",
@@ -100,9 +100,12 @@ Deno.serve(async (req) => {
   let flow = "plain";
   if (intent === "cancel") {
     let subId: string | null = null;
+    let why = "list_failed";
     try {
       const subs = await stripe.subscriptions.list({ customer, status: "all", limit: 10 });
-      subId = pickCancellableSubscription((subs?.data || []) as any[]);
+      const pick = pickCancellable((subs?.data || []) as any[]);
+      subId = pick.id;
+      why = pick.id ? "" : pick.reason;
     } catch (e) {
       console.error("[billing-portal] subscriptions.list failed:", stripeErr(e));
     }
@@ -115,7 +118,8 @@ Deno.serve(async (req) => {
         console.error("[billing-portal] cancel flow refused, opening the plain portal:", stripeErr(e));
       }
     } else {
-      flow = "plain_no_cancellable";
+      // Several live subscriptions: the plain portal lists them all.
+      flow = why === "multiple" ? "plain_multiple" : why === "none" ? "plain_no_cancellable" : "plain_list_failed";
     }
   }
 

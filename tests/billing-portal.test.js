@@ -10,12 +10,12 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  parsePortalRequest, pickCancellableSubscription, portalSessionParams, isBillingPortalUrl as serverIsPortalUrl,
+  parsePortalRequest, pickCancellableSubscription, pickCancellable, portalSessionParams, isBillingPortalUrl as serverIsPortalUrl,
   portalAnswer, httpStatusFor, isCustomerId, RETURN_URL, CANCELLED_URL,
 } from '../supabase/functions/billing-portal/portal.ts';
 import {
   BILLING_PORTAL_HEADERS, billingPortalHeaders, isBillingPortalUrl as appIsPortalUrl, requestPortalUrl, launchPortal,
-  readBillingReturn, stripBillingParam, portalIntent,
+  readBillingReturn, stripBillingParam, portalIntent, PORTAL_REENTRY_MS, BILLING_PORTAL_TIMEOUT_MS,
 } from '../src/utils/billing-portal.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -61,9 +61,16 @@ describe('the request', () => {
 
 describe('the subscription the cancel flow opens on', () => {
   const sub = (id, status, created, extra = {}) => ({ id, status, created, cancel_at_period_end: false, cancel_at: null, ...extra });
-  it('the newest trialing or active one', () => {
-    expect(pickCancellableSubscription([sub('sub_old', 'active', 100), sub('sub_new', 'trialing', 200)])).toBe('sub_new');
-    expect(pickCancellableSubscription([sub('sub_a', 'active', 300), sub('sub_t', 'trialing', 200)])).toBe('sub_a');
+  it('the one trialing or active subscription', () => {
+    expect(pickCancellableSubscription([sub('sub_t', 'trialing', 200)])).toBe('sub_t');
+    expect(pickCancellable([sub('sub_a', 'active', 300), sub('sub_gone', 'canceled', 400)])).toEqual({ id: 'sub_a' });
+  });
+  it('several live subscriptions → no guess: the plain portal, which lists them all', () => {
+    expect(pickCancellable([sub('sub_old', 'active', 100), sub('sub_new', 'trialing', 200)])).toEqual({ id: null, reason: 'multiple' });
+    expect(pickCancellableSubscription([sub('sub_a', 'active', 300), sub('sub_t', 'trialing', 200)])).toBeNull();
+    expect(pickCancellable([sub('sub_ending', 'trialing', 500, { cancel_at_period_end: true })])).toEqual({ id: null, reason: 'none' });
+    expect(FN).toMatch(/why === "multiple" \? "plain_multiple"/);
+    expect(FN).toContain('const pick = pickCancellable(');
   });
   it('never one already ending, cancelled, past due or incomplete', () => {
     expect(pickCancellableSubscription([
@@ -89,7 +96,7 @@ describe('the subscription the cancel flow opens on', () => {
   });
   it('the function lists subscriptions with status all and falls back to the plain portal when the flow throws', () => {
     expect(FN).toContain('stripe.subscriptions.list({ customer, status: "all", limit: 10 })');
-    expect(FN).toContain('pickCancellableSubscription(');
+    expect(FN).toContain('pickCancellable(');
     expect(FN).toMatch(/portalSessionParams\(customer, subId\)[\s\S]*catch \(e\)[\s\S]*if \(!session\)[\s\S]*portalSessionParams\(customer, null\)/);
   });
 });
@@ -201,6 +208,15 @@ describe('the tab: the session URL, or the login link on any failure', () => {
       expect(r.error).toBeTruthy();
     }
   });
+  it('a tab the person closed while waiting: nothing navigates, not the tab, not this page', async () => {
+    for (const request of [async () => ({ ok: true, url: SESSION }), async () => ({ ok: false, error: 'timeout' })]) {
+      const tab = { ...fakeTab(), closed: true }; const self = [];
+      const r = await launchPortal({ openTab: () => tab, navigateSelf: (u) => self.push(u), fallbackUrl: LOGIN, request });
+      expect(tab.location.href).toBe('');
+      expect(self).toEqual([]);
+      expect(r).toMatchObject({ error: 'tab_closed', tab: true });
+    }
+  });
   it('a blocked tab navigates this page instead', async () => {
     const self = [];
     await launchPortal({ openTab: () => null, navigateSelf: (u) => self.push(u), fallbackUrl: LOGIN, request: async () => ({ ok: true, url: SESSION }) });
@@ -225,6 +241,47 @@ describe('app.jsx still falls back to the login link', () => {
     expect(body).toMatch(/writeProEvent\('manage_subscription_opened', 'subscription', \{ \.\.\.meta, via: r\.via, error: r\.error/);
     expect(body).toContain('token = currentUser && !isGuestUsername(currentUser)');
     expect(body).toContain('sessionTokenFor(currentUser)');
+  });
+  it('a second click while the first is opening is dropped before window.open', () => {
+    const guard = body.indexOf('if (checkoutInFlight(manageStartedAtRef.current, Date.now(), PORTAL_REENTRY_MS)) return;');
+    expect(guard).toBeGreaterThan(-1);
+    expect(guard).toBeLessThan(body.indexOf('window.open('));
+    expect(guard).toBeLessThan(body.indexOf("writeProEvent('manage_subscription_clicked'"));
+    expect(body).toMatch(/manageStartedAtRef\.current = Date\.now\(\);/);
+    const ref = APP.indexOf('const manageStartedAtRef = useRef(0);');
+    expect(ref).toBeGreaterThan(-1);
+    expect(ref).toBeLessThan(APP.indexOf('  if (showAuth) {'));
+    expect(PORTAL_REENTRY_MS).toBeGreaterThan(BILLING_PORTAL_TIMEOUT_MS);
+  });
+  it('no "Manage…" / "change" door sends cancel; only the Cancel button does', () => {
+    // The inventory: every call and its arguments. A new call site fails
+    // here until its intent is looked at.
+    const calls = [...APP.matchAll(/openManageSubscription\(([^)]*)\)/g)]
+      .filter((m) => APP.slice(m.index - 6, m.index) !== 'const ')
+      .map((m) => m[1].trim());
+    expect(calls.filter((a) => !a.startsWith('intent = ')).sort()).toEqual([
+      "'cancel'", "'manage', 'trial_ending'", "'manage', 'trial_start'", "'reactivate'", 'intent', "proAutoRenew ? 'manage' : 'reactivate'",
+    ].sort());
+    // Each JSX door: from the call to its closing tag, the label it shows.
+    // A label that says Manage / Change never sits on a call that sends cancel.
+    let i = -1; let doors = 0;
+    while ((i = APP.indexOf('openManageSubscription(', i + 1)) !== -1) {
+      const close = APP.slice(i).search(/<\/button>|<\/a>/);
+      const next = APP.indexOf('openManageSubscription(', i + 1);
+      if (close < 0 || close > 1500 || (next !== -1 && i + close > next)) continue;
+      doors += 1;
+      const site = APP.slice(Math.max(APP.lastIndexOf('.map(', i), APP.lastIndexOf('<button', i), APP.lastIndexOf('<a', i)) - 120, i + close);
+      if (/manageSubscription|Manage (plan|subscription)|Change plan|change subscription/i.test(APP.slice(i, i + close))) {
+        expect(/openManageSubscription\([^)]*'cancel'/.test(site), site.slice(0, 160)).toBe(false);
+      }
+    }
+    expect(doors).toBeGreaterThanOrEqual(3);
+    // The Pro panel's two buttons: cancel is labelled Cancel, manage is not.
+    expect(APP).toContain("[['cancel', 'Cancel subscription'], ['manage', 'Change plan or card']]");
+    expect(APP).toContain("openManageSubscription(proAutoRenew ? 'manage' : 'reactivate');");
+    // cancelProSubscription ('cancel') is not wired to any element.
+    expect(APP.split('cancelProSubscription').length - 1).toBe(1);
+    expect(portalIntent('reactivate')).toBe('manage');
   });
   it('the trial lines hand their Manage click to the same door', () => {
     expect(APP).toContain("e.preventDefault(); openManageSubscription('manage', 'trial_ending');");

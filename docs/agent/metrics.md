@@ -7486,8 +7486,9 @@ Events (`reason='subscription'`, src/app.jsx `openManageSubscription`):
   (for `intent = 'cancel'`, Stripe's cancel flow on the subscription).
   `via = 'login_link'`: the fallback, with `error` saying why (`guest`,
   `no_session`, `no_customer`, `session_required`, `unavailable`,
-  `timeout` (6 s), `network`, `bad_url`, `http_<n>` — `http_404` with no
-  body means the function is not deployed). `tab: false` means the popup
+  `timeout` (6 s), `network`, `bad_url`, `tab_closed`, `http_<n>` —
+  `http_404` or `network` before the deploy means the function is not
+  deployed). `tab: false` means the popup
   was blocked and the app page itself went to Stripe.
 - `manage_subscription_returned {result}` — the person came back to
   `/app/?billing=cancelled` (the cancel flow completed) or
@@ -7537,4 +7538,10 @@ GROUP BY 1, 2, 3 ORDER BY 2;
 `login_link` row with `error = 'no_customer'` is a paying person whose
 account row does not hold the Stripe customer (bought as a guest and signed
 in to an older account) — a fix by hand, not noise. Before the deploy every
-registered row is `login_link` / `http_404`; read from the deploy date.
+registered row is `login_link` with `error` `http_404` or `network` (an
+undeployed function may fail the CORS preflight, which reads as `network`);
+read from the deploy date. `error = 'tab_closed'` means the person closed
+the blank tab before the answer came, and nothing was opened. Only
+`intent = 'cancel'` opens Stripe's cancel flow: the Pro panel's "Cancel
+subscription" button; "Change plan or card", the profile's "Manage
+subscription" and the trial lines send `manage` (portal home).

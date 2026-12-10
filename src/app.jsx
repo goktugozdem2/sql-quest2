@@ -58,7 +58,7 @@ import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-pr
 import { trialEndingLine } from './utils/trial-ending.js';
 import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
-import { requestPortalUrl, launchPortal, readBillingReturn, stripBillingParam } from './utils/billing-portal.js';
+import { requestPortalUrl, launchPortal, readBillingReturn, stripBillingParam, PORTAL_REENTRY_MS } from './utils/billing-portal.js';
 import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, clearPendingPilot, pilotAction, redeemPilotCode, isFinalPilotResult, pilotResultLine } from './utils/pilot-code.js';
 import { createSubmitGate } from './utils/submit-gate.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
@@ -18262,7 +18262,13 @@ CRITICAL RULES:
   // on the subscription). The blank tab opens inside the click (popup
   // blockers); any failure or 6 s sends it to STRIPE_CUSTOMER_PORTAL_URL, the
   // old door (src/utils/billing-portal.js, launchPortal).
+  // One door at a time (review of #665): a second click while the first is
+  // opening is dropped before window.open — the checkoutInFlight pattern,
+  // released when the tab has been sent somewhere.
+  const manageStartedAtRef = useRef(0);
   const openManageSubscription = (intent = 'manage', surface = null) => {
+    if (checkoutInFlight(manageStartedAtRef.current, Date.now(), PORTAL_REENTRY_MS)) return;
+    manageStartedAtRef.current = Date.now();
     const href = getManageSubscriptionHref(currentUser, proType, intent);
     const token = currentUser && !isGuestUsername(currentUser) && href === STRIPE_CUSTOMER_PORTAL_URL ? sessionTokenFor(currentUser) : null;
     const meta = { intent, proType: proType || null, autoRenew: !!proAutoRenew, portal: !!STRIPE_CUSTOMER_PORTAL_URL, surface };
@@ -18273,7 +18279,7 @@ CRITICAL RULES:
         else window.open(href, '_blank', 'noopener');
       } catch (_) {}
       writeProEvent('manage_subscription_opened', 'subscription', { ...meta, via: 'login_link', error: isGuestUsername(currentUser) ? 'guest' : 'no_session' });
-      return;
+      return;   // the lock runs out on its own: a login-link tab has no answer to wait for
     }
     const username = currentUser;
     launchPortal({
@@ -18284,7 +18290,10 @@ CRITICAL RULES:
         fetchImpl: window.fetch.bind(window), endpoint: `${window.SUPABASE_URL}/functions/v1/billing-portal`,
         anonKey: window.SUPABASE_ANON_KEY, username, token, intent,
       }),
-    }).then((r) => writeProEvent('manage_subscription_opened', 'subscription', { ...meta, via: r.via, error: r.error, tab: r.tab }), () => {});
+    }).then((r) => {
+      manageStartedAtRef.current = 0;
+      writeProEvent('manage_subscription_opened', 'subscription', { ...meta, via: r.via, error: r.error, tab: r.tab });
+    }, () => { manageStartedAtRef.current = 0; });
   };
   const cancelProSubscription = () => openManageSubscription('cancel');
   
@@ -34340,17 +34349,26 @@ RULES:
 
                 {/* Cancel / change — hands off to Stripe (Customer Portal, or the
                     support mailbox until that link is set). The app never flips
-                    renewal itself; see STRIPE_CUSTOMER_PORTAL_URL. */}
+                    renewal itself; see STRIPE_CUSTOMER_PORTAL_URL. Two doors
+                    (review of #665): 'cancel' opens Stripe's cancel flow, a
+                    deep link to that one task; 'manage' opens the portal home
+                    (card, invoices, plan). */}
                 {proType !== 'lifetime' && proAutoRenew && (
-                  <button
-                    onClick={() => openManageSubscription('cancel')}
-                    className="w-full py-2 mb-6 text-sm transition-colors"
-                    style={{ background: 'transparent', border: '1px solid #2A2E38', borderRadius: '6px', color: '#8A8E99' }}
-                    onMouseEnter={e => { e.currentTarget.style.color = '#F2F0EA'; }}
-                    onMouseLeave={e => { e.currentTarget.style.color = '#8A8E99'; }}
-                  >
-                    Cancel or change subscription
-                  </button>
+                  <div className="flex gap-2 mb-6">
+                    {[['cancel', 'Cancel subscription'], ['manage', 'Change plan or card']].map(([intent, label]) => (
+                      <button
+                        key={intent}
+                        data-testid={`pro-${intent}-subscription`}
+                        onClick={() => openManageSubscription(intent)}
+                        className="flex-1 py-2 text-sm transition-colors"
+                        style={{ background: 'transparent', border: '1px solid #2A2E38', borderRadius: '6px', color: '#8A8E99' }}
+                        onMouseEnter={e => { e.currentTarget.style.color = '#F2F0EA'; }}
+                        onMouseLeave={e => { e.currentTarget.style.color = '#8A8E99'; }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 )}
 
                 {/* Cancel/Downgrade Info */}
@@ -34963,7 +34981,7 @@ RULES:
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              openManageSubscription(proAutoRenew ? 'cancel' : 'reactivate');
+                              openManageSubscription(proAutoRenew ? 'manage' : 'reactivate');
                             }}
                             className="text-xs underline text-gray-400 hover:text-gray-200 transition-colors"
                           >
