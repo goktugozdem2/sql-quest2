@@ -8131,3 +8131,34 @@ that needs its own path — the current rule is written down in the handler.
   monthly budget: off the same day, whatever the use. Under 5 active Pro
   accounts in the window: `UNREADABLE`.
 
+### nobody is charged by surprise: a confirmation, a reminder and a cancel note for every trial (laptop 2026-12-10)
+
+- **Claimed** 2026-12-10 · **Live** when the founder deploys `stripe-webhook`
+  and subscribes the Stripe endpoint to `customer.subscription.trial_will_end`
+  · **Read** 2027-01-10 (coverage) and 2027-02-10 (surprise).
+- **Change.** Three transactional emails from the founder, sent by the
+  webhook: at trial start (price, the day of the first charge, what recurs,
+  how to cancel, "reply and I'll cancel it myself"), three days before the
+  charge, and on cancellation ("you won't be charged"). The stated day is
+  read in UTC-12, so it never gives anyone more time than they have.
+- **Why.** On 2026-12-10 a $99 annual trial converted for someone who had
+  clicked "Cancel subscription" a minute after starting it, never got
+  through Stripe's login-code page, and had received no email about the
+  trial. 0 trial emails had gone out in 60 days across 14 Stripe trials.
+  Visa's rule for a trial of 7 days or less asks for the price, the charge
+  date and a cancel route in the signup confirmation. Founder: prestige
+  comes first.
+- **Metric** `trial_notice` (metrics.md).
+- **Baseline** coverage 0%, reminder coverage 0%; surprise: 1 known case
+  (2026-12-10) among 4 after-trial charges.
+- **Target** coverage and reminder coverage 100% of trials started after the
+  deploy; 0 disputes from trial conversions; refunds after a trial charge
+  stay at or under 1 in the read window.
+- **Falsification** (written before the data) coverage under 95% at the
+  first read: the send path is broken, fix before anything else. A dispute
+  from a trial conversion that had both emails sent: the emails are not
+  enough — `checkoutTrial` goes off the same day (the trial's own rule).
+  Trial → paid conversion falling below 2 of 10 finished trials is NOT a
+  failure of this change: a charge kept only because nobody was told is not
+  revenue we want.
+
