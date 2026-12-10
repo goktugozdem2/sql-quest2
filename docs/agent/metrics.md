@@ -6965,6 +6965,14 @@ order by created_at;
 and how many finish both steps?** Defined 2026-12-07 in the PR that adds
 the card (`challengeFollowUps`, dark; FB-2026-11-29-2), before any data.
 
+**Two anchors from 2026-12-10** (FB-2026-12-10-1): 362 (the Stripe set) and
+376 ("How Many Rows Will This Join Return?", hr_projects — reached from
+/sql-join-interview-questions/ and its /questions/ page, so first visitors
+can meet it). Every read is split by `challengeId`; never sum the two.
+Where this section says "362", read "the anchor". The guardrail on
+`followup_load_failed` is per anchor, against that anchor's solvers with
+the flag on.
+
 Events (src/app.jsx; pure half src/utils/challenge-follow-ups.js), each
 with `challengeId` and `step` (1 or 2):
 - `followup_shown {challengeId, step}` — step 1 when a correct Submit on

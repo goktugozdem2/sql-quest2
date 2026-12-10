@@ -164,6 +164,12 @@ of the verifier and must never be rounded to `FLAT`.
 
 ### Interview concepts: the concept warm-ups on demand from the Interview tab (builder 2026-12-09)
 
+> **Note 2026-12-10 (mid-read change):** w137-w141 joined the set on the
+> merge of the "ask before you write" PR (FB-2026-12-10-1), so `total` moves
+> 6 → 11 inside this read's window. Read the 28 days split at that merge;
+> never compare answered counts across the two totals. The new questions
+> carry their own claim below.
+
 - **Claimed** 2026-12-09 · **Shipped** live on merge (no flag: additive,
   free, below the mock list, so the tab's first screen is unchanged; revert:
   remove the card block `data-testid="interview-concept-set"` in
@@ -421,6 +427,16 @@ of the verifier and must never be rounded to `FLAT`.
   answer serves searchers, not buyers; keep it, credit nothing.
 
 ### the interviewer's follow-up: a second question after a correct answer (`challengeFollowUps`, builder 2026-12-07)
+
+> **Amended 2026-12-10 (FB-2026-12-10-1): a second anchor, 376.** Step 1:
+> which staff_ids the payroll vendor resent (GROUP BY … HAVING COUNT(*) > 1);
+> step 2: the cost per project, which needs `monthly_pay`, so the
+> `SELECT DISTINCT staff_id` fix a live-mock candidate used cannot answer it.
+> 376 reaches first visitors (/sql-join-interview-questions/), so every read
+> of this claim is split by `challengeId`, and 376's by `src`. The 362
+> target and falsification stand for 362 alone; 376 has no target of its
+> own until it has 10 people shown step 1 — then the same three shares,
+> read side by side, not pooled. Tests: tests/follow-ups-376.test.js.
 
 - **Claimed** 2026-12-07 · **Ships dark** (`challengeFollowUps: false`,
   flag-queue row 29; off = nothing runs, by test) · **Live** on the merge of
@@ -8059,3 +8075,28 @@ that needs its own path — the current rule is written down in the handler.
   against #100's 25%. #99 measures 85% mid-curriculum, so this is the same
   lesson as #100 — a challenge that is easy in context is hard as a first
   contact. Worth a follow-up, not a revert.
+
+### ask before you write: five concept questions on the first question of a live round (builder 2026-12-10)
+
+- **Claimed** 2026-12-10 · **Shipped** live on merge (no flag: additive
+  content in the Warm-Up bank and the Interview concepts set; revert: drop
+  w137-w141 from src/data/warm-up-questions.js) · **Read** 2027-01-07 (28 d).
+- **Change** w137-w141, tagged `concept: true`: each gives a prompt shaped
+  like the bank's own (373, 374, 376, 378, a revenue definition) and asks
+  which question to ask before writing; the right option is the one whose
+  answer changes the query, with one plausible data question among the
+  distractors. They join the Interview concepts set (6 → 11) and the daily
+  Warm-Up rotation (bank 136 → 141, which moves every day's ten).
+- **Why** FB-2026-12-10-1: in the founder's live mock a strong candidate
+  solved every problem without asking one question first; the app had
+  nothing that trains it.
+- **Metric** `concept_set_use` (docs/agent/metrics.md), read per `qid`
+  for w137-w141 only.
+- **Baseline** 0 — the questions are new.
+- **Target** among people who open the set after the merge, w137-w141's
+  first-try correct share is between 40% and 85% each (a question everyone
+  gets right teaches nothing; one nobody gets right is badly written).
+- **Falsification** (written before the data) any of the five under 25%
+  first-try correct with 10+ answers: rewrite it. All five over 90%: the
+  distractors are too weak, as the #655 review warned.
+

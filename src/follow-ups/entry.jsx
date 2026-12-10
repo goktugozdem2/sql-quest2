@@ -3,7 +3,7 @@
 // Built into public/follow-ups.js (vite.follow-ups.config.js), NOT into
 // app.js: the app injects it only after a correct Submit on an anchor
 // (FOLLOW_UP_ANCHORS) with the flag on, so with the flag off — or for anyone
-// who never solves 362 — no byte of it reaches the browser. The same pattern
+// who never solves an anchor (362, 376) — no byte of it reaches the browser. The same pattern
 // as public/pg-mode.js. It holds the steps and copy
 // (src/data/challenge-follow-ups.js), the card, and the one-call submit.
 //
@@ -27,7 +27,7 @@ import {
 } from '../utils/challenge-follow-ups.js';
 
 // After the card re-renders with the answer (React commits within the event;
-// 120 ms also lets the app's own post-Submit scroll to 362's verdict run
+// 120 ms also lets the app's own post-Submit scroll to the anchor's verdict run
 // first, so this one is the last word).
 export const FOLLOW_UP_SCROLL_DELAY_MS = 120;
 
