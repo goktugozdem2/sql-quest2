@@ -75,8 +75,8 @@
     .related h4{font-size:13px;font-weight:700;color:#8b98ab;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
     .related ul{margin-bottom:0;padding-left:20px}.related li{font-size:14px;line-height:1.8}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/track.js"></script>
@@ -130,7 +130,7 @@
 <span class="kw">FROM</span> customers c
 <span class="kw">LEFT JOIN</span> orders o <span class="kw">ON</span> o.customer_id = c.customer_id;</code></pre></div>
   <p><strong>Result: 46 rows</strong> — the same 40 matched rows, plus one row for each of the 6 customers with no orders. Here is what those rows actually look like:</p>
-  <table>
+  <div class="tbl-scroll"><table>
     <thead><tr><th>name</th><th>product</th><th>total</th></tr></thead>
     <tbody>
       <tr><td>Amy Taylor</td><td style="color:#ef4444">NULL</td><td style="color:#ef4444">NULL</td></tr>
@@ -139,7 +139,7 @@
       <tr><td>John Smith</td><td>Headphones</td><td>249.99</td></tr>
       <tr><td>Nina Patel</td><td style="color:#ef4444">NULL</td><td style="color:#ef4444">NULL</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>Amy Taylor and Nina Patel survived the join with nothing to match — so every column that would have come from <code>orders</code> is <strong>NULL</strong>. This is what "NULL-padded" means: the left row is kept, the right side is padding.</p>
   <div class="callout"><p><strong>The row-count rule:</strong> on the same data and join condition, <code>LEFT JOIN</code> returns <em>at least</em> as many rows as <code>INNER JOIN</code>. The difference is exactly the number of unmatched left rows. If your LEFT JOIN and INNER JOIN return the same count, either every left row has a match — or something is silently filtering your NULLs (see the trap below).</p></div>
   <p>One naming note, because it costs people real interview points: <code>LEFT JOIN</code> and <code>LEFT OUTER JOIN</code> are <strong>the same thing</strong>. The word OUTER is optional in every major database.</p>
@@ -179,7 +179,7 @@
 <span class="kw">FROM</span> customers c
 <span class="kw">LEFT JOIN</span> orders o <span class="kw">ON</span> o.customer_id = c.customer_id
 <span class="kw">WHERE</span> o.order_id <span class="kw">IS NULL</span>;</code></pre></div>
-  <table>
+  <div class="tbl-scroll"><table>
     <thead><tr><th>name</th><th>membership</th></tr></thead>
     <tbody>
       <tr><td>Amy Taylor</td><td>Bronze</td></tr>
@@ -189,7 +189,7 @@
       <tr><td>Mark Johnson</td><td style="color:#FFB86C">Platinum</td></tr>
       <tr><td>Nina Patel</td><td>Gold</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>Note this is the one legitimate right-table condition in WHERE — because being NULL <em>is the thing you are selecting for</em>. (A Platinum member who has never ordered, by the way, is exactly the row a retention team wants to see.)</p>
   <p><a class="practice-link" href="/app/?challenge=175&amp;src=blog-leftvsinner" data-track="cta_practice_leftvsinner_mid">▶ Write it yourself: LEFT JOIN — Watch the NULLs Appear</a></p>
 

@@ -64,8 +64,8 @@
     .related h4{font-size:13px;font-weight:700;color:#8b98ab;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
     .related ul{margin-bottom:0;padding-left:20px}.related li{font-size:14px;line-height:1.8}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -97,7 +97,7 @@
   <span class="kw">DENSE_RANK</span>() <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>) <span class="kw">AS</span> dense
 <span class="kw">FROM</span> employees
 <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>;</code></pre></div>
-  <table>
+  <div class="tbl-scroll"><table>
     <thead><tr><th>name</th><th>salary</th><th>row_num</th><th>rnk</th><th>dense</th></tr></thead>
     <tbody>
       <tr><td>Ulysses Cook</td><td>115000</td><td>1</td><td>1</td><td>1</td></tr>
@@ -109,7 +109,7 @@
       <tr><td>Alice Johnson</td><td>95000</td><td>7</td><td style="color:#FFB86C">7</td><td style="color:#B5E48C">6</td></tr>
       <tr><td>Paul Thompson</td><td>95000</td><td>8</td><td style="color:#FFB86C">7</td><td style="color:#B5E48C">6</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>Read the 98,000 tie: <strong>ROW_NUMBER</strong> says 5 and 6 — somebody had to be "first", and which one is <em>arbitrary and unstable</em> unless you add a tiebreaker. <strong>RANK</strong> gives both 5, then <em>skips to 7</em> — because two people are ahead of Alice, Olympic style. <strong>DENSE_RANK</strong> gives both 5, then 6 — no gaps, it counts distinct salary levels.</p>
 
   <h2 id="which">Which one does your task want?</h2>
@@ -143,12 +143,12 @@
   <span class="kw">FROM</span> employees
 )
 <span class="kw">WHERE</span> rn = <span class="num">6</span>;</code></pre></div>
-  <table data-q-result="nth-rownumber">
+  <div class="tbl-scroll"><table data-q-result="nth-rownumber">
     <thead><tr><th>name</th><th>salary</th></tr></thead>
     <tbody>
       <tr><td>Teresa Murphy</td><td>98000</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <div class="code-block"><div class="code-label">Right: dense rank 6 is the sixth salary level</div><pre data-q="nth-denserank"><code><span class="kw">SELECT</span> name, salary
 <span class="kw">FROM</span> (
   <span class="kw">SELECT</span> name, salary,
@@ -156,25 +156,25 @@
   <span class="kw">FROM</span> employees
 )
 <span class="kw">WHERE</span> dr = <span class="num">6</span>;</code></pre></div>
-  <table data-q-result="nth-denserank">
+  <div class="tbl-scroll"><table data-q-result="nth-denserank">
     <thead><tr><th>name</th><th>salary</th></tr></thead>
     <tbody>
       <tr><td>Alice Johnson</td><td>95000</td></tr>
       <tr><td>Paul Thompson</td><td>95000</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>DENSE_RANK returns both people on that level, which is usually what the question wants. If it asks for the salary value alone, skip the window and count distinct values instead:</p>
   <div class="code-block"><div class="code-label">The value only, and NULL when N is too large</div><pre data-q="nth-offset"><code><span class="kw">SELECT</span> (
   <span class="kw">SELECT DISTINCT</span> salary <span class="kw">FROM</span> employees
   <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>
   <span class="kw">LIMIT</span> <span class="num">1</span> <span class="kw">OFFSET</span> <span class="num">5</span>
 ) <span class="kw">AS</span> sixth_highest;</code></pre></div>
-  <table data-q-result="nth-offset">
+  <div class="tbl-scroll"><table data-q-result="nth-offset">
     <thead><tr><th>sixth_highest</th></tr></thead>
     <tbody>
       <tr><td>95000</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>OFFSET is N minus 1. The outer <code>SELECT ( … )</code> matters: with 32 distinct salaries in the table, an OFFSET of 40 returns one row holding NULL instead of no rows at all. A question that says "return NULL if there is none" wants this form.</p>
   <p><a class="practice-link" href="/app/?challenge=89&amp;src=blog-ranking" data-track="cta_practice_ranking_nth">▶ Write it yourself: Second Highest Salary per Department</a></p>
 

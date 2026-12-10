@@ -77,8 +77,8 @@
     .related h4{font-size:13px;font-weight:700;color:#8b98ab;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
     .related ul{margin-bottom:0;padding-left:20px}.related li{font-size:14px;line-height:1.8}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <!-- Microsoft Clarity behavioral analytics. Project wovalt3jwh.
        Password/email inputs auto-masked. Privacy policy: /privacy.html -->
@@ -199,7 +199,7 @@
 
   <p>Knowing the execution order makes this stick. SQL evaluates clauses in this order, regardless of how you write them:</p>
 
-  <table>
+  <div class="tbl-scroll"><table>
     <thead>
       <tr><th>Step</th><th>Clause</th><th>What happens</th></tr>
     </thead>
@@ -212,7 +212,7 @@
       <tr><td>6</td><td>ORDER BY</td><td>Sort (can reference SELECT aliases)</td></tr>
       <tr><td>7</td><td>LIMIT</td><td>Truncate rows</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <p>That's also why <code>WHERE</code> can't reference column aliases (the SELECT hasn't run yet) but <code>ORDER BY</code> can. And it's why <code>HAVING COUNT(*) &gt; 5</code> works while <code>WHERE COUNT(*) &gt; 5</code> errors.</p>
 
@@ -243,7 +243,7 @@
 
   <p>Five aggregates cover ~95% of real work. Each ignores NULL except where noted.</p>
 
-  <table>
+  <div class="tbl-scroll"><table>
     <thead>
       <tr><th>Function</th><th>Returns</th><th>NULL behavior</th></tr>
     </thead>
@@ -254,7 +254,7 @@
       <tr><td>AVG(col)</td><td>Mean</td><td>Skips NULLs; AVG of all-NULL is NULL (not 0)</td></tr>
       <tr><td>MIN/MAX(col)</td><td>Extreme value</td><td>Skips NULLs</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <div class="callout">
     <p><strong>The COUNT(*) vs COUNT(col) gotcha:</strong> <code>COUNT(*)</code> answers "how many rows" while <code>COUNT(email)</code> answers "how many rows have a non-NULL email." If 30% of users have no email, the two queries return different numbers and that's the bug. Most analysts mean <code>COUNT(*)</code> 95% of the time.</p>
@@ -324,14 +324,14 @@
 <span class="kw">GROUP BY</span> status
 <span class="kw">ORDER BY</span> orders <span class="kw">DESC</span>;</code></pre>
   </div>
-  <table data-q-result="pct-of-total">
+  <div class="tbl-scroll"><table data-q-result="pct-of-total">
     <thead><tr><th>status</th><th>orders</th><th>pct_of_orders</th></tr></thead>
     <tbody>
       <tr><td>completed</td><td>37</td><td>92.5</td></tr>
       <tr><td>pending</td><td>2</td><td>5.0</td></tr>
       <tr><td>cancelled</td><td>1</td><td>2.5</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <p>The <code>100.0</code> is the part people leave out. Both counts are integers, and in SQLite, PostgreSQL and SQL Server an integer divided by an integer is an integer. Write <code>COUNT(*) * 100 / (SELECT COUNT(*) FROM orders)</code> and the same data returns 92, 5 and 2, which add up to 99. Write <code>COUNT(*) / SUM(COUNT(*)) OVER ()</code> without the 100 and every row returns 0. One decimal literal turns the whole expression into decimal division. (MySQL's <code>/</code> always returns a decimal, so the bug hides there and shows up when the query moves.)</p>
 

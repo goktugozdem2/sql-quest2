@@ -103,8 +103,8 @@
     .sources{font-size:13px;color:#8b98ab;line-height:1.8}.sources li{font-size:13px;color:#8b98ab;margin-bottom:4px}
     .faq details{border-bottom:1px solid rgba(255,255,255,.06);padding:14px 0}.faq summary{font-size:16px;font-weight:700;color:#e2e8f0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}.faq summary::after{content:'+';color:#3b82f6;font-size:22px;flex-shrink:0;margin-left:16px}.faq details[open] summary::after{content:'−'}.faq details p{margin:12px 0 0;font-size:14px}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <!-- Microsoft Clarity behavioral analytics. Project wovalt3jwh.
        Password/email inputs auto-masked. Privacy policy: /privacy.html -->
@@ -181,7 +181,7 @@
 
   <p>Everything in this section is attributed. None of it comes from Capital One, and one reply on the most recent Blind thread — from someone posting as a Capital One employee in June 2025 — warns that the format "has changed in last 4 years". Read the dates as part of the claim.</p>
 
-  <table>
+  <div class="tbl-scroll"><table>
     <thead>
       <tr><th>Source (dated)</th><th>What it says</th></tr>
     </thead>
@@ -195,7 +195,7 @@
       <tr><td>CodeSignal Help Center (the assessment vendor), read 22 Nov 2026</td><td>its standard Data Analytics Assessment: 70 minutes, 14 quiz questions and 1 coding question, CSV data downloaded and worked in any tool. The page does not name Capital One.</td></tr>
       <tr><td>finalroundai guide (analyst track)</td><td>"around 70 minutes"; "multiple MCQ questions and 4 to 6 general questions"; SQL joins, aggregations, window functions</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <p>Where they agree: <strong style="color:#e2e8f0;font-weight:600">roughly 70 minutes</strong>, <strong style="color:#e2e8f0;font-weight:600">provided datasets</strong> (CSV or Excel), <strong style="color:#e2e8f0;font-weight:600">mostly multiple-choice questions answered from those datasets</strong>, and <strong style="color:#e2e8f0;font-weight:600">written SQL</strong>. Where they disagree:</p>
 
@@ -213,7 +213,7 @@
 
   <p>The February 2026 guide describes the datasets as resembling "customer, transaction, account, product, or campaign" tables. Capital One is a card issuer, so every example here runs on a card-transactions schema — the synthetic fraud ledger inside SQL Quest's Banking track, which you can query in the browser. Column names are real:</p>
 
-  <table>
+  <div class="tbl-scroll"><table>
     <thead>
       <tr><th>Table</th><th>Columns</th><th>Grain</th></tr>
     </thead>
@@ -223,7 +223,7 @@
       <tr><td>transactions</td><td>txn_id, account_id, amount, txn_at, merchant_id, lat, lng, status</td><td>one row per card transaction</td></tr>
       <tr><td>chargebacks</td><td>chargeback_id, txn_id, account_id, merchant_id, reason_code, opened_at, resolved_at, status, related_chargeback_id</td><td>one row per dispute</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <p>The last column is the one to internalise. Before any query, say the grain out loud: <em>one row per what?</em> Accounts have many transactions; transactions have zero or more chargebacks. Every mistake in the "two mistakes" section comes from forgetting one of those arrows.</p>
 
