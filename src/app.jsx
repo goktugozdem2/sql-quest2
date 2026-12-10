@@ -42289,7 +42289,7 @@ RULES:
 
             {/* LinkedIn profile fit review (2026-12-10, flag profileFitReview, dark). */}
             {profileReviewApi && (() => {
-              const ctx = { lang, username: currentUser, token: sessionTokenFor(currentUser), prepTarget, intakeRole: userGoals?.role || null, skillLevels: weaknessTracking?.skillLevels || {}, solvedCount: practiceSolveCount, endpoint: `${window.SUPABASE_URL}/functions/v1/profile-review`, anonKey: window.SUPABASE_ANON_KEY, fetchImpl: window.fetch.bind(window), storage: localStorage, track: trackActivationEvent };
+              const ctx = { lang, username: currentUser, token: sessionTokenFor(currentUser), prepTarget, intakeRole: userGoals?.role || null, skillLevels: weaknessTracking?.skillLevels || {}, solvedCount: solvedChallenges.size, endpoint: `${window.SUPABASE_URL}/functions/v1/profile-review`, anonKey: window.SUPABASE_ANON_KEY, fetchImpl: window.fetch.bind(window), storage: localStorage, track: trackActivationEvent };
               return profileReview
                 ? profileReviewApi.view(React.createElement, { state: profileReview, setState: setProfileReview, ctx })
                 : profileReviewApi.card(React.createElement, { lang, isPro, onOpen: () => { trackActivationEvent(profileReviewApi.EVENTS.opened, {}); setProfileReview(profileReviewApi.initial(ctx)); }, onLocked: () => { trackActivationEvent(profileReviewApi.EVENTS.locked, {}); setProModalReason({ type: 'profile_review', topic: null, solvedCount: solvedChallenges.size }); setShowProModal(true); } });

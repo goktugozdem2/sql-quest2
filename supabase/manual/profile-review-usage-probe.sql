@@ -36,6 +36,7 @@ begin
   v := public.sq_take_profile_review('probe_user', date '2026-12-01', 3); if v is not null then raise exception 'PROBE FAIL take4 %', v; end if;
   v := public.sq_give_back_profile_review('probe_user', date '2026-12-01', 'not_a_profile'); if v <> 2 then raise exception 'PROBE FAIL giveback1 %', v; end if;
   v := public.sq_give_back_profile_review('probe_user', date '2026-12-01', 'not_a_profile'); if v is not null then raise exception 'PROBE FAIL giveback2 %', v; end if;
+  v := public.sq_give_back_profile_review('probe_user', date '2026-12-01', 'bad_answer'); if v is not null then raise exception 'PROBE FAIL bad_answer shares the bucket %', v; end if;
   v := public.sq_give_back_profile_review('probe_user', date '2026-12-01', 'server'); if v <> 1 then raise exception 'PROBE FAIL server %', v; end if;
   v := public.sq_take_profile_review('probe_user', date '2027-01-01', 3); if v <> 1 then raise exception 'PROBE FAIL new month %', v; end if;
   raise notice 'probe 2 ok: limit, give-backs and month rollover behave';

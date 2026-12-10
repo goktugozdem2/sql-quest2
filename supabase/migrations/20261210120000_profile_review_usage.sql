@@ -18,9 +18,10 @@
 --     pressing at once cannot get a fourth (the ON CONFLICT … WHERE shape of
 --     increment_ai_usage, 20261016100000).
 --   * public.sq_give_back_profile_review(p_username, p_month, p_reason) —
---     returns one review: reason 'server' (our failure) always, reason
---     'not_a_profile' only while given_back = 0 this month (stops a loop of
---     pasting nonsense for free model calls). Returns the new `used`, or NULL
+--     returns one review: reason 'server' (our failure) always; reasons
+--     'not_a_profile' and 'bad_answer' (an answer outside the shape — both
+--     can be provoked from the pasted text) only while given_back = 0 this
+--     month, one give-back between them (stops a loop of free model calls). Returns the new `used`, or NULL
 --     when nothing was given back.
 --
 -- Nothing of the profile or the result is stored here or anywhere on the
@@ -84,7 +85,7 @@ begin
        set used = used - 1, updated_at = now()
      where username = p_username and month = p_month and used > 0
     returning used into v_used;
-  elsif p_reason = 'not_a_profile' then
+  elsif p_reason in ('not_a_profile', 'bad_answer') then
     update public.profile_review_usage
        set used = used - 1, given_back = given_back + 1, updated_at = now()
      where username = p_username and month = p_month and used > 0 and given_back = 0

@@ -117,7 +117,8 @@ export function targetLabel(target, lang) {
 
 // ── "Proven on SQL Quest" — from the person's own record only ──────────
 // skillLevels: the 9 canonical skills → 0-100. Lists up to 3 skills at 60+,
-// strongest first, and the solve count. Null when there is nothing to prove
+// strongest first, and the challenge solve count (solved challenges only —
+// not mock answers, so "challenges solved" is literal). Null when there is nothing to prove
 // (no solves): the card then says nothing rather than something empty.
 export function provenLine({ skillLevels, solvedCount }, lang) {
   const n = Number(solvedCount) || 0;
@@ -147,11 +148,15 @@ export const failedPayload = (reason) => ({ reason: PROFILE_REVIEW_STATUSES.incl
 // chosen. A scanned PDF yields no text → 'pdf_unreadable' (the form offers
 // paste); no request is made and no quota taken.
 export const PDFJS_SRC = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+// cdnjs's own SRI for that file (api.cdnjs.com, 2026-12-10), like every CDN tag in src/app.html.
+export const PDFJS_SRI = 'sha512-q+4liFwdPC/bNdhUpZx6aXDx/h77yEQtn4I1slHydcbZK34nLaR3cAeYSJshoxIOq3mjEf7xJE8YWIUHMn+oCQ==';
 export const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 export const PDF_MAX_BYTES = 5 * 1024 * 1024;
 
 export async function pdfTextFrom(pdfjs, bytes) {
-  const doc = await pdfjs.getDocument({ data: bytes }).promise;
+  // isEvalSupported: false — the documented mitigation for CVE-2024-4367 in
+  // pdf.js 3.x (review of #656); text extraction never needs eval.
+  const doc = await pdfjs.getDocument({ data: bytes, isEvalSupported: false }).promise;
   const pages = [];
   for (let i = 1; i <= Math.min(doc.numPages, 10); i++) {
     const page = await doc.getPage(i);

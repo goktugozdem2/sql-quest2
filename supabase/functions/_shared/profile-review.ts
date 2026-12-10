@@ -97,13 +97,13 @@ export const SYSTEM_PROMPT = [
 
 export function buildUserMessage(input: { profile: string; jd: string; target: ReviewTarget; lang: "en" | "tr" }): string {
   const lines = [
-    `Target: ${describeTarget(input.target)}.`,
+    `Target: ${fenceSafe(describeTarget(input.target)).replace(/[<>]/g, "")}.`,
     `Answer language: ${input.lang === "tr" ? "Turkish" : "English"}.`,
     "<profile>",
-    input.profile,
+    fenceSafe(input.profile),
     "</profile>",
   ];
-  if (input.jd) lines.push("<job_description>", input.jd, "</job_description>");
+  if (input.jd) lines.push("<job_description>", fenceSafe(input.jd), "</job_description>");
   return lines.join("\n");
 }
 
@@ -144,11 +144,38 @@ export function parseReview(text: string): { kind: "ok"; result: ReviewResult } 
   return { kind: "ok", result: { scores, summary: clip(j.summary, 300), gaps } };
 }
 
-// Pro on the server's own row: proStatus true and proExpiry in the future.
-export function isProRow(row: { proStatus?: unknown; proExpiry?: unknown } | null, now: number): boolean {
+// Pro on the server's own row — the app's own rule, resolveProAccess in
+// src/utils/pro-access.js, copied (an edge function cannot import src/):
+// lifetime with any expiry; otherwise a future expiry; a paid plan (not a
+// trial or a pilot) keeps a GRACE_DAYS window after expiry while the renewal
+// webhook catches up. tests/profile-review.test.js runs both on the same
+// rows so the two cannot drift.
+export const GRACE_DAYS = 3;
+export function isProRow(row: { proStatus?: unknown; proType?: unknown; proExpiry?: unknown } | null, now: number): boolean {
   if (!row || row.proStatus !== true) return false;
-  const t = new Date(String(row.proExpiry || 0)).getTime();
-  return Number.isFinite(t) && t > now;
+  const proType = typeof row.proType === "string" ? row.proType : null;
+  if (proType === "lifetime") return true;
+  const t = row.proExpiry ? new Date(String(row.proExpiry)).getTime() : NaN;
+  if (!Number.isFinite(t)) return false;
+  if (t > now) return true;
+  const paid = !!proType && !["trial", "pilot"].includes(proType);
+  return paid && now - t <= GRACE_DAYS * 86400000;
+}
+
+// The global daily ceiling's answer. increment_ai_usage returns
+// json_build_object('new_count', n, 'was_limited', bool) (migration
+// 20261016100000) — an object, not a row. Only an explicit
+// was_limited === false lets the call through; anything else (null, an
+// array, a missing field) refuses. Review of #656: the first version read a
+// field that does not exist and never refused.
+export function ceilingAllows(rpcResult: unknown): boolean {
+  const r = Array.isArray(rpcResult) ? rpcResult[0] : rpcResult;
+  return !!r && typeof r === "object" && (r as any).was_limited === false;
+}
+
+// Text that goes inside a data block must not be able to close it.
+export function fenceSafe(s: string): string {
+  return String(s).replace(/<\/?\s*(profile|job_description)\b[^>]*>/gi, "");
 }
 
 export function httpStatusFor(status: string): number {

@@ -17,9 +17,11 @@
 // it would spend someone else's quota and the tutor workspace's budget).
 // Pro is read from the user's own row on the server, never from the client.
 //
-// Quota (fix 3): sq_take_profile_review takes one BEFORE the model call, 3 a
-// UTC calendar month; given back on our failure (5xx, timeout, unparseable
-// answer) and once a month for `not_a_profile`.
+// Quota (fix 3): sq_take_profile_review takes one BEFORE the daily ceiling
+// and the model call, 3 a UTC calendar month; given back on our failure
+// (model 5xx, timeout, the ceiling refusing) and, once a month between them,
+// for `not_a_profile` or an answer outside the shape (both can be provoked
+// from the pasted text).
 //
 // Cost (fix 4): input capped (12,000 + 6,000 characters), max_tokens 1,500,
 // one model call, and a global daily ceiling across all users through the
@@ -33,7 +35,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 import {
   MAX_TOKENS, MONTHLY_LIMIT, PROFILE_REVIEW_DAILY_CAP, SYSTEM_PROMPT, USERNAME_RE,
-  buildUserMessage, httpStatusFor, isProRow, monthStartUtc, parseReview, prepareReview,
+  buildUserMessage, ceilingAllows, httpStatusFor, isProRow, monthStartUtc, parseReview, prepareReview,
 } from "../_shared/profile-review.ts";
 
 const TUTOR_KEY = Deno.env.get("ANTHROPIC_API_KEY_TUTOR") || "";
@@ -92,23 +94,13 @@ Deno.serve(async (req) => {
 
   // --- Pro, from the row (only the keys needed; users.data is large) ---
   const { data: userRow, error: userErr } = await supabase
-    .from("users").select("username, data->proStatus, data->proExpiry").eq("username", username).maybeSingle();
+    .from("users").select("username, data->proStatus, data->proType, data->proExpiry").eq("username", username).maybeSingle();
   if (userErr) { console.error("[profile-review] user lookup failed:", userErr.message); return refuse("unavailable"); }
   const now = Date.now();
   if (!isProRow(userRow as any, now)) return refuse("pro_required");
 
-  // --- The global daily ceiling (all users together) ---
-  const today = new Date(now).toISOString().slice(0, 10);
-  const { data: dayCount, error: dayErr } = await supabase.rpc("increment_ai_usage", {
-    p_username: "#profile_review", p_date: today, p_plan_type: "profile_review", p_daily_limit: PROFILE_REVIEW_DAILY_CAP,
-  });
-  if (dayErr) { console.error("[profile-review] daily ceiling check failed:", dayErr.message); return refuse("unavailable"); }
-  const dayUsed = Array.isArray(dayCount) ? dayCount[0]?.call_count ?? dayCount[0] : dayCount;
-  if (dayUsed === null || dayUsed === undefined || (typeof dayUsed === "object" && (dayUsed as any).allowed === false)) {
-    return refuse("busy_today");
-  }
-
-  // --- The person's monthly quota, taken before the model call ---
+  // --- The person's monthly quota first, so an account at its limit never
+  //     touches the shared daily ceiling (review of #656) ---
   const month = monthStartUtc(now);
   const { data: used, error: takeErr } = await supabase.rpc("sq_take_profile_review", {
     p_username: username, p_month: month, p_limit: MONTHLY_LIMIT,
@@ -116,11 +108,20 @@ Deno.serve(async (req) => {
   if (takeErr) { console.error("[profile-review] quota take failed:", takeErr.message); return refuse("unavailable"); }
   if (used === null || used === undefined) return refuse("limit_reached", { used: MONTHLY_LIMIT, limit: MONTHLY_LIMIT });
 
-  const giveBack = async (reason: "server" | "not_a_profile") => {
+  const giveBack = async (reason: "server" | "not_a_profile" | "bad_answer") => {
     const { data, error } = await supabase.rpc("sq_give_back_profile_review", { p_username: username, p_month: month, p_reason: reason });
     if (error) console.error("[profile-review] give-back failed:", error.message);
     return typeof data === "number" ? data : null;
   };
+
+  // --- The global daily ceiling (all users together); a refusal gives the
+  //     person's review back ---
+  const today = new Date(now).toISOString().slice(0, 10);
+  const { data: dayResult, error: dayErr } = await supabase.rpc("increment_ai_usage", {
+    p_username: "#profile_review", p_date: today, p_plan_type: "profile_review", p_daily_limit: PROFILE_REVIEW_DAILY_CAP,
+  });
+  if (dayErr) { console.error("[profile-review] daily ceiling check failed:", dayErr.message); await giveBack("server"); return refuse("unavailable"); }
+  if (!ceilingAllows(dayResult)) { await giveBack("server"); return refuse("busy_today"); }
 
   // --- One model call ---
   let text = "";
@@ -160,7 +161,10 @@ Deno.serve(async (req) => {
     return refuse("not_a_profile", { used: left ?? used, limit: MONTHLY_LIMIT });
   }
   if (parsed.kind === "bad") {
-    await giveBack("server");
+    // An answer outside the shape can be provoked from the pasted text, so it
+    // shares not_a_profile's once-a-month give-back (review of #656: a
+    // per-call give-back here was a free loop of model calls).
+    await giveBack("bad_answer");
     return refuse("unavailable");
   }
   return json({ ok: true, result: parsed.result, used, limit: MONTHLY_LIMIT, profileCut: input.profileCut, jdCut: input.jdCut });

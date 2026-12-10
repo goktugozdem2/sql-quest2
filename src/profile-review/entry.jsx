@@ -19,7 +19,7 @@
 import {
   PROFILE_REVIEW_EVENTS, PROFILE_MIN_CHARS, PROFILE_MAX_CHARS, JD_MAX_CHARS, MONTHLY_LIMIT, AREAS,
   precheck, requestReview, readReviews, saveReview, targetFrom, targetLabel, provenLine,
-  submittedPayload, completedPayload, failedPayload, PDFJS_SRC, PDFJS_WORKER, PDF_MAX_BYTES, pdfTextFrom,
+  submittedPayload, completedPayload, failedPayload, PDFJS_SRC, PDFJS_SRI, PDFJS_WORKER, PDF_MAX_BYTES, pdfTextFrom,
   resolveTarget,
 } from '../utils/profile-review.js';
 
@@ -64,7 +64,7 @@ export const PROFILE_REVIEW_COPY = {
       session_required: 'Sign in again to run a review.',
       account_required: 'Sign in to run a review.',
       pdf_unreadable: 'We could not read text from that PDF (a scanned image?). Paste the text instead.',
-      unavailable: 'The review did not go through. Nothing was counted. Try again in a minute.',
+      unavailable: 'The review did not go through. If it was counted, it is given back. Try again in a minute.',
     },
   },
   tr: {
@@ -101,7 +101,7 @@ export const PROFILE_REVIEW_COPY = {
       session_required: 'İnceleme için yeniden giriş yap.',
       account_required: 'İnceleme için giriş yap.',
       pdf_unreadable: 'Bu PDF\'ten metin okuyamadık (taranmış bir görüntü mü?). Metni yapıştır.',
-      unavailable: 'İnceleme tamamlanmadı. Hiçbir hak sayılmadı. Bir dakika sonra tekrar dene.',
+      unavailable: 'İnceleme tamamlanmadı. Sayıldıysa hakkın geri verilir. Bir dakika sonra tekrar dene.',
     },
   },
 };
@@ -148,6 +148,9 @@ function loadPdfjs() {
     pdfjsLoading = new Promise((resolve, reject) => {
       const el = document.createElement('script');
       el.src = PDFJS_SRC;
+      el.integrity = PDFJS_SRI;
+      el.crossOrigin = 'anonymous';
+      el.referrerPolicy = 'no-referrer';
       el.async = true;
       el.onload = () => resolve();
       el.onerror = () => { el.remove(); pdfjsLoading = null; reject(new Error('pdfjs_load_failed')); };
@@ -172,26 +175,26 @@ export async function submit({ state, setState, ctx }) {
   const pre = precheck({ profile: state.profile, jd: state.jd, target });
   if (!pre.ok) {
     ctx.track(PROFILE_REVIEW_EVENTS.failed, failedPayload(pre.reason));
-    setState(s => ({ ...s, status: 'error', error: pre.reason }));
+    setState(s => (s ? { ...s, status: 'error', error: pre.reason } : s));
     return;
   }
   const resolved = resolveTarget({ ...target, jd: state.jd });
   ctx.track(PROFILE_REVIEW_EVENTS.submitted, submittedPayload({ jd: state.jd, source: state.source, targetSource: resolved && resolved.source }));
-  setState(s => ({ ...s, status: 'sending', error: null }));
+  setState(s => (s ? { ...s, status: 'sending', error: null } : s));
   const r = await requestReview({
     fetchImpl: ctx.fetchImpl, endpoint: ctx.endpoint, anonKey: ctx.anonKey, username: ctx.username, token: ctx.token,
     profile: state.profile, jd: state.jd, target, lang: ctx.lang,
   });
   if (!r.ok) {
     ctx.track(PROFILE_REVIEW_EVENTS.failed, failedPayload(r.reason));
-    setState(s => ({ ...s, status: 'error', error: r.reason, used: Number.isFinite(r.used) ? r.used : s.used }));
+    setState(s => (s ? { ...s, status: 'error', error: r.reason, used: Number.isFinite(r.used) ? r.used : s.used } : s));
     return;
   }
   const entry = { at: new Date().toISOString(), target: targetLabel(target, ctx.lang), url: state.url ? String(state.url).slice(0, 200) : '', result: r.result };
   saveReview(ctx.storage, ctx.username, entry);
   ctx.track(PROFILE_REVIEW_EVENTS.completed, completedPayload(r.result, r.used));
   // The profile text leaves the state once reviewed: nothing keeps it.
-  setState(s => ({ ...s, status: 'done', saved: entry, used: r.used, limit: r.limit || MONTHLY_LIMIT, cut: r.profileCut ? PROFILE_MAX_CHARS : (r.jdCut ? JD_MAX_CHARS : null), profile: '', jd: '' }));
+  setState(s => (s ? { ...s, status: 'done', saved: entry, used: r.used, limit: r.limit || MONTHLY_LIMIT, cut: r.profileCut ? PROFILE_MAX_CHARS : (r.jdCut ? JD_MAX_CHARS : null), profile: '', jd: '' } : s));
 }
 
 function resultView(h, { entry, t, ctx, cut }) {
@@ -203,7 +206,7 @@ function resultView(h, { entry, t, ctx, cut }) {
     h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 8 } },
       ...AREAS.map(a => h('div', { key: a, style: { background: C.surface2, borderRadius: 8, padding: 10 } },
         h('div', { style: { fontSize: 12, color: C.muted } }, t.areas[a]),
-        h('div', { style: { fontFamily: NUM, fontSize: 22, color: C.accent, fontWeight: 700 } }, String(result.scores[a]))))),
+        h('div', { style: { fontFamily: NUM, fontSize: 22, color: C.accent, fontWeight: 600 } }, String(result.scores[a]))))),
     h('h4', { style: { margin: '18px 0 8px', fontWeight: 700 } }, t.gaps),
     h('ol', { style: { margin: 0, paddingLeft: 20 } },
       ...result.gaps.map((g, i) => h('li', { key: i, style: { marginBottom: 10 } },
@@ -217,7 +220,7 @@ function resultView(h, { entry, t, ctx, cut }) {
 export function view(h, { state, setState, ctx }) {
   const t = copyFor(ctx.lang);
   const close = () => setState(null);
-  const set = (k) => (e) => { const v = e.target.value; setState(s => ({ ...s, [k]: v, status: s.status === 'error' ? 'idle' : s.status, error: null })); };
+  const set = (k) => (e) => { const v = e.target.value; setState(s => (s ? { ...s, [k]: v, status: s.status === 'error' ? 'idle' : s.status, error: null } : s)); };
   const needsRole = !targetFrom({ prepTarget: ctx.prepTarget, intakeRole: ctx.intakeRole }).company && !ctx.intakeRole;
   const busy = state.status === 'sending' || state.status === 'reading_pdf';
 
@@ -227,23 +230,25 @@ export function view(h, { state, setState, ctx }) {
       resultView(h, { entry: state.saved, t, ctx, cut: state.cut }),
       Number.isFinite(state.used) ? h('p', { style: { color: C.muted, fontSize: 13 } }, fill(t.usedOf, { used: state.used, limit: state.limit || MONTHLY_LIMIT })) : null,
       h('div', { style: { display: 'flex', gap: 12, marginTop: 12 } },
-        h('button', { type: 'button', style: secondary, onClick: () => setState(s => ({ ...s, status: 'idle', saved: null })) }, t.another),
+        h('button', { type: 'button', style: secondary, onClick: () => setState(s => (s ? { ...s, status: 'idle', saved: null } : s)) }, t.another),
         h('button', { type: 'button', style: secondary, onClick: close }, t.close)));
   }
 
   const target = targetFrom({ prepTarget: ctx.prepTarget, intakeRole: ctx.intakeRole, askedRole: state.askedRole });
   const onPdf = async (e) => {
     const file = e.target.files && e.target.files[0];
+    // Reset the input so choosing the same file again after an error fires.
+    try { e.target.value = ''; } catch (_) { /* some browsers refuse */ }
     if (!file) return;
-    setState(s => ({ ...s, status: 'reading_pdf', error: null }));
+    setState(s => (s ? { ...s, status: 'reading_pdf', error: null } : s));
     let text = '';
     try { text = await readPdf(file); } catch { text = ''; }
     if (!text || text.length < PROFILE_MIN_CHARS) {
       ctx.track(PROFILE_REVIEW_EVENTS.failed, failedPayload('pdf_unreadable'));
-      setState(s => ({ ...s, status: 'error', error: 'pdf_unreadable' }));
+      setState(s => (s ? { ...s, status: 'error', error: 'pdf_unreadable' } : s));
       return;
     }
-    setState(s => ({ ...s, status: 'idle', profile: text, source: 'pdf' }));
+    setState(s => (s ? { ...s, status: 'idle', profile: text, source: 'pdf' } : s));
   };
 
   return h('div', { 'data-testid': 'profile-review-panel', style: { ...box, marginTop: 16 } },
@@ -251,7 +256,7 @@ export function view(h, { state, setState, ctx }) {
     h('label', { style: label }, t.urlLabel),
     h('input', { type: 'url', style: input, value: state.url, onChange: set('url'), maxLength: 200, placeholder: 'https://www.linkedin.com/in/…' }),
     h('label', { style: label }, t.profileLabel),
-    h('textarea', { style: { ...input, minHeight: 160 }, value: state.profile, onChange: (e) => { set('profile')(e); setState(s => ({ ...s, source: 'text' })); } }),
+    h('textarea', { style: { ...input, minHeight: 160 }, value: state.profile, onChange: (e) => { set('profile')(e); setState(s => (s ? { ...s, source: 'text' } : s)); } }),
     h('label', { style: label }, t.pdf),
     h('input', { type: 'file', accept: 'application/pdf', onChange: onPdf, disabled: busy, style: { color: C.muted, fontSize: 13 } }),
     state.status === 'reading_pdf' ? h('p', { style: { color: C.muted, fontSize: 13 } }, t.readingPdf) : null,
