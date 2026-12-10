@@ -203,10 +203,11 @@ describe('the Warm-Up quiz bank rides in data.js, not app.js', () => {
   });
 
   // 130 → 136 on 2026-12-09: w131-w136, the engine-concept questions of the
-  // joins and records pack (tests/challenges-372-379.test.js).
-  it('the bank is whole: 136 questions, unique ids, an in-range answer and an explanation each', () => {
+  // joins and records pack (tests/challenges-372-379.test.js). 136 → 141 on
+  // 2026-12-10: w137-w141, ask-first (tests/ask-first-concepts.test.js).
+  it('the bank is whole: 141 questions, unique ids, an in-range answer and an explanation each', () => {
     expect(Array.isArray(bank)).toBe(true);
-    expect(bank).toHaveLength(136);
+    expect(bank).toHaveLength(141);
     expect(new Set(bank.map(q => q.id)).size).toBe(bank.length);
     for (const q of bank) {
       expect(q.id, JSON.stringify(q)).toMatch(/^w\d+$/);
