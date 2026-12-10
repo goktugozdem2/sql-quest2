@@ -7,20 +7,20 @@ metric, and a run history in the ledger. How the loop works: README, "The
 skills loop". Sources: the briefs' front-matter, `runs/*.jsonl`, `papercuts.md`.
 
 **30 skills** — 24 active, 4 reduced, 2 paused.
-Ledger as of **2026-12-07**: 236 runs, 116 merged PRs, 3267 minutes over 163 timed runs, 29.1M tokens.
+Ledger as of **2026-12-10**: 268 runs, 116 merged PRs, 4079 minutes over 194 timed runs, 36.5M tokens.
 Papercuts: 5 open, 5 fixed.
 
-"Runs in 28 d" counts 2026-11-10 → 2026-12-07. "Merged PRs" counts distinct merged PRs over the whole ledger. A metric of `undefined` has no entry in `docs/agent/metrics.md` yet (TODO in the brief).
+"Runs in 28 d" counts 2026-11-13 → 2026-12-10. "Merged PRs" counts distinct merged PRs over the whole ledger. A metric of `undefined` has no entry in `docs/agent/metrics.md` yet (TODO in the brief).
 
 | id | name | status | runtime | cadence | owner | version | metric | last run | runs in 28 d | merged PRs | papercuts open |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | [A0](A0-gate.md) | Gate (decides the go in the founder's place) | active | cloud | after every A1 verdict; a pass every 3 h; merges in two trains a day | founder | 1.0.0 | undefined | — | 0 | 0 | 0 |
 | [A1](A1-reviewer.md) | Reviewer | active | cloud | per PR | cloud-A0 | 1.0.0 | undefined | 2026-11-23 | 8 | 10 | 0 |
-| [A2](A2-live-qa.md) | Live QA | active | laptop | daily, and after every deploy | orchestrator | 1.0.0 | undefined | 2026-12-07 | 16 | 6 | 2 |
-| [A3](A3-errors-feedback.md) | Errors & feedback | active | laptop | daily | orchestrator | 1.0.0 | undefined | 2026-12-06 | 13 | 5 | 0 |
+| [A2](A2-live-qa.md) | Live QA | active | laptop | daily, and after every deploy | orchestrator | 1.0.0 | undefined | 2026-12-08 | 19 | 6 | 2 |
+| [A3](A3-errors-feedback.md) | Errors & feedback | active | laptop | daily | orchestrator | 1.0.0 | undefined | 2026-12-10 | 16 | 5 | 0 |
 | [A4](A4-uiux.md) | UI/UX across mobile and desktop | active | actions | daily (uiux-daily.yml, 05:40 UTC); full audit after a shared-layout PR | orchestrator | 1.0.0 | `uiux_findings` | 2026-11-25 | 3 | 2 | 0 |
 | [AN](AN-analytics.md) | Analytics (who arrives, on what, and where they fall out) | active | laptop | daily after the GSC fetch; weekly on Mondays | orchestrator | 1.0.0 | undefined | 2026-11-24 | 2 | 2 | 0 |
-| [B1](B1-funnel.md) | Funnel | active | laptop | weekly (Tue) + when a stop rule fires | orchestrator | 1.0.0 | `visitor_to_payer`, `trial_funnel` | 2026-12-01 | 10 | 8 | 0 |
+| [B1](B1-funnel.md) | Funnel | active | laptop | weekly (Tue) + when a stop rule fires | orchestrator | 1.0.0 | `visitor_to_payer`, `trial_funnel` | 2026-12-08 | 11 | 8 | 0 |
 | [B2](B2-measurement.md) | Measurement | active | laptop | weekly (Fri) + the A01 human scorecard | orchestrator | 1.1.0 | undefined | 2026-12-03 | 4 | 1 | 0 |
 | [B3](B3-content.md) | Content | active | cloud | weekly (Sat) | cloud-A0 | 1.0.0 | `challenge_solve_through` | 2026-11-23 | 1 | 1 | 0 |
 | [B4](B4-money.md) | Money | active | laptop | monthly (1st) or on the founder's ask | founder | 1.0.0 | undefined | — | 0 | 0 | 0 |
@@ -28,21 +28,21 @@ Papercuts: 5 open, 5 fixed.
 | [B6](B6-competitors.md) | Competitor and market watch | reduced | laptop | weekly (Mon) since 2026-11-25; pricing deep read monthly | orchestrator | 1.0.0 | `content_funnel` | 2026-12-07 | 2 | 0 | 0 |
 | [C1](C1-search.md) | Search (SEO) | active | laptop | weekly (Mon, after weekly-seo-dashboard) | orchestrator | 1.0.0 | `gsc_page_clicks`, `bing_weekly_clicks` | 2026-12-07 | 6 | 3 | 0 |
 | [C2](C2-ai-visibility.md) | AI visibility | active | laptop | every other Wednesday | orchestrator | 1.0.0 | `ai_landings_month` | 2026-12-05 | 5 | 4 | 0 |
-| [C3](C3-backlinks.md) | Backlinks & distribution | reduced | laptop | twice a week (Mon, Thu) since 2026-11-25 | orchestrator | 1.0.0 | `external_links` | 2026-12-06 | 7 | 5 | 0 |
+| [C3](C3-backlinks.md) | Backlinks & distribution | reduced | laptop | twice a week (Mon, Thu) since 2026-11-25 | orchestrator | 1.0.0 | `external_links` | 2026-12-08 | 8 | 5 | 0 |
 | [C4](C4-build-in-public.md) | Build in public | active | laptop | weekly (Sun) | orchestrator | 1.0.0 | undefined | 2026-11-22 | 1 | 1 | 0 |
 | [C5](C5-revenue-content.md) | Revenue content (content that sells) | active | cloud | daily, one asset; the seven money company pages only since 2026-11-25 | cloud-A0 | 1.0.0 | `content_funnel` | 2026-11-23 | 1 | 0 | 0 |
 | [C6](C6-topics.md) | Topics: research, content and the question funnel | paused | cloud | paused 2026-11-25 until the 2027-02-23 review (A09) | cloud-A0 | 1.0.0 | `topic_funnel`, `content_funnel` | — | 0 | 0 | 0 |
 | [C7](C7-questions.md) | Question mining (Reddit and Q&A as a research source) | paused | cloud | paused 2026-11-25 until the 2027-02-23 review (A09) | cloud-A0 | 1.0.0 | `content_funnel` | — | 0 | 0 | 0 |
-| [C8](C8-traffic-sources.md) | Traffic sources (where people come from) | active | laptop | daily (after 15:00 UTC); fuller read on Mondays | orchestrator | 1.0.0 | undefined | 2026-12-06 | 10 | 3 | 1 |
+| [C8](C8-traffic-sources.md) | Traffic sources (where people come from) | active | laptop | daily (after 15:00 UTC); fuller read on Mondays | orchestrator | 1.0.0 | undefined | 2026-12-08 | 11 | 3 | 1 |
 | [D2](D2-retro.md) | Weekly retro | active | laptop | weekly (Mon) | orchestrator | 1.0.0 | `purchases` | 2026-12-07 | 3 | 2 | 0 |
 | [D3](D3-improve.md) | Improve the fleet from its results | active | laptop | weekly (Mon, after D2); monthly meta check | orchestrator | 1.0.0 | `purchases` | — | 0 | 0 | 0 |
-| [E1](E1-customers.md) | Customer satisfaction | active | laptop | daily | orchestrator | 1.0.0 | `outreach_replies` | 2026-12-06 | 16 | 1 | 0 |
+| [E1](E1-customers.md) | Customer satisfaction | active | laptop | daily | orchestrator | 1.0.0 | `outreach_replies` | 2026-12-10 | 18 | 1 | 0 |
 | [E2](E2-voice.md) | Voice of the customer (feedback capture and tracking) | active | laptop | daily read; weekly synthesis (Sun) | orchestrator | 1.0.0 | `feedback_capture`, `feedback_loop` | 2026-11-23 | 2 | 1 | 0 |
 | [G0](G0-goal.md) | Goal owner | active | cloud | daily (06:47 Europe/Istanbul) | cloud-A0 | 1.0.0 | `purchases` | — | 0 | 0 | 0 |
-| [G1](G1-geo.md) | GEO (generative engine optimization): being found by AI tools | active | laptop | weekly (Wed); Perplexity monthly via the founder | orchestrator | 1.0.0 | `ai_mention_share`, `ai_landings_month` | 2026-12-02 | 3 | 3 | 0 |
-| [P1](P1-partnerships.md) | Partnerships & B2B (institutions that buy for many people) | reduced | laptop | weekly, replies first, since 2026-11-25; 2026-12-22 check decides | orchestrator | 1.0.0 | `team_interest`, `outreach_replies` | 2026-12-07 | 9 | 5 | 0 |
+| [G1](G1-geo.md) | GEO (generative engine optimization): being found by AI tools | active | laptop | weekly (Wed); Perplexity monthly via the founder | orchestrator | 1.0.0 | `ai_mention_share`, `ai_landings_month` | 2026-12-09 | 4 | 3 | 0 |
+| [P1](P1-partnerships.md) | Partnerships & B2B (institutions that buy for many people) | reduced | laptop | weekly, replies first, since 2026-11-25; 2026-12-22 check decides | orchestrator | 1.0.0 | `team_interest`, `outreach_replies` | 2026-12-08 | 10 | 5 | 0 |
 | [Q1](Q1-content-qa.md) | Content quality control and testing | active | cloud | every content PR before A1; weekly re-check | cloud-A0 | 1.0.0 | `challenge_solve_through` | 2026-11-25 | 3 | 2 | 0 |
-| [R1](R1-company-research.md) | Company interview research (what each important company actually asks) | reduced | laptop | weekly, the seven money pages only, since 2026-11-25 | orchestrator | 1.1.0 | undefined | 2026-12-06 | 10 | 5 | 0 |
+| [R1](R1-company-research.md) | Company interview research (what each important company actually asks) | reduced | laptop | weekly, the seven money pages only, since 2026-11-25 | orchestrator | 1.1.0 | undefined | 2026-12-08 | 11 | 5 | 0 |
 | [S1](S1-seo-sentinel.md) | SEO sentinel (health and anomalies) | active | laptop | daily (after 15:00 UTC) | orchestrator | 1.0.0 | undefined | 2026-12-07 | 6 | 4 | 0 |
 
 ## Runs outside a lane brief
@@ -53,7 +53,8 @@ coming back here is a lane without a brief: D3 decides whether it gets one.
 | lane | runs | merged PRs |
 |---|---|---|
 | orchestrator | 19 | 28 |
-| build | 8 | 0 |
+| builder | 15 | 0 |
+| build | 10 | 0 |
 | orchestrator-sub | 3 | 0 |
 | FREE3 | 2 | 0 |
 | HIRED | 2 | 0 |
@@ -112,5 +113,6 @@ coming back here is a lane without a brief: D3 decides whether it gets one.
 | orchestrator-merges | 1 | 7 |
 | payment-test | 1 | 1 |
 | pgmode-ready | 1 | 0 |
+| research | 1 | 0 |
 | tools-adoption | 1 | 0 |
 | unlighthouse | 1 | 0 |

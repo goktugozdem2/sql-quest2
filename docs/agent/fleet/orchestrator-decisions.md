@@ -127,3 +127,4 @@ ran from a clean checkout of main (7da7c520+#656). This is a one-time go for
 these three commands, not a standing change: the ban on production DB writes
 and edge-function deploys stays as written until the founder says otherwise.
 
+| 2026-12-10 | **Fallback loop, 12:50 UTC: E1 and A3 ran; C8 waits for its own hour.** E1 went first because G0's plan for the day names it (no run since 12-06) and A3 is daily. C8 was two days behind but its brief says "after 15:00 UTC", so it was left for the next firing. C3 stays paused to 12-14; P1 and R1 are weekly since 11-25 and ran 12-08. Both runs opened docs-only PRs (#658, #659), left for the docs batch. The run ledger gets the laptop's 32 unsynced rows (12-08 → 12-10) in this PR. | At most two agents per firing; a lane with a stated hour is not started before it. | — |
