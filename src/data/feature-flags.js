@@ -903,6 +903,20 @@ window.FEATURE_FLAGS = {
     // tests). src/utils/phone-loop.js; events phone_loop_*; ledger "a phone
     // practice loop with no typing"; metric phone_loop.
     phoneQuickLoop: false,
+    // LinkedIn profile fit review (2026-12-10, FB-2026-12-10-2; spec: the
+    // get-hired design doc r2, founder-approved 2026-12-10). A card on the
+    // Interview tab: paste the profile (or LinkedIn's "Save to PDF"), get a
+    // fit score in five areas against the person's own target, the three
+    // biggest gaps with a rewrite each, and a "Proven on SQL Quest" line
+    // from their own Skillmap. Pro only, 3 a UTC calendar month, enforced by
+    // the `profile-review` edge function with the session token; no extra
+    // charge. Nothing of the profile is stored server-side; the result stays
+    // on the device. Card + form are public/profile-review.js, injected only
+    // on the Interview tab with this on for a signed-in account. DARK until
+    // the founder applies 20261210120000_profile_review_usage.sql and deploys
+    // `profile-review` (flag-queue row 32). Ledger "LinkedIn profile fit
+    // review"; metric profile_review_use.
+    profileFitReview: false,
   },
 };
 

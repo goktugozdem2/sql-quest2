@@ -7422,3 +7422,44 @@ FROM per;
   the guardrail on `challenge_solved` only. The card yields to a built
   tournament challenger (`tournamentSupersedesNow()`), so split by `tArm`
   when the tournament is live. A tablet (768–1023) never sees the card.
+
+## `profile_review_use`
+
+**Of active Pro users, how many run a LinkedIn profile fit review — and
+does it stay inside the tutor's budget?** Defined 2026-12-10 in the PR that
+builds it (`profileFitReview`, dark; spec r2 of the get-hired design doc,
+founder-approved 2026-12-10), before any data.
+
+Events (src/profile-review/entry.jsx, src/app.jsx), never profile text,
+never a per-area score:
+- `profile_review_opened {}` — a Pro account opens the panel from the card.
+- `profile_review_locked {}` — a free account presses the locked card's
+  "See Pro" (the Pro modal opens with reason `profile_review`).
+- `profile_review_submitted {hasJd, source: pdf|text, targetSource}` — the
+  precheck passed and the request left the browser.
+- `profile_review_completed {gaps, scoreBand: low|mid|high, used}` — the
+  server answered with a result (`used` = this month's count after it).
+- `profile_review_failed {reason}` — any status other than ok, from the
+  precheck (`too_short`, `no_target`), the PDF reader (`pdf_unreadable`) or
+  the server (`limit_reached`, `busy_today`, `pro_required`,
+  `session_required`, `not_a_profile`, `unavailable`, …).
+
+**Primary — use:** distinct registered Pro accounts (internal accounts
+excluded, `isInternalAccount`) with ≥1 `profile_review_completed` in the 30
+days after the flip, over distinct Pro accounts with ≥1 `pro_events` row in
+the same window. Target ≥ 30% (design doc success criterion).
+
+**Secondary:** completed / submitted (should be ≥ 85%; below that read
+`profile_review_failed` by reason); free accounts' `profile_review_locked`
+→ `pro_plan_clicked` with `modalReason = 'profile_review'` within 24 h.
+
+**Guardrail — spend:** the function logs `[usage] {fn: "profile-review",
+input, output}` per call; the daily count is `ai_usage` username
+`#profile_review`. Tokens for profile-review stay under 20% of the tutor
+workspace's monthly budget; above it the flag goes off the same day.
+`busy_today` failures mean the global daily ceiling (60) was met.
+
+**Traps.** The result lives only in the browser (localStorage), so there is
+no server table of results to count — count events. `not_a_profile` gives
+the quota back once a month per account; a second one counts.
+
