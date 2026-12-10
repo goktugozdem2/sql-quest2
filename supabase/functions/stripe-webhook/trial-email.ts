@@ -1,10 +1,12 @@
 // The three trial emails (2026-12-10). A trial collects a card and charges it
-// seven days later. Until this date the person heard nothing from us between
-// the checkout page and the charge: no confirmation, no reminder, no word when
-// they cancelled. On 2026-12-10 an annual trial converted to $99 for someone
-// who had clicked "Cancel subscription" a minute after starting it, never
-// finished Stripe's login-code page, and never came back. Founder's rule:
-// prestige comes first — nobody is charged by surprise.
+// seven days later. Until this date nothing automatic told the person anything
+// between the checkout page and the charge: no confirmation, no reminder, no
+// word when they cancelled — only what the founder found time to write by
+// hand. On 2026-12-10 an annual trial converted to $99 for someone who had
+// opened "Manage subscription" a minute after starting it and never finished
+// Stripe's login-code page; she had the date and the amount only from two
+// hand-written founder emails. Founder's rule: prestige comes first — nobody
+// is charged by surprise, whether or not the founder has time that week.
 //
 //   trial_started    on checkout.session.completed for a trialing subscription.
 //                    Visa's rule for a trial of 7 days or less: the signup
@@ -77,6 +79,8 @@ export type TrialEmailInput = {
   planType?: string | null;        // "annual" | "monthly"
   amountCents?: number | null;     // the plan's price, what recurs
   firstAmountCents?: number | null; // the first charge when a discount changes it
+  discountDuration?: string | null; // the coupon's duration: once | repeating | forever
+  daysLeft?: number | null;         // whole days to the trial end (trial_ending)
   currency?: string | null;
   trialEndIso?: string | null;
   portalUrl?: string | null;
@@ -96,13 +100,27 @@ export function trialEmail(input: TrialEmailInput): { subject: string; html: str
   // this email can describe truthfully; the caller logs it, nothing is sent.
   if (!day || !price || !first) return null;
   const annual = input.planType === "annual";
-  const per = annual ? "a year" : "a month";
   const period = annual ? "year" : "month";
   const portal = safePortalUrl(input.portalUrl);
   const name = greetingName(input.name, input.username);
-  const what = first === price
-    ? `Stripe will charge ${price} for ${per === "a year" ? "a year" : "a month"} of Pro, and then ${price} every ${period} until you cancel`
-    : `Stripe will charge ${first} for your first ${period} of Pro, and then ${price} every ${period} until you cancel`;
+  // What recurs depends on the coupon: once → the plan price from the second
+  // charge; forever → the discounted price every time; repeating, or a
+  // duration we could not read → the plan price only "once the discount
+  // ends", never a date we do not know.
+  let what: string;
+  if (first === price) {
+    what = `Stripe will charge ${price} for a ${period} of Pro, and then ${price} every ${period} until you cancel`;
+  } else if (input.discountDuration === "forever") {
+    what = `Stripe will charge ${first} for a ${period} of Pro, and then ${first} every ${period} until you cancel`;
+  } else if (input.discountDuration === "once") {
+    what = `Stripe will charge ${first} for your first ${period} of Pro, and then ${price} every ${period} until you cancel`;
+  } else {
+    what = `Stripe will charge ${first} for your first ${period} of Pro; once the discount ends, ${price} every ${period} until you cancel`;
+  }
+  const NUM = ["", "one", "two", "three", "four", "five", "six", "seven"];
+  const dl = Number(input.daysLeft);
+  const endsIn = Number.isInteger(dl) && dl === 1 ? "tomorrow"
+    : Number.isInteger(dl) && dl >= 2 && dl <= 7 ? `in ${NUM[dl]} days` : "soon";
 
   let subject: string;
   let body: string[];
@@ -116,16 +134,16 @@ export function trialEmail(input: TrialEmailInput): { subject: string; html: str
       `If Pro isn't for you, cancel before ${day} and you pay nothing. Pro stays open to the end of the week either way.`,
     ];
   } else if (input.template === "trial_ending") {
-    subject = "From SQL Quest's founder — your free week ends in three days";
+    subject = `From SQL Quest's founder — your free week ends ${endsIn}`;
     body = [
-      `I'm Göktuğ, and I build SQL Quest. A short note so nothing comes as a surprise: your free week of Pro ends in three days. When it does, ${what}.`,
+      `I'm Göktuğ, and I build SQL Quest. A short note so nothing comes as a surprise: your free week of Pro ends ${endsIn}. When it does, ${what}.`,
       `If you want to keep Pro, there's nothing to do. If you don't, cancel before ${day} and you won't be charged anything.`,
     ];
   } else {
     subject = "From SQL Quest's founder — you won't be charged";
     button = null;
     body = [
-      `I'm Göktuğ, and I build SQL Quest. Your cancellation went through: your free week of Pro will not turn into a paid plan, and you will not be charged ${first}.`,
+      `I'm Göktuğ, and I build SQL Quest. Your cancellation went through: your free week of Pro will not turn into a paid plan, and you will not be charged.`,
       `Pro stays open until the free week ends. Your progress, your Skillmap and the free part of SQL Quest stay yours after that.`,
       `If you have a minute, I'd like to know one thing: what was missing? Just reply, it comes straight to me.`,
     ];

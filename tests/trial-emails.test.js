@@ -28,7 +28,7 @@ describe('every email states the amount and the day, or is not sent', () => {
       const m = trialEmail({ ...base, template });
       expect(m).not.toBeNull();
       expect(m.subject).toMatch(/^From SQL Quest's founder — /);
-      expect(m.text).toContain('$99.00');
+      if (template !== 'trial_cancelled') expect(m.text).toContain('$99.00');
       if (template !== 'trial_cancelled') expect(m.text).toContain('cancel before Thursday, December 10');
       expect(m.text.trim().endsWith('Göktuğ\nFounder, SQL Quest')).toBe(true);
       expect(m.html).toContain('Göktuğ<br>Founder, SQL Quest');
@@ -56,15 +56,23 @@ describe('every email states the amount and the day, or is not sent', () => {
       expect(m.subject, template).not.toMatch(/December/);
     }
   });
-  it('a discount: the first charge is stated as discounted, then the plan price; a $0 or unknown first charge sends nothing', () => {
-    const d = trialEmail({ ...base, template: 'trial_started', firstAmountCents: 4950 });
-    expect(d.text).toContain('Stripe will charge $49.50 for your first year of Pro, and then $99.00 every year until you cancel');
-    const e = trialEmail({ ...base, template: 'trial_ending', firstAmountCents: 4950 });
-    expect(e.text).toContain('$49.50 for your first year');
+  it('a discount: what recurs follows the coupon; a $0 or unknown first charge sends nothing', () => {
+    const once = trialEmail({ ...base, template: 'trial_started', firstAmountCents: 4950, discountDuration: 'once' });
+    expect(once.text).toContain('Stripe will charge $49.50 for your first year of Pro, and then $99.00 every year until you cancel');
+    const forever = trialEmail({ ...base, template: 'trial_started', firstAmountCents: 4950, discountDuration: 'forever' });
+    expect(forever.text).toContain('Stripe will charge $49.50 for a year of Pro, and then $49.50 every year until you cancel');
+    for (const dur of ['repeating', null, undefined]) {
+      const m = trialEmail({ ...base, template: 'trial_ending', planType: 'monthly', amountCents: 2900, firstAmountCents: 1450, discountDuration: dur });
+      expect(m.text, String(dur)).toContain('Stripe will charge $14.50 for your first month of Pro; once the discount ends, $29.00 every month until you cancel');
+    }
     expect(trialEmail({ ...base, template: 'trial_started', firstAmountCents: 0 })).toBeNull();
     expect(trialEmail({ ...base, template: 'trial_ending', firstAmountCents: 0 })).toBeNull();
-    const c = trialEmail({ ...base, template: 'trial_cancelled', firstAmountCents: 4950 });
-    expect(c.text).toContain('you will not be charged $49.50.');
+  });
+  it('the reminder says how many days are left, never a hard-coded three', () => {
+    expect(trialEmail({ ...base, template: 'trial_ending', daysLeft: 3 }).subject).toBe("From SQL Quest's founder — your free week ends in three days");
+    expect(trialEmail({ ...base, template: 'trial_ending', daysLeft: 1 }).text).toContain('ends tomorrow');
+    expect(trialEmail({ ...base, template: 'trial_ending', daysLeft: 0 }).text).toContain('ends soon');
+    expect(trialEmail({ ...base, template: 'trial_ending' }).subject).toBe("From SQL Quest's founder — your free week ends soon");
   });
   it('the ending and started emails carry the cancel link and the reply line; the cancelled one carries neither', () => {
     for (const template of ['trial_started', 'trial_ending']) {
@@ -74,7 +82,7 @@ describe('every email states the amount and the day, or is not sent', () => {
     }
     const c = trialEmail({ ...base, template: 'trial_cancelled' });
     expect(hrefs(c.html)).toEqual([]);
-    expect(c.text).toContain('you will not be charged $99.00.');
+    expect(c.text).toContain('you will not be charged.');
     expect(c.text).not.toContain('ever after');
   });
   it('escapes a hostile cardholder name instead of rendering it', () => {
@@ -174,6 +182,10 @@ describe('the webhook sends them, once each, only when right', () => {
     expect(fn).toContain('stripe.invoices.retrieveUpcoming({ subscription: sub.id })');
     expect(fn).toMatch(/catch \(_\) \{\s*return 0;/);
     expect(webhook).toContain('firstAmountCents,');
+    // The cancel note never prices an upcoming invoice (a cancelled
+    // subscription has none; a failed read would block the note for good).
+    expect(webhook).toContain('const firstAmountCents = opts.template === "trial_cancelled" ? null : await firstChargeCents(opts.subscription);');
+    expect(fn).toMatch(/Promise\.race\(\[\s*stripe\.invoices\.retrieveUpcoming/);
     expect(webhook).toContain('signal: AbortSignal.timeout(5000)');
   });
   it('one send per subscription per template: the dedupe reads email_events by subscription_id before sending', () => {

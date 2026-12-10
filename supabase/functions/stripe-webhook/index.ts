@@ -113,7 +113,12 @@ async function sendTrialEmail(opts: {
     // The subscription's own interval first; a stored plan type can be stale.
     const planType = charge.interval === "year" ? "annual" : charge.interval === "month" ? "monthly"
       : (opts.planType && opts.planType !== "unknown" ? opts.planType : null);
-    const firstAmountCents = await firstChargeCents(opts.subscription);
+    // The cancel note states no amount, and a cancelled subscription has no
+    // upcoming invoice to price: never read it there (a failed read would
+    // mark the note not_sent and the dedupe would block it for good).
+    const firstAmountCents = opts.template === "trial_cancelled" ? null : await firstChargeCents(opts.subscription);
+    const daysLeft = opts.trialEndIso
+      ? Math.max(0, Math.round((Date.parse(opts.trialEndIso) - Date.now()) / 86400000)) : null;
     const mail = trialEmail({
       template: opts.template,
       name: opts.name,
@@ -121,6 +126,8 @@ async function sendTrialEmail(opts: {
       planType,
       amountCents: charge.amountCents,
       firstAmountCents,
+      discountDuration: discountDurationOf(opts.subscription),
+      daysLeft,
       currency: charge.currency,
       trialEndIso: opts.trialEndIso,
       portalUrl: Deno.env.get("STRIPE_CUSTOMER_PORTAL_URL") || null,
@@ -191,11 +198,23 @@ async function firstChargeCents(sub: Stripe.Subscription | null): Promise<number
   const hasDiscount = !!(sub as { discount?: unknown }).discount || (Array.isArray(discounts) && discounts.length > 0);
   if (!hasDiscount) return null;
   try {
-    const upcoming = await stripe.invoices.retrieveUpcoming({ subscription: sub.id });
+    // 4 s at most: on the pending-checkout path a hang past Stripe's webhook
+    // timeout would make Stripe redeliver and write that path's rows twice.
+    const upcoming = await Promise.race([
+      stripe.invoices.retrieveUpcoming({ subscription: sub.id }),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error("upcoming timeout")), 4000)),
+    ]);
     return typeof upcoming.amount_due === "number" ? upcoming.amount_due : 0;
   } catch (_) {
     return 0;
   }
+}
+
+// The coupon's duration (once | repeating | forever) when Stripe's object
+// carries it; null otherwise, and the email then uses the cautious wording.
+function discountDurationOf(sub: Stripe.Subscription | null): string | null {
+  const d = (sub as { discount?: { coupon?: { duration?: string } } } | null)?.discount?.coupon?.duration;
+  return typeof d === "string" ? d : null;
 }
 
 // A person's money rows from this webhook (and the pro_unapplied_resolved
