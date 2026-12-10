@@ -118,7 +118,7 @@ async function sendTrialEmail(opts: {
     // mark the note not_sent and the dedupe would block it for good).
     const firstAmountCents = opts.template === "trial_cancelled" ? null : await firstChargeCents(opts.subscription);
     const daysLeft = opts.trialEndIso
-      ? Math.max(0, Math.round((Date.parse(opts.trialEndIso) - Date.now()) / 86400000)) : null;
+      ? Math.max(0, Math.floor((Date.parse(opts.trialEndIso) - Date.now()) / 86400000)) : null;
     const mail = trialEmail({
       template: opts.template,
       name: opts.name,
