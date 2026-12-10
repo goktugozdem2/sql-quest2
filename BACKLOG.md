@@ -1236,6 +1236,30 @@ touch them.
   theme as `FB-2026-12-04-1` from a different screen four days later; fold
   into that item's work (A4), and check the header stack (status strip,
   tabs, banners) on a 1470-wide laptop. No contact, no reply.
+- **FB-2026-12-10-1. A live mock found what the app does not teach:
+  removing duplicates without losing columns, and asking before writing.**
+  Founder-run 45-minute mock with a long-time Pro user (anonymous by
+  request; consent given to use the feedback). Challenges 373, 374, 376,
+  378, all solved. Two gaps the app's checker cannot see: (a) on 376 the
+  fix offered for the fan-out was `SELECT DISTINCT staff_id` from the
+  payroll feed, which corrects the row count but drops the payroll columns
+  a report needs; the interview answer keeps one full row
+  (`ROW_NUMBER() … = 1`). Start (content lane): a follow-up step on 376
+  in the `challengeFollowUps` shape whose expected output includes a
+  payroll column, so the DISTINCT-only fix fails, with a hint naming the
+  pattern from 378. (b) No clarifying question before writing; the
+  hardest part for her was choosing a short path to count extra rows
+  (she built a cross join). Start: the concept set gets one "which
+  question would you ask first?" item per dataset. Window functions named
+  as her hardest topic again.
+- **FB-2026-12-10-2. The blocker for a job-seeker can sit before SQL: no
+  callbacks.** Same session: applying, no replies, no interview date, so
+  no `prepTarget.date` to plan against. She called the LinkedIn-fit idea
+  helpful (n=1, no price asked). This is evidence for the get-hired
+  design doc's LinkedIn module, not a decision; its spec-review fixes come
+  first. Also asked: how often a live mock would help — weekly for a
+  beginner, two or three in four days mid-level, one or two a week when
+  strong. Paid live mock stays parked until volume (founder, 12-09).
 
 ## E1, 2026-11-30 — an outward-email cap that does not hold
 
