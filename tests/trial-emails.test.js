@@ -145,10 +145,10 @@ describe('the webhook sends them, once each, only when right', () => {
     const end = webhook.indexOf('if (event.type === "invoice.payment_succeeded")');
     const branch = webhook.slice(start, end);
     expect(branch).toMatch(/template: "trial_started"/);
-    expect((branch.match(/await trialStartedMail\(/g) || []).length).toBe(2);
+    expect((branch.match(/await afterReply\(\(\) => trialStartedMail\(/g) || []).length).toBe(2);
     // Each call sits in an `if (isTrial) {` block that returns before the paid path.
     const blocks = [...branch.matchAll(/if \(isTrial\) \{([\s\S]*?)return new Response\("([^"]+)"/g)];
-    const calls = blocks.filter(b => b[1].includes('await trialStartedMail(')).map(b => b[2]);
+    const calls = blocks.filter(b => b[1].includes('trialStartedMail(')).map(b => b[2]);
     expect(calls.sort()).toEqual(['Trial started', 'User not found, trial stored for later']);
     // The paid path (after the trial block) never mails a trial note.
     const paid = branch.slice(branch.indexOf('Successfully activated Pro'));
@@ -168,7 +168,7 @@ describe('the webhook sends them, once each, only when right', () => {
   it('a trial set to cancel gets trial_cancelled, only when the cancel flag flipped on', () => {
     const start = webhook.indexOf('if (event.type === "customer.subscription.updated")');
     const branch = webhook.slice(start, webhook.indexOf('if (event.type === "customer.subscription.deleted")'));
-    expect(branch).toMatch(/if \(flipped && subscription\.cancel_at_period_end\) \{\s*const cust = await readCustomer\(customerId\);\s*await sendTrialEmail\(\{\s*template: "trial_cancelled"/);
+    expect(branch).toMatch(/if \(flipped && subscription\.cancel_at_period_end\) \{\s*await afterReply\(async \(\) => \{\s*const cust = await readCustomer\(customerId\);\s*await sendTrialEmail\(\{\s*template: "trial_cancelled"/);
   });
   it('a trial cancelled outright (subscription.deleted inside the trial, not for non-payment) gets trial_cancelled', () => {
     const start = webhook.indexOf('if (event.type === "customer.subscription.deleted")');
@@ -195,5 +195,17 @@ describe('the webhook sends them, once each, only when right', () => {
     expect(dedupe).toBeLessThan(fn.indexOf('https://api.resend.com/emails'));
     expect(fn).toMatch(/resend_id: rid/);
     expect(fn).toContain('reply_to: "goktug@datrick.com"');
+  });
+  it('every trial email runs after the reply: no sendTrialEmail or trialStartedMail is awaited outside afterReply', () => {
+    const helper = webhook.slice(webhook.indexOf('function afterReply('), webhook.indexOf('// The trial emails (./trial-email.ts'));
+    expect(helper).toContain('rt.waitUntil(run())');
+    expect(helper).toMatch(/task\(\)\.catch\(/);
+    // Strip the afterReply(...) bodies; nothing that sends a trial email may remain awaited.
+    const outside = webhook
+      .replace(/await afterReply\(\(\) => trialStartedMail\([^)]*\)\);/g, '')
+      .replace(/await afterReply\(async \(\) => \{[\s\S]*?\n\s*\}\);/g, '');
+    expect(outside).not.toMatch(/await sendTrialEmail\(/);
+    expect(outside).not.toMatch(/await trialStartedMail\(/);
+    expect(outside).not.toMatch(/await readCustomer\(/);
   });
 });
