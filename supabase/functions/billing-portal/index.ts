@@ -105,7 +105,7 @@ Deno.serve(async (req) => {
       const subs = await stripe.subscriptions.list({ customer, status: "all", limit: 10 });
       const pick = pickCancellable((subs?.data || []) as any[]);
       subId = pick.id;
-      why = pick.id ? "" : pick.reason;
+      why = pick.id === null ? pick.reason : "";
     } catch (e) {
       console.error("[billing-portal] subscriptions.list failed:", stripeErr(e));
     }

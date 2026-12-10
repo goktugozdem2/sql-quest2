@@ -214,7 +214,7 @@ describe('the tab: the session URL, or the login link on any failure', () => {
       const r = await launchPortal({ openTab: () => tab, navigateSelf: (u) => self.push(u), fallbackUrl: LOGIN, request });
       expect(tab.location.href).toBe('');
       expect(self).toEqual([]);
-      expect(r).toMatchObject({ error: 'tab_closed', tab: true });
+      expect(r).toMatchObject({ via: 'none', error: 'tab_closed', tab: true });
     }
   });
   it('a blocked tab navigates this page instead', async () => {

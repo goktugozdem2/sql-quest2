@@ -81,7 +81,7 @@ export async function launchPortal({ openTab, navigateSelf, request, fallbackUrl
   let res;
   try { res = await request(); } catch { res = { ok: false, error: 'network' }; }
   const ok = !!(res && res.ok && isBillingPortalUrl(res.url));
-  if (tab && tab.closed) return { via: ok ? 'session' : 'login_link', error: 'tab_closed', tab: true };
+  if (tab && tab.closed) return { via: 'none', error: 'tab_closed', tab: true };
   const target = ok ? res.url : fallbackUrl;
   const go = (url) => {
     if (tab) { try { tab.location.href = url; return; } catch { /* fall through */ } }

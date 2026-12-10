@@ -7541,7 +7541,7 @@ in to an older account) — a fix by hand, not noise. Before the deploy every
 registered row is `login_link` with `error` `http_404` or `network` (an
 undeployed function may fail the CORS preflight, which reads as `network`);
 read from the deploy date. `error = 'tab_closed'` means the person closed
-the blank tab before the answer came, and nothing was opened. Only
+the blank tab before the answer came, and nothing was opened (its `via` is `none`, so it never counts toward reach). Only
 `intent = 'cancel'` opens Stripe's cancel flow: the Pro panel's "Cancel
 subscription" button; "Change plan or card", the profile's "Manage
 subscription" and the trial lines send `manage` (portal home).
