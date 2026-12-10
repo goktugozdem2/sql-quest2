@@ -64,7 +64,7 @@ export const PROFILE_REVIEW_COPY = {
       session_required: 'Sign in again to run a review.',
       account_required: 'Sign in to run a review.',
       pdf_unreadable: 'We could not read text from that PDF (a scanned image?). Paste the text instead.',
-      unavailable: 'The review did not go through. If it was counted, it is given back. Try again in a minute.',
+      unavailable: 'The review did not go through. Try again in a minute.',
     },
   },
   tr: {
@@ -101,7 +101,7 @@ export const PROFILE_REVIEW_COPY = {
       session_required: 'İnceleme için yeniden giriş yap.',
       account_required: 'İnceleme için giriş yap.',
       pdf_unreadable: 'Bu PDF\'ten metin okuyamadık (taranmış bir görüntü mü?). Metni yapıştır.',
-      unavailable: 'İnceleme tamamlanmadı. Sayıldıysa hakkın geri verilir. Bir dakika sonra tekrar dene.',
+      unavailable: 'İnceleme tamamlanmadı. Bir dakika sonra tekrar dene.',
     },
   },
 };

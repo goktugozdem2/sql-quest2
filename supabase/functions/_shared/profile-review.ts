@@ -45,7 +45,9 @@ export function monthStartUtc(now: number): string {
 
 // Collapse runs of blank space, keep line breaks meaningful, then cap.
 export function cleanText(raw: unknown, max: number): { text: string; cut: boolean } {
-  const s = String(raw ?? "").replace(/\r\n?/g, "\n").replace(/[ \t\f\v]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  // Lone surrogates out first: JSON.stringify would escape them and the model
+  // API answers 400, which a user could provoke on purpose (review of #656).
+  const s = String(raw ?? "").replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "").replace(/\r\n?/g, "\n").replace(/[ \t\f\v]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
   if (s.length <= max) return { text: s, cut: false };
   return { text: s.slice(0, max), cut: true };
 }
@@ -176,6 +178,18 @@ export function ceilingAllows(rpcResult: unknown): boolean {
 // Text that goes inside a data block must not be able to close it.
 export function fenceSafe(s: string): string {
   return String(s).replace(/<\/?\s*(profile|job_description)\b[^>]*>/gi, "");
+}
+
+// Which give-back a failed model reply earns. Only failures the user cannot
+// steer — the API overloaded or erroring (5xx, 429, 529) or no answer in
+// time — are ours ('server', always given back). Any other 4xx comes from
+// what was sent, which the user controls, so it shares the once-a-month
+// bucket (review of #656: an unconditional give-back on a 400 let one account
+// burn the shared daily slots for free).
+export function giveBackReasonFor(httpStatus: number | null): "server" | "bad_answer" {
+  if (httpStatus === null) return "server";
+  if (httpStatus >= 500 || httpStatus === 429) return "server";
+  return "bad_answer";
 }
 
 export function httpStatusFor(status: string): number {

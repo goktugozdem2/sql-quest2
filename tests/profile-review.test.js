@@ -13,7 +13,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   PROFILE_MAX_CHARS, JD_MAX_CHARS, PROFILE_MIN_CHARS, MONTHLY_LIMIT, AREAS,
   cleanText, resolveTarget, prepareReview, buildUserMessage, parseReview, isProRow, monthStartUtc, httpStatusFor,
-  SYSTEM_PROMPT, PROFILE_REVIEW_STATUSES, ceilingAllows, fenceSafe,
+  SYSTEM_PROMPT, PROFILE_REVIEW_STATUSES, ceilingAllows, fenceSafe, giveBackReasonFor,
 } from '../supabase/functions/_shared/profile-review.ts';
 import { resolveProAccess } from '../src/utils/pro-access.js';
 import {
@@ -100,6 +100,16 @@ describe('server pure half: output', () => {
     ];
     for (const r of rows) expect(isProRow(r, now), JSON.stringify(r)).toBe(resolveProAccess(r, now).isPro);
     expect(isProRow(null, now)).toBe(false);
+  });
+  it('lone surrogates are dropped, so a crafted body cannot provoke a model 400; real emoji stay', () => {
+    expect(cleanText('a\ud83d b \udc00 c 😀', 100).text).toBe('a b c 😀');
+    expect(() => JSON.parse(JSON.stringify(cleanText('x\ud83d', 10).text))).not.toThrow();
+  });
+  it('only failures the user cannot steer give the review back for free; any other 4xx shares the monthly bucket', () => {
+    for (const s of [500, 502, 503, 529, 429, null]) expect(giveBackReasonFor(s), String(s)).toBe('server');
+    for (const s of [400, 401, 403, 404, 413, 422]) expect(giveBackReasonFor(s), String(s)).toBe('bad_answer');
+    expect(FN).toMatch(/await giveBack\(giveBackReasonFor\(r\.status\)\)/);
+    expect(FN).not.toMatch(/if \(!r\.ok\) \{[^}]*giveBack\("server"\)/);
   });
   it('the daily ceiling reads increment_ai_usage\'s real answer: only was_limited === false passes', () => {
     expect(ceilingAllows({ new_count: 5, was_limited: false })).toBe(true);

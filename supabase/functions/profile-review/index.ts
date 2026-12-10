@@ -35,7 +35,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 import {
   MAX_TOKENS, MONTHLY_LIMIT, PROFILE_REVIEW_DAILY_CAP, SYSTEM_PROMPT, USERNAME_RE,
-  buildUserMessage, ceilingAllows, httpStatusFor, isProRow, monthStartUtc, parseReview, prepareReview,
+  buildUserMessage, ceilingAllows, giveBackReasonFor, httpStatusFor, isProRow, monthStartUtc, parseReview, prepareReview,
 } from "../_shared/profile-review.ts";
 
 const TUTOR_KEY = Deno.env.get("ANTHROPIC_API_KEY_TUTOR") || "";
@@ -123,11 +123,11 @@ Deno.serve(async (req) => {
   if (dayErr) { console.error("[profile-review] daily ceiling check failed:", dayErr.message); await giveBack("server"); return refuse("unavailable"); }
   if (!ceilingAllows(dayResult)) { await giveBack("server"); return refuse("busy_today"); }
 
-  // --- One model call ---
+  // --- One model call (the body read is inside the timeout too) ---
   let text = "";
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), MODEL_TIMEOUT_MS);
   try {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), MODEL_TIMEOUT_MS);
     const r = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       signal: ctrl.signal,
@@ -139,19 +139,21 @@ Deno.serve(async (req) => {
         messages: [{ role: "user", content: buildUserMessage(input) }],
       }),
     });
-    clearTimeout(timer);
     if (!r.ok) {
+      clearTimeout(timer);
       console.error("[profile-review] model http", r.status);
-      await giveBack("server");
+      await giveBack(giveBackReasonFor(r.status));
       return refuse("unavailable");
     }
     const j = await r.json();
+    clearTimeout(timer);
     const u = j?.usage || {};
     console.log("[usage]", JSON.stringify({ fn: "profile-review", model: j?.model, input: u.input_tokens, output: u.output_tokens }));
     text = (Array.isArray(j?.content) ? j.content : []).filter((b: any) => b?.type === "text").map((b: any) => b.text || "").join("");
   } catch (e) {
+    clearTimeout(timer);
     console.error("[profile-review] model call failed:", (e as Error)?.message);
-    await giveBack("server");
+    await giveBack(giveBackReasonFor(null));
     return refuse("unavailable");
   }
 
