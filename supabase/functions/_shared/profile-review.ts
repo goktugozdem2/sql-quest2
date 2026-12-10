@@ -47,7 +47,9 @@ export function monthStartUtc(now: number): string {
 export function cleanText(raw: unknown, max: number): { text: string; cut: boolean } {
   // Lone surrogates out first: JSON.stringify would escape them and the model
   // API answers 400, which a user could provoke on purpose (review of #656).
-  const s = String(raw ?? "").replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "").replace(/\r\n?/g, "\n").replace(/[ \t\f\v]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  // No lookbehind: Safari before 16.4 cannot parse it, and this file is in
+  // the browser bundle too. A valid pair is kept whole, a lone half dropped.
+  const s = String(raw ?? "").replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDFFF]/g, (m) => (m.length === 2 ? m : "")).replace(/\r\n?/g, "\n").replace(/[ \t\f\v]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
   if (s.length <= max) return { text: s, cut: false };
   return { text: s.slice(0, max), cut: true };
 }
@@ -189,6 +191,8 @@ export function fenceSafe(s: string): string {
 export function giveBackReasonFor(httpStatus: number | null): "server" | "bad_answer" {
   if (httpStatus === null) return "server";
   if (httpStatus >= 500 || httpStatus === 429) return "server";
+  // Our key or model name, never the user's input.
+  if (httpStatus === 401 || httpStatus === 403 || httpStatus === 404) return "server";
   return "bad_answer";
 }
 

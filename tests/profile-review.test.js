@@ -101,13 +101,17 @@ describe('server pure half: output', () => {
     for (const r of rows) expect(isProRow(r, now), JSON.stringify(r)).toBe(resolveProAccess(r, now).isPro);
     expect(isProRow(null, now)).toBe(false);
   });
+  it('no regex lookbehind anywhere in the browser bundle (Safari < 16.4 cannot parse it)', () => {
+    const bundle = readFileSync(here('../public/profile-review.js'), 'utf8');
+    expect(bundle).not.toMatch(/\(\?<[!=]/);
+  });
   it('lone surrogates are dropped, so a crafted body cannot provoke a model 400; real emoji stay', () => {
     expect(cleanText('a\ud83d b \udc00 c 😀', 100).text).toBe('a b c 😀');
     expect(() => JSON.parse(JSON.stringify(cleanText('x\ud83d', 10).text))).not.toThrow();
   });
   it('only failures the user cannot steer give the review back for free; any other 4xx shares the monthly bucket', () => {
-    for (const s of [500, 502, 503, 529, 429, null]) expect(giveBackReasonFor(s), String(s)).toBe('server');
-    for (const s of [400, 401, 403, 404, 413, 422]) expect(giveBackReasonFor(s), String(s)).toBe('bad_answer');
+    for (const s of [500, 502, 503, 529, 429, 401, 403, 404, null]) expect(giveBackReasonFor(s), String(s)).toBe('server');
+    for (const s of [400, 413, 422]) expect(giveBackReasonFor(s), String(s)).toBe('bad_answer');
     expect(FN).toMatch(/await giveBack\(giveBackReasonFor\(r\.status\)\)/);
     expect(FN).not.toMatch(/if \(!r\.ok\) \{[^}]*giveBack\("server"\)/);
   });
