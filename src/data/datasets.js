@@ -1405,6 +1405,9 @@ window.publicDatasetsData = {
           [null,1,"Analyst (open role)",20]
         ]
       },
+      // Priya Nair (5) is paid 7667 here, not her salary / 12 (7333), on
+      // purpose: it equals Sara Rossi's (7) on the same project, so
+      // SUM(DISTINCT monthly_pay) fails the 376 follow-up (review of #655).
       payroll_feed: {
         columns: ["staff_id", "full_name", "monthly_pay", "pay_month"],
         data: [
