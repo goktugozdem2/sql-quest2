@@ -40,6 +40,7 @@ import { buildPracticePlan, PLAN_MIN_SOLVES_FOR_SKILLS } from './utils/practice-
 import { FIRST_SCREEN_STORAGE_KEY, firstScreenDecision } from './utils/first-screen.js';
 import { MOBILE_RUN_BAR_STORAGE_KEY, MOBILE_RUN_BAR_TEST_ID, isNarrowTouch, isShortViewport, mobileRunBarDecision, runBarLabel, keyboardOffset } from './utils/mobile-run-bar.js';
 import { PHONE_LOOP_FLAG, PHONE_LOOP_SRC, PHONE_LOOP_GLOBAL, phoneLoopSurface } from './utils/phone-loop-gate.js';
+import { PROFILE_REVIEW_FLAG, PROFILE_REVIEW_SRC, PROFILE_REVIEW_GLOBAL, profileReviewWanted } from './utils/profile-review-gate.js';
 
 import { MOBILE_ONE_LAYER_STORAGE_KEY, MOBILE_ONE_LAYER_TEST_ID, ONE_LAYER_EXTRAS, isNarrowTouch as oneLayerNarrowTouch, mobileOneLayerDecision, oneLayerPick, oneLayerRelease } from './utils/mobile-one-layer.js';
 import { INTAKE_KEY, INTAKE_GOALS, INTAKE_ROLES, INTAKE_STEPS, INTAKE_COMPANIES, INTAKE_LEVELS, intakeStepsFor, intakeGoalFor, intakeGoalForIntent, nextIntakeStep, isIntakeStepRequired, isIntakeLevel, isValidIntakeDate, buildIntakeRecord, isIntakeComplete, readIntakeRecord, intakeEventPayload, newCoachGoalState, shouldShowIntake } from './utils/onboarding-intake.js';
@@ -1404,6 +1405,8 @@ const loadConceptSet = followUpsLoader({ src: '/concept-set.js', name: 'SQLQuest
 // flag `phoneQuickLoop`): injected only when phoneLoopSurface says a phone
 // shows its card — the same loader.
 const loadPhoneLoop = followUpsLoader({ src: PHONE_LOOP_SRC, name: PHONE_LOOP_GLOBAL });
+// LinkedIn profile fit review (public/profile-review.js; flag profileFitReview, dark).
+const loadProfileReview = followUpsLoader({ src: PROFILE_REVIEW_SRC, name: PROFILE_REVIEW_GLOBAL });
 
 const getFoundationPracticeExercises = (lessonId) => FOUNDATION_PRACTICE_BY_LESSON[String(lessonId)] || [];
 
@@ -12271,6 +12274,16 @@ CRITICAL RULES:
   // that is absent reads OFF here. src/utils/free-tier-boundary.js decides
   // what each one means; this file only decides when.
   const ftbFlag = (name) => window.FF?.feature?.(name) === true;
+  // LinkedIn profile fit review (2026-12-10, dark): the bundle loads only on
+  // the Interview tab, flag on, for a signed-in account. Its panel state is
+  // this one useState; the bundle holds no hooks. src/utils/profile-review-gate.js.
+  const [profileReview, setProfileReview] = useState(null);
+  const [, setProfileReviewTick] = useState(0);
+  const profileReviewOn = profileReviewWanted({ flagOn: ftbFlag(PROFILE_REVIEW_FLAG), activeTab, isGuest, username: currentUser });
+  useEffect(() => {
+    if (profileReviewOn) loadProfileReview().then(() => setProfileReviewTick(n => n + 1), () => {});
+  }, [profileReviewOn]);
+  const profileReviewApi = profileReviewOn ? (window[PROFILE_REVIEW_GLOBAL] || null) : null;
   // The free-quota holdout (2026-11-25, founder's written go): a browser
   // enrolled in `holdout` reads `freeQuota` OFF — no wall, no counter, the
   // pre-09-26 in-app wording — and everything else stays as it is. EVERY
@@ -42273,6 +42286,14 @@ RULES:
                 questions on demand — free, not a challenge, no quota. Below
                 the mock list, so the tab's first screen is unchanged. */}
             {conceptApi && conceptApi.card(React.createElement, { set: conceptSet, answered: warmUpAnswered, lang, onOpen: () => openConceptSet('card') })}
+
+            {/* LinkedIn profile fit review (2026-12-10, flag profileFitReview, dark). */}
+            {profileReviewApi && (() => {
+              const ctx = { lang, username: currentUser, token: sessionTokenFor(currentUser), prepTarget, intakeRole: userGoals?.role || null, skillLevels: weaknessTracking?.skillLevels || {}, solvedCount: practiceSolveCount, endpoint: `${window.SUPABASE_URL}/functions/v1/profile-review`, anonKey: window.SUPABASE_ANON_KEY, fetchImpl: window.fetch.bind(window), storage: localStorage, track: trackActivationEvent };
+              return profileReview
+                ? profileReviewApi.view(React.createElement, { state: profileReview, setState: setProfileReview, ctx })
+                : profileReviewApi.card(React.createElement, { lang, isPro, onOpen: () => { trackActivationEvent(profileReviewApi.EVENTS.opened, {}); setProfileReview(profileReviewApi.initial(ctx)); }, onLocked: () => { trackActivationEvent(profileReviewApi.EVENTS.locked, {}); setProModalReason({ type: 'profile_review', topic: null, solvedCount: solvedChallenges.size }); setShowProModal(true); } });
+            })()}
 
             {/* Interview History */}
             {interviewHistory.length > 0 && (

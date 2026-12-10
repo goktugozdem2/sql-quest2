@@ -8100,3 +8100,34 @@ that needs its own path — the current rule is written down in the handler.
   first-try correct with 10+ answers: rewrite it. All five over 90%: the
   distractors are too weak, as the #655 review warned.
 
+### LinkedIn profile fit review: the profile against the person's own target (`profileFitReview`, builder 2026-12-10)
+
+- **Claimed** 2026-12-10 · **Ships dark** (`profileFitReview: false`,
+  flag-queue row 32) · **Live** after the founder applies
+  `20261210120000_profile_review_usage.sql`, deploys `profile-review`, and
+  one internal Pro review is read end to end · **Read** flip + 30 days.
+- **Change.** A card on the Interview tab for signed-in accounts. Pro: paste
+  the LinkedIn About / Experience / Skills text or upload LinkedIn's "Save
+  to PDF", optionally a job description; get a fit score in five areas
+  (SQL & analytics, tools, domain, impact in numbers, job keywords) against
+  the person's own target (prepTarget company + role, else the job
+  description, else the intake role, else a role they type), the three
+  biggest gaps with a rewrite each, and a "Proven on SQL Quest" line built
+  in the browser from their own Skillmap and solve count. 3 a UTC calendar
+  month, held on the server (`sq_take_profile_review`) behind the session
+  token; Pro read from the row. Nothing of the profile or the result is
+  stored server-side; the result stays in the browser (last 3). A free
+  account sees a locked card → the Pro modal, reason `profile_review`.
+- **Why.** The founder's spec (r2, 2026-12-10). FB-2026-12-10-2: a
+  live-mock candidate's blocker is upstream of SQL — applying, no
+  callbacks — and she called the idea helpful (n=1, no price asked).
+- **Metric** `profile_review_use` (metrics.md).
+- **Baseline** 0 — the review does not exist.
+- **Target** ≥ 30% of active Pro accounts complete one in the 30 days after
+  the flip; completed / submitted ≥ 85%.
+- **Falsification** (written before the data) under 10% of active Pro
+  accounts complete one: Pro users do not want it in the app — keep it dark
+  and say so in the design doc. Spend above 20% of the tutor workspace's
+  monthly budget: off the same day, whatever the use. Under 5 active Pro
+  accounts in the window: `UNREADABLE`.
+
