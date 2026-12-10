@@ -8131,6 +8131,51 @@ that needs its own path — the current rule is written down in the handler.
   monthly budget: off the same day, whatever the use. Under 5 active Pro
   accounts in the window: `UNREADABLE`.
 
+
+### cancelling is one click: a portal session, not the login link (builder 2026-12-10)
+
+- **Claimed** 2026-12-10 · **Shipped** the app half live on merge (inert
+  until the function answers: every failure, a 404 included, opens the old
+  login link) · the server half when the founder runs `supabase functions
+  deploy billing-portal --no-verify-jwt` · **Read** 2027-01-10.
+- **Change** The Pro panel's one "Cancel or change subscription" button
+  becomes two: "Cancel subscription" (intent `cancel`) and "Change plan or
+  card" (intent `manage`). They, the profile's "Manage subscription" (now
+  `manage`, never `cancel`) and the two trial lines' "Manage plan" /
+  "Manage subscription" no longer open Stripe's no-code portal LOGIN link
+  (email, then an emailed code). For a signed-in registered account the app
+  opens a blank tab inside the click, asks `billing-portal` (session token
+  checked against `account_sessions`, the Stripe customer read from the
+  row) for a portal session — for a cancel, Stripe's `subscription_cancel`
+  flow on the one trialing/active subscription not already ending (several
+  → the plain portal, which lists them); for manage, the portal home — and
+  sends the tab there. A second click while the first is opening is
+  dropped; a blank tab closed while waiting is left alone. Any refusal, a non-`billing.stripe.com` URL or 6 s without an
+  answer sends the same tab to the login link. Guests keep the login link.
+  New events `manage_subscription_opened {via, error}` and
+  `manage_subscription_returned {result}`; `manage_subscription_clicked`
+  gains `via` and `surface`.
+- **Why** A trial customer pressed Cancel a minute after starting a 7-day
+  annual trial, never got past the login link, and was charged $99 on day
+  7; Stripe recorded no cancellation. The founder's rule: cancelling is one
+  click and it works.
+- **Metric** `cancel_path` (docs/agent/metrics.md).
+- **Baseline** unknown — the login-link path recorded the click and no
+  outcome, so how many presses reached Stripe was never measured.
+- **Target** from the deploy to the read: ≥ 90% of registered
+  `manage_subscription_opened` rows `via = 'session'`; every
+  `manage_subscription_clicked {intent: 'cancel'}` with `via = 'session'`
+  followed within 1 hour by Stripe's `pro_trial_cancelled` /
+  `pro_subscription_cancelled {scheduled}`, or a `returned {result:
+  'returned'}` (the person changed their mind in the portal); zero people
+  charged after a cancel press with neither.
+- **Falsification** (written before the data) under 50% `via = 'session'`
+  among registered opens: the function or the token is failing — read the
+  `error` split and the function log, and fix before anything else. One
+  person charged after a session cancel press with no Stripe cancellation
+  and no `returned` row: the door still fails somewhere; refund by hand
+  and find it. Fewer than 3 registered cancel presses in the window:
+  `UNREADABLE` on the done share; the reach share is still read.
 ### nobody is charged by surprise: a confirmation, a reminder and a cancel note for every trial (laptop 2026-12-10)
 
 - **Claimed** 2026-12-10 · **Live** when the founder deploys `stripe-webhook`
