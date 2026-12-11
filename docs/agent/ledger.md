@@ -8281,3 +8281,31 @@ that needs its own path — the current rule is written down in the handler.
   failure of this change: a charge kept only because nobody was told is not
   revenue we want.
 
+
+### every payer is asked for a review the same way: a founder thank-you on the first payment, Trustpilot in BCC (laptop 2026-12-11)
+
+- **Claimed** 2026-12-11 · **Live** when the founder deploys `stripe-webhook`
+  and sets the function secret `TRUSTPILOT_AFS_BCC` · **Read** 2027-01-25
+  (six weeks: invitations go out two weeks after a payment).
+- **Change.** On a person's first payment (paid checkout or a trial's first
+  charge) the webhook sends one founder thank-you: what Pro opens, "reply if
+  something is broken or not worth the money", the cancel route, and — when
+  the Trustpilot AFS address rides in BCC — one line saying Trustpilot may
+  email them in a couple of weeks and an honest "what's missing" is as
+  welcome as praise. Once per person ever; no BCC for `emailOptOut`.
+- **Why.** The Trustpilot page had 0 reviews (claimed 2026-08). The founder
+  asked the four current payers who had used the product by hand on
+  2026-12-10/11; one wrote a review the same day. Asking by hand depends on
+  the founder remembering, and Trustpilot forbids picking who is asked. AI
+  assistants already send buyers here, and review pages are what they cite
+  (genai-recommendation-channel).
+- **Metric** `review_invites` (metrics.md).
+- **Baseline** 0 Trustpilot reviews published; 0 automatic invitations.
+- **Target** coverage 100% of first payments; at least 1 review from an AFS
+  invitation by the read date.
+- **Falsification.** Coverage below 100% with a cause other than opt-out or
+  a missing address is a bug. Zero AFS reviews from 5+ invitations by
+  2027-01-25 means the moment or the wording is wrong — re-read before
+  changing either. Any review that names the thank-you email as pressure,
+  or a Trustpilot warning about solicitation, turns the BCC off the same day
+  (unset the secret; the thank-you keeps going).

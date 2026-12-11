@@ -7574,3 +7574,40 @@ the blank tab before the answer came, and nothing was opened (its `via` is `none
 `intent = 'cancel'` opens Stripe's cancel flow: the Pro panel's "Cancel
 subscription" button; "Change plan or card", the profile's "Manage
 subscription" and the trial lines send `manage` (portal home).
+
+## `review_invites`
+
+Every paying customer is invited to review SQL Quest on Trustpilot the same
+way, at the same moment (2026-12-11). Trustpilot's guidelines forbid choosing
+who is asked; the founder's rule is that nobody is asked before they have
+paid, and nobody twice. The stripe-webhook sends `first_payment_thanks`
+(supabase/functions/stripe-webhook/first-payment-email.ts) once per person
+ever, on the first payment — `pro_purchase_completed` (`reason =
+'stripe_webhook'`), the paid checkout or the after-trial charge — with the
+Trustpilot AFS address in BCC when the secret `TRUSTPILOT_AFS_BCC` is set.
+`email_events.meta->>trustpilot_invite` says whether the invitation rode on
+it; `meta->>source` is `checkout` | `pending_checkout` | `after_trial` |
+`unapplied`; `not_sent` rows carry `why` (`no_address` | `prior_payer` — a
+returning buyer, never thanked "for joining"). A `sending` row is written
+before each mail call (the dedupe's claim): count people by `sent`, never by
+rows. A person with a `sending` row and no `sent` / `send_failed` row is
+UNKNOWN (the worker died mid-send) — not sent, not missing; it blocks a
+resend by design. Known open edge: two webhook invocations at the same
+moment could both pass the read; a partial unique index on
+`(template, lower(email))` would close it (a migration for the founder). A $0 checkout (100% coupon) is not a payment and sends nothing.
+
+1. **Coverage** — of `pro_purchase_completed` rows after the deploy date,
+   the share whose person has a `first_payment_thanks` row with `event =
+   'sent'`. Internal accounts are excluded from both sides. Target 100%.
+2. **Invited** — of those sent, the share with `trustpilot_invite = true`.
+   Below 100% only by `emailOptOut` (or the secret unset).
+3. **Reviews** — Trustpilot Business → Manage reviews: reviews whose source
+   is "Automatic Feedback Service" (Trustpilot labels them; there is no API
+   on the free plan, so this is a hand read), over invited.
+
+Traps: the four review requests the founder wrote by hand on 2026-12-10/11
+(and one more on 12-07) are outside this — they were sent from Gmail, not
+the webhook. Those five people already paid, so the webhook never invites
+them unless one of them pays a first time again under a new account. A
+review that Trustpilot holds as "pending" (the first one, 2026-12-11) shows in
+Business, not on the public page.
