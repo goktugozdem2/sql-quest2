@@ -1000,6 +1000,25 @@ touch them.
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
 
+## Errors — A3, 2026-12-11 (docs/reads/errors-2026-12-11.md)
+
+- **A3-10: the person is paid.** Stripe's 12-11 retry went through; the
+  account is Pro with no `billingIssue`. The proposal (write `billingIssue`
+  on a cycle `invoice.payment_failed`) stays open, held for the founder.
+- **`stripe-webhook` is v28** (#454, #595, #664, #666 live): four real
+  calls, all 200, every row names the person. The "v27, behind main" row
+  below is done.
+- **A3-5 continued:** the `checkout-abandon` click lookup timed out again
+  on 12-11 15:00 (first since 11-23); nothing was mailed wrongly. The
+  deployed function is v14, older than the fail-closed fix. FOUNDER: the
+  index, then `supabase functions deploy checkout-abandon`.
+- **A3-9 continued:** 5 of 6 `streak_save` sends on 12-10 at the wrong
+  hour. **A3-2 continued:** 2 of 2 sign-ups met the 8 s timeout.
+- **`pending_subscriptions` (small code PR, any lane):** the table does not
+  exist, and the client's lookup on every registered sign-in puts the
+  person's email in the request URL (21 × 404 in a day). Remove the two
+  call sites in `src/app.jsx`, or gate them on the table existing.
+
 ## Errors — A3, 2026-12-10 (docs/reads/errors-2026-12-10.md)
 
 - **A3-12. A tab on an old bundle never learns there is a new one.** On
