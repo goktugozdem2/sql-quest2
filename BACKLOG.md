@@ -1000,6 +1000,29 @@ touch them.
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
 
+## Errors — A3, 2026-12-10 (docs/reads/errors-2026-12-10.md)
+
+- **A3-12. A tab on an old bundle never learns there is a new one.** On
+  12-10 one returning guest polled the leaderboard query that left the app
+  on 09-22 (23 × 401 on `users_public`): a bundle about 80 days old. Since
+  `segV` shipped (~11-28), 2–7 people a day open the app on a bundle at
+  least 12 days old. Fixes, flags and the free quota (09-26) do not reach
+  them, and no event says which build a person runs.
+  - Step 1 (measurement, its own PR): stamp a build id on `app_opened`.
+  - Step 2 (code, behind a dark flag): on tab focus, compare the tab's
+    build id with a small `/build.json`; when it differs, offer a reload
+    between challenges, never mid-query or in a timed mock.
+- **A3-4 is closed by Stripe:** the old India subscription ended for
+  non-payment on 12-09 19:01; nobody lost access. FOUNDER: check that its
+  11-24 invoice is void or uncollectible.
+- **`stripe-webhook` is v27 (11-25), behind main by #454 and #595.**
+  FOUNDER: `supabase functions deploy stripe-webhook`.
+- **A3-9 continued:** 5 of 8 `streak_save` sends on 12-09 at the wrong
+  hour. **A3-2 continued:** 5 of 7 sign-ups met the 8 s timeout.
+- **Wording note (B2/A2):** a guest out of free tutor answers pressed Help
+  six times in two minutes, and each press showed the sign-up prompt. The
+  prompt does not say the free answers are used up.
+
 ## Errors — A3, 2026-12-06 (docs/reads/errors-2026-12-06.md)
 
 - **A3-10. A renewal in Stripe's retry gets the Pro modal, not the fix
