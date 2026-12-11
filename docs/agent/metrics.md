@@ -7599,8 +7599,8 @@ it; `meta->>source` is `checkout` | `after_trial`; `not_sent` rows carry
    on the free plan, so this is a hand read), over invited.
 
 Traps: the four review requests the founder wrote by hand on 2026-12-10/11
-(and Sagnik's on 12-07) are outside this — they were sent from Gmail, not
+(and one more on 12-07) are outside this — they were sent from Gmail, not
 the webhook. Those five people already paid, so the webhook never invites
 them unless one of them pays a first time again under a new account. A
-review that Trustpilot holds as "pending" (Harini's, 2026-12-11) shows in
+review that Trustpilot holds as "pending" (the first one, 2026-12-11) shows in
 Business, not on the public page.
