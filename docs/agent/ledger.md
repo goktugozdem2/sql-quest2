@@ -1229,6 +1229,10 @@ of the verifier and must never be rounded to `FLAT`.
   so never read that series across 11-26. The freeQuota holdout (#384,
   enrolment from 11-28) leaves the company gate the same in both arms; this
   lands on both arms alike (note the merge date in the holdout read).
+- **Measured** 2026-12-10 (V1) · `company_set_wall` as the claim's correctness check: `content_lock_reached {wall: 'company_set'}` and `pro_modal_shown {reason: 'company_set'}` by company, from the deploy of #420 (merged 2026-11-27 13:20 UTC) to 12-09. **0 rows name a company without an authored set.** The last such rows are before the deploy: Snowflake 11-26 (3 rows, 1 person) and Wise 11-27 01:38 and 11:33 UTC (2 rows, 1 person). Exposure: 45 people arrived through another company's door after the deploy (crawlers and QA viewports out); 5 of them met a wall, none of them `company_set`. After the deploy the wall fired 13 times (Capital One 4, Revolut 3, Stripe 6), and all 13 rows are the fleet's own walks: door `orchestrator-check` on 11-27, and on 12-04 five fresh guest browsers, all `desktop:1280x900`, Europe/Istanbul, inside one hour around the Stripe flip. Stripe is the third signed member from 12-04 (#549, #554), so its rows are inside the rule from that date. `pro_modal_shown {company_set}` after the deploy: 0 rows.
+- **Verdict** HIT on the bug (the falsification did not fire); the "still fires" half is UNREADABLE on outside people: 9 people arrived through a Capital One, Revolut or Stripe door in 13 days (Capital One 0), and none reached a fourth question. Only the fleet's walks show the wall alive.
+- **Read** The gate now does what the 09-20 decision says: a topical set meets only the general quota. This says nothing about whether the authored-set wall sells; nobody outside the fleet has met it since 11-27. The walks are not marked: they are guests with a fresh `aid`, pass README rule 2, and would be counted as 5 people at the wall in any `company_set_wall` read of this window.
+- **Next:** keep. The `company_set_wall` money read waits for traffic on the three signed sets; drop the 12-04 walk rows (`desktop:1280x900`, Europe/Istanbul, 12:58 → 13:56 UTC) and `orchestrator-check` from it.
 
 ### The tutor-limit signup ask is counted and says why (A3, 2026-11-27)
 
@@ -1387,6 +1391,11 @@ of the verifier and must never be rounded to `FLAT`.
   deploy loses its code verifier across origins; one retry fixes it. The
   Supabase Auth Site URL (https://sqlquest.app) is the founder's dashboard
   setting, not this change.
+- **Measured** 2026-12-10 (V1; due 2026-12-09) · `ai_mention_share`, G1's 15-prompt panel, search proxy, read 2026-12-09 (`docs/reads/geo-weekly-2026-12-09.md`): **2 of 15 prompts cite a `sql-quest2.vercel.app` URL** (#8 `/llms.txt`, named first; #14 `/after-bootcamp/`, 4th result, used and not named), target 0. Baseline 11-25: 1 of 15 (#8). 0 prompts cite a sqlquest.app URL in the proxy. The redirect is live: both URLs answer 301 to sqlquest.app (`curl -sI`, 2026-12-10; in place since #352 on 11-26, pages matched since #414 on 11-27).
+- **Verdict** MISS — falsified as written: the old host is still cited 13 days after the 301; re-read 2026-12-23 (the claim's own branch).
+- **Read** The change is correct and live, and it has not reached the index the proxy reads: the engine serves its cached copy of the old host. That is a slow re-crawl, not a broken redirect, so nothing on the site fixes it. One week's panel is two prompts; it does not say the citations are lost, only that they have not moved. The #8 answer also carries the stale $19 / "unlimited" line from a third-party post, which this change cannot touch.
+- **Next:** re-read 2026-12-23 on G1's read of that date. If a vercel.app URL is still cited then, the founder asks Bing to drop or re-crawl the two old-host URLs by hand (a dashboard step, no code).
+
 ### A runnable starter in the editor (`runnableStarter`, desktop A/B, builder 2026-11-26)
 
 - **Claimed** 2026-11-26 · **Shipped** dark on merge; the founder approved
@@ -1983,6 +1992,10 @@ of the verifier and must never be rounded to `FLAT`.
   or the mail is broken; the metric is UNREADABLE until fixed.
 - **Confounds** the doors are born on the deploy day: a `(none)` share that
   falls across it is the stamp, not traffic.
+- **Measured** 2026-12-10 (V1) · two halves. **Mail:** `public.content_funnel` does not exist in production (`to_regclass` is null); all 4 scheduled runs of `content-funnel.yml` since the merge failed on the view's 404 (11-26, 11-30, 12-04, 12-07) and the failure issue #423 is open. 0 mails arrived, target ≥ 2. **Doors:** `app_opened` people by `arrivalSrc`, internal browsers and the README rule 2 crawlers out, from the deploy of #173 (2026-11-23 16:15 UTC) to 12-07: `turkce-sql-ogren` 6 people (first row 11-24), `sql-interview-prep` 6 (11-24), `fraud-analytics-sql` 5 (11-30), `blog-faang` 2 (11-29; the claim wrote `blog-faang-sql-interview-guide`, the door is stamped `blog-faang`), `kpis` 0; all `blog-*` doors 24 people in 11-23 → 12-06 against 6 in 11-08 → 11-21. `challenges-*` existed before the stamp (80 people before, 99 after), so it shows nothing. The `(none)` share: 25 / 369 (6.8%) before, 68 / 607 (11.2%) after; the baseline the claim asked for was never read, and the three hand-dropped crawlers were only partly removed here, so this pair is not a result.
+- **Verdict** UNREADABLE on `content_funnel` (the claim's own rule: a failure issue open at the read); re-read 2026-12-24. The door half passes its falsification: the stamped doors reach production and are clicked.
+- **Read** The stamp works. The report has never run, because the migration was not applied; that is a missing step, not a finding about content. Every door named is under 12 people, so no solve rate is read on any of them. The `(none)` share did not fall across the stamp; do not read it either way.
+- **Next:** re-read 2026-12-24, after the founder applies `supabase/migrations/20261122160000_content_funnel_view.sql` and two mails have arrived (Mondays and Thursdays). If the view is still absent then, close the mail half as never shipped.
 
 ### State-graded DML/DDL: the first five (challenges 325-329, C6)
 

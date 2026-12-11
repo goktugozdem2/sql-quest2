@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-10",
+  "updated": "2026-12-11",
   "pages": {
     "/": {
       "hash": "06109092505b6375",
