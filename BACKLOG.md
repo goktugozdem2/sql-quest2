@@ -493,7 +493,7 @@ Dossiers: `capital-one.md`, `snowflake.md` (both refreshed; 11-22 was the
 first). Every Capital One line stays "as candidates report it" or "as the
 vendor describes its own test" — never Capital One's own statement.
 
-- **C5 / C1 — Capital One page: the format box can name the three parts.**
+- **C5 / C1 — Capital One page: the format box can name the three parts.** *Done on the page 2026-12-11 (C5; ledger "the Capital One screen box names the three parts").*
   The box still says "around 14 to 15 questions … plus one or a few written
   SQL questions" and is dated "September 2026". CodeSignal's own documents
   (paper "Data Analytics Skills Evaluation Framework", published Aug 2021,
@@ -505,18 +505,18 @@ vendor describes its own test" — never Capital One's own statement.
   Cite the vendor with "does not name Capital One" and the report as one
   candidate's account; keep "Capital One does not publish the format". Do
   not state the report's point weights (one report).
-- **C1 — Capital One page + blog: the dialect answer.** The CSV quiz items
+- **C1 — Capital One page + blog: the dialect answer.** *Done on the page 2026-12-11 (C5); the blog post is not changed.* The CSV quiz items
   can be done in any tool (vendor; Blind Feb 2022). The one SQL task is
   "standard SQL"; the vendor's brief lists MySQL, PostgreSQL and Microsoft
   SQL. This answers the Bing query "does capital one codesignal allow
   sql?" as a FAQ line. The app runs SQLite; the existing dialect sentence
   (`src/utils/dialect-notes.js`) covers the gap.
-- **C5 — Capital One page + blog: say that some items are statistics.**
+- **C5 — Capital One page + blog: say that some items are statistics.** *Done on the page 2026-12-11 (C5); the blog post is not changed.*
   The vendor's third part includes t-tests and p-values; the Oct 2025
   candidate's last two items were confidence intervals. Our page, blog and
   mock are SQL only — say so in one line, so a candidate does not meet the
   stats items cold.
-- **C5 — Capital One page: the mock's "proportion" sentence is now wrong.**
+- **C5 — Capital One page: the mock's "proportion" sentence is now wrong.** *Done on the page 2026-12-11 (C5; ledger "the Capital One screen box names the three parts").*
   The page says the mock runs "in the proportion candidates describe — 12
   multiple-choice … then 2 written SQL"; the mock's description in
   `src/data/mock-interviews.js` says "in that proportion". The vendor and

@@ -167,8 +167,15 @@ describe('the block on the page', () => {
     expect(block).toContain('href="#codesignal"');
     expect(page).toContain('<section id="codesignal">');
     const sourced = text(page.slice(page.indexOf('<section id="codesignal">'), page.indexOf('<section id="topics">')));
-    expect(sourced).toContain('Most are multiple-choice over provided CSV or Excel datasets');
-    expect(sourced).toMatch(/Sources: candidate reports on Blind \(December 2021, November 2022, June 2025\)/);
+    // C5 2026-12-11: the format card names CodeSignal's three parts (vendor
+    // documents + one Capital One report, dossier 2026-12-02); the frame's
+    // "most of this screen" rests on its 14-of-15 line.
+    expect(sourced).toContain('14 of the 15 items are quiz questions over provided data');
+    expect(sourced).toMatch(/Sources: CodeSignal.s Data Analytics Skills Evaluation Framework \(August 2021\)/);
+    expect(sourced).toMatch(/candidate reports on Blind \(December 2021, November 2022, June 2025\)/);
+    // The mock is never sold as the reported shape: ours is 12 + 2, theirs 14 + 1.
+    expect(sourced).not.toMatch(/in the proportion candidates describe/);
+    expect(sourced).toContain('the reported screen is 14 quiz items and 1 SQL task');
     expect(text(block)).toContain('Candidates describe most of this screen as multiple-choice questions over provided data');
   });
 
