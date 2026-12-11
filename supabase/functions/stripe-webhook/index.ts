@@ -50,6 +50,7 @@ import { expiredSessionMeta } from "../_shared/checkout-recovery.ts";
 import { attributeEvent, subscriptionUsername, cleanUsername, unappliedPaymentRow } from "./attribution.ts";
 import { paymentFailureFields, setupFailureFields, EMPTY_FAILURE_FIELDS } from "./decline.ts";
 import { trialEmail, subscriptionCharge, type TrialEmailTemplate } from "./trial-email.ts";
+import { firstPaymentEmail, firstPaymentDecision, FIRST_PAYMENT_TEMPLATE } from "./first-payment-email.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
   apiVersion: "2023-10-16",
@@ -184,6 +185,102 @@ async function sendTrialEmail(opts: {
     console.log(`[trial-email] ${opts.template} ${res.ok ? "sent" : "FAILED"} for ${subId}`);
   } catch (err) {
     console.error(`[trial-email] ${opts.template} error:`, err);
+  }
+}
+
+// The thank-you on a first payment (./first-payment-email.ts, 2026-12-11),
+// with the Trustpilot invitation in BCC when TRUSTPILOT_AFS_BCC is set. Once
+// per person EVER: email_events is asked by username and by address, sent
+// or not_sent alike, so a redelivered event, a second subscription or a
+// returning buyer never gets a second one. A failed read sends nothing — a
+// missed thank-you is better than a second review invitation. Best-effort,
+// after the reply, like the trial emails.
+async function sendFirstPaymentEmail(opts: {
+  username: string | null;
+  toEmail: string | null;
+  name: string | null;
+  planType: string | null;
+  optOut: boolean;
+  source: "checkout" | "after_trial";
+  subscriptionId: string | null;
+  invoiceId?: string | null;
+  sessionId?: string | null;
+}) {
+  const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+  const to = (opts.toEmail || "").trim().toLowerCase() || null;
+  try {
+    let alreadyHandled = false;
+    for (const [col, val] of [["username", opts.username], ["email", to]] as const) {
+      if (!val || alreadyHandled) continue;
+      const { data: prior, error } = await supabase
+        .from("email_events")
+        .select("id")
+        .eq("template", FIRST_PAYMENT_TEMPLATE)
+        .eq(col, val)
+        .in("event", ["sent", "not_sent"])
+        .limit(1);
+      if (error) {
+        console.warn(`[first-payment] dedupe read failed for ${opts.username}: ${error.message} — not sent`);
+        return;
+      }
+      if (prior && prior.length > 0) alreadyHandled = true;
+    }
+    const decision = firstPaymentDecision({
+      username: opts.username,
+      toEmail: to,
+      optOut: opts.optOut,
+      alreadyHandled,
+      bccSecret: Deno.env.get("TRUSTPILOT_AFS_BCC"),
+      hasKey: !!RESEND_API_KEY,
+    });
+    const meta = {
+      source: opts.source,
+      subscription_id: opts.subscriptionId,
+      invoice_id: opts.invoiceId ?? null,
+      stripe_session_id: opts.sessionId ?? null,
+      // Whether the review invitation rode on it — never the address.
+      trustpilot_invite: !!decision.bcc,
+    };
+    if (!decision.send || !to || !RESEND_API_KEY) {
+      if (decision.log) {
+        await supabase.from("email_events").insert({
+          username: opts.username || "unknown", email: to, template: FIRST_PAYMENT_TEMPLATE, event: "not_sent",
+          resend_id: null, meta: { ...meta, why: decision.why },
+        });
+      }
+      console.log(`[first-payment] not sent for ${opts.username}: ${decision.why}`);
+      return;
+    }
+    const mail = firstPaymentEmail({
+      name: opts.name,
+      username: opts.username,
+      planType: opts.planType,
+      portalUrl: Deno.env.get("STRIPE_CUSTOMER_PORTAL_URL") || null,
+      reviewInvite: !!decision.bcc,
+    });
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${RESEND_API_KEY}` },
+      body: JSON.stringify({
+        from: "Göktuğ at SQL Quest <noreply@sqlquest.app>",
+        to,
+        ...(decision.bcc ? { bcc: [decision.bcc] } : {}),
+        reply_to: "goktug@datrick.com",
+        subject: mail.subject,
+        html: mail.html,
+        text: mail.text,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+    let rid: string | null = null;
+    try { rid = (await res.clone().json())?.id ?? null; } catch (_) { /* non-JSON body */ }
+    await supabase.from("email_events").insert({
+      username: opts.username || "unknown", email: to, template: FIRST_PAYMENT_TEMPLATE,
+      event: res.ok ? "sent" : "send_failed", resend_id: rid, meta,
+    });
+    console.log(`[first-payment] ${res.ok ? "sent" : "FAILED"} for ${opts.username} (trustpilot_invite: ${!!decision.bcc})`);
+  } catch (err) {
+    console.error("[first-payment] error:", err);
   }
 }
 
@@ -682,6 +779,20 @@ serve(async (req) => {
         stripe_session_id: session.id,
       });
 
+      // A paid checkout is the first payment (a trial's is the after_trial
+      // charge below). Once per person ever, after the reply.
+      const paidRowEmail = rowEmail(userRecord);
+      await afterReply(() => sendFirstPaymentEmail({
+        username: userRecord.username,
+        toEmail: email || paidRowEmail,
+        name: session.customer_details?.name || null,
+        planType: planInfo.type,
+        optOut: userData.emailOptOut === true,
+        source: "checkout",
+        subscriptionId,
+        sessionId: session.id,
+      }));
+
       return new Response("Pro activated", { status: 200 });
     }
 
@@ -847,6 +958,18 @@ serve(async (req) => {
           });
           await recordReferralConversion(userRecord, userData, invoice.customer_email || null,
             userData.proType || "unknown", amountPaid, { invoice_id: invoice.id, after_trial: true });
+          // The trial's first real charge is the first payment.
+          const convertedRowEmail = rowEmail(userRecord);
+          await afterReply(() => sendFirstPaymentEmail({
+            username: userRecord.username,
+            toEmail: invoice.customer_email || convertedRowEmail,
+            name: invoice.customer_name || null,
+            planType: userData.proType || null,
+            optOut: userData.emailOptOut === true,
+            source: "after_trial",
+            subscriptionId,
+            invoiceId: invoice.id,
+          }));
         } else {
           console.log(`✅ Extended subscription for ${userRecord.username} until ${newExpiry.toISOString()}`);
           await logProEvent("pro_renewal_completed", userRecord.username, "stripe_webhook", {
