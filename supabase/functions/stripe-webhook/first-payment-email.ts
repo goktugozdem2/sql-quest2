@@ -102,6 +102,9 @@ export async function firstPaymentGate(input: {
     if (r.error) return no("read_failed", false);
     const earlier = (r.data || []).some((row) => {
       const m = metaOf(row);
+      // A 100%-coupon checkout logs a purchase row with amount_cents 0: no
+      // money, so it does not make a later real payment a "return".
+      if (m.amount_cents === 0 || m.amount_cents === "0") return false;
       const ids = [m.stripe_session_id, m.invoice_id].filter(Boolean) as string[];
       return !ids.some((id) => current.has(id));
     });

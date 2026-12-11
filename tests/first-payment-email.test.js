@@ -122,6 +122,16 @@ describe('who counts as a first payer (run against fake reads)', () => {
     const own = { metadata: { invoice_id: 'in_now' } };
     expect((await gateFor(world({ money: { learner: [own] } }), { currentIds: [null, 'in_now'] })).send).toBe(true);
   });
+  it('an earlier $0 (100% coupon) checkout is not earlier money', async () => {
+    const free = { metadata: JSON.stringify({ stripe_session_id: 'cs_free', amount_cents: 0 }) };
+    expect((await gateFor(world({ money: { learner: [free, thisPurchase] } }))).send).toBe(true);
+  });
+  it('opt-out on any matching row counts (two rows can share an address)', () => {
+    const fn = webhook.slice(webhook.indexOf('async function optOutFor'), webhook.indexOf("// The Stripe customer's own email"));
+    expect(fn).toContain('["data->>email", addr]');
+    expect(fn).toContain('.some(');
+    expect(fn).toContain('toLowerCase()');
+  });
   it('a failed read sends nothing and writes nothing', async () => {
     expect(await gateFor(world({ priorError: true }))).toMatchObject({ send: false, why: 'read_failed', log: false });
     expect(await gateFor(world({ moneyError: true }))).toMatchObject({ send: false, why: 'read_failed', log: false });

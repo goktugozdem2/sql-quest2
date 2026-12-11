@@ -289,15 +289,21 @@ async function sendFirstPaymentEmail(opts: {
 }
 
 // Whether a person has turned email off, for a path that holds no row of
-// theirs (pending checkout, unapplied payment). A failed read counts as
-// opted out: the thank-you still goes, the review request does not.
+// theirs (pending checkout, unapplied payment). Every row matching the
+// username, the email column or data->>email (two rows can share an address
+// — that is exactly what sends a checkout down the pending path): ANY of
+// them opted out means no review request. A failed read counts as opted
+// out: the thank-you still goes, the review request does not.
 async function optOutFor(username: string | null, email: string | null): Promise<boolean> {
+  const addr = (email || "").trim().toLowerCase() || null;
   try {
-    for (const [col, val] of [["username", username], ["email", email]] as const) {
-      if (!val) continue;
-      const { data, error } = await supabase.from("users").select("data").eq(col, val).limit(1);
+    const lookups: Array<[string, string]> = [];
+    if (username) lookups.push(["username", username]);
+    if (addr) lookups.push(["email", addr], ["data->>email", addr]);
+    for (const [col, val] of lookups) {
+      const { data, error } = await supabase.from("users").select("data").eq(col, val).limit(20);
       if (error) return true;
-      if (data && data[0]) return (data[0] as { data?: { emailOptOut?: unknown } }).data?.emailOptOut === true;
+      if ((data || []).some((r) => (r as { data?: { emailOptOut?: unknown } }).data?.emailOptOut === true)) return true;
     }
     return false;
   } catch (_) {
@@ -729,7 +735,10 @@ serve(async (req) => {
         });
         // The money is in even though no row holds it yet (the app claims
         // it later). The person is thanked now, at the checkout's address;
-        // the claim never sends a second one (deduped by address).
+        // the claim never sends a second one (deduped by address). Accepted
+        // gap: with no username there are no money rows to read, so a
+        // returning payer on a Payment Link under a new address would be
+        // thanked "for joining" (review of #675; rare, and harmless).
         if ((session.amount_total ?? 0) > 0) {
           await afterReply(async () => sendFirstPaymentEmail({
             username: username || null,
