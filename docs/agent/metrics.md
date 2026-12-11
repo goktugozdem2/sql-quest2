@@ -7586,8 +7586,11 @@ ever, on the first payment — `pro_purchase_completed` (`reason =
 'stripe_webhook'`), the paid checkout or the after-trial charge — with the
 Trustpilot AFS address in BCC when the secret `TRUSTPILOT_AFS_BCC` is set.
 `email_events.meta->>trustpilot_invite` says whether the invitation rode on
-it; `meta->>source` is `checkout` | `after_trial`; `not_sent` rows carry
-`why` (`no_address` | `no_key`).
+it; `meta->>source` is `checkout` | `pending_checkout` | `after_trial` |
+`unapplied`; `not_sent` rows carry `why` (`no_address` | `prior_payer` — a
+returning buyer, never thanked "for joining"). A `sending` row is written
+before each mail call (the dedupe's claim): count people by `sent`, never by
+rows. A $0 checkout (100% coupon) is not a payment and sends nothing.
 
 1. **Coverage** — of `pro_purchase_completed` rows after the deploy date,
    the share whose person has a `first_payment_thanks` row with `event =

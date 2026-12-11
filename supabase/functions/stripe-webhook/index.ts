@@ -50,7 +50,7 @@ import { expiredSessionMeta } from "../_shared/checkout-recovery.ts";
 import { attributeEvent, subscriptionUsername, cleanUsername, unappliedPaymentRow } from "./attribution.ts";
 import { paymentFailureFields, setupFailureFields, EMPTY_FAILURE_FIELDS } from "./decline.ts";
 import { trialEmail, subscriptionCharge, type TrialEmailTemplate } from "./trial-email.ts";
-import { firstPaymentEmail, firstPaymentDecision, FIRST_PAYMENT_TEMPLATE } from "./first-payment-email.ts";
+import { firstPaymentEmail, firstPaymentGate, toHeader, FIRST_PAYMENT_TEMPLATE, FIRST_PAYMENT_DEDUPE_EVENTS } from "./first-payment-email.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
   apiVersion: "2023-10-16",
@@ -189,19 +189,21 @@ async function sendTrialEmail(opts: {
 }
 
 // The thank-you on a first payment (./first-payment-email.ts, 2026-12-11),
-// with the Trustpilot invitation in BCC when TRUSTPILOT_AFS_BCC is set. Once
-// per person EVER: email_events is asked by username and by address, sent
-// or not_sent alike, so a redelivered event, a second subscription or a
-// returning buyer never gets a second one. A failed read sends nothing — a
-// missed thank-you is better than a second review invitation. Best-effort,
-// after the reply, like the trial emails.
+// with the Trustpilot invitation in BCC when TRUSTPILOT_AFS_BCC is set.
+// Who gets it is decided by firstPaymentGate (pure, tested by running it):
+// once per person ever (email_events by username AND address), never a
+// returning payer (earlier money in pro_events), never on a failed read.
+// A `sending` row is written before the mail call, so a send that times out
+// after Resend accepted it still blocks a second one. Best-effort, after
+// the reply, like the trial emails.
 async function sendFirstPaymentEmail(opts: {
   username: string | null;
   toEmail: string | null;
   name: string | null;
   planType: string | null;
+  recurring?: boolean;
   optOut: boolean;
-  source: "checkout" | "after_trial";
+  source: "checkout" | "pending_checkout" | "after_trial" | "unapplied";
   subscriptionId: string | null;
   invoiceId?: string | null;
   sessionId?: string | null;
@@ -209,29 +211,21 @@ async function sendFirstPaymentEmail(opts: {
   const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
   const to = (opts.toEmail || "").trim().toLowerCase() || null;
   try {
-    let alreadyHandled = false;
-    for (const [col, val] of [["username", opts.username], ["email", to]] as const) {
-      if (!val || alreadyHandled) continue;
-      const { data: prior, error } = await supabase
-        .from("email_events")
-        .select("id")
-        .eq("template", FIRST_PAYMENT_TEMPLATE)
-        .eq(col, val)
-        .in("event", ["sent", "not_sent"])
-        .limit(1);
-      if (error) {
-        console.warn(`[first-payment] dedupe read failed for ${opts.username}: ${error.message} — not sent`);
-        return;
-      }
-      if (prior && prior.length > 0) alreadyHandled = true;
-    }
-    const decision = firstPaymentDecision({
+    const decision = await firstPaymentGate({
       username: opts.username,
       toEmail: to,
       optOut: opts.optOut,
-      alreadyHandled,
       bccSecret: Deno.env.get("TRUSTPILOT_AFS_BCC"),
       hasKey: !!RESEND_API_KEY,
+      currentIds: [opts.sessionId, opts.invoiceId],
+      readPrior: (col, value) => supabase
+        .from("email_events")
+        .select("id")
+        .eq("template", FIRST_PAYMENT_TEMPLATE)
+        .eq(col, value)
+        .in("event", FIRST_PAYMENT_DEDUPE_EVENTS)
+        .limit(1),
+      readMoneyRows: (username) => moneyRowsFor(username),
     });
     const meta = {
       source: opts.source,
@@ -251,10 +245,20 @@ async function sendFirstPaymentEmail(opts: {
       console.log(`[first-payment] not sent for ${opts.username}: ${decision.why}`);
       return;
     }
+    // The claim, before the call: from here on this person is handled.
+    const { error: claimError } = await supabase.from("email_events").insert({
+      username: opts.username || "unknown", email: to, template: FIRST_PAYMENT_TEMPLATE, event: "sending",
+      resend_id: null, meta,
+    });
+    if (claimError) {
+      console.warn(`[first-payment] claim row failed for ${opts.username}: ${claimError.message} — not sent`);
+      return;
+    }
     const mail = firstPaymentEmail({
       name: opts.name,
       username: opts.username,
       planType: opts.planType,
+      recurring: opts.recurring,
       portalUrl: Deno.env.get("STRIPE_CUSTOMER_PORTAL_URL") || null,
       reviewInvite: !!decision.bcc,
     });
@@ -263,7 +267,7 @@ async function sendFirstPaymentEmail(opts: {
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${RESEND_API_KEY}` },
       body: JSON.stringify({
         from: "Göktuğ at SQL Quest <noreply@sqlquest.app>",
-        to,
+        to: toHeader(opts.name, to),
         ...(decision.bcc ? { bcc: [decision.bcc] } : {}),
         reply_to: "goktug@datrick.com",
         subject: mail.subject,
@@ -281,6 +285,23 @@ async function sendFirstPaymentEmail(opts: {
     console.log(`[first-payment] ${res.ok ? "sent" : "FAILED"} for ${opts.username} (trustpilot_invite: ${!!decision.bcc})`);
   } catch (err) {
     console.error("[first-payment] error:", err);
+  }
+}
+
+// Whether a person has turned email off, for a path that holds no row of
+// theirs (pending checkout, unapplied payment). A failed read counts as
+// opted out: the thank-you still goes, the review request does not.
+async function optOutFor(username: string | null, email: string | null): Promise<boolean> {
+  try {
+    for (const [col, val] of [["username", username], ["email", email]] as const) {
+      if (!val) continue;
+      const { data, error } = await supabase.from("users").select("data").eq(col, val).limit(1);
+      if (error) return true;
+      if (data && data[0]) return (data[0] as { data?: { emailOptOut?: unknown } }).data?.emailOptOut === true;
+    }
+    return false;
+  } catch (_) {
+    return true;
   }
 }
 
@@ -706,6 +727,22 @@ serve(async (req) => {
           recovered_from: recoveredFrom,
           has_email: !!email,
         });
+        // The money is in even though no row holds it yet (the app claims
+        // it later). The person is thanked now, at the checkout's address;
+        // the claim never sends a second one (deduped by address).
+        if ((session.amount_total ?? 0) > 0) {
+          await afterReply(async () => sendFirstPaymentEmail({
+            username: username || null,
+            toEmail: email || null,
+            name: session.customer_details?.name || null,
+            planType: planInfo.type,
+            recurring: !ONE_TIME_PLANS.has(planInfo.type),
+            optOut: await optOutFor(username || null, email || null),
+            source: "pending_checkout",
+            subscriptionId,
+            sessionId: session.id,
+          }));
+        }
         return new Response("User not found, payment stored for later", { status: 200 });
       }
 
@@ -780,18 +817,21 @@ serve(async (req) => {
       });
 
       // A paid checkout is the first payment (a trial's is the after_trial
-      // charge below). Once per person ever, after the reply.
-      const paidRowEmail = rowEmail(userRecord);
-      await afterReply(() => sendFirstPaymentEmail({
-        username: userRecord.username,
-        toEmail: email || paidRowEmail,
-        name: session.customer_details?.name || null,
-        planType: planInfo.type,
-        optOut: userData.emailOptOut === true,
-        source: "checkout",
-        subscriptionId,
-        sessionId: session.id,
-      }));
+      // charge below). Money only: a 100%-coupon checkout is not a payment.
+      if ((session.amount_total ?? 0) > 0) {
+        const paidRowEmail = rowEmail(userRecord);
+        await afterReply(() => sendFirstPaymentEmail({
+          username: userRecord.username,
+          toEmail: email || paidRowEmail,
+          name: session.customer_details?.name || null,
+          planType: planInfo.type,
+          recurring: !ONE_TIME_PLANS.has(planInfo.type),
+          optOut: userData.emailOptOut === true,
+          source: "checkout",
+          subscriptionId,
+          sessionId: session.id,
+        }));
+      }
 
       return new Response("Pro activated", { status: 200 });
     }
@@ -941,6 +981,19 @@ serve(async (req) => {
             } else {
               console.log(`[stripe-webhook] ${userRecord.username} already has a pro_conversion — no second referral award for ${invoice.id}`);
             }
+            // The trial's purchase, applied late (W2's path): the first
+            // payment. Deduped, so the unapplied branch's send never repeats.
+            const resolvedRowEmail = rowEmail(userRecord);
+            await afterReply(() => sendFirstPaymentEmail({
+              username: userRecord.username,
+              toEmail: invoice.customer_email || resolvedRowEmail,
+              name: invoice.customer_name || null,
+              planType: extendPlan || null,
+              optOut: userData.emailOptOut === true,
+              source: "after_trial",
+              subscriptionId,
+              invoiceId: invoice.id,
+            }));
           }
         } else if (afterTrial) {
           // The trial's money. This is the ONE purchase row for a trial
@@ -1024,6 +1077,20 @@ serve(async (req) => {
           matchedBy: subscriber.matchedBy,
         });
         await logProEvent(unapplied.event, subscriber.username, "stripe_webhook", unapplied.metadata);
+        // A trial's purchase with no row to apply it to is still the
+        // person's first payment.
+        if (afterTrial) {
+          await afterReply(async () => sendFirstPaymentEmail({
+            username: subscriber.username || null,
+            toEmail: invoice.customer_email || null,
+            name: invoice.customer_name || null,
+            planType,
+            optOut: await optOutFor(subscriber.username || null, invoice.customer_email || null),
+            source: "unapplied",
+            subscriptionId,
+            invoiceId: invoice.id,
+          }));
+        }
         console.warn(`[stripe-webhook] paid invoice ${invoice.id} on a customer no row holds (${subscriber.matchedBy || "unattributed"}) — recorded as ${unapplied.event}, nothing extended`);
         return new Response("Payment recorded; no account holds this customer, nothing extended", { status: 200 });
       }
