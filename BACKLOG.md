@@ -493,7 +493,7 @@ Dossiers: `capital-one.md`, `snowflake.md` (both refreshed; 11-22 was the
 first). Every Capital One line stays "as candidates report it" or "as the
 vendor describes its own test" — never Capital One's own statement.
 
-- **C5 / C1 — Capital One page: the format box can name the three parts.**
+- **C5 / C1 — Capital One page: the format box can name the three parts.** *Done on the page 2026-12-11 (C5; ledger "the Capital One screen box names the three parts").*
   The box still says "around 14 to 15 questions … plus one or a few written
   SQL questions" and is dated "September 2026". CodeSignal's own documents
   (paper "Data Analytics Skills Evaluation Framework", published Aug 2021,
@@ -505,18 +505,18 @@ vendor describes its own test" — never Capital One's own statement.
   Cite the vendor with "does not name Capital One" and the report as one
   candidate's account; keep "Capital One does not publish the format". Do
   not state the report's point weights (one report).
-- **C1 — Capital One page + blog: the dialect answer.** The CSV quiz items
+- **C1 — Capital One page + blog: the dialect answer.** *Done on the page 2026-12-11 (C5); the blog post is not changed.* The CSV quiz items
   can be done in any tool (vendor; Blind Feb 2022). The one SQL task is
   "standard SQL"; the vendor's brief lists MySQL, PostgreSQL and Microsoft
   SQL. This answers the Bing query "does capital one codesignal allow
   sql?" as a FAQ line. The app runs SQLite; the existing dialect sentence
   (`src/utils/dialect-notes.js`) covers the gap.
-- **C5 — Capital One page + blog: say that some items are statistics.**
+- **C5 — Capital One page + blog: say that some items are statistics.** *Done on the page 2026-12-11 (C5); the blog post is not changed.*
   The vendor's third part includes t-tests and p-values; the Oct 2025
   candidate's last two items were confidence intervals. Our page, blog and
   mock are SQL only — say so in one line, so a candidate does not meet the
   stats items cold.
-- **C5 — Capital One page: the mock's "proportion" sentence is now wrong.**
+- **C5 — Capital One page: the mock's "proportion" sentence is now wrong.** *Done on the page 2026-12-11 (C5; ledger "the Capital One screen box names the three parts").*
   The page says the mock runs "in the proportion candidates describe — 12
   multiple-choice … then 2 written SQL"; the mock's description in
   `src/data/mock-interviews.js` says "in that proportion". The vendor and
@@ -999,6 +999,29 @@ touch them.
   referral modal once as a registered account and check that the card
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
+
+## Errors — A3, 2026-12-10 (docs/reads/errors-2026-12-10.md)
+
+- **A3-12. A tab on an old bundle never learns there is a new one.** On
+  12-10 one returning guest polled the leaderboard query that left the app
+  on 09-22 (23 × 401 on `users_public`): a bundle about 80 days old. Since
+  `segV` shipped (~11-28), 2–7 people a day open the app on a bundle at
+  least 12 days old. Fixes, flags and the free quota (09-26) do not reach
+  them, and no event says which build a person runs.
+  - Step 1 (measurement, its own PR): stamp a build id on `app_opened`.
+  - Step 2 (code, behind a dark flag): on tab focus, compare the tab's
+    build id with a small `/build.json`; when it differs, offer a reload
+    between challenges, never mid-query or in a timed mock.
+- **A3-4 is closed by Stripe:** the old India subscription ended for
+  non-payment on 12-09 19:01; nobody lost access. FOUNDER: check that its
+  11-24 invoice is void or uncollectible.
+- **`stripe-webhook` is v27 (11-25), behind main by #454 and #595.**
+  FOUNDER: `supabase functions deploy stripe-webhook`.
+- **A3-9 continued:** 5 of 8 `streak_save` sends on 12-09 at the wrong
+  hour. **A3-2 continued:** 5 of 7 sign-ups met the 8 s timeout.
+- **Wording note (B2/A2):** a guest out of free tutor answers pressed Help
+  six times in two minutes, and each press showed the sign-up prompt. The
+  prompt does not say the free answers are used up.
 
 ## Errors — A3, 2026-12-06 (docs/reads/errors-2026-12-06.md)
 

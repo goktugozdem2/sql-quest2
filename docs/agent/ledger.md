@@ -1229,6 +1229,10 @@ of the verifier and must never be rounded to `FLAT`.
   so never read that series across 11-26. The freeQuota holdout (#384,
   enrolment from 11-28) leaves the company gate the same in both arms; this
   lands on both arms alike (note the merge date in the holdout read).
+- **Measured** 2026-12-10 (V1) · `company_set_wall` as the claim's correctness check: `content_lock_reached {wall: 'company_set'}` and `pro_modal_shown {reason: 'company_set'}` by company, from the deploy of #420 (merged 2026-11-27 13:20 UTC) to 12-09. **0 rows name a company without an authored set.** The last such rows are before the deploy: Snowflake 11-26 (3 rows, 1 person) and Wise 11-27 01:38 and 11:33 UTC (2 rows, 1 person). Exposure: 45 people arrived through another company's door after the deploy (crawlers and QA viewports out); 5 of them met a wall, none of them `company_set`. After the deploy the wall fired 13 times (Capital One 4, Revolut 3, Stripe 6), and all 13 rows are the fleet's own walks: door `orchestrator-check` on 11-27, and on 12-04 five fresh guest browsers, all `desktop:1280x900`, Europe/Istanbul, inside one hour around the Stripe flip. Stripe is the third signed member from 12-04 (#549, #554), so its rows are inside the rule from that date. `pro_modal_shown {company_set}` after the deploy: 0 rows.
+- **Verdict** HIT on the bug (the falsification did not fire); the "still fires" half is UNREADABLE on outside people: 9 people arrived through a Capital One, Revolut or Stripe door in 13 days (Capital One 0), and none reached a fourth question. Only the fleet's walks show the wall alive.
+- **Read** The gate now does what the 09-20 decision says: a topical set meets only the general quota. This says nothing about whether the authored-set wall sells; nobody outside the fleet has met it since 11-27. The walks are not marked: they are guests with a fresh `aid`, pass README rule 2, and would be counted as 5 people at the wall in any `company_set_wall` read of this window.
+- **Next:** keep. The `company_set_wall` money read waits for traffic on the three signed sets; drop the 12-04 walk rows (`desktop:1280x900`, Europe/Istanbul, 12:58 → 13:56 UTC) and `orchestrator-check` from it.
 
 ### The tutor-limit signup ask is counted and says why (A3, 2026-11-27)
 
@@ -1387,6 +1391,11 @@ of the verifier and must never be rounded to `FLAT`.
   deploy loses its code verifier across origins; one retry fixes it. The
   Supabase Auth Site URL (https://sqlquest.app) is the founder's dashboard
   setting, not this change.
+- **Measured** 2026-12-10 (V1; due 2026-12-09) · `ai_mention_share`, G1's 15-prompt panel, search proxy, read 2026-12-09 (`docs/reads/geo-weekly-2026-12-09.md`): **2 of 15 prompts cite a `sql-quest2.vercel.app` URL** (#8 `/llms.txt`, named first; #14 `/after-bootcamp/`, 4th result, used and not named), target 0. Baseline 11-25: 1 of 15 (#8). 0 prompts cite a sqlquest.app URL in the proxy. The redirect is live: both URLs answer 301 to sqlquest.app (`curl -sI`, 2026-12-10; in place since #352 on 11-26, pages matched since #414 on 11-27).
+- **Verdict** MISS — falsified as written: the old host is still cited 13 days after the 301; re-read 2026-12-23 (the claim's own branch).
+- **Read** The change is correct and live, and it has not reached the index the proxy reads: the engine serves its cached copy of the old host. That is a slow re-crawl, not a broken redirect, so nothing on the site fixes it. One week's panel is two prompts; it does not say the citations are lost, only that they have not moved. The #8 answer also carries the stale $19 / "unlimited" line from a third-party post, which this change cannot touch.
+- **Next:** re-read 2026-12-23 on G1's read of that date. If a vercel.app URL is still cited then, the founder asks Bing to drop or re-crawl the two old-host URLs by hand (a dashboard step, no code).
+
 ### A runnable starter in the editor (`runnableStarter`, desktop A/B, builder 2026-11-26)
 
 - **Claimed** 2026-11-26 · **Shipped** dark on merge; the founder approved
@@ -1983,6 +1992,10 @@ of the verifier and must never be rounded to `FLAT`.
   or the mail is broken; the metric is UNREADABLE until fixed.
 - **Confounds** the doors are born on the deploy day: a `(none)` share that
   falls across it is the stamp, not traffic.
+- **Measured** 2026-12-10 (V1) · two halves. **Mail:** `public.content_funnel` does not exist in production (`to_regclass` is null); all 4 scheduled runs of `content-funnel.yml` since the merge failed on the view's 404 (11-26, 11-30, 12-04, 12-07) and the failure issue #423 is open. 0 mails arrived, target ≥ 2. **Doors:** `app_opened` people by `arrivalSrc`, internal browsers and the README rule 2 crawlers out, from the deploy of #173 (2026-11-23 16:15 UTC) to 12-07: `turkce-sql-ogren` 6 people (first row 11-24), `sql-interview-prep` 6 (11-24), `fraud-analytics-sql` 5 (11-30), `blog-faang` 2 (11-29; the claim wrote `blog-faang-sql-interview-guide`, the door is stamped `blog-faang`), `kpis` 0; all `blog-*` doors 24 people in 11-23 → 12-06 against 6 in 11-08 → 11-21. `challenges-*` existed before the stamp (80 people before, 99 after), so it shows nothing. The `(none)` share: 25 / 369 (6.8%) before, 68 / 607 (11.2%) after; the baseline the claim asked for was never read, and the three hand-dropped crawlers were only partly removed here, so this pair is not a result.
+- **Verdict** UNREADABLE on `content_funnel` (the claim's own rule: a failure issue open at the read); re-read 2026-12-24. The door half passes its falsification: the stamped doors reach production and are clicked.
+- **Read** The stamp works. The report has never run, because the migration was not applied; that is a missing step, not a finding about content. Every door named is under 12 people, so no solve rate is read on any of them. The `(none)` share did not fall across the stamp; do not read it either way.
+- **Next:** re-read 2026-12-24, after the founder applies `supabase/migrations/20261122160000_content_funnel_view.sql` and two mails have arrived (Mondays and Thursdays). If the view is still absent then, close the mail half as never shipped.
 
 ### State-graded DML/DDL: the first five (challenges 325-329, C6)
 
@@ -2848,6 +2861,62 @@ of the verifier and must never be rounded to `FLAT`.
   or case, the date spelling equals the dialect table's cells. Breaks
   caught: the visible count changed to "13 of the 41" (2 tests failed by
   name); the dialect table's Snowflake month cell changed (4 failed).
+
+### the Capital One screen box names the three parts, says some items are statistics, and stops selling the mock as the reported shape (C5)
+
+- **Claimed** 2026-12-11 · **Shipped** on merge (static page + the first-screen note; no flag, no gate, no price) · **Read** 2027-01-08 (28 d) and 2027-02-05 (56 d).
+- **Change** `/capital-one-sql-interview/`, the three C5 lines of BACKLOG
+  "Money-page refresh, 2026-12-02", from `docs/reads/companies/capital-one.md`
+  (dossier 2026-12-02, rows V4, V5, P3):
+  1. "The format" card names CodeSignal's three parts (6 quiz on one CSV →
+     1 SQL task → 8 quiz on 3–5 tables, 70 min, 15 items), says CodeSignal
+     does not name Capital One, and that one Capital One senior DA
+     (interview Oct 2025) reports exactly that order. "Capital One does not
+     publish the format" stays. The report's point weights are not stated.
+  2. A new line: some items are statistics (vendor: t-tests, p-values; the
+     candidate: confidence intervals); our page and mocks are SQL only.
+  3. "in the proportion candidates describe" is gone from the page, the
+     first-screen note (`FIRST_SCREENS`) and the mock's description in
+     `src/data/mock-interviews.js`: ours is 12 + 2, the reported screen
+     14 + 1.
+  Also the dialect FAQ (a C1 line of the same refresh, same sources): the
+  vendor's "standard SQL" and MySQL / PostgreSQL / Microsoft SQL, and it
+  drops "date logic transfers unchanged", which the app's dialect table
+  contradicts. The first FAQ answer and its JSON-LD follow the card.
+- **Why this one:** pick order. (a) `customer-voice-2026-12-06.md` holds no
+  company-page request. (b) `competitors-2026-12-07.md` routes nothing open
+  to C5 (S10–S16 are C1/C2/C3/B4; S1 C2, S5 B4). (c) Capital One is the
+  sharpest buyer page (2 of the first 3 payers) and these lines were the
+  oldest open page-ready C5 items on a money page (9 days). Monzo's 11-30
+  items are next; its page has a fraction of Capital One's impressions.
+- **Metric** `content_funnel`, page `capital-one-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window, and the
+  step it should move, `cta_capital_one_mock` + `cta_capital_one_live_sql`
+  clicks per lander.
+- **Baseline** the page's 28-day `content_funnel` row to 2026-12-10, read by
+  the laptop from the Monday/Thursday mail (cloud run, no production data;
+  per-page numbers never go in the repo).
+- **Target** honesty first: mock CTA clicks per lander within ±30% of
+  baseline at 28 d (the mock is now described as close to, not equal to,
+  the screen), and `trial_or_purchase` per 1,000 landers not below
+  baseline at 56 d.
+- **Falsification, written now:** mock CTA clicks per lander down ≥ 30% at
+  ≥ 100 landers → the "not the same" sentence reads as "this mock is the
+  wrong practice"; shorten it to "ours is 12 + 2" without the contrast.
+  Under 50 landers at 28 d → noise, read at 56 d. A dated report of a
+  different DA screen shape (P6's themed 12-question test) becoming the
+  common one would make the card stale: R1 flags it.
+- **Confound, stated:** #646 (12-10) added a related-links strip to the
+  page (registry-generated, one line). The open → first-run A/Bs, the
+  free-quota holdout and the tournament meet the same people: split by
+  arms. The mock's own split (12 + 2 vs 6 → 1 → 8) is unchanged: that is
+  the founder's call (BACKLOG, B3 / FOUNDER line).
+- **Guard** `tests/capital-one-first-screen.test.js` (the sourced-line
+  test): the box carries the 14-of-15 line that backs the hero's "most of
+  this screen", cites CodeSignal's paper and the Blind reports, never says
+  "in the proportion candidates describe", and says the reported screen is
+  14 + 1. Breaks caught: the old proportion phrase restored on the page (1
+  test failed by name); the 14-of-15 clause removed (1 failed).
 
 ### a founder-led live mock — would people pay for it? (asked by hand)
 

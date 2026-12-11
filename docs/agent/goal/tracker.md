@@ -8,23 +8,25 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-10, scheduled run). Day 30.
+### Today (G0, 2026-12-11, scheduled run). Day 31.
 
-**The checkpoint is read today after 14:32 UTC**, not by this run. D2's
-W50 stands: 3 / 86 / 6. Still no money moving (A3, 12-09). Two other things:
-- AI-assistant landings doubled (20 → 41 a week), and one assistant quotes
-  a stale $19 price from the founder's dev.to post.
-- E1 has been silent four days. Its row goes to the orchestrator under the
-  stop rule.
+**The 12-10 annual trial converted ($99), but its payer had tried to
+cancel.** They pressed Cancel a minute after starting, met the portal's
+emailed-code login, and heard nothing from us (#664, #665).
+- The raw count is 4. The honest count is 3 kept + 1 at risk.
+- G0 does not call the checkpoint met until that person chooses to stay.
+- The fix (trial emails, one-click cancel) is merged, not deployed. The
+  two 12-12 trials charge today.
+- No B2 day-30 row yet. E1 has been silent five days.
 
 | | Value | As of | Source |
 |---|---|---|---|
-| Payers / 30 d | **3** | 2026-12-06 | D2 W50 #591 |
+| Payers / 30 d | **3 kept + 1 at risk** (the 12-10 annual) | 2026-12-10 | D2 W50 #591; #664 text |
 | Six-solvers / 30 d | **86 of 261** | 2026-12-06 | D2 W50 #591 |
-| Active paying subscribers | 6, $87.58 MRR (one asked to cancel) | 2026-12-06 | D2 W50, E1 |
-| Trials in flight | 3: annual to 12-10 14:32; annual and monthly to 12-12 | 2026-12-06 | E1 |
-| Days left | **60** (day 30 of 90) | | |
-| Checkpoint | **2026-12-10: 4**: 3 in hand, one charge away; read after 14:32 UTC | | objectives.md |
+| Active paying subscribers | 6 + the 12-10 annual (one asked to cancel; one at risk) | 2026-12-10 | D2 W50, E1, #664 |
+| Trials in flight | 2: annual and monthly to 12-12 | 2026-12-06 | E1 |
+| Days left | **59** (day 31 of 90) | | |
+| Checkpoint 12-10 (4) | **not met in substance**: 4 raw, 1 of them tried to cancel | | G0 call, pending B2 |
 
 ### The gap
 
@@ -205,6 +207,10 @@ a read date. G0 closes a bet only on its read.
 - **2026-12-10.** Day 30. Two quiet money days in a row. The assistant
   door is growing, and it carries a stale price from a founder-owned post.
   E1's silence is now the orchestrator's problem, not a G0 row.
+- **2026-12-11.** The checkpoint's fourth payer is a person who tried to
+  cancel and could not. A target met that way is a refund risk, not
+  progress. The cancel and trial-email fixes landed the same evening. They
+  only help once deployed, and the next two trials charge today.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -232,6 +238,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-08 | 3 | 86 (12-06) | volume: half the builder tokens on activation (D2 opt 1); money: the 12-10 charge | 4 | unreadable (no E1 run since 12-06) | `2026-12-09.md` |
 | 2026-12-09 | 3 | 86 (12-06) | money: the 12-10 charge; volume: firstRunBannerRun 12-11 | 3 | 1 of 2 readable done (activation row) | `2026-12-10.md` |
 | 2026-12-10 | 3 | 86 (12-06) | money: the 14:32 charge; L2: the $19 dev.to line | 4 | 0 of 2 readable (E1 silent, cancel unreadable) | `2026-12-11.md` |
+| 2026-12-11 | 3 kept + 1 at risk | 86 (12-06) | money: refund offer, deploy before the 12-12 charges | 4 | 0 of 4 (B2 row missing; 3 unreadable) | `2026-12-12.md` |
 
 ## Weekly
 

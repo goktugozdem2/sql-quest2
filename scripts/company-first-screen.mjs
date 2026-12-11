@@ -384,7 +384,7 @@ export const FIRST_SCREENS = {
     mock: {
       id: 'capital-one-codesignal',
       label: 'the 70-minute CodeSignal-style screen mock',
-      note: 'timed, 12 multiple-choice questions over the card ledger, then 2 written SQL, in the proportion candidates describe. It is our practice screen, not Capital One\'s test.',
+      note: 'timed, 12 multiple-choice questions over the card ledger, then 2 written SQL. That is close to the reported shape, not the same: the reported screen is 14 quiz items and 1 SQL task. It is our practice screen, not Capital One\'s test.',
     },
     frame: () => 'Candidates describe most of this screen as multiple-choice questions over provided data (<a href="#codesignal" style="color:#94a3b8;">sourced below</a>). The answer is a number, so a query that runs and returns a plausible number earns nothing when the number is wrong. A share of a total is where that happens without an error message.',
     bugText: cfg => `Line ${cfg.bugLine}: 100 and both counts are whole numbers, and in SQLite, as in PostgreSQL and SQL Server, a whole number divided by a whole number is a whole number. 4,100 / 76 is cut to 53 before ROUND sees it. The ledger has 76 chargebacks and 41 of them were filed as fraud, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Make one side a decimal:`,
