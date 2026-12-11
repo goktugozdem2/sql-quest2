@@ -1229,6 +1229,10 @@ of the verifier and must never be rounded to `FLAT`.
   so never read that series across 11-26. The freeQuota holdout (#384,
   enrolment from 11-28) leaves the company gate the same in both arms; this
   lands on both arms alike (note the merge date in the holdout read).
+- **Measured** 2026-12-10 (V1) · `company_set_wall` as the claim's correctness check: `content_lock_reached {wall: 'company_set'}` and `pro_modal_shown {reason: 'company_set'}` by company, from the deploy of #420 (merged 2026-11-27 13:20 UTC) to 12-09. **0 rows name a company without an authored set.** The last such rows are before the deploy: Snowflake 11-26 (3 rows, 1 person) and Wise 11-27 01:38 and 11:33 UTC (2 rows, 1 person). Exposure: 45 people arrived through another company's door after the deploy (crawlers and QA viewports out); 5 of them met a wall, none of them `company_set`. After the deploy the wall fired 13 times (Capital One 4, Revolut 3, Stripe 6), and all 13 rows are the fleet's own walks: door `orchestrator-check` on 11-27, and on 12-04 five fresh guest browsers, all `desktop:1280x900`, Europe/Istanbul, inside one hour around the Stripe flip. Stripe is the third signed member from 12-04 (#549, #554), so its rows are inside the rule from that date. `pro_modal_shown {company_set}` after the deploy: 0 rows.
+- **Verdict** HIT on the bug (the falsification did not fire); the "still fires" half is UNREADABLE on outside people: 9 people arrived through a Capital One, Revolut or Stripe door in 13 days (Capital One 0), and none reached a fourth question. Only the fleet's walks show the wall alive.
+- **Read** The gate now does what the 09-20 decision says: a topical set meets only the general quota. This says nothing about whether the authored-set wall sells; nobody outside the fleet has met it since 11-27. The walks are not marked: they are guests with a fresh `aid`, pass README rule 2, and would be counted as 5 people at the wall in any `company_set_wall` read of this window.
+- **Next:** keep. The `company_set_wall` money read waits for traffic on the three signed sets; drop the 12-04 walk rows (`desktop:1280x900`, Europe/Istanbul, 12:58 → 13:56 UTC) and `orchestrator-check` from it.
 
 ### The tutor-limit signup ask is counted and says why (A3, 2026-11-27)
 
@@ -1387,6 +1391,11 @@ of the verifier and must never be rounded to `FLAT`.
   deploy loses its code verifier across origins; one retry fixes it. The
   Supabase Auth Site URL (https://sqlquest.app) is the founder's dashboard
   setting, not this change.
+- **Measured** 2026-12-10 (V1; due 2026-12-09) · `ai_mention_share`, G1's 15-prompt panel, search proxy, read 2026-12-09 (`docs/reads/geo-weekly-2026-12-09.md`): **2 of 15 prompts cite a `sql-quest2.vercel.app` URL** (#8 `/llms.txt`, named first; #14 `/after-bootcamp/`, 4th result, used and not named), target 0. Baseline 11-25: 1 of 15 (#8). 0 prompts cite a sqlquest.app URL in the proxy. The redirect is live: both URLs answer 301 to sqlquest.app (`curl -sI`, 2026-12-10; in place since #352 on 11-26, pages matched since #414 on 11-27).
+- **Verdict** MISS — falsified as written: the old host is still cited 13 days after the 301; re-read 2026-12-23 (the claim's own branch).
+- **Read** The change is correct and live, and it has not reached the index the proxy reads: the engine serves its cached copy of the old host. That is a slow re-crawl, not a broken redirect, so nothing on the site fixes it. One week's panel is two prompts; it does not say the citations are lost, only that they have not moved. The #8 answer also carries the stale $19 / "unlimited" line from a third-party post, which this change cannot touch.
+- **Next:** re-read 2026-12-23 on G1's read of that date. If a vercel.app URL is still cited then, the founder asks Bing to drop or re-crawl the two old-host URLs by hand (a dashboard step, no code).
+
 ### A runnable starter in the editor (`runnableStarter`, desktop A/B, builder 2026-11-26)
 
 - **Claimed** 2026-11-26 · **Shipped** dark on merge; the founder approved
@@ -1983,6 +1992,10 @@ of the verifier and must never be rounded to `FLAT`.
   or the mail is broken; the metric is UNREADABLE until fixed.
 - **Confounds** the doors are born on the deploy day: a `(none)` share that
   falls across it is the stamp, not traffic.
+- **Measured** 2026-12-10 (V1) · two halves. **Mail:** `public.content_funnel` does not exist in production (`to_regclass` is null); all 4 scheduled runs of `content-funnel.yml` since the merge failed on the view's 404 (11-26, 11-30, 12-04, 12-07) and the failure issue #423 is open. 0 mails arrived, target ≥ 2. **Doors:** `app_opened` people by `arrivalSrc`, internal browsers and the README rule 2 crawlers out, from the deploy of #173 (2026-11-23 16:15 UTC) to 12-07: `turkce-sql-ogren` 6 people (first row 11-24), `sql-interview-prep` 6 (11-24), `fraud-analytics-sql` 5 (11-30), `blog-faang` 2 (11-29; the claim wrote `blog-faang-sql-interview-guide`, the door is stamped `blog-faang`), `kpis` 0; all `blog-*` doors 24 people in 11-23 → 12-06 against 6 in 11-08 → 11-21. `challenges-*` existed before the stamp (80 people before, 99 after), so it shows nothing. The `(none)` share: 25 / 369 (6.8%) before, 68 / 607 (11.2%) after; the baseline the claim asked for was never read, and the three hand-dropped crawlers were only partly removed here, so this pair is not a result.
+- **Verdict** UNREADABLE on `content_funnel` (the claim's own rule: a failure issue open at the read); re-read 2026-12-24. The door half passes its falsification: the stamped doors reach production and are clicked.
+- **Read** The stamp works. The report has never run, because the migration was not applied; that is a missing step, not a finding about content. Every door named is under 12 people, so no solve rate is read on any of them. The `(none)` share did not fall across the stamp; do not read it either way.
+- **Next:** re-read 2026-12-24, after the founder applies `supabase/migrations/20261122160000_content_funnel_view.sql` and two mails have arrived (Mondays and Thursdays). If the view is still absent then, close the mail half as never shipped.
 
 ### State-graded DML/DDL: the first five (challenges 325-329, C6)
 
@@ -8130,4 +8143,85 @@ that needs its own path — the current rule is written down in the handler.
   and say so in the design doc. Spend above 20% of the tutor workspace's
   monthly budget: off the same day, whatever the use. Under 5 active Pro
   accounts in the window: `UNREADABLE`.
+
+
+### cancelling is one click: a portal session, not the login link (builder 2026-12-10)
+
+- **Claimed** 2026-12-10 · **Shipped** the app half live on merge (inert
+  until the function answers: every failure, a 404 included, opens the old
+  login link) · the server half when the founder runs `supabase functions
+  deploy billing-portal --no-verify-jwt` · **Read** 2027-01-10.
+- **Change** The Pro panel's one "Cancel or change subscription" button
+  becomes two: "Cancel subscription" (intent `cancel`) and "Change plan or
+  card" (intent `manage`). They, the profile's "Manage subscription" (now
+  `manage`, never `cancel`) and the two trial lines' "Manage plan" /
+  "Manage subscription" no longer open Stripe's no-code portal LOGIN link
+  (email, then an emailed code). For a signed-in registered account the app
+  opens a blank tab inside the click, asks `billing-portal` (session token
+  checked against `account_sessions`, the Stripe customer read from the
+  row) for a portal session — for a cancel, Stripe's `subscription_cancel`
+  flow on the one trialing/active subscription not already ending (several
+  → the plain portal, which lists them); for manage, the portal home — and
+  sends the tab there. A second click while the first is opening is
+  dropped; a blank tab closed while waiting is left alone. Any refusal, a non-`billing.stripe.com` URL or 6 s without an
+  answer sends the same tab to the login link. Guests keep the login link.
+  New events `manage_subscription_opened {via, error}` and
+  `manage_subscription_returned {result}`; `manage_subscription_clicked`
+  gains `via` and `surface`.
+- **Why** A trial customer pressed Cancel a minute after starting a 7-day
+  annual trial, never got past the login link, and was charged $99 on day
+  7; Stripe recorded no cancellation. The founder's rule: cancelling is one
+  click and it works.
+- **Metric** `cancel_path` (docs/agent/metrics.md).
+- **Baseline** unknown — the login-link path recorded the click and no
+  outcome, so how many presses reached Stripe was never measured.
+- **Target** from the deploy to the read: ≥ 90% of registered
+  `manage_subscription_opened` rows `via = 'session'`; every
+  `manage_subscription_clicked {intent: 'cancel'}` with `via = 'session'`
+  followed within 1 hour by Stripe's `pro_trial_cancelled` /
+  `pro_subscription_cancelled {scheduled}`, or a `returned {result:
+  'returned'}` (the person changed their mind in the portal); zero people
+  charged after a cancel press with neither.
+- **Falsification** (written before the data) under 50% `via = 'session'`
+  among registered opens: the function or the token is failing — read the
+  `error` split and the function log, and fix before anything else. One
+  person charged after a session cancel press with no Stripe cancellation
+  and no `returned` row: the door still fails somewhere; refund by hand
+  and find it. Fewer than 3 registered cancel presses in the window:
+  `UNREADABLE` on the done share; the reach share is still read.
+### nobody is charged by surprise: a confirmation, a reminder and a cancel note for every trial (laptop 2026-12-10)
+
+- **Claimed** 2026-12-10 · **Live** when the founder deploys `stripe-webhook`
+  and subscribes the Stripe endpoint to `customer.subscription.trial_will_end`
+  · **Read** 2027-01-10 (coverage) and 2027-02-10 (surprise).
+- **Change.** Three transactional emails from the founder, sent by the
+  webhook: at trial start (price — the discounted first charge when a promo
+  code applies — what recurs, the day to cancel before, "reply and I'll
+  cancel it myself"), three days before the charge, and on cancellation,
+  scheduled or immediate ("you won't be charged"). The only day stated is
+  the day to cancel before, read in UTC-12, so it never gives anyone more
+  time than they have.
+- **Why.** On 2026-12-10 a $99 annual trial converted for someone who had
+  opened "Manage subscription" a minute after starting it and never
+  finished Stripe's login-code page. She had been told the date and the
+  amount only because the founder wrote to her by hand twice (12-05,
+  12-09); she did not reply. 0 automatic trial emails had gone out in 60
+  days across 14 Stripe trials: the notice depended on the founder having
+  the time that week.
+  Visa's rule for a trial of 7 days or less asks for the price, the charge
+  date and a cancel route in the signup confirmation. Founder: prestige
+  comes first.
+- **Metric** `trial_notice` (metrics.md).
+- **Baseline** coverage 0%, reminder coverage 0% (automatic); surprise: 0
+  disputes and 0 refunds among 4 after-trial charges to 2026-12-10.
+- **Target** coverage and reminder coverage 100% of trials started after the
+  deploy; 0 disputes from trial conversions; refunds after a trial charge
+  stay at or under 1 in the read window.
+- **Falsification** (written before the data) coverage under 95% at the
+  first read: the send path is broken, fix before anything else. A dispute
+  from a trial conversion that had both emails sent: the emails are not
+  enough — `checkoutTrial` goes off the same day (the trial's own rule).
+  Trial → paid conversion falling below 2 of 10 finished trials is NOT a
+  failure of this change: a charge kept only because nobody was told is not
+  revenue we want.
 

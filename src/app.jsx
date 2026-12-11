@@ -58,6 +58,7 @@ import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-pr
 import { trialEndingLine } from './utils/trial-ending.js';
 import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
+import { requestPortalUrl, launchPortal, readBillingReturn, stripBillingParam, PORTAL_REENTRY_MS } from './utils/billing-portal.js';
 import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, clearPendingPilot, pilotAction, redeemPilotCode, isFinalPilotResult, pilotResultLine } from './utils/pilot-code.js';
 import { createSubmitGate } from './utils/submit-gate.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
@@ -18253,18 +18254,46 @@ CRITICAL RULES:
   // Customer Portal (or the support mailbox until that link is configured,
   // see STRIPE_CUSTOMER_PORTAL_URL) and record the intent, so demand for a
   // self-serve door is measurable.
-  const openManageSubscription = (intent = 'manage') => {
-    writeProEvent('manage_subscription_clicked', 'subscription', {
-      intent,
-      proType: proType || null,
-      autoRenew: !!proAutoRenew,
-      portal: !!STRIPE_CUSTOMER_PORTAL_URL,
-    });
+  //
+  // One click (2026-12-10): a trial customer pressed Cancel a minute in, met
+  // the portal LOGIN link (email + emailed code), never got through, and was
+  // charged $99 on day 7. A signed-in account now gets a portal SESSION from
+  // supabase/functions/billing-portal (for a cancel, Stripe's own cancel flow
+  // on the subscription). The blank tab opens inside the click (popup
+  // blockers); any failure or 6 s sends it to STRIPE_CUSTOMER_PORTAL_URL, the
+  // old door (src/utils/billing-portal.js, launchPortal).
+  // One door at a time (review of #665): a second click while the first is
+  // opening is dropped before window.open — the checkoutInFlight pattern,
+  // released when the tab has been sent somewhere.
+  const manageStartedAtRef = useRef(0);
+  const openManageSubscription = (intent = 'manage', surface = null) => {
+    if (checkoutInFlight(manageStartedAtRef.current, Date.now(), PORTAL_REENTRY_MS)) return;
+    manageStartedAtRef.current = Date.now();
     const href = getManageSubscriptionHref(currentUser, proType, intent);
-    try {
-      if (href.startsWith('mailto:')) window.location.href = href;
-      else window.open(href, '_blank', 'noopener');
-    } catch (_) {}
+    const token = currentUser && !isGuestUsername(currentUser) && href === STRIPE_CUSTOMER_PORTAL_URL ? sessionTokenFor(currentUser) : null;
+    const meta = { intent, proType: proType || null, autoRenew: !!proAutoRenew, portal: !!STRIPE_CUSTOMER_PORTAL_URL, surface };
+    writeProEvent('manage_subscription_clicked', 'subscription', { ...meta, via: token ? 'session' : 'login_link' });
+    if (!token) {
+      try {
+        if (href.startsWith('mailto:')) window.location.href = href;
+        else window.open(href, '_blank', 'noopener');
+      } catch (_) {}
+      writeProEvent('manage_subscription_opened', 'subscription', { ...meta, via: 'login_link', error: isGuestUsername(currentUser) ? 'guest' : 'no_session' });
+      return;   // the lock runs out on its own: a login-link tab has no answer to wait for
+    }
+    const username = currentUser;
+    launchPortal({
+      openTab: () => window.open('', '_blank'),
+      navigateSelf: (url) => { window.location.href = url; },
+      fallbackUrl: STRIPE_CUSTOMER_PORTAL_URL,
+      request: () => requestPortalUrl({
+        fetchImpl: window.fetch.bind(window), endpoint: `${window.SUPABASE_URL}/functions/v1/billing-portal`,
+        anonKey: window.SUPABASE_ANON_KEY, username, token, intent,
+      }),
+    }).then((r) => {
+      manageStartedAtRef.current = 0;
+      writeProEvent('manage_subscription_opened', 'subscription', { ...meta, via: r.via, error: r.error, tab: r.tab });
+    }, () => { manageStartedAtRef.current = 0; });
   };
   const cancelProSubscription = () => openManageSubscription('cancel');
   
@@ -26667,7 +26696,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     user: currentUser, trialEnd: stripeTrialEnd, plan: proType, autoRenew: proAutoRenew, prices: planPrices(priceRegion),
     attempts: challengeAttempts, solved: solvedChallenges, bank: challenges, order: SQL_ROADMAP_CHALLENGE_ORDER,
     company: prepTarget?.company || null, companyMap: window.challengeCompanies || {}, mocks: mockInterviews,
-    manageHref: getManageSubscriptionHref(currentUser, proType), track: trackActivationEvent,
+    manageHref: getManageSubscriptionHref(currentUser, proType), onManage: () => openManageSubscription('manage', 'trial_start'), track: trackActivationEvent,
     refresh: bumpTrialStart,
     open: (ch) => { setActiveTab('quests'); setPracticeSubTab('challenges'); setTimeout(() => openChallenge(ch), 50); },
   }) : null;
@@ -26957,6 +26986,20 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   // breadcrumb's time when the account came back already Pro.
   const proWelcomeReturnRef = useRef(false);
   const proWelcomeMarkerAtRef = useRef(null);
+  // Back from the Stripe portal (2026-12-10): billing-portal's sessions return
+  // to ?billing=returned, its cancel flow to ?billing=cancelled. Recorded once
+  // per load (metric cancel_path), after the session loads so the row carries
+  // the username, then taken off the URL. Stripe's own pro_trial_cancelled /
+  // pro_subscription_cancelled stay the truth of whether anything was cancelled.
+  const billingReturnRef = useRef(typeof window === 'undefined' ? null : readBillingReturn(window.location.search));
+  useEffect(() => {
+    if (!billingReturnRef.current || isSessionLoading) return;
+    const result = billingReturnRef.current;
+    billingReturnRef.current = null;
+    writeProEvent('manage_subscription_returned', 'subscription', { result, proType: proType || null, autoRenew: !!proAutoRenew });
+    try { window.history.replaceState({}, document.title, window.location.pathname + stripBillingParam(window.location.search) + window.location.hash); } catch (_) { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSessionLoading]);
   const pendingPaymentSuccessRef = useRef((() => {
     if (typeof window === 'undefined') return false;
     try { return new URLSearchParams(window.location.search).get('payment') === 'success'; } catch (_) { return false; }
@@ -34306,17 +34349,26 @@ RULES:
 
                 {/* Cancel / change — hands off to Stripe (Customer Portal, or the
                     support mailbox until that link is set). The app never flips
-                    renewal itself; see STRIPE_CUSTOMER_PORTAL_URL. */}
+                    renewal itself; see STRIPE_CUSTOMER_PORTAL_URL. Two doors
+                    (review of #665): 'cancel' opens Stripe's cancel flow, a
+                    deep link to that one task; 'manage' opens the portal home
+                    (card, invoices, plan). */}
                 {proType !== 'lifetime' && proAutoRenew && (
-                  <button
-                    onClick={() => openManageSubscription('cancel')}
-                    className="w-full py-2 mb-6 text-sm transition-colors"
-                    style={{ background: 'transparent', border: '1px solid #2A2E38', borderRadius: '6px', color: '#8A8E99' }}
-                    onMouseEnter={e => { e.currentTarget.style.color = '#F2F0EA'; }}
-                    onMouseLeave={e => { e.currentTarget.style.color = '#8A8E99'; }}
-                  >
-                    Cancel or change subscription
-                  </button>
+                  <div className="flex gap-2 mb-6">
+                    {[['cancel', 'Cancel subscription'], ['manage', 'Change plan or card']].map(([intent, label]) => (
+                      <button
+                        key={intent}
+                        data-testid={`pro-${intent}-subscription`}
+                        onClick={() => openManageSubscription(intent)}
+                        className="flex-1 py-2 text-sm transition-colors"
+                        style={{ background: 'transparent', border: '1px solid #2A2E38', borderRadius: '6px', color: '#8A8E99' }}
+                        onMouseEnter={e => { e.currentTarget.style.color = '#F2F0EA'; }}
+                        onMouseLeave={e => { e.currentTarget.style.color = '#8A8E99'; }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 )}
 
                 {/* Cancel/Downgrade Info */}
@@ -34929,7 +34981,7 @@ RULES:
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              openManageSubscription(proAutoRenew ? 'cancel' : 'reactivate');
+                              openManageSubscription(proAutoRenew ? 'manage' : 'reactivate');
                             }}
                             className="text-xs underline text-gray-400 hover:text-gray-200 transition-colors"
                           >
@@ -35661,7 +35713,7 @@ RULES:
               target="_blank"
               rel="noopener noreferrer"
               data-testid="trial-ending-manage"
-              onClick={() => trackActivationEvent('trial_day5_manage_clicked', { plan: proType || null, hoursLeft: trialEnding.hoursLeft })}
+              onClick={(e) => { trackActivationEvent('trial_day5_manage_clicked', { plan: proType || null, hoursLeft: trialEnding.hoursLeft }); e.preventDefault(); openManageSubscription('manage', 'trial_ending'); }}
               className="ml-auto text-xs font-bold underline"
               style={{ color: '#C4B5FD' }}
             >
