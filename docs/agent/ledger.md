@@ -2849,6 +2849,62 @@ of the verifier and must never be rounded to `FLAT`.
   caught: the visible count changed to "13 of the 41" (2 tests failed by
   name); the dialect table's Snowflake month cell changed (4 failed).
 
+### the Capital One screen box names the three parts, says some items are statistics, and stops selling the mock as the reported shape (C5)
+
+- **Claimed** 2026-12-11 · **Shipped** on merge (static page + the first-screen note; no flag, no gate, no price) · **Read** 2027-01-08 (28 d) and 2027-02-05 (56 d).
+- **Change** `/capital-one-sql-interview/`, the three C5 lines of BACKLOG
+  "Money-page refresh, 2026-12-02", from `docs/reads/companies/capital-one.md`
+  (dossier 2026-12-02, rows V4, V5, P3):
+  1. "The format" card names CodeSignal's three parts (6 quiz on one CSV →
+     1 SQL task → 8 quiz on 3–5 tables, 70 min, 15 items), says CodeSignal
+     does not name Capital One, and that one Capital One senior DA
+     (interview Oct 2025) reports exactly that order. "Capital One does not
+     publish the format" stays. The report's point weights are not stated.
+  2. A new line: some items are statistics (vendor: t-tests, p-values; the
+     candidate: confidence intervals); our page and mocks are SQL only.
+  3. "in the proportion candidates describe" is gone from the page, the
+     first-screen note (`FIRST_SCREENS`) and the mock's description in
+     `src/data/mock-interviews.js`: ours is 12 + 2, the reported screen
+     14 + 1.
+  Also the dialect FAQ (a C1 line of the same refresh, same sources): the
+  vendor's "standard SQL" and MySQL / PostgreSQL / Microsoft SQL, and it
+  drops "date logic transfers unchanged", which the app's dialect table
+  contradicts. The first FAQ answer and its JSON-LD follow the card.
+- **Why this one:** pick order. (a) `customer-voice-2026-12-06.md` holds no
+  company-page request. (b) `competitors-2026-12-07.md` routes nothing open
+  to C5 (S10–S16 are C1/C2/C3/B4; S1 C2, S5 B4). (c) Capital One is the
+  sharpest buyer page (2 of the first 3 payers) and these lines were the
+  oldest open page-ready C5 items on a money page (9 days). Monzo's 11-30
+  items are next; its page has a fraction of Capital One's impressions.
+- **Metric** `content_funnel`, page `capital-one-sql-interview`:
+  `trial_or_purchase` per 1,000 `landing_people`, 28-day window, and the
+  step it should move, `cta_capital_one_mock` + `cta_capital_one_live_sql`
+  clicks per lander.
+- **Baseline** the page's 28-day `content_funnel` row to 2026-12-10, read by
+  the laptop from the Monday/Thursday mail (cloud run, no production data;
+  per-page numbers never go in the repo).
+- **Target** honesty first: mock CTA clicks per lander within ±30% of
+  baseline at 28 d (the mock is now described as close to, not equal to,
+  the screen), and `trial_or_purchase` per 1,000 landers not below
+  baseline at 56 d.
+- **Falsification, written now:** mock CTA clicks per lander down ≥ 30% at
+  ≥ 100 landers → the "not the same" sentence reads as "this mock is the
+  wrong practice"; shorten it to "ours is 12 + 2" without the contrast.
+  Under 50 landers at 28 d → noise, read at 56 d. A dated report of a
+  different DA screen shape (P6's themed 12-question test) becoming the
+  common one would make the card stale: R1 flags it.
+- **Confound, stated:** #646 (12-10) added a related-links strip to the
+  page (registry-generated, one line). The open → first-run A/Bs, the
+  free-quota holdout and the tournament meet the same people: split by
+  arms. The mock's own split (12 + 2 vs 6 → 1 → 8) is unchanged: that is
+  the founder's call (BACKLOG, B3 / FOUNDER line).
+- **Guard** `tests/capital-one-first-screen.test.js` (the sourced-line
+  test): the box carries the 14-of-15 line that backs the hero's "most of
+  this screen", cites CodeSignal's paper and the Blind reports, never says
+  "in the proportion candidates describe", and says the reported screen is
+  14 + 1. Breaks caught: the old proportion phrase restored on the page (1
+  test failed by name); the 14-of-15 clause removed (1 failed).
+
 ### a founder-led live mock — would people pay for it? (asked by hand)
 
 - **Claimed** 2026-11-22 · **Shipped** as 3 Gmail drafts, written by E1 at
