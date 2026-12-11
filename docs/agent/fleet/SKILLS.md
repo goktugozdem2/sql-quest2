@@ -7,7 +7,7 @@ metric, and a run history in the ledger. How the loop works: README, "The
 skills loop". Sources: the briefs' front-matter, `runs/*.jsonl`, `papercuts.md`.
 
 **30 skills** — 24 active, 4 reduced, 2 paused.
-Ledger as of **2026-12-11**: 237 runs, 116 merged PRs, 3295 minutes over 164 timed runs, 29.1M tokens.
+Ledger as of **2026-12-11**: 237 runs, 116 merged PRs, 3327 minutes over 164 timed runs, 29.1M tokens.
 Papercuts: 5 open, 5 fixed.
 
 "Runs in 28 d" counts 2026-11-14 → 2026-12-11. "Merged PRs" counts distinct merged PRs over the whole ledger. A metric of `undefined` has no entry in `docs/agent/metrics.md` yet (TODO in the brief).
