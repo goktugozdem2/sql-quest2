@@ -376,23 +376,22 @@ describe('live mock-interviews data shape', () => {
 describe('the Capital One mock is both halves of the screen', () => {
   const get = () => interviews.find(i => i.id === 'capital-one-codesignal');
 
-  // 2026-09-19 (founder QA round 3, item 6): 12 multiple-choice + 2 written,
-  // the proportion the sources describe ("mostly multiple choice, plus one
-  // or a few written SQL questions"). The four harder written questions
-  // moved to capital-one-live-sql.
-  it('runs 12 multiple-choice then 2 written-SQL questions inside 70 minutes', () => {
+  // 2026-12-12 (founder's go): the reported order, 6 quiz → 1 SQL → 8 quiz
+  // (docs/reads/companies/capital-one.md, V4/V5 + P3). Was 12 multiple-choice
+  // then 2 written (2026-09-19). The order itself, the parts' tables and the
+  // computed answers are pinned in tests/capital-one-mock-order.test.js.
+  it('runs 6 multiple-choice, 1 written SQL, then 8 multiple-choice inside 70 minutes', () => {
     const mi = get();
     expect(mi).toBeTruthy();
     const mcqs = mi.questions.filter(isMcqQuestion);
     const sqls = mi.questions.filter(q => !isMcqQuestion(q));
-    expect(mcqs.length).toBe(12);
-    expect(sqls.length).toBe(2);
+    expect(mcqs.length).toBe(14);
+    expect(sqls.length).toBe(1);
     expect(mi.totalTime).toBe(70 * 60);
     expect(mi.questions.reduce((s, q) => s + q.timeLimit, 0)).toBe(70 * 60);
-    expect(mi.description).toMatch(/12 multiple-choice questions in 48 minutes, then 2 written-SQL questions in 22/);
-    // MCQ section first, exactly as candidates describe the screen.
-    expect(mi.questions.slice(0, 12).every(isMcqQuestion)).toBe(true);
-    expect(mi.questions.map(q => q.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]);
+    expect(mi.description).toMatch(/6 multiple-choice questions on the transactions table in 18 minutes, 1 written SQL task in 20, then 8 multiple-choice questions over all four tables in 32/);
+    expect(mi.questions.findIndex(q => !isMcqQuestion(q))).toBe(6);
+    expect(mi.questions.map(q => q.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
   });
 
   it('stays Pro and stays on the card-transaction dataset', () => {

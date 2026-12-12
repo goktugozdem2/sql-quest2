@@ -1967,7 +1967,13 @@ describe('homepage mock cards match the mocks', () => {
     const body = mocksSrc.slice(at, end);
     const mcq = (body.match(/\n\s*type: 'mcq',/g) || []).length;
     const qs = (body.match(/\n\s{8}id: '[^']+',/g) || []).length;
-    return { mcq, written: qs - mcq, minutes: Number((body.match(/totalTime: (\d+) \* 60/) || [])[1]) };
+    // 2026-12-12: the question order as runs ("6 MCQ, 1 SQL, 8 MCQ"), read
+    // question by question, so a card for a mock whose SQL sits in the middle
+    // has to say where it sits.
+    const kinds = body.split(/\n\s{8}id: '[^']+',/).slice(1).map(q => (/^\s*order: \d+,\s*type: 'mcq',/.test(q) ? 'MCQ' : 'SQL'));
+    const runs = [];
+    for (const k of kinds) { if (runs.length && runs[runs.length - 1][0] === k) runs[runs.length - 1][1]++; else runs.push([k, 1]); }
+    return { mcq, written: qs - mcq, runs: runs.map(([k, n]) => `${n} ${k}`).join(', '), minutes: Number((body.match(/totalTime: (\d+) \* 60/) || [])[1]) };
   };
   for (const [id, label] of [['capital-one-codesignal', 'CodeSignal-style mock'], ['revolut-analytics-screen', 'analyst screen mock']]) {
     it(`${id}: minutes and question mix`, () => {
@@ -1975,7 +1981,10 @@ describe('homepage mock cards match the mocks', () => {
       expect(c.mcq, `${id} parsed`).toBeGreaterThan(0);
       const line = home.slice(home.indexOf(label) - 20, home.indexOf(label) + 80);
       expect(line).toContain(`${c.minutes}-min`);
-      expect(line).toContain(`${c.mcq} MCQ + ${c.written} written SQL`);
+      // All the written SQL at the end → "N MCQ + M written SQL"; SQL in the
+      // middle (Capital One since 2026-12-12) → the runs, in order.
+      if (c.runs === `${c.mcq} MCQ, ${c.written} SQL`) expect(line).toContain(`${c.mcq} MCQ + ${c.written} written SQL`);
+      else expect(line).toContain(c.runs);
     });
   }
 });
