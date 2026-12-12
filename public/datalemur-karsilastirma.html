@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+  <!-- 2026-12-12 (C1, after review): the memory-written "~30-50 ücretsiz soru", "~$29/ay" and "doğrulanmış kaynak" are gone; DataLemur facts from docs/reads/practice-sites-facts-2026-12-12.md (orchestrator's logged-out browser read: SQL questions open, no lock on any of the 54). -->
   <!-- 2026-09-07: stale count → bank figure (287 challenge, 219 ücretsiz, 9 eksenli radar, 9 kanonik beceri; scripts/build-llms-txt.js) -->
   <script src="/ref-track.js"></script>
   <meta charset="UTF-8">
@@ -83,7 +84,7 @@
       {
         "@type": "Question",
         "name": "Fiyat karşılaştırması nasıl?",
-        "acceptedAnswer": { "@type": "Answer", "text": "SQL Quest: İlk 10 challenge çözümü ücretsiz; dersler, ısınmalar, günlük soru, AI Coach (günlük kota) ve adaptif yetenek radarı da ücretsiz. Pro ($29/ay, $99/yıl) 300+ sorunun tamamını açar. DataLemur ücretsiz tier: ~30-50 soru — ücretsiz soru sayısında DataLemur önde. Premium $15/ay, $60/yıl veya $300 lifetime (Temmuz 2026'da doğrulandı). SQL Quest'in yıllık planı $99 — DataLemur'un $60'ından $39 pahalı — ve AI Coach içerir; DataLemur'un planlarında AI öğretmen yok." }
+        "acceptedAnswer": { "@type": "Answer", "text": "SQL Quest: İlk 10 challenge çözümü ücretsiz; dersler, ısınmalar, günlük soru, AI Coach (günlük kota) ve adaptif yetenek radarı da ücretsiz. Pro ($29/ay, $99/yıl) 300+ sorunun tamamını açar. DataLemur: SQL soru bankası açık — açtığımız sorular, Easy'den Hard'a, hesap olmadan problemi ve bir editörü gösterdi; listedeki 54 SQL sorusunun hiçbirinde kilit yok (2026-12-12'de okundu). Ücretli planları $15/ay, $60/yıl veya $300 tek seferlik; ücretsiz ziyaretçinin neyi göremediği belirtilmiyor. SQL Quest'in yıllık planı $99 — DataLemur'un $60'ından $39 pahalı — ve AI Coach içerir; DataLemur'un planlarında AI öğretmen yok." }
       },
       {
         "@type": "Question",
@@ -198,21 +199,21 @@
       <div class="vrd-em">🎯</div>
       <div>
         <p style="font-size:15px;font-weight:700;color:#e2e8f0;margin-bottom:6px;"><span style="color:#c084fc;">SQL Quest</span> seç eğer…</p>
-        <p style="font-size:14px;line-height:1.7;color:#cbd5e1;">"incorrect" yazısına bakıp neyin yanlış olduğunu anlamadan kalıyorsan. DataLemur'un ücretsiz tier'ını bitirdin ve daha çok soru değil bir öğretmen istiyorsun. SQL'i sıfırdan öğreniyorsun. Sen ilerledikçe uyum sağlayan bir yol haritası istiyorsun. 10 SQL beceri alanından hangisinde zayıf olduğunu izlemek istiyorsun.</p>
+        <p style="font-size:14px;line-height:1.7;color:#cbd5e1;">"incorrect" yazısına bakıp neyin yanlış olduğunu anlamadan kalıyorsan. DataLemur'un sorularını bitirdin ve daha çok soru değil bir öğretmen istiyorsun. SQL'i sıfırdan öğreniyorsun. Sen ilerledikçe uyum sağlayan bir yol haritası istiyorsun. 10 SQL beceri alanından hangisinde zayıf olduğunu izlemek istiyorsun.</p>
       </div>
     </div>
     <div class="vrd-row">
       <div class="vrd-em">📚</div>
       <div>
         <p style="font-size:15px;font-weight:700;color:#e2e8f0;margin-bottom:6px;"><span style="color:#cbd5e1;">DataLemur</span> seç eğer…</p>
-        <p style="font-size:14px;line-height:1.7;color:#cbd5e1;">Meta/Google/Amazon mülakatına 2-3 hafta kalmış ve doğrulanmış kaynaklı küratörlü bir soru bankası istiyorsun. Çözüm videolarından iyi öğreniyorsun. SQL'i zaten sağlam biliyorsun ve sadece gerçek sorularla hacim istiyorsun.</p>
+        <p style="font-size:14px;line-height:1.7;color:#cbd5e1;">Meta/Google/Amazon mülakatına 2-3 hafta kalmış ve şirket etiketli, küratörlü bir soru bankası istiyorsun. Çözüm videolarından iyi öğreniyorsun. SQL'i zaten sağlam biliyorsun ve sadece gerçek sorularla hacim istiyorsun.</p>
       </div>
     </div>
     <div class="vrd-row">
       <div class="vrd-em">🤝</div>
       <div>
         <p style="font-size:15px;font-weight:700;color:#e2e8f0;margin-bottom:6px;"><span style="color:#86efac;">İkisini birden</span> kullan eğer…</p>
-        <p style="font-size:14px;line-height:1.7;color:#cbd5e1;">Maksimum kapsama istiyorsan. SQL Quest ücretsiz tier teşhis döngüsü ve adaptif yol verir. DataLemur Premium şirket bazlı soru derinliği verir. Birçok kullanıcı SQL Quest'i öğretmen, DataLemur'u kütüphane olarak açık tutar.</p>
+        <p style="font-size:14px;line-height:1.7;color:#cbd5e1;">Maksimum kapsama istiyorsan. SQL Quest ücretsiz tier teşhis döngüsü ve adaptif yol verir. DataLemur şirket etiketli soru bankasını verir. İşe yarayan bir düzen: SQL Quest öğretmen, DataLemur kütüphane.</p>
       </div>
     </div>
   </div>
@@ -259,22 +260,22 @@
     <div class="ctbl-row">
       <div class="ctbl-cell feat">Ücretsiz tier challenge sayısı</div>
       <div class="ctbl-cell neutral">İlk 10 challenge çözümü ücretsiz (herhangi bir Easy veya Medium ya da 6 Hard önizlemeden biri); Pro 300+ sorunun tamamını açar.</div>
-      <div class="ctbl-cell win">✓ ~30-50 ücretsiz soru, gerisi Premium'da.</div>
+      <div class="ctbl-cell win">✓ Açık: açtığımız SQL soruları hesap olmadan problemi ve editörü gösterdi; 54 sorunun hiçbirinde kilit yok (2026-12-12). Ücretsiz ziyaretçinin neyi göremediği belirtilmiyor.</div>
     </div>
     <div class="ctbl-row">
       <div class="ctbl-cell feat">Şirket bazlı gerçek sorular</div>
       <div class="ctbl-cell neutral">Şirket etiketli challenge'lar (Meta, Google, Amazon, +9 daha).</div>
-      <div class="ctbl-cell win">✓ Doğrulanmış kaynak — gerçek mülakatlardan derlenmiş.</div>
+      <div class="ctbl-cell win">✓ Şirket etiketli — fiyat sayfası soruları "Facebook, Google ve Amazon gibi şirketlerden" diye tanımlıyor.</div>
     </div>
     <div class="ctbl-row">
       <div class="ctbl-cell feat">Çözüm videoları</div>
       <div class="ctbl-cell neutral">AI Coach metin olarak adım adım açıklar. Eğitmen videosu yok.</div>
-      <div class="ctbl-cell win">✓ Premium'da Nick Singh anlatımları.</div>
+      <div class="ctbl-cell win">✓ Yıllık ve $300 planlarda Nick Singh'in video kursu (2026-12-12).</div>
     </div>
     <div class="ctbl-row">
       <div class="ctbl-cell feat">Kayıt olmadan başlama</div>
       <div class="ctbl-cell win">✓ Aç, çözmeye başla. Hesap opsiyonel.</div>
-      <div class="ctbl-cell lose">✗ İlerleme için hesap gerekli.</div>
+      <div class="ctbl-cell neutral">Sorular hesapsız açılıyor (2026-12-12); gönderimin hesap isteyip istemediğini test etmedik.</div>
     </div>
     <div class="ctbl-row">
       <div class="ctbl-cell feat">Yeni başlayan dostu yol<br><span style="font-size:12px;color:#8b98ab;font-weight:400;">(sıfır SQL → ilk SELECT)</span></div>
@@ -289,7 +290,7 @@
     <div class="ctbl-row">
       <div class="ctbl-cell feat">Fiyat — tam erişim</div>
       <div class="ctbl-cell neutral">$29/ay · $99/yıl</div>
-      <div class="ctbl-cell neutral">~$29/ay · ~$300 lifetime <span style="font-size:11px;color:#8b98ab;">(AI öğretmen yok)</span></div>
+      <div class="ctbl-cell neutral">$15/ay · $60/yıl · $300 tek seferlik <span style="font-size:11px;color:#8b98ab;">(2026-12-12; planlarda AI öğretmen listelenmiyor)</span></div>
     </div>
   </div>
 </div></section>
@@ -338,7 +339,7 @@
     <p style="font-size:15px;color:#94a3b8;margin-top:16px;max-width:620px;margin:16px auto 0;">DataLemur kötü demiyoruz. Kaliteli bir ürün. SQL Quest yerine onu öneriyor olduğumuz durumlar:</p>
   </div>
   <div style="max-width:760px;margin:0 auto;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:32px">
-    <p style="font-size:14px;color:#cbd5e1;line-height:1.8;padding:8px 0;">• Meta, Google, Amazon onsite'ına 1-2 hafta kalmış, doğrulanmış şirket kaynaklı bir soru bankasıyla son hazırlık yapmak istiyorsan.</p>
+    <p style="font-size:14px;color:#cbd5e1;line-height:1.8;padding:8px 0;">• Meta, Google, Amazon onsite'ına 1-2 hafta kalmış, şirket etiketli bir soru bankasıyla son hazırlık yapmak istiyorsan.</p>
     <p style="font-size:14px;color:#cbd5e1;line-height:1.8;padding:8px 0;">• Eğitmen videolarından iyi öğreniyorsan. Nick Singh (<em>Ace the Data Science Interview</em> yazarı) çözüm videoları yapıyor.</p>
     <p style="font-size:14px;color:#cbd5e1;line-height:1.8;padding:8px 0;">• SQL'i zaten sağlam biliyorsan. Yanlış cevap teşhisi ve AI Coach en çok takıldığında işe yarar. Nadiren takılıyorsan, çoğunlukla soru hacmi istersin.</p>
     <p style="font-size:14px;color:#cbd5e1;line-height:1.8;padding:8px 0;">• $300'lık lifetime paketiyle gelen 1:1 koçluk görüşmesi ve imzalı <em>Ace the Data Science Interview</em> kitabı sana değerliyse. Bizde koçluk görüşmesi yok.</p>
@@ -381,7 +382,7 @@ const FAQS=[
   ['SQL Quest ile DataLemur arasındaki fark nedir?','DataLemur, Meta/Google/Amazon gibi şirketlerden gerçek SQL mülakat sorularının küratörlü bir kütüphanesidir. SQL Quest ise bir öğrenme döngüsü platformudur: sorgun yanlışsa neden yanlış olduğunu söyler (yanlış cevap teşhisi), AI Coach hedeflenmiş ipuçları verir, 9 eksenli yetenek radarı zayıflıklarını izler ve platform bir sonraki adımı adaptif olarak seçer. DataLemur bir soru bankasıdır. SQL Quest, 300+ soruya sahip bir öğretmendir.'],
   ['SQL Quest, DataLemur\'a iyi bir alternatif mi?','Evet — özellikle DataLemur\'da takılıp kalmışsan ve "incorrect" yazısına bakıp ne yaptığını anlamadan oturuyorsan. SQL Quest\'in üç farklılaştırıcısı (yanlış cevap teşhisi, AI Coach, adaptif yetenek radarı) tam olarak orta seviyede DataLemur kullanıcılarının takıldığı boşluklardır. Kayıt olmadan ücretsiz başla.'],
   ['FAANG mülakat hazırlığı için DataLemur yerine SQL Quest kullanabilir miyim?','Evet. SQL Quest, FAANG mülakatlarının test ettiği tüm pattern\'leri kapsar: window functions, recursive CTE\'ler, self-join\'ler, anti-join\'ler, conditional aggregation, NULL handling, top-N per group. Meta, Google, Amazon, Netflix, Stripe, Apple, Uber, Airbnb, Databricks, Shopify, Spotify ve JPMorgan için ayrı sayfalarımız var. Birçok kullanıcı her ikisini birlikte kullanır: DataLemur kütüphane için, SQL Quest takıldıklarında öğretmen için.'],
-  ['Fiyat karşılaştırması nasıl?','SQL Quest: İlk 10 challenge çözümü ücretsiz; dersler, ısınmalar, günlük soru, AI Coach (günlük kota) ve adaptif yetenek radarı da ücretsiz. Pro ($29/ay, $99/yıl) 300+ sorunun tamamını açar. DataLemur ücretsiz tier: ~30-50 soru — ücretsiz soru sayısında DataLemur önde. Premium $15/ay, $60/yıl veya $300 lifetime (Temmuz 2026\'da doğrulandı). SQL Quest\'in yıllık planı $99 — DataLemur\'un $60\'ından $39 pahalı — ve AI Coach içerir; DataLemur\'un planlarında AI öğretmen yok.'],
+  ['Fiyat karşılaştırması nasıl?','SQL Quest: İlk 10 challenge çözümü ücretsiz; dersler, ısınmalar, günlük soru, AI Coach (günlük kota) ve adaptif yetenek radarı da ücretsiz. Pro ($29/ay, $99/yıl) 300+ sorunun tamamını açar. DataLemur: SQL soru bankası açık — açtığımız sorular, Easy\'den Hard\'a, hesap olmadan problemi ve bir editörü gösterdi; listedeki 54 SQL sorusunun hiçbirinde kilit yok (2026-12-12\'de okundu). Ücretli planları $15/ay, $60/yıl veya $300 tek seferlik; ücretsiz ziyaretçinin neyi göremediği belirtilmiyor. SQL Quest\'in yıllık planı $99 — DataLemur\'un $60\'ından $39 pahalı — ve AI Coach içerir; DataLemur\'un planlarında AI öğretmen yok.'],
   ['SQL Quest\'te DataLemur\'daki gibi gerçek mülakat soruları var mı?','SQL Quest, gerçek mülakat sorularına dayalı 300+ challenge\'a sahip ve şirket bazında etiketlenmiş. Her sorunun birebir sızdırılmış bir mülakat sorusu olduğunu iddia etmiyoruz — sorulan pattern\'lere odaklanıyoruz (sıralama için window functions, hiyerarşi için recursive CTE\'ler, eksik veri için anti-join\'ler). DataLemur\'un konumu daha çok "bu Meta\'nın gerçekten sorduğu soru" yönünde — belirli şirketlere pattern eşleştirmek senin için önemliyse faydalı.'],
   ['Sıfırdan SQL öğreniyorsam hangisini seçmeliyim?','SQL Quest. DataLemur, SQL\'i zaten bildiğini varsayıyor ve mülakat sorusu öğütme için optimize edilmiş. SQL Quest\'te sıfırdan 6 adımlı bir yol var (placement check → SELECT temelleri → filtreleme → aggregation → JOINs → subqueries/CTE\'ler → window functions), AI Coach kavramları sade Türkçe açıklıyor ve yetenek radarı temel becerilerin altına bir taban koyuyor — yani Hard challenge\'lara hazır olmadan itilmiyorsun.']
 ];

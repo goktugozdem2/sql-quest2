@@ -14,7 +14,7 @@ _Generated 2026-12-12 from the live content bank by `scripts/build-llms-txt.js`.
 - [Data Analyst Roadmap: What to Learn After SQL, by Role](https://sqlquest.app/data-analyst-roadmap/): What to learn after SQL, by role (data analyst, product analyst, analytics engineer): six stages, each with a ready-when check, ending at a dated SQL interview plan.
 - [SQL Practice Questions & Exercises With Solutions](https://sqlquest.app/sql-exercises/): SQL exercises by topic, with five worked solutions and the trap on each topic.
 - [SQL Interview Questions: 300+ Practice Problems](https://sqlquest.app/questions/): Every challenge in the bank as its own page: the prompt, the tables and the skills it measures.
-- [DataLemur vs StrataScratch vs LeetCode SQL (2026)](https://sqlquest.app/sql-practice-comparison/): How SQL Quest compares with DataLemur, StrataScratch, LeetCode and HackerRank, with each competitor fact dated.
+- [StrataScratch vs DataLemur vs LeetCode SQL (Dec 2026)](https://sqlquest.app/sql-practice-comparison/): How SQL Quest compares with DataLemur, StrataScratch, LeetCode and HackerRank, with each competitor fact dated.
 - [Best SQL Practice Websites 2026: 10 Sites, Free & Paid](https://sqlquest.app/best-sql-practice-sites/): Ten SQL practice sites compared on three questions (does it check your query, how fast you can start, who it is for), facts read 2026-12-12, including where each beats SQL Quest.
 - [ChatGPT for SQL Interview Prep vs SQLQuest.app (2026)](https://sqlquest.app/vs-chatgpt/): Why practise on questions with a fixed expected result instead of asking a chat assistant to grade you.
 - [Free SQL Tools — Query Checker, Explainer, Optimizer and Skill Tests](https://sqlquest.app/sql-tools/): Free in-browser SQL tools: a checker, an explainer and an optimizer.
@@ -587,14 +587,14 @@ Company pages for fintech and banking SQL screens:
 
 ## Pages: Comparisons
 
-- [DataLemur SQL Practice: Is It Free? Pricing (2026)](https://sqlquest.app/vs-datalemur/)
+- [Is DataLemur Free? What's Open, What's Paid (Dec 2026)](https://sqlquest.app/vs-datalemur/)
 - [SQLQuest.app vs DataLemur (2026) — Hangisi Daha İyi?](https://sqlquest.app/datalemur-karsilastirma/)
 - [SQLBolt: 18 Lessons, 53 Exercises, and What Comes Next](https://sqlquest.app/vs-sqlbolt/)
 - [SQLZoo Practice Exercises vs SQLQuest.app (2026)](https://sqlquest.app/vs-sqlzoo/)
-- [StrataScratch Pricing & Free Tier vs SQLQuest.app (Sept 2026)](https://sqlquest.app/vs-stratascratch/)
+- [Is StrataScratch Free? StrataScratch Pricing (Dec 2026)](https://sqlquest.app/vs-stratascratch/)
 - [SQLQuest.app vs LeetCode SQL (2026) — Best Site for SQL Interview Prep](https://sqlquest.app/vs-leetcode-sql/)
 - [SQLQuest.app vs HackerRank SQL (2026) — Best for Real Interview Prep](https://sqlquest.app/vs-hackerrank-sql/)
-- [DataLemur vs StrataScratch vs LeetCode SQL (2026)](https://sqlquest.app/sql-practice-comparison/)
+- [StrataScratch vs DataLemur vs LeetCode SQL (Dec 2026)](https://sqlquest.app/sql-practice-comparison/)
 - [Best SQL Practice Websites 2026: 10 Sites, Free & Paid](https://sqlquest.app/best-sql-practice-sites/)
 - [ChatGPT for SQL Interview Prep vs SQLQuest.app (2026)](https://sqlquest.app/vs-chatgpt/)
 

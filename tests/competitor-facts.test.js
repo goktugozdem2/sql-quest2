@@ -20,6 +20,8 @@ const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const COMPARISON_PAGES = [
   'best-sql-practice-sites', 'sql-practice-comparison', 'datalemur-alternatives', 'stratascratch-alternatives',
   'vs-datalemur', 'vs-stratascratch', 'vs-leetcode-sql', 'vs-hackerrank-sql', 'vs-sqlbolt', 'vs-sqlzoo', 'vs-chatgpt',
+  // 2026-12-12 (review of #687): the Turkish DataLemur page had a memory-written "~$29/ay".
+  'datalemur-karsilastirma',
 ];
 // Every dated competitor read a page may quote from.
 const READS = ['alternatives-facts-2026-09-13.md', 'monetization-competitors-2026-11-22.md', 'competitor-facts-2026-11-22.md', 'practice-sites-facts-2026-12-12.md']
@@ -92,7 +94,9 @@ describe('competitor facts on the comparison pages', () => {
 // do I practise SQL" family the listicles own; datalemur-alternatives
 // answers the alternatives family by its own title.
 describe('answer-first summaries', () => {
-  for (const slug of ['vs-datalemur', 'best-sql-practice-sites', 'datalemur-alternatives']) {
+  // 2026-12-12 (C1): the three pages of the near-miss competitor questions
+  // joined (tests/competitor-answers.test.js pins what their sentences say).
+  for (const slug of ['vs-datalemur', 'best-sql-practice-sites', 'datalemur-alternatives', 'vs-stratascratch', 'sql-practice-comparison', 'stratascratch-alternatives']) {
     it(`${slug} opens with one, under the H1, with a practise link`, () => {
       const html = page(slug);
       const blocks = html.match(/<p class="answer(?:-first)?" data-testid="answer-first"[^>]*>[\s\S]*?<\/p>/g) || [];
