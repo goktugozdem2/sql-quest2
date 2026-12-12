@@ -8806,3 +8806,57 @@ that needs its own path — the current rule is written down in the handler.
   2026-11-13 snippet claim reads on 12-15, before this can reach Google's
   data; after that date its series is broken for these 133 pages.
 - **Not touched:** Bing still gets `noindex, follow` on every question page.
+
+### the Revolut page gets the money pages' first screen: question 1 of the signed set, the free three, the Pro mock, one "Debug this query" (C5 2026-12-13)
+
+- **Claimed** 2026-12-13 · **Live** on merge (static page) · **Read**
+  2027-01-09.
+- **Falsification, written first:** in the 28 days ending 2027-01-07 (the
+  `[date, page]` slice; GSC lags two days), fewer than 18 clicks on
+  `https://sqlquest.app/revolut-sql-interview/` with an average position no
+  better than 10.5, while the control (the Wise and Snowflake company pages,
+  whose first screens do not change in this window) stays within ±30% of its
+  own baseline clicks → FLAT: a first screen alone does not move Google for
+  this page, and the next step is the query read of roadmap row 3 (what the
+  ranking pages have that ours lacks), not another on-page block. A control
+  that moves more than ±30% → a site-wide or seasonal move (the window holds
+  the year-end weeks); read the difference to the control only. Clicks up
+  but zero `cta_first_question` / `cta_first_set` / `cta_first_mock` /
+  `cta_first_debug` clicks with `src=company-revolut` at ≥ 30 landing people
+  → the block is not what people use; it earned nothing as a door.
+- **Change.** `FIRST_SCREENS.revolut` in `scripts/company-first-screen.mjs`
+  (SEO roadmap of 2026-12-13, work queue row 1). In the hero, right under
+  the primary button (unchanged, M-02's series): "Question 1" is #300, the
+  app's first free question of the signed set and the hero's own; the set
+  line; the readiness test; the Pro line, said the way the gate decides it
+  (the first 3 of the set free to try, Pro opens the other 35 of the 38, and
+  the 60-minute screen mock is marked Pro); and one "Debug this query". The
+  debug item is a first-week card-spend total closed with BETWEEN on a
+  timestamp, on the neobank ledger (1146.62 against 1843.53; 29 payments, 10
+  on the seventh day), button to Debug 331 and the trap page. Its frame
+  cites only what the page's own sourced section already says, with its
+  date: one candidate's account (interview February 2026) names a spend
+  total inside each user's first week, and it says one account is not a
+  format. No new claim about Revolut's interview; no web read in this run.
+- **Not a mock question, not a reference solution.** No Revolut mock
+  question reads `signup_date`, a first week or BETWEEN; neither number is
+  in a mock option; the query is not the solution of any challenge in the
+  set (303 and 311 use a 30-day window by day difference).
+  `tests/revolut-first-screen.test.js` holds all of it and runs every query
+  and every number on `finans_neobank`.
+- **Metric:** `gsc_page_clicks` on
+  `https://sqlquest.app/revolut-sql-interview/`. Second read, by the brief:
+  `content_funnel` for `revolut-sql-interview` at 28 and 56 days (the
+  laptop's mail; no per-page number is written here).
+- **Baseline (28 days to 2026-12-10, Google):** 15 clicks, 129 impressions,
+  position 10.5 (roadmap section 8).
+- **Target:** at least 22 clicks in the 28 days ending 2027-01-07, with the
+  average position at 9.5 or better.
+- **Confound, stated:** the block changes the page's content, not its title
+  or description, so a click move can only come through position; the
+  window is 25 days after the merge at best and holds the year-end weeks. A
+  merge after 2026-12-15 moves the read with it.
+- **Seen in the walk (not changed here):** at 1366×800 the block starts at
+  y 708, above the fold; at 375×812 it starts at y 891, below it — this
+  page's hero (logo tile, three-line H1, a three-line button) is taller than
+  the other money pages'. The hero is outside this change.
