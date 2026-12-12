@@ -24,37 +24,39 @@
          finalroundai.com, Business Analyst CodeSignal guide (undated): "around 70 minutes", "multiple MCQ questions and
            4 to 6 general questions", SQL "joins, aggregations, window functions"
        NOT used for data-analyst claims: interviewfox.ai (Aug 2026) covers the software-engineering GCA only and says the
-       Data Analyst roles are a "separate track". The "14 MCQ + 1 SQL" split circulating in search snippets could not be
-       confirmed on any of the pages above, so the post says "one or a few" written SQL questions, which is what the
-       Blind replies say. Schema for the worked examples is src/data/finans-fraud-data.js (accounts, merchants,
+       Data Analyst roles are a "separate track".
+       Schema for the worked examples is src/data/finans-fraud-data.js (accounts, merchants,
        transactions, chargebacks) — column names are real; keep them in sync if the generator changes. No SQL Quest
        challenge or page counts on this page on purpose: describe, don't count (tests/site-counts.test.js). -->
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>What the Capital One CodeSignal Data Analyst Assessment Actually Asks (Candidate Reports, 2021–2026) | SQLQuest.app</title>
-  <meta name="description" content="Capital One's CodeSignal data analyst screen, as candidates and dated prep guides describe it: about 70 minutes, around 14–15 questions, CSV/Excel datasets, mostly multiple choice plus written SQL. The SQL patterns named, worked on a card-transactions schema, the two mistakes that cost points, and a 2-week plan.">
-  <meta name="keywords" content="capital one codesignal data analyst assessment, capital one data analyst codesignal, capital one codesignal sql, capital one data analyst interview sql, capital one codesignal questions, capital one data analyst assessment format">
+  <title>Capital One CodeSignal Data Analyst Assessment: Format | SQLQuest.app</title>
+  <meta name="description" content="Capital One CodeSignal data analyst assessment, as candidates and CodeSignal report it: 70 minutes, 6 quiz items, 1 SQL task, 8 more. Shapes, prep, data science test.">
+  <meta name="keywords" content="capital one codesignal, capital one codesignal assessment, capital one code signal assessment, capital one data analyst assessment, capital one data analytics assessment, capital one data science assessment, capital one codesignal questions, codesignal data analytics assessment">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/">
-  <meta property="og:title" content="What the Capital One CodeSignal Data Analyst Assessment Actually Asks (Candidate Reports, 2021–2026)">
-  <meta property="og:description" content="About 70 minutes, around 14–15 questions, CSV/Excel datasets, mostly multiple choice plus written SQL — as candidates and dated guides describe it. The SQL patterns, worked on a card-transactions schema, and a 2-week plan.">
+  <meta property="og:title" content="Capital One CodeSignal Data Analyst Assessment: Format">
+  <meta property="og:description" content="Capital One CodeSignal data analyst assessment, as candidates and CodeSignal report it: 70 minutes, 6 quiz items, 1 SQL task, 8 more. Shapes, prep, data science test.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"BlogPosting","headline":"What the Capital One CodeSignal Data Analyst Assessment Actually Asks (Candidate Reports, 2021–2026)","description":"Capital One's CodeSignal data analyst screen as candidates on Blind (2021–2025) and dated prep guides (2025–2026) describe it: about 70 minutes, around 14–15 questions, CSV/Excel datasets, mostly multiple choice plus written SQL. The SQL patterns the guides name, each worked on a card-transactions schema, the two mistakes that cost points on dataset questions, and a 2-week prep plan.","url":"https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/","datePublished":"2026-09-07","dateModified":"2026-11-23","author":{"@type":"Organization","name":"SQL Quest","url":"https://sqlquest.app/"},"publisher":{"@type":"Organization","name":"SQL Quest","logo":{"@type":"ImageObject","url":"https://sqlquest.app/og-image.png"}},"mainEntityOfPage":"https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/","keywords":"capital one codesignal data analyst assessment, capital one data analyst sql interview, codesignal sql"}
+  {"@context":"https://schema.org","@type":"BlogPosting","headline":"Capital One CodeSignal Data Analyst Assessment: Format","description":"Capital One CodeSignal data analyst assessment, as candidates and CodeSignal report it: 70 minutes, 6 quiz items, 1 SQL task, 8 more. Shapes, prep, data science test.","url":"https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/","datePublished":"2026-09-07","dateModified":"2026-12-12","author":{"@type":"Organization","name":"SQL Quest","url":"https://sqlquest.app/"},"publisher":{"@type":"Organization","name":"SQL Quest","logo":{"@type":"ImageObject","url":"https://sqlquest.app/og-image.png"}},"mainEntityOfPage":"https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/","keywords":"capital one codesignal, capital one data analyst assessment, codesignal data analytics assessment, capital one data science assessment"}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlquest.app/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://sqlquest.app/blog/"},{"@type":"ListItem","position":3,"name":"Capital One CodeSignal Data Analyst Assessment","item":"https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/"}]}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-    {"@type":"Question","name":"How long is the Capital One CodeSignal data analyst assessment and how many questions does it have?","acceptedAnswer":{"@type":"Answer","text":"Candidate reports on Blind describe a 70-minute assessment (a December 2021 report for a Senior Data Analyst role, and a June 2025 report of \"around 14–15 questions in 70 minutes\"). Two earlier reports (February and November 2022) say 14 questions. Prep guides dated August 2025 and February 2026 say roughly 70 to 80 minutes; those guides count \"four to six\" questions, apparently counting the dataset sections rather than the individual multiple-choice items. Capital One does not publish the format, and a Capital One employee replied on the June 2025 thread that the format had changed over the previous four years — so treat every number as candidate-reported and dated."}},
-    {"@type":"Question","name":"Is the Capital One data analyst CodeSignal test multiple choice or written SQL?","acceptedAnswer":{"@type":"Answer","text":"Mostly multiple choice over provided datasets, plus written SQL. A November 2022 Blind report describes \"data analysis questions where you had to use the csv data to answer multiple choice questions\" and \"few sql questions\"; a February 2022 reply says \"one question is a database question you have to use SQL for\" and that the rest can be answered with \"a scripting language of choice (Python, R) or Excel\". The reports differ on whether the written SQL is one question or a few, so prepare for more than one."}},
-    {"@type":"Question","name":"What SQL topics does the Capital One data analyst assessment cover?","acceptedAnswer":{"@type":"Answer","text":"The prep guides name: INNER JOIN and LEFT JOIN, including when a join creates duplicate rows; GROUP BY with COUNT, SUM, AVG, MIN and MAX; CASE WHEN for conditional metrics and buckets; CTEs and subqueries; window functions ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD and SUM OVER; and date filtering by day, week, month, quarter and rolling window (extrabrain, February 2026; linkjob, August 2025). Candidate reports add that the multiple-choice questions are dataset questions — the answer is a number — so join fan-out and aggregating at the wrong grain are the mistakes that cost points."}},
-    {"@type":"Question","name":"Can I use Excel or Python instead of SQL on the Capital One CodeSignal assessment?","acceptedAnswer":{"@type":"Answer","text":"For the dataset multiple-choice questions, candidate reports say yes: a February 2022 Blind reply says you can use \"a scripting language of choice (Python, R) or Excel\", and only the database question requires SQL. Guides dated 2025 and 2026 describe the same choice. Pick the tool you are fastest in for the dataset questions — several reports say time is the constraint — and keep SQL for the written question."}},
-    {"@type":"Question","name":"Where can I practice SQL for the Capital One data analyst assessment?","acceptedAnswer":{"@type":"Answer","text":"SQL Quest's Capital One page (sqlquest.app/capital-one-sql-interview/) is a practice cut built from the same public descriptions: joins at the right grain, GROUP BY, CTEs and window functions on a synthetic card-transactions ledger (accounts, merchants, transactions, chargebacks), plus a 70-minute timed mock in the screen's proportion. It runs in the browser with no signup; your first 10 challenge solves are free, and the Hard challenges and the rest of the bank are on Pro ($29/mo or $99/yr). The topic pages for joins, window functions and CASE WHEN cover the individual patterns."}}
+    {"@type":"Question","name":"How long is the Capital One CodeSignal assessment, and how many questions does it have?","acceptedAnswer":{"@type":"Answer","text":"For data analyst roles, candidates report 70 minutes: \"around 14–15 questions in 70 minutes\" on a June 2025 Blind thread, and 15 items in a first-hand report of an October 2025 sitting. CodeSignal's own documents for its Data Analytics Assessment give the same 70 minutes and 15 items in three parts: 6 quiz questions on one table, 1 SQL coding task, then 8 quiz questions on 3 to 5 tables. Prep guides that say \"four to six\" questions appear to count dataset sections. Capital One does not publish the format, and a Capital One employee replied on the June 2025 thread that it had changed over the previous four years, so treat every number as reported and dated."}},
+    {"@type":"Question","name":"Is the Capital One CodeSignal test multiple choice or written SQL?","acceptedAnswer":{"@type":"Answer","text":"Mostly quiz questions answered from provided CSV data, plus written SQL. CodeSignal describes 14 quiz questions and 1 SQL coding task; the October 2025 candidate's SQL task was question 7 of 15. Earlier Blind reports agree in substance: \"one question is a database question you have to use SQL for\" (February 2022), and \"csv data to answer multiple choice questions\" with \"few sql questions\" (November 2022). Some quiz items are statistics, such as confidence intervals."}},
+    {"@type":"Question","name":"Which SQL dialect does the Capital One CodeSignal assessment use?","acceptedAnswer":{"@type":"Answer","text":"CodeSignal's paper on its Data Analytics Assessment calls the SQL task \"standard SQL\", and its technical brief says common MySQL, PostgreSQL and Microsoft SQL queries work. Neither document names Capital One, and Capital One does not say. Date functions are where dialects differ most, so know the date syntax of the one you write best."}},
+    {"@type":"Question","name":"What SQL topics does the Capital One data analyst assessment cover?","acceptedAnswer":{"@type":"Answer","text":"CodeSignal lists selecting, filtering and sorting; aggregate and count functions; IF and CASE; string functions; subqueries; inner, left, right and outer joins; and window functions, and leaves out complex queries and JSON or XML. The prep guides name INNER and LEFT JOIN, including when a join creates duplicate rows; GROUP BY with COUNT, SUM, AVG, MIN and MAX; CASE WHEN; CTEs and subqueries; ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD and SUM OVER; and date filtering (extrabrain, February 2026; linkjob, August 2025). The quiz items are dataset questions whose answer is a number, so join fan-out and aggregating at the wrong grain are the mistakes that cost points."}},
+    {"@type":"Question","name":"Can I use Excel or Python instead of SQL on the Capital One CodeSignal assessment?","acceptedAnswer":{"@type":"Answer","text":"For the quiz questions, yes, as candidates report it: a February 2022 Blind reply says you can use \"a scripting language of choice (Python, R) or Excel\", and CodeSignal's documents name Google Sheets, Excel, R and Python. The SQL task needs SQL. Pick the tool you are fastest in for the quiz questions, since every report says time is the constraint."}},
+    {"@type":"Question","name":"Is the Capital One data science assessment the same test?","acceptedAnswer":{"@type":"Answer","text":"No. Three first-hand data scientist reports (interviews May to August 2026) describe a CodeSignal Data Science Assessment of four tasks in 90 minutes, in Python with pandas and scikit-learn: three DataFrame tasks and one model trained to a target score. Capital One's careers page also names a take-home Data Science Challenge for data-science roles. None of those reports describes a SQL task; this page's SQL is for the data analyst screen."}},
+    {"@type":"Question","name":"Does the Capital One business analyst assessment include SQL?","acceptedAnswer":{"@type":"Answer","text":"Not in the reports we have. Three business analyst reports (May to July 2026) describe graph reading, percentages, multi-step maths, behavioural questions and a profit question, and none names SQL. Capital One's careers site prepares business analyst candidates for the case interview."}},
+    {"@type":"Question","name":"Where can I practise SQL for the Capital One CodeSignal assessment?","acceptedAnswer":{"@type":"Answer","text":"SQL Quest's Capital One page holds a practice set on a synthetic card-transactions ledger (accounts, merchants, transactions, chargebacks), picked because its SQL matches the shapes the sources report, and a 70-minute timed mock: 12 multiple-choice questions, then 2 written SQL. The mock is Pro and close to the reported screen, not a copy of it. Everything runs in the browser with no signup, and the first 10 challenge solves are free. The topic pages for joins, window functions and CASE WHEN cover the individual patterns."}}
   ]}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -117,6 +119,14 @@
   </script>
 </head>
 <body>
+<!-- 2026-12-12 (C5, GSC query family "capital one codesignal" / "… data analyst assessment" / "… data science
+       assessment" / "code signal"): title, H1, intro and first screen lead with the query; the "14 + 1" split is now
+       sourced — CodeSignal's own DAA documents (paper dated Aug 2021, technical brief) give 6 quiz → 1 SQL → 8 quiz, and
+       one first-hand Capital One report (PracHub, interview Oct 2025) gives the same order. New sections: the three
+       parts, which role gets which test (DA / DS / BA, from R1's dossier docs/reads/companies/capital-one.md, read
+       2026-12-02), the question shapes (CodeSignal's own samples, paraphrased — never a Capital One question, never our
+       mock's), and how to practise. The one worked query on that section is ours, on toy VALUES data, and is run by
+       tests/capital-one-guide.test.js. -->
 <nav class="nav"><div class="ni">
   <a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;">
     <div style="width:32px;height:32px;border-radius:8px;background:#7c3aed;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
@@ -127,42 +137,45 @@
 
 <article class="article">
   <p class="breadcrumb"><a href="/">Home</a> › <a href="/blog/">Blog</a> › Capital One CodeSignal Data Analyst Assessment</p>
-  <h1 class="fd">What the Capital One CodeSignal Data Analyst Assessment Actually Asks (Candidate Reports, 2021–2026)</h1>
+  <h1 class="fd">Capital One CodeSignal Data Analyst Assessment: the Format and the Questions, as Candidates and CodeSignal Describe Them</h1>
   <div class="article-meta">
     <span>Published September 2026</span>
     <span>·</span>
-    <time datetime="2026-11-23" data-testid="updated-date">Updated 2026-11-23</time>
+    <time datetime="2026-12-12" data-testid="updated-date">Updated 2026-12-12</time>
     <span>·</span>
-    <span>13 min read</span>
+    <span>17 min read</span>
     <span>·</span>
     <span>🎯 Interview Prep</span>
   </div>
   <!-- blog-practice:start -->
   <p style="margin:18px 0 26px;padding:14px 18px;border:1px solid rgba(124,58,237,.3);border-radius:12px;background:rgba(124,58,237,.07);font-size:15px;line-height:1.7;">Skip ahead to practice: <a href="/capital-one-sql-interview/" data-track="cta_blog_practice" style="color:#c084fc;font-weight:700;">solve Capital One questions in the browser →</a> · or <a href="/sql-interview-readiness-test/" data-track="cta_blog_readiness" style="color:#c084fc;font-weight:700;">check your SQL interview readiness</a> (10 questions, no signup). Ready for the clock? <a href="/app/?interview=capital-one-codesignal&amp;src=capital-one-blog" data-track="cta_blog_mock" style="color:#c084fc;font-weight:700;">Take the 70-minute timed mock · Pro →</a></p>
   <!-- blog-practice:end -->
-  <!-- first-screen:start — C5, 2026-11-23. The screen at a glance, before the long read. Format lines come only from
-       R1's dossier (docs/reads/companies/capital-one.md, read 2026-11-22) and the Blind reports already cited below;
-       none is Capital One's own words. The mock's numbers are read from src/data/mock-interviews.js by
-       tests/capital-one-guide.test.js. The skip-ahead box above keeps src=capital-one-blog (ledger "branch 3",
-       read 2026-12-20); links here carry src=blog-capital-one. -->
+  <!-- first-screen:start — C5, 2026-11-23; refreshed 2026-12-12. The screen at a glance, before the long read. Format
+       lines come only from R1's dossier (docs/reads/companies/capital-one.md, read 2026-12-02: CodeSignal's DAA paper and
+       technical brief, one PracHub Capital One report) and the Blind reports already cited below; none is Capital One's
+       own words. The mock's numbers are read from src/data/mock-interviews.js by tests/capital-one-guide.test.js. The
+       skip-ahead box above keeps src=capital-one-blog (ledger "branch 3"); links here carry src=blog-capital-one. -->
   <section id="at-a-glance" data-testid="c1-first-screen" style="margin:0 0 36px;padding:20px 22px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(15,15,30,.7);">
-    <p class="toc-title" style="margin-bottom:10px;">The screen at a glance · updated 2026-11-23</p>
+    <p class="toc-title" style="margin-bottom:10px;">The screen at a glance · updated 2026-12-12</p>
     <ul style="margin-bottom:0;">
-      <li><strong>The format, as candidates report it:</strong> about 70 minutes and around 14–15 questions, mostly multiple choice answered from provided CSV data, plus written SQL (Blind reports, December 2021 to June 2025). CodeSignal's own help page describes its standard Data Analytics Assessment the same way: 70 minutes, 14 quiz questions and 1 coding question, with the CSV data worked in any tool (read 22 November 2026; that page does not name Capital One). Capital One does not publish the format.</li>
-      <li><strong>Not the general coding assessment.</strong> A guide that describes four algorithm questions is describing a different CodeSignal test: a February 2022 data analyst candidate counted "14 questions instead of just 4".</li>
-      <li><strong>Rehearse it on the clock.</strong> Our Capital One CodeSignal-style mock is 70 minutes and 14 questions, timed and scored: 12 multiple choice in 48 minutes, then 2 written SQL in 22, on a synthetic card-transactions dataset. That is 4 minutes a multiple-choice question, on joins at the right grain, a join that double-counts, a share of transactions and timestamps stored as text. <a href="/app/?interview=capital-one-codesignal&amp;src=blog-capital-one" data-track="cta_blog_first_mock" style="font-weight:700;">Take the timed mock · Pro →</a></li>
+      <li><strong>The format, as candidates report it:</strong> 70 minutes and around 14–15 questions on CodeSignal, mostly quiz questions answered from provided CSV data, plus SQL (Blind reports, December 2021 to June 2025). A senior data analyst candidate who sat it in October 2025 counted 15 items, the seventh a SQL coding task. CodeSignal's own documents describe its Data Analytics Assessment the same way, in three parts: 6 quiz questions on one table, 1 SQL task, then 8 quiz questions on 3 to 5 tables (read 2 December 2026; they do not name Capital One). Capital One does not publish the format.</li>
+      <li><strong>Some items are statistics, not SQL.</strong> CodeSignal's third part includes significance tests; the October 2025 candidate's last two items were confidence intervals. The quiz items can be worked in Excel, Python, R or SQL.</li>
+      <li><strong>Not the general coding assessment.</strong> A guide that describes four algorithm questions is describing a different CodeSignal test: a February 2022 data analyst candidate counted "14 questions instead of just 4". Data science and business analyst candidates report different tests again (<a href="#roles">which role gets which</a>).</li>
+      <li><strong>Rehearse it on the clock.</strong> Our Capital One CodeSignal-style mock is 70 minutes and 14 questions, timed and scored: 12 multiple choice in 48 minutes, then 2 written SQL in 22, on a synthetic card-transactions dataset. That is 4 minutes a multiple-choice question, on joins at the right grain, a join that double-counts, a share of transactions and timestamps stored as text. It is close to the reported screen, not a copy of it, and it is Pro. <a href="/app/?interview=capital-one-codesignal&amp;src=blog-capital-one" data-track="cta_blog_first_mock" style="font-weight:700;">Take the timed mock · Pro →</a></li>
       <li><strong>Check where you stand first.</strong> <a href="/sql-interview-readiness-test/?company=capital-one&amp;src=blog-capital-one" data-track="cta_blog_first_readiness" style="font-weight:700;">The readiness test for Capital One</a>: 10 questions, no signup, the score weighted by the skill mix of our Capital One practice set.</li>
       <li><strong>Or start free with question 1:</strong> <a href="/app/?challenge=276&amp;src=blog-capital-one" data-track="cta_blog_first_question" style="font-weight:700;">Transaction Share by Merchant Category →</a> 10 free challenge solves, plus the lessons, warm-ups and the daily challenge.</li>
     </ul>
   </section>
   <!-- first-screen:end -->
 
-  <p class="intro">Capital One does not publish the format of its data analyst screen. What exists is a trail of candidate reports on Blind from 2021 to 2025 and a handful of prep guides dated 2025 and 2026, and they mostly agree: about 70 minutes, around 14–15 questions, provided CSV or Excel datasets, mostly multiple choice, plus written SQL. This post lays out what those sources say and where they disagree, then works each named SQL pattern on a card-transactions schema — the shape the datasets are described as having — and ends with the two mistakes that cost points and a 2-week plan. The runnable practice cut for the same screen is the <a href="/capital-one-sql-interview/">Capital One SQL interview questions</a> page.</p>
+  <p class="intro">Capital One does not publish the format of its data analyst assessment. Candidates report that it runs on CodeSignal (often typed "Code Signal"): CodeSignal's Data Analytics Assessment, 70 minutes and 15 items, most of them quiz questions answered from provided CSV data and one a SQL coding task. CodeSignal's own documents describe that test in three parts, and one candidate's first-hand account of a Capital One sitting in October 2025 gives the same order. This post lays out what each source says and when, which roles report which test (the data science and business analyst assessments are different ones), the shapes the questions take, each SQL pattern worked on a card-transactions schema, the two mistakes that cost points and a 2-week plan. To practise it rather than read about it, the <a href="/capital-one-sql-interview/">Capital One SQL interview page</a> holds the runnable set and the timed mock.</p>
 
   <div class="toc">
     <p class="toc-title">In this article</p>
     <ol>
-      <li><a href="#format">The format, as reported (and where reports disagree)</a></li>
+      <li><a href="#format">The format: three parts, 15 items, 70 minutes</a></li>
+      <li><a href="#roles">Data analyst, data science, business analyst: which assessment?</a></li>
+      <li><a href="#question-shapes">What the questions look like (paraphrased)</a></li>
       <li><a href="#schema">The schema used in every example below</a></li>
       <li><a href="#joins">INNER vs LEFT JOIN — and when a join duplicates rows</a></li>
       <li><a href="#group-by">GROUP BY with COUNT, SUM, AVG, MIN, MAX</a></li>
@@ -171,15 +184,39 @@
       <li><a href="#windows">Window functions — ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, SUM OVER</a></li>
       <li><a href="#dates">Date filtering — day, week, month, quarter, rolling window</a></li>
       <li><a href="#mistakes">The two mistakes that cost points on dataset questions</a></li>
+      <li><a href="#practice">How to practise for it</a></li>
       <li><a href="#plan">A 2-week prep plan</a></li>
       <li><a href="#faq">FAQ</a></li>
       <li><a href="#sources">Sources</a></li>
     </ol>
   </div>
 
-  <h2 id="format">The format, as reported (and where reports disagree)</h2>
+  <h2 id="format">The format: three parts, 15 items, 70 minutes</h2>
 
-  <p>Everything in this section is attributed. None of it comes from Capital One, and one reply on the most recent Blind thread — from someone posting as a Capital One employee in June 2025 — warns that the format "has changed in last 4 years". Read the dates as part of the claim.</p>
+  <p>Everything in this section is attributed. None of it comes from Capital One, and one reply on a June 2025 Blind thread — from someone posting as a Capital One employee — warns that the format "has changed in last 4 years". Read the dates as part of the claim.</p>
+
+  <h3>The test, as CodeSignal describes it</h3>
+
+  <p>CodeSignal, the assessment vendor, describes its Data Analytics Assessment (DAA) in two documents of its own: a Skills Evaluation Lab paper dated August 2021 and an undated technical brief, both read on 2 December 2026. Neither names Capital One. They describe three parts:</p>
+
+  <div class="tbl-scroll"><table>
+    <thead>
+      <tr><th>Part</th><th>Items</th><th>Data</th><th>Time CodeSignal expects</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>6 quiz questions</td><td>one CSV table, under 500 rows, no joins</td><td>10–15 min</td></tr>
+      <tr><td>2</td><td>1 SQL coding task, 10–20 lines of SQL</td><td>a database (CodeSignal's sample uses two tables)</td><td>15–25 min</td></tr>
+      <tr><td>3</td><td>8 quiz questions</td><td>3 to 5 CSV tables, 500–2,000 rows: merging, conditional aggregation, basic statistical inference</td><td>25–30 min</td></tr>
+    </tbody>
+  </table></div>
+
+  <p>The same documents say the quiz items are tool-agnostic (they name Google Sheets, Excel, R and Python), that the SQL task is "standard SQL" (the brief says common MySQL, PostgreSQL and Microsoft SQL queries work), and that the score runs from 200 to 600. They also say candidates are not necessarily expected to finish every task in the 70 minutes, so how far you get is part of the score.</p>
+
+  <h3>What a Capital One candidate reports</h3>
+
+  <p>One first-hand account ties the vendor's test to Capital One. A senior data analyst candidate who sat Capital One's online assessment in October 2025 (written up on PracHub, published 25 August 2026 and edited by the site) reports 15 questions in 70 minutes in exactly that order: questions 1 to 6 on one CSV, question 7 the SQL question, questions 8 to 15 on the same data split across four CSVs, the last two on confidence intervals. The candidate rated the SQL question easy to medium, solvable with one subquery or a temporary table. One report is one report; with CodeSignal's own documents it is the clearest picture there is.</p>
+
+  <h3>Earlier reports, 2021–2026</h3>
 
   <div class="tbl-scroll"><table>
     <thead>
@@ -191,23 +228,92 @@
       <tr><td>Blind, Nov 2022</td><td>"14 questions and all of them were pretty lengthy"; "csv data to answer multiple choice questions"; "few sql questions"</td></tr>
       <tr><td>Blind, Jun 2025</td><td>"around 14–15 questions in 70 minutes"; "CSV files involved in some of the questions"</td></tr>
       <tr><td>linkjob guide, Aug 2025</td><td>"about 70 to 80 minutes"; "CSV data files"; joins, aggregations, GROUP BY, subqueries, CTEs, ROW_NUMBER / RANK</td></tr>
+      <tr><td>PracHub, interview Oct 2025 (Senior Data Analyst)</td><td>15 questions in 70 minutes: 1–6 on one CSV, 7 the SQL question, 8–15 on four CSVs, the last two on confidence intervals</td></tr>
       <tr><td>extrabrain guide, Feb 2026</td><td>"roughly 70 to 80 minutes"; datasets that "resemble real customer, transaction, account, product, or campaign datasets"; the full SQL list worked below</td></tr>
       <tr><td>CodeSignal Help Center (the assessment vendor), read 22 Nov 2026</td><td>its standard Data Analytics Assessment: 70 minutes, 14 quiz questions and 1 coding question, CSV data downloaded and worked in any tool. The page does not name Capital One.</td></tr>
+      <tr><td>CodeSignal DAA paper (Aug 2021) and technical brief, read 2 Dec 2026</td><td>the three parts in the table above: 6 quiz, 1 SQL task, 8 quiz; standard SQL; a 200–600 score. Neither names Capital One.</td></tr>
       <tr><td>finalroundai guide (analyst track)</td><td>"around 70 minutes"; "multiple MCQ questions and 4 to 6 general questions"; SQL joins, aggregations, window functions</td></tr>
     </tbody>
   </table></div>
 
-  <p>Where they agree: <strong style="color:#e2e8f0;font-weight:600">roughly 70 minutes</strong>, <strong style="color:#e2e8f0;font-weight:600">provided datasets</strong> (CSV or Excel), <strong style="color:#e2e8f0;font-weight:600">mostly multiple-choice questions answered from those datasets</strong>, and <strong style="color:#e2e8f0;font-weight:600">written SQL</strong>. Where they disagree:</p>
+  <p>Where they agree: <strong style="color:#e2e8f0;font-weight:600">70 minutes</strong>, <strong style="color:#e2e8f0;font-weight:600">provided datasets</strong> (CSV), <strong style="color:#e2e8f0;font-weight:600">mostly quiz questions answered from those datasets</strong>, and <strong style="color:#e2e8f0;font-weight:600">SQL</strong>. Where they used to disagree, and what the newer sources settle:</p>
 
   <ul>
-    <li><strong>How many questions.</strong> Candidates say 14 to 15. The guides say "four to six" — which reads as the number of dataset sections, each carrying several multiple-choice items, rather than a different test. Plan for 14–15 individual answers.</li>
-    <li><strong>How much written SQL.</strong> One report says one database question; another says "few sql questions". Prepare for more than one.</li>
-    <li><strong>Which tool for the dataset questions.</strong> Candidates report a free choice — Excel, Python, R, or SQL. One February 2022 candidate found Excel "tedious" but quicker than SQL for the dataset items; a January 2023 reply on the same thread advises "Do not attempt the SQL until the very end. Work really quickly." Time is the constraint every report mentions.</li>
+    <li><strong>How many questions.</strong> Candidates said 14 to 15; the guides said "four to six". CodeSignal's documents and the October 2025 report both count 15 items: 14 quiz questions and 1 SQL task. The guides' smaller number reads as a count of dataset sections, not of answers.</li>
+    <li><strong>How much written SQL.</strong> CodeSignal describes one SQL coding task, and the October 2025 candidate had one. A November 2022 candidate wrote "few sql questions", which may count quiz items they answered in SQL. Prepare for one written task and be fast enough to use SQL on the quiz items too, if it is your quickest tool.</li>
+    <li><strong>Which tool for the quiz items.</strong> Candidates report a free choice — Excel, Python, R or SQL — and CodeSignal says the same. One February 2022 candidate found Excel "tedious" but quicker than SQL for the dataset items; a January 2023 reply on the same thread advises "Do not attempt the SQL until the very end. Work really quickly." Time is the constraint every report mentions.</li>
+    <li><strong>A different test, once.</strong> One data analyst candidate (interview July 2026, PracHub) reports a themed 12-question online test instead — a cruise scenario with win rates, a mode, an optimisation pick and written justifications, no SQL named — and says earlier posts described a superhero theme. It is not the 6 + 1 + 8 shape, and which analyst roles get it is not known from the sources.</li>
   </ul>
 
   <div class="callout">
-    <p><strong>What this means for prep:</strong> the multiple-choice questions are dataset questions, so the answer is a number, and a query that runs but double-counts is simply wrong. The SQL you need is not exotic — it is the six patterns below, executed without fan-out and at the right grain, under a clock.</p>
+    <p><strong>What this means for prep:</strong> the quiz questions are dataset questions, so the answer is a number, and a query that runs but double-counts is simply wrong. The SQL you need is not exotic — it is the six patterns below, executed without fan-out and at the right grain, under a clock — plus enough statistics to read a confidence interval.</p>
   </div>
+
+  <p><strong>After the screen.</strong> Three first-hand data analyst reports (interviews around October 2024 and reported in July 2026) describe what follows a passed assessment: a data challenge, take-home or in the loop, with a presentation, then a Power Day of case interviews and a job-fit interview. Round counts vary between reports. Capital One's own careers page on what to expect describes a Power Day of job-fit, behavioural and case interviews; it names neither SQL nor CodeSignal.</p>
+
+  <h2 id="roles">Data analyst, data science, business analyst: which assessment?</h2>
+
+  <p>"Capital One CodeSignal" is searched for three different roles, and candidates report three different first tests. Each line below is as candidates report it, with the dates.</p>
+
+  <div class="tbl-scroll"><table>
+    <thead>
+      <tr><th>Role</th><th>The online test, as reported</th><th>Sources</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Data analyst</td><td>CodeSignal's Data Analytics Assessment: 70 minutes, 6 quiz + 1 SQL task + 8 quiz on CSV data; then a data challenge and case interviews</td><td>CodeSignal documents; Blind 2021–2025; PracHub, Oct 2025</td></tr>
+      <tr><td>Data scientist</td><td>a CodeSignal Data Science Assessment: 4 tasks in 90 minutes, in Python (pandas, scikit-learn)</td><td>three first-hand reports, interviews May to August 2026</td></tr>
+      <tr><td>Business analyst</td><td>graph reading, percentages and multi-step maths; no SQL named</td><td>three first-hand reports, May to July 2026</td></tr>
+      <tr><td>Software engineer</td><td>CodeSignal's General Coding Assessment: 4 algorithm questions</td><td>a different test; not covered here</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>The Capital One data science assessment</h3>
+
+  <p>Three first-hand data scientist reports (PracHub, interviews in May and August 2026; aced.io, a data science manager, around May 2026) describe a CodeSignal Data Science Assessment of four tasks in 90 minutes, in Python: three DataFrame tasks — merging CSVs, rebuilding an aggregate across several joins — and one model trained to a target score. Capital One's own careers page names a take-home Data Science Challenge for data-science roles before the Power Day, and two reports (interviews May and September 2026) describe the Power Day's technical round as code review: explaining a script and a class with its tests, and debugging unfamiliar code. None of the data scientist reports describes a SQL task, so the SQL on this page is preparation for the analyst screen, not for that one; the merge-and-aggregate thinking carries over, the syntax does not.</p>
+
+  <h3>The Capital One business analyst assessment</h3>
+
+  <p>Three business analyst reports (PracHub, reported July 2026; aced.io, May and June 2026) describe an online test of graph reading, percentages and multi-step maths, plus behavioural questions and a profit question, and none of them names SQL. Capital One's own careers site prepares business analyst candidates for the case interview. If you are a business analyst candidate, case practice and quick arithmetic matter more than this page's SQL.</p>
+
+  <h2 id="question-shapes">What the questions look like (paraphrased)</h2>
+
+  <p>No candidate has published a Capital One SQL question word for word, and this page does not reconstruct one. What exists is CodeSignal's own sample for each part of the test, in its August 2021 paper — the vendor's examples, not Capital One questions — and the topics candidates name. Paraphrased, the three shapes are:</p>
+
+  <ul>
+    <li><strong>Part 1, one table.</strong> A table of aggregated activity logs. Define a ratio for each row, then find the group (a date, a time slot) with the highest average ratio, or the smallest share of a total. What it tests: a derived column, then aggregating at the right grain. The average of per-row ratios is not the ratio of the sums, and the wrong one is usually an option (<a href="/sql-average-of-averages/">the average-of-averages trap</a>).</li>
+    <li><strong>Part 2, the SQL task.</strong> Two tables, items and containers, each with three dimensions. Every item goes into the smallest container it fits on all three dimensions; count the containers used of each type. What it tests: a join on inequalities rather than equality, keeping only the best match per row, then GROUP BY. That shape is worked below on our own toy data.</li>
+    <li><strong>Part 3, several tables.</strong> Four related CSVs. Count the rows whose key has no match in a lookup table (<a href="/blog/sql-anti-join/">an anti-join</a>), and decide which groups' mean is significantly below a benchmark at a 5% level. The second question is statistics: SQL or a spreadsheet gets you the numbers, not the test.</li>
+  </ul>
+
+  <p>The SQL CodeSignal lists for the coding task: selecting, filtering and sorting; aggregate and count functions; IF and CASE; string functions; subqueries; inner, left, right and outer joins; window functions and window aggregates. It leaves out complex queries and JSON or XML.</p>
+
+  <h3>The part-2 shape, worked on toy data</h3>
+
+  <p>Five items, three box types, made-up numbers. The join keeps every box an item fits in; the window keeps the smallest by volume; the last step counts.</p>
+
+  <div class="code-block" data-testid="best-fit-query">
+    <div class="code-label">— Smallest box each item fits in, then boxes used per type (inequality join + ROW_NUMBER)</div>
+    <pre><code><span class="kw">WITH</span> items(item_id, l, w, h) <span class="kw">AS</span> (
+  <span class="kw">VALUES</span> (<span class="num">1</span>, <span class="num">4</span>, <span class="num">3</span>, <span class="num">2</span>), (<span class="num">2</span>, <span class="num">9</span>, <span class="num">2</span>, <span class="num">2</span>), (<span class="num">3</span>, <span class="num">6</span>, <span class="num">6</span>, <span class="num">6</span>), (<span class="num">4</span>, <span class="num">1</span>, <span class="num">1</span>, <span class="num">1</span>), (<span class="num">5</span>, <span class="num">13</span>, <span class="num">1</span>, <span class="num">1</span>)
+),
+boxes(box_type, l, w, h) <span class="kw">AS</span> (
+  <span class="kw">VALUES</span> (<span class="str">'S'</span>, <span class="num">5</span>, <span class="num">4</span>, <span class="num">3</span>), (<span class="str">'M'</span>, <span class="num">10</span>, <span class="num">5</span>, <span class="num">5</span>), (<span class="str">'L'</span>, <span class="num">12</span>, <span class="num">12</span>, <span class="num">12</span>)
+),
+fits <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> i.item_id, b.box_type,
+         <span class="kw">ROW_NUMBER</span>() <span class="kw">OVER</span> (<span class="kw">PARTITION BY</span> i.item_id <span class="kw">ORDER BY</span> b.l <span class="num">*</span> b.w <span class="num">*</span> b.h) <span class="kw">AS</span> rn
+  <span class="kw">FROM</span> items i
+  <span class="kw">JOIN</span> boxes b <span class="kw">ON</span> i.l <span class="kw">&lt;=</span> b.l <span class="kw">AND</span> i.w <span class="kw">&lt;=</span> b.w <span class="kw">AND</span> i.h <span class="kw">&lt;=</span> b.h
+)
+<span class="kw">SELECT</span> box_type, <span class="kw">COUNT</span>(<span class="num">*</span>) <span class="kw">AS</span> boxes_used
+<span class="kw">FROM</span> fits
+<span class="kw">WHERE</span> rn = <span class="num">1</span>
+<span class="kw">GROUP BY</span> box_type
+<span class="kw">ORDER BY</span> box_type;
+</code></pre>
+  </div>
+
+  <p>It returns L 1, M 1, S 2: items 1 and 4 go in S, item 2 in M, item 3 in L. Item 5 fits no box, and the inner join drops it without a word. If the question asks how many items could not be placed, that is the row you lost — a LEFT JOIN from items, and a count of the NULLs, answers it.</p>
 
   <h2 id="schema">The schema used in every example below</h2>
 
@@ -504,6 +610,18 @@ ranked <span class="kw">AS</span> (
 
   <p>Read the question for its noun. "Per transaction", "per account", "per merchant" is the grain; the <code>GROUP BY</code> must produce one row per that noun and nothing else. If a question is ambiguous, the option list usually contains both numbers — which is itself the hint that grain is what is being tested.</p>
 
+  <h2 id="practice">How to practise for it</h2>
+
+  <p>Three places on SQL Quest are built for this screen. None of them is Capital One's test, and none shows a question from it.</p>
+
+  <ul>
+    <li><strong>The Capital One page, first screen.</strong> <a href="/capital-one-sql-interview/#start" data-track="cta_blog_practice_page">Start here on the Capital One page</a>: question 1 of the Capital One set, the readiness test and what Pro adds, in one block, with the page's sourced format box below it.</li>
+    <li><strong>The Capital One set in the app.</strong> <a href="/app/?company=Capital%20One&amp;goal=interview&amp;src=blog-capital-one" data-track="cta_blog_practice_set">Open the Capital One set</a>: challenges on a synthetic card-transactions ledger, picked because their SQL matches the shapes the sources report, not questions Capital One has asked. The first 3 of the set are free to try; the rest of it is Pro.</li>
+    <li><strong>The timed mock, which is Pro.</strong> <a href="/app/?interview=capital-one-codesignal&amp;src=blog-capital-one" data-track="cta_blog_practice_mock">The 70-minute Capital One CodeSignal-style mock · Pro</a>: 12 multiple-choice questions over the card ledger, then 2 written SQL, timed and scored. The reported screen is 14 quiz items and 1 SQL task, with the SQL in the middle, so treat the mock as the clock and the data, not as a copy of the order.</li>
+  </ul>
+
+  <p>What none of them covers: the statistics items. Our practice and mocks are SQL only. For the confidence-interval and significance questions, practise in the spreadsheet or notebook you plan to use on the day.</p>
+
   <h2 id="plan">A 2-week prep plan</h2>
 
   <p>Built for someone who already writes SELECT-FROM-WHERE and has an evening a day. Every item maps to a section above; the timed runs at the end are there because every candidate report mentions the clock.</p>
@@ -525,9 +643,9 @@ ranked <span class="kw">AS</span> (
     <li><strong>Day 9 — fan-out drills.</strong> Ten questions on the card ledger where the wrong answer comes from a duplicated join. <a href="/capital-one-sql-interview/">The Capital One practice cut</a> is built around exactly this.</li>
     <li><strong>Day 10 — grain drills.</strong> Ten questions where two grains give two numbers; write both, pick the one the wording asks for.</li>
     <li><strong>Day 11 — window and date mix.</strong> Period-over-period change with LAG, then top-N within a date range.</li>
-    <li><strong>Day 12 — timed run 1.</strong> 70 minutes, 14 questions of your own, CSV in your chosen tool, one written SQL question at the end. Note where the time went.</li>
+    <li><strong>Day 12 — timed run 1.</strong> 70 minutes in the reported order: 6 quiz questions of your own on one CSV, 1 written SQL task, then 8 on several joined CSVs, two of them statistics. Work the CSVs in your chosen tool. Note where the time went.</li>
     <li><strong>Day 13 — fix the slow spots.</strong> Whatever ate the time on day 12 — usually loading and cleaning the CSV, not the SQL.</li>
-    <li><strong>Day 14 — timed run 2, then stop.</strong> A second 70-minute run. The January 2023 Blind advice, from one candidate and worth exactly that, was to leave the written SQL for the end and move quickly through the dataset items; decide in this run whether that order suits you.</li>
+    <li><strong>Day 14 — timed run 2, then stop.</strong> A second 70-minute run, or <a href="/app/?interview=capital-one-codesignal&amp;src=blog-capital-one" data-track="cta_blog_plan_mock">the timed mock (Pro)</a>. The January 2023 Blind advice, from one candidate and worth exactly that, was to leave the written SQL for the end and move quickly through the dataset items; the October 2025 candidate reports that skipping and returning was allowed. Decide in this run whether that order suits you.</li>
   </ol>
 
   <div class="cta-box">
@@ -541,29 +659,41 @@ ranked <span class="kw">AS</span> (
   <!-- Mirrors the FAQPage JSON-LD in <head>; keep both in sync. -->
   <div class="faq">
     <details>
-      <summary>How long is the Capital One CodeSignal data analyst assessment and how many questions does it have?</summary>
-      <p>Candidate reports on Blind describe a 70-minute assessment (a December 2021 report for a Senior Data Analyst role, and a June 2025 report of "around 14–15 questions in 70 minutes"). Two earlier reports (February and November 2022) say 14 questions. Prep guides dated August 2025 and February 2026 say roughly 70 to 80 minutes; those guides count "four to six" questions, apparently counting the dataset sections rather than the individual multiple-choice items. Capital One does not publish the format, and a Capital One employee replied on the June 2025 thread that the format had changed over the previous four years — so treat every number as candidate-reported and dated.</p>
+      <summary>How long is the Capital One CodeSignal assessment, and how many questions does it have?</summary>
+      <p>For data analyst roles, candidates report 70 minutes: "around 14–15 questions in 70 minutes" on a June 2025 Blind thread, and 15 items in a first-hand report of an October 2025 sitting. CodeSignal's own documents for its Data Analytics Assessment give the same 70 minutes and 15 items in three parts: 6 quiz questions on one table, 1 SQL coding task, then 8 quiz questions on 3 to 5 tables. Prep guides that say "four to six" questions appear to count dataset sections. Capital One does not publish the format, and a Capital One employee replied on the June 2025 thread that it had changed over the previous four years, so treat every number as reported and dated.</p>
     </details>
     <details>
-      <summary>Is the Capital One data analyst CodeSignal test multiple choice or written SQL?</summary>
-      <p>Mostly multiple choice over provided datasets, plus written SQL. A November 2022 Blind report describes "data analysis questions where you had to use the csv data to answer multiple choice questions" and "few sql questions"; a February 2022 reply says "one question is a database question you have to use SQL for" and that the rest can be answered with "a scripting language of choice (Python, R) or Excel". The reports differ on whether the written SQL is one question or a few, so prepare for more than one.</p>
+      <summary>Is the Capital One CodeSignal test multiple choice or written SQL?</summary>
+      <p>Mostly quiz questions answered from provided CSV data, plus written SQL. CodeSignal describes 14 quiz questions and 1 SQL coding task; the October 2025 candidate's SQL task was question 7 of 15. Earlier Blind reports agree in substance: "one question is a database question you have to use SQL for" (February 2022), and "csv data to answer multiple choice questions" with "few sql questions" (November 2022). Some quiz items are statistics, such as confidence intervals.</p>
+    </details>
+    <details>
+      <summary>Which SQL dialect does the Capital One CodeSignal assessment use?</summary>
+      <p>CodeSignal's paper on its Data Analytics Assessment calls the SQL task "standard SQL", and its technical brief says common MySQL, PostgreSQL and Microsoft SQL queries work. Neither document names Capital One, and Capital One does not say. Date functions are where dialects differ most, so know the date syntax of the one you write best.</p>
     </details>
     <details>
       <summary>What SQL topics does the Capital One data analyst assessment cover?</summary>
-      <p>The prep guides name: INNER JOIN and LEFT JOIN, including when a join creates duplicate rows; GROUP BY with COUNT, SUM, AVG, MIN and MAX; CASE WHEN for conditional metrics and buckets; CTEs and subqueries; window functions ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD and SUM OVER; and date filtering by day, week, month, quarter and rolling window (extrabrain, February 2026; linkjob, August 2025). Candidate reports add that the multiple-choice questions are dataset questions — the answer is a number — so join fan-out and aggregating at the wrong grain are the mistakes that cost points.</p>
+      <p>CodeSignal lists selecting, filtering and sorting; aggregate and count functions; IF and CASE; string functions; subqueries; inner, left, right and outer joins; and window functions, and leaves out complex queries and JSON or XML. The prep guides name INNER and LEFT JOIN, including when a join creates duplicate rows; GROUP BY with COUNT, SUM, AVG, MIN and MAX; CASE WHEN; CTEs and subqueries; ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD and SUM OVER; and date filtering (extrabrain, February 2026; linkjob, August 2025). The quiz items are dataset questions whose answer is a number, so join fan-out and aggregating at the wrong grain are the mistakes that cost points.</p>
     </details>
     <details>
       <summary>Can I use Excel or Python instead of SQL on the Capital One CodeSignal assessment?</summary>
-      <p>For the dataset multiple-choice questions, candidate reports say yes: a February 2022 Blind reply says you can use "a scripting language of choice (Python, R) or Excel", and only the database question requires SQL. Guides dated 2025 and 2026 describe the same choice. Pick the tool you are fastest in for the dataset questions — several reports say time is the constraint — and keep SQL for the written question.</p>
+      <p>For the quiz questions, yes, as candidates report it: a February 2022 Blind reply says you can use "a scripting language of choice (Python, R) or Excel", and CodeSignal's documents name Google Sheets, Excel, R and Python. The SQL task needs SQL. Pick the tool you are fastest in for the quiz questions, since every report says time is the constraint.</p>
     </details>
     <details>
-      <summary>Where can I practice SQL for the Capital One data analyst assessment?</summary>
-      <p>SQL Quest's <a href="/capital-one-sql-interview/">Capital One page</a> is a practice cut built from the same public descriptions: joins at the right grain, GROUP BY, CTEs and window functions on a synthetic card-transactions ledger (accounts, merchants, transactions, chargebacks), plus a 70-minute timed mock in the screen's proportion. It runs in the browser with no signup; your first 10 challenge solves are free, and the Hard challenges and the rest of the bank are on Pro ($29/mo or $99/yr). The topic pages for <a href="/challenges/joins/">joins</a>, <a href="/challenges/window-functions/">window functions</a> and <a href="/challenges/case-when/">CASE WHEN</a> cover the individual patterns.</p>
+      <summary>Is the Capital One data science assessment the same test?</summary>
+      <p>No. Three first-hand data scientist reports (interviews May to August 2026) describe a CodeSignal Data Science Assessment of four tasks in 90 minutes, in Python with pandas and scikit-learn: three DataFrame tasks and one model trained to a target score. Capital One's careers page also names a take-home Data Science Challenge for data-science roles. None of those reports describes a SQL task; this page's SQL is for the data analyst screen.</p>
+    </details>
+    <details>
+      <summary>Does the Capital One business analyst assessment include SQL?</summary>
+      <p>Not in the reports we have. Three business analyst reports (May to July 2026) describe graph reading, percentages, multi-step maths, behavioural questions and a profit question, and none names SQL. Capital One's careers site prepares business analyst candidates for the case interview.</p>
+    </details>
+    <details>
+      <summary>Where can I practise SQL for the Capital One CodeSignal assessment?</summary>
+      <p>SQL Quest's <a href="/capital-one-sql-interview/">Capital One page</a> holds a practice set on a synthetic card-transactions ledger (accounts, merchants, transactions, chargebacks), picked because its SQL matches the shapes the sources report, and a 70-minute timed mock: 12 multiple-choice questions, then 2 written SQL. The mock is Pro and close to the reported screen, not a copy of it. Everything runs in the browser with no signup, and the first 10 challenge solves are free. The topic pages for <a href="/challenges/joins/">joins</a>, <a href="/challenges/window-functions/">window functions</a> and <a href="/challenges/case-when/">CASE WHEN</a> cover the individual patterns.</p>
     </details>
   </div>
 
   <h2 id="sources">Sources</h2>
-  <p>Read on 7 September 2026, except the CodeSignal page, read on 22 November 2026 (updated 2026-11-23). Nothing on this page comes from Capital One; every format claim is one of these, dated.</p>
+  <p>The Blind threads and the prep guides were read on 7 September 2026, the CodeSignal Help Center page on 22 November 2026, and everything from the CodeSignal documents down on 2 December 2026, in R1's company research (updated 2026-12-12). Nothing on this page comes from Capital One except the two careers pages, which are generic; every format claim is one of these, dated.</p>
   <ul class="sources">
     <li>Blind — <a href="https://www.teamblind.com/post/Has-anyone-attempted-Code-Signal-assessment-for-data-analyst-position-at-Capital-One-spwo1Lm1">"Has anyone attempted Code Signal assessment for data analyst position at Capital One?"</a> (thread from September 2021; the 1 December 2021 reply reports a "70 minutes code signal assessment" for a Senior Data Analyst role).</li>
     <li>Blind — <a href="https://www.teamblind.com/post/capital-one-codesignal-for-data-analysts-07h0ouhn">"Capital One CodeSignal for Data Analysts"</a> (February 2022; "14 questions instead of just 4", tool choice, "one question is a database question you have to use SQL for"; the January 2023 reply on pacing).</li>
@@ -573,6 +703,15 @@ ranked <span class="kw">AS</span> (
     <li>extrabrain.app — <a href="https://extrabrain.app/interview-questions/capital-one-data-analyst-codesignal-questions-preparation-extrabrain/">"Capital One Data Analyst CodeSignal Questions: SQL, Python, and OA Prep"</a>, 11 February 2026.</li>
     <li>CodeSignal Help Center — <a href="https://support.codesignal.com/hc/en-us/articles/4407377178647">"What should I expect when I take the Data Analytics Assessment (DAA), and how is it structured?"</a> (no date shown; read 22 November 2026). The assessment vendor's own description of the test; it does not name Capital One.</li>
     <li>finalroundai.com — <a href="https://www.finalroundai.com/blog/capital-one-business-analyst-codesignal-questions">"Capital One CodeSignal Questions for Business Analyst"</a> (undated; the analyst-track format and SQL topics).</li>
+    <li>CodeSignal Skills Evaluation Lab — <a href="https://discover.codesignal.com/rs/659-AFH-023/images/Data-Analytics-Skills-Evaluation-Framework-CodeSignal-Skills-Evaluation-Lab-Short.pdf">"Data Analytics Skills Evaluation Framework"</a> (paper dated August 2021; read 2 December 2026). The vendor's description of the DAA's three parts, timings, tools, dialect and score; it does not name Capital One.</li>
+    <li>CodeSignal — <a href="https://discover.codesignal.com/rs/659-AFH-023/images/Data%20Analytics%20Framework%20Technical%20Brief.pdf">"Data Analytics Skills Evaluation Framework: Technical Brief"</a> (no date shown; read 2 December 2026). Does not name Capital One.</li>
+    <li>PracHub — <a href="https://prachub.com/interview-experiences/capital-one-senior-data-analyst-interview-experience-a-70-minute-15-question-oa-with-excel-sql-and-stats">Capital One Senior Data Analyst, a 70-minute, 15-question online assessment</a> (interview October 2025; published 25 August 2026; first-hand, edited by PracHub).</li>
+    <li>PracHub — <a href="https://prachub.com/interview-experiences/capital-one-data-analyst-interview-sql-and-final-business-case-815590f1a8">Capital One Data Analyst, SQL and a final business case</a> and <a href="https://prachub.com/interview-experiences/capital-one-data-analyst-interview-power-day-cases-after-a-data-challenge-7b0e5d5d7a">Capital One Data Analyst, Power Day cases after a data challenge</a> (both reported July 2026; first-hand, edited by PracHub).</li>
+    <li>aced.io — <a href="https://www.aced.io/experiences/capital-one-data-analyst-interview-ce03d5">Capital One Data Analyst</a> (interview around October 2024; first-hand).</li>
+    <li>PracHub — <a href="https://prachub.com/interview-experiences/capital-one-data-analyst-interview-experience-same-oa-now-cruise-themed-instead-of-superheroes">Capital One Data Analyst, a themed online test</a> (interview July 2026; first-hand, edited by PracHub).</li>
+    <li>Data science: PracHub — <a href="https://prachub.com/interview-experiences/capital-one-data-scientist-interview-experience-four-codesignal-tasks-and-no-reply-after-nearly-two-weeks">Data Scientist, four CodeSignal tasks</a> (interview August 2026), <a href="https://prachub.com/interview-experiences/capital-one-intern-data-scientist-interview-experience-codesignal-hm-call-and-a-four-round-powerday">Intern Data Scientist, CodeSignal and a four-round Power Day</a> (interview May 2026) and <a href="https://prachub.com/interview-experiences/capital-one-data-scientist-interview-experience-four-random-order-rounds-and-a-codesignal-tech-round">Data Scientist, four rounds and a CodeSignal tech round</a> (interview September 2026); aced.io — <a href="https://www.aced.io/experiences/capital-one-data-scientist-interview-0056f8">Data Science Manager</a> (around May 2026). All first-hand.</li>
+    <li>Business analyst: PracHub — <a href="https://prachub.com/interview-experiences/capital-one-business-analyst-interview-graph-and-percentage-assessment-ad8f83453c">Business Analyst, graph and percentage assessment</a> (reported July 2026); aced.io — <a href="https://www.aced.io/experiences/capital-one-business-analyst-interview-5b94e9">Business Analyst</a> (June 2026) and <a href="https://www.aced.io/experiences/capital-one-business-analyst-interview-593c64">Business Analyst</a> (May 2026). All first-hand.</li>
+    <li>Capital One Careers — <a href="https://www.capitalonecareers.com/what-to-expect-during-your-capital-one-interview-students-101">"What to expect during your Capital One interview"</a> and <a href="https://www.capitalonecareers.com/cracking-the-business-analyst-interview-students-101-cdev">"Cracking the business analyst interview"</a> (no dates shown). Capital One's own pages, and generic: the first names neither SQL nor CodeSignal.</li>
   </ul>
 
   <div class="related">

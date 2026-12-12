@@ -82,6 +82,11 @@ export const SNIPPET_PAGES = [
   // 2026-12-10: the data analyst roadmap (founder's go; G1 2026-12-09: "what to
   // learn after sql" is answered only by course vendors and career blogs).
   { src: 'src/data-analyst-roadmap.html', built: 'public/data-analyst-roadmap/index.html' },
+  // 2026-12-12 (C5): the Capital One guide owns the assessment query family
+  // (GSC 90 days: "capital one codesignal" 28 impressions at 8.6, "capital one
+  // data analyst assessment" 13 at 6.7, "capital one data science assessment"
+  // 24 at 7.1); its 117-character title was cut before "Assessment".
+  { src: 'src/blog/capital-one-codesignal-data-analyst-assessment.html', built: 'public/blog/capital-one-codesignal-data-analyst-assessment/index.html' },
 ];
 
 // "228 free", "300+ free", "(18 Free)", "first 10 solves", "10 free challenge
@@ -414,7 +419,6 @@ export const TITLE_OVER_CAP_2026_11_23 = new Set([
   'uber-sql-interview.html',
   'walmart-sql-interview.html',
   'wise-sql-interview.html',
-  'blog/capital-one-codesignal-data-analyst-assessment.html',
   'blog/sql-case-when-tutorial.html',
   'blog/sql-cte-tutorial.html',
   'blog/sql-for-ai-company-interviews.html',

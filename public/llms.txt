@@ -679,7 +679,7 @@ Company pages for fintech and banking SQL screens:
 - [SQL Anti Join: LEFT JOIN IS NULL, NOT EXISTS, NOT IN](https://sqlquest.app/blog/sql-anti-join/)
 - [SQL JOIN ve LEFT JOIN Nedir? INNER, LEFT, Anti-Join — Türkçe Örneklerle](https://sqlquest.app/blog/sql-join-nedir/)
 - [SQL'de CTE (WITH) Nedir? Tek Sorguyla Türkçe Anlatım](https://sqlquest.app/blog/sql-cte-nedir/)
-- [What the Capital One CodeSignal Data Analyst Assessment Actually Asks (Candidate Reports, 2021–2026)](https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/)
+- [Capital One CodeSignal Data Analyst Assessment: Format](https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/)
 - [Revolut Data Analyst SQL Interview: Both Rounds (2026)](https://sqlquest.app/blog/revolut-data-analyst-sql-screen/)
 - [Govern AI-Generated SQL Before Production: 7 Checks](https://sqlquest.app/blog/validate-ai-generated-sql/)
 - [Banking SQL Interview Questions: Roll Rates](https://sqlquest.app/blog/banking-sql-interview-questions/)
