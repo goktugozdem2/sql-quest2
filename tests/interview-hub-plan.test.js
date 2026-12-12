@@ -31,6 +31,7 @@ import { QUESTIONS as READINESS_QUESTIONS } from '../src/data/readiness-question
 import { FREE_MOCK_ID } from '../src/utils/free-tier-boundary.js';
 import { loadMocks } from '../scripts/build-mock-interview-page.mjs';
 import { canStartMock, freePreviewCount } from '../src/utils/case-round.js';
+import { withoutNofollow } from '../scripts/app-links-nofollow.mjs'; // built pages carry rel="nofollow" on app links
 
 const read = rel => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const exists = rel => fs.existsSync(new URL(`../${rel}`, import.meta.url));
@@ -77,7 +78,7 @@ describe('the blocks are generated and placed', () => {
 
   it('the served copy carries both blocks', () => {
     if (!exists(BUILT)) return; // not built in this checkout; src is the source of truth
-    const built = read(BUILT);
+    const built = withoutNofollow(read(BUILT));
     expect(slice(built, START_MARKERS)).toBe(start);
     expect(slice(built, PLAN_MARKERS)).toBe(plan);
   });

@@ -50,9 +50,10 @@ function readPage(html, key) {
   const at = html.indexOf('<section class="hero"');
   const end = html.indexOf('</section>', at);
   const hero = html.slice(at, end);
-  const btn = hero.match(new RegExp(`<a href="([^"]*)" class="btn bp" data-track="${track}">([^<]*)</a>`));
+  // `rel="nofollow"` is added to every parameterised app link by scripts/app-links-nofollow.mjs (#696).
+  const btn = hero.match(new RegExp(`<a href="([^"]*)"(?: rel="nofollow")? class="btn bp" data-track="${track}">([^<]*)</a>`));
   const start = html.match(/<!-- company-first-screen:start -->[\s\S]*?<!-- company-first-screen:end -->/);
-  const sw = start && start[0].match(/<a href="\/app\/\?challenge=(\d+)&amp;src=[^"]*" data-track="cta_first_question"[^>]*>([^<]*)<\/a>/);
+  const sw = start && start[0].match(/<a href="\/app\/\?challenge=(\d+)&amp;src=[^"]*"(?: rel="nofollow")? data-track="cta_first_question"[^>]*>([^<]*)<\/a>/);
   return { track, btn, sw, startInHero: !!start && hero.includes('<!-- company-first-screen:start -->') };
 }
 
@@ -128,7 +129,7 @@ describe('one first question: the hero button and "Start with" agree', () => {
       const cfg = FIRST_SCREENS[key];
       const nextId = cfg.then ? cfg.then.id : cfg.round.ids[0];
       const track = cfg.then ? 'cta_first_then' : 'cta_round_question';
-      const at = block.indexOf(`challenge=${nextId}&amp;src=${cfg.src}" data-track="${track}"`);
+      const at = block.search(new RegExp(`challenge=${nextId}&amp;src=${cfg.src}"(?: rel="nofollow")? data-track="${track}"`));
       expect(at, `${rel}: the next step #${nextId}`).toBeGreaterThan(block.indexOf('data-track="cta_first_question"'));
       // the link is the first one after a "Then" heading
       expect(block.slice(0, at), `${rel}: #${nextId} sits under a "Then" heading`).toMatch(/<strong[^>]*>Then[,:][^<]*<\/strong>[^<]*<a href="\/app\/\?$/);

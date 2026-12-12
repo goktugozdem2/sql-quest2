@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Bonus What-If Matrix (Cross Join + VALUES) | SQLQuest.app</title>
-  <meta name="description" content="Practice Bonus What-If Matrix (Cross Join + VALUES) on real sample data. A medium JOIN question: write the query in the browser, graded on the result.">
+  <meta name="description" content="Practice Bonus What-If Matrix (Cross Join + VALUES) on real sample data. A medium JOIN question with a worked solution: try it in the browser first.">
   <meta name="robots" content="index, follow">
   <meta name="bingbot" content="noindex, follow">
   <link rel="canonical" href="https://sqlquest.app/questions/bonus-what-if-matrix-cross-join-values/">
@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://sqlquest.app/questions/bonus-what-if-matrix-cross-join-values/">
   <meta property="og:site_name" content="SQLQuest.app">
   <meta property="og:title" content="Bonus What-If Matrix (Cross Join + VALUES) | SQLQuest.app">
-  <meta property="og:description" content="Practice Bonus What-If Matrix (Cross Join + VALUES) on real sample data. A medium JOIN question: write the query in the browser, graded on the result.">
+  <meta property="og:description" content="Practice Bonus What-If Matrix (Cross Join + VALUES) on real sample data. A medium JOIN question with a worked solution: try it in the browser first.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script defer src="/_vercel/insights/script.js"></script>
@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>Comp planning wants a <strong>bonus scenario matrix</strong> for every Engineering employee: at 5%, 10%, 15%, and 20% bonus pct, what's the projected new salary?</p>
 <p>Use a CTE with <code>VALUES (5),(10),(15),(20)</code> to build the bonus list, then CROSS JOIN it against the Engineering employees. Show <strong>name</strong>, <strong>current_salary</strong>, <strong>bonus_pct</strong>, <strong>new_salary</strong> (<code>current_salary * (1 + bonus_pct / 100.0)</code>, rounded to nearest dollar). Order by name, then bonus_pct.</p>
 <p><code>VALUES</code> inside a CTE is the portable way to materialize a small fixed list without needing a dedicated table. The <code>/ 100.0</code> instead of <code>/ 100</code> forces float division — otherwise integer truncation would wreck the math.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=155&amp;src=question-bonus-what-if-matrix-cross-join-values" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=155&amp;src=question-bonus-what-if-matrix-cross-join-values" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -52,7 +52,23 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <p style="font-size:14px;color:#94a3b8;"><strong style="color:#e2e8f0;">Expected output:</strong> Alice | 90000 | 10 | 99000</p>
 
   <h2 class="fd">Hint</h2>
-  <div class="box" style="font-size:15px;color:#cbd5e1;">The hint for this one spells out most of the query, so it stays in the editor. Reach for <code>SELECT</code>, <code>CROSS JOIN</code>, <code>CTE</code>, and open the hint there if you stall.</div>
+  <div class="box" style="font-size:15px;color:#cbd5e1;">WITH bonuses(pct) AS (VALUES (5),(10),(15),(20)) SELECT e.name, e.salary AS current_salary, b.pct AS bonus_pct, ROUND(e.salary * (1 + b.pct / 100.0), 0) AS new_salary FROM employees e CROSS JOIN bonuses b WHERE e.department = 'Engineering' ORDER BY e.name, b.pct.</div>
+
+  <h2 class="fd">Solution</h2>
+  <details class="box" data-solution="true">
+    <summary style="cursor:pointer;font-size:15px;font-weight:700;color:#e2e8f0;" data-track="question_solution_opened">Show the reference solution</summary>
+    <pre style="overflow-x:auto;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre;"><code style="color:inherit;font-size:inherit;">WITH bonuses(pct) AS (VALUES (5), (10), (15), (20)) SELECT
+  e.name,
+  e.salary AS current_salary,
+  b.pct AS bonus_pct,
+  ROUND(e.salary * (1 + b.pct / 100.0), 0) AS new_salary
+FROM employees e
+CROSS JOIN bonuses b
+WHERE e.department = 'Engineering'
+ORDER BY e.name,
+b.pct;</code></pre>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=155&amp;src=question-bonus-what-if-matrix-cross-join-values" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+  </details>
 
   <h2 class="fd">Concepts</h2>
   <p style="font-size:15px;color:#94a3b8;"><code>SELECT</code> <code>CROSS JOIN</code> <code>CTE</code> <code>VALUES</code> <code>Cross Join</code></p>

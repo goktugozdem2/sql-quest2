@@ -71,19 +71,19 @@ pre .k{color:#7CC4FF}pre .s{color:#B5E48C}pre .n{color:#FFB86C}.bad{border-color
       <h3 class="fd"><a href="/questions/every-department-even-the-empty-one/" style="color:inherit;">Every Department, Even the Empty One</a><span class="tag">Easy</span><span class="tag">Free</span></h3>
       <p class="ask">Show every department with its headcount, including the one nobody works in yet. Keep the staff table first and write it with a RIGHT JOIN.</p>
       <dl><dt>What it tests</dt><dd>Which side of a <code>RIGHT JOIN</code> survives, and that an outer join brings an unmatched row back with NULLs instead of dropping it.</dd><dt>The trap</dt><dd>The empty department still produces one joined row, with every staff column NULL. Count rows and it reports a headcount of 1, not 0.</dd></dl>
-      <p class="go"><a class="btn bo" href="/app/?challenge=372&amp;src=join-questions" data-track="cta_joinq_challenge" data-track-challenge="372">Try it in the editor →</a><a href="/questions/every-department-even-the-empty-one/">The question page</a></p>
+      <p class="go"><a class="btn bo" href="/app/?challenge=372&amp;src=join-questions" rel="nofollow" data-track="cta_joinq_challenge" data-track-challenge="372">Try it in the editor →</a><a href="/questions/every-department-even-the-empty-one/">The question page</a></p>
     </article>
     <article class="card" id="q-377" data-join-question="377">
       <h3 class="fd"><a href="/questions/missing-from-payroll-or-missing-from-hr/" style="color:inherit;">Missing From Payroll, or Missing From HR</a><span class="tag">Medium</span><span class="tag">Free</span></h3>
       <p class="ask">HR has one list of people and the payroll vendor another. Find everyone who is on one list but not the other, in a single query.</p>
       <dl><dt>What it tests</dt><dd><code>FULL OUTER JOIN</code>: the unmatched rows of both sides in one pass, with the key and the name taken from whichever side has them.</dd><dt>The trap</dt><dd>A person the vendor sent twice is on both lists, so they are not a mismatch and must not appear. Only a missing side is an issue.</dd></dl>
-      <p class="go"><a class="btn bo" href="/app/?challenge=377&amp;src=join-questions" data-track="cta_joinq_challenge" data-track-challenge="377">Try it in the editor →</a><a href="/questions/missing-from-payroll-or-missing-from-hr/">The question page</a></p>
+      <p class="go"><a class="btn bo" href="/app/?challenge=377&amp;src=join-questions" rel="nofollow" data-track="cta_joinq_challenge" data-track-challenge="377">Try it in the editor →</a><a href="/questions/missing-from-payroll-or-missing-from-hr/">The question page</a></p>
     </article>
     <article class="card" id="q-154" data-join-question="154">
       <h3 class="fd"><a href="/questions/country-category-coverage-matrix-cross-join/" style="color:inherit;">Country × Category Coverage Matrix (Cross Join)</a><span class="tag">Medium</span><span class="tag">Free</span></h3>
       <p class="ask">Which country and category combinations have no orders at all?</p>
       <dl><dt>What it tests</dt><dd>Building the full grid first with a <code>CROSS JOIN</code>, then counting orders against it, so the empty cells exist to be found.</dd><dt>The trap</dt><dd>Grouping the orders on their own only shows combinations that already happened: the zeros the report is for never appear.</dd></dl>
-      <p class="go"><a class="btn bo" href="/app/?challenge=154&amp;src=join-questions" data-track="cta_joinq_challenge" data-track-challenge="154">Try it in the editor →</a><a href="/questions/country-category-coverage-matrix-cross-join/">The question page</a></p>
+      <p class="go"><a class="btn bo" href="/app/?challenge=154&amp;src=join-questions" rel="nofollow" data-track="cta_joinq_challenge" data-track-challenge="154">Try it in the editor →</a><a href="/questions/country-category-coverage-matrix-cross-join/">The question page</a></p>
     </article>
   </section>
 
@@ -93,13 +93,13 @@ pre .k{color:#7CC4FF}pre .s{color:#B5E48C}pre .n{color:#FFB86C}.bad{border-color
       <h3 class="fd"><a href="/questions/nobody-on-an-active-project/" style="color:inherit;">Nobody on an Active Project</a><span class="tag">Medium</span><span class="tag">Free</span></h3>
       <p class="ask">Who is not on any active project, counting people whose projects have all ended and people with no assignment at all?</p>
       <dl><dt>What it tests</dt><dd>An anti-join written with <code>NOT EXISTS</code> or <code>LEFT JOIN … IS NULL</code>, with the &quot;active&quot; condition placed where it does not undo the outer join.</dd><dt>The trap</dt><dd>One active project has an open role with a NULL person on it. Write the check as <code>NOT IN</code> over that list and the query returns nobody.</dd></dl>
-      <p class="go"><a class="btn bo" href="/app/?challenge=374&amp;src=join-questions" data-track="cta_joinq_challenge" data-track-challenge="374">Try it in the editor →</a><a href="/questions/nobody-on-an-active-project/">The question page</a><a href="/sql-not-in-null/">Why NOT IN returns no rows</a></p>
+      <p class="go"><a class="btn bo" href="/app/?challenge=374&amp;src=join-questions" rel="nofollow" data-track="cta_joinq_challenge" data-track-challenge="374">Try it in the editor →</a><a href="/questions/nobody-on-an-active-project/">The question page</a><a href="/sql-not-in-null/">Why NOT IN returns no rows</a></p>
     </article>
     <article class="card" id="q-19" data-join-question="19">
       <h3 class="fd"><a href="/questions/customers-who-never-ordered/" style="color:inherit;">Customers Who Never Ordered</a><span class="tag">Medium</span><span class="tag">Free</span></h3>
       <p class="ask">Which customers have never placed an order?</p>
       <dl><dt>What it tests</dt><dd>The anti-join in its plainest form: keep the rows of the left table whose match on the right is missing.</dd><dt>The trap</dt><dd>A plain inner join can only return customers who did order. The question is about the rows a join throws away, so the join has to keep them.</dd></dl>
-      <p class="go"><a class="btn bo" href="/app/?challenge=19&amp;src=join-questions" data-track="cta_joinq_challenge" data-track-challenge="19">Try it in the editor →</a><a href="/questions/customers-who-never-ordered/">The question page</a><a href="/blog/sql-anti-join/">The anti-join, step by step</a></p>
+      <p class="go"><a class="btn bo" href="/app/?challenge=19&amp;src=join-questions" rel="nofollow" data-track="cta_joinq_challenge" data-track-challenge="19">Try it in the editor →</a><a href="/questions/customers-who-never-ordered/">The question page</a><a href="/blog/sql-anti-join/">The anti-join, step by step</a></p>
     </article>
   </section>
 
@@ -109,13 +109,13 @@ pre .k{color:#7CC4FF}pre .s{color:#B5E48C}pre .n{color:#FFB86C}.bad{border-color
       <h3 class="fd"><a href="/questions/how-many-rows-will-this-join-return/" style="color:inherit;">How Many Rows Will This Join Return?</a><span class="tag">Medium</span><span class="tag">Free</span></h3>
       <p class="ask">Before anyone sums a salary: how many rows will this join return, and how many should it?</p>
       <dl><dt>What it tests</dt><dd>That an inner join returns one row for every matching pair, so a key repeated on both sides multiplies.</dd><dt>The trap</dt><dd>A person with 2 assignment rows and 2 payroll rows comes back 4 times. A sum taken after the join counts their pay twice.</dd></dl>
-      <p class="go"><a class="btn bo" href="/app/?challenge=376&amp;src=join-questions" data-track="cta_joinq_challenge" data-track-challenge="376">Try it in the editor →</a><a href="/questions/how-many-rows-will-this-join-return/">The question page</a><a href="/sql-join-fan-out/">The join fan-out, with the row counts</a></p>
+      <p class="go"><a class="btn bo" href="/app/?challenge=376&amp;src=join-questions" rel="nofollow" data-track="cta_joinq_challenge" data-track-challenge="376">Try it in the editor →</a><a href="/questions/how-many-rows-will-this-join-return/">The question page</a><a href="/sql-join-fan-out/">The join fan-out, with the row counts</a></p>
     </article>
     <article class="card" id="q-373" data-join-question="373">
       <h3 class="fd"><a href="/questions/staff-on-more-than-one-project/" style="color:inherit;">Staff on More Than One Project</a><span class="tag">Easy</span><span class="tag">Free</span></h3>
       <p class="ask">Who works on more than one project?</p>
       <dl><dt>What it tests</dt><dd>Joining through a bridge table in a many-to-many relationship, then filtering the groups with <code>HAVING</code>.</dd><dt>The trap</dt><dd>One person holds two roles on the same project. Count rows instead of projects and they look like they are on two.</dd></dl>
-      <p class="go"><a class="btn bo" href="/app/?challenge=373&amp;src=join-questions" data-track="cta_joinq_challenge" data-track-challenge="373">Try it in the editor →</a><a href="/questions/staff-on-more-than-one-project/">The question page</a></p>
+      <p class="go"><a class="btn bo" href="/app/?challenge=373&amp;src=join-questions" rel="nofollow" data-track="cta_joinq_challenge" data-track-challenge="373">Try it in the editor →</a><a href="/questions/staff-on-more-than-one-project/">The question page</a></p>
     </article>
   </section>
 
@@ -125,13 +125,13 @@ pre .k{color:#7CC4FF}pre .s{color:#B5E48C}pre .n{color:#FFB86C}.bad{border-color
       <h3 class="fd"><a href="/questions/earning-more-than-the-boss-self-join/" style="color:inherit;">Earning More Than the Boss (Self Join)</a><span class="tag">Medium</span><span class="tag">Free</span></h3>
       <p class="ask">Which employees earn more than their own manager?</p>
       <dl><dt>What it tests</dt><dd>A self-join: one table under two aliases, one for the employee and one for the manager, and keeping track of which alias is which.</dd><dt>The trap</dt><dd>Swap the aliases in the join condition and the query still runs, on the wrong pairs: it compares managers with their reports the other way round.</dd></dl>
-      <p class="go"><a class="btn bo" href="/app/?challenge=149&amp;src=join-questions" data-track="cta_joinq_challenge" data-track-challenge="149">Try it in the editor →</a><a href="/questions/earning-more-than-the-boss-self-join/">The question page</a></p>
+      <p class="go"><a class="btn bo" href="/app/?challenge=149&amp;src=join-questions" rel="nofollow" data-track="cta_joinq_challenge" data-track-challenge="149">Try it in the editor →</a><a href="/questions/earning-more-than-the-boss-self-join/">The question page</a></p>
     </article>
     <article class="card" id="q-375" data-join-question="375">
       <h3 class="fd"><a href="/questions/paid-above-their-departments-average/" style="color:inherit;">Paid Above Their Department's Average</a><span class="tag">Medium</span><span class="tag">Free</span></h3>
       <p class="ask">Who is paid more than the average of their own department?</p>
       <dl><dt>What it tests</dt><dd>Putting a group's aggregate next to each row, with a window <code>AVG</code> or a grouped CTE joined back on the department key.</dd><dt>The trap</dt><dd>One company-wide average gives a different list. The comparison has to happen after the department average exists, not inside the same filter.</dd></dl>
-      <p class="go"><a class="btn bo" href="/app/?challenge=375&amp;src=join-questions" data-track="cta_joinq_challenge" data-track-challenge="375">Try it in the editor →</a><a href="/questions/paid-above-their-departments-average/">The question page</a></p>
+      <p class="go"><a class="btn bo" href="/app/?challenge=375&amp;src=join-questions" rel="nofollow" data-track="cta_joinq_challenge" data-track-challenge="375">Try it in the editor →</a><a href="/questions/paid-above-their-departments-average/">The question page</a></p>
     </article>
   </section>
 
@@ -141,13 +141,13 @@ pre .k{color:#7CC4FF}pre .s{color:#B5E48C}pre .n{color:#FFB86C}.bad{border-color
       <h3 class="fd"><a href="/questions/each-persons-latest-salary-record/" style="color:inherit;">Each Person's Latest Salary Record</a><span class="tag">Medium</span><span class="tag">Free</span></h3>
       <p class="ask">A table keeps every version of a person's title and salary. Return each person's latest row, people who have left included.</p>
       <dl><dt>What it tests</dt><dd>Picking one row per group by its order, with <code>ROW_NUMBER()</code> over a partition: the pattern <code>QUALIFY</code> shortens on the engines that have it.</dd><dt>The trap</dt><dd>Filtering on <code>valid_to IS NULL</code> looks like &quot;the current row&quot; and drops everyone who has left: their last row carries an end date.</dd></dl>
-      <p class="go"><a class="btn bo" href="/app/?challenge=378&amp;src=join-questions" data-track="cta_joinq_challenge" data-track-challenge="378">Try it in the editor →</a><a href="/questions/each-persons-latest-salary-record/">The question page</a></p>
+      <p class="go"><a class="btn bo" href="/app/?challenge=378&amp;src=join-questions" rel="nofollow" data-track="cta_joinq_challenge" data-track-challenge="378">Try it in the editor →</a><a href="/questions/each-persons-latest-salary-record/">The question page</a></p>
     </article>
     <article class="card" id="q-379" data-join-question="379">
       <h3 class="fd"><a href="/questions/title-and-salary-on-a-past-date/" style="color:inherit;">Title and Salary on a Past Date</a><span class="tag">Hard</span><span class="tag">Pro</span></h3>
       <p class="ask">On a past date, who was employed, on what title and salary, and what does each of them earn now?</p>
       <dl><dt>What it tests</dt><dd>An as-of lookup on a history table with start and end dates, and the current salary beside it, NULL for anyone who has since left.</dd><dt>The trap</dt><dd>The end date is the first day a row no longer applies. Three people decide the answer: one whose change took effect on the date itself, one hired after it, one who left after it.</dd></dl>
-      <p class="go"><a class="btn bo" href="/app/?challenge=379&amp;src=join-questions" data-track="cta_joinq_challenge" data-track-challenge="379">Open it (Pro) →</a><a href="/questions/title-and-salary-on-a-past-date/">The question page</a></p>
+      <p class="go"><a class="btn bo" href="/app/?challenge=379&amp;src=join-questions" rel="nofollow" data-track="cta_joinq_challenge" data-track-challenge="379">Open it (Pro) →</a><a href="/questions/title-and-salary-on-a-past-date/">The question page</a></p>
     </article>
   </section>
 
@@ -182,7 +182,7 @@ pre .k{color:#7CC4FF}pre .s{color:#B5E48C}pre .n{color:#FFB86C}.bad{border-color
   <div class="box" style="margin-top:36px;text-align:center;">
     <p class="fd" style="font-size:19px;font-weight:800;margin-bottom:6px;">Start with the empty department</p>
     <p style="font-size:14px;color:#94a3b8;margin-bottom:16px;">Every Department, Even the Empty One: an Easy RIGHT JOIN, run on SQLite in your browser, no signup. Your rows are checked against the expected rows, and a wrong answer gets a diagnosis. Free accounts get 10 free challenge solves; Pro opens all 300+.</p>
-    <a class="btn bp" href="/app/?challenge=372&amp;src=join-questions" data-track="cta_joinq_practice">Solve it in the browser editor →</a>
+    <a class="btn bp" href="/app/?challenge=372&amp;src=join-questions" rel="nofollow" data-track="cta_joinq_practice">Solve it in the browser editor →</a>
     <p style="font-size:14px;color:#94a3b8;margin-top:14px;">Not sure joins are your weak spot? <a href="/sql-interview-readiness-test/" data-track="cta_joinq_readiness">Take the ten-question readiness test</a>.</p>
   </div>
 

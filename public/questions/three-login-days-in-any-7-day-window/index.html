@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>The streak rule is too strict for the habit metric: a customer counts as <strong>active</strong> once they have logged in on <strong>at least 3 different days within any 7-day window</strong> — the days do not need to be consecutive. <strong>logins</strong> has one row per login (<code>login_at</code> is a timestamp).</p>
 <p>Show <strong>exactly these 2 columns</strong>: <code>name</code> (from <strong>customers</strong>) and <code>first_hit</code> — the earliest day (<code>YYYY-MM-DD</code>) on which the customer completed 3 login days inside 7 days. Order by <code>first_hit</code>, then <code>name</code>.</p>
 <p>A 7-day window means the first and the third login day are <strong>at most 6 days apart</strong>. Three logins on the <strong>same</strong> day are one login day, not three.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=319&amp;src=question-three-login-days-in-any-7-day-window" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=319&amp;src=question-three-login-days-in-any-7-day-window" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect".</p>
 
   <h2 class="fd">Schema</h2>

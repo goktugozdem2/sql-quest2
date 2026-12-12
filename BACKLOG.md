@@ -1041,6 +1041,29 @@ touch them.
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
 
+## Errors — A3, 2026-12-12 (docs/reads/errors-2026-12-12.md)
+
+- **A3-13. The one-click cancel (#665) has never worked in production.**
+  The first real `billing-portal` call (12-12 11:12) answered 503:
+  `session create failed: ee/more_permissions_required/403` — the
+  restricted Stripe key has no Customer portal: Write. The client fell
+  back to the login link and the person cancelled through it. FOUNDER: add
+  **Customer portal: Write** (and Subscriptions: Read) to the restricted
+  key in Stripe; no deploy.
+- **A3-13b (small, any lane, behind the fix above):** a signed-in browser
+  with no session token gets `no_session` and the login link (one
+  long-standing annual account on 12-11). Offer a re-sign-in before the
+  login link, so the one-click door is reachable.
+- **The two 12-12 trials both cancelled on the last day; 0 charged.** Both
+  got the `trial_cancelled` note. `stripe-webhook` is v29 (#675), no real
+  event on it yet.
+- **A3-5 continued:** the `checkout-abandon` lookup timed out for the
+  second day running (12-12 15:00); its 2 `modal_abandon` notes were right,
+  by luck on v14. **A3-9 continued:** 1 of 6 `streak_save` sends at the
+  wrong hour (12-11). **A3-2:** the one sign-up did not time out.
+- **A3-12 on the money path:** a tab on a pre-#665 bundle pressed "cancel"
+  and never called `billing-portal`.
+
 ## Errors — A3, 2026-12-11 (docs/reads/errors-2026-12-11.md)
 
 - **A3-10: the person is paid.** Stripe's 12-11 retry went through; the
