@@ -8578,6 +8578,81 @@ that needs its own path — the current rule is written down in the handler.
 - **Confound, stated:** first screen, title, description and (Apple) the new
   row ship together, so a move cannot be split between them; read the
   per-query slice to see which queries moved.
+### the competitor questions are answered in the first sentence: "is DataLemur free", "is StrataScratch free", "StrataScratch vs DataLemur / LeetCode", Interview Query alternatives (C1 2026-12-12)
+
+- **Claimed** 2026-12-12 · **Live** on merge (static pages) · **Read**
+  2027-01-23 (28-day window ending 2027-01-20, after re-indexing).
+- **Change.** On the founder's ask (chat 2026-12-12: win near-miss searches
+  that can bring subscribers). Each page's first sentence, meta description
+  and an FAQ entry answer the question it ranks for, dated, every competitor
+  price from `docs/reads/practice-sites-facts-2026-12-12.md` (DataLemur and
+  StrataScratch re-read today; LeetCode carried from 2026-09-13, dated).
+  - `/vs-datalemur/`: "Is DataLemur free to practise? Its SQL question bank
+    is open: the questions we opened, Easy to Hard, showed the problem and a
+    PostgreSQL editor without an account, and none of the 54 SQL questions
+    carries a lock (read 2026-12-12)", then what the paid plans ($15 / $60 /
+    $300) list, and that submitting without an account was not tested — from
+    the orchestrator's logged-out browser read (review of this PR; a first
+    draft had called DataLemur paid-only from its pricing page alone). The
+    09-07 "a free tier exists" / "Premium-locked items", "DataLemur
+    Premium" and "✗ Account required" are gone, here, on
+    /sql-practice-comparison/ and on the Turkish /datalemur-karsilastirma/
+    (whose memory-written "~30-50 ücretsiz soru" and "~$29/ay" are replaced
+    from the read). Title "Is DataLemur Free? What's Open, What's Paid (Dec
+    2026)" (69).
+  - `/vs-stratascratch/`: new answer-first block; free plan $0, 75+ coding
+    questions, 20 AI credits/mo + 100 one-time (was 50/mo); $24 / $139 /
+    $289 read today. Title "Is StrataScratch Free? StrataScratch Pricing
+    (Dec 2026)" (70, was 83); joins `SNIPPET_PAGES`.
+  - `/sql-practice-comparison/`: answer-first block answering StrataScratch
+    vs DataLemur and StrataScratch vs LeetCode, then a dated four-column
+    table (free, paid, bank, engines, run without an account, read date).
+    Title leads "StrataScratch vs DataLemur vs LeetCode SQL (Dec 2026)".
+    Memory figures out ("~250+", "~50-80", "~$35"); StrataScratch's
+    lifetime row said ✗ — it has a $289 lifetime; HackerRank's
+    certification is no longer called free (no page read says so).
+  - `/stratascratch-alternatives/`: answer-first ("StrataScratch is …, free
+    plan …, Premium $24 / $139 / $289, checked 2026-12-12").
+  - `/datalemur-alternatives/`: a section and FAQ entry "Interview Query
+    alternatives", from the 2026-12-07 read only, no Interview Query price.
+    **No /interview-query-alternatives/ page**: interviewquery.com/pricing
+    answered 429 today (recorded in the read; not routed around).
+  - The three hand-written pages' visible FAQ is now generated equal to the
+    JSON-LD (vs-datalemur had drifted on six answers; two ratchet lines
+    left `scripts/faq-schema-baseline.txt`).
+  Also: the unsourced `aggregateRating` (4.8 / 180) is removed from
+  /vs-datalemur/'s JSON-LD. Guard: `tests/competitor-answers.test.js`
+  (each price bound to its own vendor's line in the read; no rating markup
+  on any page).
+- **Why.** Search Console, 90 days to 2026-12-12 (position, impressions,
+  clicks): "is datalemur free" 5.2, 82, 0; "is stratascratch free" 4.8,
+  73, 0; "stratascratch pricing" 5.4, 47, 0; "stratascratch vs datalemur"
+  4.2, 39, 0; "datalemur vs stratascratch" 5.0, 31, 1; "stratascratch vs
+  leetcode" 9.5, 86, 0; "interview query alternatives" 7.3, 95, 0;
+  "stratascratch" 6.6, 296, 0; "stratascratch sql" 9.4, 129, 0. Positions
+  4–6 with no clicks: the result does not answer the question in the
+  snippet. These are people already shopping for paid SQL interview prep.
+- **Metric** `gsc_page_clicks` (metrics.md), query × page slice for each
+  query above on its page; page slice for the five URLs.
+- **Baseline** the figures above — source: orchestrator's laptop read of
+  `gsc_daily`, 90 days to 2026-12-12 (not re-read by this agent; no
+  production access in this run).
+- **Target** at 2027-01-23: ≥ 1 click a week (≥ 4 in the 28-day window) on
+  each question query — "is datalemur free", "is stratascratch free",
+  "stratascratch pricing", "stratascratch vs datalemur", "datalemur vs
+  stratascratch", "stratascratch vs leetcode", "interview query
+  alternatives" — with each position held at ≤ 6.0.
+- **Falsification, written now:** a query at ≥ 20 impressions in the window
+  with 0 clicks and position ≤ 6 → answering in the snippet does not earn
+  the click for that query (Google may be showing its own answer, or the
+  searcher wants the vendor); stop rewriting that page's snippet and move
+  the effort to links. A query whose position falls past 6.0 → revert that
+  page's title first. Under 20 impressions on a query → noise, read again
+  2027-02-20.
+- **Confound, stated:** title, description, first block, FAQ and fresher
+  `dateModified` ship together on each page; the per-query slice is the
+  only split. "stratascratch" / "stratascratch sql" are read but carry no
+  target (largely navigational).
 
 ### /sql-interview-prep/ answers "SQL interview preparation course": a first screen and a plan in four stages (C1/C5 2026-12-12)
 

@@ -49,6 +49,11 @@ export const SNIPPET_PAGES = [
   // 2026-10-11: "datalemur" — 381 impressions at 5.2, zero clicks (GSC
   // weekly 09-28 → 10-04); the title ran 81 characters and the description 300.
   { src: 'src/vs-datalemur.html', built: 'public/vs-datalemur/index.html' },
+  // 2026-12-12 (C1): "is stratascratch free" 4.8, 73 impressions, 0 clicks and
+  // "stratascratch pricing" 5.4, 47, 0 (GSC, 90 days); the title ran 83
+  // characters and og:title had drifted from it. Answer pinned in
+  // tests/competitor-answers.test.js.
+  { src: 'src/vs-stratascratch.html', built: 'public/vs-stratascratch/index.html' },
   // 2026-11-19, striking distance (GSC, 28 days to 2026-11-14): "sql join
   // examples" 506 impressions at 27.7; "how to govern ai-generated sql before
   // it reaches production" 158 at 3.4, zero clicks; "sqlbolt" 283 at 14.6 and

@@ -223,3 +223,75 @@ page that is not in this list. Ours ($29, $99) are bound to `PRICE_TABLE`.
 - StrataScratch: $24, $139, $11.58, $289 (read 2026-12-12)
 - LeetCode Premium: $35, $159 (as listed 2026-09-13; 403 on 2026-12-12)
 - Boot.dev: $59, $399 (its own list page, read 2026-12-12)
+
+---
+
+## Addendum — the competitor-answer pages (agent C1, 2026-12-12, later the same day)
+
+For /vs-datalemur/, /vs-stratascratch/, /sql-practice-comparison/ and the
+two alternatives pages (branch `agent/competitor-answers-lift`). Same rules
+as above: the vendor's own public page, WebFetch, no sign-in, no forms, no
+cookie banner touched; a refusal is not routed around.
+
+### DataLemur — re-read for "is datalemur free"
+- https://datalemur.com/pricing (WebFetch, 200) — plans as above: "Monthly"
+  "$15"; "Yearly" "$60" (with "$5 per month" and "$180" beside it);
+  "1:1 Coaching + Signed Book + Lifetime Access" "$300". The page describes
+  **no free plan, free tier, free questions, trial or refund policy**. The
+  FAQ gives "free access to the video course" with the yearly or lifetime
+  packages (the course is described as normally "$25"). Footer links: "Free
+  9-Day Data Interview Crash Course" and "Free SQL Tutorial for Data
+  Analytics".
+- https://datalemur.com/questions (WebFetch, 200) — **no question carries a
+  premium, locked, paid or free marker** (0 of the list); a "Status" column
+  header with no values; no sign-up or log-in text. The only "Premium" text
+  is the nav link to `/premium`.
+- What the pricing page and the list do **not** settle (WebFetch sees
+  neither lock icons nor login gates, which render client-side) is settled
+  by the browser read below.
+
+### DataLemur — orchestrator browser read, logged out (2026-12-12, ~18:05 UTC+3)
+Read by the orchestrator in a real browser, signed out, no forms, no
+account. Recorded here at its request; the agent did not repeat it.
+- https://datalemur.com/questions?category=SQL — lists **54 SQL
+  questions**; every row shows the same status icon (a dash, "not
+  attempted"); **no lock icon on any row**, Easy to Hard.
+- https://datalemur.com/questions/yoy-growth-rate (Hard, Wayfair) — opens
+  logged out with the full problem, the table schema, a **PostgreSQL 14
+  editor** and **Run Code / Submit** buttons; Question / Solution /
+  Discussion / Submissions tabs visible. **Submitting was not tested.**
+- So the fair answer to "is DataLemur free?" is: its SQL question bank is
+  open — the questions opened, Easy to Hard, showed the problem and an
+  editor without an account, and no row of the 54 carries a lock. Its paid
+  plans ($15 / $60 / $300) are what the pricing page lists them as: "100+
+  SQL Interview questions … with multiple hints and full solutions!", "70+
+  Data Science interview questions", free access to the video course on
+  yearly and lifetime, and with the $300 plan a 1-hour coaching call, a
+  signed book and lifetime access to "250+ interview questions". What
+  exactly a logged-out visitor lacks is **not stated**, and whether
+  submitting needs an account was **not tested**. The pages must not call
+  DataLemur paid-only, and must not infer anything from the list's lack of
+  free/paid markers beyond what this read saw.
+
+### Interview Query — refused, no page built
+- https://www.interviewquery.com/pricing — **HTTP 429** to WebFetch on
+  2026-12-12 (the third refusal today, after two other agents). Not routed
+  around: no Apify, no proxy, no browser, and no other interviewquery.com
+  URL was tried after the refusal.
+- Consequence: **no /interview-query-alternatives/ page.** The latest
+  readable facts stay those of `competitors-2026-12-07.md` §2 (prices did
+  not render; "1000+" questions, "6000+" company guides, 9 learning paths /
+  350+ lessons, coaching, peer mock interviews, a job board, "Step-by-step
+  practice" on "120+ real interview questions"). /datalemur-alternatives/
+  quotes only those, dated 2026-12-07, and quotes no Interview Query price.
+
+### Dollar figures the competitor-answer pages quote
+Tests: `tests/competitor-facts.test.js` (every page) and
+`tests/competitor-answers.test.js`, which binds each figure in an answer
+sentence or the comparison table to the list of the vendor it belongs to
+(one line per vendor below; a figure from another vendor's line fails).
+- DataLemur: $15, $60, $300 (read 2026-12-12)
+- StrataScratch: $0, $24, $139, $11.58, $289 (read 2026-12-12)
+- LeetCode: $35, $159 (as listed 2026-09-13; 403 on 2026-12-12)
+- Interview Query: none
+- The video course's own price on DataLemur's FAQ is not quoted.
