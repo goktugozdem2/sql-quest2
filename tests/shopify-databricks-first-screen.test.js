@@ -241,6 +241,18 @@ describe('the dialect FAQs: the dialect module\'s spellings, never "the intervie
     for (const what of Object.keys(DATABRICKS_SQL)) expect(DIALECT_ROWS.map(r => r.what), what).toContain(what);
   });
 
+  // Page and module can agree and both be wrong. The argument order is pinned
+  // to the dated read: datediff(endDate, startDate), the later date first,
+  // which is SQLite's julianday(b) - julianday(a) with b the later date.
+  it('datediff takes the later date first, as the dated read and SQLite\'s cell say', () => {
+    const readFile = read('docs/reads/databricks-sql-dialect-2026-12-12.md');
+    expect(readFile).toContain('`datediff(endDate, startDate)`');
+    expect(readFile).toMatch(/datediff\('2009-07-31', '2009-07-30'\)` = 1/);
+    const [, end, start] = DATABRICKS_SQL['Days between two dates'].match(/^datediff\((\w+), (\w+)\)$/);
+    const [, later, earlier] = cell('Days between two dates', SQLITE).match(/^julianday\((\w+)\) - julianday\((\w+)\)$/);
+    expect([end, start]).toEqual([later, earlier]);
+  });
+
   const CASES = [
     ['databricks', 'What SQL dialect should I practice for Databricks?', /Databricks/, a => {
       expect(a).toContain(`SQLite's ${cell('Month bucket', SQLITE)} is ${DATABRICKS_SQL['Month bucket']} in Databricks SQL`);
@@ -249,6 +261,14 @@ describe('the dialect FAQs: the dialect module\'s spellings, never "the intervie
       expect(a).toContain(`${DATABRICKS_SQL['Integer ÷ integer']} there, where SQLite gives ${cell('Integer ÷ integer', SQLITE).split('= ')[1]}`);
       expect(a).toContain(DATABRICKS_SQL['Keep the top row per group']);
       expect(a).toContain('read 12 Dec 2026');
+      // The dossier's D6 guide does name a dialect (low): the page says so
+      // instead of "no source" (review of #681).
+      expect(a).toMatch(/^No first-party source or candidate report we read says which SQL dialect/);
+      expect(a).toContain('One prep guide says Spark SQL or Databricks SQL, with standard SQL accepted, and no candidate report confirms it.');
+      expect(read('docs/reads/companies/databricks.md')).toMatch(/D6 says Spark SQL or Databricks SQL, with standard SQL accepted\. No candidate report confirms it\./);
+      // QUALIFY is in the current Apache Spark reference too: never "Databricks only".
+      expect(a).not.toMatch(/Databricks only|not (in )?open-source Spark/i);
+      expect(read('docs/reads/databricks-sql-dialect-2026-12-12.md')).toContain('[ QUALIFY boolean_expression ]');
     }],
     ['shopify', 'What SQL dialect should I practice for Shopify?', /Shopify/, a => {
       expect(a).toContain(`SQLite's ${cell('Month bucket', SQLITE)} is ${cell('Month bucket', 'PostgreSQL')} in PostgreSQL and ${cell('Month bucket', 'MySQL')} in MySQL`);
@@ -268,7 +288,7 @@ describe('the dialect FAQs: the dialect module\'s spellings, never "the intervie
         it(`${which}: no sentence puts the interview in a dialect; the stale lines are gone`, () => {
           for (const s of a.split(/(?<=\.)\s+/)) {
             if (company.test(s) && /\b(test|assessment|interview|round|screen|case study|take-home)\b/i.test(s)) {
-              expect(s, s).toMatch(/^No source we (could )?read/);
+              expect(s, s).toMatch(/^No (first-party source or candidate report|source) we (could )?read/);
             }
           }
           expect(a).not.toMatch(/date logic transfer/i);

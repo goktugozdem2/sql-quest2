@@ -16,9 +16,17 @@ no source for a SQL round, page stays general.
 | `datediff(endDate, startDate)`, e.g. `datediff('2009-07-31', '2009-07-30')` = 1. | https://docs.databricks.com/aws/en/sql/language-manual/functions/datediff | 2026-12-12 |
 | `date_format(expr, fmt)`; the format is a Spark datetime pattern (`yyyy-MM` for year-month). | https://docs.databricks.com/aws/en/sql/language-manual/functions/date_format | 2026-12-12 |
 | `date_sub(startDate, numDays)`, e.g. `date_sub('2016-07-30', 1)` = 2016-07-29. | https://docs.databricks.com/aws/en/sql/language-manual/functions/date_sub | 2026-12-12 |
+| The current Apache Spark SQL SELECT reference (docs header: Spark 4.3.0) also lists `[ QUALIFY boolean_expression ]`: "Filters rows after window functions have been evaluated." So QUALIFY is not Databricks-only; older Spark versions are not checked here. | https://spark.apache.org/docs/latest/sql-ref-syntax-qry-select.html | 2026-12-12 |
 
-Not used: anything about which dialect a Databricks interview is written in.
-One prep guide (D6 in the dossier) says Spark SQL or Databricks SQL with
-standard SQL accepted; it is rated low and no candidate report confirms it,
-so the page says "No source we read says which SQL dialect a Databricks
-interview uses".
+Not used: anything about which dialect a Databricks interview is written in,
+as a fact. One prep guide (D6 in the dossier, DataDriven, updated
+2026-09-23, rated low) says Spark SQL or Databricks SQL with standard SQL
+accepted; no first-party source and no candidate report we read confirms
+it. The page says exactly that: "No first-party source or candidate report
+we read says which SQL dialect a Databricks interview uses … One prep guide
+says Spark SQL or Databricks SQL, with standard SQL accepted, and no
+candidate report confirms it."
+
+Argument order, pinned by tests/shopify-databricks-first-screen.test.js:
+`datediff(endDate, startDate)` is the later date first, as SQLite's
+`julianday(b) - julianday(a)` puts the later date `b` first.

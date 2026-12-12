@@ -602,8 +602,8 @@ export const SOURCED_FORMATS = {
   // screen's length, a platform, a dialect, a question count (all low or none).
   // 2026-12-12 (C5/C1): two more rows from the same dossier, both rated
   // first-party or high there: the 30-day aim (S2, the engineering posting,
-  // labelled as such) and what the SQL covers (S4 + S8, the two reports with
-  // SQL detail; counts of reports, never a frequency). Still not stated: the
+  // labelled as such) and what the SQL covers (S4; the joins S4 + S8 report
+  // stay in "Ask before you write"; counts of reports, never a frequency). Still not stated: the
   // online assessment's SQL item (S6, one report, low) as a format.
   // 2026-11-30 (C5): Wise becomes a sourced page on the R1 dossier
   // docs/reads/companies/wise.md (sources read 2026-11-22, refresh by
@@ -649,7 +649,7 @@ export const SOURCED_FORMATS = {
       ['Stages (Shopify\'s own words)', 'Shopify\'s data-science posting lists a Life Story conversation, then an online assessment followed by a craft assessment, then craft interviews. Depending on the role, a craft interview can include exploring a dataset using SQL, a deep dive on past projects, a design critique, or working a problem with the interviewer. The posting asks for a strong command of SQL.', ['shopify-ds-posting']],
       ['Timeline (engineering posting)', 'Shopify\'s software-engineering posting, which carries the same process text, says Shopify aims to complete the process within 30 days of an application. The data-science posting gives no timeline.', ['shopify-eng-posting']],
       ['The SQL screen', 'Three data-scientist candidates in 2026 describe a live SQL technical screen. It is announced as SQL and Python: two ran as both, and one ran as SQL only although the candidate had been told to expect both.', ['prachub-shop-jan26', 'prachub-shop-jul26', 'aced-shop-l5']],
-      ['What the SQL covers', 'Two of those reports describe the SQL itself, and both describe joins across several tables (five in one). The January 2026 report adds a running total built with a window SUM, date ranges with an open end expanded month by month, and a monthly share built from distinct counts. No report names a dialect.', ['prachub-shop-jan26', 'aced-shop-l5']],
+      ['What the SQL covers', 'Beyond the joins in the next row, the January 2026 report names a running total built with a window SUM, date ranges with an open end expanded month by month, and a monthly share built from distinct counts. None of the reports names a dialect.', ['prachub-shop-jan26', 'aced-shop-l5']],
       ['Ask before you write', 'Two reports describe joins across several tables, and both stress pinning down what the question means before writing — in one, "over time" turned out to mean a running total, which the candidate learned late.', ['prachub-shop-jan26', 'aced-shop-l5']],
       ['Explaining the result', 'Three 2026 reports describe explaining results to a non-technical audience: presenting the SQL results to a product manager at the end of the screen, reading charts and an A/B test result aloud in a phone screen, and finding the cause of a spike in a time series in an onsite round.', ['prachub-shop-jan26', 'prachub-shop-oct26', 'prachub-shop-apr26']],
       ['Not stated here', 'How long the SQL screen runs, the tool it is written in and the SQL dialect: no source we could read states them reliably, so this page does not.', []],
