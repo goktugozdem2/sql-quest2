@@ -22,15 +22,15 @@ Papercuts: 5 open, 5 fixed.
 | [AN](AN-analytics.md) | Analytics (who arrives, on what, and where they fall out) | active | laptop | daily after the GSC fetch; weekly on Mondays | orchestrator | 1.0.0 | undefined | 2026-11-24 | 2 | 2 | 0 |
 | [B1](B1-funnel.md) | Funnel | active | laptop | weekly (Tue) + when a stop rule fires | orchestrator | 1.0.0 | `visitor_to_payer`, `trial_funnel` | 2026-12-08 | 11 | 8 | 0 |
 | [B2](B2-measurement.md) | Measurement | active | laptop | weekly (Fri) + the A01 human scorecard | orchestrator | 1.1.0 | undefined | 2026-12-11 | 5 | 1 | 0 |
-| [B3](B3-content.md) | Content | active | cloud | weekly (Sat) | cloud-A0 | 1.0.0 | `challenge_solve_through` | 2026-11-23 | 1 | 1 | 0 |
+| [B3](B3-content.md) | Content | active | cloud | weekly (Sat) | cloud-A0 | 1.1.0 | `challenge_solve_through` | 2026-11-23 | 1 | 1 | 0 |
 | [B4](B4-money.md) | Money | active | laptop | monthly (1st) or on the founder's ask | founder | 1.0.0 | undefined | — | 0 | 0 | 0 |
 | [B5](B5-onboarding.md) | Onboarding (arrival → first run → first solve → day 2) | active | laptop | weekly (Thu), one experiment at a time | orchestrator | 1.0.0 | `open_to_first_run`, `first_solve_10m`, `second_session_7d` | 2026-11-23 | 2 | 3 | 0 |
 | [B6](B6-competitors.md) | Competitor and market watch | reduced | laptop | weekly (Mon) since 2026-11-25; pricing deep read monthly | orchestrator | 1.0.0 | `content_funnel` | 2026-12-07 | 2 | 0 | 0 |
-| [C1](C1-search.md) | Search (SEO) | active | laptop | weekly (Mon, after weekly-seo-dashboard) | orchestrator | 1.0.0 | `gsc_page_clicks`, `bing_weekly_clicks` | 2026-12-07 | 6 | 3 | 0 |
+| [C1](C1-search.md) | Search (SEO) | active | laptop | weekly (Mon, after weekly-seo-dashboard) | orchestrator | 1.1.0 | `gsc_page_clicks`, `bing_weekly_clicks` | 2026-12-07 | 6 | 3 | 0 |
 | [C2](C2-ai-visibility.md) | AI visibility | active | laptop | every other Wednesday | orchestrator | 1.0.0 | `ai_landings_month` | 2026-12-05 | 5 | 4 | 0 |
 | [C3](C3-backlinks.md) | Backlinks & distribution | active | laptop | twice a week (Mon, Thu); Monday includes the roundup sweep (since 2026-12-12) | orchestrator | 1.1.0 | `external_links` | 2026-12-08 | 8 | 5 | 0 |
 | [C4](C4-build-in-public.md) | Build in public | active | laptop | weekly (Sun) | orchestrator | 1.0.0 | undefined | 2026-11-22 | 1 | 1 | 0 |
-| [C5](C5-revenue-content.md) | Revenue content (content that sells) | active | cloud | daily, one asset; the seven money company pages only since 2026-11-25 | cloud-A0 | 1.0.0 | `content_funnel` | 2026-11-23 | 1 | 0 | 0 |
+| [C5](C5-revenue-content.md) | Revenue content (content that sells) | active | cloud | daily, one asset; the seven money company pages only since 2026-11-25 | cloud-A0 | 1.1.0 | `content_funnel` | 2026-11-23 | 1 | 0 | 0 |
 | [C6](C6-topics.md) | Topics: research, content and the question funnel | paused | cloud | paused 2026-11-25 until the 2027-02-23 review (A09) | cloud-A0 | 1.0.0 | `topic_funnel`, `content_funnel` | — | 0 | 0 | 0 |
 | [C7](C7-questions.md) | Question mining (Reddit and Q&A as a research source) | paused | cloud | paused 2026-11-25 until the 2027-02-23 review (A09) | cloud-A0 | 1.0.0 | `content_funnel` | — | 0 | 0 | 0 |
 | [C8](C8-traffic-sources.md) | Traffic sources (where people come from) | active | laptop | daily (after 15:00 UTC); fuller read on Mondays | orchestrator | 1.0.0 | undefined | 2026-12-10 | 12 | 3 | 1 |
