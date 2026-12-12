@@ -4457,6 +4457,34 @@ of the send. Once per user ever (`users.data.activatedNoteAt`), 40 a run,
 nobody who was mailed by any campaign in the prior 7 days. The founder runs
 it; nothing schedules it. Founder's week-2 item 8.
 
+## `year_end_note`
+
+The year-end offer (from 2026-12-12, founder's go): 25% off the first year
+of the annual plan with the Stripe promotion code `NEWYEAR27`, until
+2026-12-31, mailed by `supabase/functions/year-end-note` to registered
+non-payers with six or more distinct solves, active in the last 90 days.
+People by username: `email_events` rows with `template='year_end_note'`
+(`sent` / `delivered` / `bounced`), `returned_48h` as every campaign is
+read, then `pro_checkout_clicked` after the send, then the money:
+`pro_purchase_completed` with `reason='stripe_webhook'` and
+`pro_trial_started` (a trial is never a purchase; its `after_trial` row is)
+from the send to the read date. The send log is the attribution — the
+CTA's `?src=year_end_note` is first-touch only (`sqlquest_arrival_src`) and
+these are returning people, and with `?plan=annual` the modal reason is
+`pricing_link`, so read `pricing_link` minus this list's recipients while
+the campaign runs.
+
+**The code itself is not readable (UNDEFINED half).** `stripe-webhook`
+logs `amount_cents` and the session / subscription ids but no promotion
+code or coupon; `create-checkout-session` logs `pro_checkout_started
+{promo: true|false, session_id}` — whether *a* code was applied, not
+which. So "purchases with NEWYEAR27" can be approximated only as a
+recipient's purchase whose session's `pro_checkout_started` row has
+`promo: true` (non-trial purchases join on `stripe_session_id`; a trial's
+`after_trial` row carries only the subscription id). Making it exact needs
+the webhook to write the session's `discounts[].promotion_code` (or
+`total_details.amount_discount`) into `pro_purchase_completed`.
+
 ## `readiness_funnel`
 
 `/sql-interview-readiness-test/` (from 2026-09-13), people by `aid`:

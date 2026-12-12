@@ -137,7 +137,7 @@ describe('every sender reads email_events whole (source guards)', () => {
 });
 
 describe('the lifetime caps', () => {
-  const SHARED = ['skill-decay', 'welcome-back', 'prep-plan-note', 'interview-outcome-note', 'activated-note'];
+  const SHARED = ['skill-decay', 'welcome-back', 'prep-plan-note', 'interview-outcome-note', 'activated-note', 'year-end-note'];
   for (const fn of SHARED) {
     it(`${fn} imports the shared reader and reads history before its first send`, () => {
       const src = read(`supabase/functions/${fn}/index.ts`);

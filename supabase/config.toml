@@ -67,6 +67,9 @@ verify_jwt = false
 [functions.activated-note]
 verify_jwt = false
 
+[functions.year-end-note]
+verify_jwt = false
+
 [functions.account-login]
 verify_jwt = false
 
