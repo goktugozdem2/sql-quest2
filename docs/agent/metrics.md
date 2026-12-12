@@ -3498,7 +3498,7 @@ Traps, stated before the first read:
   exist at zero solves.
 - **`capital-one-codesignal` changed shape on 2026-12-12** (the reported
   order: 6 MCQ on one table → 1 written SQL → 8 MCQ over four tables, 15
-  questions, 161 points; was 12 MCQ then 2 written SQL, 14 questions, 149
+  questions, 176 points, the SQL task 30 of them; was 12 MCQ then 2 written SQL, 14 questions, 149
   points). `interview_completed.questions` reads 15 from that deploy, and
   `percentage` / `passed` are over the new question set — never put a
   sitting from before and one from after in one completion-rate or score

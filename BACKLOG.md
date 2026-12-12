@@ -531,7 +531,7 @@ vendor describes its own test" — never Capital One's own statement.
   the Oct 2025 report say 14 + 1, with the SQL task in the middle. Fix the
   words now ("close to the reported shape: theirs is 14 quiz + 1 SQL, ours
   12 + 2"); changing the mock itself is the next line.
-- **B3 / FOUNDER — the Capital One mock's split and order.** *Done 2026-12-12 (founder's go in chat: 6 quiz → 1 SQL → 8 quiz; one confidence-interval item last; the SQL item's weight was not tripled — one report, low).* Ours was: 12 MCQ
+- **B3 / FOUNDER — the Capital One mock's split and order.** *Done 2026-12-12 (founder's go in chat: 6 quiz → 1 SQL → 8 quiz; one confidence-interval item last; the SQL task 30 of 176 points, its old share, not P3's triple — one report, low).* Ours was: 12 MCQ
   in 48 min, then 2 written SQL in 22. Reported: 6 quiz → 1 SQL → 8 quiz,
   the SQL item reported (once) as worth three quiz items, and a statistics
   item or two at the end. The 12 + 2 split was the founder's QA call

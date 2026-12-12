@@ -1098,7 +1098,7 @@ window.mockInterviewsData = [
   //
   // Shape (2026-12-12, founder's go): 6 MCQ on one table (18 min) → 1 written
   // SQL task (20 min) → 8 MCQ over the four tables (32 min) = 70 min, 15
-  // questions — the order candidates report and CodeSignal describes for its
+  // questions — the order CodeSignal describes for its
   // Data Analytics Assessment (docs/reads/companies/capital-one.md: vendor
   // V4/V5, one Capital One report P3). The vendor's expected times are
   // 10–15 / 15–25 / 25–30 min. Before 12-12: 12 MCQ (48 min) then 2 written
@@ -1122,11 +1122,14 @@ window.mockInterviewsData = [
     role: 'Data Analyst',
     difficulty: 'Medium',
     totalTime: 70 * 60, // 70 minutes — the candidate-reported assessment length
+    // A sitting saved before this date (no saved question id) does not resume
+    // into the new order — src/utils/case-round.js, canResumeProgress.
+    questionsRevisedAt: '2026-12-12',
     questionsCount: 15, // 6 multiple choice (18 min) → 1 written SQL (20 min) → 8 multiple choice (32 min) — 2026-12-12, the reported order
     isFree: false,
-    description: 'The data analyst screen candidates report for Capital One: a ~70-minute CodeSignal assessment over CSV-style tables, 15 items — 6 quiz questions on one table, then 1 SQL task, then 8 quiz questions over several tables. This mock follows that order: 6 multiple-choice questions on the transactions table in 18 minutes, 1 written SQL task in 20, then 8 multiple-choice questions over all four tables in 32, the last one a confidence interval. It runs on a synthetic card-transactions dataset (accounts, merchants, transactions, chargebacks), and the questions are ours. Candidate-reported format; not affiliated with or endorsed by Capital One.',
+    description: 'The data analyst screen candidates report for Capital One is a ~70-minute CodeSignal assessment over CSV-style tables. CodeSignal describes its Data Analytics Assessment as 15 items in three parts — 6 quiz questions on one table, then 1 SQL task, then 8 quiz questions over several tables — and one Capital One candidate reports that order. This mock follows it: 6 multiple-choice questions on the transactions table in 18 minutes, 1 written SQL task in 20, then 8 multiple-choice questions over all four tables in 32, the last one a confidence interval. It runs on a synthetic card-transactions dataset (accounts, merchants, transactions, chargebacks), and the questions are ours. Candidate-reported format; not affiliated with or endorsed by Capital One.',
     title_tr: 'Capital One Data Analyst — CodeSignal Tarzı Mock',
-    description_tr: 'Adayların Capital One data analyst eleme sınavı için aktardığı format: CSV tarzı tablolar üzerinde ~70 dakikalık, 15 maddelik bir CodeSignal değerlendirmesi — tek bir tablo üzerinde 6 test sorusu, ardından 1 SQL görevi, ardından birden fazla tablo üzerinde 8 test sorusu. Bu mock aynı sırayı izler: 18 dakikada transactions tablosu üzerinde 6 çoktan seçmeli soru, 20 dakikada 1 yazılı SQL görevi, ardından 32 dakikada dört tablonun tamamı üzerinde 8 çoktan seçmeli soru; sonuncusu bir güven aralığı. Sentetik bir kart işlemleri veri seti (accounts, merchants, transactions, chargebacks) üzerinde çalışır ve sorular bizimdir. Adayların aktardığı formattır; Capital One ile bağlantılı ya da onun onaylı değildir.',
+    description_tr: 'Adayların Capital One data analyst eleme sınavı için aktardığı format: CSV tarzı tablolar üzerinde ~70 dakikalık bir CodeSignal değerlendirmesi. CodeSignal kendi Data Analytics Assessment\'ını üç bölümde 15 madde olarak tanımlar — tek bir tablo üzerinde 6 test sorusu, ardından 1 SQL görevi, ardından birden fazla tablo üzerinde 8 test sorusu — ve bir Capital One adayı aynı sırayı aktarır. Bu mock aynı sırayı izler: 18 dakikada transactions tablosu üzerinde 6 çoktan seçmeli soru, 20 dakikada 1 yazılı SQL görevi, ardından 32 dakikada dört tablonun tamamı üzerinde 8 çoktan seçmeli soru; sonuncusu bir güven aralığı. Sentetik bir kart işlemleri veri seti (accounts, merchants, transactions, chargebacks) üzerinde çalışır ve sorular bizimdir. Adayların aktardığı formattır; Capital One ile bağlantılı ya da onun onaylı değildir.',
     role_tr: 'Data Analyst',
     skills: ['Multiple Choice', 'JOINs', 'GROUP BY', 'CASE WHEN', 'CTEs', 'Window Functions', 'Date Functions', 'NULL Handling', 'Statistics'],
     questions: [
@@ -1383,7 +1386,7 @@ window.mockInterviewsData = [
         description_tr: 'Tüm işlemleri **merchant category** bazında özetle. **transactions** tablosunu **merchant_id** üzerinden **merchants** ile join et; **category**, **merchant_count** (o kategoride en az bir işlem alan *farklı* merchant sayısı), **txn_count** (işlem sayısı), **total_amount** (**amount** toplamı, 2 ondalık basamağa yuvarlı) ve **avg_amount** (ortalama **amount**, 2 ondalık basamağa yuvarlı) kolonlarını göster. Her kategori için tek satır. **total_amount** azalan, sonra **category** artan sırada sırala.',
         timeLimit: 20 * 60,
         difficulty: 'Medium',
-        points: 15,
+        points: 30, // 2026-12-12: the one SQL task keeps about the share the two had (30 / 176 = 17%; 25 / 149 = 17% before)
         dataset: 'finans_fraud',
         solution: "SELECT m.category, COUNT(DISTINCT m.merchant_id) AS merchant_count, COUNT(t.txn_id) AS txn_count, ROUND(SUM(t.amount), 2) AS total_amount, ROUND(AVG(t.amount), 2) AS avg_amount FROM transactions t JOIN merchants m ON m.merchant_id = t.merchant_id GROUP BY m.category ORDER BY total_amount DESC, m.category ASC",
         hints: [
@@ -1697,8 +1700,8 @@ window.mockInterviewsData = [
           { id: 'm14d', text: '-1,703.27 to 2,306.22', text_tr: '-1.703,27 ile 2.306,22 arası', value: '-1703.27|2306.22' }
         ],
         correctOptionId: 'm14b',
-        explanation: '177.62 to 425.33. The 262 high-risk-tier transactions average 301.47 with a sample standard deviation of 1,022.83, so the standard error is 1,022.83 / √262 ≈ 63.19 and the interval is 301.47 ± 1.96 × 63.19. 146.69 to 186.77 is the same interval over all 2,165 transactions: the filter to the high-risk tier was lost on the way through the join. 197.53 to 405.42 uses z = 1.645, a 90% interval. -1,703.27 to 2,306.22 leaves out the √n: it describes how single transactions spread, not how uncertain their mean is. The interval is wide because a few very large tickets (the largest is 8,754.25) inflate s — worth noticing before reading 301.47 as a typical amount.',
-        explanation_tr: '177,62 ile 425,33 arası. High risk tier\'daki 262 işlemin ortalaması 301,47, örneklem standart sapması 1.022,83; standart hata 1.022,83 / √262 ≈ 63,19 ve aralık 301,47 ± 1,96 × 63,19. 146,69 ile 186,77 aynı aralığın 2.165 işlemin tamamı üzerindeki hâli: join yolunda high risk tier filtresi kaybolmuş. 197,53 ile 405,42 z = 1,645 kullanır, yani %90 aralığı. -1.703,27 ile 2.306,22 √n\'i atlar: tek tek işlemlerin nasıl dağıldığını anlatır, ortalamalarının ne kadar belirsiz olduğunu değil. Aralığın geniş olmasının sebebi birkaç çok büyük işlemin (en büyüğü 8.754,25) s\'yi şişirmesi — 301,47\'yi tipik tutar diye okumadan önce fark edilmeye değer.',
+        explanation: '177.62 to 425.33. The 262 high-risk-tier transactions average 301.47 with a sample standard deviation of 1,022.83, so the standard error is 1,022.830 / √262 ≈ 63.191 and the interval is 301.475 ± 1.96 × 63.191 = 301.475 ± 123.854, which rounds to 177.62 and 425.33. 146.69 to 186.77 is the same interval over all 2,165 transactions: the filter to the high-risk tier was lost on the way through the join. 197.53 to 405.42 uses z = 1.645, a 90% interval. -1,703.27 to 2,306.22 leaves out the √n: it describes how single transactions spread, not how uncertain their mean is. The interval is wide because a few very large tickets (the largest is 8,754.25) inflate s — worth noticing before reading 301.47 as a typical amount.',
+        explanation_tr: '177,62 ile 425,33 arası. High risk tier\'daki 262 işlemin ortalaması 301,47, örneklem standart sapması 1.022,83; standart hata 1.022,830 / √262 ≈ 63,191 ve aralık 301,475 ± 1,96 × 63,191 = 301,475 ± 123,854; yuvarlanınca 177,62 ve 425,33. 146,69 ile 186,77 aynı aralığın 2.165 işlemin tamamı üzerindeki hâli: join yolunda high risk tier filtresi kaybolmuş. 197,53 ile 405,42 z = 1,645 kullanır, yani %90 aralığı. -1.703,27 ile 2.306,22 √n\'i atlar: tek tek işlemlerin nasıl dağıldığını anlatır, ortalamalarının ne kadar belirsiz olduğunu değil. Aralığın geniş olmasının sebebi birkaç çok büyük işlemin (en büyüğü 8.754,25) s\'yi şişirmesi — 301,47\'yi tipik tutar diye okumadan önce fark edilmeye değer.',
         hints: [
           'Only the high-risk-tier transactions are in the sample: join merchants, filter, then compute n, the mean and s over what is left',
           'SQLite has no STDEV: the sample variance is SUM((amount - mean) * (amount - mean)) / (n - 1), and SQRT() gives s'

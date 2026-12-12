@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import Database from 'better-sqlite3';
 import initSqlJs from 'sql.js';
-import { canResumeProgress } from '../src/utils/case-round.js';
+import { canResumeProgress, resumableProgress, mockRunFor } from '../src/utils/case-round.js';
 import { buildInterviewProgress } from '../src/utils/mock-interview.js';
 import { SQL_PATTERNS } from '../src/data/sql-patterns.js';
 
@@ -68,6 +68,18 @@ describe('the reported order: 6 quiz → 1 SQL → 8 quiz', () => {
     expect(byId('c1-q2').type).toBeUndefined();
     expect(typeof byId('c1-q2').solution).toBe('string');
     expect(mock.questions.filter(q => q.type !== 'mcq').map(q => q.id)).toEqual(PART2);
+  });
+
+  it('the SQL task keeps its old share of the points (~17%) and no page states a weight', () => {
+    const total = mock.questions.reduce((s, q) => s + q.points, 0);
+    expect(byId('c1-q2').points).toBe(30);
+    expect(total).toBe(176);
+    expect(byId('c1-q2').points / total).toBeGreaterThan(0.16);
+    expect(byId('c1-q2').points / total).toBeLessThan(0.19);
+    // P3's 300 / 100 / 1,700 are one report's points (dossier: low) — never on a page
+    for (const rel of ['../src/capital-one-sql-interview.html', '../src/blog/capital-one-codesignal-data-analyst-assessment.html', '../src/index.html']) {
+      expect(read(rel), rel).not.toMatch(/\b300 points\b|\b1,700\b|\b30 points\b/);
+    }
   });
 
   it('the clock: 18 + 20 + 32 = 70 minutes, inside the vendor\'s 10–15 / 15–25 / 25–30 shape', () => {
@@ -153,6 +165,15 @@ describe('c1-m14, the confidence interval: answer and distractors from the data'
     expect(q.explanation).toMatch(/uses z = 1\.645, a 90% interval/);
     expect(q.explanation).toMatch(/leaves out the √n/);
   });
+  it('the worked arithmetic in the explanation reproduces both ends', () => {
+    const m = q.explanation.match(/the interval is ([\d.]+) ± 1\.96 × ([\d.]+) = \1 ± ([\d.]+), which rounds to ([\d.]+) and ([\d.]+)\./);
+    expect(m).toBeTruthy();
+    const [mean, se, half, lo, hi] = m.slice(1).map(Number);
+    expect(Math.abs(1.96 * se - half)).toBeLessThan(0.002);
+    expect((Math.round((mean - half) * 100) / 100).toFixed(2)).toBe(lo.toFixed(2));
+    expect((Math.round((mean + half) * 100) / 100).toFixed(2)).toBe(hi.toFixed(2));
+    expect(`${lo}|${hi}`).toBe(q.options.find(o => o.id === q.correctOptionId).value);
+  });
   it('the verify query runs in sql.js too — the engine the scratchpad uses (SQRT is there)', async () => {
     const SQL = await initSqlJs();
     const sdb = new SQL.Database();
@@ -197,7 +218,30 @@ describe('a sitting saved in the old order starts fresh', () => {
     const answers = mock.questions.slice(0, 5).map((q, i) => ({ questionIndex: i, questionId: q.id }));
     const now = buildInterviewProgress(mock, { questionIndex: 5, answers });
     expect(canResumeProgress(now, mock)).toBe(true);
-    // answers without ids (older shapes) still resume as before
-    expect(canResumeProgress({ interviewId: mock.id, questionIndex: 2, answers: [{}, {}] }, mock)).toBe(true);
+    // the saved question id must still sit at the saved index
+    expect(now.questionId).toBe(mock.questions[5].id);
+    expect(canResumeProgress({ ...now, questionId: 'c1-m6' }, mock)).toBe(false);
+  });
+
+  it('a sitting saved before the revision (no question id) starts fresh, even an empty one on question 1', () => {
+    expect(mock.questionsRevisedAt).toBe('2026-12-12');
+    const legacyEmpty = { interviewId: mock.id, questionIndex: 0, answers: [], hintsUsed: [0], questionTimer: 120 };
+    expect(canResumeProgress(legacyEmpty, mock)).toBe(false);
+    // a mock that was never revised keeps the old behaviour for id-less progress
+    const other = { id: 'x', questions: [{ id: 'a' }, { id: 'b' }] };
+    expect(canResumeProgress({ interviewId: 'x', questionIndex: 1, answers: [{}] }, other)).toBe(true);
+  });
+
+  it('the Resume banner offers only what startInterview would resume', () => {
+    const mocks = [mock];
+    const legacy = { interviewId: mock.id, interviewTitle: mock.title, questionIndex: 3, answers: [] };
+    expect(resumableProgress(legacy, mocks, true)).toBeNull();
+    const fresh = buildInterviewProgress(mockRunFor(mock, true).interview, { questionIndex: 3, answers: [] });
+    expect(resumableProgress(fresh, mocks, true)).toBe(fresh);
+    expect(resumableProgress(null, mocks, true)).toBeNull();
+    expect(resumableProgress({ ...fresh, interviewId: 'gone' }, mocks, true)).toBeNull();
+    const app = read('../src/app.jsx');
+    expect(app).toContain('{resumableProgress(savedInterviewProgress, mockInterviews, userProStatus) && (');
+    expect(app).not.toMatch(/\{savedInterviewProgress && \(\s*<div className="bg-blue-500\/10/);
   });
 });

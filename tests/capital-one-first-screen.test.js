@@ -156,7 +156,7 @@ describe('the app items', () => {
     // 2026-12-12: 6 multiple choice → 1 written SQL → 8 multiple choice, the reported order.
     expect(m.questions.map(q => (q.type === 'mcq' ? 'm' : 's')).join('')).toBe('mmmmmmsmmmmmmmm');
     const t = text(block);
-    expect(t).toContain('the 70-minute CodeSignal-style screen mock (Pro), timed, in the order candidates report: 6 multiple-choice questions on one table of the card ledger, 1 written SQL task, then 8 multiple-choice questions over all four tables');
+    expect(t).toContain('the 70-minute CodeSignal-style screen mock (Pro), timed, in the order CodeSignal describes and a Capital One candidate reports: 6 multiple-choice questions on one table of the card ledger, 1 written SQL task, then 8 multiple-choice questions over all four tables');
     expect(t).not.toMatch(/12 multiple-choice|2 written SQL|close to the reported shape/);
     expect(t).toContain('not Capital One\'s test');
   });
@@ -177,8 +177,11 @@ describe('the block on the page', () => {
     // 2026-12-12: the mock follows the reported order (6 → 1 → 8); the page says
     // so, and says the questions are ours — never that it is Capital One's test.
     expect(sourced).not.toMatch(/in the proportion candidates describe|12 multiple-choice|then 2 written SQL/);
-    expect(sourced).toContain('in the order candidates report — 6 multiple-choice questions on one table of the card-transaction ledger, then 1 written SQL task, then 8 multiple-choice questions over all four tables');
-    expect(sourced).toContain('the questions are ours, not Capital One\'s');
+    expect(sourced).toContain('in the order CodeSignal describes and a Capital One candidate reports — 6 multiple-choice questions on one table of the card-transaction ledger, then 1 written SQL task, then 8 multiple-choice questions over all four tables');
+    expect(sourced).toContain('The order rests on CodeSignal\'s own description and one candidate\'s report; the questions are ours, not Capital One\'s.');
+    // the statistics line agrees with the mock: one confidence interval, no significance test
+    expect(text(page)).toContain('the screen mock\'s last part includes one confidence interval, worked in SQL, and nothing in either mock tests significance');
+    expect(text(page)).not.toMatch(/both mocks are SQL only/);
     expect(text(block)).toContain('Candidates describe most of this screen as multiple-choice questions over provided data');
   });
 

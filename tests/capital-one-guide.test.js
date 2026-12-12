@@ -134,7 +134,7 @@ describe('the mock is offered by its real numbers', () => {
     expect(new Set(part3.map(q => q.timeLimit))).toEqual(new Set([4 * 60]));
 
     const t = decode(first);
-    expect(t).toContain(`is ${mock.totalTime / 60} minutes and ${mock.questionsCount} questions, timed and scored, in the order candidates report`);
+    expect(t).toContain(`is ${mock.totalTime / 60} minutes and ${mock.questionsCount} questions, timed and scored, in the order CodeSignal describes and a Capital One candidate reports`);
     expect(t).toContain(`${part1.length} multiple choice on one table in ${mins(part1)} minutes, ${part2.length} written SQL task in ${mins(part2)}, then ${part3.length} multiple choice over four tables in ${mins(part3)}`);
     expect(t).toContain(`${part1[0].timeLimit / 60} minutes a multiple-choice question in the first part and ${part3[0].timeLimit / 60} in the last`);
     expect(t).not.toMatch(/close to the reported screen, not a copy/);
