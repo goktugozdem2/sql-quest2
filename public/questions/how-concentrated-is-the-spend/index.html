@@ -45,7 +45,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 <p><code>COUNT(*) OVER ()</code> — a window with an empty OVER — gives you the number of accounts on every row of the same pass that ranks them. Integer division by 10 is then the decile boundary, and a <code>CASE</code> turns the rank into a segment label you can group by.</p>
 <p>Build it in two CTEs: spend per account, then rank plus the row count. Return <strong>segment</strong> (<code>'top_10_pct'</code> or <code>'other_90_pct'</code>), <strong>accounts</strong>, <strong>segment_spend</strong> (rounded to 2 decimals), <strong>pct_of_total_spend</strong> (100.0 × the segment ÷ the ledger's total spend, rounded to 2 decimals) and <strong>avg_spend_per_account</strong> (rounded to 2 decimals). Two rows. Order by segment ascending.</p>
 <p>Rank with <code>ORDER BY spend DESC, account_id ASC</code>. Without the tiebreaker two accounts on identical spend could land either side of the boundary and the answer would move between runs.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=299&amp;src=question-how-concentrated-is-the-spend" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=299&amp;src=question-how-concentrated-is-the-spend" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect".</p>
 
   <h2 class="fd">Schema</h2>

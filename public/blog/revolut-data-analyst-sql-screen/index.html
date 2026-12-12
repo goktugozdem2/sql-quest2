@@ -92,7 +92,7 @@
     <div style="width:32px;height:32px;border-radius:8px;background:#7c3aed;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
     <span class="fd" style="font-size:18px;font-weight:800;">SQL Quest</span>
   </a>
-  <a data-track="cta_blog" href="/app/?company=Revolut&amp;goal=interview&amp;src=blog-revolut" class="bp">Practice Free →</a>
+  <a data-track="cta_blog" href="/app/?company=Revolut&amp;goal=interview&amp;src=blog-revolut" rel="nofollow" class="bp">Practice Free →</a>
 </div></nav>
 
 <article class="article">
@@ -106,7 +106,7 @@
     <span>Interview Prep</span>
   </div>
   <!-- blog-practice:start -->
-  <p style="margin:18px 0 26px;padding:14px 18px;border:1px solid rgba(124,58,237,.3);border-radius:12px;background:rgba(124,58,237,.07);font-size:15px;line-height:1.7;">Skip ahead to practice: <a href="/app/?company=Revolut&amp;goal=interview&amp;src=blog-revolut" data-track="cta_blog_practice" style="color:#c084fc;font-weight:700;">solve Revolut question 1 in the browser, free →</a> · or <a href="/sql-interview-readiness-test/?company=revolut" data-track="cta_blog_readiness" style="color:#c084fc;font-weight:700;">check your readiness for Revolut</a> (10 questions, no signup). Ready for the clock? <a href="/app/?interview=revolut-analytics-screen&amp;src=revolut-blog" data-track="cta_blog_mock" style="color:#c084fc;font-weight:700;">Take the 60-minute timed mock · Pro →</a></p>
+  <p style="margin:18px 0 26px;padding:14px 18px;border:1px solid rgba(124,58,237,.3);border-radius:12px;background:rgba(124,58,237,.07);font-size:15px;line-height:1.7;">Skip ahead to practice: <a href="/app/?company=Revolut&amp;goal=interview&amp;src=blog-revolut" rel="nofollow" data-track="cta_blog_practice" style="color:#c084fc;font-weight:700;">solve Revolut question 1 in the browser, free →</a> · or <a href="/sql-interview-readiness-test/?company=revolut" data-track="cta_blog_readiness" style="color:#c084fc;font-weight:700;">check your readiness for Revolut</a> (10 questions, no signup). Ready for the clock? <a href="/app/?interview=revolut-analytics-screen&amp;src=revolut-blog" rel="nofollow" data-track="cta_blog_mock" style="color:#c084fc;font-weight:700;">Take the 60-minute timed mock · Pro →</a></p>
   <!-- blog-practice:end -->
 
   <p class="intro">Revolut does not publish the format of its data analyst interviews. The best public description we found is one prep guide, interviewquery's "Revolut Data Analyst Interview Guide 2026", which says it is "synthesized from 27 candidate reports" stamped "Interviewed Q3 2026". It describes two rounds where SQL is the work: an online HackerRank screen and a live coding session. This page sets out what those reports say, word for word where it matters, and then works the traps those task shapes set on a synthetic neobank ledger, with every query run.</p>
@@ -138,7 +138,7 @@
   </table></div>
   <div class="callout"><p><strong>What this does not cover.</strong> The source describes these two SQL rounds; this page says nothing about any other stage of Revolut's process, and nothing about how often a topic comes up. We have no dated source for either.</p></div>
   <p>Read the tasks again and one thing stands out: almost every one is a question about <em>people</em> on a table of <em>events</em>. Monthly active users, the top 10% of users, a cohort, a funnel, a conversion rate. The table has one row per transaction; the answer has one row per user, or one number over users. The traps below all live in that gap between the grain of the table and the grain of the question.</p>
-  <p>Two of the named tasks, monthly active users with completed transactions and the top 10% of users by volume, are the written questions of our <a href="/app/?interview=revolut-analytics-screen&amp;src=revolut-blog" data-track="cta_blog_mock_inline">60-minute Revolut-style mock</a>, so this page does not solve them. The three traps below are different questions on the same data.</p>
+  <p>Two of the named tasks, monthly active users with completed transactions and the top 10% of users by volume, are the written questions of our <a href="/app/?interview=revolut-analytics-screen&amp;src=revolut-blog" rel="nofollow" data-track="cta_blog_mock_inline">60-minute Revolut-style mock</a>, so this page does not solve them. The three traps below are different questions on the same data.</p>
 
   <h2 id="schema">The ledger used below</h2>
   <p>A synthetic multi-currency consumer neobank, the same one SQL Quest's Revolut set and mock run on: 240 users in 12 countries, top-ups, and 3,433 transactions in 12 currencies, June 2025 to August 2026. It is a shape, not Revolut's data. It has users and transactions; it has no separate events or subscriptions table, so plan fees sit in <code>transactions</code> as <code>subscription_fee</code> rows.</p>
@@ -225,7 +225,7 @@
   <div class="cta-box">
     <h3 class="fd">Practice the Revolut set on the same ledger</h3>
     <p>The Revolut set runs on this neobank ledger and a card ledger, in the browser, with no signup. In the app's Revolut set the first 3 of the 12 written for its reported screen are free to try. A free account gets 10 free challenge solves, plus the lessons, warm-ups and the daily challenge. Pro opens the full Revolut set and the 60-minute timed mock.</p>
-    <a href="/app/?company=Revolut&amp;goal=interview&amp;src=blog-revolut" class="cta-main" data-track="cta_practice_revolut_end">Start with Revolut question 1: Card Spend by Category, August 2026 →</a>
+    <a href="/app/?company=Revolut&amp;goal=interview&amp;src=blog-revolut" rel="nofollow" class="cta-main" data-track="cta_practice_revolut_end">Start with Revolut question 1: Card Spend by Category, August 2026 →</a>
     <p style="margin:20px auto 0;font-size:13px"><a href="/revolut-sql-interview/" data-track="cta_topic_revolut_end">or open the full Revolut practice page →</a></p>
   </div>
 
@@ -272,7 +272,7 @@
 <p data-crosslink="related" style="max-width:760px;margin:32px auto;padding:0 20px;font-size:14px;line-height:1.8;color:#94a3b8;">Beyond one company's screen: <a href="/sql-interview-questions-data-analyst/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL interview questions for data analysts, by experience level</a>.</p>
 <!-- related-links:end -->
 <footer class="ft">
-  <p>© 2026 SQL Quest · <a href="/">Home</a> · <a href="/blog/">Blog</a> · <a data-track="cta_blog" href="/app/?company=Revolut&amp;goal=interview&amp;src=blog-revolut">Practice Free</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a></p>
+  <p>© 2026 SQL Quest · <a href="/">Home</a> · <a href="/blog/">Blog</a> · <a data-track="cta_blog" href="/app/?company=Revolut&amp;goal=interview&amp;src=blog-revolut" rel="nofollow">Practice Free</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a></p>
 <p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
   <script defer src="/track.js"></script>
 </body>

@@ -116,7 +116,8 @@ describe('no policy page carries the pre-quota tier or an unlimited claim', () =
   for (const p of POLICY) {
     it(p, () => {
       const t = text(read(p));
-      expect(t, `${p}: "unlimited"`).not.toMatch(/\bunlimited\b/i);
+      // The one allowed use is the denial itself ("is not unlimited on any plan").
+      expect(t.replace(/\bis not unlimited on any plan\b/gi, ''), `${p}: "unlimited"`).not.toMatch(/\bunlimited\b/i);
       expect(t, `${p}: the pre-quota free tier`).not.toMatch(/access to Easy and Medium challenges/i);
       expect(t, `${p}: "one mock interview"`).not.toMatch(/\bone mock interview\b/i);
     });

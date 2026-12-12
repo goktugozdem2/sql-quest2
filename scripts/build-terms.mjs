@@ -101,9 +101,9 @@ export function renderTierBlock({
 } = {}) {
   const free = [];
   if (quotaOn) {
-    free.push(`Available with or without an account. It includes ${FREE_SOLVE_QUOTA} free challenge solves — any Easy or Medium challenge, or a Hard preview. After that, the challenges you have not solved are part of Pro, and every challenge you have solved stays open.`);
+    free.push(`Available with or without an account, and no card is needed. It includes ${FREE_SOLVE_QUOTA} free challenge solves — any Easy or Medium challenge, or a Hard preview. After that, the challenges you have not solved are part of Pro, and every challenge you have solved stays open.`);
   } else {
-    free.push('Available with or without an account. It includes every Easy and Medium challenge and the Hard previews.');
+    free.push('Available with or without an account, and no card is needed. It includes every Easy and Medium challenge and the Hard previews.');
   }
   free.push('The lessons, the warm-ups, the daily challenge at Easy, the Coach and the Skillmap stay free.');
   if (setGateOn && setCompanies.length) {
@@ -117,9 +117,9 @@ export function renderTierBlock({
   ];
   if (mockParts.length) free.push(`Free mock interviews: ${list(mockParts)}.`);
   free.push(`The first ${THIRTY_DAY_FREE_LIMIT} days of the 30-Day Challenge are free.`);
-  free.push('The AI tutor\'s daily limits are below. Free tier access may be modified at our discretion.');
+  free.push('The AI tutor\'s daily limits are below. We sometimes test a different free tier with a share of new visitors, and free tier access may be modified at our discretion.');
 
-  const ai = `The AI tutor has a daily limit on every plan, reset at midnight UTC: ${limits.guest} calls a day without an account, ${limits.free} a day on a free account, ${limits.monthly} a day on Pro Monthly and ${limits.annual} a day on Pro Annual (Lifetime plans: ${limits.lifetime} a day). The app shows how many calls you have left today.`;
+  const ai = `The AI tutor has a daily limit on every plan, reset at midnight UTC: ${limits.guest} calls a day without an account, ${limits.free} a day on a free account, ${limits.monthly} a day on Pro Monthly and ${limits.annual} a day on Pro Annual (Lifetime plans: ${limits.lifetime} a day). The app shows how many calls you have left today. The AI tutor is not unlimited on any plan.`;
 
   return wrap('terms-tiers', [
     `<p><strong>Free Tier:</strong> ${esc(free.join(' '))}</p>`,
