@@ -8,25 +8,27 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-11, scheduled run). Day 31.
+### Today (G0, 2026-12-12, scheduled run). Day 32.
 
-**The 12-10 annual trial converted ($99), but its payer had tried to
-cancel.** They pressed Cancel a minute after starting, met the portal's
-emailed-code login, and heard nothing from us (#664, #665).
-- The raw count is 4. The honest count is 3 kept + 1 at risk.
-- G0 does not call the checkpoint met until that person chooses to stay.
-- The fix (trial emails, one-click cancel) is merged, not deployed. The
-  two 12-12 trials charge today.
-- No B2 day-30 row yet. E1 has been silent five days.
+**B2's day-30 row is in (#673):**
+- **4 payers / 30 d: 3 kept + 1 at risk.** 3 are first-ever.
+- 90 six-solvers.
+- 7 subscribers, $95.83 MRR.
+- The reset rule does not fire. The checkpoint (4) is met on the raw count.
+  G0 holds 3 until the at-risk payer chooses to stay.
+- Next checkpoint: 01-09, 6.
+
+Today a second inactive annual trial charges $99 (13:00 UTC): the dispute
+case. The deploys and the Snowflake cancellation cannot be read from main.
 
 | | Value | As of | Source |
 |---|---|---|---|
-| Payers / 30 d | **3 kept + 1 at risk** (the 12-10 annual) | 2026-12-10 | D2 W50 #591; #664 text |
-| Six-solvers / 30 d | **86 of 261** | 2026-12-06 | D2 W50 #591 |
-| Active paying subscribers | 6 + the 12-10 annual (one asked to cancel; one at risk) | 2026-12-10 | D2 W50, E1, #664 |
-| Trials in flight | 2: annual and monthly to 12-12 | 2026-12-06 | E1 |
-| Days left | **59** (day 31 of 90) | | |
-| Checkpoint 12-10 (4) | **not met in substance**: 4 raw, 1 of them tried to cancel | | G0 call, pending B2 |
+| Payers / 30 d | **4** (3 kept + 1 at risk; 3 first-ever) | 2026-12-10 | B2 day-30 #673 |
+| Six-solvers / 30 d | **90 of 283** | 2026-12-10 | B2 day-30 #673 |
+| Active paying subscribers | 7, $95.83 MRR | 2026-12-10 | B2 day-30 #673 |
+| Trials in flight | 3: annual 12-12 13:00 (inactive), monthly 12-12 23:09 (active), monthly 12-17 20:54 | 2026-12-11 | E1 |
+| Days left | **58** (day 32 of 90) | | |
+| Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
 
@@ -211,6 +213,10 @@ a read date. G0 closes a bet only on its read.
   cancel and could not. A target met that way is a refund risk, not
   progress. The cancel and trial-email fixes landed the same evening. They
   only help once deployed, and the next two trials charge today.
+- **2026-12-12.** Day 30 read: 4 raw, 3 kept, the reset rule silent. Two of
+  the trials converting this week belong to people who never came back after
+  day 1. That is money we may have to give back, and the first lever this
+  week is honesty with those two, not acquisition.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -239,6 +245,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-09 | 3 | 86 (12-06) | money: the 12-10 charge; volume: firstRunBannerRun 12-11 | 3 | 1 of 2 readable done (activation row) | `2026-12-10.md` |
 | 2026-12-10 | 3 | 86 (12-06) | money: the 14:32 charge; L2: the $19 dev.to line | 4 | 0 of 2 readable (E1 silent, cancel unreadable) | `2026-12-11.md` |
 | 2026-12-11 | 3 kept + 1 at risk | 86 (12-06) | money: refund offer, deploy before the 12-12 charges | 4 | 0 of 4 (B2 row missing; 3 unreadable) | `2026-12-12.md` |
+| 2026-12-12 | 4 (3 kept + 1 at risk) | 90 (12-10) | money: refund offers to two inactive annuals; deploys | 5 | 1 of 4 (B2 row done) | `2026-12-13.md` |
 
 ## Weekly
 
