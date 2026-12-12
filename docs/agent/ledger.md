@@ -8777,3 +8777,64 @@ that needs its own path — the current rule is written down in the handler.
   ship together; a move cannot be split between them. The free mock and the
   readiness test were already linked elsewhere; the new `src` values let the
   first screen's and the plan's clicks be read apart from the hero button.
+
+### every parameterised app link is rel="nofollow": Bing stops collecting the app's query strings (2026-12-12)
+
+- **What shipped:** a build step (`scripts/app-links-nofollow.mjs`) puts
+  `rel="nofollow"` on every static-page link to `/app/?…` (2,400+ links,
+  about 1,430 distinct URLs, all one noindex shell). The bare `/app/` link
+  is unchanged. Read: `docs/reads/bing-drop-2026-12-12.md`.
+- **Metric:** `bing_blocked_urls` and `bing_weekly_clicks`
+  (`docs/agent/metrics.md`); beside them `in_index − blocked_by_robots` from
+  `bing_crawl_daily`, the count of real pages Bing holds.
+- **Baseline:** `blocked_by_robots` 802 and `in_index` 819 on 12-10 (17 real
+  pages by the difference); 17–35 clicks a week; blocked falling about 3 a
+  day since 11-25.
+- **Target:** by 2027-01-09, `blocked_by_robots` under 700 and the
+  difference at 60 or more.
+- **Read:** 2027-01-09 (C1's Monday read after it).
+- **Falsification, written first:** blocked still above 760 and the
+  difference under 30 on 01-09 with no Block-URLs action taken → nofollow
+  alone does nothing measurable; the remaining lever is the founder's block
+  in Bing Webmaster Tools, and no further code is spent on this. If the
+  founder does block the directory, the read is of that action and this
+  step is only what keeps the count from refilling.
+- **Not a recovery claim:** this stops new parameter URLs being collected.
+  Whether Bing restores rank once they clear is unknown.
+- **Guardrail:** Google clicks (`gsc_page_clicks`, site) do not fall more
+  than 20% week on week after the deploy; Googlebot was already disallowed
+  from `/app/?`, so no change is expected.
+### 133 Easy and Medium question pages show their reference solution (founder's Go, 2026-12-12)
+
+- **What shipped:** a folded "Solution" section on 133 of the 343
+  `/questions/<slug>/` pages, and a title and description that say the page
+  has one. The set is the one `/sql-exercises/` may already show
+  (`publishProblems`): Easy or Medium, a core challenge on a classic dataset;
+  never a Hard, a sector challenge, the Revolut set, a signed archetype's
+  company set, a mock interview's answer or a state-graded challenge. The
+  other 210 pages are unchanged.
+- **Why:** Google, 28 days to 2026-12-10: 323 of 336 inspected question
+  pages indexed, and the pages are shown for the question itself, asked by
+  people who want the answer. The page had none.
+- **Metric:** `gsc_page_clicks` summed over the 133 pages (the `[date, page]`
+  slice), with the other question pages as the control; guardrail
+  `question_page_door` (clicks on `cta_question_solve` +
+  `cta_question_solution_run` per landing person).
+- **Baseline (2026-11-13 → 12-10):** the 133 pages — 113 shown, 2,358
+  impressions, 10 clicks (0.42%), position 12.6. The other question pages —
+  148 shown, 2,489 impressions, 28 clicks, position 15.4.
+- **Target:** in the 28 days from the 7th day after the deploy, the 133 pages
+  reach at least 30 clicks and 3,500 impressions.
+- **Read:** 2027-01-16 (moves with the deploy date; GSC lags two days).
+- **Falsification, written first:** under 20 clicks on the 133 while the
+  control's clicks stay within ±50% of 28 → FLAT, the answer on the page did
+  not move Google and no more solutions are published. Clicks up but
+  app clicks per landing person under half the pre-change rate at ≥ 40
+  landing people → the page now ends the visit; fold the solution behind the
+  editor link instead. A control that also triples → a site-wide move, read
+  the difference only.
+- **Confound, stated:** the solution, the hint (now shown on these pages
+  even where it spells out the query) and the snippet ship together. The
+  2026-11-13 snippet claim reads on 12-15, before this can reach Google's
+  data; after that date its series is broken for these 133 pages.
+- **Not touched:** Bing still gets `noindex, follow` on every question page.

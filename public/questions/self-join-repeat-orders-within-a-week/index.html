@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>Find every pair of orders where the <strong>same customer placed another order within 1–7 days</strong>. The 'next' order shares a customer but is on a strictly later date no more than a week away — classic short-window repeat-purchase detection used at Meta and Amazon for engagement analytics.</p>
 <p>Show <strong>customer_id</strong>, <strong>first_order_date</strong>, <strong>next_order_date</strong>, <strong>first_order_product</strong>, <strong>next_order_product</strong>. Order by customer_id, then first_order_date.</p>
 <p>The pattern: self-join the <strong>orders</strong> table with two aliases. The join condition pins customer_id and constrains the day-gap to BETWEEN 1 AND 7 using <code>julianday()</code> arithmetic. CAST to INT to ignore the sub-day fractional component you'd get if order_date ever had a time portion.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=83&amp;src=question-self-join-repeat-orders-within-a-week" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=83&amp;src=question-self-join-repeat-orders-within-a-week" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect".</p>
 
   <h2 class="fd">Schema</h2>
