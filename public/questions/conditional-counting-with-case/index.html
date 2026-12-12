@@ -42,7 +42,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <h1 class="fd">Conditional Counting with CASE</h1>
   <div class="meta"><span class="tag medium">Medium</span><span class="tag">Free</span><span class="tag">Querying Basics</span><span class="tag">Conditional Logic</span><span class="tag">Aggregation &amp; Grouping</span></div>
   <div class="prob"><p>For each movie genre, count how many movies are <strong>hits</strong> (revenue &gt; $100M), <strong>moderate</strong> ($10M-$100M), and <strong>flops</strong> (&lt; $10M). Show <strong>genre</strong>, <strong>hits</strong>, <strong>moderate</strong>, <strong>flops</strong>, and <strong>total</strong> (excluding NULL revenue). Sort by hits descending. This CASE-inside-SUM pattern is the foundation of pivot tables in SQL.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=113&amp;src=question-conditional-counting-with-case" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=113&amp;src=question-conditional-counting-with-case" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -65,7 +65,7 @@ FROM movies
 WHERE revenue_millions IS NOT NULL
 GROUP BY genre
 ORDER BY hits DESC;</code></pre>
-    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=113&amp;src=question-conditional-counting-with-case" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=113&amp;src=question-conditional-counting-with-case" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
   </details>
 
   <h2 class="fd">Concepts</h2>

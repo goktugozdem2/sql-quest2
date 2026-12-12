@@ -15,6 +15,7 @@ import path from 'node:path';
 import { URLSearchParams } from 'node:url';
 import { loadQuestionBank } from '../scripts/question-slugs.mjs';
 import { renderTool, firstQuestionFor } from '../scripts/build-sql-tools.mjs';
+import { withoutNofollow } from '../scripts/app-links-nofollow.mjs'; // built pages carry rel="nofollow" on app links
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const bank = new Map(loadQuestionBank().bank.map(c => [c.id, c]));
@@ -43,7 +44,7 @@ describe('first-question links on the two pages C8 named (2026-12-02)', () => {
       const rel = path.relative(ROOT, file);
       it(`${rel} links to a named Easy question with challenge= and src=${slug}`, () => {
         if (!fs.existsSync(file)) throw new Error(`${rel} missing — run npm run build`);
-        const html = fs.readFileSync(file, 'utf8');
+        const html = withoutNofollow(fs.readFileSync(file, 'utf8'));
         const m = html.match(LINK_RE);
         expect(m, `${rel}: no cta_first_question link`).not.toBeNull();
         const [, href, text, difficulty] = m;

@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>Comp benchmarking classic. Find every employee whose salary is <strong>higher than the average salary of their own department</strong> — not the company-wide average. The same dollar figure can be &quot;above average&quot; in one department and &quot;below average&quot; in another, which is exactly the point of the comparison.</p>
 <p>Show <strong>name</strong>, <strong>department</strong>, <strong>salary</strong>, <strong>dept_avg</strong> (rounded to nearest dollar). Order by salary descending, then name ascending.</p>
 <p>This is a <strong>correlated subquery</strong>: the inner query references the outer table's department, so it has to be re-evaluated for every row. Beginners try to write <code>WHERE salary &gt; AVG(salary)</code> directly — that fails because AVG is an aggregate that needs a GROUP BY scope. The fix is to push the AVG into a subquery that filters to the same department as the outer row.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=131&amp;src=question-above-department-average-earners" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=131&amp;src=question-above-department-average-earners" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -75,7 +75,7 @@ WHERE e1.salary &gt; (
   WHERE e2.department = e1.department
 )
 ORDER BY e1.salary DESC, e1.name ASC;</code></pre>
-    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=131&amp;src=question-above-department-average-earners" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=131&amp;src=question-above-department-average-earners" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
   </details>
 
   <h2 class="fd">Concepts</h2>

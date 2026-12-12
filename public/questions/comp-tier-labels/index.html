@@ -45,7 +45,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 <p>- <strong>'Top Tier'</strong> — salary &gt;= 100000<br>- <strong>'Senior'</strong> — salary 70000–99999<br>- <strong>'Mid Tier'</strong> — salary 40000–69999<br>- <strong>'Junior'</strong> — salary &lt; 40000</p>
 <p>Show <strong>name</strong>, <strong>salary</strong>, <strong>comp_tier</strong>. Sort by salary descending, then name ascending.</p>
 <p>The trap here is purely typographical: SQL doesn't care if you write <code>'top tier'</code> or <code>'TopTier'</code> — your query runs fine — but the expected output uses one specific casing, and a row-by-row comparison fails on the first character that doesn't match.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=127&amp;src=question-comp-tier-labels" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=127&amp;src=question-comp-tier-labels" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -64,7 +64,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   CASE WHEN salary &gt;= 100000 THEN 'Top Tier' WHEN salary &gt;= 70000 THEN 'Senior' WHEN salary &gt;= 40000 THEN 'Mid Tier' ELSE 'Junior' END AS comp_tier
 FROM employees
 ORDER BY salary DESC, name ASC;</code></pre>
-    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=127&amp;src=question-comp-tier-labels" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=127&amp;src=question-comp-tier-labels" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
   </details>
 
   <h2 class="fd">Concepts</h2>

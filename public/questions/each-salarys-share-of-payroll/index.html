@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>Finance is building a payroll breakdown and needs <strong>what percentage of the total payroll each employee accounts for</strong>.</p>
 <p>Show <strong>name</strong>, <strong>salary</strong>, and <strong>pct_of_payroll</strong> (the employee's salary as a percentage of the sum of all salaries, rounded to 2 decimals). Order by salary descending, then name.</p>
 <p>The new idea: a window function is just a value, so you can use it <strong>inside an expression</strong>. <code>salary * 100.0 / SUM(salary) OVER ()</code> divides each row by the whole-table total. Use <code>100.0</code> and not <code>100</code> — integer division would floor every result to 0. This &quot;% of total&quot; shape is behind almost every revenue-share report you'll ever write.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=169&amp;src=question-each-salarys-share-of-payroll" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=169&amp;src=question-each-salarys-share-of-payroll" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -63,7 +63,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   ROUND(salary * 100.0 / SUM(salary) OVER (), 2) AS pct_of_payroll
 FROM employees
 ORDER BY salary DESC, name;</code></pre>
-    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=169&amp;src=question-each-salarys-share-of-payroll" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=169&amp;src=question-each-salarys-share-of-payroll" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
   </details>
 
   <h2 class="fd">Concepts</h2>

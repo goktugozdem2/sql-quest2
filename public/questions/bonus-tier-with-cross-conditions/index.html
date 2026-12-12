@@ -45,7 +45,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 <p>1. <strong>'Probation'</strong> — performance_rating IS NULL<br>2. <strong>'Stretch Bonus'</strong> — performance_rating &gt;= 4.5 AND salary &lt; 80000 (rewarding rising stars who are still on lower comp)<br>3. <strong>'Standard Bonus'</strong> — performance_rating &gt;= 3.5 (regardless of salary)<br>4. <strong>'Watch List'</strong> — performance_rating &lt; 3.0<br>5. <strong>'No Bonus'</strong> — everyone else</p>
 <p>Show <strong>name</strong>, <strong>department</strong>, <strong>performance_rating</strong>, <strong>salary</strong>, <strong>bonus_tier</strong>. Order by performance_rating descending (NULLs last), then name ascending.</p>
 <p>The trap: branch order matters. If 'Standard Bonus' (&gt;= 3.5) comes before 'Stretch Bonus' (&gt;= 4.5 AND salary &lt; 80000), every high performer below 80k gets caught by Standard first and the Stretch logic never runs. Also: NULL performance fails every numeric comparison silently — handle it explicitly with the IS NULL branch first, otherwise those rows wrongly fall through to 'No Bonus'.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=129&amp;src=question-bonus-tier-with-cross-conditions" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=129&amp;src=question-bonus-tier-with-cross-conditions" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -66,7 +66,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   CASE WHEN performance_rating IS NULL THEN 'Probation' WHEN performance_rating &gt;= 4.5 AND salary &lt; 80000 THEN 'Stretch Bonus' WHEN performance_rating &gt;= 3.5 THEN 'Standard Bonus' WHEN performance_rating &lt; 3.0 THEN 'Watch List' ELSE 'No Bonus' END AS bonus_tier
 FROM employees
 ORDER BY performance_rating DESC, name ASC;</code></pre>
-    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=129&amp;src=question-bonus-tier-with-cross-conditions" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=129&amp;src=question-bonus-tier-with-cross-conditions" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
   </details>
 
   <h2 class="fd">Concepts</h2>

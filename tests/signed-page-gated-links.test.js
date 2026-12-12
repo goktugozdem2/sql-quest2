@@ -32,9 +32,11 @@ import { followupsBlock, FOLLOWUPS, signedLinkSentence } from '../scripts/compan
 import { COMMITTED_ARCHETYPES, committedFlag } from '../scripts/committed-archetypes.mjs';
 import { SIGNED_INTERVIEW_ARCHETYPES, liveArchetypes, archetypeForCompany } from '../src/data/interview-archetypes.js';
 import { companySetFreeIds } from '../src/utils/free-tier-boundary.js';
+import { withoutNofollow } from '../scripts/app-links-nofollow.mjs';
 
 const here = rel => fileURLToPath(new URL(rel, import.meta.url));
-const read = rel => readFileSync(here(rel), 'utf8');
+// built pages carry rel="nofollow" on app links (scripts/app-links-nofollow.mjs); read them as the generators wrote them
+const read = rel => withoutNofollow(readFileSync(here(rel), 'utf8'));
 const bank = loadBank();
 const GATE_ON = committedFlag('companySetGate');
 const ALL_LIVE = liveArchetypes(() => true);

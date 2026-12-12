@@ -43,7 +43,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="meta"><span class="tag easy">Easy</span><span class="tag">Free</span><span class="tag">Querying Basics</span><span class="tag">Aggregation &amp; Grouping</span></div>
   <div class="prob"><p><strong>The first question on every card-analytics screen: how much does each cardholder spend per month?</strong> The ledger stores one row per transaction with an ISO timestamp in <code>txn_at</code>. Bucket it by calendar month with <code>strftime('%Y-%m', txn_at)</code> and sum the amounts.</p>
 <p>Return <strong>account_id</strong>, <strong>month</strong> (formatted <code>YYYY-MM</code>), and <strong>monthly_spend</strong> (SUM of amount, rounded to 2 decimals). One row per account per month. Order by account_id ascending, then month ascending.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=275&amp;src=question-monthly-spend-per-account" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=275&amp;src=question-monthly-spend-per-account" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>

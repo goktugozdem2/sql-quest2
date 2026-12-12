@@ -42,7 +42,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <h1 class="fd">EXISTS vs IN: Departments with Top Performers</h1>
   <div class="meta"><span class="tag medium">Medium</span><span class="tag">Free</span><span class="tag">Querying Basics</span><span class="tag">Subqueries &amp; CTEs</span><span class="tag">Aggregation &amp; Grouping</span></div>
   <div class="prob"><p>Google's performance review system flags departments that have <strong>at least one top performer</strong> (performance_rating &gt;= 4.5) for leadership bench-strength reports. Write it with <strong>EXISTS</strong> (correlated subquery). Show <strong>department</strong> and <strong>dept_avg_rating</strong> (average performance_rating, 2 dec). Sort by dept_avg_rating DESC. EXISTS vs IN is a Google-favorite interview because of the optimizer question underneath: EXISTS short-circuits on first match (fast when your subquery is big), while IN materializes the entire subquery set. At Google's scale, getting this right is the difference between a query that runs in 2 seconds vs 2 minutes on a billion-row table.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=35&amp;src=question-exists-vs-in-departments-with-top-performers" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=35&amp;src=question-exists-vs-in-departments-with-top-performers" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -67,7 +67,7 @@ WHERE EXISTS (
 )
 GROUP BY e1.department
 ORDER BY dept_avg_rating DESC;</code></pre>
-    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=35&amp;src=question-exists-vs-in-departments-with-top-performers" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=35&amp;src=question-exists-vs-in-departments-with-top-performers" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
   </details>
 
   <h2 class="fd">Concepts</h2>

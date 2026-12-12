@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>A board prep deck wants a one-slide answer: <strong>the five highest-paid employees in the company</strong>, with their department.</p>
 <p>Show <strong>name</strong>, <strong>department</strong>, <strong>salary</strong>. Order by salary descending. Limit 5.</p>
 <p><code>ORDER BY ... DESC LIMIT N</code> is the simplest top-N pattern in SQL. It returns *some* row when there's a salary tie at the boundary — the engine picks arbitrarily. If you need deterministic results across ties, add a second sort key (like <code>ORDER BY salary DESC, name ASC</code>). For &quot;top N with ties included&quot;, you need window functions (RANK or DENSE_RANK), which is an intermediate-level pattern.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=145&amp;src=question-top-5-earners" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=145&amp;src=question-top-5-earners" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -64,7 +64,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 FROM employees
 ORDER BY salary DESC
 LIMIT 5;</code></pre>
-    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=145&amp;src=question-top-5-earners" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=145&amp;src=question-top-5-earners" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
   </details>
 
   <h2 class="fd">Concepts</h2>

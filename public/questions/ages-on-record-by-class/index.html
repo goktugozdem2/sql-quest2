@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>A researcher wants to study survival by age, but the passenger list is missing many ages. Before trusting any average, they want to know <strong>how many ages are on record in each class, and how many are missing</strong>.</p>
 <p>Show <strong>exactly these 4 columns, in this order</strong>: <code>pclass</code>, <code>passengers</code> (everyone in that class), <code>age_recorded</code> (passengers whose <code>age</code> is filled in) and <code>age_missing</code> (passengers whose <code>age</code> is empty). Order by <code>pclass</code>.</p>
 <p><code>passengers</code> must count everyone, including the people with no age. The two other columns must add up to it.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=324&amp;src=question-ages-on-record-by-class" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=324&amp;src=question-ages-on-record-by-class" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -65,7 +65,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 FROM passengers
 GROUP BY pclass
 ORDER BY pclass;</code></pre>
-    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=324&amp;src=question-ages-on-record-by-class" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=324&amp;src=question-ages-on-record-by-class" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
   </details>
 
   <h2 class="fd">Concepts</h2>

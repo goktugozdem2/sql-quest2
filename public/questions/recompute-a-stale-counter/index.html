@@ -45,7 +45,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 <p>Recompute it: set each customer's <strong>total_orders</strong> to their real number of rows in <code>orders</code>. Then show <strong>customer_id</strong>, <strong>name</strong>, <strong>total_orders</strong> for the top 8, ordered by total_orders descending, then customer_id.</p>
 <p>The new idea is a <strong>correlated subquery inside SET</strong>: <code>(SELECT COUNT(*) FROM orders o WHERE o.customer_id = customers.customer_id)</code> runs once per customer row, and the reference to the outer <code>customers.customer_id</code> is what correlates it.</p>
 <p>Watch what happens to customers with no orders at all — <code>COUNT(*)</code> over zero matching rows returns 0, not NULL, so they correctly land on 0. That is a happy accident of <code>COUNT</code>; had you used <code>SUM</code>, those rows would have gone NULL and quietly broken the column.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=185&amp;src=question-recompute-a-stale-counter" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=185&amp;src=question-recompute-a-stale-counter" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -61,7 +61,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
     <summary style="cursor:pointer;font-size:15px;font-weight:700;color:#e2e8f0;" data-track="question_solution_opened">Show the reference solution</summary>
     <pre style="overflow-x:auto;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre;"><code style="color:inherit;font-size:inherit;">UPDATE customers SET total_orders = (SELECT COUNT(*) FROM orders o WHERE o.customer_id = customers.customer_id);
 SELECT customer_id, name, total_orders FROM customers ORDER BY total_orders DESC, customer_id LIMIT 8;</code></pre>
-    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=185&amp;src=question-recompute-a-stale-counter" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=185&amp;src=question-recompute-a-stale-counter" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
   </details>
 
   <h2 class="fd">Concepts</h2>

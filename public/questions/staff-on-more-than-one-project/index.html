@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p><strong>assignments</strong> links <strong>staff</strong> to projects: one row per person, project and role. A person can sit on several projects and a project holds several people. Resourcing wants everyone spread across <strong>more than one project</strong>.</p>
 <p>Show <strong>exactly these 3 columns</strong>: <code>staff_id</code>, <code>full_name</code> and <code>project_count</code> (how many different projects they are on, active or not). Order by <code>project_count</code> from most to fewest, then by <code>staff_id</code>.</p>
 <p>A person can hold two roles on the same project; that is still one project.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=373&amp;src=question-staff-on-more-than-one-project" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=373&amp;src=question-staff-on-more-than-one-project" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -67,7 +67,7 @@ JOIN assignments a ON a.staff_id = s.staff_id
 GROUP BY s.staff_id, s.full_name
 HAVING COUNT(DISTINCT a.project_id) &gt; 1
 ORDER BY project_count DESC, s.staff_id;</code></pre>
-    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=373&amp;src=question-staff-on-more-than-one-project" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=373&amp;src=question-staff-on-more-than-one-project" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
   </details>
 
   <h2 class="fd">Concepts</h2>

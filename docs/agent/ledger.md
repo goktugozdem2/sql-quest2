@@ -8746,6 +8746,32 @@ that needs its own path — the current rule is written down in the handler.
   readiness test were already linked elsewhere; the new `src` values let the
   first screen's and the plan's clicks be read apart from the hero button.
 
+### every parameterised app link is rel="nofollow": Bing stops collecting the app's query strings (2026-12-12)
+
+- **What shipped:** a build step (`scripts/app-links-nofollow.mjs`) puts
+  `rel="nofollow"` on every static-page link to `/app/?…` (2,400+ links,
+  about 1,430 distinct URLs, all one noindex shell). The bare `/app/` link
+  is unchanged. Read: `docs/reads/bing-drop-2026-12-12.md`.
+- **Metric:** `bing_blocked_urls` and `bing_weekly_clicks`
+  (`docs/agent/metrics.md`); beside them `in_index − blocked_by_robots` from
+  `bing_crawl_daily`, the count of real pages Bing holds.
+- **Baseline:** `blocked_by_robots` 802 and `in_index` 819 on 12-10 (17 real
+  pages by the difference); 17–35 clicks a week; blocked falling about 3 a
+  day since 11-25.
+- **Target:** by 2027-01-09, `blocked_by_robots` under 700 and the
+  difference at 60 or more.
+- **Read:** 2027-01-09 (C1's Monday read after it).
+- **Falsification, written first:** blocked still above 760 and the
+  difference under 30 on 01-09 with no Block-URLs action taken → nofollow
+  alone does nothing measurable; the remaining lever is the founder's block
+  in Bing Webmaster Tools, and no further code is spent on this. If the
+  founder does block the directory, the read is of that action and this
+  step is only what keeps the count from refilling.
+- **Not a recovery claim:** this stops new parameter URLs being collected.
+  Whether Bing restores rank once they clear is unknown.
+- **Guardrail:** Google clicks (`gsc_page_clicks`, site) do not fall more
+  than 20% week on week after the deploy; Googlebot was already disallowed
+  from `/app/?`, so no change is expected.
 ### 133 Easy and Medium question pages show their reference solution (founder's Go, 2026-12-12)
 
 - **What shipped:** a folded "Solution" section on 133 of the 343
