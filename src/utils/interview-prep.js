@@ -76,8 +76,9 @@ import { pickProMockId } from './free-tier-boundary.js';
 /**
  * How many challenges must exist on the target's own data shape.
  *
- * 8, from the mock rather than from a round number: the Capital One mock runs
- * 14 questions, 6 of them written SQL. A prep flow that hands someone fewer
+ * 8, from the mock rather than from a round number: when the bar was set
+ * (2026-09-08) the Capital One mock ran 14 questions, 6 of them written SQL
+ * (15 since 2026-12-12, 1 written; the bar was not moved). A prep flow that hands someone fewer
  * challenges than the written half of the assessment has nothing to spread
  * across the days before it. Ten exist today (ids 275-284), so the bar has
  * two spare — and a company page that loses content below this line stops
