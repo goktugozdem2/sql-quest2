@@ -93,6 +93,11 @@ export const SNIPPET_PAGES = [
   // characters. Their wording is pinned in tests/tesla-apple-first-screen.test.js.
   { src: 'src/tesla-sql-interview.html', built: 'public/tesla-sql-interview/index.html' },
   { src: 'src/apple-sql-interview.html', built: 'public/apple-sql-interview/index.html' },
+  // 2026-12-12 (C1/C5): the interview hub, our best-converting door, ranks
+  // 19.6 for "sql interview preparation course" (63 impressions, 0 clicks),
+  // 24.6 for "sql interview prep guide", 41 for "… resources" (GSC, 90 days).
+  // Its words are pinned in tests/interview-hub-plan.test.js.
+  { src: 'src/sql-interview-prep.html', built: 'public/sql-interview-prep/index.html' },
 ];
 
 // "228 free", "300+ free", "(18 Free)", "first 10 solves", "10 free challenge
