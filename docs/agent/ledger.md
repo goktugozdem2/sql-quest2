@@ -8378,6 +8378,93 @@ that needs its own path — the current rule is written down in the handler.
   description ship together, so a move cannot be split between them; read
   the per-query slice to see which queries moved.
 
+### the Capital One guide answers its query family: CodeSignal's three parts, which role gets which test, the question shapes (C5 2026-12-12)
+
+- **Claimed** 2026-12-12 · **Live** on merge (static page, no flag, no gate,
+  no price) · **Read** 2027-01-23 (the window 2026-12-21 → 2027-01-19, after
+  Google has re-read the page), and again 2027-02-20 for the 56-day row.
+- **Change** `/blog/capital-one-codesignal-data-analyst-assessment/`, from
+  R1's dossier (`docs/reads/companies/capital-one.md`, 2026-12-02):
+  - Title (117 → 69 characters) "Capital One CodeSignal Data Analyst
+    Assessment: Format | SQLQuest.app"; H1, description and intro lead with
+    the same words, intro carries the "Code Signal" spelling and the
+    Data Analytics Assessment name. Blog index card follows. The format is
+    the candidates', "matching CodeSignal's own DAA": neither CodeSignal
+    document names Capital One, and the one report with the same order
+    names neither CodeSignal nor the DAA — both said on the page.
+  - Question 1 is #275, the Capital One page's own (was #276 here).
+  - First screen and format section: CodeSignal's DAA in three parts
+    (6 quiz → 1 SQL task → 8 quiz, vendor paper Aug 2021 + brief, neither
+    names Capital One), the one Capital One report of the same order
+    (PracHub, interview Oct 2025), statistics items, dialect, score; the old
+    "one or a few written SQL" hedge resolved; the themed 12-question test
+    (one report) named as such; what follows the screen (3 reports).
+  - New: "which role gets which test" (DA / DS — four Python tasks in 90
+    minutes, 3 reports — / BA — no SQL named, 3 reports), "what the
+    questions look like" (CodeSignal's own samples, paraphrased, never a
+    Capital One question or our mock's), one worked best-fit query on toy
+    VALUES data, and "how to practise" (the company page's `#start`, the
+    set with its free 3 from `COMPANY_SET_FREE_COUNT`, the mock said to be
+    Pro, statistics not covered). FAQ 5 → 8 (dialect, data science,
+    business analyst), JSON-LD equal to the visible FAQ; "in the screen's
+    proportion" and the FAQ's price figures gone.
+- **Why this one:** C5 menu item 1 (a money page with landings): this post
+  is Capital One's door (branch 3), and the founder's run brief names the
+  queries. The page is 12 days past the company-page change (#670), which
+  touched a different URL.
+- **Metric** `gsc_page_clicks` on
+  `https://sqlquest.app/blog/capital-one-codesignal-data-analyst-assessment/`
+  (page slice for clicks; the query × page slice for the two target
+  queries' positions); secondary `content_funnel`, page
+  `blog/capital-one-codesignal-data-analyst-assessment`.
+- **Baseline** Search Console, 90 days to 2026-12-12 (query → position,
+  impressions, clicks), as handed to this run in the orchestrator's brief
+  from the laptop's read of `gsc_daily` (the cloud run has no production
+  data and did not read it): "capital one codesignal" 8.6, 28, 1; "capital one
+  data analyst assessment" 6.7, 13, 1; "capital one data science assessment"
+  7.1, 24, 2; "capital one data analytics assessment" 5.6, 16, 0; "capital
+  one code signal assessment" 23.3, 21, 0; "capital one code signal" 9.6, 8,
+  0; "capital one codesignal questions" 6.5, 8, 0; "capital one codesignal
+  assessment" 8.2, 6, 0; "capital one coding assessment questions" 5.0, 6,
+  0; "codesignal data analytics assessment" 8.4, 5, 0. Page slice 28 days
+  to 2026-11-21: 658 impressions, 39 clicks, position 7.3 (R1 dossier). The
+  laptop adds the page slice for 28 days to 2026-12-10 before the read.
+- **Target** at the read: "capital one codesignal" and "capital one data
+  analyst assessment" at position ≤ 3.0 (impression-weighted, query × page
+  slice), and page clicks in the 28-day window ≥ the 28-day baseline the
+  laptop fills in (≥ 39 if it cannot).
+- **Falsification, written now:** both target queries still worse than 5.0
+  at ≥ 20 impressions each → copy and sections do not move rank on this
+  page; the next lever is links or the company page taking the
+  transactional half (C1), not more copy here. Page clicks down a third or
+  more at a similar position → the shorter title lost the click it had
+  (6.1% CTR in October); restore the "(Candidate Reports, 2021–2026)" tail
+  inside the 70-character cap. Under 20 impressions on a target query →
+  noise, read again 2027-02-20.
+- **Confound, stated:** title, H1, description, first screen, new sections
+  and FAQ ship together; read the per-query slice to see which queries
+  moved. The company page's #670 (12-11) and the Capital One first-screen
+  claim (#578) read the sibling URL in the same weeks.
+- **Review of #683 (REVISE, 2026-12-12), fixed on the branch:** the score
+  scale is the brief's and the help center's 200–600 (the 2021 paper says
+  600–850; dossier row corrected after a pdftotext re-read of both PDFs);
+  the business analyst count is 1 + 2 as the dossier has it; the data
+  science line quotes P1's "Python implementation of SQL manipulation" and
+  P8 is cited for the Power Day only; "every report" → "several reports";
+  the worked query says it runs in SQLite and PostgreSQL.
+- **Guard** `tests/capital-one-guide.test.js` (12 → 36 tests) and
+  `tests/snippet-length.test.js` (the page joins `SNIPPET_PAGES`, leaves the
+  over-cap list). Breaks caught: box S height 3 → 1 (worked query), a
+  JSON-LD answer drifting from the visible one, a source URL the dossier
+  does not list, "first 5 of the set", "in the screen's proportion", part 3
+  "9 quiz questions", the old 117-character title, a DS line claiming a SQL
+  task. After the review: the BA paragraph back at "Three … reports
+  describe … graph reading", and the dossier's BA sources cut to (A2) —
+  both fail the BA count test; first-screen question 1 back to #276; a mock
+  answer (66) in the format section and the mock's c1-m2 snippet in a code
+  block — both fail the mock guard; the old H1; the description crediting
+  CodeSignal with the report; the intro without "does not name the
+  platform".
 
 ### Tesla and Apple get the money pages' first screen and a snippet that fits the result (C5/C1 2026-12-12)
 
