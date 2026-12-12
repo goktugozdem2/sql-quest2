@@ -6,6 +6,11 @@
 // picks for a cold visitor (curriculum order, Hard locks, the company set
 // gate) — so the page never promises a question the app will not open; the
 // link itself is unchanged (no `?challenge=` until the 12-18 banner read).
+// Amended 2026-12-12 (founder: one first question per page): on a page with a
+// first screen, the hero names the first screen's "Start with" question
+// (pageFirstQuestion); where that is not the banner's pick the link carries
+// `challenge=<id>` so the button opens what it names. Pinned against the
+// first screen itself in tests/one-first-question.test.js.
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -13,7 +18,8 @@ import { loadQuestionBank } from '../scripts/question-slugs.mjs';
 import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
 import { buildCurriculumOrder } from '../src/utils/challenge-order.js';
 import { companyFirstQuestion, companyHeroCtaText } from '../src/utils/company-first-question.js';
-import { withHeroCta, HERO_NAMES_FIRST_QUESTION, COMPANY_SET_GATE_ON } from '../scripts/build-company-pages.mjs';
+import { withHeroCta, heroHref, facts, loadBank, HERO_NAMES_FIRST_QUESTION, COMPANY_SET_GATE_ON } from '../scripts/build-company-pages.mjs';
+import { pageFirstQuestion } from '../scripts/company-first-screen.mjs';
 import { COMMITTED_ARCHETYPES } from '../scripts/committed-archetypes.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -80,7 +86,7 @@ describe('the generator reads the app\'s own flag', () => {
 describe('every company page names its question 1', () => {
   const pages = fs.readdirSync(path.join(ROOT, 'src')).filter(f => /-sql-interview\.html$/.test(f));
 
-  it('each page but Capital One has exactly one cta_hero_primary, a /app/?company= link (no ?challenge=)', () => {
+  it('each page but Capital One has exactly one cta_hero_primary, a /app/?company= link (a challenge= only for a first screen\'s own question 1)', () => {
     expect(pages.length).toBeGreaterThanOrEqual(30);
     for (const f of pages) {
       const html = read(`src/${f}`);
@@ -91,17 +97,19 @@ describe('every company page names its question 1', () => {
       expect(n, f).toBe(1);
       const m = html.match(/<a href="([^"]*)" class="btn bp" data-track="cta_hero_primary">/);
       expect(m, f).not.toBeNull();
-      expect(m[1], f).toMatch(/^\/app\/\?company=[^"&]+&amp;(src=[a-z-]+-sql-interview&amp;)?goal=interview$/);
+      expect(m[1], f).toMatch(/^\/app\/\?company=[^"&]+&amp;(challenge=\d+&amp;)?(src=[a-z-]+-sql-interview&amp;)?goal=interview$/);
     }
   });
 
-  it('the named question exists in the bank and is the curriculum-first open one of the company\'s set', () => {
+  it('the named question exists in the bank, is the page\'s one first question, and the link opens it', () => {
+    const built = loadBank();
     for (const f of pages) {
       if (f === 'capital-one-sql-interview.html') continue;
       const html = read(`src/${f}`);
-      const m = html.match(/<a href="\/app\/\?company=([^"&]+)[^"]*" class="btn bp" data-track="cta_hero_primary">([^<]*)<\/a>/);
+      const m = html.match(/<a href="\/app\/\?company=([^"&]+)([^"]*)" class="btn bp" data-track="cta_hero_primary">([^<]*)<\/a>/);
       const company = decodeURIComponent(m[1]);
-      const text = unesc(m[2]);
+      const text = unesc(m[3]);
+      const linked = (m[2].match(/&amp;challenge=(\d+)/) || [])[1];
       const named = text.match(/^Solve (.+?) question 1 now: (.+) — free, no sign-up$/);
       expect(named, `${f}: "${text}"`).not.toBeNull();
       expect(named[1], f).toBe(company);
@@ -113,7 +121,16 @@ describe('every company page names its question 1', () => {
       // the default agreed with a page naming 174 while the app frees 360.
       const pick = companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped, setGateOn: COMPANY_SET_GATE_ON, company, archetypes: COMMITTED_ARCHETYPES });
       expect(pick, f).not.toBeNull();
-      expect(challenge.id, `${f}: names #${challenge.id}, the banner opens #${pick.id} "${pick.title}"`).toBe(pick.id);
+      // The page's one first question: its first screen's "Start with", else the banner's pick.
+      const key = f.replace(/-sql-interview\.html$/, '');
+      const one = pageFirstQuestion(key, facts(built, company));
+      expect(challenge.id, `${f}: names #${challenge.id}, the page's first question is #${one.id} "${one.title}"`).toBe(one.id);
+      // What the button opens: the named challenge when the link carries it,
+      // else the banner's pick — and that must be the one it names.
+      if (linked) expect(Number(linked), `${f}: links challenge ${linked}, names #${challenge.id}`).toBe(challenge.id);
+      else expect(challenge.id, `${f}: names #${challenge.id}, the banner opens #${pick.id} "${pick.title}"`).toBe(pick.id);
+      // challenge= only where it is needed: a plain company link already opens the banner's pick.
+      if (linked) expect(Number(linked), `${f}: a challenge= that only repeats the banner's pick`).not.toBe(pick.id);
       expect(challenge.difficulty === 'Hard' && !challenge.freePreview, `${f}: a locked Hard`).toBe(false);
     }
   });
@@ -130,6 +147,17 @@ describe('withHeroCta (the older pages)', () => {
     expect(once).toContain('<a href="/app/?company=Wise&amp;goal=interview" class="btn bp" data-track="cta_hero_primary">Solve Wise question 1 now: Country Codes in Uppercase — free, no sign-up</a>');
     expect(once, 'the nav button is not the hero').toContain('style="x">Start Free →</a>');
     expect(withHeroCta(once, { name: 'Wise', first: { title: 'Country Codes in Uppercase' } })).toBe(once);
+  });
+  it('a page first question that is not the banner\'s pick goes into the link; the same one does not; idempotent', () => {
+    const one = { title: 'Card Spend by Country', id: 285 };
+    const banner = { title: 'Country Codes in Uppercase', id: 136 };
+    const once = withHeroCta(page, { name: 'Wise', first: one, bannerFirst: banner });
+    expect(once).toContain('<a href="/app/?company=Wise&amp;challenge=285&amp;goal=interview" class="btn bp" data-track="cta_hero_primary">Solve Wise question 1 now: Card Spend by Country — free, no sign-up</a>');
+    expect(withHeroCta(once, { name: 'Wise', first: one, bannerFirst: banner })).toBe(once);
+    // back to the banner's pick: the challenge= comes out again
+    expect(withHeroCta(once, { name: 'Wise', first: banner, bannerFirst: banner })).toContain('<a href="/app/?company=Wise&amp;goal=interview" class="btn bp"');
+    expect(heroHref('/app/?company=Monzo&amp;src=monzo-sql-interview&amp;goal=interview', { id: 9 }, { id: 9 })).toBe('/app/?company=Monzo&amp;src=monzo-sql-interview&amp;goal=interview');
+    expect(heroHref('/app/?company=Monzo&amp;src=monzo-sql-interview&amp;goal=interview', { id: 9 }, { id: 4 })).toBe('/app/?company=Monzo&amp;challenge=9&amp;src=monzo-sql-interview&amp;goal=interview');
   });
   it('leaves a page without a plain company link in its hero alone', () => {
     const c1 = '<section class="hero"><a href="/app/?company=Capital%20One&challenge=275&src=x" class="btn bp" data-track="cta_practice_card_data">Practice</a></section>';
