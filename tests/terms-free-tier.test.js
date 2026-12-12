@@ -31,5 +31,8 @@ describe('Terms of Service, section 4', () => {
     expect(terms).toContain('The AI tutor is not unlimited on any plan.');
     const home = fs.readFileSync(path.join(ROOT, 'src/index.html'), 'utf8');
     expect(home).not.toMatch(/without the daily cap|unlimited (AI )?tutor/i);
+    // the app says the same (2026-12-13): Pro raises the limit, it does not remove it
+    const app = fs.readFileSync(path.join(ROOT, 'src/app.jsx'), 'utf8') + fs.readFileSync(path.join(ROOT, 'src/utils/i18n.js'), 'utf8');
+    expect(app).not.toMatch(/daily cap lifted|without the (free tier\\?'s )?daily cap|unlimited AI tutor/i);
   });
 });
