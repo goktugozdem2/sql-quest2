@@ -83,7 +83,7 @@
     <div style="width:32px;height:32px;border-radius:8px;background:#7c3aed;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
     <span class="fd" style="font-size:18px;font-weight:800;">SQL Quest</span>
   </a>
-  <a data-track="cta_blog" href="/app/?src=blog-ai" class="bp">Practice Free →</a>
+  <a data-track="cta_blog" href="/app/?src=blog-ai" rel="nofollow" class="bp">Practice Free →</a>
 </div></nav>
 
 
@@ -173,7 +173,7 @@ flagged <span class="kw">AS</span> (
 <span class="kw">ORDER BY</span> customer_id, order_date</code></pre>
   </div>
   <p>The mechanism worth being able to explain: a running <code>SUM</code> over a 0/1 flag turns "this row starts something new" into a stable group id. Every row inside the same session shares the number, so you can group by it afterwards. Change the <code>7</code> to any threshold your product justifies — 30 minutes for a web app, days for an API where bursts are normal.</p>
-  <p><a class="practice-link" href="/app/?company=OpenAI">Practice sessionization challenges →</a></p>
+  <p><a class="practice-link" href="/app/?company=OpenAI" rel="nofollow">Practice sessionization challenges →</a></p>
 
   <h2 id="percentiles">Pattern 3 — Usage percentiles</h2>
   <p>API usage is a power law. The mean is a fiction — it sits above almost every account and below the handful that dominate. Interviewers ask for percentile splits to see whether you know that.</p>
@@ -202,7 +202,7 @@ flagged <span class="kw">AS</span> (
   </div>
   <p><code>ROW_NUMBER</code> rather than <code>RANK</code>, deliberately: ties must collapse to exactly one row. <code>RANK</code> would keep both duplicates at position 1 and defeat the purpose. That distinction is a common follow-up question.</p>
 
-  <p><a class="practice-link" href="/app/?challenge=162&amp;src=blog-ai" data-track="cta_practice_ai_mid">▶ Write the dedup yourself: Most Recent Order Per Customer (ROW_NUMBER)</a></p>
+  <p><a class="practice-link" href="/app/?challenge=162&amp;src=blog-ai" rel="nofollow" data-track="cta_practice_ai_mid">▶ Write the dedup yourself: Most Recent Order Per Customer (ROW_NUMBER)</a></p>
 
   <h2 id="mistakes">Four mistakes that end interviews</h2>
   <ol>
@@ -219,7 +219,7 @@ flagged <span class="kw">AS</span> (
   <div class="cta-box">
     <h3 class="fd">Practice AI-lab SQL patterns free</h3>
     <p>Cohort retention, sessionization, usage percentiles and event dedup — on runnable datasets, with step-by-step hints when you get stuck.</p>
-    <a href="/app/?challenge=162&amp;src=blog-ai" class="cta-main" data-track="cta_practice_ai_end">Start with one question: Most Recent Order Per Customer →</a>
+    <a href="/app/?challenge=162&amp;src=blog-ai" rel="nofollow" class="cta-main" data-track="cta_practice_ai_end">Start with one question: Most Recent Order Per Customer →</a>
     <p style="margin:20px auto 0;font-size:13px"><a href="/challenges/window-functions/" data-track="cta_topic_ai_end">or browse the whole window-function set →</a></p>
   </div>
   <div class="related">

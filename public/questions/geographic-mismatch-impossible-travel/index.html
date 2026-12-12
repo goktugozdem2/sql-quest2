@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p><strong>Same card, two cities, five minutes apart.</strong> Use <code>LAG()</code> over <code>txn_at</code> partitioned by account to grab each transaction's previous coordinates and time. Flag pairs where the geographic distance is <strong>more than 500 km AND the time gap is less than 30 minutes</strong> — physically impossible legitimate travel.</p>
 <p>For distance, use a degree-distance approximation: <code>SQRT((lat - prev_lat)^2 + (lng - prev_lng)^2) * 111</code> ≈ km (rough but fine for gross-mismatch detection). True Haversine accounts for longitude convergence at high latitudes; the approximation is close enough for fraud screening.</p>
 <p>Show <strong>account_id</strong>, <strong>txn_id</strong>, <strong>prev_at</strong>, <strong>txn_at</strong>, <strong>km_from_prev</strong> (rounded to 0), <strong>minutes_from_prev</strong> (rounded to 1). Order by km_from_prev descending. Top 15.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=272&amp;src=question-geographic-mismatch-impossible-travel" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=272&amp;src=question-geographic-mismatch-impossible-travel" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect".</p>
 
   <h2 class="fd">Schema</h2>

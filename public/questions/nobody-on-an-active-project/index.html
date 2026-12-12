@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>Before planning next quarter, the delivery team wants everyone in <strong>staff</strong> who is <strong>not assigned to any active project</strong> (<code>projects.is_active = 1</code>). Someone whose only projects have ended counts; so does someone with no assignments at all.</p>
 <p>Show <strong>exactly these 2 columns</strong>: <code>staff_id</code> and <code>full_name</code>. Order by <code>staff_id</code>.</p>
 <p>Write it as an anti-join, with <code>NOT EXISTS</code> or a <code>LEFT JOIN … IS NULL</code>. Look at <strong>assignments</strong> first: one active project has an open role nobody fills yet, so its <code>staff_id</code> is NULL.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=374&amp;src=question-nobody-on-an-active-project" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=374&amp;src=question-nobody-on-an-active-project" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>

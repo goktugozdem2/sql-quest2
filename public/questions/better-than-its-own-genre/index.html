@@ -46,7 +46,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 <p>The new idea, and the only one on this card: the inner query <strong>reads a value from the outer row</strong>. Give the outer table an alias, give the inner one a different alias, and join them in the inner <code>WHERE</code> — <code>WHERE m2.genre = m.genre</code>. That single line is what makes it *correlated*: the subquery no longer runs once, it runs once per row, and each row gets its own average.</p>
 <p>Compare it with <strong>Movies Rated Above the Average</strong>, which used one average for everything. That query returns 61 rows, this one returns 52, and they are not nested lists: <strong>5 films are above their own genre's average but below the table's</strong>, and <strong>14 are above the table's but not above their own genre's</strong>. Different questions, different answers.</p>
 <p>One genre returns nothing at all. Mystery has a single film, so its average *is* that film's rating — and nothing is strictly greater than itself.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=189&amp;src=question-better-than-its-own-genre" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=189&amp;src=question-better-than-its-own-genre" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>

@@ -45,7 +45,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 <p>Show <strong>name</strong>, <strong>department</strong>, <strong>salary</strong> for employees earning more than the average salary. Order by salary descending, then name.</p>
 <p>The new idea: you can put a whole <code>SELECT</code> inside your <code>WHERE</code>. <code>(SELECT AVG(salary) FROM employees)</code> runs first, produces a single number, and your comparison then works against that number just as if you had typed it.</p>
 <p>Why not compute the average yourself and paste it in? Because the moment someone gets a raise your number is wrong and the query still runs, cheerfully returning the wrong answer. The subquery recomputes every time.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=177&amp;src=question-a-subquery-that-returns-one-value" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=177&amp;src=question-a-subquery-that-returns-one-value" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>

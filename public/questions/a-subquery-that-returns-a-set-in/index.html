@@ -45,7 +45,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 <p>Show <strong>name</strong> and <strong>membership</strong> for those customers. Order by name.</p>
 <p>The new idea: a subquery doesn't have to return one value — it can return a whole <strong>column of values</strong>, and <code>IN</code> checks membership against that list. <code>WHERE customer_id IN (SELECT customer_id FROM orders WHERE country = 'USA')</code> reads almost exactly like the English sentence.</p>
 <p>Notice the shape difference from the previous challenge: <code>&gt;</code> needs a single number, <code>IN</code> needs a set. Feeding a multi-row subquery to <code>&gt;</code> is an error, and it's one of the first real error messages people hit.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=178&amp;src=question-a-subquery-that-returns-a-set-in" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=178&amp;src=question-a-subquery-that-returns-a-set-in" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>

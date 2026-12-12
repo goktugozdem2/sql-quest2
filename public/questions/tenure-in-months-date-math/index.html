@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>A comp planning cycle dated <strong>2026-01-01</strong> wants every employee's <strong>tenure in whole months</strong> for vest-cliff and equity refresh decisions.</p>
 <p>Show <strong>name</strong>, <strong>hire_date</strong>, and <strong>tenure_months</strong> (integer number of months between hire_date and 2026-01-01). Order by tenure_months descending.</p>
 <p>Formula: <code>CAST((julianday('2026-01-01') - julianday(hire_date)) / 30 AS INTEGER)</code>. <code>julianday()</code> returns a continuous-day number, so subtracting two of them gives days; dividing by 30 approximates months. (Production code usually uses a calendar-aware function, but 30-day months are the standard for tenure dashboards.)</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=151&amp;src=question-tenure-in-months-date-math" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=151&amp;src=question-tenure-in-months-date-math" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>

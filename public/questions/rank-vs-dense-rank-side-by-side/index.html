@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>Comp wants a teaching artifact: rank employees by <strong>performance_rating</strong> showing <strong>both</strong> <code>RANK()</code> and <code>DENSE_RANK()</code> side-by-side so the team can see what each function does when ratings tie.</p>
 <p>Show <strong>name</strong>, <strong>performance_rating</strong>, <strong>rank_with_gaps</strong> (<code>RANK()</code>), and <strong>rank_no_gaps</strong> (<code>DENSE_RANK()</code>). Order by performance_rating descending, then name.</p>
 <p><strong>The difference</strong> (this is the interview answer): RANK leaves gaps after ties (1, 2, 2, <strong>4</strong>). DENSE_RANK doesn't (1, 2, 2, <strong>3</strong>). When the question is &quot;who's in the top N tiers&quot;, DENSE_RANK is almost always what you want; when the question is &quot;who's in the top N positions counting ties as taking up seats&quot;, RANK is right.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=160&amp;src=question-rank-vs-dense-rank-side-by-side" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=160&amp;src=question-rank-vs-dense-rank-side-by-side" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
