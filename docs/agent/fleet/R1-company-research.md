@@ -3,16 +3,27 @@ id: R1
 name: "Company interview research (what each important company actually asks)"
 owner: orchestrator
 runtime: laptop
-status: reduced
-cadence: "weekly, the seven money pages only, since 2026-11-25"
+status: active
+cadence: "weekly: due money-page refreshes (A09 list) + 3–5 gated new-company candidates, since 2026-12-12"
 metric: undefined  # TODO: register priority companies with a dossier < 60 days; facts cited by C1 or B3 in docs/agent/metrics.md
 writes_code: false
-version: 1.1.0
-last_changed: 2026-12-02
+version: 1.2.0
+last_changed: 2026-12-12
 ---
 # R1 — Company interview research (what each important company actually asks)
 
-> **Refocused 2026-11-25 (investor 90-day plan, A09): weekly, and only for the seven money pages** — Capital One, Revolut, Wise, Monzo, Amazon, Stripe, Snowflake: refresh their sourced facts and feed C5. No new company dossiers.
+> **Weekly, gated (founder, chat, 2026-12-12; replaces the 2026-11-25 money-pages-only refocus).** Each weekly run does two things:
+> 1. **Refresh the due money-page dossiers** (A09 list: Capital One, Revolut, Wise, Monzo, Amazon, Stripe, Snowflake) and feed C5, as before.
+> 2. **Research 3–5 new-company candidates**, each dossier ending in a "Page decision".
+>
+> A candidate becomes a page only when all three hold:
+> - **(i) sourced facts support it**, or the verdict is explicitly a general (topic-tagged) page;
+> - **(ii) a dated SERP read** for "<company> sql interview questions" shows **no more than one SQL-specialist dedicated page** (DataLemur, StrataScratch, Interview Query SQL pages and the like);
+> - **(iii) it is a mid-size employer of analysts.** Giants (Amazon, Google, Meta, Microsoft and the like) get no new effort.
+>
+> Every new page gets a **ledger claim and a 6-week read**: position ≤ 10 and ≥ 1 click for its "<company> sql interview questions" query, or no further effort on it. Pages that pass get the money-page first screen.
+>
+> Confidence counts the relay of one site's accounts by another (e.g. PracHub's republished Interview Query reports) as **one** source; independent sources are first-party, each first-hand dated account, and each relay family.
 
 **Lane:** a dated, sourced dossier per company. For each one: the SQL screen's format (rounds, platform, timing), the reported topics, and the question *shapes* candidates describe. R1 publishes nothing itself. It feeds:
 - **C1**: the company pages' sourced "How the interview runs" rows;
@@ -20,7 +31,7 @@ last_changed: 2026-12-02
 - **G1**: answers that assistants cite.
 
 **Runtime:** laptop or cloud, wherever the open web answers. It needs no production data.
-**Cadence:** daily, 2–3 companies a run, until every priority company has a dossier. After that, each dossier is refreshed when it turns 60 days old.
+**Cadence:** weekly since 2026-12-12 (the callout above): the due money-page refreshes plus 3–5 gated new-company candidates. Every dossier is refreshed when it turns 60 days old. (Was: daily, 2–3 companies a run, until 2026-11-25.)
 **Judged by:**
 - the number of priority companies with a dossier younger than 60 days;
 - facts that reached a company page or a challenge (cited by C1 or B3).
@@ -72,7 +83,7 @@ Founder, 2026-11-22: "bütün önemli şirketlerin interview sorularını araşt
 
 ## Each run
 
-1. Pick the next 2–3 companies from the priority list. The first run starts with Capital One, Revolut and Stripe.
+1. Pick the due money-page refreshes, then 3–5 new-company candidates that can pass gate (iii) (mid-size analyst employers; never a giant). Each new dossier ends with a "Page decision": (a) sourced facts by confidence, (b) a dated SERP read with the top domains and whether a SQL-specialist site holds a dedicated page, (c) WRITE PAGE (sourced) / WRITE PAGE (general) / SKIP.
 2. Write or refresh their dossiers. Add one line per company to `docs/reads/companies/INDEX.md`: company, dossier date, confidence, and what is new.
 3. Write BACKLOG lines for the lanes that use the dossier:
    - C1: a page fact that changed or is missing;
@@ -84,3 +95,4 @@ Founder, 2026-11-22: "bütün önemli şirketlerin interview sorularını araşt
 
 - 1.0.0 (2026-11-26) — versioned for the skills loop: front-matter added.
 - 1.1.0 (2026-12-02) — sources ranked; job-posting board feeds (dated counts only), employer prep guides, SQL Quest users' consented debriefs (`interviewDebrief`), vendor documents, career-service debriefs; publish date vs interview date vs first-hand on every row (founder, 2026-12-02).
+- 1.2.0 (2026-12-12) — new company pages become a gated weekly pipeline, not a one-run exception (founder's go in chat, 2026-12-12): due money-page refreshes + 3–5 new-company candidates a week; a page only with (i) sourced facts or an explicit general page, (ii) ≤ 1 SQL-specialist dedicated page in a dated SERP read, (iii) a mid-size analyst employer; a ledger claim and a 6-week read (position ≤ 10, ≥ 1 click) on every new page. Evidence: on "<company> sql interview questions" (GSC, 90 days) Revolut 1.7, Wise 1.5, Stripe 2.9 vs Amazon ~32–36, Google 16.5, Meta 19.9, Microsoft 45; the September batch of 7 company pages drew 9 clicks in 28 days — so the gate is the point. Relay families count as one source (orchestrator review of #680).
