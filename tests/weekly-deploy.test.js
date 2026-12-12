@@ -88,7 +88,7 @@ describe('the weekly rotation covers the weeks ahead', () => {
       expect(formatWeekLabel(next), `after ${labels[i]}`).toBe(formatWeekLabel(probe));
       yw = next;
     }
-    expect(new Set(picks.slice(0, 5)).size, 'the next four weeks are four different challenges').toBe(5);
+    expect(new Set(picks.slice(0, 5)).size, 'this week and the next four are five different challenges').toBe(5);
   });
 
   it('53-week years: 2026 has a W53 and the stepping visits it both ways', () => {

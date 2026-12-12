@@ -10,10 +10,19 @@
 # error, no deployment, no commit on it) prints nothing, and an unknown commit
 # makes scripts/deploy-decide.sh deploy — never skip on a guess.
 #
-# With --week it prints instead the ISO week (UTC, "2026-W50") the live
-# deployment was CREATED in, or nothing (2026-12-12): /weekly/ is rendered by
-# the deploy build (npm run build:deploy), so a deployment made last week
-# serves last week's challenge, and scripts/deploy-decide.sh redeploys it.
+# With --week it prints instead the ISO week ("2026-W50") the live
+# deployment's /weekly/ was rendered for — meta.weeklyWeek, stamped by
+# deploy-prod.yml from the built page (scripts/weekly-rendered-week.sh) — or
+# nothing (2026-12-12): last week's build serves last week's challenge, and
+# scripts/deploy-decide.sh redeploys it. It prints nothing, so nothing is
+# redeployed for the week, when:
+#   - the deployment carries no weeklyWeek (made before the stamp, or by the
+#     Git integration);
+#   - production is rolled back: the project's production alias
+#     (GET /v9/projects/<id> → targets.production.id) is not the newest READY
+#     deployment. After an instant rollback the newest READY deployment is the
+#     broken one; redeploying HEAD on a schedule would undo the rollback.
+#   - the project lookup fails (unknown is never a reason to deploy here).
 #
 # The token only ever travels in the Authorization header. Nothing here prints
 # it, and curl runs without -v so the header is never written to the log.
@@ -24,10 +33,24 @@ q="projectId=${VERCEL_PROJECT_ID}&target=production&state=READY&limit=1"
 body="$(curl -fsS --max-time 30 -H "Authorization: Bearer ${VERCEL_TOKEN}" \
   "https://api.vercel.com/v6/deployments?${q}" 2>/dev/null)" || { echo "live sha: the deployments API did not answer" >&2; exit 0; }
 if [ "${1:-}" = "--week" ]; then
-  week="$(printf '%s' "$body" | jq -r '(.deployments // [])[0].created // empty | numbers | (. / 1000 | floor | strftime("%G-W%V"))' 2>/dev/null)"
+  week="$(printf '%s' "$body" | jq -r '(.deployments // [])[0].meta.weeklyWeek // empty | strings' 2>/dev/null)"
   case "$week" in
-    [0-9][0-9][0-9][0-9]-W[0-9][0-9]) printf '%s\n' "$week" ;;
+    [0-9][0-9][0-9][0-9]-W[0-9][0-9]) ;;
+    *) exit 0 ;;
   esac
+  newest="$(printf '%s' "$body" | jq -r '(.deployments // [])[0].uid // empty | strings' 2>/dev/null)"
+  purl="https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}"
+  [ -n "${VERCEL_ORG_ID:-}" ] && purl="${purl}?teamId=${VERCEL_ORG_ID}"
+  if ! project="$(curl -fsS --max-time 30 -H "Authorization: Bearer ${VERCEL_TOKEN}" "$purl" 2>/dev/null)"; then
+    echo "live week: the projects API did not answer" >&2
+    exit 0
+  fi
+  current="$(printf '%s' "$project" | jq -r '.targets.production.id // empty | strings' 2>/dev/null)"
+  if [ -z "$newest" ] || [ "$current" != "$newest" ]; then
+    echo "live week: production does not point at the newest READY deployment (rolled back?) — no weekly redeploy" >&2
+    exit 0
+  fi
+  printf '%s\n' "$week"
   exit 0
 fi
 sha="$(printf '%s' "$body" | jq -r '(.deployments // [])[0].meta // {} | (.deployCommitSha // .githubCommitSha // empty)' 2>/dev/null)"

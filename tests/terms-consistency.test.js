@@ -18,7 +18,11 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { renderTierBlock, applyTerms, tutorDailyLimits, freeMocks, START, END } from '../scripts/build-terms.mjs';
+import {
+  renderTierBlock, renderBillingBlock, renderLifetimeRefund, applyAll, tutorDailyLimits, freeMocks, START, END,
+  TERMS_FILE, REFUND_FILE, LIFETIME_REFUND_DAYS, LIFETIME_REFUND_MAX_CHALLENGES,
+} from '../scripts/build-terms.mjs';
+import { TRIAL_TERMS, TRIAL_CARD_COPY } from '../src/utils/checkout-session.js';
 import { FREE_SOLVE_QUOTA, THIRTY_DAY_FREE_LIMIT, COMPANY_SET_FREE_COUNT } from '../src/utils/free-tier-boundary.js';
 import { TUTOR_GUEST_DAILY_LIMIT, TUTOR_FREE_DAILY_LIMIT } from '../src/utils/tutor-limits.js';
 import { READINESS_SKILLS } from '../src/data/readiness-questions.js';
@@ -31,16 +35,19 @@ const text = html => html.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, '
 describe('/terms/ §4 is generated from the gates', () => {
   const terms = read('public/terms.html');
 
-  it('the committed block is exactly the generator\'s output (edit scripts/build-terms.mjs, then npm run build)', () => {
+  it('every committed block is exactly the generator\'s output (edit scripts/build-terms.mjs, then npm run build)', () => {
     expect(terms).toContain(START);
     expect(terms).toContain(END);
-    expect(applyTerms(terms), 'public/terms.html §4 differs from scripts/build-terms.mjs — run `node scripts/build-terms.mjs`').toBe(terms);
+    for (const file of [TERMS_FILE, REFUND_FILE]) {
+      const html = fs.readFileSync(file, 'utf8');
+      expect(applyAll(file, html), `${path.relative(ROOT, file)} differs from scripts/build-terms.mjs — run \`node scripts/build-terms.mjs\``).toBe(html);
+    }
   });
 
   it('states the free tier with the gates\' numbers', () => {
     const block = text(renderTierBlock());
     expect(block).toContain(`${FREE_SOLVE_QUOTA} free challenge solves — any Easy or Medium challenge, or a Hard preview`);
-    expect(block).toContain(`the first ${COMPANY_SET_FREE_COUNT} challenges are free to try`);
+    expect(block).toContain(`the first ${COMPANY_SET_FREE_COUNT} challenges are free to try, within your ${FREE_SOLVE_QUOTA} free solves`);
     expect(block).toContain(`The first ${THIRTY_DAY_FREE_LIMIT} days of the 30-Day Challenge are free`);
     expect(block).toMatch(/lessons, the warm-ups, the daily challenge at Easy, the Coach and the Skillmap stay free/);
     const mocks = freeMocks();
@@ -53,6 +60,10 @@ describe('/terms/ §4 is generated from the gates', () => {
     const l = tutorDailyLimits();
     expect(text(terms)).toContain(`${l.guest} calls a day without an account, ${l.free} a day on a free account, ${l.monthly} a day on Pro Monthly and ${l.annual} a day on Pro Annual (Lifetime plans: ${l.lifetime} a day)`);
     expect(l.guest).toBe(TUTOR_GUEST_DAILY_LIMIT);
+    // a quarterly holder is Pro at the monthly cap, never the guest fallback
+    const q = read('supabase/functions/ai-tutor/index.ts').match(/const DAILY_LIMITS[^=]*=\s*\{([\s\S]*?)\};/)[1].match(/\bquarterly:\s*(\d+)/);
+    expect(q, 'DAILY_LIMITS has a quarterly row').toBeTruthy();
+    expect(Number(q[1])).toBe(l.monthly);
     expect(l.free).toBe(TUTOR_FREE_DAILY_LIMIT);
   });
 
@@ -70,25 +81,70 @@ describe('/terms/ §4 is generated from the gates', () => {
     expect(app, 'the 30-day limit is the module\'s, not a local literal').not.toMatch(/const THIRTY_DAY_FREE_LIMIT\s*=/);
   });
 
-  it('carries a Last updated date', () => {
-    expect(terms).toMatch(/<p class="updated">Last updated: [A-Z][a-z]+ \d{1,2}, 20\d\d<\/p>/);
+  it('§5 states the checkout trial in the checkout\'s own words, and that prices may differ by region', () => {
+    const t = text(terms);
+    expect(t).toContain(`“${TRIAL_TERMS}”`);
+    expect(t).toContain(`“${TRIAL_CARD_COPY.monthly}” or “${TRIAL_CARD_COPY.annual}”`);
+    expect(t).toMatch(/if you have no trial on record/);
+    expect(t).toContain('Prices may differ by region; the checkout page shows the price that applies to you.');
+    expect(text(renderBillingBlock({ trialOn: false, regionalOn: false }))).not.toMatch(/trial|region/i);
+  });
+
+  it('the Lifetime refund rule is one sentence from one constant, on /terms/ and /refund/ alike', () => {
+    const n = LIFETIME_REFUND_MAX_CHALLENGES;
+    const refund = read('public/refund.html');
+    expect(text(terms)).toContain(`within ${LIFETIME_REFUND_DAYS} days of purchase if you have completed ${n} or fewer challenges`);
+    expect(text(refund)).toContain(`within ${LIFETIME_REFUND_DAYS} days of purchase, provided you have completed ${n} or fewer challenges`);
+    expect(terms).toContain(renderLifetimeRefund('terms'));
+    expect(refund).toContain(renderLifetimeRefund('refund'));
+    for (const [p, h] of [['terms', terms], ['refund', refund]]) {
+      expect(text(h), p).not.toMatch(/fewer than \d+ challenges|not completed more than|\d+\+ challenges completed/i);
+    }
+  });
+
+  it('carries a Last updated date, and a dated "What changed" box for it (§12 promises notice)', () => {
+    const m = terms.match(/<p class="updated">Last updated: ([A-Z][a-z]+) (\d{1,2}), (20\d\d)<\/p>/);
+    expect(m).toBeTruthy();
+    const box = terms.match(/What changed on (\d{1,2}) ([A-Z][a-z]+) (20\d\d)/);
+    expect(box, 'the "What changed" box').toBeTruthy();
+    expect(`${box[2]} ${box[1]}, ${box[3]}`, 'the box is dated the same day as Last updated').toBe(`${m[1]} ${m[2]}, ${m[3]}`);
+    expect(read('public/refund.html')).toMatch(/<p class="updated">Last updated: [A-Z][a-z]+ \d{1,2}, 20\d\d<\/p>/);
   });
 });
 
 describe('no policy page carries the pre-quota tier or an unlimited claim', () => {
-  const limits = tutorDailyLimits();
-  const caps = new Set(Object.values(limits));
   for (const p of POLICY) {
     it(p, () => {
       const t = text(read(p));
       expect(t, `${p}: "unlimited"`).not.toMatch(/\bunlimited\b/i);
       expect(t, `${p}: the pre-quota free tier`).not.toMatch(/access to Easy and Medium challenges/i);
       expect(t, `${p}: "one mock interview"`).not.toMatch(/\bone mock interview\b/i);
-      for (const m of t.matchAll(/(\d+)\s*(?:AI )?(?:tutor )?calls?\s*(?:\/|a |per )\s*day/gi)) {
-        expect(caps.has(Number(m[1])), `${p}: "${m[0]}" is not a cap in ai-tutor DAILY_LIMITS`).toBe(true);
-      }
     });
   }
+});
+
+// A daily AI call count stated anywhere on the site is one the server enforces
+// (review of #690: /sql-tutorial/ said "the AI Coach (10 calls per day)" in
+// its FAQ and its JSON-LD while the free account's cap is 20).
+describe('every "N … calls a day" on the site is a cap in ai-tutor DAILY_LIMITS', () => {
+  const caps = new Set(Object.values(tutorDailyLimits()));
+  const walk = dir => fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true }).flatMap(d =>
+    d.isDirectory() ? walk(`${dir}/${d.name}`) : d.name.endsWith('.html') ? [`${dir}/${d.name}`] : []);
+  const files = [...walk('src'), ...POLICY];
+  it(`scans ${files.length} pages (src/**/*.html and the policy pages)`, () => {
+    expect(files.length).toBeGreaterThan(100);
+    const bad = [];
+    let seen = 0;
+    for (const f of files) {
+      const raw = read(f);
+      for (const m of raw.matchAll(/(\d+)\s*(?:free )?(?:AI )?(?:tutor |Coach )?calls?\s*(?:\/|a |per )\s*day/gi)) {
+        seen++;
+        if (!caps.has(Number(m[1]))) bad.push(`${f}: "${m[0]}"`);
+      }
+    }
+    expect(seen, 'not vacuous: the site does state daily call counts').toBeGreaterThan(0);
+    expect(bad).toEqual([]);
+  });
 });
 
 // The readiness test scores READINESS_SKILLS — seven of the nine Skillmap
