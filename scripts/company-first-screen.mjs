@@ -389,6 +389,113 @@ export const FIRST_SCREENS = {
     frame: () => 'Candidates describe most of this screen as multiple-choice questions over provided data (<a href="#codesignal" style="color:#94a3b8;">sourced below</a>). The answer is a number, so a query that runs and returns a plausible number earns nothing when the number is wrong. A share of a total is where that happens without an error message.',
     bugText: cfg => `Line ${cfg.bugLine}: 100 and both counts are whole numbers, and in SQLite, as in PostgreSQL and SQL Server, a whole number divided by a whole number is a whole number. 4,100 / 76 is cut to 53 before ROUND sees it. The ledger has 76 chargebacks and 41 of them were filed as fraud, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Make one side a decimal:`,
   },
+
+  // Shopify (C5/C1, 2026-12-12). An older page made sourced by
+  // SOURCED_FORMATS.shopify (docs/reads/companies/shopify.md). Page 2 edge in
+  // Google (avg position 11.4, 28 days to 2026-12-11). The frame cites S6, the
+  // one report of an online-assessment item that hands over a merchant-order
+  // report query and asks for its output and its one error; it says it is one
+  // report. Debug 338 is tagged Shopify on that same report and carries the
+  // same DISTINCT-inside-SUM bug. "Start with" is #75, revenue per month: the
+  // grain a "running total over time" question (S4, in the sourced rows)
+  // is built on. The hero keeps #34 (its series is pinned).
+  shopify: {
+    src: 'company-shopify',
+    dataset: 'ecommerce',
+    sourceKey: 'prachub-shop-oct26',
+    firstId: 75,
+    firstLabel: 'Start with',
+    firstMeasures: 'orders and revenue per month, the grain every "over time" question is built on. In one 2026 Shopify screen, "over time" turned out to mean a running total, and the candidate learned it late (sourced below).',
+    setLink: true,
+    debugId: 338,
+    debugSameBug: 'the same DISTINCT inside SUM, on units sold per category',
+    trapSlug: null,
+    dataLabel: 'our e-commerce sample data',
+    ask: 'What revenue did completed orders from the USA bring in, and from how many buyers?',
+    broken: [
+      'SELECT ROUND(SUM(DISTINCT total), 2) AS revenue,',
+      '       COUNT(DISTINCT customer_id) AS buyers',
+      'FROM orders',
+      "WHERE status = 'completed'",
+      "  AND country = 'USA';",
+    ].join('\n'),
+    bugLine: 1,
+    fix: [
+      'SELECT ROUND(SUM(total), 2) AS revenue,',
+      '       COUNT(DISTINCT customer_id) AS buyers',
+      'FROM orders',
+      "WHERE status = 'completed'",
+      "  AND country = 'USA';",
+    ].join('\n'),
+    brokenAnswer: 3499.84,
+    fixAnswer: 3589.83,
+    facts: [
+      { text: '14 completed orders', sql: "SELECT COUNT(*) || ' completed orders' FROM orders WHERE status = 'completed' AND country = 'USA'", expect: '14 completed orders' },
+      { text: '3 buyers', sql: "SELECT COUNT(DISTINCT customer_id) || ' buyers' FROM orders WHERE status = 'completed' AND country = 'USA'", expect: '3 buyers' },
+      { text: 'two of them were 89.99', sql: "SELECT 'two of them were ' || total FROM orders WHERE status = 'completed' AND country = 'USA' GROUP BY total HAVING COUNT(*) > 1", expect: 'two of them were 89.99' },
+    ],
+    // Shopify's sourced rows report explaining the result to a product manager
+    // (S4, S6, S7, high); the Metrics & Case Round is the mock built for that
+    // half of a data interview. Its free count is bound by the test.
+    mock: {
+      id: 'metrics-case-round',
+      label: 'the Metrics & Case Round mock',
+      note: 'with the first 3 of its questions free. You define a metric, catch a wrong denominator and say a result plainly to a non-technical reader, then write the SQL for the metric, on our neobank ledger and card-fraud data. It is a general mock, not modelled on Shopify; it is the closest we have to the reported step of explaining your result to a product manager.',
+    },
+    frame: (src, name) => `One Senior Data Scientist candidate who interviewed at ${name} in October 2026 describes an online-assessment item that handed over a merchant-order report query and asked what it returns and where its one error is (<a href="#src-prachub-shop-oct26" style="color:#94a3b8;">${esc(src[0])}, ${esc(src[2])}</a>). One report is not a format. But a report query that runs and returns a plausible number can still be wrong, and reading one is a skill you can practise.`,
+    bugText: cfg => `Line ${cfg.bugLine}: DISTINCT inside SUM adds each distinct total once. The USA has 14 completed orders from 3 buyers, and two of them were 89.99, so one 89.99 drops out of the sum. DISTINCT belongs in the buyers count, where a customer with five orders is one buyer, not in the revenue, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Add up every order:`,
+  },
+
+  // Databricks (C5/C1, 2026-12-12). An older, GENERAL page: the dossier
+  // (docs/reads/companies/databricks.md, 2026-11-22) found no source for a
+  // SQL round in any data loop and says keep it general, so no sourceKey and
+  // no format claim. The frame's dated lines are first-party (D2, D3: the
+  // April 2025 prep guides, already cited on the page) plus Spark's own NULL
+  // semantics reference, pinned by its own test. Its search demand is Spark
+  // SQL / dialect intent, so the debug item is a NULL rule that Spark SQL and
+  // SQLite share. "Question 1" is the hero's #14. Debug 335 is the same
+  // NOT IN bug on the employees table (Medium, free).
+  databricks: {
+    name: 'Databricks',
+    ownTest: 'tests/shopify-databricks-first-screen.test.js',
+    src: 'company-databricks',
+    dataset: 'hr_projects',
+    firstMeasures: 'one row per country and one column per order status, counted from the order rows: the reshape behind a status report.',
+    debugId: 335,
+    proText: (f, name) => `the ${f.hard - f.previews} Hard challenges in the ${name} set past its ${f.previews} Hard previews, all ${esc(f.bank)} challenges without the stop at ${esc(freeSolvesLabel())}, and the full mock interview bank, timed and scored.`,
+    debugSameBug: 'the same NOT IN over a list that holds a NULL, on the employees table',
+    trapSlug: 'sql-not-in-null',
+    dataLabel: 'our HR projects sample data',
+    ask: 'How many staff work on no project?',
+    broken: [
+      'SELECT COUNT(*) AS staff_on_no_project',
+      'FROM staff',
+      'WHERE staff_id NOT IN (SELECT staff_id FROM assignments);',
+    ].join('\n'),
+    bugLine: 3,
+    fix: [
+      'SELECT COUNT(*) AS staff_on_no_project',
+      'FROM staff s',
+      'WHERE NOT EXISTS (',
+      '  SELECT 1 FROM assignments a',
+      '  WHERE a.staff_id = s.staff_id',
+      ');',
+    ].join('\n'),
+    brokenAnswer: 0,
+    fixAnswer: 3,
+    facts: [
+      { text: '16 staff', sql: "SELECT COUNT(*) || ' staff' FROM staff", expect: '16 staff' },
+      { text: '13 of them hold an assignment', sql: "SELECT COUNT(DISTINCT staff_id) || ' of them hold an assignment' FROM assignments", expect: '13 of them hold an assignment' },
+      { text: 'one assignment row', sql: "SELECT CASE COUNT(*) WHEN 1 THEN 'one assignment row' END FROM assignments WHERE staff_id IS NULL", expect: 'one assignment row' },
+    ],
+    mock: {
+      id: 'senior-data-engineer',
+      label: 'the Senior Data Engineer mock',
+      note: '55 minutes, five written questions: a 7-day rolling average, a customer cohort, the top 10% of orders, gap detection and a cumulative distinct count. It is a general mock, not modelled on Databricks; no source we read describes a Databricks SQL round.',
+    },
+    frame: () => 'Databricks publishes its interview steps for software engineers and Solutions Architects (its <a href="https://www.databricks.com/sites/default/files/2025-04/engineering-careers-site-interview-prep-april-2025-002.pdf" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">engineering</a> and <a href="https://www.databricks.com/sites/default/files/2025-04/field-engineering-careers-site-interview-prep-april-2025-002.pdf" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">field engineering</a> prep guides, April 2025, read 22 Nov 2026). Neither names a SQL round, and we could read no report of one for its data roles, so this page states no format. What does carry from SQLite to Spark SQL is how NULL behaves: Spark\'s own reference says NOT IN always returns unknown when the list holds a NULL (<a href="https://spark.apache.org/docs/latest/sql-ref-null-semantics.html" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">Spark SQL, NULL semantics</a>, read 12 Dec 2026).',
+    bugText: cfg => `Line ${cfg.bugLine}: one assignment row is an open role with no staff_id. x NOT IN (list) is true only when x differs from every value in the list, and nobody can be shown to differ from NULL, so no row passes. The data has 16 staff and 13 of them hold an assignment, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Spark SQL returns the same ${cfg.brokenAnswer}. Ask whether a matching row exists instead:`,
+  },
 };
 
 const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

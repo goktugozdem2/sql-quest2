@@ -402,6 +402,11 @@ export const OFF_SET_LINKS = {
   // same BETWEEN on a timestamp); its button line says "from our Debug set".
   // tests/company-followups.test.js parses this line: keep it on one line.
   'stripe-sql-interview': [276, 279, 287, 290, 291, 274, 277, 303, 284, 282, 331],
+  // 2026-12-12 (C5/C1): the Shopify and Databricks first screens link Debug
+  // 338 (the same DISTINCT inside SUM) and Debug 335 (the same NOT IN over a
+  // NULL). Debug items, not tagged to the set; the button line says so.
+  'shopify-sql-interview': [338],
+  'databricks-sql-interview': [335],
 };
 // What each page says about its off-set links (the waiver holds only while it does).
 export const OFF_SET_NOTE = {
@@ -411,6 +416,8 @@ export const OFF_SET_NOTE = {
   'amazon-sql-interview': /from our Debug set, not the Amazon set/,
   'snowflake-sql-interview': /from our Debug set, not the Snowflake set/,
   'capital-one-sql-interview': /from our Debug set, not the Capital One set/,
+  'shopify-sql-interview': /from our Debug set, not the Shopify set/,
+  'databricks-sql-interview': /from our Debug set, not the Databricks set/,
   'stripe-sql-interview': /the rest are outside the Stripe set, picked from the bank by topic/,
 };
 // The Debug items (src/data/debug-challenges.js) live outside the main bank.

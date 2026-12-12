@@ -8322,3 +8322,58 @@ that needs its own path — the current rule is written down in the handler.
   changing either. Any review that names the thank-you email as pressure,
   or a Trustpilot warning about solicitation, turns the BCC off the same day
   (unset the secret; the thank-you keeps going).
+
+
+### Shopify and Databricks get the money pages' first screen, deeper Shopify rows and honest dialect FAQs (C5/C1 2026-12-12)
+
+- **Claimed** 2026-12-12 · **Live** on merge (static pages) · **Read**
+  2027-01-09 (28 days), and again 2027-02-06.
+- **Change.** Both pages get the generator's first screen in the hero
+  (`FIRST_SCREENS.shopify` / `.databricks` in
+  `scripts/company-first-screen.mjs`): a first question, the readiness test,
+  the Pro line with the closest Pro mock named as general, and one "Debug
+  this query".
+  - Shopify (sourced page): "Start with" #75; the frame cites S6, one Oct
+    2026 report of an online-assessment item that hands over a
+    merchant-order report query, and says it is one report; the query is
+    DISTINCT inside SUM (3,499.84 against 3,589.83), button to Debug 338;
+    mock: Metrics & Case Round. Two more sourced rows from the 11-22 dossier:
+    the 30-day aim (S2, the engineering posting, labelled so) and what the
+    SQL covers (S4 + S8). The dialect FAQ lost "date logic transfers
+    unchanged" and "rarely what … testing" and quotes the app's dialect table.
+  - Databricks (stays GENERAL — the dossier has no source for a SQL round):
+    Question 1 #14; the frame quotes only first-party lines (the April 2025
+    prep guides) and Spark's NULL-semantics reference; the query is NOT IN
+    over a list holding a NULL (0 against 3), button to Debug 335 and the
+    trap page; mock: Senior Data Engineer, general. New FAQ "Are these Spark
+    SQL interview questions?"; the dialect FAQ quotes Databricks SQL
+    spellings (`DATABRICKS_SQL` in `src/utils/dialect-notes.js`, read in
+    `docs/reads/databricks-sql-dialect-2026-12-12.md`). Meta description
+    names the Databricks SQL spellings.
+- **Why.** Both sit at Google's page-2 edge, where a few places move CTR a
+  lot (top-3 company pages — Revolut, Wise, Stripe — run near 40%).
+  Databricks' visible queries are dialect intent ("spark sql interview
+  questions" 15.8, "databricks sql interview questions" 10.5, "databricks
+  sql practice" 9.0), which the page did not answer.
+- **Metric** `gsc_page_clicks` (metrics.md) for `/shopify-sql-interview/`
+  and `/databricks-sql-interview/`, page slice, impression-weighted position;
+  secondary `content_funnel` for pages `shopify-sql-interview` and
+  `databricks-sql-interview` (unreadable until migration 20261122160000 is
+  applied — then the 28-day verdict says so for that half).
+- **Baseline** Search Console, 28 days to 2026-12-11: Shopify 244
+  impressions, 24 clicks, position 11.4; Databricks 148 impressions, 2
+  clicks, position 13.1.
+- **Target** at 2027-01-09 (28-day window ending 2027-01-06): Shopify
+  position ≤ 10.0 and ≥ 30 clicks; Databricks position ≤ 11.0 and ≥ 6
+  clicks, with "spark sql interview questions" or "databricks sql practice"
+  better than its baseline position.
+- **Falsification, written now:** both positions within 1.0 of baseline at
+  ≥ 150 impressions each → the first screen and FAQ do not move rank on
+  their own; the next lever is links or the title (C1), not more page copy.
+  Impressions down by a third or more on either page → the description or
+  FAQ change cost queries; revert that page's meta description first.
+  Under 100 impressions on a page in the window → noise, read again at
+  2027-02-06.
+- **Confound, stated:** first screen, FAQ, rows and (Databricks) meta
+  description ship together, so a move cannot be split between them; read
+  the per-query slice to see which queries moved.
