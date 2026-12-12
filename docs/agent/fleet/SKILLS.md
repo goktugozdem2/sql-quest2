@@ -6,7 +6,7 @@ Every lane brief in this folder is a skill: versioned front-matter, an owner, a
 metric, and a run history in the ledger. How the loop works: README, "The
 skills loop". Sources: the briefs' front-matter, `runs/*.jsonl`, `papercuts.md`.
 
-**30 skills** — 25 active, 3 reduced, 2 paused.
+**30 skills** — 26 active, 2 reduced, 2 paused.
 Ledger as of **2026-12-11**: 272 runs, 116 merged PRs, 4200 minutes over 198 timed runs, 36.9M tokens.
 Papercuts: 5 open, 5 fixed.
 
@@ -28,7 +28,7 @@ Papercuts: 5 open, 5 fixed.
 | [B6](B6-competitors.md) | Competitor and market watch | reduced | laptop | weekly (Mon) since 2026-11-25; pricing deep read monthly | orchestrator | 1.0.0 | `content_funnel` | 2026-12-07 | 2 | 0 | 0 |
 | [C1](C1-search.md) | Search (SEO) | active | laptop | weekly (Mon, after weekly-seo-dashboard) | orchestrator | 1.0.0 | `gsc_page_clicks`, `bing_weekly_clicks` | 2026-12-07 | 6 | 3 | 0 |
 | [C2](C2-ai-visibility.md) | AI visibility | active | laptop | every other Wednesday | orchestrator | 1.0.0 | `ai_landings_month` | 2026-12-05 | 5 | 4 | 0 |
-| [C3](C3-backlinks.md) | Backlinks & distribution | reduced | laptop | twice a week (Mon, Thu) since 2026-11-25 | orchestrator | 1.0.0 | `external_links` | 2026-12-08 | 8 | 5 | 0 |
+| [C3](C3-backlinks.md) | Backlinks & distribution | active | laptop | twice a week (Mon, Thu); Monday includes the roundup sweep (since 2026-12-12) | orchestrator | 1.1.0 | `external_links` | 2026-12-08 | 8 | 5 | 0 |
 | [C4](C4-build-in-public.md) | Build in public | active | laptop | weekly (Sun) | orchestrator | 1.0.0 | undefined | 2026-11-22 | 1 | 1 | 0 |
 | [C5](C5-revenue-content.md) | Revenue content (content that sells) | active | cloud | daily, one asset; the seven money company pages only since 2026-11-25 | cloud-A0 | 1.0.0 | `content_funnel` | 2026-11-23 | 1 | 0 | 0 |
 | [C6](C6-topics.md) | Topics: research, content and the question funnel | paused | cloud | paused 2026-11-25 until the 2027-02-23 review (A09) | cloud-A0 | 1.0.0 | `topic_funnel`, `content_funnel` | — | 0 | 0 | 0 |
