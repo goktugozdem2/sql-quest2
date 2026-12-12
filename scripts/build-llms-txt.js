@@ -327,7 +327,7 @@ export function collectBankFacts(rootDir = ROOT) {
 export const ENTRY_POINTS = [
   ['/app/', 'The practice app. No signup: the first challenge runs in the browser, and the Coach picks the next one from your Skillmap.'],
   ['/sql-interview-readiness-test/', 'Ten questions, no signup: a Skillmap across the nine skills and the one to fix first, optionally weighted for a named company.'],
-  ['/sql-interview-prep/', 'The interview hub: every company interview page, grouped by sector.'],
+  ['/sql-interview-prep/', 'The interview hub: a SQL interview preparation plan in four stages (the readiness test, the weakest skills, the company set, a timed mock) and every company interview page, grouped by sector.'],
   ['/sql-interview-prep-plan/', 'A 2-week SQL interview prep plan: one of the nine skills a day, Easy to Hard questions linked for each, the readiness test first and a timed mock near the end.'],
   ['/sql-mock-interview/', 'Timed SQL mock interviews in the browser: what each mock is (questions, minutes, pass mark), which one is free and which are Pro, and how to rehearse a timed screen.'],
   ['/data-analyst-roadmap/', 'What to learn after SQL, by role (data analyst, product analyst, analytics engineer): six stages, each with a ready-when check, ending at a dated SQL interview plan.'],

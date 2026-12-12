@@ -8,7 +8,7 @@ _Generated 2026-12-12 from the live content bank by `scripts/build-llms-txt.js`.
 
 - [SQL Quest practice app](https://sqlquest.app/app/): The practice app. No signup: the first challenge runs in the browser, and the Coach picks the next one from your Skillmap.
 - [SQL Interview Readiness Test — Free, 10 Questions, Your Skillmap](https://sqlquest.app/sql-interview-readiness-test/): Ten questions, no signup: a Skillmap across the nine skills and the one to fix first, optionally weighted for a named company.
-- [SQL Interview Preparation — 34 Company Tracks + Study Plan (2026)](https://sqlquest.app/sql-interview-prep/): The interview hub: every company interview page, grouped by sector.
+- [SQL Interview Preparation Course: A 4-Stage Study Plan](https://sqlquest.app/sql-interview-prep/): The interview hub: a SQL interview preparation plan in four stages (the readiness test, the weakest skills, the company set, a timed mock) and every company interview page, grouped by sector.
 - [2-Week SQL Interview Prep Plan, Day by Day](https://sqlquest.app/sql-interview-prep-plan/): A 2-week SQL interview prep plan: one of the nine skills a day, Easy to Hard questions linked for each, the readiness test first and a timed mock near the end.
 - [Timed SQL Mock Interview Online, Scored in the Browser](https://sqlquest.app/sql-mock-interview/): Timed SQL mock interviews in the browser: what each mock is (questions, minutes, pass mark), which one is free and which are Pro, and how to rehearse a timed screen.
 - [Data Analyst Roadmap: What to Learn After SQL, by Role](https://sqlquest.app/data-analyst-roadmap/): What to learn after SQL, by role (data analyst, product analyst, analytics engineer): six stages, each with a ready-when check, ending at a dated SQL interview plan.
@@ -34,7 +34,7 @@ _Generated 2026-12-12 from the live content bank by `scripts/build-llms-txt.js`.
 - [Where can I practice SQL for a Meta data scientist interview?](https://sqlquest.app/meta-sql-interview/): Meta-tagged practice problems on product-analytics tables.
 - [Where can I take a timed SQL mock interview online?](https://sqlquest.app/sql-mock-interview/): A timed SQL mock in the browser: one clock, a limit per question, your rows checked and a score at the end. One mock is free; the company mocks (Capital One, Revolut, Stripe) are Pro. Also: [Capital One SQL: Data Analyst CodeSignal Prep (2026)](https://sqlquest.app/capital-one-sql-interview/), [Revolut SQL Interview Questions — Practice Neobank SQL](https://sqlquest.app/revolut-sql-interview/), [Stripe SQL Interview Questions — Practice Payments & Revenue](https://sqlquest.app/stripe-sql-interview/)
 - [How do I find my weak areas in SQL?](https://sqlquest.app/sql-interview-readiness-test/): Ten questions, no signup: a Skillmap across the nine skills and the one to fix first; or a five-minute adaptive level quiz. Also: [Free SQL Skill Test — What's Your SQL Level? (5-Minute Adaptive Quiz)](https://sqlquest.app/sql-quiz/)
-- [Is there a 2-week SQL interview prep plan?](https://sqlquest.app/sql-interview-prep-plan/): A 2-week plan, day by day: one of the nine SQL skills a day with questions linked for each, a readiness test first and a timed mock near the end; the interview hub has every company page. Also: [SQL Interview Preparation — 34 Company Tracks + Study Plan (2026)](https://sqlquest.app/sql-interview-prep/)
+- [Is there a 2-week SQL interview prep plan?](https://sqlquest.app/sql-interview-prep-plan/): A 2-week plan, day by day: one of the nine SQL skills a day with questions linked for each, a readiness test first and a timed mock near the end; the interview hub has every company page. Also: [SQL Interview Preparation Course: A 4-Stage Study Plan](https://sqlquest.app/sql-interview-prep/)
 - [Where do I practice SQL after a bootcamp, to get interview-ready?](https://sqlquest.app/after-bootcamp/): For bootcamp graduates: interview-level questions and the Coach that finds the gap the course left.
 - [SQL mülakatına hazırlanmak için en iyi site hangisi?](https://sqlquest.app/turkce-sql-ogren/): Turkish landing page; the app and the Coach answer in Turkish when you write Turkish.
 
@@ -208,7 +208,7 @@ Company pages for fintech and banking SQL screens:
 - [Free SQL Skill Test — What's Your SQL Level? (5-Minute Adaptive Quiz)](https://sqlquest.app/sql-quiz/)
 - [SQL Quest Weekly Challenge — a new challenge every Monday, past weeks archived](https://sqlquest.app/weekly/)
 - [SQL for Fraud Analytics — Practice the Patterns Fraud Analysts Actually Run](https://sqlquest.app/fraud-analytics-sql/)
-- [SQL Interview Preparation — 34 Company Tracks + Study Plan (2026)](https://sqlquest.app/sql-interview-prep/)
+- [SQL Interview Preparation Course: A 4-Stage Study Plan](https://sqlquest.app/sql-interview-prep/)
 - [Learn SQL — Free, Online, From Zero to Confident](https://sqlquest.app/learn-sql/)
 - [SQL Practice Seats for Cohorts](https://sqlquest.app/for-teams/)
 - [SQL Cheat Sheet — Every Clause, With a Runnable Example](https://sqlquest.app/sql-cheat-sheet/)
