@@ -223,3 +223,53 @@ page that is not in this list. Ours ($29, $99) are bound to `PRICE_TABLE`.
 - StrataScratch: $24, $139, $11.58, $289 (read 2026-12-12)
 - LeetCode Premium: $35, $159 (as listed 2026-09-13; 403 on 2026-12-12)
 - Boot.dev: $59, $399 (its own list page, read 2026-12-12)
+
+---
+
+## Addendum — the competitor-answer pages (agent C1, 2026-12-12, later the same day)
+
+For /vs-datalemur/, /vs-stratascratch/, /sql-practice-comparison/ and the
+two alternatives pages (branch `agent/competitor-answers-lift`). Same rules
+as above: the vendor's own public page, WebFetch, no sign-in, no forms, no
+cookie banner touched; a refusal is not routed around.
+
+### DataLemur — re-read for "is datalemur free"
+- https://datalemur.com/pricing (WebFetch, 200) — plans as above: "Monthly"
+  "$15"; "Yearly" "$60" (with "$5 per month" and "$180" beside it);
+  "1:1 Coaching + Signed Book + Lifetime Access" "$300". The page describes
+  **no free plan, free tier, free questions, trial or refund policy**. The
+  FAQ gives "free access to the video course" with the yearly or lifetime
+  packages (the course is described as normally "$25"). Footer links: "Free
+  9-Day Data Interview Crash Course" and "Free SQL Tutorial for Data
+  Analytics".
+- https://datalemur.com/questions (WebFetch, 200) — **no question carries a
+  premium, locked, paid or free marker** (0 of the list); a "Status" column
+  header with no values; no sign-up or log-in text. The only "Premium" text
+  is the nav link to `/premium`.
+- So the honest answer to "is DataLemur free?" is: partly — its pricing page
+  sells paid plans only and states no free tier; it links a free SQL
+  tutorial and a free crash course; how many questions a visitor can use for
+  free is **not stated** anywhere read. The pages no longer say "a free tier
+  exists" or "the list mixes free and Premium-locked items" (both from the
+  2026-09-07 read; neither is visible today).
+
+### Interview Query — refused, no page built
+- https://www.interviewquery.com/pricing — **HTTP 429** to WebFetch on
+  2026-12-12 (the third refusal today, after two other agents). Not routed
+  around: no Apify, no proxy, no browser, and no other interviewquery.com
+  URL was tried after the refusal.
+- Consequence: **no /interview-query-alternatives/ page.** The latest
+  readable facts stay those of `competitors-2026-12-07.md` §2 (prices did
+  not render; "1000+" questions, "6000+" company guides, 9 learning paths /
+  350+ lessons, coaching, peer mock interviews, a job board, "Step-by-step
+  practice" on "120+ real interview questions"). /datalemur-alternatives/
+  quotes only those, dated 2026-12-07, and quotes no Interview Query price.
+
+### Dollar figures the competitor-answer pages quote
+Tests: `tests/competitor-facts.test.js` (every page) and
+`tests/competitor-answers.test.js` (the answer sentences).
+- DataLemur: $15, $60, $300 (read 2026-12-12); the video course's "$25" is
+  not quoted.
+- StrataScratch: $24, $139, $11.58, $289 (read 2026-12-12).
+- LeetCode Premium: $35, $159 (as listed 2026-09-13; 403 on 2026-12-12).
+- Interview Query: none.

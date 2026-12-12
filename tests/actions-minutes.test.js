@@ -133,7 +133,7 @@ describe('smoke.yml: superseded pushes cancel; the rollback guard only got wider
 // take that path out of scripts/ci/docs-only.sh in the same commit.
 const DOCS_NAMED_NOT_READ = {
   // READS: a citation map exported for the tests; the build never opens it.
-  'scripts/build-alternatives-pages.mjs': ['docs/reads/alternatives-facts-2026-09-13.md', 'docs/reads/monetization-competitors-2026-11-22.md'],
+  'scripts/build-alternatives-pages.mjs': ['docs/reads/alternatives-facts-2026-09-13.md', 'docs/reads/monetization-competitors-2026-11-22.md', 'docs/reads/competitors-2026-12-07.md', 'docs/reads/practice-sites-facts-2026-12-12.md'],
   // The roadmap's one company fact names its dossier for tests/data-analyst-roadmap.test.js; the build never opens it.
   'src/data/data-analyst-roadmap.js': ['docs/reads/companies/capital-one.md'],
 };

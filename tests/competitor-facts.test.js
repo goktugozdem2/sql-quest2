@@ -92,7 +92,9 @@ describe('competitor facts on the comparison pages', () => {
 // do I practise SQL" family the listicles own; datalemur-alternatives
 // answers the alternatives family by its own title.
 describe('answer-first summaries', () => {
-  for (const slug of ['vs-datalemur', 'best-sql-practice-sites', 'datalemur-alternatives']) {
+  // 2026-12-12 (C1): the three pages of the near-miss competitor questions
+  // joined (tests/competitor-answers.test.js pins what their sentences say).
+  for (const slug of ['vs-datalemur', 'best-sql-practice-sites', 'datalemur-alternatives', 'vs-stratascratch', 'sql-practice-comparison', 'stratascratch-alternatives']) {
     it(`${slug} opens with one, under the H1, with a practise link`, () => {
       const html = page(slug);
       const blocks = html.match(/<p class="answer(?:-first)?" data-testid="answer-first"[^>]*>[\s\S]*?<\/p>/g) || [];
