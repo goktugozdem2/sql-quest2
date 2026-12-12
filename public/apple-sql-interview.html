@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- ── Primary SEO ─────────────────────────────────────────── -->
-  <title>Apple SQL Interview Questions — Practice Services & Product Analytics | SQLQuest.app</title>
-  <meta name="description" content="Apple SQL interview prep: what data-scientist candidates report about the SQL screen, with dated sources, and SQL practice on product-analytics data — order trends, growth and retention cohorts. Free.">
+  <title>Apple SQL Interview Questions — What Candidates Report | SQLQuest.app</title>
+  <meta name="description" content="Apple SQL interview questions as 2026 data-scientist candidates report them: a SQL and Python screen, joins, a rate per group. Dated sources, runnable practice. Free.">
   <meta name="keywords" content="apple sql interview, apple data scientist sql, apple data analyst sql, apple sql questions, product analytics sql">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sqlquest.app/apple-sql-interview/">
@@ -17,8 +17,8 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sqlquest.app/apple-sql-interview/">
   <meta property="og:site_name" content="SQLQuest.app">
-  <meta property="og:title" content="Apple SQL Interview Questions — Practice Services & Product Analytics | SQLQuest.app">
-  <meta property="og:description" content="Apple SQL interview prep: what data-scientist candidates report about the SQL screen, with dated sources, and SQL practice on product-analytics data — order trends, growth and retention cohorts. Free.">
+  <meta property="og:title" content="Apple SQL Interview Questions — What Candidates Report | SQLQuest.app">
+  <meta property="og:description" content="Apple SQL interview questions as 2026 data-scientist candidates report them: a SQL and Python screen, joins, a rate per group. Dated sources, runnable practice. Free.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -27,8 +27,8 @@
 
   <!-- ── Twitter Card ─────────────────────────────────────────── -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Apple SQL Interview Questions — Practice Services & Product Analytics | SQLQuest.app">
-  <meta name="twitter:description" content="Apple SQL interview prep: what data-scientist candidates report about the SQL screen, with dated sources, and SQL practice on product-analytics data — order trends, growth and retention cohorts. Free.">
+  <meta name="twitter:title" content="Apple SQL Interview Questions — What Candidates Report | SQLQuest.app">
+  <meta name="twitter:description" content="Apple SQL interview questions as 2026 data-scientist candidates report them: a SQL and Python screen, joins, a rate per group. Dated sources, runnable practice. Free.">
   <meta name="twitter:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:image:alt" content="SQL Quest — Apple SQL interview practice platform">
 
@@ -154,6 +154,48 @@
       <a href="/app/?company=Apple&amp;goal=interview" class="btn bp" data-track="cta_hero_primary">Solve Apple question 1 now: Quarterly Hiring Cohort Report — free, no sign-up</a>
       <a href="#questions" class="btn bo">See all 14 Apple-tagged challenges ↓</a>
     </div>
+<!-- company-first-screen:start -->
+<div id="start" data-section="first-screen" style="text-align:left;width:100%;max-width:820px;contain:inline-size;margin:36px auto 0;">
+  <span class="sl">Start here</span>
+  <div style="margin-top:12px;max-width:820px;">
+    <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">Start with:</strong> <a href="/app/?challenge=75&amp;src=company-apple" data-track="cta_first_question" style="color:#c084fc;">Monthly Order Trends</a> (Medium): orders and revenue per month, the grain a month-by-month rate is built on. A September 2026 Apple data-scientist report asked for a rate per month (sourced below).</p>
+    <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">The set:</strong> <a href="/app/?company=Apple&amp;goal=interview&amp;src=company-apple" data-track="cta_first_set" style="color:#c084fc;">all 14 Apple-tagged challenges in the app</a> (5 Medium, 9 Hard), picked because their SQL matches the shapes the sources report, not questions Apple has asked.</p>
+    <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">Readiness:</strong> <a href="/sql-interview-readiness-test/?company=apple&amp;src=company-apple" data-track="cta_first_readiness" style="color:#c084fc;">the Apple readiness test</a>, ten questions, no sign-up, scored against this set's skill mix.</p>
+    <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this interview:</strong> the 8 Hard questions in this set past the free preview, all 300+ questions without the stop at 10 free challenge solves, and the full mock interview bank. Closest to this interview: <a href="/app/?interview=metrics-case-round&amp;src=company-apple" data-track="cta_first_mock" style="color:#c084fc;">the Metrics &amp; Case Round mock (Pro)</a>, with the first 3 of its questions free. You define a metric, catch a wrong denominator and say a result plainly to a non-technical reader, then write the SQL for the metric, on our neobank ledger and card-fraud data. It is a general mock, not modelled on Apple; it is the closest we have to the product and metrics rounds two candidates describe (sourced below).</p>
+  </div>
+
+  <div data-first-screen-debug="true" style="margin-top:28px;max-width:820px;padding:20px 22px;border:1px solid rgba(124,58,237,.22);border-radius:14px;background:rgba(124,58,237,.05);">
+    <h2 class="fd" style="font-size:22px;font-weight:800;color:#e2e8f0;">Debug this query</h2>
+    <p style="font-size:15px;line-height:1.75;color:#94a3b8;margin-top:10px;">One data-scientist candidate who interviewed at Apple in September 2026 describes a live SQL screen that began with exploring the data, its duplicates, its NULLs and the range of its timestamps, before any metric, and then asked for an average per group, keeping only groups above a count threshold (<a href="#src-prachub-apple-ds-sep26" style="color:#94a3b8;">PracHub — Apple Data Scientist: exploring employee and audit tables with the hiring manager (candidate report, interview Sep 2026), 28 Sep 2026</a>). One report is not a format. But the timestamp range is the check that shows a column holds a time of day, and that changes which rows a date filter keeps.</p>
+    <p style="font-size:15px;line-height:1.75;color:#e2e8f0;margin-top:12px;"><strong>The ask:</strong> How many customers logged in at least 4 times in March 2024? The query below runs on our e-commerce sample data and answers 5. Find the line.</p>
+    <pre class="fm" style="margin:14px 0 0;padding:14px 16px;overflow-x:auto;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(10,10,25,.7);font-size:13px;line-height:1.7;color:#e2e8f0;"><span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">1</span>SELECT COUNT(*) AS frequent_customers
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">2</span>FROM (
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">3</span>  SELECT customer_id
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">4</span>  FROM logins
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">5</span>  WHERE login_at BETWEEN '2024-03-01' AND '2024-03-31'
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">6</span>  GROUP BY customer_id
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">7</span>  HAVING COUNT(*) &gt;= 4
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">8</span>);</pre>
+    <details style="margin-top:14px;font-size:15px;line-height:1.75;color:#94a3b8;"><summary style="cursor:pointer;color:#e2e8f0;font-weight:700;">Show the bug</summary>
+      <p style="margin-top:10px;">Line 5: BETWEEN with a bare end date. login_at holds a time of day, so '2024-03-31' means midnight at the start of 31 March, and the one login made later that day, at 23:05, drops out. It was that customer's fourth login of the month, so they fall under the threshold. March has 36 logins from 9 customers, and the answer is 6, not 5. Close the window with a half-open range:</p>
+      <pre class="fm" style="margin:14px 0 0;padding:14px 16px;overflow-x:auto;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(10,10,25,.7);font-size:13px;line-height:1.7;color:#e2e8f0;"><span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">1</span>SELECT COUNT(*) AS frequent_customers
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">2</span>FROM (
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">3</span>  SELECT customer_id
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">4</span>  FROM logins
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">5</span>  WHERE login_at &gt;= '2024-03-01' AND login_at &lt; '2024-04-01'
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">6</span>  GROUP BY customer_id
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">7</span>  HAVING COUNT(*) &gt;= 4
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">8</span>);</pre>
+    </details>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px;">
+      <a href="/app/?challenge=331&amp;src=company-apple" class="btn bo" data-track="cta_first_debug">Fix the same bug in the app: question 331</a>
+      <span style="font-size:13px;color:#8b98ab;">from our Debug set, not the Apple set: the same BETWEEN on a timestamp, on a week of logins</span>
+      <a href="/sql-debugging-practice/" style="font-size:14px;color:#94a3b8;">All Debug questions</a>
+      <a href="/sql-between-timestamp/" style="font-size:14px;color:#94a3b8;">The trap, explained</a>
+    </div>
+  </div>
+</div>
+<!-- company-first-screen:end -->
     <div style="display:flex;gap:28px;margin-top:44px;flex-wrap:wrap;justify-content:center;animation:fadeUp .6s .5s both;">
       <div style="display:flex;align-items:center;gap:8px;"><span class="gd"></span><div><p style="font-size:13px;font-weight:700;color:#e2e8f0;">14 challenges</p><p style="font-size:12px;color:#8b98ab;">Product analytics</p></div></div>
       <div style="display:flex;align-items:center;gap:8px;"><span class="gd"></span><div><p style="font-size:13px;font-weight:700;color:#e2e8f0;">Real datasets</p><p style="font-size:12px;color:#8b98ab;">Orders & customers</p></div></div>
@@ -178,6 +220,7 @@
     <tbody>
       <tr><th scope="row" style="text-align:left;vertical-align:top;padding:14px 16px;color:#e2e8f0;font-weight:700;font-size:14px;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.06);">Data scientist screen</th><td style="padding:14px 16px;color:#94a3b8;font-size:14px;line-height:1.7;border-bottom:1px solid rgba(255,255,255,.06);">Two 2026 candidate reports describe a technical screen that pairs SQL with a short Python task. In one (September 2026) it ran live with the hiring manager.<a href="#src-prachub-apple-ds-sep26" style="color:#8b98ab;text-decoration:none;font-size:12px;vertical-align:super;">[1]</a><a href="#src-prachub-apple-ds-may26" style="color:#8b98ab;text-decoration:none;font-size:12px;vertical-align:super;">[2]</a></td></tr>
       <tr><th scope="row" style="text-align:left;vertical-align:top;padding:14px 16px;color:#e2e8f0;font-weight:700;font-size:14px;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.06);">Rounds without SQL</th><td style="padding:14px 16px;color:#94a3b8;font-size:14px;line-height:1.7;border-bottom:1px solid rgba(255,255,255,.06);">Two candidates describe hiring-manager rounds that were product and metrics work with no SQL: A/B testing and channel attribution in one, churn, profit and lifetime value in the other.<a href="#src-aced-apple-ds-exp" style="color:#8b98ab;text-decoration:none;font-size:12px;vertical-align:super;">[3]</a></td></tr>
+      <tr><th scope="row" style="text-align:left;vertical-align:top;padding:14px 16px;color:#e2e8f0;font-weight:700;font-size:14px;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.06);">What the SQL covers</th><td style="padding:14px 16px;color:#94a3b8;font-size:14px;line-height:1.7;border-bottom:1px solid rgba(255,255,255,.06);">Both screen reports describe a join of two tables, an aggregate per group and a rate per group or period: a month-by-month rate in the September 2026 report, and the share of users with a keyboard setting turned on, by language, for one day, in the May 2026 report. The September report adds two steps of its own: profiling the data first (duplicates, NULLs, the timestamp range), and keeping only groups above a session-count threshold.<a href="#src-prachub-apple-ds-sep26" style="color:#8b98ab;text-decoration:none;font-size:12px;vertical-align:super;">[1]</a><a href="#src-prachub-apple-ds-may26" style="color:#8b98ab;text-decoration:none;font-size:12px;vertical-align:super;">[2]</a></td></tr>
       <tr><th scope="row" style="text-align:left;vertical-align:top;padding:14px 16px;color:#e2e8f0;font-weight:700;font-size:14px;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.06);">It varies by team</th><td style="padding:14px 16px;color:#94a3b8;font-size:14px;line-height:1.7;border-bottom:1px solid rgba(255,255,255,.06);">A recruiter told one data-scientist candidate that the roles share one job family and the team is assigned after the interviews; a data-analyst prep guide says its description reflects one team's structure. Expect the loop to differ from team to team.<a href="#src-prachub-apple-ds-oct25" style="color:#8b98ab;text-decoration:none;font-size:12px;vertical-align:super;">[4]</a><a href="#src-aced-apple-da" style="color:#8b98ab;text-decoration:none;font-size:12px;vertical-align:super;">[5]</a></td></tr>
       <tr><th scope="row" style="text-align:left;vertical-align:top;padding:14px 16px;color:#e2e8f0;font-weight:700;font-size:14px;white-space:nowrap;border-bottom:1px solid rgba(255,255,255,.06);">Not stated here</th><td style="padding:14px 16px;color:#94a3b8;font-size:14px;line-height:1.7;border-bottom:1px solid rgba(255,255,255,.06);">How many SQL questions the screen holds (the two reports disagree), how long it runs, the tool and the dialect, and anything about the data-analyst, BI or analytics-engineer loops: no source we could read states them reliably, so this page does not.<span style="color:#8b98ab;font-size:12px;"> (no reliable source)</span></td></tr>
     </tbody>

@@ -407,6 +407,11 @@ export const OFF_SET_LINKS = {
   // NULL). Debug items, not tagged to the set; the button line says so.
   'shopify-sql-interview': [338],
   'databricks-sql-interview': [335],
+  // 2026-12-12 (C5/C1): the Apple and Tesla first screens link Debug 331 (the
+  // same BETWEEN on a timestamp) and Debug 333 (the same whole-number
+  // division). Debug items, not tagged to the set; the button line says so.
+  'apple-sql-interview': [331],
+  'tesla-sql-interview': [333],
 };
 // What each page says about its off-set links (the waiver holds only while it does).
 export const OFF_SET_NOTE = {
@@ -418,6 +423,8 @@ export const OFF_SET_NOTE = {
   'capital-one-sql-interview': /from our Debug set, not the Capital One set/,
   'shopify-sql-interview': /from our Debug set, not the Shopify set/,
   'databricks-sql-interview': /from our Debug set, not the Databricks set/,
+  'apple-sql-interview': /from our Debug set, not the Apple set/,
+  'tesla-sql-interview': /from our Debug set, not the Tesla set/,
   'stripe-sql-interview': /the rest are outside the Stripe set, picked from the bank by topic/,
 };
 // The Debug items (src/data/debug-challenges.js) live outside the main bank.

@@ -8377,3 +8377,62 @@ that needs its own path — the current rule is written down in the handler.
 - **Confound, stated:** first screen, FAQ, rows and (Databricks) meta
   description ship together, so a move cannot be split between them; read
   the per-query slice to see which queries moved.
+
+
+### Tesla and Apple get the money pages' first screen and a snippet that fits the result (C5/C1 2026-12-12)
+
+- **Claimed** 2026-12-12 · **Live** on merge (static pages) · **Read**
+  2027-01-23, and again 2027-02-20.
+- **Change.** Both pages get the generator's first screen in the hero
+  (`FIRST_SCREENS.tesla` / `.apple` in `scripts/company-first-screen.mjs`):
+  "Start with" a tagged free Medium, the company set, the readiness test,
+  the Pro line with the closest Pro mock named as general, and one "Debug
+  this query". Every number in both debug items is computed by
+  `tests/tesla-apple-first-screen.test.js` (and, for Apple, the scalar loop
+  in `tests/company-first-screen.test.js`).
+  - Tesla (stays GENERAL — the 11-23 dossier says keep it general): "Start
+    with" #250 on the manufacturing data; the frame says the page states no
+    format and cites T1, the one readable report for a Tesla data role, as
+    one report, for its warning about a small coding mistake only (not its
+    SQL question or stages, which the dossier says not to add); the query is
+    a whole-number division in a failure rate (2 against 2.9), button to
+    Debug 333; mock: Senior Data Engineer, general.
+  - Apple (sourced page): "Start with" #75; the frame cites A1 (Sep 2026),
+    the report whose screen began by profiling the data, as one report; the
+    query is BETWEEN with a bare end date on a timestamp with a time of day
+    (5 against 6 customers with at least 4 March logins), button to Debug
+    331 and the trap page; mock: Metrics & Case Round, general. One more
+    sourced row, "What the SQL covers": the topics both screen reports name
+    (2 of 2 in the dossier), with A1's own two steps attributed to A1 alone.
+  - Snippets: titles 83/84 → 69 characters ("Tesla SQL Interview Questions
+    — Manufacturing Practice", "Apple SQL Interview Questions — What
+    Candidates Report"); descriptions say what the page has (a broken query to
+    debug; dated candidate reports). Both pages joined `SNIPPET_PAGES` and
+    left the title-over-cap ratchet list.
+- **Why.** Both rank on Google's first page below the top 3, where top-3
+  company pages (Revolut 1.7, Wise 1.5, Stripe 2.9) get ~40% CTR. Apple's
+  0 clicks at 8.8 is a CTR problem too: its title ran past the visible
+  window.
+- **Metric** `gsc_page_clicks` (metrics.md) for `/tesla-sql-interview/` and
+  `/apple-sql-interview/`, query slice for the three queries below and the
+  page slice; secondary `content_funnel` for pages `tesla-sql-interview` and
+  `apple-sql-interview` (unreadable until migration 20261122160000 is
+  applied — then the verdict says so for that half).
+- **Baseline** Search Console, 90 days to 2026-12-11 (from the run brief):
+  "tesla sql interview questions" position 5.3, 26 impressions, 2 clicks;
+  "tesla interview questions sql" 5.5, 13 impressions, 0 clicks; "apple sql
+  interview questions" 8.8, 48 impressions, 0 clicks.
+- **Target** at 2027-01-23 (window ending 2027-01-20): each of the three
+  queries at position ≤ 3.0, and "apple sql interview questions" with at
+  least 1 click.
+- **Falsification, written now:** a query still within 1.0 of its baseline
+  position at ≥ 20 impressions → the first screen and snippet do not move
+  rank on their own; the next lever is links (C1), not more page copy.
+  Apple's position better but still 0 clicks at ≥ 30 impressions → the
+  snippet, not rank, is the problem; rewrite the description. Impressions
+  down by a third or more on a page → revert that page's title first.
+  Under 15 impressions on a query in the window → noise, read again at
+  2027-02-20.
+- **Confound, stated:** first screen, title, description and (Apple) the new
+  row ship together, so a move cannot be split between them; read the
+  per-query slice to see which queries moved.

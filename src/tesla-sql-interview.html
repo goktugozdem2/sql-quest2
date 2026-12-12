@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- ── Primary SEO ─────────────────────────────────────────── -->
-  <title>Tesla SQL Interview Questions — Practice Manufacturing & Telemetry SQL | SQLQuest.app</title>
-  <meta name="description" content="Practice SQL on manufacturing and telemetry data: sensor rollups, defect rates by line, moving averages over production runs, and quality filters. General interview practice, runnable in the browser, free.">
+  <title>Tesla SQL Interview Questions — Manufacturing Practice | SQLQuest.app</title>
+  <meta name="description" content="Tesla SQL interview prep on manufacturing data: defect rates, sensor rollups, moving averages, and a broken query to debug. General practice, runnable in the browser.">
   <meta name="keywords" content="tesla sql interview, tesla data analyst sql, manufacturing sql, sensor data sql, defect rate sql, production analytics sql">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sqlquest.app/tesla-sql-interview/">
@@ -17,8 +17,8 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sqlquest.app/tesla-sql-interview/">
   <meta property="og:site_name" content="SQLQuest.app">
-  <meta property="og:title" content="Tesla SQL Interview Questions — Practice Manufacturing & Telemetry SQL | SQLQuest.app">
-  <meta property="og:description" content="Practice SQL on manufacturing and telemetry data: sensor rollups, defect rates by line, moving averages over production runs, and quality filters. General interview practice, runnable in the browser, free.">
+  <meta property="og:title" content="Tesla SQL Interview Questions — Manufacturing Practice | SQLQuest.app">
+  <meta property="og:description" content="Tesla SQL interview prep on manufacturing data: defect rates, sensor rollups, moving averages, and a broken query to debug. General practice, runnable in the browser.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -27,8 +27,8 @@
 
   <!-- ── Twitter Card ─────────────────────────────────────────── -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Tesla SQL Interview Questions — Practice Manufacturing & Telemetry SQL | SQLQuest.app">
-  <meta name="twitter:description" content="Practice SQL on manufacturing and telemetry data: sensor rollups, defect rates by line, moving averages over production runs, and quality filters. General interview practice, runnable in the browser, free.">
+  <meta name="twitter:title" content="Tesla SQL Interview Questions — Manufacturing Practice | SQLQuest.app">
+  <meta name="twitter:description" content="Tesla SQL interview prep on manufacturing data: defect rates, sensor rollups, moving averages, and a broken query to debug. General practice, runnable in the browser.">
   <meta name="twitter:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:image:alt" content="SQL Quest — Tesla SQL interview practice platform">
 
@@ -153,6 +153,35 @@
       <a href="/app/?company=Tesla&amp;goal=interview" class="btn bp" data-track="cta_hero_primary">Solve Tesla question 1 now: Your First Window Function — free, no sign-up</a>
       <a href="#questions" class="btn bo">See Sample Questions ↓</a>
     </div>
+<!-- company-first-screen:start -->
+<div id="start" data-section="first-screen" style="text-align:left;width:100%;max-width:820px;contain:inline-size;margin:36px auto 0;">
+  <span class="sl">Start here</span>
+  <div style="margin-top:12px;max-width:820px;">
+    <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">Start with:</strong> <a href="/app/?challenge=250&amp;src=company-tesla" data-track="cta_first_question" style="color:#c084fc;">Sensor Readings of Failed Units</a> (Medium): sensor readings matched to the units that failed, on our manufacturing data, the base every defect-rate question on a production line is built on.</p>
+    <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">The set:</strong> <a href="/app/?company=Tesla&amp;goal=interview&amp;src=company-tesla" data-track="cta_first_set" style="color:#c084fc;">all 23 Tesla-tagged challenges in the app</a> (4 Easy, 11 Medium, 8 Hard), picked for manufacturing and telemetry SQL, not questions Tesla has asked.</p>
+    <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">Readiness:</strong> <a href="/sql-interview-readiness-test/?company=tesla&amp;src=company-tesla" data-track="cta_first_readiness" style="color:#c084fc;">the Tesla readiness test</a>, ten questions, no sign-up, scored against this set's skill mix.</p>
+    <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this interview:</strong> the 5 Hard challenges in the Tesla set past its 3 Hard previews, all 300+ challenges without the stop at 10 free challenge solves, and the full mock interview bank, timed and scored. Closest to this interview: <a href="/app/?interview=senior-data-engineer&amp;src=company-tesla" data-track="cta_first_mock" style="color:#c084fc;">the Senior Data Engineer mock (Pro)</a>, 55 minutes, five written questions, including a 7-day rolling average and gap detection, the moving-average and gap shapes this set practises. It is a general mock, not modelled on Tesla: we could not read enough about Tesla's SQL round to model one.</p>
+  </div>
+
+  <div data-first-screen-debug="true" style="margin-top:28px;max-width:820px;padding:20px 22px;border:1px solid rgba(124,58,237,.22);border-radius:14px;background:rgba(124,58,237,.05);">
+    <h2 class="fd" style="font-size:22px;font-weight:800;color:#e2e8f0;">Debug this query</h2>
+    <p style="font-size:15px;line-height:1.75;color:#94a3b8;margin-top:10px;">Tesla does not publish its SQL questions, and the one candidate report for a Tesla data role we could read is not enough to describe a round, so this page states no format. In that report, for an entry-level data-analyst role in the US (<a href="https://www.aced.io/experiences/tesla-data-analyst-interview-1aa171" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">aced.io candidate report</a>, read 23 Nov and 12 Dec 2026), the candidate warns that one small coding mistake can count against you. One report is not a format. But accuracy can be practised: a defect rate that runs and returns a plausible number can still be wrong.</p>
+    <p style="font-size:15px;line-height:1.75;color:#e2e8f0;margin-top:12px;"><strong>The ask:</strong> What share of the units had a machine failure, in percent? The query below runs on our manufacturing sample data and answers 2. Find the line.</p>
+    <pre class="fm" style="margin:14px 0 0;padding:14px 16px;overflow-x:auto;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(10,10,25,.7);font-size:13px;line-height:1.7;color:#e2e8f0;"><span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">1</span>SELECT ROUND(100 * SUM(machine_failure) / COUNT(*), 2) AS failure_rate_pct
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">2</span>FROM failure_events;</pre>
+    <details style="margin-top:14px;font-size:15px;line-height:1.75;color:#94a3b8;"><summary style="cursor:pointer;color:#e2e8f0;font-weight:700;">Show the bug</summary>
+      <p style="margin-top:10px;">Line 1: 100, the SUM and the COUNT are all whole numbers, and in SQLite, as in PostgreSQL and SQL Server, a whole number divided by a whole number is a whole number. The data has 1,000 units and 29 of them failed, so 2,900 / 1,000 is cut to 2 before ROUND sees it, and the answer is 2.9, not 2. Make one side a decimal:</p>
+      <pre class="fm" style="margin:14px 0 0;padding:14px 16px;overflow-x:auto;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(10,10,25,.7);font-size:13px;line-height:1.7;color:#e2e8f0;"><span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">1</span>SELECT ROUND(100.0 * SUM(machine_failure) / COUNT(*), 2) AS failure_rate_pct
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">2</span>FROM failure_events;</pre>
+    </details>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px;">
+      <a href="/app/?challenge=333&amp;src=company-tesla" class="btn bo" data-track="cta_first_debug">Fix the same mistake in the app: question 333</a>
+      <span style="font-size:13px;color:#8b98ab;">from our Debug set, not the Tesla set: the same whole-number division, on a survival rate</span>
+      <a href="/sql-debugging-practice/" style="font-size:14px;color:#94a3b8;">All Debug questions</a>
+    </div>
+  </div>
+</div>
+<!-- company-first-screen:end -->
     <div style="display:flex;gap:28px;margin-top:44px;flex-wrap:wrap;justify-content:center;animation:fadeUp .6s .5s both;">
       <div style="display:flex;align-items:center;gap:8px;"><span class="gd"></span><div><p style="font-size:13px;font-weight:700;color:#e2e8f0;">23 challenges</p><p style="font-size:12px;color:#8b98ab;">Manufacturing &amp; telemetry</p></div></div>
       <div style="display:flex;align-items:center;gap:8px;"><span class="gd"></span><div><p style="font-size:13px;font-weight:700;color:#e2e8f0;">Real datasets</p><p style="font-size:12px;color:#8b98ab;">Incl. a manufacturing track</p></div></div>
