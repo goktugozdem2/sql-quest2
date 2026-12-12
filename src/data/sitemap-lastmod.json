@@ -107,8 +107,8 @@
       "lastmod": "2026-11-22"
     },
     "/fraud-analytics-sql/": {
-      "hash": "61305eb5bb783e07",
-      "lastmod": "2026-11-29"
+      "hash": "8156fc395a135863",
+      "lastmod": "2026-12-12"
     },
     "/vs-datalemur/": {
       "hash": "85c85c69a66dff2d",
@@ -127,7 +127,7 @@
       "lastmod": "2026-12-04"
     },
     "/vs-stratascratch/": {
-      "hash": "79c46277fb1d2fe3",
+      "hash": "d5afeb53631dc4f7",
       "lastmod": "2026-12-12"
     },
     "/vs-leetcode-sql/": {
@@ -135,8 +135,8 @@
       "lastmod": "2026-12-04"
     },
     "/vs-hackerrank-sql/": {
-      "hash": "0b733b760ea1af25",
-      "lastmod": "2026-12-04"
+      "hash": "f103582f03f1ba16",
+      "lastmod": "2026-12-12"
     },
     "/sql-practice-comparison/": {
       "hash": "e7467c3a87055a4c",
@@ -147,12 +147,12 @@
       "lastmod": "2026-12-12"
     },
     "/sql-interview-prep/": {
-      "hash": "27ad48777a591fcf",
-      "lastmod": "2026-12-09"
+      "hash": "29844387e7fd2839",
+      "lastmod": "2026-12-12"
     },
     "/learn-sql/": {
-      "hash": "9e0d6ae6c5d89f78",
-      "lastmod": "2026-12-04"
+      "hash": "1bd80d9cf52d6372",
+      "lastmod": "2026-12-12"
     },
     "/for-teams/": {
       "hash": "ac230368bad33736",
@@ -315,8 +315,8 @@
       "lastmod": "2026-11-29"
     },
     "/blog/sql-for-ai-company-interviews/": {
-      "hash": "1eace8ae8ecef967",
-      "lastmod": "2026-11-29"
+      "hash": "d14c2198a007241d",
+      "lastmod": "2026-12-12"
     },
     "/blog/time-series-sql-hardware-interviews/": {
       "hash": "a24d48885332ac3a",
@@ -331,8 +331,8 @@
       "lastmod": "2026-11-29"
     },
     "/blog/recursive-cte-explained/": {
-      "hash": "5dd2e2bf7b8cd585",
-      "lastmod": "2026-12-10"
+      "hash": "050547459a9659b4",
+      "lastmod": "2026-12-12"
     },
     "/blog/row-number-vs-rank-vs-dense-rank/": {
       "hash": "80bf1179173713a1",
@@ -511,8 +511,8 @@
       "lastmod": "2026-12-09"
     },
     "/questions/first-and-last-order-per-customer/": {
-      "hash": "5afc487853c9e725",
-      "lastmod": "2026-12-09"
+      "hash": "b439f5b7df93a489",
+      "lastmod": "2026-12-12"
     },
     "/questions/cumulative-revenue-share-pareto/": {
       "hash": "ddb512422a76b03d",
@@ -527,8 +527,8 @@
       "lastmod": "2026-11-27"
     },
     "/questions/below-department-average/": {
-      "hash": "7969b6c330ee0e82",
-      "lastmod": "2026-11-27"
+      "hash": "60c1beb6e0354dc8",
+      "lastmod": "2026-12-12"
     },
     "/questions/employees-earning-more-than-manager/": {
       "hash": "06f664dacd368472",
@@ -595,8 +595,8 @@
       "lastmod": "2026-11-27"
     },
     "/questions/above-average-departments-derived-table/": {
-      "hash": "be5fa95347bff2eb",
-      "lastmod": "2026-11-27"
+      "hash": "bc9c2c2570b71e2e",
+      "lastmod": "2026-12-12"
     },
     "/questions/left-join-null-semantics-inactive-customers/": {
       "hash": "ddb7b52bc2c2a8cd",

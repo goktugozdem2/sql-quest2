@@ -247,6 +247,15 @@
       "gate": {
         "liveMarker": "Last updated: December 2026"
       }
+    },
+    {
+      "path": "/sql-interview-prep/",
+      "tier": 1,
+      "added": "2026-12-12",
+      "source": "C1/C5 agent/interview-prep-hub-lift: first screen, four-stage plan, title and description aimed at \"sql interview preparation course\"",
+      "gate": {
+        "liveMarker": "The course, in four stages"
+      }
     }
   ]
 }

@@ -38,6 +38,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { execSync } from 'node:child_process';
+import { QUESTIONS as READINESS_QUESTIONS, READINESS_SKILLS } from '../src/data/readiness-questions.js';
+
+const COUNT_WORD = { 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve' };
+const countWord = n => COUNT_WORD[n] || String(n);
+const READINESS_WORDS = `${countWord(READINESS_QUESTIONS.length).replace(/^./, c => c.toUpperCase())} questions`;
+const READINESS_SKILL_WORDS = countWord(READINESS_SKILLS.length);
 import { fileURLToPath } from 'node:url';
 import { CANONICAL_SKILLS } from '../src/utils/skill-calc.js';
 import { isFreePreview } from '../src/utils/challenge-order.js';
@@ -326,8 +332,9 @@ export function collectBankFacts(rootDir = ROOT) {
 // fails: a stale entry point in llms.txt is a dead link an assistant quotes.
 export const ENTRY_POINTS = [
   ['/app/', 'The practice app. No signup: the first challenge runs in the browser, and the Coach picks the next one from your Skillmap.'],
-  ['/sql-interview-readiness-test/', 'Ten questions, no signup: a Skillmap across the nine skills and the one to fix first, optionally weighted for a named company.'],
-  ['/sql-interview-prep/', 'The interview hub: every company interview page, grouped by sector.'],
+  // The readiness test scores READINESS_SKILLS (seven of the nine Skillmap skills), not all nine (#686 review).
+  ['/sql-interview-readiness-test/', `${READINESS_WORDS}, no signup: a score on each of the ${READINESS_SKILL_WORDS} skills it covers and the one to fix first, optionally weighted for a named company.`],
+  ['/sql-interview-prep/', 'The interview hub: a SQL interview preparation plan in four stages (the readiness test, the weakest skills, the company set, a timed mock) and every company interview page, grouped by sector.'],
   ['/sql-interview-prep-plan/', 'A 2-week SQL interview prep plan: one of the nine skills a day, Easy to Hard questions linked for each, the readiness test first and a timed mock near the end.'],
   ['/sql-mock-interview/', 'Timed SQL mock interviews in the browser: what each mock is (questions, minutes, pass mark), which one is free and which are Pro, and how to rehearse a timed screen.'],
   ['/data-analyst-roadmap/', 'What to learn after SQL, by role (data analyst, product analyst, analytics engineer): six stages, each with a ready-when check, ending at a dated SQL interview plan.'],
@@ -376,7 +383,7 @@ export const BUYER_QUESTIONS = [
   { panel: 11, q: 'Where can I take a timed SQL mock interview online?', paths: ['/sql-mock-interview/', ...SIGNED_MEMBERS.map(m => `/${m.pageSlug}-sql-interview/`)],
     a: `A timed SQL mock in the browser: one clock, a limit per question, your rows checked and a score at the end. One mock is free; the company mocks (${SIGNED_MEMBERS.map(m => m.company).join(', ')}) are Pro.` },
   { panel: 12, q: 'How do I find my weak areas in SQL?', paths: ['/sql-interview-readiness-test/', '/sql-quiz/'],
-    a: 'Ten questions, no signup: a Skillmap across the nine skills and the one to fix first; or a five-minute adaptive level quiz.' },
+    a: `${READINESS_WORDS}, no signup: a score on each of the ${READINESS_SKILL_WORDS} skills it covers and the one to fix first; or a five-minute adaptive level quiz.` },
   { panel: 13, q: 'Is there a 2-week SQL interview prep plan?', paths: ['/sql-interview-prep-plan/', '/sql-interview-prep/'],
     a: 'A 2-week plan, day by day: one of the nine SQL skills a day with questions linked for each, a readiness test first and a timed mock near the end; the interview hub has every company page.' },
   { panel: 14, q: 'Where do I practice SQL after a bootcamp, to get interview-ready?', paths: ['/after-bootcamp/'],

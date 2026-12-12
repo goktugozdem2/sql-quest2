@@ -229,7 +229,11 @@ describe('homepage and hub claims match the data', () => {
     const companies = fs.readdirSync(path.join(ROOT, 'public')).filter(d => /-sql-interview$/.test(d) && exists(`public/${d}/index.html`)).length;
     expect(companies).toBeGreaterThanOrEqual(30);
     const title = hub.match(/<title>([^<]*)<\/title>/)[1];
-    expect(title).toContain(`${companies} Company Tracks`);
+    // 2026-12-12: the title is aimed at "sql interview preparation course"
+    // and carries no count (tests/interview-hub-plan.test.js pins its words);
+    // a count, if one comes back, must be the live one, and the hero says it.
+    for (const m of title.matchAll(/(\d+) Company Tracks/g)) expect(Number(m[1])).toBe(companies);
+    expect(hub).toContain(`${companies} company tracks`);
     expect(hub).toContain(`${bankCountLabel(BANK.challengeCount)} challenges`);
     expect(hub).not.toMatch(/12 Company-Specific Tracks|200\+ challenges/);
   });

@@ -16,7 +16,8 @@
  * writes a better one.
  *
  * Writes src/sql-interview-prep.html between the markers, and keeps the
- * page's stated count in step. Idempotent.
+ * page's stated count in step. Also writes the first screen and the
+ * four-stage plan (scripts/interview-hub-plan.mjs). Idempotent.
  *
  * Run: node scripts/build-interview-hub.mjs   (part of `npm run build`)
  */
@@ -24,6 +25,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { COMPANIES } from './build-company-crosslinks.mjs';
+import { withHubPlan } from './interview-hub-plan.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const HUB = path.join(ROOT, 'src/sql-interview-prep.html');
@@ -93,7 +95,8 @@ export function render(html, companies = COMPANIES) {
   // The page's own count, wherever it states one.
   out = out.replace(/\b\d+ company-specific question (sets|tracks)\b/g, `${n} company-specific question $1`);
   out = out.replace(/from the \d+ tracks above/g, `from the ${n} tracks above`);
-  return out;
+  // The first screen and the four-stage plan (scripts/interview-hub-plan.mjs, 2026-12-12).
+  return withHubPlan(out);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
