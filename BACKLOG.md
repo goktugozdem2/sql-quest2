@@ -6,6 +6,14 @@ work order is `docs/PLAN.md`; the founder's open feature list is
 `docs/plans/backlog-2026-09-21.md`. Numbers were measured on the date above —
 re-measure before acting on one.
 
+## Open: rebuild-only commit for public/app.js.map (2026-12-12, #681)
+
+`public/app.js.map` is stale since #681: a rebuild on main changes only its
+`sourcesContent` for `src/utils/dialect-notes.js` (`app.js` is byte-identical).
+#681 could not commit it — the 4.9 MB one-line diff is past the pre-push
+scanner's limit. Ship it as its own rebuild-only commit (the #671 pattern);
+never sweep it into an unrelated commit.
+
 ## Progress — the autonomous run from 2026-11-22
 
 The founder's instruction (2026-11-22): keep developing without asking,

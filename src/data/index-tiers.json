@@ -202,6 +202,24 @@
       "gate": {
         "liveMarker": "SQL Anti Join: LEFT JOIN IS NULL, NOT EXISTS, NOT IN"
       }
+    },
+    {
+      "path": "/shopify-sql-interview/",
+      "tier": 2,
+      "added": "2026-12-12",
+      "source": "C5/C1 agent/shopify-databricks-first-screen: first screen, two sourced rows, dialect FAQ",
+      "gate": {
+        "liveMarker": "the same DISTINCT inside SUM, on units sold per category"
+      }
+    },
+    {
+      "path": "/databricks-sql-interview/",
+      "tier": 2,
+      "added": "2026-12-12",
+      "source": "C5/C1 agent/shopify-databricks-first-screen: first screen, Spark SQL FAQ, dialect FAQ",
+      "gate": {
+        "liveMarker": "Are these Spark SQL interview questions?"
+      }
     }
   ]
 }
