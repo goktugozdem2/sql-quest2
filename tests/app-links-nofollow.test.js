@@ -49,6 +49,15 @@ describe('the built pages', () => {
     expect(bad.slice(0, 10)).toEqual([]);
   });
 
+  it('leaves the weekly pages to their own build (they are never committed with a site change)', () => {
+    const rel = files.map(f => path.relative(PUB, f));
+    expect(rel.filter(r => r === 'weekly.html' || r.startsWith('weekly/'))).toEqual([]);
+    const weekly = htmlFiles(PUB, { weekly: true }).map(f => path.relative(PUB, f));
+    expect(weekly).toContain('weekly.html');
+    expect(weekly.every(r => r === 'weekly.html' || r.startsWith('weekly/'))).toBe(true);
+    expect(fs.readFileSync(path.resolve(PUB, '../package.json'), 'utf8')).toMatch(/"build:weekly": "[^"]*app-links-nofollow\.mjs --weekly/);
+  });
+
   it('keep the bare /app/ link followable', () => {
     const home = fs.readFileSync(path.join(PUB, 'index.html'), 'utf8');
     for (const [tag] of home.matchAll(/<a\b[^>]*href="\/app\/"[^>]*>/g)) expect(tag).not.toMatch(/nofollow/);

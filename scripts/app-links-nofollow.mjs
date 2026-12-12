@@ -59,10 +59,18 @@ export function withoutNofollow(html) {
 // The product shell is not a page of links to itself.
 const SKIP = new Set(['app.html', 'app/index.html']);
 
-export function htmlFiles(dir, base = dir, out = []) {
+// The weekly pages (public/weekly.html, public/weekly/**) are date-stamped,
+// built by `npm run build:weekly` and never committed with a site change, so
+// the main build leaves them alone and that chain runs this with --weekly.
+// (CI caught it: the first version walked the committed weekly.html, which a
+// site PR never rebuilds.)
+const isWeekly = rel => rel === 'weekly.html' || rel === 'weekly' || rel.startsWith(`weekly${path.sep}`);
+
+export function htmlFiles(dir, { weekly = false } = {}, base = dir, out = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
-    if (e.isDirectory()) { if (path.relative(base, p) !== 'weekly') htmlFiles(p, base, out); } else if (e.name.endsWith('.html') && !SKIP.has(path.relative(base, p))) out.push(p);
+    const rel = path.relative(base, p);
+    if (e.isDirectory()) { if (weekly || !isWeekly(rel)) htmlFiles(p, { weekly }, base, out); } else if (e.name.endsWith('.html') && !SKIP.has(rel) && isWeekly(rel) === weekly) out.push(p);
   }
   return out;
 }
@@ -70,7 +78,7 @@ export function htmlFiles(dir, base = dir, out = []) {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const pub = path.join(ROOT, 'public');
   let changed = 0;
-  for (const f of htmlFiles(pub)) {
+  for (const f of htmlFiles(pub, { weekly: process.argv.includes('--weekly') })) {
     const before = fs.readFileSync(f, 'utf8');
     const after = withNofollow(before);
     if (after !== before) { fs.writeFileSync(f, after); changed += 1; }
