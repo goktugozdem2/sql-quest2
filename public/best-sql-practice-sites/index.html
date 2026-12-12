@@ -104,7 +104,7 @@
         "name": "Which SQL practice websites check your query?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Every interview-prep site here runs your query against an expected result: SQL Quest, DataLemur (Run Code and Submit), StrataScratch (Check Solution, after you log in), LeetCode (Run and Submit, after you log in) and HackerRank (each challenge is scored). Among the free tutorial sites, SQLBolt makes you solve each task to continue and PostgreSQL Exercises marks a question solved when your rows match. SQLZoo’s tutorial page links answer pages instead, and the Mode tutorial does not say. SQL Quest also explains a wrong result: which rows are missing or extra and which value differs."
+          "text": "SQL Quest checks every query on its result. On the other interview-prep sites, what we could read is the button or the score: DataLemur has Run Code and Submit, StrataScratch has Check Solution (after you log in), LeetCode has Run and Submit (after you log in, as listed 2026-09-13) and HackerRank shows a score on each challenge. Among the free tutorial sites, SQLBolt makes you solve each task to continue and PostgreSQL Exercises marks a question solved when your rows match. SQLZoo’s tutorial page links answer pages instead, and the Mode tutorial does not say. SQL Quest also explains a wrong result: which rows are missing or extra and which value differs."
         }
       },
       {
@@ -152,7 +152,7 @@
         "name": "How did you judge these sites?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Three questions, in this order: does it check your query on its result, how fast can you run your first query (account, card, install), and who is it for, interview prep or learning from zero. Every price, count and engine comes from the vendor’s own pages, read 2026-12-12; LeetCode refused automated reads that day, so its facts carry their 2026-09-13 date. There are no scores: one number hides which job a site does well. Disclosure: SQL Quest is our product, so read its entry with that in mind; each other entry says where that site is the better pick."
+          "text": "Three questions, in this order: does it check your query on its result, how fast can you run your first query (account, card, install), and who is it for, interview prep or learning from zero. They are the same three questions, in the same order, that Boot.dev’s 2026 list of SQL practice sites uses. Every price, count and engine comes from the vendor’s own pages, read 2026-12-12; LeetCode refused automated reads that day, so its facts carry their 2026-09-13 date. There are no scores: one number hides which job a site does well. Disclosure: SQL Quest is our product, so read its entry with that in mind; each other entry says where that site is the better pick."
         }
       }
     ]
@@ -204,6 +204,9 @@
     .glance th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#8b98ab;text-align:left;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.06)}
     .glance td{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.05);color:#cbd5e1;line-height:1.6;vertical-align:top}
     .glance tr:last-child td{border-bottom:0}
+    .glance th:first-child,.glance td:first-child{position:sticky;left:0;z-index:1;background:#06060f;border-right:1px solid rgba(255,255,255,.06)}
+    .scroll-hint{display:none;max-width:880px;margin:0 auto 8px;font-size:12px;color:#8b98ab;text-align:right}
+    @media(max-width:640px){.scroll-hint{display:block}.glance td:first-child{white-space:normal;min-width:120px}}
     .glance td:first-child{font-family:'Space Grotesk',sans-serif;font-weight:800;color:#c084fc;white-space:nowrap}
     .glance .gn a{color:#e2e8f0;font-weight:700;text-decoration:none;white-space:nowrap;border-bottom:1px solid rgba(124,58,237,.3)}.glance .gn a:hover{color:#c084fc}
     .glance .gs{color:#e2e8f0;font-weight:700;white-space:nowrap}
@@ -283,7 +286,7 @@
     <div class="hb" style="animation:fadeUp .6s .1s both;"><span class="pd"></span><span style="font-size:13px;font-weight:600;color:#c084fc;" data-testid="last-updated">Last updated: December 2026 · facts read 2026-12-12 · ~10 min read</span></div>
     <h1 class="fd" style="font-size:clamp(34px,5vw,56px);font-weight:800;line-height:1.08;margin-bottom:24px;animation:fadeUp .6s .2s both;">Best SQL Practice Websites 2026<br><span class="gt">10 Sites Compared, Free + Paid</span></h1>
     <p class="answer-first" data-testid="answer-first" style="font-size:17px;line-height:1.7;color:#e2e8f0;text-align:left;max-width:720px;margin:0 auto 28px;padding:14px 18px;border-left:3px solid #7c3aed;background:rgba(124,58,237,.08);border-radius:0 12px 12px 0;animation:fadeUp .6s .25s both;">Pick the site by the job you need it for. For SQL interview prep with company sets, timed mocks and a diagnosis of every wrong query, SQL Quest (our product) starts with 10 free challenge solves in the browser and no account; DataLemur ($15/mo) is the lowest-priced company-tagged bank here, StrataScratch the largest, and LeetCode SQL 50 a free structured plan. For learning from zero at no cost, SQLBolt and PostgreSQL Exercises check your answers with no signup. <a href="/app/?src=best-sql-practice-sites" data-track="cta_answer_first_best_sites" style="color:#c084fc;font-weight:700;">Practise a SQL interview question free</a></p>
-    <p style="font-size:18px;line-height:1.8;color:#94a3b8;margin-bottom:0;max-width:720px;margin-left:auto;margin-right:auto;animation:fadeUp .6s .3s both;">We compared ten SQL practice websites on three questions: does it check your query on its result, how fast can you run your first query, and who is it for. Every price, count and engine below was read on the vendor's own pages on 12 December 2026, and is dated where it is older.</p>
+    <p style="font-size:18px;line-height:1.8;color:#94a3b8;margin-bottom:0;max-width:720px;margin-left:auto;margin-right:auto;animation:fadeUp .6s .3s both;">We compared ten SQL practice websites on three questions: does it check your query on its result, how fast can you run your first query, and who is it for. They are the questions Boot.dev's 2026 list uses, in the same order. Every price, count and engine below was read on the vendor's own pages on 12 December 2026, and is dated where it is older.</p>
     <div class="disc" style="animation:fadeUp .6s .4s both;">
       <strong>Disclosure:</strong> this page is published by SQL Quest, and SQL Quest is one of the ten sites. We make money when you buy SQL Quest Pro. Read its entry with that in mind: each entry, ours included, says where another site is the better pick.
     </div>
@@ -297,6 +300,7 @@
     <h2 class="st fd">Three questions, <span class="gt">in this order</span></h2>
   </div>
   <div class="meth">
+    <p style="font-size:13px;color:#94a3b8;line-height:1.7;margin-bottom:14px;">These are the same three questions, in the same order, that Boot.dev's list <a href="https://www.boot.dev/blog/backend/best-sql-practice-sites" rel="noopener" style="color:#c084fc;text-decoration:none;">11 Best Sites to Practice SQL Online in 2026</a> ranks by (last published 8 September 2026, read 2026-12-12). We use them because they are the ones a searcher can check for themselves.</p>
     <div class="meth-grid" style="grid-template-columns:1fr;">
       <div class="meth-row"><span class="meth-num">1</span><div><strong style="color:#e2e8f0;">Does it check your query?</strong> Practice only works if something compares what your query returns with the right answer. We note whether a site checks your result, and whether it says what is wrong or only that it is wrong.</div></div>
       <div class="meth-row"><span class="meth-num">2</span><div><strong style="color:#e2e8f0;">How fast can you run your first query?</strong> No install, no account, no card is the fastest start. We note what each site asks for before code runs.</div></div>
@@ -312,14 +316,15 @@
     <span class="sl" style="color:#94a3b8;">December 2026 · by the three questions</span>
     <h2 class="st fd">The 10 SQL practice websites <span class="gt">side by side</span></h2>
   </div>
+  <p class="scroll-hint" aria-hidden="true">Scroll the table sideways →</p>
   <div class="glance">
     <table>
       <thead><tr><th>Site</th><th>Checks your query?</th><th>Before your first query</th><th>Engine</th><th>Free</th><th>Paid</th><th>Best for</th></tr></thead>
       <tbody>
         <tr><td class="gn"><a href="/app/?src=best-sql-practice-sites">SQL Quest</a> <span class="ours">ours</span></td><td>Yes, on the result, with which rows or values are off</td><td>Nothing: no account, no card, runs in the browser</td><td>SQLite</td><td>10 free challenge solves, lessons, daily challenge, one timed mock</td><td>$29/mo · $99/yr</td><td>SQL interview prep with a company and a date</td></tr>
-        <tr><td class="gn"><a href="/vs-datalemur/">DataLemur</a></td><td>Yes: Run Code and Submit, plus hints</td><td>No sign-in prompt on the question page we read</td><td>PostgreSQL 14, MySQL</td><td>Free questions and a free SQL tutorial; count not stated</td><td>$15/mo · $60/yr · $300 one-time</td><td>Company-tagged interview questions, low monthly price</td></tr>
+        <tr><td class="gn"><a href="/vs-datalemur/">DataLemur</a></td><td>Yes: Run Code and Submit, plus hints</td><td>No sign-in prompt on the question page we read</td><td>PostgreSQL 14, MySQL</td><td>Not stated on the pricing page; a free SQL tutorial is linked</td><td>$15/mo · $60/yr · $300 one-time</td><td>Company-tagged interview questions, low monthly price</td></tr>
         <tr><td class="gn"><a href="/vs-stratascratch/">StrataScratch</a></td><td>Yes: Check Solution</td><td>An account to run code; no card for the free plan</td><td>PostgreSQL, MySQL, MSSQL, Oracle</td><td>75+ coding questions</td><td>$24/mo · $139/yr · $289 lifetime</td><td>The largest bank; SQL with Python for data science</td></tr>
-        <tr><td class="gn"><a href="/vs-leetcode-sql/">LeetCode SQL 50</a></td><td>Yes: Run and Submit</td><td>An account to run code</td><td>MySQL, MS SQL Server, PostgreSQL, Oracle</td><td>All 50 of SQL 50</td><td>Premium $35/mo · $159/yr</td><td>A free 50-question plan if you already use LeetCode</td></tr>
+        <tr><td class="gn"><a href="/vs-leetcode-sql/">LeetCode SQL 50</a></td><td>Yes: Run and Submit</td><td>An account to run code</td><td>MySQL, MS SQL Server, PostgreSQL, Oracle</td><td>All 50 of SQL 50</td><td>Premium $35/mo · $159/yr (as listed 2026-09-13)</td><td>A free 50-question plan if you already use LeetCode</td></tr>
         <tr><td class="gn"><a href="/vs-hackerrank-sql/">HackerRank SQL</a></td><td>Yes: each challenge is scored</td><td>Readable logged out; sign-up links for the rest</td><td>MySQL, Oracle, T-SQL, DB2</td><td>Free account</td><td>No price shown for individuals</td><td>Short scored exercises and SQL skill certifications</td></tr>
         <tr><td class="gn"><a href="/vs-sqlbolt/">SQLBolt</a></td><td>Yes: solve each task to continue</td><td>Nothing: no account mentioned</td><td>Not stated</td><td>Everything; no price shown</td><td>—</td><td>Your first hours of SQL</td></tr>
         <tr><td class="gn"><a href="/vs-sqlzoo/">SQLZoo</a></td><td>Not stated; answer pages are linked</td><td>Nothing: login "not mandatory"</td><td>Not stated</td><td>Everything; no price shown</td><td>—</td><td>Free tutorials with graded assessments</td></tr>
@@ -329,7 +334,7 @@
       </tbody>
     </table>
   </div>
-  <p class="glance-note">Read on each vendor's own pages on 2026-12-12, except LeetCode (as listed 2026-09-13; it answered 403 on 2026-12-12) and HackerRank's engine list (counted from its track data on 2026-09-13). StrataScratch's engines are from its question filter on 2026-09-13; the question page we read on 2026-12-12 ran PostgreSQL. Prices are as shown to us, in USD; promotions change. Head-to-heads: <a href="/vs-datalemur/">vs DataLemur</a> · <a href="/vs-stratascratch/">vs StrataScratch</a> · <a href="/vs-leetcode-sql/">vs LeetCode SQL</a> · <a href="/vs-hackerrank-sql/">vs HackerRank SQL</a> · <a href="/vs-sqlbolt/">vs SQLBolt</a> · <a href="/vs-sqlzoo/">vs SQLZoo</a> · <a href="/vs-chatgpt/">vs ChatGPT</a> · <a href="/sql-practice-comparison/">comparison hub</a> · <a href="/practice-sql-no-setup/">practice SQL with no setup</a></p>
+  <p class="glance-note">Read on each vendor's own pages on 2026-12-12, except LeetCode (as listed 2026-09-13; it answered 403 on 2026-12-12) and HackerRank's engine list (counted from its track data on 2026-09-13). StrataScratch's engines are from its question filter on 2026-09-13; the question page we read on 2026-12-12 ran PostgreSQL. Prices are as shown to us, in $ (only LeetCode's page names the currency, USD); promotions change. Head-to-heads: <a href="/vs-datalemur/">vs DataLemur</a> · <a href="/vs-stratascratch/">vs StrataScratch</a> · <a href="/vs-leetcode-sql/">vs LeetCode SQL</a> · <a href="/vs-hackerrank-sql/">vs HackerRank SQL</a> · <a href="/vs-sqlbolt/">vs SQLBolt</a> · <a href="/vs-sqlzoo/">vs SQLZoo</a> · <a href="/vs-chatgpt/">vs ChatGPT</a> · <a href="/sql-practice-comparison/">comparison hub</a> · <a href="/practice-sql-no-setup/">practice SQL with no setup</a></p>
 </div></section>
 
 <!-- ── Picks by goal ─────────────────────────────────────────── -->
@@ -383,9 +388,9 @@
   <div class="rev">
     <div class="rev-head"><h3 class="rev-name">DataLemur</h3></div>
     <span class="rev-best">Best for: company-tagged SQL interview questions at a low monthly price</span>
-    <p class="rev-summary">Questions curated by Nick Singh, author of <em>Ace the Data Science Interview</em>, each tagged with a company; the pricing page lists "100+ SQL Interview questions, from companies like Facebook, Google, and Amazon" with hints and full solutions, plus 70+ data science questions. Its public list showed 106 questions on 2026-12-12, 54 of them SQL. The editor runs PostgreSQL 14 or MySQL, with Run Code, Submit and a "Gimme a Hint" button. Prices: $15 a month, $60 a year, or $300 one-time for lifetime access to 250+ interview questions, a one-hour coaching call and a signed book.</p>
+    <p class="rev-summary">Questions from Nick Singh, whom the pricing page names as "Author of Ace the Data Science Interview", each tagged with a company; the pricing page lists "100+ SQL Interview questions, from companies like Facebook, Google, and Amazon" with hints and full solutions, plus 70+ data science questions. Its public list showed 106 questions on 2026-12-12: 54 SQL, 39 Python and the rest statistics, ML and probability. The editor runs PostgreSQL 14 or MySQL, with Run Code, Submit and a "Gimme a Hint" button. Prices: $15 a month, $60 a year, or $300 one-time for lifetime access to 250+ interview questions, a 1-hour video call with Nick Singh and a signed copy of the book.</p>
     <div class="rev-pc">
-      <div class="rev-pcb pros"><h4>Good at</h4><p>Company tags on every question</p><p>The lowest monthly price of the paid interview sites here</p><p>PostgreSQL and MySQL; Python, statistics and ML questions too</p></div>
+      <div class="rev-pcb pros"><h4>Good at</h4><p>Company tags on every question</p><p>The lowest monthly price of the paid interview sites here</p><p>PostgreSQL and MySQL; Python, statistics and ML questions on the same list</p></div>
       <div class="rev-pcb cons"><h4>Falls short</h4><p>The pricing page does not say how many questions are free</p><p>A smaller SQL bank than StrataScratch or LeetCode</p><p>No timed mode on the pages we read</p></div>
     </div>
     <a href="/vs-datalemur/" class="rev-link">SQL Quest vs DataLemur →</a> · <a href="/datalemur-alternatives/" class="rev-link">DataLemur alternatives →</a>
@@ -394,9 +399,9 @@
   <div class="rev">
     <div class="rev-head"><h3 class="rev-name">StrataScratch</h3></div>
     <span class="rev-best">Best for: the largest bank, with Python alongside SQL</span>
-    <p class="rev-summary">The pricing page lists 1000+ coding questions on Premium (SQL, Python and R) against 75+ on the free plan, plus projects and mock interviews for the coding rounds on Premium. A question page has Run Code, Check Solution and "Practice with AI", and says "You must be logged in to be able to execute code"; the free plan needs no card. Prices on 2026-12-12: $24 a month, $139 a year or $289 lifetime, with a 30%-off code for yearly and lifetime shown that day, and a 5-day money-back guarantee. The free plan's AI credits changed since our last read, to 20 a month plus 100 one-time.</p>
+    <p class="rev-summary">The pricing page lists 1000+ coding questions on Premium (SQL, Python and R) against 75+ on the free plan. Project access (50+) is on both plans; project solutions (30+) and mock interviews for the coding rounds are Premium. A question page has Run Code, Check Solution and "Practice with AI", and says "You must be logged in to be able to execute code"; the free plan needs no card. Prices on 2026-12-12: $24 a month, $139 a year or $289 lifetime, with a 30%-off code for yearly and lifetime shown that day, and a 5-day money-back guarantee. The free plan's AI credits changed since our last read, to 20 a month plus 100 one-time.</p>
     <div class="rev-pc">
-      <div class="rev-pcb pros"><h4>Good at</h4><p>The biggest bank of the SQL-first sites here</p><p>Four SQL engines plus Python and R</p><p>A lifetime plan and a refund window</p></div>
+      <div class="rev-pcb pros"><h4>Good at</h4><p>The biggest bank here: 1000+ coding questions, SQL, Python and R together</p><p>Four SQL engines plus Python and R</p><p>A lifetime plan and a refund window</p></div>
       <div class="rev-pcb cons"><h4>Falls short</h4><p>An account before any code runs</p><p>Most of the bank is Premium</p></div>
     </div>
     <a href="/vs-stratascratch/" class="rev-link">SQL Quest vs StrataScratch →</a> · <a href="/stratascratch-alternatives/" class="rev-link">StrataScratch alternatives →</a>
@@ -407,7 +412,7 @@
     <span class="rev-best">Best for: a free, structured 50-question plan if you already use LeetCode</span>
     <p class="rev-summary">SQL 50 is a study plan of "50 essential SQL questions", basic to intermediate, every one free when we last counted. The wider Database set held 323 questions, 105 of them free; company tags and timed interview simulations come with Premium at $35 a month or $159 a year. Running code needs an account; dialects are MySQL, MS SQL Server, PostgreSQL and Oracle. All of this is as listed on 2026-09-13: LeetCode answered 403 to our reads on 2026-12-12, so we could not re-check it.</p>
     <div class="rev-pc">
-      <div class="rev-pcb pros"><h4>Good at</h4><p>A free plan with a clear end point</p><p>Four SQL dialects</p><p>A large discussion on every question</p></div>
+      <div class="rev-pcb pros"><h4>Good at</h4><p>A free plan with a clear end point</p><p>Four SQL dialects</p></div>
       <div class="rev-pcb cons"><h4>Falls short</h4><p>Premium covers all of LeetCode, not SQL alone</p><p>Company tags and timed simulations need Premium</p></div>
     </div>
     <a href="/vs-leetcode-sql/" class="rev-link">SQL Quest vs LeetCode SQL →</a>
@@ -416,7 +421,7 @@
   <div class="rev">
     <div class="rev-head"><h3 class="rev-name">HackerRank SQL</h3></div>
     <span class="rev-best">Best for: short scored exercises and SQL skill certifications</span>
-    <p class="rev-summary">Six subdomains, Basic Select to Alternative Queries, with a score on every challenge (58 SQL challenges when we counted on 2026-09-13, on MySQL, Oracle, T-SQL and DB2). A challenge page was readable logged out on 2026-12-12; the homepage offers a free account. The skills-verification page lists SQL (Basic), SQL (Intermediate) and SQL (Advanced) certifications; it does not say what they cost. HackerRank also sells screening tools to employers (its homepage, 2026-12-12), so practising there makes the interface familiar.</p>
+    <p class="rev-summary">Six subdomains, Basic Select to Alternative Queries, with a score on every challenge (58 SQL challenges when we counted on 2026-09-13, on MySQL, Oracle, T-SQL and DB2). A challenge page was readable logged out on 2026-12-12; the homepage offers a free account. The skills-verification page lists SQL (Basic), SQL (Intermediate) and SQL (Advanced) certifications; it does not say what they cost. Its homepage (2026-12-12) is mostly about the screening and interview products it sells to employers.</p>
     <div class="rev-pc">
       <div class="rev-pcb pros"><h4>Good at</h4><p>No price for individual practice</p><p>Certifications you can list</p><p>Four engines, including Oracle and DB2</p></div>
       <div class="rev-pcb cons"><h4>Falls short</h4><p>58 SQL challenges when we counted (2026-09-13)</p><p>No window-function subdomain among the six listed</p></div>
@@ -427,14 +432,14 @@
   <div class="rev">
     <div class="rev-head"><h3 class="rev-name">SQLBolt</h3></div>
     <span class="rev-best">Best for: your first hours of SQL</span>
-    <p class="rev-summary">"Learn SQL with simple, interactive exercises": about 20 short lessons, each ending in an exercise whose tasks you solve to continue, with a solution link if you are stuck. No account, price or signup anywhere on the site we read. It stops at the basics plus subqueries and set operations, so it is a first step, not interview prep.</p>
+    <p class="rev-summary">"Learn SQL with simple, interactive exercises": about 20 short lessons, each ending in an exercise whose tasks you solve to continue, with a solution link if you are stuck. No account, price or signup anywhere on the site we read. Lessons 1 to 18 run from SELECT through joins, NULLs, expressions and aggregates to inserting, updating and deleting rows and creating, altering and dropping tables; subqueries and unions sit under Additional Topics. The lesson list has no company-shaped or timed questions, so it is a first step, not interview prep.</p>
     <a href="/vs-sqlbolt/" class="rev-link">SQL Quest vs SQLBolt →</a>
   </div>
 
   <div class="rev">
     <div class="rev-head"><h3 class="rev-name">SQLZoo</h3></div>
     <span class="rev-best">Best for: free tutorials with graded assessments</span>
-    <p class="rev-summary">Numbered tutorials from SELECT basics to window functions and self joins, multiple-choice quizzes, and assessments of 15 questions graded easy, medium and hard. Login is "not mandatory" and no price is shown. The tutorial page links answer pages rather than describing automatic checking.</p>
+    <p class="rev-summary">Numbered tutorials from SELECT basics to window functions and self join, multiple-choice quizzes, and assessments of 15 questions graded easy, medium and hard. Login is "not mandatory" and no price is shown. The tutorial page links answer pages rather than describing automatic checking.</p>
     <a href="/vs-sqlzoo/" class="rev-link">SQL Quest vs SQLZoo →</a>
   </div>
 
@@ -453,7 +458,7 @@
   <div class="rev">
     <div class="rev-head"><h3 class="rev-name">Mode SQL Tutorial</h3></div>
     <span class="rev-best">Best for: reading-first lessons on SQL for analysis</span>
-    <p class="rev-summary">Now hosted by ThoughtSpot: Basic SQL (15 lessons), Intermediate SQL (20), SQL Analytics Training (8) and Advanced SQL (9), "meant to be completed in your browser window using the SQL editor within the lesson pages". No price for the tutorial. It teaches well; it does not say whether exercises are checked, so pair it with a practice site.</p>
+    <p class="rev-summary">Now hosted by ThoughtSpot: Basic SQL (15 lessons), Intermediate SQL (20), SQL Analytics Training (8) and Advanced SQL (9), "meant to be completed in your browser window using the SQL editor within the lesson pages". No price for the tutorial. The pages do not say whether exercises are checked, so pair it with a practice site.</p>
   </div>
 </div></section>
 
@@ -495,7 +500,7 @@
 <!-- ── Sources ───────────────────────────────────────────────── -->
 <section id="sources"><div class="sec" style="padding-top:40px;padding-bottom:20px;max-width:780px;">
   <h2 class="fd" style="font-size:22px;font-weight:800;margin-bottom:14px;">How the facts were read</h2>
-  <p style="font-size:14px;line-height:1.8;color:#94a3b8;">On 12 December 2026 we opened each site's own public pages, with no account: pricing pages, a question page, the lesson list. Nothing here comes from a search snippet or from another site's list. Where a site refused automated reads (LeetCode, with a 403), we kept the fact from our previous read and dated it. Where a page did not say something (DataLemur's free count, HackerRank's certification price, SQLBolt's engine), the table says "not stated" rather than guessing. Prices are as shown to us in USD; a site may show other prices in other countries, and promotions change.</p>
+  <p style="font-size:14px;line-height:1.8;color:#94a3b8;">On 12 December 2026 we opened each site's own public pages, with no account: pricing pages, a question page, the lesson list. Nothing here comes from a search snippet or from another site's list. Where a site refused automated reads (LeetCode, with a 403), we kept the fact from our previous read and dated it. Where a page did not say something (DataLemur's free count, HackerRank's certification price, SQLBolt's engine), the table says "not stated" rather than guessing. Prices are as shown to us, in $ (only LeetCode's page names the currency, USD); a site may show other prices in other countries, and promotions change.</p>
 </div></section>
 
 <!-- ── FAQ -->
@@ -530,7 +535,7 @@
   <a href="/terms/">Terms</a>
 </div>
 <p style="font-size:13px;margin-top:14px;"><a href="/datalemur-alternatives/" style="color:#8b98ab;">DataLemur alternatives</a> · <a href="/stratascratch-alternatives/" style="color:#8b98ab;">StrataScratch alternatives</a> · <a href="/sql-tools/" style="color:#8b98ab;">Free SQL tools</a></p>
-<p style="font-size:12px;color:#79879b;margin-top:24px;">© 2026 SQL Quest. All trademarks are property of their respective owners. Independent review.</p><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
+<p style="font-size:12px;color:#79879b;margin-top:24px;">© 2026 SQL Quest. All trademarks are property of their respective owners.</p><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
 
 <script>
 window.addEventListener('scroll',()=>{document.getElementById('nav').classList.toggle('s',window.scrollY>50)},{passive:true});
@@ -538,13 +543,13 @@ window.addEventListener('scroll',()=>{document.getElementById('nav').classList.t
 const FAQS=[
   ["Where is the best place to practice SQL online with interactive exercises for data analysts preparing for job interviews?", "It depends on how close the interview is and whether you know the company. For interview practice in the browser with no account, SQL Quest (our product) checks every query on its result, says which rows or values are off, groups practice by company and has timed mocks; its free tier is 10 free challenge solves, and Pro ($29/mo or $99/yr) opens all 300+. For a company-tagged question bank with hints and written solutions, DataLemur ($15/mo, PostgreSQL or MySQL). For the largest bank with Python alongside SQL, StrataScratch (75+ questions free, 1000+ on Premium, an account to run code). For a free structured plan, LeetCode SQL 50 (all 50 free when last read, 2026-09-13; an account to run code). If you are still learning the basics, SQLBolt and PostgreSQL Exercises are free and check your answers with no signup."],
   ["What is the best free SQL practice website in 2026?", "If it has to cost nothing: SQLBolt for your first hours of SQL (about 20 short lessons, each task solved before you move on), PostgreSQL Exercises for real PostgreSQL with your rows compared to the expected result, SQLZoo for tutorials and graded assessments, and sql-practice.com for open practice on a sample database in the browser. None of the four asks for an account. LeetCode SQL 50 was entirely free when we could last read it (2026-09-13), but running code needs an account. SQL Quest’s free tier is 10 free challenge solves plus the lessons, warm-ups and the daily challenge; on volume alone, the free sites go further."],
-  ["Which SQL practice websites check your query?", "Every interview-prep site here runs your query against an expected result: SQL Quest, DataLemur (Run Code and Submit), StrataScratch (Check Solution, after you log in), LeetCode (Run and Submit, after you log in) and HackerRank (each challenge is scored). Among the free tutorial sites, SQLBolt makes you solve each task to continue and PostgreSQL Exercises marks a question solved when your rows match. SQLZoo’s tutorial page links answer pages instead, and the Mode tutorial does not say. SQL Quest also explains a wrong result: which rows are missing or extra and which value differs."],
+  ["Which SQL practice websites check your query?", "SQL Quest checks every query on its result. On the other interview-prep sites, what we could read is the button or the score: DataLemur has Run Code and Submit, StrataScratch has Check Solution (after you log in), LeetCode has Run and Submit (after you log in, as listed 2026-09-13) and HackerRank shows a score on each challenge. Among the free tutorial sites, SQLBolt makes you solve each task to continue and PostgreSQL Exercises marks a question solved when your rows match. SQLZoo’s tutorial page links answer pages instead, and the Mode tutorial does not say. SQL Quest also explains a wrong result: which rows are missing or extra and which value differs."],
   ["Which SQL practice site is best for beginners?", "SQLBolt, if you have never written a query: short lessons, an exercise at the end of each, no account. Then PostgreSQL Exercises or SQLZoo for more practice on one dataset. SQL Quest has a beginner path (a placement check, then SELECT, filtering, aggregation, joins, CTEs and window functions) and explains what is wrong with a query, so it suits a beginner who wants feedback on every attempt. DataLemur, StrataScratch and LeetCode are built for people who already know the basics."],
   ["Which SQL practice site has the most questions?", "StrataScratch lists 1000+ coding questions on Premium, SQL, Python and R together, and 75+ on its free plan (read 2026-12-12). LeetCode’s Database set held 323 questions on 2026-09-13, 105 of them free. DataLemur lists 100+ SQL interview questions on its monthly and yearly plans and 250+ interview questions with lifetime access. SQL Quest has 300+ challenges, SQL only. Past a few hundred questions, feedback on your wrong answers matters more than the count."],
   ["Which SQL practice sites run real PostgreSQL or MySQL?", "PostgreSQL Exercises runs PostgreSQL. DataLemur offers PostgreSQL 14 and MySQL in its editor. StrataScratch lists Postgres, MySQL, MSSQL and Oracle, and LeetCode offered MySQL, MS SQL Server, PostgreSQL and Oracle (2026-09-13). SQL Quest and sql-practice.com run SQLite in the browser, which is why they start with no install and no account. If your interview names a dialect, practise its date functions and syntax on a site that runs it; SQL Quest shows what changes between dialects on every challenge."],
   ["Should I pay for a SQL practice site?", "Start free and pay for the one thing you are missing. As listed on each vendor’s own page: SQL Quest Pro $29/mo or $99/yr (all 300+ challenges, the company mocks, a larger daily AI tutor allowance); DataLemur $15/mo, $60/yr, or $300 one-time with a coaching call; StrataScratch $24/mo, $139/yr or $289 lifetime, with a 30%-off code on yearly and lifetime on 2026-12-12; LeetCode Premium $35/mo or $159/yr (as listed 2026-09-13). HackerRank shows no price for individual practice, and SQLBolt, SQLZoo, PostgreSQL Exercises, sql-practice.com and the Mode tutorial show none at all."],
   ["Are courses like Boot.dev, DataCamp or Codecademy SQL practice sites?", "They are courses: lessons in order, with exercises inside them. Boot.dev’s Learn SQL is free to start, then $59/mo or $399/yr (its own list page, September 2026); DataCamp’s free plan opens the first chapter of every course; Codecademy lists its Learn SQL course as free, with the certificate on Plus or Pro. A course suits someone learning SQL from zero over weeks. A practice site suits someone who can already write a query and needs reps, feedback and interview-shaped questions. If you are starting from zero, take a course first."],
-  ["How did you judge these sites?", "Three questions, in this order: does it check your query on its result, how fast can you run your first query (account, card, install), and who is it for, interview prep or learning from zero. Every price, count and engine comes from the vendor’s own pages, read 2026-12-12; LeetCode refused automated reads that day, so its facts carry their 2026-09-13 date. There are no scores: one number hides which job a site does well. Disclosure: SQL Quest is our product, so read its entry with that in mind; each other entry says where that site is the better pick."]
+  ["How did you judge these sites?", "Three questions, in this order: does it check your query on its result, how fast can you run your first query (account, card, install), and who is it for, interview prep or learning from zero. They are the same three questions, in the same order, that Boot.dev’s 2026 list of SQL practice sites uses. Every price, count and engine comes from the vendor’s own pages, read 2026-12-12; LeetCode refused automated reads that day, so its facts carry their 2026-09-13 date. There are no scores: one number hides which job a site does well. Disclosure: SQL Quest is our product, so read its entry with that in mind; each other entry says where that site is the better pick."]
 ];
 const faqc=document.getElementById('faqc');
 FAQS.forEach(f=>{const d=document.createElement('div');d.className='fi';d.innerHTML=`<div class="fh"><p style="font-size:16px;font-weight:700;color:#e2e8f0;padding-right:16px">${f[0]}</p><span class="ftg">+</span></div><div class="fa"><p style="font-size:14px;line-height:1.8;color:#94a3b8;padding-top:12px">${f[1]}</p></div>`;d.addEventListener('click',()=>d.classList.toggle('o'));faqc.appendChild(d);});

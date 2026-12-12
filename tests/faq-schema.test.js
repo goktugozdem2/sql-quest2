@@ -94,3 +94,26 @@ describe('the check itself is honest', () => {
     expect(pages.some(p => p.startsWith('src/challenges/'))).toBe(true);
   });
 });
+
+// /best-sql-practice-sites/ (review of #684, 2026-12-12): the page keeps two
+// copies of its FAQ — the FAQPage JSON-LD and the FAQS array the accordion
+// renders. The check above only asks that each schema QUESTION appears on the
+// page; assistants quote the ANSWER, so here both copies must be identical,
+// question and answer, in order.
+describe('/best-sql-practice-sites/ FAQ: JSON-LD equals the visible accordion verbatim', () => {
+  const html = readFileSync(join(ROOT, 'src/best-sql-practice-sites.html'), 'utf8');
+  const ld = [...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .map(m => JSON.parse(m[1])).find(b => b['@type'] === 'FAQPage');
+  const arr = html.match(/const FAQS=(\[[\s\S]*?\n\]);/);
+
+  it('has both copies', () => {
+    expect(ld, 'FAQPage JSON-LD').toBeTruthy();
+    expect(arr, 'const FAQS=[…] array').toBeTruthy();
+  });
+
+  it('every question and answer is the same, in the same order', () => {
+    const visible = JSON.parse(arr[1]);
+    const schema = ld.mainEntity.map(q => [q.name, q.acceptedAnswer.text]);
+    expect(visible).toEqual(schema);
+  });
+});

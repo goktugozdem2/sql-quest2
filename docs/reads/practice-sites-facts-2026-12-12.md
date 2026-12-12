@@ -21,6 +21,9 @@ read's date and the reason it was not re-read today.
   Boot.dev's own price is taken from boot.dev's own page (row B1), which is a
   first-party statement about its own product. What boot.dev's list says
   about *other* sites is not used.
+- Currency: only LeetCode's page names one ("Prices are marked in USD",
+  2026-09-13). The others show `$` without naming a currency, so the page
+  says "as shown, in $".
 - Prices are as shown to this session. boot.dev's pricing page rendered in
   Turkish lira (geo-localised), so its USD price comes from its own list page
   (B1). Other vendors showed `$` with no currency named unless noted.
@@ -39,7 +42,7 @@ before your first query runs. "Engine" = the SQL dialect(s) the site runs.
 | **StrataScratch** | "Check Solution" button | "You must be logged in to be able to execute code"; Free plan "no card required" | PostgreSQL on the question page read (2026-09-13 /coding filter: Postgres, MySQL, MSSQL, Oracle) | Free plan: "75+" coding questions, "20 AI credits/mo + 100 one-time" | $24/mo · $139/yr ("$11.58/mo") · $289 lifetime; "30% off Yearly and Lifetime plans" with a code on the day; 5-day money-back | "1000+" coding questions on Premium; homepage "1000+ real coding and concept questions" |
 | **LeetCode SQL 50** — *carried from 2026-09-13, 403 today* | Run / Submit | "You need to log in / sign up to run or submit" | MySQL, MS SQL Server, PostgreSQL, Oracle | SQL 50: all 50 free (counted); Database set 105 of 323 free (counted) | Premium $35/mo · $159/yr ("Prices are marked in USD") | "50 essential SQL questions"; Database set 323 (counted) |
 | **HackerRank SQL** | Scored ("Max Score: 10", leaderboard) | Challenge page readable logged out today; "Log In" / "Sign Up" links; homepage "Create a free account". Whether submitting needs an account was **not tested** | 2026-09-13 (counted from its track data): DB2, MySQL, Oracle, T-SQL. Not named on today's pages | No candidate price on any page read | No candidate price shown | Six subdomains (today); 58 SQL challenges (counted 2026-09-13) |
-| **SQLBolt** | Yes — "Solve all tasks to continue to the next lesson" | No account, price or signup mentioned | Not stated | No price shown | — | ~20 lessons in the "All Lessons" menu; each ends with "an interactive exercise" |
+| **SQLBolt** | Yes — "Solve all tasks to continue to the next lesson" | No account, price or signup mentioned | Not stated | No price shown | — | 20 entries in the "All Lessons" menu (Lessons 1–18 incl. insert/update/delete and create/alter/drop table, plus intro, review, Lesson X); subqueries and unions under "Additional Topics"; each lesson ends with "an interactive exercise" |
 | **SQLZoo** | Not stated on the tutorial page; answer pages are linked | Login "is not mandatory" | Not stated | No price shown | — | Tutorials 0–12; assessments of "15 questions graded easy, medium and hard"; multiple-choice quizzes |
 | **PostgreSQL Exercises** | Yes — each question shows "Expected Results" beside "Your Answer", and the page script (`checkQueryResult`) marks the page solved when they match | No login or price mentioned | PostgreSQL (About page) | No price shown; "CC BY-SA 3.0" | — | Seven categories: Basic, Joins and Subqueries, Modifying data, Aggregates, Date, String, Recursive |
 | **sql-practice.com** | Not verified (client-rendered; description: "Solve SQL query questions using a practice database") | No login, signup or price in the page source | SQLite in the browser (the page loads `sql-wasm.js`, i.e. sql.js) | No price shown; ad slots in the page source | — | Not stated |
@@ -75,14 +78,17 @@ never "unlimited").
 ### DataLemur
 - https://datalemur.com/pricing — "Monthly" "$15"; "Yearly" "$60" (an
   unlabeled "$5 per month" and "$180" beside it, "BEST VALUE!"); "1:1
-  Coaching + Signed Book + Lifetime Access" "$300", which includes
+  Coaching + Signed Book + Lifetime Access" "$300", which includes "1-hour
+  video call with Nick Singh (Ex-Facebook & Author of Ace the Data Science
+  Interview)", "Signed paperback copy of Ace the Data Science Interview" and
   "Lifetime access to DataLemur's 250+ interview questions". Monthly and
   yearly: "100+ SQL Interview questions, from companies like Facebook,
   Google, and Amazon, with multiple hints and full solutions!" and "70+ Data
   Science interview questions". No AI feature, no refund, no free tier on
   the pricing page. **Unchanged since 2026-11-22.**
 - https://datalemur.com/questions — 106 questions listed (40 Easy, 47
-  Medium, 19 Hard), 54 SQL (counted). No free/premium marker on the list.
+  Medium, 19 Hard): 54 SQL, 39 Python, 7 Statistics, 5 Machine Learning, 1
+  Probability (counted). No free/premium marker on the list.
 - https://datalemur.com/questions/sql-histogram-tweets — editor options
   "PostgreSQL 14" and "MySQL"; "Run Code", "Submit", "Gimme a Hint"; no
   sign-in text.
@@ -95,7 +101,9 @@ never "unlimited").
   never expire". Banner: "30% off Yearly and Lifetime plans" with a code at
   checkout. "All paid plans include a 5-day money-back guarantee." Free vs
   Premium: Coding Questions "75+" vs "1000+"; Mock Interviews for the Coding
-  Rounds "—" vs "✓".
+  Rounds "—" vs "✓"; Project Solutions "—" vs "30+". The free plan's own
+  list includes "Project Access: 50+" (projects are on both plans; their
+  solutions are Premium).
 - https://platform.stratascratch.com/coding/10353-workers-with-the-highest-salaries
   — "You must be logged in to be able to execute code"; buttons "Practice
   with AI", "Run Code", "Check Solution"; PostgreSQL heading.
@@ -131,7 +139,8 @@ never "unlimited").
   (Intermediate)", "SQL (Basic)" certifications; the page does **not** say
   whether they are free.
 - https://www.hackerrank.com/ — "Create a free account"; "more than 30
-  million developers"; the homepage is now about hiring products.
+  million developers"; the homepage is now mostly about the hiring products
+  it sells to employers (an agentic interviewer, Interview, Screen).
 - **Changed since 2026-09-13:** the challenge page is readable logged out;
   community figure "more than 30 million" (was "Over 26 million"). The
   58-challenge count and the DB2/MySQL/Oracle/T-SQL list are not re-counted.
@@ -140,15 +149,24 @@ never "unlimited").
 
 ### SQLBolt
 - https://sqlbolt.com/ — "Learn SQL with simple, interactive exercises.";
-  "All Lessons" menu of 20 entries (an introduction, numbered lessons, "SQL
-  Lesson X"); footer "2026 ©"; no price, login or signup.
+  "All Lessons" menu of 20 entries, verbatim titles: Introduction to SQL;
+  Lessons 1–4 (SELECT queries 101, Queries with constraints Pt. 1 and 2,
+  Filtering and sorting Query results); SQL Review: Simple SELECT Queries;
+  Lessons 6–12 (Multi-table queries with JOINs, OUTER JOINs, A short note on
+  NULLs, Queries with expressions, Queries with aggregates Pt. 1 and 2, Order
+  of execution of a Query); Lessons 13–18 (Inserting rows, Updating rows,
+  Deleting rows, Creating tables, Altering tables, Dropping tables); SQL
+  Lesson X: To infinity and beyond!. "Additional Topics": Intermediate SQL
+  Topics, SQL Topic: Subqueries, SQL Topic: Unions, Intersections &
+  Exceptions. Footer "2026 ©"; no price, login or signup.
 - https://sqlbolt.com/lesson/select_queries_introduction — "Exercise 1 —
   Tasks"; "Solve all tasks to continue to the next lesson."; "Stuck? Read
   this task's Solution". No account mentioned.
 
 ### SQLZoo
 - https://sqlzoo.net/wiki/SQL_Tutorial — tutorials "0 SELECT basics" to "12
-  Tutorial DDL", including "9- Window function" and "8 Using Null";
+  Tutorial DDL", including "9- Window function", "9 Self join" and "8 Using
+  Null";
   "Each assessment includes 15 questions graded easy, medium and hard.";
   "Test your knowledge with multiple choice quizzes."; "You are encouraged
   to log in; however, it is not mandatory."; no price. Automatic checking
@@ -180,6 +198,13 @@ never "unlimited").
   lesson pages"; Basic SQL 15, Intermediate SQL 20, SQL Analytics Training
   8, Advanced SQL 9. Grading not stated. (mode.com/sql-tutorial 301'd here
   on 2026-09-13.)
+
+## Boot.dev's criteria (credited on the page)
+
+The page's three questions — does it check your query, how fast can you
+start, who is it for — are the ones Boot.dev's list ranks by, in that order
+(row B1, https://www.boot.dev/blog/backend/best-sql-practice-sites, read
+2026-12-12). The page says so and links the list.
 
 ## Not fetched / not used
 
