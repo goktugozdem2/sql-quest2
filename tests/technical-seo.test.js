@@ -210,12 +210,12 @@ describe('the sitemap lists only pages meant to be indexed', () => {
 describe('homepage and hub claims match the data', () => {
   const home = read('public/index.html');
 
-  it('the Capital One card states the mock as built: 12 MCQ + 2 written SQL', () => {
+  it('the Capital One card states the mock as built: 6 MCQ, 1 SQL, 8 MCQ (2026-12-12)', () => {
     const mocks = read('src/data/mock-interviews.js');
     const block = mocks.slice(mocks.indexOf("id: 'capital-one-codesignal'"), mocks.indexOf("id: 'capital-one-codesignal'") + 3000);
-    expect(block).toMatch(/questionsCount: 14, \/\/ 12 multiple choice .* \+ 2 written SQL/);
-    expect(home).toContain('12 MCQ + 2 written SQL');
-    expect(home).not.toMatch(/8 MCQ \+ 6 written/);
+    expect(block).toMatch(/questionsCount: 15, \/\/ 6 multiple choice .* → 1 written SQL .* → 8 multiple choice/);
+    expect(home).toContain('6 MCQ, 1 SQL, 8 MCQ');
+    expect(home).not.toMatch(/8 MCQ \+ 6 written|12 MCQ \+ 2 written|12 multiple-choice and 2 written/);
   });
 
   it('the Turkish banner is not in the served HTML — the script writes it for a Turkish visitor', () => {

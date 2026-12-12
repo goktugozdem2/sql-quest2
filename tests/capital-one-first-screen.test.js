@@ -111,7 +111,7 @@ describe('not a Capital One mock question, and no mock answer shown', () => {
 
   it('no Capital One mock question works on the chargebacks share by reason code', () => {
     const qs = capOneMocks().flatMap(m => m.questions);
-    expect(qs.length).toBe(18); // 14 screen + 4 live: a new question must be checked here
+    expect(qs.length).toBe(19); // 15 screen (2026-12-12) + 4 live: a new question must be checked here
     for (const q of qs) {
       const body = [q.description, q.solution, q.verify?.sql, ...(q.codeSnippets || []).map(s => s.sql)].filter(Boolean).join(' ');
       expect(body, q.id).not.toMatch(/reason_code/i);
@@ -153,10 +153,11 @@ describe('the app items', () => {
     const m = win.mockInterviewsData.find(x => x.id === cfg.mock.id);
     expect(m.isFree).toBe(false);
     expect(m.totalTime).toBe(70 * 60);
-    expect(m.questions.filter(q => q.type === 'mcq').length).toBe(12);
-    expect(m.questions.filter(q => q.type !== 'mcq').length).toBe(2);
+    // 2026-12-12: 6 multiple choice → 1 written SQL → 8 multiple choice, the reported order.
+    expect(m.questions.map(q => (q.type === 'mcq' ? 'm' : 's')).join('')).toBe('mmmmmmsmmmmmmmm');
     const t = text(block);
-    expect(t).toContain('the 70-minute CodeSignal-style screen mock (Pro), timed, 12 multiple-choice questions over the card ledger, then 2 written SQL');
+    expect(t).toContain('the 70-minute CodeSignal-style screen mock (Pro), timed, in the order CodeSignal describes and a Capital One candidate reports: 6 multiple-choice questions on one table of the card ledger, 1 written SQL task, then 8 multiple-choice questions over all four tables');
+    expect(t).not.toMatch(/12 multiple-choice|2 written SQL|close to the reported shape/);
     expect(t).toContain('not Capital One\'s test');
   });
 });
@@ -173,9 +174,14 @@ describe('the block on the page', () => {
     expect(sourced).toContain('14 of the 15 items are quiz questions over provided data');
     expect(sourced).toMatch(/Sources: CodeSignal.s Data Analytics Skills Evaluation Framework \(August 2021\)/);
     expect(sourced).toMatch(/candidate reports on Blind \(December 2021, November 2022, June 2025\)/);
-    // The mock is never sold as the reported shape: ours is 12 + 2, theirs 14 + 1.
-    expect(sourced).not.toMatch(/in the proportion candidates describe/);
-    expect(sourced).toContain('the reported screen is 14 quiz items and 1 SQL task');
+    // 2026-12-12: the mock follows the reported order (6 → 1 → 8); the page says
+    // so, and says the questions are ours — never that it is Capital One's test.
+    expect(sourced).not.toMatch(/in the proportion candidates describe|12 multiple-choice|then 2 written SQL/);
+    expect(sourced).toContain('in the order CodeSignal describes and a Capital One candidate reports — 6 multiple-choice questions on one table of the card-transaction ledger, then 1 written SQL task, then 8 multiple-choice questions over all four tables');
+    expect(sourced).toContain('The order rests on CodeSignal\'s own description and one candidate\'s report; the questions are ours, not Capital One\'s.');
+    // the statistics line agrees with the mock: one confidence interval, no significance test
+    expect(text(page)).toContain('the screen mock\'s last part includes one confidence interval, worked in SQL, and nothing in either mock tests significance');
+    expect(text(page)).not.toMatch(/both mocks are SQL only/);
     expect(text(block)).toContain('Candidates describe most of this screen as multiple-choice questions over provided data');
   });
 

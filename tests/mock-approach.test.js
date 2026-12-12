@@ -78,8 +78,9 @@ describe('the live bank: where the box is', () => {
     const c1 = byId('capital-one-codesignal');
     expect(c1.explainApproach).toBeUndefined();
     expect(c1.questions.filter(q => 'explainApproach' in q).map(q => q.id)).toEqual([]);
-    // Its written half exists, so the absence is a decision, not a gap.
-    expect(c1.questions.filter(q => q.type !== 'mcq').length).toBe(2);
+    // Its written task exists (one since 2026-12-12, the reported order), so
+    // the absence is a decision, not a gap.
+    expect(c1.questions.filter(q => q.type !== 'mcq').length).toBe(1);
   });
   it('the Revolut HackerRank screen has none — the talk-through is round two, which has no mock', () => {
     const rv = byId('revolut-analytics-screen');
@@ -104,7 +105,7 @@ describe('the live bank: where the box is', () => {
   });
   it('the two OFF sections say why in the data file', () => {
     const src = fs.readFileSync(here('../src/data/mock-interviews.js'), 'utf8');
-    const c1 = src.indexOf("id: 'c1-q1'");
+    const c1 = src.indexOf("id: 'c1-q2'"); // the screen's one SQL task since 2026-12-12
     const rv = src.indexOf("id: 'rv-q1'");
     expect(src.slice(c1 - 900, c1)).toMatch(/No `explainApproach` here, on purpose[\s\S]*CodeSignal/);
     expect(src.slice(rv - 900, rv)).toMatch(/No `explainApproach` here, on purpose[\s\S]*HackerRank/);

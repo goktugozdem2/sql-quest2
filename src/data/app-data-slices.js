@@ -33,7 +33,7 @@ export const SQL_PATTERN_LINKS = [
     "mock": {
       "id": "capital-one-codesignal",
       "question": "c1-m9",
-      "number": 9,
+      "number": 13,
       "name": "Capital One CodeSignal-style mock"
     }
   },
@@ -43,7 +43,7 @@ export const SQL_PATTERN_LINKS = [
     "mock": {
       "id": "capital-one-codesignal",
       "question": "c1-m2",
-      "number": 2,
+      "number": 10,
       "name": "Capital One CodeSignal-style mock"
     },
     "alsoIn": {
@@ -59,13 +59,13 @@ export const SQL_PATTERN_LINKS = [
     "mock": {
       "id": "capital-one-codesignal",
       "question": "c1-m4",
-      "number": 4,
+      "number": 1,
       "name": "Capital One CodeSignal-style mock"
     },
     "alsoIn": {
       "id": "capital-one-codesignal",
       "question": "c1-m8",
-      "number": 8,
+      "number": 5,
       "name": "Capital One CodeSignal-style mock"
     }
   },
@@ -75,7 +75,7 @@ export const SQL_PATTERN_LINKS = [
     "mock": {
       "id": "capital-one-codesignal",
       "question": "c1-m11",
-      "number": 11,
+      "number": 4,
       "name": "Capital One CodeSignal-style mock"
     }
   },
@@ -85,7 +85,7 @@ export const SQL_PATTERN_LINKS = [
     "mock": {
       "id": "capital-one-codesignal",
       "question": "c1-m10",
-      "number": 10,
+      "number": 14,
       "name": "Capital One CodeSignal-style mock"
     }
   }

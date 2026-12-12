@@ -3496,6 +3496,17 @@ Traps, stated before the first read:
   to rise when the tab appears — that is the surface being reached, not a
   paywall change. The cold-start denominator is untouched: the tab does not
   exist at zero solves.
+- **`capital-one-codesignal` changed shape on 2026-12-12** (the reported
+  order: 6 MCQ on one table → 1 written SQL → 8 MCQ over four tables, 15
+  questions, 176 points, the SQL task 30 of them; was 12 MCQ then 2 written SQL, 14 questions, 149
+  points). `interview_completed.questions` reads 15 from that deploy, and
+  `percentage` / `passed` are over the new question set — never put a
+  sitting from before and one from after in one completion-rate or score
+  series; split at the deploy time. Per-question answers in
+  `users.data.interviewHistory` carry `questionId`; read them by id, never by
+  `questionIndex` (question 7 was `c1-m7`, it is now the SQL task `c1-q2`).
+  Readiness (`companyReadiness`) takes the best sitting's percentage, so a
+  person's pre-12-12 best still counts there.
 - **Lifetime before the flip: 22 accounts with any interview history**
   (measured 2026-09-11 from `users.data.interviewHistory`). That is the only
   pre-flip number, and it is a stock, not a 30-day flow.
