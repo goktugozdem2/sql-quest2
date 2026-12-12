@@ -384,10 +384,232 @@ export const FIRST_SCREENS = {
     mock: {
       id: 'capital-one-codesignal',
       label: 'the 70-minute CodeSignal-style screen mock',
-      note: 'timed, 12 multiple-choice questions over the card ledger, then 2 written SQL, in the proportion candidates describe. It is our practice screen, not Capital One\'s test.',
+      note: 'timed, in the order CodeSignal describes and a Capital One candidate reports: 6 multiple-choice questions on one table of the card ledger, 1 written SQL task, then 8 multiple-choice questions over all four tables. It is our practice screen, not Capital One\'s test.',
     },
     frame: () => 'Candidates describe most of this screen as multiple-choice questions over provided data (<a href="#codesignal" style="color:#94a3b8;">sourced below</a>). The answer is a number, so a query that runs and returns a plausible number earns nothing when the number is wrong. A share of a total is where that happens without an error message.',
     bugText: cfg => `Line ${cfg.bugLine}: 100 and both counts are whole numbers, and in SQLite, as in PostgreSQL and SQL Server, a whole number divided by a whole number is a whole number. 4,100 / 76 is cut to 53 before ROUND sees it. The ledger has 76 chargebacks and 41 of them were filed as fraud, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Make one side a decimal:`,
+  },
+
+  // Shopify (C5/C1, 2026-12-12). An older page made sourced by
+  // SOURCED_FORMATS.shopify (docs/reads/companies/shopify.md). Page 2 edge in
+  // Google (avg position 11.4, 28 days to 2026-12-11). The frame cites S6, the
+  // one report of an online-assessment item that hands over a merchant-order
+  // report query and asks for its output and its one error; it says it is one
+  // report. Debug 338 is tagged Shopify on that same report and carries the
+  // same DISTINCT-inside-SUM bug. "Start with" is #75, revenue per month: the
+  // grain a "running total over time" question (S4, in the sourced rows)
+  // is built on. The hero keeps #34 (its series is pinned).
+  shopify: {
+    src: 'company-shopify',
+    dataset: 'ecommerce',
+    sourceKey: 'prachub-shop-oct26',
+    firstId: 75,
+    firstLabel: 'Start with',
+    firstMeasures: 'orders and revenue per month, the grain every "over time" question is built on. In one 2026 Shopify screen, "over time" turned out to mean a running total, and the candidate learned it late (sourced below).',
+    setLink: true,
+    debugId: 338,
+    debugSameBug: 'the same DISTINCT inside SUM, on units sold per category',
+    trapSlug: null,
+    dataLabel: 'our e-commerce sample data',
+    ask: 'What revenue did completed orders from the USA bring in, and from how many buyers?',
+    broken: [
+      'SELECT ROUND(SUM(DISTINCT total), 2) AS revenue,',
+      '       COUNT(DISTINCT customer_id) AS buyers',
+      'FROM orders',
+      "WHERE status = 'completed'",
+      "  AND country = 'USA';",
+    ].join('\n'),
+    bugLine: 1,
+    fix: [
+      'SELECT ROUND(SUM(total), 2) AS revenue,',
+      '       COUNT(DISTINCT customer_id) AS buyers',
+      'FROM orders',
+      "WHERE status = 'completed'",
+      "  AND country = 'USA';",
+    ].join('\n'),
+    brokenAnswer: 3499.84,
+    fixAnswer: 3589.83,
+    facts: [
+      { text: '14 completed orders', sql: "SELECT COUNT(*) || ' completed orders' FROM orders WHERE status = 'completed' AND country = 'USA'", expect: '14 completed orders' },
+      { text: '3 buyers', sql: "SELECT COUNT(DISTINCT customer_id) || ' buyers' FROM orders WHERE status = 'completed' AND country = 'USA'", expect: '3 buyers' },
+      { text: 'two of them were 89.99', sql: "SELECT 'two of them were ' || total FROM orders WHERE status = 'completed' AND country = 'USA' GROUP BY total HAVING COUNT(*) > 1", expect: 'two of them were 89.99' },
+    ],
+    // Shopify's sourced rows report explaining the result to a product manager
+    // (S4, S6, S7, high); the Metrics & Case Round is the mock built for that
+    // half of a data interview. Its free count is bound by the test.
+    mock: {
+      id: 'metrics-case-round',
+      label: 'the Metrics & Case Round mock',
+      note: 'with the first 3 of its questions free. You define a metric, catch a wrong denominator and say a result plainly to a non-technical reader, then write the SQL for the metric, on our neobank ledger and card-fraud data. It is a general mock, not modelled on Shopify; it is the closest we have to the reported step of explaining your result to a product manager.',
+    },
+    frame: (src, name) => `One Senior Data Scientist candidate who interviewed at ${name} in October 2026 describes an online-assessment item that handed over a merchant-order report query and asked what it returns and where its one error is (<a href="#src-prachub-shop-oct26" style="color:#94a3b8;">${esc(src[0])}, ${esc(src[2])}</a>). One report is not a format. But a report query that runs and returns a plausible number can still be wrong, and reading one is a skill you can practise.`,
+    bugText: cfg => `Line ${cfg.bugLine}: DISTINCT inside SUM adds each distinct total once. The USA has 14 completed orders from 3 buyers, and two of them were 89.99, so one 89.99 drops out of the sum. DISTINCT belongs in the buyers count, where a customer with five orders is one buyer, not in the revenue, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Add up every order:`,
+  },
+
+  // Databricks (C5/C1, 2026-12-12). An older, GENERAL page: the dossier
+  // (docs/reads/companies/databricks.md, 2026-11-22) found no source for a
+  // SQL round in any data loop and says keep it general, so no sourceKey and
+  // no format claim. The frame's dated lines are first-party (D2, D3: the
+  // April 2025 prep guides, already cited on the page) plus Spark's own NULL
+  // semantics reference, pinned by its own test. Its search demand is Spark
+  // SQL / dialect intent, so the debug item is a NULL rule that Spark SQL and
+  // SQLite share. "Question 1" is the hero's #14. Debug 335 is the same
+  // NOT IN bug on the employees table (Medium, free).
+  databricks: {
+    name: 'Databricks',
+    ownTest: 'tests/shopify-databricks-first-screen.test.js',
+    src: 'company-databricks',
+    dataset: 'hr_projects',
+    firstMeasures: 'one row per country and one column per order status, counted from the order rows: the reshape behind a status report.',
+    debugId: 335,
+    proText: (f, name) => `the ${f.hard - f.previews} Hard challenges in the ${name} set past its ${f.previews} Hard previews, all ${esc(f.bank)} challenges without the stop at ${esc(freeSolvesLabel())}, and the full mock interview bank, timed and scored.`,
+    debugSameBug: 'the same NOT IN over a list that holds a NULL, on the employees table',
+    trapSlug: 'sql-not-in-null',
+    dataLabel: 'our HR projects sample data',
+    ask: 'How many staff work on no project?',
+    broken: [
+      'SELECT COUNT(*) AS staff_on_no_project',
+      'FROM staff',
+      'WHERE staff_id NOT IN (SELECT staff_id FROM assignments);',
+    ].join('\n'),
+    bugLine: 3,
+    fix: [
+      'SELECT COUNT(*) AS staff_on_no_project',
+      'FROM staff s',
+      'WHERE NOT EXISTS (',
+      '  SELECT 1 FROM assignments a',
+      '  WHERE a.staff_id = s.staff_id',
+      ');',
+    ].join('\n'),
+    brokenAnswer: 0,
+    fixAnswer: 3,
+    facts: [
+      { text: '16 staff', sql: "SELECT COUNT(*) || ' staff' FROM staff", expect: '16 staff' },
+      { text: '13 of them hold an assignment', sql: "SELECT COUNT(DISTINCT staff_id) || ' of them hold an assignment' FROM assignments", expect: '13 of them hold an assignment' },
+      { text: 'one assignment row', sql: "SELECT CASE COUNT(*) WHEN 1 THEN 'one assignment row' END FROM assignments WHERE staff_id IS NULL", expect: 'one assignment row' },
+    ],
+    mock: {
+      id: 'senior-data-engineer',
+      label: 'the Senior Data Engineer mock',
+      note: '55 minutes, five written questions: a 7-day rolling average, a customer cohort, the top 10% of orders, gap detection and a cumulative distinct count. It is a general mock, not modelled on Databricks: no first-party source or candidate report we could read describes a Databricks SQL round for data scientists or analysts.',
+    },
+    frame: () => 'Databricks publishes its interview steps for software engineers and Solutions Architects (its <a href="https://www.databricks.com/sites/default/files/2025-04/engineering-careers-site-interview-prep-april-2025-002.pdf" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">engineering</a> and <a href="https://www.databricks.com/sites/default/files/2025-04/field-engineering-careers-site-interview-prep-april-2025-002.pdf" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">field engineering</a> prep guides, April 2025, read 22 Nov 2026). Neither names a SQL round, and we could read no candidate report of one for its data-scientist or analyst roles, so this page states no format. What does carry from SQLite to Spark SQL is how NULL behaves: Spark\'s own reference says NOT IN always returns unknown when the list holds a NULL (<a href="https://spark.apache.org/docs/latest/sql-ref-null-semantics.html" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">Spark SQL, NULL semantics</a>, read 12 Dec 2026).',
+    bugText: cfg => `Line ${cfg.bugLine}: one assignment row is an open role with no staff_id. x NOT IN (list) is true only when x differs from every value in the list, and nobody can be shown to differ from NULL, so no row passes. The data has 16 staff and 13 of them hold an assignment, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Spark SQL returns the same ${cfg.brokenAnswer}. Ask whether a matching row exists instead:`,
+  },
+
+  // Apple (C5/C1, 2026-12-12). An older page made sourced by
+  // SOURCED_FORMATS.apple (docs/reads/companies/apple.md, 2026-11-23). Google
+  // position 8.8 on "apple sql interview questions", 0 clicks in 90 days. The
+  // frame cites A1, the one report that describes the screen starting with
+  // exploring the data (duplicates, NULLs, the timestamp range) and a count
+  // threshold per group; it says it is one report. The debug item is the
+  // timestamp range that exploring would have shown, on an audit-log-shaped
+  // table (logins). "Start with" is #75, a count per month: the grain of A1's
+  // month-by-month rate. The hero keeps #46 (its series is pinned).
+  apple: {
+    src: 'company-apple',
+    dataset: 'ecommerce',
+    sourceKey: 'prachub-apple-ds-sep26',
+    firstId: 75,
+    firstLabel: 'Start with',
+    firstMeasures: 'orders and revenue per month, the grain a month-by-month rate is built on. A September 2026 Apple data-scientist report asked for a rate per month (sourced below).',
+    setLink: true,
+    debugId: 331,
+    debugSameBug: 'the same BETWEEN on a timestamp, on a week of logins',
+    trapSlug: 'sql-between-timestamp',
+    dataLabel: 'our e-commerce sample data',
+    ask: 'How many customers logged in at least 4 times in March 2024?',
+    broken: [
+      'SELECT COUNT(*) AS frequent_customers',
+      'FROM (',
+      '  SELECT customer_id',
+      '  FROM logins',
+      "  WHERE login_at BETWEEN '2024-03-01' AND '2024-03-31'",
+      '  GROUP BY customer_id',
+      '  HAVING COUNT(*) >= 4',
+      ');',
+    ].join('\n'),
+    bugLine: 5,
+    fix: [
+      'SELECT COUNT(*) AS frequent_customers',
+      'FROM (',
+      '  SELECT customer_id',
+      '  FROM logins',
+      "  WHERE login_at >= '2024-03-01' AND login_at < '2024-04-01'",
+      '  GROUP BY customer_id',
+      '  HAVING COUNT(*) >= 4',
+      ');',
+    ].join('\n'),
+    brokenAnswer: 5,
+    fixAnswer: 6,
+    facts: [
+      { text: '36 logins', sql: "SELECT COUNT(*) || ' logins' FROM logins WHERE login_at >= '2024-03-01' AND login_at < '2024-04-01'", expect: '36 logins' },
+      { text: '9 customers', sql: "SELECT COUNT(DISTINCT customer_id) || ' customers' FROM logins WHERE login_at >= '2024-03-01' AND login_at < '2024-04-01'", expect: '9 customers' },
+      { text: 'the one login made later that day, at 23:05', sql: "SELECT 'the one login made later that day, at ' || strftime('%H:%M', MAX(login_at)) FROM logins WHERE login_at > '2024-03-31' AND login_at < '2024-04-01' HAVING COUNT(*) = 1", expect: 'the one login made later that day, at 23:05' },
+      { text: 'fourth login of the month', sql: "SELECT CASE COUNT(*) WHEN 4 THEN 'fourth login of the month' END FROM logins WHERE customer_id = (SELECT customer_id FROM logins WHERE login_at > '2024-03-31' AND login_at < '2024-04-01') AND login_at >= '2024-03-01' AND login_at < '2024-04-01'", expect: 'fourth login of the month' },
+    ],
+    // Two Apple reports describe hiring-manager rounds that were product and
+    // metrics with no SQL (A4, medium; the sourced row "Rounds without SQL").
+    // The Metrics & Case Round is the mock built for that half. Its free count
+    // is bound by tests/tesla-apple-first-screen.test.js.
+    mock: {
+      id: 'metrics-case-round',
+      label: 'the Metrics & Case Round mock',
+      note: 'with the first 3 of its questions free. You define a metric, catch a wrong denominator and say a result plainly to a non-technical reader, then write the SQL for the metric, on our neobank ledger and card-fraud data. It is a general mock, not modelled on Apple; it is the closest we have to the product and metrics rounds two candidates describe (sourced below).',
+    },
+    frame: (src, name) => `One data-scientist candidate who interviewed at ${name} in September 2026 describes a live SQL screen that began with exploring the data, its duplicates, its NULLs and the range of its timestamps, before any metric, and then asked for an average per group, keeping only groups at or above a count threshold (<a href="#src-prachub-apple-ds-sep26" style="color:#94a3b8;">${esc(src[0])}, ${esc(src[2])}</a>). One report is not a format. But the timestamp range is the check that shows a column holds a time of day, and that changes which rows a date filter keeps.`,
+    bugText: cfg => `Line ${cfg.bugLine}: BETWEEN with a bare end date. login_at holds a time of day, so '2024-03-31' means midnight at the start of 31 March, and the one login made later that day, at 23:05, drops out. It was that customer's fourth login of the month, so they fall under the threshold. March has 36 logins from 9 customers, and the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Close the window with a half-open range:`,
+  },
+
+  // Tesla (C5/C1, 2026-12-12). An older, GENERAL page: the dossier
+  // (docs/reads/companies/tesla.md, 2026-11-23) found one readable candidate
+  // report for a Tesla data role (T1, low) and says keep the page general and
+  // add neither its SQL question nor its stages. So no sourceKey and no format
+  // claim; the frame's one dated line is T1's "one tiny coding mistake" line (re-read 2026-12-12),
+  // said as one report and pinned by its own test against the dossier.
+  // "Start with" is #250, on the manufacturing data the page is about; the
+  // hero keeps #168 (its series is pinned). The debug query is a defect rate
+  // on the same data, and Debug 333 carries the same whole-number division.
+  tesla: {
+    name: 'Tesla',
+    ownTest: 'tests/tesla-apple-first-screen.test.js',
+    src: 'company-tesla',
+    dataset: 'uretim_industrial',
+    firstId: 250,
+    firstLabel: 'Start with',
+    firstMeasures: 'the sensor readings (temperatures, speed, torque) of only the units that failed, on our manufacturing data: reading one table through what another records about the same unit.',
+    setLink: true,
+    setNote: name => `picked for manufacturing and telemetry SQL, not questions ${name} has asked.`,
+    proText: (f, name) => `the ${f.hard - f.previews} Hard challenges in the ${name} set past its ${f.previews} Hard previews, all ${esc(f.bank)} challenges without the stop at ${esc(freeSolvesLabel())}, and the full mock interview bank, timed and scored.`,
+    debugId: 333,
+    debugSameBug: 'the same whole-number division, on a survival rate',
+    debugButton: 'Fix the same mistake in the app',
+    trapSlug: null,
+    dataLabel: 'our manufacturing sample data',
+    ask: 'What share of the units had a machine failure, in percent?',
+    broken: [
+      'SELECT ROUND(100 * SUM(machine_failure) / COUNT(*), 2) AS failure_rate_pct',
+      'FROM failure_events;',
+    ].join('\n'),
+    bugLine: 1,
+    fix: [
+      'SELECT ROUND(100.0 * SUM(machine_failure) / COUNT(*), 2) AS failure_rate_pct',
+      'FROM failure_events;',
+    ].join('\n'),
+    brokenAnswer: 2,
+    fixAnswer: 2.9,
+    facts: [
+      { text: '1,000 units', sql: "SELECT printf('%,d', COUNT(*)) || ' units' FROM failure_events", expect: '1,000 units' },
+      { text: '29 of them failed', sql: "SELECT SUM(machine_failure) || ' of them failed' FROM failure_events", expect: '29 of them failed' },
+      { text: '2,900 / 1,000', sql: "SELECT printf('%,d', 100 * SUM(machine_failure)) || ' / ' || printf('%,d', COUNT(*)) FROM failure_events", expect: '2,900 / 1,000' },
+    ],
+    mock: {
+      id: 'senior-data-engineer',
+      label: 'the Senior Data Engineer mock',
+      note: '55 minutes, five written questions, including a 7-day rolling average and gap detection, the moving-average and gap shapes this set practises. It is a general mock, not modelled on Tesla: we could not read enough about Tesla\'s SQL round to model one.',
+    },
+    frame: () => 'We found no SQL questions published by Tesla, and the one dated candidate report for a Tesla data role we could read is too thin to describe a round, so this page states no format. In that report, for an entry-level data-analyst role in the US (<a href="https://www.aced.io/experiences/tesla-data-analyst-interview-1aa171" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">aced.io candidate report</a>, read 23 Nov and 12 Dec 2026), the candidate writes that answering the behavioural questions well did not make up for “so much as one tiny coding mistake”. One report is not a format. But accuracy can be practised: a defect rate that runs and returns a plausible number can still be wrong.',
+    bugText: cfg => `Line ${cfg.bugLine}: 100, the SUM and the COUNT are all whole numbers, and in SQLite, as in PostgreSQL and SQL Server, a whole number divided by a whole number is a whole number. The data has 1,000 units and 29 of them failed, so 2,900 / 1,000 is cut to ${cfg.brokenAnswer} before ROUND sees it, and the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Make one side a decimal:`,
   },
 };
 
@@ -444,7 +666,7 @@ export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITT
   <div style="margin-top:12px;max-width:820px;">
     <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.firstLabel || 'Question 1')}:</strong> <a href="${q1}" data-track="cta_first_question" style="color:#c084fc;">${esc(first.title)}</a> (${esc(first.difficulty)}): ${esc(firstMeasures)}</p>${cfg.round ? `
     <p style="${row}"><strong style="color:#e2e8f0;">The reported round, in order:</strong> ${esc(cfg.round.lead)} ${cfg.round.ids.map(roundItem).join(', then ')}.${cfg.round.followUp ? ` ${esc(cfg.round.followUpLead)} ${roundItem(cfg.round.followUp)}.` : ''}</p>` : ''}${cfg.setLink ? `
-    <p style="${row}"><strong style="color:#e2e8f0;">The set:</strong> <a href="${set}" data-track="cta_first_set" style="color:#c084fc;">all ${f.n} ${name}-tagged challenges in the app</a> (${f.easy ? `${f.easy} Easy, ` : ''}${f.medium} Medium, ${f.hard} Hard), picked because their SQL matches the shapes the sources report, not questions ${name} has asked.</p>` : ''}
+    <p style="${row}"><strong style="color:#e2e8f0;">The set:</strong> <a href="${set}" data-track="cta_first_set" style="color:#c084fc;">all ${f.n} ${name}-tagged challenges in the app</a> (${f.easy ? `${f.easy} Easy, ` : ''}${f.medium} Medium, ${f.hard} Hard), ${cfg.setNote ? esc(cfg.setNote(d.name)) : `picked because their SQL matches the shapes the sources report, not questions ${name} has asked.`}</p>` : ''}
     <p style="${row}"><strong style="color:#e2e8f0;">Readiness:</strong> <a href="${readiness}" data-track="cta_first_readiness" style="color:#c084fc;">the ${name} readiness test</a>, ten questions, no sign-up, scored against this set's skill mix.</p>
     <p style="${row}border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this interview:</strong> ${cfg.proText ? cfg.proText(f, name) : `${signedFree ? `the other ${f.n - signedFree} questions of the ${f.n} in the ${name} set (its first ${signedFree} are free)` : `the ${lockedHard} Hard questions in this set past the free preview`}, all ${esc(f.bank)} questions without the stop at ${esc(freeSolvesLabel())}, and the full mock interview bank.`}${mock ? ` Closest to this interview: <a href="${mock}" data-track="cta_first_mock" style="color:#c084fc;">${esc(cfg.mock.label)} (Pro)</a>, ${esc(cfg.mock.note)}` : ''}</p>
   </div>

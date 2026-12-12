@@ -74,8 +74,8 @@
     .related h4{font-size:13px;font-weight:700;color:#8b98ab;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
     .related ul{margin-bottom:0;padding-left:20px}.related li{font-size:14px;line-height:1.8}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <!-- Microsoft Clarity behavioral analytics. Project wovalt3jwh.
        Password/email inputs auto-masked. Privacy policy: /privacy.html -->
@@ -147,7 +147,7 @@
 
   <p>One distinction worth pinning down before the patterns: fraud analysis splits along data altitude.</p>
 
-  <table>
+  <div class="tbl-scroll"><table>
     <thead>
       <tr><th>Layer</th><th>What you analyze</th><th>Used by</th></tr>
     </thead>
@@ -156,7 +156,7 @@
       <tr><td>Account-level</td><td>Customer behavior baselines, KYC patterns, dormant-then-active</td><td>Compliance, AML investigators</td></tr>
       <tr><td>Transaction-level</td><td>Card swipes, transfers, deposits, chargebacks</td><td>Fraud analysts at banks/fintechs</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <p>The five patterns below work at every layer. The data shape changes; the SQL is roughly the same. A 3-sigma cutoff on NPL ratio teaches the same skill as a 3-sigma cutoff on transaction amounts. We'll show examples mostly at the transaction layer (where most fraud-analyst work happens) and call out where each maps to bank-level data you can practice on FDIC's public dataset today.</p>
 
@@ -372,7 +372,7 @@
 
   <p>SQL Quest's Banking & Finance track covers all five pattern shapes at the bank-level layer using the FDIC public dataset. The patterns transfer 1:1 to transaction-level work — same SQL skills, different data table.</p>
 
-  <table>
+  <div class="tbl-scroll"><table>
     <thead>
       <tr><th>Pattern</th><th>FDIC equivalent challenge</th></tr>
     </thead>
@@ -383,7 +383,7 @@
       <tr><td>Cross-account JOIN</td><td>"Bank with Branch Count and Income" — join institutions ↔ branches ↔ financials</td></tr>
       <tr><td>Failure investigation</td><td>"Failed Banks Recent Decade" — timeline of failures + estimated_loss patterns</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <a data-track="cta_blog" href="/app/?sector=finance&amp;ref=fraud_blog" class="practice-link">Practice fraud-adjacent SQL on FDIC data →</a>
 

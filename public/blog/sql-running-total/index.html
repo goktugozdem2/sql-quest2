@@ -75,8 +75,8 @@
     .related h4{font-size:13px;font-weight:700;color:#8b98ab;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
     .related ul{margin-bottom:0;padding-left:20px}.related li{font-size:14px;line-height:1.8}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <script defer src="/_vercel/insights/script.js"></script>
   <script defer src="/track.js"></script>
@@ -111,7 +111,7 @@
   <span class="kw">ROUND</span>(<span class="kw">SUM</span>(total) <span class="kw">OVER</span> (<span class="kw">ORDER BY</span> order_date, order_id), <span class="num">2</span>) <span class="kw">AS</span> running_total
 <span class="kw">FROM</span> orders
 <span class="kw">ORDER BY</span> order_date, order_id;</code></pre></div>
-  <table>
+  <div class="tbl-scroll"><table>
     <thead><tr><th>order_date</th><th>total</th><th>running_total</th></tr></thead>
     <tbody>
       <tr><td>2024-01-15</td><td>1299.99</td><td>1299.99</td></tr>
@@ -121,7 +121,7 @@
       <tr><td>2024-01-19</td><td>599.99</td><td>2429.94</td></tr>
       <tr><td>2024-01-20</td><td>159.99</td><td>2589.93</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>Each row shows its own total <em>plus everything before it</em> in the ordering. Every row survives — that is the window-function contract: <a href="/blog/sql-group-by-tutorial/">GROUP BY</a> would have collapsed these 40 orders into buckets; OVER annotates them in place.</p>
 
   <h2 id="pergroup">Per-group running totals: add PARTITION BY</h2>

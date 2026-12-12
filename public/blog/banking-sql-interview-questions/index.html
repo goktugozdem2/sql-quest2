@@ -70,8 +70,8 @@
     .sources{font-size:13px;color:#8b98ab;line-height:1.8}.sources li{font-size:13px;color:#8b98ab;margin-bottom:4px}
     .faq details{border-bottom:1px solid rgba(255,255,255,.06);padding:14px 0}.faq summary{font-size:16px;font-weight:700;color:#e2e8f0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}.faq summary::after{content:'+';color:#3b82f6;font-size:22px;flex-shrink:0;margin-left:16px}.faq details[open] summary::after{content:'−'}.faq details p{margin:12px 0 0;font-size:14px}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
     .practice-list li{margin-bottom:8px}.pl-meta{color:#8b98ab;font-size:13px}
   </style>
   <!-- Microsoft Clarity behavioral analytics. Project wovalt3jwh.
@@ -146,10 +146,10 @@
 <span class="kw">WHERE</span> period_end = <span class="str">'20251231'</span>
 <span class="kw">GROUP BY</span> npl_bucket
 <span class="kw">ORDER BY</span> npl_bucket;</code></pre></div>
-  <table><thead><tr><th>npl_bucket</th><th>banks</th></tr></thead><tbody>
+  <div class="tbl-scroll"><table><thead><tr><th>npl_bucket</th><th>banks</th></tr></thead><tbody>
     <tr><td>0.5-1%</td><td>87</td></tr>
     <tr><td>under 0.5%</td><td>106</td></tr>
-  </tbody></table>
+  </tbody></table></div>
   <p>Two of the four bands are missing. <code>CASE</code> returns the first <code>WHEN</code> that is true, and every bank at 1% or 3% is also at least 0.5%, so the first branch takes them all. Nothing errors; the query just answers a different question. Write the bands so each branch can only see what the earlier ones left, either with upper bounds in rising order or lower bounds in falling order. Then put a sort key in the label, because <code>ORDER BY</code> on text puts "2%+" before "under 0.5%".</p>
 <div class="code-block" data-dataset="finans_banking"><div class="code-label">right: rising upper bounds, a sortable label</div><pre><code><span class="kw">SELECT</span> <span class="kw">CASE</span> <span class="kw">WHEN</span> npl_ratio &lt; <span class="num">0.5</span> <span class="kw">THEN</span> <span class="str">'1: under 0.5%'</span>
             <span class="kw">WHEN</span> npl_ratio &lt; <span class="num">1</span> <span class="kw">THEN</span> <span class="str">'2: 0.5-1%'</span>
@@ -160,12 +160,12 @@
 <span class="kw">WHERE</span> period_end = <span class="str">'20251231'</span>
 <span class="kw">GROUP BY</span> npl_bucket
 <span class="kw">ORDER BY</span> npl_bucket;</code></pre></div>
-  <table><thead><tr><th>npl_bucket</th><th>banks</th></tr></thead><tbody>
+  <div class="tbl-scroll"><table><thead><tr><th>npl_bucket</th><th>banks</th></tr></thead><tbody>
     <tr><td>1: under 0.5%</td><td>106</td></tr>
     <tr><td>2: 0.5-1%</td><td>62</td></tr>
     <tr><td>3: 1-2%</td><td>20</td></tr>
     <tr><td>4: 2%+</td><td>5</td></tr>
-  </tbody></table>
+  </tbody></table></div>
   <p>The bands add up to the same 193 banks as before; only the split is now true. In an interview, say the boundary rule out loud: is a bank at exactly 1.0% in the 0.5–1% band or the 1–2% band? Here it is in 1–2%, because the test is <code>&lt; 1</code>. A days-past-due bucket has the same question at 30, 60 and 90 days.</p>
 
   <h2 id="roll-rates">Question 2: roll rates between two quarters</h2>
@@ -189,12 +189,12 @@
 <span class="kw">WHERE</span> q3.period_end = <span class="str">'20250930'</span>
 <span class="kw">GROUP BY</span> q3.bucket
 <span class="kw">ORDER BY</span> q3.bucket;</code></pre></div>
-  <table><thead><tr><th>from_bucket</th><th>banks</th><th>improved</th><th>stayed</th><th>rolled_worse</th><th>no_q4_row</th></tr></thead><tbody>
+  <div class="tbl-scroll"><table><thead><tr><th>from_bucket</th><th>banks</th><th>improved</th><th>stayed</th><th>rolled_worse</th><th>no_q4_row</th></tr></thead><tbody>
     <tr><td>1</td><td>104</td><td>0</td><td>100</td><td>4</td><td>0</td></tr>
     <tr><td>2</td><td>66</td><td>6</td><td>57</td><td>3</td><td>0</td></tr>
     <tr><td>3</td><td>15</td><td>1</td><td>14</td><td>0</td><td>0</td></tr>
     <tr><td>4</td><td>8</td><td>2</td><td>5</td><td>0</td><td>1</td></tr>
-  </tbody></table>
+  </tbody></table></div>
   <p>Three things in that query are the answer to the follow-up questions an interviewer asks next.</p>
   <ul>
     <li><strong>Why a LEFT JOIN.</strong> One bank in the worst band has no Q4 row. Banks fail, merge or stop filing, as loans are paid off or charged off. An inner join drops it silently, and the band's denominator shrinks from 8 to 7. The <code>no_q4_row</code> column keeps it visible, which is where a reviewer looks first.</li>
@@ -218,13 +218,13 @@
 <span class="kw">JOIN</span> transactions t <span class="kw">ON</span> t.txn_id = c.txn_id
 <span class="kw">GROUP BY</span> c.reason_code
 <span class="kw">ORDER BY</span> avg_days_to_dispute, c.reason_code;</code></pre></div>
-  <table><thead><tr><th>reason_code</th><th>disputes</th><th>within_7_days</th><th>avg_days_to_dispute</th></tr></thead><tbody>
+  <div class="tbl-scroll"><table><thead><tr><th>reason_code</th><th>disputes</th><th>within_7_days</th><th>avg_days_to_dispute</th></tr></thead><tbody>
     <tr><td>duplicate_charge</td><td>13</td><td>6</td><td>6.8</td></tr>
     <tr><td>service_not_received</td><td>13</td><td>9</td><td>6.8</td></tr>
     <tr><td>fraud_card_not_present</td><td>19</td><td>11</td><td>7.5</td></tr>
     <tr><td>fraud_card_present</td><td>22</td><td>6</td><td>8.5</td></tr>
     <tr><td>item_not_as_described</td><td>9</td><td>4</td><td>9</td></tr>
-  </tbody></table>
+  </tbody></table></div>
   <p>Two habits make this answer defensible. The second <code>ORDER BY</code> key matters because two reasons tie at 6.8 days, and without it the order of a tie is up to the engine. And the join goes from the dispute to its transaction, one to one, so nothing fans out; joining disputes to <em>all</em> of an account's transactions would multiply every dispute. For the status of a dispute, read the columns rather than the label: practise that in <a href="/questions/chargeback-reason-codes-resolved-and-still-open/">Chargeback Reason Codes: Resolved and Still Open</a>.</p>
   <div class="callout"><p><strong>Fraud is a different interview.</strong> Velocity rules, impossible travel and shared-device rings are fraud detection, not credit risk. They have their own walk-through: <a href="/blog/sql-for-fraud-analytics/">SQL for fraud analytics</a> and the <a href="/fraud-analytics-sql/">fraud analytics practice set</a>.</p></div>
 

@@ -33,8 +33,8 @@ const bank = sb.window.warmUpQuizBank;
 const app = read('../src/app.jsx');
 
 describe('the concept set is the tagged Warm-Up questions', () => {
-  it('lists exactly w131-w136, in bank order', () => {
-    expect(conceptSetQuestions(bank).map(q => q.id)).toEqual(['w131', 'w132', 'w133', 'w134', 'w135', 'w136']);
+  it('lists exactly w131-w141, in bank order (w137-w141, ask-first, 2026-12-10)', () => {
+    expect(conceptSetQuestions(bank).map(q => q.id)).toEqual(['w131', 'w132', 'w133', 'w134', 'w135', 'w136', 'w137', 'w138', 'w139', 'w140', 'w141']);
   });
   it('is every question carrying concept: true and nothing else', () => {
     const tagged = bank.filter(q => q.concept === true).map(q => q.id);
@@ -64,14 +64,15 @@ describe('walking the set', () => {
   const set = conceptSetQuestions(bank);
   it('goes in order, ends with null, and an unknown id starts over', () => {
     expect(nextConceptQuestion(set, 'w131').id).toBe('w132');
-    expect(nextConceptQuestion(set, 'w136')).toBe(null);
+    expect(nextConceptQuestion(set, 'w136').id).toBe('w137');
+    expect(nextConceptQuestion(set, 'w141')).toBe(null);
     expect(nextConceptQuestion(set, 'w1').id).toBe('w131');
     expect(nextConceptQuestion([], 'w131')).toBe(null);
   });
   it('counts the right answers from the Warm-Up record (Set or array)', () => {
-    expect(conceptSetProgress(set, new Set(['w131', 'w1', 'w136']))).toEqual({ done: 2, total: 6 });
-    expect(conceptSetProgress(set, ['w133'])).toEqual({ done: 1, total: 6 });
-    expect(conceptSetProgress(set, null)).toEqual({ done: 0, total: 6 });
+    expect(conceptSetProgress(set, new Set(['w131', 'w1', 'w136']))).toEqual({ done: 2, total: 11 });
+    expect(conceptSetProgress(set, ['w133'])).toEqual({ done: 1, total: 11 });
+    expect(conceptSetProgress(set, null)).toEqual({ done: 0, total: 11 });
   });
 });
 
@@ -92,7 +93,7 @@ describe('the events', () => {
     expect(conceptAnsweredPayload(q, (q.correct + 1) % 4)).toEqual({ qid: 'w134', correct: false });
   });
   it('the open payload carries the set size and how many were right before', () => {
-    expect(conceptOpenedPayload(conceptSetQuestions(bank), new Set(['w131']))).toEqual({ total: 6, answeredBefore: 1 });
+    expect(conceptOpenedPayload(conceptSetQuestions(bank), new Set(['w131']))).toEqual({ total: 11, answeredBefore: 1 });
   });
   it('answering in concept mode records the event, from answerWarmUp', () => {
     const start = app.indexOf('  const answerWarmUp = (idx) => {');
@@ -155,8 +156,11 @@ describe('the daily Warm-Up rotation is unchanged', () => {
     expect(src).not.toMatch(/concept/);
   });
   it('gives the same ten on pinned days, concept questions included', () => {
-    expect(todayOn('2026-12-09T12:00:00')).toEqual(['w4', 'w9', 'w21', 'w27', 'w34', 'w51', 'w52', 'w53', 'w54', 'w55']);
-    expect(todayOn('2026-01-13T12:00:00')).toEqual(['w131', 'w132', 'w133', 'w134', 'w135', 'w136', 'w1', 'w7', 'w17', 'w18']);
+    // Re-pinned 2026-12-10 for 141 questions (w137-w141): the rotation is
+    // a function of the bank's length, so a longer bank moves the days.
+    expect(todayOn('2026-12-09T12:00:00')).toEqual(['w58', 'w59', 'w60', 'w61', 'w15', 'w32', 'w62', 'w63', 'w64', 'w65']);
+    expect(todayOn('2026-01-13T12:00:00')).toEqual(['w131', 'w132', 'w133', 'w134', 'w135', 'w136', 'w137', 'w138', 'w139', 'w140']);
+    expect(todayOn('2026-12-18T12:00:00')).toEqual(['w137', 'w138', 'w139', 'w140', 'w141', 'w1', 'w7', 'w17', 'w18', 'w35']);
   });
   it('the daily path resets the modal to daily mode', () => {
     const s = app.indexOf('  const startWarmUp = () => {');
@@ -179,12 +183,12 @@ describe('the lazy bundle (public/concept-set.js)', () => {
     const en = renderToStaticMarkup(conceptSetApi.card(h, { set, answered: new Set(['w131', 'w132']), lang: 'en', onOpen() {} }));
     expect(en).toContain('data-testid="interview-concept-set"');
     expect(en).toContain('Interview concepts');
-    expect(en).toContain('6 questions');
-    expect(en).toContain('2 of 6 right so far');
+    expect(en).toContain('11 questions');
+    expect(en).toContain('2 of 11 right so far');
     expect(en).toContain('Free.');
     const tr = renderToStaticMarkup(conceptSetApi.card(h, { set, answered: [], lang: 'tr', onOpen() {} }));
     expect(tr).toContain('Mülakat kavramları');
-    expect(tr).toContain('6 sorudan 0 tanesi doğru');
+    expect(tr).toContain('11 sorudan 0 tanesi doğru');
     expect(renderToStaticMarkup(conceptSetApi.card(h, { set, lang: 'es' }))).toContain('Interview concepts');
   });
   it('no card for an empty set', () => {

@@ -67,8 +67,8 @@
     .related h4{font-size:13px;font-weight:700;color:#8b98ab;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
     .related ul{margin-bottom:0;padding-left:20px}.related li{font-size:14px;line-height:1.8}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <!-- Microsoft Clarity behavioral analytics. Project wovalt3jwh.
        Password/email inputs auto-masked. Privacy policy: /privacy.html -->
@@ -141,7 +141,7 @@
 <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>, name</code></pre>
   </div>
   <p>Running that against the practice dataset gives exactly this:</p>
-  <table>
+  <div class="tbl-scroll"><table>
     <tr><th>salary</th><th>rnk</th><th>dense</th><th>rn</th></tr>
     <tr><td>115000</td><td>1</td><td>1</td><td>1</td></tr>
     <tr><td>110000</td><td>2</td><td>2</td><td>2</td></tr>
@@ -151,7 +151,7 @@
     <tr><td>98000</td><td>5</td><td>5</td><td>6</td></tr>
     <tr><td>95000</td><td>7</td><td>6</td><td>7</td></tr>
     <tr><td>95000</td><td>7</td><td>6</td><td>8</td></tr>
-  </table>
+  </table></div>
   <p>Read the tie at 98,000. <code>RANK</code> gives both position 5, then jumps to 7 — position 6 never exists. <code>DENSE_RANK</code> gives both 5 and continues at 6. <code>ROW_NUMBER</code> refuses to tie at all, which is why it needs <code>name</code> in the <code>ORDER BY</code> to stay deterministic.</p>
   <div class="callout"><p><strong>Choosing:</strong> dedup wants <code>ROW_NUMBER</code> (exactly one row survives). "Top 3 distinct values" wants <code>DENSE_RANK</code> (a three-way tie for first still leaves room for second and third). Use <code>RANK</code> when the skipped number is information — 5th out of 8 competitors means something different if four people tied for first.</p></div>
 

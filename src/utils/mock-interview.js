@@ -280,6 +280,9 @@ export function buildInterviewProgress(interview, state = {}, savedAt = new Date
     interviewId: interview.id,
     interviewTitle: interview.title,
     questionIndex: num(state.questionIndex),
+    // 2026-12-12: the id of the question on screen, so a resume can refuse a
+    // sitting whose question no longer sits at that index (canResumeProgress).
+    questionId: (Array.isArray(interview.questions) && interview.questions[num(state.questionIndex)]?.id) || null,
     currentQuery: typeof state.currentQuery === 'string' ? state.currentQuery : '',
     selectedOption: state.selectedOption ?? null,
     questionTimer: num(state.questionTimer),

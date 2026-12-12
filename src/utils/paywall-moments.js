@@ -70,6 +70,12 @@ export function paywallMomentCopy(type, { freeDays = 10, bank = '300+', hardCoun
           : 'Window functions, CTE pipelines, gaps and islands.',
         body: `Pro opens every one of them, all ${bank} challenges and the timed mocks. Everything you have already solved stays yours.`,
       };
+    case 'profile_review':
+      return {
+        headline: 'Your profile, against your target.',
+        lead: 'Three reviews a month, scored in five areas.',
+        body: 'Pro adds the LinkedIn profile review to every mock in the bank, the Hard set and a higher daily tutor limit.',
+      };
     case 'interview_locked':
     case 'interview_tab':
       return {

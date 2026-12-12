@@ -74,8 +74,8 @@
     .related h4{font-size:13px;font-weight:700;color:#8b98ab;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
     .related ul{margin-bottom:0;padding-left:20px}.related li{font-size:14px;line-height:1.8}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <!-- Microsoft Clarity behavioral analytics. Project wovalt3jwh.
        Password/email inputs auto-masked. Privacy policy: /privacy.html -->
@@ -210,7 +210,7 @@ first_order <span class="kw">AS</span> (
   <h2 id="vs-subquery">CTEs vs subqueries — when to choose which</h2>
   <p>Almost every multi-step subquery can be rewritten as a CTE and vice versa. The choice is mostly about readability.</p>
 
-  <table>
+  <div class="tbl-scroll"><table>
     <thead><tr><th>Situation</th><th>Choose</th></tr></thead>
     <tbody>
       <tr><td>Single inline filter</td><td>Subquery (<code>WHERE id IN (SELECT ...)</code>)</td></tr>
@@ -220,7 +220,7 @@ first_order <span class="kw">AS</span> (
       <tr><td>Very simple query, brevity matters</td><td>Subquery</td></tr>
       <tr><td>Filter on a window function</td><td>CTE (subquery works but reads worse)</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <p>The mental shortcut: if you'd want to name what the subquery represents, that's a CTE. If a name would feel like overhead, leave it as a subquery.</p>
 

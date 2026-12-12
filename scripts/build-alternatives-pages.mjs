@@ -8,7 +8,11 @@
  * `checked` date names the read (READS below), 2026-09-13 unless re-read.
  * 2026-11-22: DataLemur and StrataScratch re-read
  * (monetization-competitors-2026-11-22.md); StrataScratch's monthly went
- * $19 → $24 and the yearly promotion ended ($139). Nothing here is from memory. Prices carry the date on the page;
+ * $19 → $24 and the yearly promotion ended ($139). 2026-12-12: both re-read
+ * again (practice-sites-facts-2026-12-12.md, addendum): DataLemur's
+ * SQL questions open logged out (orchestrator's browser read); StrataScratch's free plan went to 20 AI credits a
+ * month + 100 one-time. Interview Query answered 429, so its entry keeps the
+ * 2026-12-07 read and quotes no price. Nothing here is from memory. Prices carry the date on the page;
  * promotions are called promotions. Counts WE made from a vendor's data are not
  * quoted as their claims. SQL Quest's own numbers are computed from the bank at
  * build time, and the page says what SQL Quest is worse at.
@@ -31,6 +35,8 @@ const CHECKED = '2026-09-13';
 export const READS = {
   '2026-09-13': 'docs/reads/alternatives-facts-2026-09-13.md',
   '2026-11-22': 'docs/reads/monetization-competitors-2026-11-22.md',
+  '2026-12-07': 'docs/reads/competitors-2026-12-07.md',
+  '2026-12-12': 'docs/reads/practice-sites-facts-2026-12-12.md',
 };
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -49,10 +55,10 @@ export function tools(sq) {
   return {
     datalemur: {
       name: 'DataLemur', url: 'https://datalemur.com/', src: 'https://datalemur.com/pricing',
-      checked: '2026-11-22',
-      free: 'Free questions and a free SQL tutorial; the number of free questions is not stated',
+      checked: '2026-12-12',
+      free: 'Its SQL questions open without an account, Easy to Hard, and none of the 54 carries a lock (logged-out browser read); it also links a free SQL tutorial and crash course; what a free visitor lacks is not stated',
       paid: '$15/month, $60/year, or $300 one-time (coaching call, signed book, lifetime access)',
-      bank: '"100+ SQL Interview questions" on the monthly and yearly plans; "250+ interview questions" with lifetime access',
+      bank: '"100+ SQL Interview questions" on the monthly and yearly plans; "250+ interview questions" with lifetime access; the public list showed 106 questions, 54 of them SQL (counted 2026-12-12)',
       dialects: 'PostgreSQL 14, MySQL',
       best: 'Company-attributed SQL interview questions with hints and written solutions, from the author of Ace the Data Science Interview, at the lowest monthly price here.',
       favour: ['The cheapest paid interview-practice plan on this page', 'Python, statistics and ML questions as well as SQL', 'Both PostgreSQL and MySQL in the editor', 'Discussion and submissions tabs on each question'],
@@ -60,14 +66,14 @@ export function tools(sq) {
     },
     stratascratch: {
       name: 'StrataScratch', url: 'https://www.stratascratch.com/', src: 'https://platform.stratascratch.com/pricing',
-      checked: '2026-11-22',
-      free: 'Free plan, no card required, with 50 AI credits a month; on 2026-09-13 it listed "75+" coding questions (all languages) and free SQL and Python learning paths',
-      paid: '$24/month; $139/year (shown as $11.58/mo); $289 lifetime, with a 30%-off lifetime code advertised on the day; up to 20% off for students; 5-day money-back guarantee',
-      bank: '"1000+ coding questions (SQL, Python, R)"; "500+ ML, stats, system design questions"',
+      checked: '2026-12-12',
+      free: 'A $0 free plan ("no card required") with "75+" coding questions (all languages) and 20 AI credits a month plus 100 one-time; running code needs an account',
+      paid: '$24/month; $139/year (shown as $11.58/mo); $289 lifetime; a promotion of 30% off the yearly and lifetime plans with a code on the day; 5-day money-back guarantee',
+      bank: '"1000+" coding questions on Premium (SQL, Python, R), against "75+" on the free plan',
       dialects: 'Postgres, MySQL, MSSQL, Oracle (plus Pandas, Polars, PySpark, R)',
       best: 'Data science, ML and AI engineering candidates who want SQL and Python alongside concept questions, take-home projects and AI mock interviews.',
       favour: ['The largest coding bank of the SQL-first tools here', 'The widest dialect choice: four SQL engines plus Pandas, Polars, PySpark and R', 'User solutions and community discussion', 'A lifetime option and a 5-day refund'],
-      instead: 'you only need SQL and want most of the practice free — on 2026-09-13 the free plan listed "75+" questions across every language.',
+      instead: 'you only need SQL and want most of the practice free — the free plan lists "75+" coding questions across every language, out of "1000+".',
     },
     leetcode: {
       name: 'LeetCode (SQL 50 and Database set)', url: 'https://leetcode.com/studyplan/top-sql-50/', src: 'https://leetcode.com/subscribe/',
@@ -111,12 +117,13 @@ export function tools(sq) {
     },
     interviewquery: {
       name: 'Interview Query', url: 'https://www.interviewquery.com/', src: 'https://www.interviewquery.com/pricing',
-      free: '"Take the data science challenge for free!"; free-tier contents not stated',
-      paid: 'Not shown when we checked — the pricing page did not render prices',
-      bank: '"1000+ authentic questions" on the pricing page, "500+ real questions" on the homepage',
+      checked: '2026-12-07',
+      free: 'Free-tier contents not stated on the pricing page',
+      paid: 'Not shown — the pricing page did not render prices on 2026-12-07, and refused our fetch (HTTP 429) on 2026-12-12',
+      bank: '"1000+" questions and "6000+" company guides on the pricing page',
       dialects: 'Not stated',
       best: 'Data science candidates who want SQL next to product sense, statistics, ML, take-homes and company interview guides.',
-      favour: ['Broad data-science coverage beyond SQL', 'Company interview guides', 'Take-home challenges', 'Peer mock interviews, an AI interviewer and human coaching'],
+      favour: ['Broad data-science coverage beyond SQL', 'Company interview guides', 'Guided "step-by-step practice" on 120+ questions', 'Coaching and peer mock interviews'],
       instead: 'you need a clear price before signing up, or SQL-only depth.',
     },
     sqlquest: {
@@ -149,12 +156,21 @@ const PAGES = {
     subject: 'datalemur',
     title: 'DataLemur Alternatives (2026): SQL Interview Practice Sites Compared | SQLQuest.app',
     h1: 'DataLemur alternatives',
-    description: 'A neutral comparison of DataLemur alternatives for SQL interview practice — StrataScratch, LeetCode SQL 50, HackerRank, SQLPad, Analyst Builder, Interview Query, SQL Quest — with prices and free tiers read off each site (2026-09-13; DataLemur and StrataScratch re-read 2026-11-22).',
+    description: 'A neutral comparison of DataLemur alternatives for SQL interview practice — StrataScratch, LeetCode SQL 50, HackerRank, SQLPad, Analyst Builder, Interview Query, SQL Quest — with prices and free tiers read off each site (2026-09-13; DataLemur and StrataScratch re-read 2026-12-12).',
     // Answer-first summary (C2, 2026-11-22): the two sentences an assistant
     // can lift for "what are good alternatives to DataLemur?" — the prompt our
     // vs-datalemur page was cited for (ai-visibility-2026-09-06.md). Facts
     // only from the tools' own entries, so a re-read moves this too.
-    answer: T => `The main DataLemur alternatives for SQL interview practice are StrataScratch, the largest coding bank here with Python and R as well as SQL; LeetCode's SQL 50, a structured 50-question plan that was free when checked on ${CHECKED}; and SQL Quest, which gives ${esc(FREE_SOLVE_QUOTA)} free challenge solves in the browser, maps every attempt onto a nine-skill Skillmap and points you at the weakest skill first. DataLemur itself was ${esc(T.datalemur.paid.split(', or ')[0].replace(', ', ' or '))} when checked on ${esc(T.datalemur.checked)}.`,
+    answer: T => `The main DataLemur alternatives for SQL interview practice are StrataScratch, the largest coding bank here with Python and R as well as SQL; LeetCode's SQL 50, a structured 50-question plan that was free when checked on ${CHECKED}; and SQL Quest (ours), which gives ${esc(FREE_SOLVE_QUOTA)} free challenge solves in the browser, maps every attempt onto a nine-skill Skillmap and points you at the weakest skill first. DataLemur itself was ${esc(T.datalemur.paid.split(', or ')[0].replace(', ', ' or '))} when checked on ${esc(T.datalemur.checked)}, and its SQL questions opened without an account.`,
+    // 2026-12-12 (C1): "interview query alternatives" — 95 impressions at 7.3,
+    // 0 clicks in 90 days, landing here. Interview Query's pricing page
+    // answered 429, so there is no page of its own; one section, from the
+    // 2026-12-07 read only, with no price (practice-sites-facts addendum).
+    extra: T => `  <section id="interview-query-alternatives">
+    <h2 class="fd">Interview Query alternatives</h2>
+    <p data-testid="iq-answer">Interview Query is data-science interview prep beyond SQL: its pricing page claimed "1000+" questions, "6000+" company guides, coaching and peer mock interviews when read on ${esc(T.interviewquery.checked)}, but it showed no prices that day and refused our fetch on 2026-12-12, so no Interview Query price is quoted here. If you are looking past it for SQL, StrataScratch has the largest bank with Python and R; LeetCode's SQL 50 was free when checked on ${CHECKED}; DataLemur adds data-science questions at ${esc(T.datalemur.paid.split(', ')[0])}; and SQL Quest (ours) gives ${esc(FREE_SOLVE_QUOTA)} free challenge solves without an account and a diagnosis of each wrong query. <a href="/app/?src=datalemur-alternatives" data-track="cta_iq_alternatives">Try a SQL question free</a></p>
+  </section>`,
+    faqExtra: T => [['What are the best Interview Query alternatives for SQL?', `For SQL with Python and R, StrataScratch; for a free structured plan, LeetCode's SQL 50 (free when checked on ${CHECKED}); for SQL plus data-science questions at a low monthly price, DataLemur (${T.datalemur.paid.split(', ')[0]} when checked on ${T.datalemur.checked}); to start without an account, SQL Quest, ours, with ${FREE_SOLVE_QUOTA} free challenge solves. Interview Query's own prices are not quoted: its pricing page showed none on ${T.interviewquery.checked} and refused our fetch on 2026-12-12.`]],
     why: 'DataLemur is a good product at a low price. People look for alternatives for one of four reasons: they want more questions, a bigger free tier, Python or ML practice alongside SQL, or feedback on why a query is wrong. The table says which alternative answers which.',
     order: ['stratascratch', 'leetcode', 'sqlquest', 'hackerrank', 'analystbuilder', 'sqlpad', 'interviewquery', 'beginners'],
     pick: [
@@ -169,7 +185,11 @@ const PAGES = {
     subject: 'stratascratch',
     title: 'StrataScratch Alternatives (2026): SQL Interview Practice Sites Compared | SQLQuest.app',
     h1: 'StrataScratch alternatives',
-    description: 'A neutral comparison of StrataScratch alternatives for SQL interview practice — DataLemur, LeetCode SQL 50, HackerRank, SQLPad, Analyst Builder, Interview Query, SQL Quest — with prices and free tiers read off each site (2026-09-13; DataLemur and StrataScratch re-read 2026-11-22).',
+    description: 'A neutral comparison of StrataScratch alternatives for SQL interview practice — DataLemur, LeetCode SQL 50, HackerRank, SQLPad, Analyst Builder, Interview Query, SQL Quest — with prices and free tiers read off each site (2026-09-13; DataLemur and StrataScratch re-read 2026-12-12).',
+    // 2026-12-12 (C1): "stratascratch" 296 impressions at 6.6 and "stratascratch
+    // sql" 129 at 9.4, 0 clicks in 90 days. The first sentence says what it is,
+    // what is free and what it costs, from the 2026-12-12 read.
+    answer: T => `StrataScratch is a SQL, Python and R interview-practice site whose free plan lists "75+" coding questions with no card required, while Premium opens "1000+" for ${esc(T.stratascratch.paid.split('; ').slice(0, 3).join(', ').replace(' (shown as $11.58/mo)', '').replace(', $289', ' or $289'))} (platform.stratascratch.com/pricing, checked ${esc(T.stratascratch.checked)}). For SQL alone the main alternatives are DataLemur at ${esc(T.datalemur.paid.split(', or ')[0].replace(', ', ' or '))}, LeetCode's SQL 50, which was free when checked on ${CHECKED}, and SQL Quest, ours, with ${esc(FREE_SOLVE_QUOTA)} free challenge solves in the browser and a diagnosis of each wrong query.`,
     why: 'StrataScratch has the biggest coding bank of the SQL-first sites and the widest choice of dialects. People look for alternatives when they want a lower price, a bigger free tier for SQL alone, a narrower SQL focus, or practice that tells them which skill to fix first. The table says which alternative answers which.',
     order: ['datalemur', 'leetcode', 'sqlquest', 'hackerrank', 'analystbuilder', 'sqlpad', 'interviewquery', 'beginners'],
     pick: [
@@ -211,7 +231,8 @@ export function renderAlternatives(slug) {
   const faq = [
     [`What is the best free alternative to ${subject.name}?`, `For a structured free plan, LeetCode's SQL 50 (it needs an account to run code). To start without an account, SQL Quest: ${FREE_SOLVE_QUOTA} free challenge solves in the browser, plus a free readiness test and free query tools. For learning from zero, SQLBolt or SQLZoo.`],
     [`Is there an alternative to ${subject.name} with Python questions?`, pg.subject === 'stratascratch' ? 'DataLemur, SQLPad, Analyst Builder and Interview Query all cover Python as well as SQL, according to their own pages. SQL Quest and HackerRank\'s SQL track are SQL only.' : 'StrataScratch has the largest Python bank alongside SQL. SQLPad, Analyst Builder and Interview Query also cover Python, according to their own pages. SQL Quest is SQL only.'],
-    ['How were these prices checked?', `Each price and free tier was read off the vendor's own pricing page and the page is linked under each tool with the date it was checked (${CHECKED}; DataLemur and StrataScratch re-checked 2026-11-22). Prices change and some sites localise them, so check the vendor's page before you pay. Promotions running on the day are labelled as promotions.`],
+    ...(pg.faqExtra ? pg.faqExtra(T) : []),
+    ['How were these prices checked?', `Each price and free tier was read off the vendor's own pricing page and the page is linked under each tool with the date it was checked (${CHECKED}; DataLemur and StrataScratch re-checked 2026-12-12, Interview Query 2026-12-07). Prices change and some sites localise them, so check the vendor's page before you pay. Promotions running on the day are labelled as promotions.`],
     ['Who wrote this comparison?', 'The team that builds SQL Quest, which is one of the alternatives listed. That is why the SQL Quest section lists what it is worse at, and why no competitor fact on this page is from memory.'],
   ];
   const ld = [
@@ -281,7 +302,7 @@ ${ld.map(o => `  <script type="application/ld+json">${JSON.stringify(o)}</script
 
   <h2 class="fd">Each alternative, honestly</h2>
 ${list.map(([k, t]) => card(k, t)).join('\n')}
-
+${pg.extra ? pg.extra(T) + '\n' : ''}
   <div class="tool" style="margin-top:30px;text-align:center;">
     <p class="fd" style="font-size:20px;font-weight:800;color:#e2e8f0;margin-bottom:6px;">Not sure what you need yet?</p>
     <p style="margin-bottom:14px;">Ten questions, no signup: a Skillmap across joins, window functions, aggregation and the rest, and the one skill to fix first — whichever site you practise on afterwards.</p>

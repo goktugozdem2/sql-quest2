@@ -3,16 +3,23 @@ id: C3
 name: "Backlinks & distribution"
 owner: orchestrator
 runtime: laptop
-status: reduced
-cadence: "twice a week (Mon, Thu) since 2026-11-25"
+status: active
+cadence: "twice a week (Mon, Thu); Monday includes the roundup sweep (since 2026-12-12)"
 metric: [external_links]
 writes_code: false
-version: 1.0.0
-last_changed: 2026-11-26
+version: 1.1.0
+last_changed: 2026-12-12
 ---
 # C3 — Backlinks & distribution
 
 > **Cadence 2026-11-25 (investor 90-day plan, A10): twice a week (Mon, Thu)**, aimed at the lists assistants cite and data newsletters; live-link check each run.
+
+> **Roundup sweep, weekly (founder, chat, 2026-12-12: "maksat backlink güçlensin").** Every Monday run, before the other target types: search the buyer-intent queries (`best sql practice website(s)`, `sql practice platform`, `best sites to practice sql`, `practice sql online`, `best sql interview prep platforms`, `best place to practice sql for interview`, `<competitor> alternatives`, plus any new buyer-intent query in `gsc_daily`), open every "best SQL practice/interview-prep sites" roundup in the results, and for each one that does not list SQL Quest:
+> - skip competitors' own lists and any site that sells placement (we never pay for a link);
+> - an editorial/role inbox → a Gmail draft in the founder's voice, written to that article's own criteria or gap, **composed in Gmail's own UI** (No signature; link set with cmd+K) and checked raw for a direct href (memory: the connector rewrites links);
+> - a form only → the text, under FOUNDER;
+> - record it in `docs/outreach/queue-<monday>.md`; never mail the same page twice.
+> Why: no independent page mentioned SQL Quest on 2026-12-12 (53 roundups read), and two large GitHub lists refuse a paid tool without independent coverage. First sweep: `docs/outreach/queue-2026-12-07.md`.
 
 **Lane:** earned links and mentions. Never bought, never spammed.
 **Cadence:** twice a week, Mon and Thu (since 2026-11-25; was daily from the founder's 2026-11-22 ask), in small batches: 2–3 new targets a run into the open queue, plus a check of which links went live. **Laptop**, because it creates Gmail drafts. If the founder has sent nothing from the queue for 7 days, stop adding targets; until he sends, only check live links.
@@ -40,6 +47,7 @@ last_changed: 2026-11-26
 ## Changelog
 
 - 1.0.0 (2026-11-26) — versioned for the skills loop: front-matter added.
+- 1.1.0 (2026-12-12) — weekly roundup sweep on Mondays (founder: backlinks are the goal); status reduced → active.
 
 ## Target types (orchestrator, 2026-11-28)
 

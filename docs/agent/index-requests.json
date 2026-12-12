@@ -791,6 +791,76 @@
       "date": "2026-12-08T11:27:00Z",
       "by": "laptop-orchestrator",
       "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-join-interview-questions/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:36:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/data-analyst-roadmap/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:37:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/after-the-sql-course/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:37:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/every-department-even-the-empty-one/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:38:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/nobody-on-an-active-project/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:38:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/how-many-rows-will-this-join-return/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:38:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/missing-from-payroll-or-missing-from-hr/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:39:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/each-persons-latest-salary-record/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:39:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/paid-above-their-departments-average/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:40:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/staff-on-more-than-one-project/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:40:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
     }
   ],
   "unrecorded": [

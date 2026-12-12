@@ -45,6 +45,44 @@ export const FOLLOW_UPS = {
       },
     ],
   },
+  // Anchor 376, "How Many Rows Will This Join Return?" (hr_projects, the
+  // joins pack of 2026-12-09) — FB-2026-12-10-1: a live mock solved it by
+  // de-duplicating the feed with `SELECT DISTINCT staff_id`, which fixes the
+  // count and drops the payroll columns a report needs. The app's checker
+  // only sees counts, so 376 alone cannot catch it; step 2 asks for money.
+  376: {
+    dataset: 'hr_projects',
+    steps: [
+      {
+        // The short path the mock missed (a cross join was built to count
+        // the extras): GROUP BY the feed's key, HAVING COUNT(*) > 1.
+        ask: 'Before you fix the join, find the cause. Which staff_ids did the vendor send more than once? Show staff_id and copies (rows in payroll_feed for that staff_id), only for staff_ids with more than one row, ordered by staff_id.',
+        ask_tr: 'Join\'i düzeltmeden önce nedeni bul. Sağlayıcı hangi staff_id\'leri birden fazla kez göndermiş? staff_id ve copies (o staff_id için payroll_feed\'deki satır sayısı) göster; yalnızca birden fazla satırı olan staff_id\'ler, staff_id\'ye göre sıralı.',
+        reference: 'SELECT staff_id, COUNT(*) AS copies FROM payroll_feed GROUP BY staff_id HAVING COUNT(*) > 1 ORDER BY staff_id',
+        done: 'Three people were sent twice: 3, 7 and 12. Counting rows per key with GROUP BY and HAVING finds the cause of a fan-out in one short query.',
+        done_tr: 'Üç kişi iki kez gönderilmiş: 3, 7 ve 12. Anahtar başına satırları GROUP BY ve HAVING ile saymak, bir fan-out\'un nedenini tek kısa sorguda bulur.',
+      },
+      {
+        // The cost needs monthly_pay, so a feed cut to DISTINCT staff_id
+        // cannot answer it. Three traps, each pinned to fail in the test:
+        // the raw join (resent rows paid twice), a de-duplicated feed with
+        // assignments left as they are (staff 3 holds two roles on Pricing
+        // Dashboard, so her pay lands twice there), and SUM(DISTINCT
+        // monthly_pay) over the raw join — which fails only because two
+        // people on Warehouse Migration share a pay (5 and 7, 7667; the
+        // dataset sets Priya's November pay so for this reason, 12-10
+        // review of #655). The step names `projects`: 376 lists only
+        // assignments and payroll_feed, so the screen does not show it.
+        // Ended projects are in on purpose, and the ask says so (w138
+        // teaches asking what 'active' means).
+        ask: 'Finance wants the bill now. Project names are in a third table, projects (project_id, project_name, …). For each project, every project including ended ones, total monthly_pay of the people on it: each person paid once per project, however many roles they hold on it and however many times the feed sent their row. Keep the payroll columns while you remove duplicates. Show project_name and monthly_cost, ordered by monthly_cost from highest, then project_name.',
+        ask_tr: 'Finans şimdi faturayı istiyor. Proje adları üçüncü bir tabloda: projects (project_id, project_name, …). Her proje için, bitmiş projeler dahil hepsi, projedeki kişilerin toplam monthly_pay\'i: her kişi bir projede bir kez ödenir, o projede kaç rolü olursa olsun ve akış o kişinin satırını kaç kez göndermiş olursa olsun. Tekrarları temizlerken bordro kolonlarını koru. project_name ve monthly_cost göster; monthly_cost\'a göre büyükten küçüğe, sonra project_name\'e göre sırala.',
+        reference: 'SELECT pr.project_name, SUM(p.monthly_pay) AS monthly_cost FROM (SELECT DISTINCT staff_id, project_id FROM assignments WHERE staff_id IS NOT NULL) a JOIN (SELECT staff_id, monthly_pay FROM (SELECT staff_id, monthly_pay, ROW_NUMBER() OVER (PARTITION BY staff_id ORDER BY pay_month DESC) AS rn FROM payroll_feed) WHERE rn = 1) p ON p.staff_id = a.staff_id JOIN projects pr ON pr.project_id = a.project_id GROUP BY pr.project_id, pr.project_name ORDER BY monthly_cost DESC, pr.project_name',
+        done: 'Warehouse Migration costs 33084 a month; the raw join bills its resent people twice, and SUM(DISTINCT monthly_pay) drops one of two people on it with the same pay. Keep one full row per person: ROW_NUMBER() OVER (PARTITION BY staff_id ORDER BY pay_month DESC) AS rn in a subquery, then rn = 1 outside it. Unlike DISTINCT staff_id it keeps monthly_pay; if resent rows ever differ, agree first which one wins.',
+        done_tr: 'Warehouse Migration ayda 33084 tutuyor; düz join tekrar gönderilen kişileri iki kez faturalıyor, SUM(DISTINCT monthly_pay) ise projede aynı maaşı alan iki kişiden birini düşürüyor. Kişi başına tam bir satır tut: bir alt sorguda ROW_NUMBER() OVER (PARTITION BY staff_id ORDER BY pay_month DESC) AS rn, sonra dışarıda rn = 1. DISTINCT staff_id\'den farklı olarak monthly_pay\'i korur; tekrar gönderilen satırlar bir gün farklı olursa önce hangisinin geçerli olduğunda anlaşın.',
+      },
+    ],
+  },
 };
 
 // The card's words, both languages (tests: the same keys in each).

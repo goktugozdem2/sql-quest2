@@ -3496,6 +3496,17 @@ Traps, stated before the first read:
   to rise when the tab appears — that is the surface being reached, not a
   paywall change. The cold-start denominator is untouched: the tab does not
   exist at zero solves.
+- **`capital-one-codesignal` changed shape on 2026-12-12** (the reported
+  order: 6 MCQ on one table → 1 written SQL → 8 MCQ over four tables, 15
+  questions, 176 points, the SQL task 30 of them; was 12 MCQ then 2 written SQL, 14 questions, 149
+  points). `interview_completed.questions` reads 15 from that deploy, and
+  `percentage` / `passed` are over the new question set — never put a
+  sitting from before and one from after in one completion-rate or score
+  series; split at the deploy time. Per-question answers in
+  `users.data.interviewHistory` carry `questionId`; read them by id, never by
+  `questionIndex` (question 7 was `c1-m7`, it is now the SQL task `c1-q2`).
+  Readiness (`companyReadiness`) takes the best sitting's percentage, so a
+  person's pre-12-12 best still counts there.
 - **Lifetime before the flip: 22 accounts with any interview history**
   (measured 2026-09-11 from `users.data.interviewHistory`). That is the only
   pre-flip number, and it is a stock, not a 30-day flow.
@@ -4586,6 +4597,35 @@ same `aid` within 1 hour. Baseline **19.1%** (247 / 1,290, 2026-10-08 →
 `cta_hero_primary` (the 23 older pages gained the tracking that day), whose
 words name question 1 — read the click rate per page from that date only.
 Guardrail: company arrivals' first-solve rate (27% baseline).
+
+## `trial_notice`
+
+Nobody is charged by surprise (2026-12-10, after an annual trial converted to
+$99 for someone who had opened "Manage subscription" on day one; the only
+notice she had was two emails the founder wrote by hand — nothing automatic
+existed, so a week the founder could not write would have meant no notice). The stripe-webhook sends three transactional emails,
+logged in `email_events` with `meta->>subscription_id`
+(supabase/functions/stripe-webhook/trial-email.ts):
+`trial_started` (at the trial's checkout), `trial_ending` (on Stripe's
+`customer.subscription.trial_will_end`, three days before the charge, only
+to a trial still set to charge), `trial_cancelled` (when a trialing
+subscription is set to cancel). `not_sent` rows carry `why`
+(`no_address` | `no_key` | `missing_facts`); `send_failed` is Resend refusing.
+
+1. **Coverage** — of `pro_trial_started` (`reason='stripe_webhook'`) from the
+   deploy date, the share with a `trial_started` `sent` row for the same
+   subscription id. Target 100%; every miss is read by hand.
+2. **Reminder coverage** — of trials whose `trial_end` has passed and that
+   were not cancelled, the share with a `trial_ending` `sent` row. Below 100%
+   after the deploy usually means the Stripe endpoint is not subscribed to
+   `customer.subscription.trial_will_end` (dashboard).
+3. **Guardrail: surprise** — of `pro_purchase_completed {after_trial: true}`,
+   the share followed within 30 days by `pro_refunded` or a dispute. The 7-day
+   trial's own rule stands: one dispute from a trial conversion turns
+   `checkoutTrial` off the same day.
+
+Before the deploy there are no rows at all (0 trial emails in the 60 days to
+2026-12-10, across 14 Stripe trials) — read from the deploy date only.
 
 ## `landing_to_trial`
 
@@ -6965,6 +7005,14 @@ order by created_at;
 and how many finish both steps?** Defined 2026-12-07 in the PR that adds
 the card (`challengeFollowUps`, dark; FB-2026-11-29-2), before any data.
 
+**Two anchors from 2026-12-10** (FB-2026-12-10-1): 362 (the Stripe set) and
+376 ("How Many Rows Will This Join Return?", hr_projects — reached from
+/sql-join-interview-questions/ and its /questions/ page, so first visitors
+can meet it). Every read is split by `challengeId`; never sum the two.
+Where this section says "362", read "the anchor". The guardrail on
+`followup_load_failed` is per anchor, against that anchor's solvers with
+the flag on.
+
 Events (src/app.jsx; pure half src/utils/challenge-follow-ups.js), each
 with `challengeId` and `step` (1 or 2):
 - `followup_shown {challengeId, step}` — step 1 when a correct Submit on
@@ -7320,3 +7368,257 @@ the roadmap fell, not the per-page counts.
   person who landed on a company page first and the roadmap second is the
   company page's. That favours the company pages in the money comparison,
   which is the conservative direction for this claim.
+
+## `phone_loop`
+
+Defined 2026-12-10, in the PR that adds its events, before any read (rule
+6b). The phone practice loop (flag `phoneQuickLoop`, dark; ledger "a phone
+practice loop with no typing"): on a phone, a card on the Coach and the
+challenge list opens five tap-only items generated from the bank.
+`src/utils/phone-loop.js`.
+
+- **Events** (`reason = 'activation_funnel'`, so they carry the shared /app
+  stamps: `aid`, `arrivalSrc`, `landingSrc`, `tz`, `viewport`, `isGuest`,
+  `solvedCount`, `tArm`):
+  - `phone_loop_card_shown {surface}` — the card rendered, once per page
+    session per surface (`coach` | `list`). The denominator of the door.
+  - `phone_loop_started {via, items, kinds, challengeIds}` — a loop built
+    and opened; `via` `card` | `again`.
+  - `phone_loop_answered {kind, correct, position, challengeId, qid, skill,
+    variantKind}` — one tap; `kind` `pick_query` | `row_count` | `spot_bug` |
+    `concept`; `variantKind` names the mistake picked on a wrong answer.
+    Never the query or the option text.
+  - `phone_loop_finished {score, total, weakestSkill, shownIds, targetId,
+    targetVia}` — the fifth item answered and "See my score" pressed.
+    `shownIds` is the size of this browser's list of challenges whose
+    solution a loop has put on screen (`sqlquest_phone_loop_shown_v1`,
+    capped at 200); `targetId` the challenge both CTAs point at (unsolved,
+    curriculum order, on the weakest skill touched — `targetVia`
+    `weakest_skill` — else the curriculum's next, `curriculum`; never one in
+    that list or in this loop), null when nothing is left.
+  - `phone_loop_cta {choice, score, …}` — `laptop` (with `how`: `share` |
+    `copy` | `shown` | `cancelled`, and `challengeId`), `try_here` (with
+    `challengeId`), `again`, `close` (with `at`: the item number, or `end`).
+- **Primary: first-session graded interaction, new phone openers.**
+  People (`aid`) whose FIRST `app_opened` is on a `mobile:` viewport with
+  `returning` false, no `uaBot` / `wd` / `bot`, and not the `langs = 2`
+  no-`landingSrc` crawler, shared filters applied; the share with at least
+  one graded event in the first session (events of that `aid` from the first
+  `app_opened` on, a gap over 30 minutes ends the session). Graded events:
+  `challenge_solved`, `challenge_error_pattern`, `challenge_errored`,
+  `placement_completed`, `quiz_answered`, `concept_question_answered`,
+  `daily_challenge_solved`, `followup_submitted` and, from the flip,
+  `phone_loop_answered`. Baseline 2026-11-12 → 12-09: **30 / 110 = 27.3%**.
+- **Guardrail: first-session `challenge_solved`, same population.** Baseline
+  **20 / 110 = 18.2%**.
+- **Secondary (the door):** `phone_loop_card_shown` people → `started` →
+  5 answered (`finished`) → each `cta` choice; and of `try_here` clickers the
+  share with a `challenge_first_run` in the same session.
+
+```sql
+-- :from / :until = the window of FIRST app opens; events read to :until + 1 day
+WITH ev AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid' AS aid, event, created_at, ((metadata #>> '{}')::jsonb) AS m
+  FROM pro_events
+  WHERE created_at >= :from - interval '1 day' AND created_at < :until + interval '1 day'
+    AND username !~* '^(test|demo|admin|qa)[0-9]*$' AND username <> 'sqlquest' AND username NOT ILIKE '%fabletest%'
+    AND username NOT ILIKE 'linktest%' AND username NOT ILIKE 'internalroutine%' AND username <> 'elena'
+),
+first_open AS (SELECT DISTINCT ON (aid) aid, created_at AS at, m FROM ev WHERE event = 'app_opened' AND aid IS NOT NULL ORDER BY aid, created_at),
+openers AS (
+  SELECT aid, at FROM first_open
+  WHERE at >= :from AND at < :until AND m->>'viewport' LIKE 'mobile:%' AND coalesce(m->>'returning','false') = 'false'
+    AND coalesce(m->>'uaBot','false') <> 'true' AND coalesce(m->>'wd','false') <> 'true' AND coalesce(m->>'bot','false') <> 'true'
+    AND NOT (coalesce(m->>'langs','') = '2' AND m->>'landingSrc' IS NULL)
+    AND NOT EXISTS (SELECT 1 FROM pro_events p WHERE ((p.metadata #>> '{}')::jsonb)->>'aid' = first_open.aid
+                    AND p.event = 'app_opened' AND p.created_at < :from - interval '1 day' AND p.created_at > '2026-07-01')
+),
+gaps AS (
+  SELECT e.aid, e.event, e.created_at,
+    CASE WHEN e.created_at - lag(e.created_at) OVER (PARTITION BY e.aid ORDER BY e.created_at) > interval '30 minutes' THEN 1 ELSE 0 END AS brk
+  FROM ev e JOIN openers o ON o.aid = e.aid AND e.created_at >= o.at
+),
+sess AS (SELECT *, sum(brk) OVER (PARTITION BY aid ORDER BY created_at) AS s FROM gaps),
+per AS (
+  SELECT aid,
+    bool_or(s = 0 AND event IN ('challenge_solved','challenge_error_pattern','challenge_errored','placement_completed','quiz_answered',
+                                'concept_question_answered','daily_challenge_solved','followup_submitted','phone_loop_answered')) AS graded,
+    bool_or(s = 0 AND event = 'challenge_solved') AS solved,
+    bool_or(s = 0 AND event = 'phone_loop_started') AS looped
+  FROM sess GROUP BY 1
+)
+SELECT count(*) AS openers,
+  count(*) FILTER (WHERE graded) AS graded, round(100.0 * count(*) FILTER (WHERE graded) / nullif(count(*), 0), 1) AS graded_pct,
+  count(*) FILTER (WHERE solved) AS solved, round(100.0 * count(*) FILTER (WHERE solved) / nullif(count(*), 0), 1) AS solved_pct,
+  count(*) FILTER (WHERE looped) AS started_a_loop
+FROM per;
+```
+
+- **Start date:** the merge of the flip PR (flag-queue row 31), never the
+  build PR: dark, the events cannot fire. Before/after, not an A/B.
+- **Traps:** the window of first opens must end at least one day before the
+  read (a session still open is not over). A loop answer is not a solve: it
+  never moves `solvedCount`, `challenge_solved` or the free quota, so read
+  the guardrail on `challenge_solved` only. The card yields to a built
+  tournament challenger (`tournamentSupersedesNow()`), so split by `tArm`
+  when the tournament is live. A tablet (768–1023) never sees the card.
+
+## `profile_review_use`
+
+**Of active Pro users, how many run a LinkedIn profile fit review — and
+does it stay inside the tutor's budget?** Defined 2026-12-10 in the PR that
+builds it (`profileFitReview`, dark; spec r2 of the get-hired design doc,
+founder-approved 2026-12-10), before any data.
+
+Events (src/profile-review/entry.jsx, src/app.jsx), never profile text,
+never a per-area score:
+- `profile_review_opened {}` — a Pro account opens the panel from the card.
+- `profile_review_locked {}` — a free account presses the locked card's
+  "See Pro" (the Pro modal opens with reason `profile_review`).
+- `profile_review_submitted {hasJd, source: pdf|text, targetSource}` — the
+  precheck passed and the request left the browser.
+- `profile_review_completed {gaps, scoreBand: low|mid|high, used}` — the
+  server answered with a result (`used` = this month's count after it).
+- `profile_review_failed {reason}` — any status other than ok, from the
+  precheck (`too_short`, `no_target`), the PDF reader (`pdf_unreadable`) or
+  the server (`limit_reached`, `busy_today`, `pro_required`,
+  `session_required`, `not_a_profile`, `unavailable`, …).
+
+**Primary — use:** distinct registered Pro accounts (internal accounts
+excluded, `isInternalAccount`) with ≥1 `profile_review_completed` in the 30
+days after the flip, over distinct Pro accounts with ≥1 `pro_events` row in
+the same window. Target ≥ 30% (design doc success criterion).
+
+**Secondary:** completed / submitted (should be ≥ 85%; below that read
+`profile_review_failed` by reason); free accounts' `profile_review_locked`
+→ `pro_plan_clicked` with `modalReason = 'profile_review'` within 24 h.
+
+**Guardrail — spend:** the function logs `[usage] {fn: "profile-review",
+input, output}` per call; the daily count is `ai_usage` username
+`#profile_review`. Tokens for profile-review stay under 20% of the tutor
+workspace's monthly budget; above it the flag goes off the same day.
+`busy_today` failures mean the global daily ceiling (60) was met.
+
+**Traps.** The result lives only in the browser (localStorage), so there is
+no server table of results to count — count events. `not_a_profile` gives
+the quota back once a month per account; a second one counts.
+
+
+## `cancel_path`
+
+**Does a press on Cancel / Manage reach Stripe, and does a cancel get
+done?** Defined 2026-12-10 in the PR that builds the one-click door
+(`supabase/functions/billing-portal`, `src/utils/billing-portal.js`), before
+any data. Why: a trial customer pressed Cancel a minute after starting, met
+the portal's LOGIN link (email, then an emailed code), never got through,
+and was charged $99 on day 7. Stripe recorded nothing, and neither did we:
+the old path logged the click and no outcome.
+
+Events (`reason='subscription'`, src/app.jsx `openManageSubscription`):
+- `manage_subscription_clicked {intent, surface, via}` — written in the
+  click, before the outcome. `via` is the path **attempted**: `session` for
+  a signed-in registered account with a session token, `login_link`
+  otherwise (a guest, no token). `surface` is `trial_ending` / `trial_start`
+  for the two trial lines, null for the profile buttons. Born 2026-09-03;
+  `via` and `surface` from this PR.
+- `manage_subscription_opened {intent, via, error, tab}` — when the tab was
+  sent somewhere. `via = 'session'`: a portal session from billing-portal
+  (for `intent = 'cancel'`, Stripe's cancel flow on the subscription).
+  `via = 'login_link'`: the fallback, with `error` saying why (`guest`,
+  `no_session`, `no_customer`, `session_required`, `unavailable`,
+  `timeout` (6 s), `network`, `bad_url`, `tab_closed`, `http_<n>` —
+  `http_404` or `network` before the deploy means the function is not
+  deployed). `tab: false` means the popup
+  was blocked and the app page itself went to Stripe.
+- `manage_subscription_returned {result}` — the person came back to
+  `/app/?billing=cancelled` (the cancel flow completed) or
+  `?billing=returned` (they left the portal by its back link). Only a
+  session can produce it; the login link has no return URL.
+
+**The truth is Stripe's:** `pro_trial_cancelled` / `pro_subscription_cancelled
+{scheduled: true}` from stripe-webhook (`reason='stripe_webhook'`, the
+`matched_by` rule above). `returned {cancelled}` is the person seeing it
+done; the webhook row is it being done.
+
+**Primary — reach:** of registered (non-guest) `manage_subscription_opened`
+rows after the function is deployed, the share with `via = 'session'`.
+**Secondary — done:** of people with `manage_subscription_clicked {intent:
+'cancel'}`, the share with a `pro_trial_cancelled` or
+`pro_subscription_cancelled {scheduled: true}` row within 1 hour (by
+username).
+
+```sql
+-- reach: where the opened tabs went (registered accounts only)
+SELECT ((metadata #>> '{}')::jsonb)->>'intent' AS intent,
+       ((metadata #>> '{}')::jsonb)->>'via'    AS via,
+       ((metadata #>> '{}')::jsonb)->>'error'  AS error,
+       count(*) AS opens, count(DISTINCT username) AS people
+FROM pro_events
+WHERE event = 'manage_subscription_opened' AND username NOT LIKE 'guest%'
+  AND created_at >= :since AND <shared filters>
+GROUP BY 1, 2, 3 ORDER BY 1, 2, 3;
+
+-- done: cancel clicks followed by Stripe's cancellation within 1 hour
+SELECT c.username, c.created_at AS clicked_at,
+       ((c.metadata #>> '{}')::jsonb)->>'via' AS via,
+       min(s.created_at) AS stripe_cancelled_at
+FROM pro_events c
+LEFT JOIN pro_events s
+  ON s.username = c.username AND s.reason = 'stripe_webhook'
+ AND (s.event = 'pro_trial_cancelled'
+      OR (s.event = 'pro_subscription_cancelled' AND ((s.metadata #>> '{}')::jsonb)->>'scheduled' = 'true'))
+ AND s.created_at BETWEEN c.created_at AND c.created_at + interval '1 hour'
+WHERE c.event = 'manage_subscription_clicked'
+  AND ((c.metadata #>> '{}')::jsonb)->>'intent' = 'cancel'
+  AND c.created_at >= :since
+GROUP BY 1, 2, 3 ORDER BY 2;
+```
+
+**Traps.** n is a handful a month: read rows, not rates, until 20+. A
+`login_link` row with `error = 'no_customer'` is a paying person whose
+account row does not hold the Stripe customer (bought as a guest and signed
+in to an older account) — a fix by hand, not noise. Before the deploy every
+registered row is `login_link` with `error` `http_404` or `network` (an
+undeployed function may fail the CORS preflight, which reads as `network`);
+read from the deploy date. `error = 'tab_closed'` means the person closed
+the blank tab before the answer came, and nothing was opened (its `via` is `none`, so it never counts toward reach). Only
+`intent = 'cancel'` opens Stripe's cancel flow: the Pro panel's "Cancel
+subscription" button; "Change plan or card", the profile's "Manage
+subscription" and the trial lines send `manage` (portal home).
+
+## `review_invites`
+
+Every paying customer is invited to review SQL Quest on Trustpilot the same
+way, at the same moment (2026-12-11). Trustpilot's guidelines forbid choosing
+who is asked; the founder's rule is that nobody is asked before they have
+paid, and nobody twice. The stripe-webhook sends `first_payment_thanks`
+(supabase/functions/stripe-webhook/first-payment-email.ts) once per person
+ever, on the first payment — `pro_purchase_completed` (`reason =
+'stripe_webhook'`), the paid checkout or the after-trial charge — with the
+Trustpilot AFS address in BCC when the secret `TRUSTPILOT_AFS_BCC` is set.
+`email_events.meta->>trustpilot_invite` says whether the invitation rode on
+it; `meta->>source` is `checkout` | `pending_checkout` | `after_trial` |
+`unapplied`; `not_sent` rows carry `why` (`no_address` | `prior_payer` — a
+returning buyer, never thanked "for joining"). A `sending` row is written
+before each mail call (the dedupe's claim): count people by `sent`, never by
+rows. A person with a `sending` row and no `sent` / `send_failed` row is
+UNKNOWN (the worker died mid-send) — not sent, not missing; it blocks a
+resend by design. Known open edge: two webhook invocations at the same
+moment could both pass the read; a partial unique index on
+`(template, lower(email))` would close it (a migration for the founder). A $0 checkout (100% coupon) is not a payment and sends nothing.
+
+1. **Coverage** — of `pro_purchase_completed` rows after the deploy date,
+   the share whose person has a `first_payment_thanks` row with `event =
+   'sent'`. Internal accounts are excluded from both sides. Target 100%.
+2. **Invited** — of those sent, the share with `trustpilot_invite = true`.
+   Below 100% only by `emailOptOut` (or the secret unset).
+3. **Reviews** — Trustpilot Business → Manage reviews: reviews whose source
+   is "Automatic Feedback Service" (Trustpilot labels them; there is no API
+   on the free plan, so this is a hand read), over invited.
+
+Traps: the four review requests the founder wrote by hand on 2026-12-10/11
+(and one more on 12-07) are outside this — they were sent from Gmail, not
+the webhook. Those five people already paid, so the webhook never invites
+them unless one of them pays a first time again under a new account. A
+review that Trustpilot holds as "pending" (the first one, 2026-12-11) shows in
+Business, not on the public page.

@@ -6,6 +6,14 @@ work order is `docs/PLAN.md`; the founder's open feature list is
 `docs/plans/backlog-2026-09-21.md`. Numbers were measured on the date above —
 re-measure before acting on one.
 
+## Open: rebuild-only commit for public/app.js.map (2026-12-12, #681)
+
+`public/app.js.map` is stale since #681: a rebuild on main changes only its
+`sourcesContent` for `src/utils/dialect-notes.js` (`app.js` is byte-identical).
+#681 could not commit it — the 4.9 MB one-line diff is past the pre-push
+scanner's limit. Ship it as its own rebuild-only commit (the #671 pattern);
+never sweep it into an unrelated commit.
+
 ## Progress — the autonomous run from 2026-11-22
 
 The founder's instruction (2026-11-22): keep developing without asking,
@@ -218,7 +226,7 @@ batch 2: `plaid.md`, `ramp.md`, `morgan-stanley.md`; batch 3:
   Aug 2026, plus one aced.io report; medium). Capital One's own business
   analyst page describes cases, not a test (first-party). One line on the
   page stops DS and BA searchers from preparing for the wrong screen.
-- **B3 — Capital One mock: 12 + 2 against the vendor's 14 + 1.**
+- **B3 — Capital One mock: 12 + 2 against the vendor's 14 + 1.** *Done 2026-12-12 (B3, founder's go; ledger "the Capital One mock follows the reported order"): 6 → 1 → 8, 15 items.*
   `capital-one-codesignal` runs 12 multiple choice + 2 written SQL. The
   vendor's assessment is 14 multiple choice + 1 coding. The 12 + 2 split was
   the founder's QA call on 2026-09-19, so changing it needs the founder's go.
@@ -499,7 +507,7 @@ Dossiers: `capital-one.md`, `snowflake.md` (both refreshed; 11-22 was the
 first). Every Capital One line stays "as candidates report it" or "as the
 vendor describes its own test" — never Capital One's own statement.
 
-- **C5 / C1 — Capital One page: the format box can name the three parts.**
+- **C5 / C1 — Capital One page: the format box can name the three parts.** *Done on the page 2026-12-11 (C5; ledger "the Capital One screen box names the three parts").*
   The box still says "around 14 to 15 questions … plus one or a few written
   SQL questions" and is dated "September 2026". CodeSignal's own documents
   (paper "Data Analytics Skills Evaluation Framework", published Aug 2021,
@@ -511,25 +519,25 @@ vendor describes its own test" — never Capital One's own statement.
   Cite the vendor with "does not name Capital One" and the report as one
   candidate's account; keep "Capital One does not publish the format". Do
   not state the report's point weights (one report).
-- **C1 — Capital One page + blog: the dialect answer.** The CSV quiz items
+- **C1 — Capital One page + blog: the dialect answer.** *Done on the page 2026-12-11 (C5); the blog post is not changed.* The CSV quiz items
   can be done in any tool (vendor; Blind Feb 2022). The one SQL task is
   "standard SQL"; the vendor's brief lists MySQL, PostgreSQL and Microsoft
   SQL. This answers the Bing query "does capital one codesignal allow
   sql?" as a FAQ line. The app runs SQLite; the existing dialect sentence
   (`src/utils/dialect-notes.js`) covers the gap.
-- **C5 — Capital One page + blog: say that some items are statistics.**
+- **C5 — Capital One page + blog: say that some items are statistics.** *Done on the page 2026-12-11 (C5); the blog post is not changed.*
   The vendor's third part includes t-tests and p-values; the Oct 2025
   candidate's last two items were confidence intervals. Our page, blog and
   mock are SQL only — say so in one line, so a candidate does not meet the
   stats items cold.
-- **C5 — Capital One page: the mock's "proportion" sentence is now wrong.**
+- **C5 — Capital One page: the mock's "proportion" sentence is now wrong.** *Done on the page 2026-12-11 (C5; ledger "the Capital One screen box names the three parts").*
   The page says the mock runs "in the proportion candidates describe — 12
   multiple-choice … then 2 written SQL"; the mock's description in
   `src/data/mock-interviews.js` says "in that proportion". The vendor and
   the Oct 2025 report say 14 + 1, with the SQL task in the middle. Fix the
   words now ("close to the reported shape: theirs is 14 quiz + 1 SQL, ours
   12 + 2"); changing the mock itself is the next line.
-- **B3 / FOUNDER — the Capital One mock's split and order.** Ours: 12 MCQ
+- **B3 / FOUNDER — the Capital One mock's split and order.** *Done 2026-12-12 (founder's go in chat: 6 quiz → 1 SQL → 8 quiz; one confidence-interval item last; the SQL task 30 of 176 points, its old share, not P3's triple — one report, low).* Ours was: 12 MCQ
   in 48 min, then 2 written SQL in 22. Reported: 6 quiz → 1 SQL → 8 quiz,
   the SQL item reported (once) as worth three quiz items, and a statistics
   item or two at the end. The 12 + 2 split was the founder's QA call
@@ -676,6 +684,39 @@ company, retold, with a "reported" month and no interview date.
   SHL-style, a 45-minute maths test) before any case or SQL take-home.
 - **R1 queue:** Capital One and Snowflake next (12-02), then Monzo (11-30),
   Stripe and Wise (12-06).
+
+### New-company run, 2026-12-12: Klarna, Adyen, Robinhood, Booking.com, Affirm
+
+Founder's go in chat (2026-12-12; `orchestrator-decisions.md`): the first
+run of the gated weekly new-company pipeline (R1 brief 1.2.0). Confidence
+counts the PracHub relay of Interview Query accounts as one source
+(orchestrator review of #680). Dossiers
+`affirm.md`, `adyen.md`, `booking.md`, `klarna.md`, `robinhood.md`, each
+with a dated counts-only postings file and a "Page decision" section.
+Robinhood: SKIP (most crowded SERP, no analyst account, no trades table).
+
+- **C1 — new company page: Affirm — dossier docs/reads/companies/affirm.md, verdict WRITE PAGE (sourced).** Sourced rows: the take-home (high), its panel presentation (medium), a lending case (high), recruiter → HM first (high), the shared R&A process (first-party). No SQL-round row: that fact is the relay alone (low). Needs a ledger claim and the 6-week read (position ≤ 10 and ≥ 1 click).
+- **C1 — new company page: Adyen — dossier docs/reads/companies/adyen.md, verdict WRITE PAGE (general, topic-tagged only).** Downgraded from sourced on re-rating (every candidate account is one relay site). Before writing, confirm gate (ii): letsdatascience.com's Adyen set answered 403, so a second SQL-practice page is unverified. Needs a ledger claim and the 6-week read.
+- **C1 — new company page: Booking.com — dossier docs/reads/companies/booking.md, verdict WRITE PAGE (general, topic-tagged only).** Needs a ledger claim and the 6-week read.
+- **C1 — new company page: Klarna — dossier docs/reads/companies/klarna.md, verdict WRITE PAGE (general, topic-tagged only).** Needs a ledger claim and the 6-week read.
+- **B3 — a loan-application status log (BNPL) — no dataset or challenge
+  has it.** Affirm DA (PracHub relay of Interview Query, reported Sep 2026;
+  one report, low): one row per status event per user → each user's latest
+  status, the time between a user's consecutive statuses, daily funnel
+  conversion, month-over-month growth. Challenge 82 is a funnel over one
+  status per order, not an event log. A small instalment / loan-status
+  table would also give the Affirm and Klarna pages honest topic practice.
+- **B3 — aggregate of an aggregate with a many-to-one key trap.**
+  Robinhood DS intern (PracHub, first-hand, interview Oct 2026; low): each
+  user's largest transfer at each bank, summed by bank name, where one user
+  maps to several bank ids. Write our own on `finans_neobank` or
+  `finans_fraud`; low priority (Robinhood is SKIP).
+- **FOUNDER — hand reads that would lift a verdict:** three to five dated
+  Glassdoor Klarna data-analyst reviews (Klarna → sourced if two agree on
+  the SQL test); one 2026 Booking.com data-analyst review (Booking →
+  sourced); one first-hand Adyen data-analyst account (Adyen → sourced);
+  1point3acres Affirm threads 1139452 / 1139680 (403 to the
+  agent).
 
 ## SEO sentinel — S1, 2026-11-22 (docs/reads/seo-sentinel-2026-11.md)
 
@@ -1006,6 +1047,48 @@ touch them.
   shows the server's code. `claim-referral-reward` is undeployed too; it
   is a separate decision, because it grants Pro.
 
+## Errors — A3, 2026-12-11 (docs/reads/errors-2026-12-11.md)
+
+- **A3-10: the person is paid.** Stripe's 12-11 retry went through; the
+  account is Pro with no `billingIssue`. The proposal (write `billingIssue`
+  on a cycle `invoice.payment_failed`) stays open, held for the founder.
+- **`stripe-webhook` is v28** (#454, #595, #664, #666 live): four real
+  calls, all 200, every row names the person. The "v27, behind main" row
+  below is done.
+- **A3-5 continued:** the `checkout-abandon` click lookup timed out again
+  on 12-11 15:00 (first since 11-23); nothing was mailed wrongly. The
+  deployed function is v14, older than the fail-closed fix. FOUNDER: the
+  index, then `supabase functions deploy checkout-abandon`.
+- **A3-9 continued:** 5 of 6 `streak_save` sends on 12-10 at the wrong
+  hour. **A3-2 continued:** 2 of 2 sign-ups met the 8 s timeout.
+- **`pending_subscriptions` (small code PR, any lane):** the table does not
+  exist, and the client's lookup on every registered sign-in puts the
+  person's email in the request URL (21 × 404 in a day). Remove the two
+  call sites in `src/app.jsx`, or gate them on the table existing.
+
+## Errors — A3, 2026-12-10 (docs/reads/errors-2026-12-10.md)
+
+- **A3-12. A tab on an old bundle never learns there is a new one.** On
+  12-10 one returning guest polled the leaderboard query that left the app
+  on 09-22 (23 × 401 on `users_public`): a bundle about 80 days old. Since
+  `segV` shipped (~11-28), 2–7 people a day open the app on a bundle at
+  least 12 days old. Fixes, flags and the free quota (09-26) do not reach
+  them, and no event says which build a person runs.
+  - Step 1 (measurement, its own PR): stamp a build id on `app_opened`.
+  - Step 2 (code, behind a dark flag): on tab focus, compare the tab's
+    build id with a small `/build.json`; when it differs, offer a reload
+    between challenges, never mid-query or in a timed mock.
+- **A3-4 is closed by Stripe:** the old India subscription ended for
+  non-payment on 12-09 19:01; nobody lost access. FOUNDER: check that its
+  11-24 invoice is void or uncollectible.
+- **`stripe-webhook` is v27 (11-25), behind main by #454 and #595.**
+  FOUNDER: `supabase functions deploy stripe-webhook`.
+- **A3-9 continued:** 5 of 8 `streak_save` sends on 12-09 at the wrong
+  hour. **A3-2 continued:** 5 of 7 sign-ups met the 8 s timeout.
+- **Wording note (B2/A2):** a guest out of free tutor answers pressed Help
+  six times in two minutes, and each press showed the sign-up prompt. The
+  prompt does not say the free answers are used up.
+
 ## Errors — A3, 2026-12-06 (docs/reads/errors-2026-12-06.md)
 
 - **A3-10. A renewal in Stripe's retry gets the Pro modal, not the fix
@@ -1242,6 +1325,30 @@ touch them.
   theme as `FB-2026-12-04-1` from a different screen four days later; fold
   into that item's work (A4), and check the header stack (status strip,
   tabs, banners) on a 1470-wide laptop. No contact, no reply.
+- **FB-2026-12-10-1. A live mock found what the app does not teach:
+  removing duplicates without losing columns, and asking before writing.**
+  Founder-run 45-minute mock with a long-time Pro user (anonymous by
+  request; consent given to use the feedback). Challenges 373, 374, 376,
+  378, all solved. Two gaps the app's checker cannot see: (a) on 376 the
+  fix offered for the fan-out was `SELECT DISTINCT staff_id` from the
+  payroll feed, which corrects the row count but drops the payroll columns
+  a report needs; the interview answer keeps one full row
+  (`ROW_NUMBER() … = 1`). Start (content lane): a follow-up step on 376
+  in the `challengeFollowUps` shape whose expected output includes a
+  payroll column, so the DISTINCT-only fix fails, with a hint naming the
+  pattern from 378. (b) No clarifying question before writing; the
+  hardest part for her was choosing a short path to count extra rows
+  (she built a cross join). Start: the concept set gets one "which
+  question would you ask first?" item per dataset. Window functions named
+  as her hardest topic again.
+- **FB-2026-12-10-2. The blocker for a job-seeker can sit before SQL: no
+  callbacks.** Same session: applying, no replies, no interview date, so
+  no `prepTarget.date` to plan against. She called the LinkedIn-fit idea
+  helpful (n=1, no price asked). This is evidence for the get-hired
+  design doc's LinkedIn module, not a decision; its spec-review fixes come
+  first. Also asked: how often a live mock would help — weekly for a
+  beginner, two or three in four days mid-level, one or two a week when
+  strong. Paid live mock stays parked until volume (founder, 12-09).
 
 ## E1, 2026-11-30 — an outward-email cap that does not hold
 

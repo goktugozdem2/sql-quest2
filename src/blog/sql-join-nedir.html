@@ -69,8 +69,8 @@
     .related h4{font-size:13px;font-weight:700;color:#8b98ab;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
     .related ul{margin-bottom:0;padding-left:20px}.related li{font-size:14px;line-height:1.8}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -111,7 +111,7 @@
   <div class="code-block"><div class="code-label">LEFT JOIN — 46 satır: 40 eşleşme + 6 NULL dolgulu müşteri</div><pre><code><span class="kw">SELECT</span> c.name, o.product, o.total
 <span class="kw">FROM</span> customers c
 <span class="kw">LEFT JOIN</span> orders o <span class="kw">ON</span> o.customer_id = c.customer_id;</code></pre></div>
-  <table>
+  <div class="tbl-scroll"><table>
     <thead><tr><th>name</th><th>product</th><th>total</th></tr></thead>
     <tbody>
       <tr><td>Amy Taylor</td><td style="color:#ef4444">NULL</td><td style="color:#ef4444">NULL</td></tr>
@@ -119,7 +119,7 @@
       <tr><td>John Smith</td><td>USB-C Hub</td><td>79.99</td></tr>
       <tr><td>Nina Patel</td><td style="color:#ef4444">NULL</td><td style="color:#ef4444">NULL</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>Amy Taylor sipariş vermemiş ama satırı duruyor; sipariş sütunları <strong>NULL</strong> ile dolduruldu. Kural bu kadar: <em>"eşleşmeyen sol satır da cevabımın parçası mı?"</em> Evetse LEFT, hayırsa INNER. (Rapor ve panolar çoğunlukla LEFT ister — müşteri listesi, detay eksik diye kısalmamalı.)</p>
 
 <script type="application/json" id="sq-quiz">{"topic":"SQL JOIN","questions":[{"q":"16 müşterinin 6'sı hiç sipariş vermemiş. <code>INNER JOIN</code> 40 satır döndürüyor. Aynı <code>LEFT JOIN</code> kaç satır döndürür?","options":["40 — JOIN her türlü eşleşme döndürür","46 — 40 eşleşme + siparişsiz her müşteri için 1 NULL dolgulu satır","56 — 40 + tüm 16 müşteri","Veritabanına göre değişir"],"correct":1,"why":"LEFT JOIN = eşleşmeler + eşleşmeyen her sol satır için NULL dolgulu bir satır. 40 + 6 = 46. Bu aritmetik, iki JOIN türü arasındaki farkın kendisidir."},{"q":"<code>LEFT JOIN orders o</code>'dan sonra <code>WHERE o.status = 'completed'</code> eklersen siparişsiz müşterilere ne olur?","options":["NULL status ile görünürler","completed sayılırlar","Sessizce elenirler — sorgu artık INNER JOIN gibi davranır","Sorgu hata verir"],"correct":2,"why":"Siparişsiz müşteride o.status NULL'dır ve NULL = 'completed' asla doğru olmaz — WHERE tam da LEFT JOIN'in koruduğu satırları atar. Sağ tablonun koşulu ON'a yazılır."},{"q":"Hiç sipariş vermeyen müşterileri hangi sorgu bulur?","options":["INNER JOIN + COUNT(*) = 0","LEFT JOIN + WHERE o.order_id IS NULL","INNER JOIN + WHERE o.order_id IS NULL","RIGHT JOIN + DISTINCT"],"correct":1,"why":"Anti-join: LEFT JOIN herkesi tutar, NULL kalan satırlar tam olarak eşleşmeyenlerdir. INNER JOIN o satırları WHERE çalışmadan önce attığı için bu soruyu hiç cevaplayamaz."}],"cta":{"href":"/app?challenge=left-join-see-the-nulls&src=blog-tr-join","label":"NULL'ların belirişini kendin gör →","high":"Modeli kapmışsın — üretimde insanları yakalayan tuzak dahil. Şimdi gerçek tablolarda yaz, 6 satırın hayatta kalışını izle. Ücretsiz, kayıt yok.","low":"Bu konu, NULL satırların kendi sonucunda belirdiğini görünce oturur. Soru seni adım adım götürür — ücretsiz, kayıt yok."}}</script>

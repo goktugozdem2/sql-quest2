@@ -89,8 +89,8 @@ describe('the anchor: 362, the Stripe set\'s dispute rate per merchant', () => {
     expect(FOLLOW_UPS_SRC).toBe('/follow-ups.js');
     expect(readFileSync(here('../src/utils/challenge-follow-ups.js'), 'utf8')).toContain('el.src = src;');
   });
-  it('only 362 has follow-ups, and no anchor has more than two steps', () => {
-    expect(Object.keys(FOLLOW_UPS)).toEqual(['362']);
+  it('362 and 376 have follow-ups (376: tests/follow-ups-376.test.js), and no anchor has more than two steps', () => {
+    expect(Object.keys(FOLLOW_UPS)).toEqual(['362', '376']);
     for (const c of Object.values(FOLLOW_UPS)) {
       expect(c.steps.length).toBeGreaterThan(0);
       expect(c.steps.length).toBeLessThanOrEqual(MAX_FOLLOW_UP_STEPS);

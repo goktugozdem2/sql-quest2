@@ -20,9 +20,11 @@ const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const COMPARISON_PAGES = [
   'best-sql-practice-sites', 'sql-practice-comparison', 'datalemur-alternatives', 'stratascratch-alternatives',
   'vs-datalemur', 'vs-stratascratch', 'vs-leetcode-sql', 'vs-hackerrank-sql', 'vs-sqlbolt', 'vs-sqlzoo', 'vs-chatgpt',
+  // 2026-12-12 (review of #687): the Turkish DataLemur page had a memory-written "~$29/ay".
+  'datalemur-karsilastirma',
 ];
 // Every dated competitor read a page may quote from.
-const READS = ['alternatives-facts-2026-09-13.md', 'monetization-competitors-2026-11-22.md', 'competitor-facts-2026-11-22.md']
+const READS = ['alternatives-facts-2026-09-13.md', 'monetization-competitors-2026-11-22.md', 'competitor-facts-2026-11-22.md', 'practice-sites-facts-2026-12-12.md']
   .map(f => read(`docs/reads/${f}`)).join('\n');
 // SQL Quest's own prices; the differences the pages work out between two
 // quoted prices; and $100, the refunded order in vs-datalemur's diagnosis demo.
@@ -30,7 +32,23 @@ const OURS = new Set(Object.values(PRICE_TABLE).flatMap(r => [r.monthly, r.annua
 const ARITHMETIC = new Set(['$0', '$5', '$39', '$40', '$8.25', '$100']);
 
 const visible = html => html.replace(/<!--[\s\S]*?-->/g, '');
+// A figure counts as read only when the read holds that whole number:
+// "$14" must not pass because "$149" is in a read (review of #684,
+// 2026-12-12 — a substring match let any prefix of a quoted price through).
+const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export const inReadsText = (text, v) => new RegExp(`${escapeRe(v)}(?![\\d]|[.,]\\d)`).test(text);
+const inReads = v => inReadsText(READS, v);
 const page = slug => visible(read(`src/${slug}.html`));
+
+describe('the number-boundary match', () => {
+  it('a prefix of a read price is not in the read; the price itself is', () => {
+    expect(inReadsText('Lifetime $149 one-time.', '$14')).toBe(false);
+    expect(inReadsText('Lifetime $149 one-time.', '$149')).toBe(true);
+    expect(inReadsText('Yearly $97.30 (promo).', '$97')).toBe(false);
+    expect(inReadsText('Monthly $15, yearly $60.', '$15')).toBe(true);
+    expect(inReadsText('It costs $60.', '$60')).toBe(true);
+  });
+});
 
 describe('competitor facts on the comparison pages', () => {
   it('every dollar figure is SQL Quest\'s own, simple arithmetic, or in a dated competitor read', () => {
@@ -39,7 +57,7 @@ describe('competitor facts on the comparison pages', () => {
       for (const m of page(slug).matchAll(/\$\d[\d,]*(?:\.\d+)?/g)) {
         const v = m[0].replace(/,$/, '');
         if (OURS.has(v) || ARITHMETIC.has(v)) continue;
-        if (!READS.includes(v)) missing.push(`${slug}: ${v}`);
+        if (!inReads(v)) missing.push(`${slug}: ${v}`);
       }
     }
     expect(missing).toEqual([]);
@@ -76,7 +94,9 @@ describe('competitor facts on the comparison pages', () => {
 // do I practise SQL" family the listicles own; datalemur-alternatives
 // answers the alternatives family by its own title.
 describe('answer-first summaries', () => {
-  for (const slug of ['vs-datalemur', 'best-sql-practice-sites', 'datalemur-alternatives']) {
+  // 2026-12-12 (C1): the three pages of the near-miss competitor questions
+  // joined (tests/competitor-answers.test.js pins what their sentences say).
+  for (const slug of ['vs-datalemur', 'best-sql-practice-sites', 'datalemur-alternatives', 'vs-stratascratch', 'sql-practice-comparison', 'stratascratch-alternatives']) {
     it(`${slug} opens with one, under the H1, with a practise link`, () => {
       const html = page(slug);
       const blocks = html.match(/<p class="answer(?:-first)?" data-testid="answer-first"[^>]*>[\s\S]*?<\/p>/g) || [];

@@ -49,6 +49,11 @@ export const SNIPPET_PAGES = [
   // 2026-10-11: "datalemur" — 381 impressions at 5.2, zero clicks (GSC
   // weekly 09-28 → 10-04); the title ran 81 characters and the description 300.
   { src: 'src/vs-datalemur.html', built: 'public/vs-datalemur/index.html' },
+  // 2026-12-12 (C1): "is stratascratch free" 4.8, 73 impressions, 0 clicks and
+  // "stratascratch pricing" 5.4, 47, 0 (GSC, 90 days); the title ran 83
+  // characters and og:title had drifted from it. Answer pinned in
+  // tests/competitor-answers.test.js.
+  { src: 'src/vs-stratascratch.html', built: 'public/vs-stratascratch/index.html' },
   // 2026-11-19, striking distance (GSC, 28 days to 2026-11-14): "sql join
   // examples" 506 impressions at 27.7; "how to govern ai-generated sql before
   // it reaches production" 158 at 3.4, zero clicks; "sqlbolt" 283 at 14.6 and
@@ -82,6 +87,22 @@ export const SNIPPET_PAGES = [
   // 2026-12-10: the data analyst roadmap (founder's go; G1 2026-12-09: "what to
   // learn after sql" is answered only by course vendors and career blogs).
   { src: 'src/data-analyst-roadmap.html', built: 'public/data-analyst-roadmap/index.html' },
+  // 2026-12-12 (C5): the Capital One guide owns the assessment query family
+  // (GSC 90 days: "capital one codesignal" 28 impressions at 8.6, "capital one
+  // data analyst assessment" 13 at 6.7, "capital one data science assessment"
+  // 24 at 7.1); its 117-character title was cut before "Assessment".
+  { src: 'src/blog/capital-one-codesignal-data-analyst-assessment.html', built: 'public/blog/capital-one-codesignal-data-analyst-assessment/index.html' },
+  // 2026-12-12 (C5/C1): two company pages on Google's first page below the top
+  // 3 (90 days: "tesla sql interview questions" 5.3, 2 clicks; "apple sql
+  // interview questions" 8.8, 48 impressions, 0 clicks) with titles of 83–84
+  // characters. Their wording is pinned in tests/tesla-apple-first-screen.test.js.
+  { src: 'src/tesla-sql-interview.html', built: 'public/tesla-sql-interview/index.html' },
+  { src: 'src/apple-sql-interview.html', built: 'public/apple-sql-interview/index.html' },
+  // 2026-12-12 (C1/C5): the interview hub, our best-converting door, ranks
+  // 19.6 for "sql interview preparation course" (63 impressions, 0 clicks),
+  // 24.6 for "sql interview prep guide", 41 for "… resources" (GSC, 90 days).
+  // Its words are pinned in tests/interview-hub-plan.test.js.
+  { src: 'src/sql-interview-prep.html', built: 'public/sql-interview-prep/index.html' },
 ];
 
 // "228 free", "300+ free", "(18 Free)", "first 10 solves", "10 free challenge
@@ -391,7 +412,6 @@ describe('the Capital One title and H1 name the data-analyst CodeSignal screen',
 export const TITLE_OVER_CAP_2026_11_23 = new Set([
   'airbnb-sql-interview.html',
   'anthropic-sql-interview.html',
-  'apple-sql-interview.html',
   'bloomberg-sql-interview.html',
   'doordash-sql-interview.html',
   'goldman-sachs-sql-interview.html',
@@ -409,12 +429,10 @@ export const TITLE_OVER_CAP_2026_11_23 = new Set([
   'snowflake-sql-interview.html',
   'spotify-sql-interview.html',
   'stripe-sql-interview.html',
-  'tesla-sql-interview.html',
   'tiktok-sql-interview.html',
   'uber-sql-interview.html',
   'walmart-sql-interview.html',
   'wise-sql-interview.html',
-  'blog/capital-one-codesignal-data-analyst-assessment.html',
   'blog/sql-case-when-tutorial.html',
   'blog/sql-cte-tutorial.html',
   'blog/sql-for-ai-company-interviews.html',

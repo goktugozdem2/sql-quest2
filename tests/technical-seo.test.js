@@ -210,12 +210,12 @@ describe('the sitemap lists only pages meant to be indexed', () => {
 describe('homepage and hub claims match the data', () => {
   const home = read('public/index.html');
 
-  it('the Capital One card states the mock as built: 12 MCQ + 2 written SQL', () => {
+  it('the Capital One card states the mock as built: 6 MCQ, 1 SQL, 8 MCQ (2026-12-12)', () => {
     const mocks = read('src/data/mock-interviews.js');
     const block = mocks.slice(mocks.indexOf("id: 'capital-one-codesignal'"), mocks.indexOf("id: 'capital-one-codesignal'") + 3000);
-    expect(block).toMatch(/questionsCount: 14, \/\/ 12 multiple choice .* \+ 2 written SQL/);
-    expect(home).toContain('12 MCQ + 2 written SQL');
-    expect(home).not.toMatch(/8 MCQ \+ 6 written/);
+    expect(block).toMatch(/questionsCount: 15, \/\/ 6 multiple choice .* → 1 written SQL .* → 8 multiple choice/);
+    expect(home).toContain('6 MCQ, 1 SQL, 8 MCQ');
+    expect(home).not.toMatch(/8 MCQ \+ 6 written|12 MCQ \+ 2 written|12 multiple-choice and 2 written/);
   });
 
   it('the Turkish banner is not in the served HTML — the script writes it for a Turkish visitor', () => {
@@ -229,7 +229,11 @@ describe('homepage and hub claims match the data', () => {
     const companies = fs.readdirSync(path.join(ROOT, 'public')).filter(d => /-sql-interview$/.test(d) && exists(`public/${d}/index.html`)).length;
     expect(companies).toBeGreaterThanOrEqual(30);
     const title = hub.match(/<title>([^<]*)<\/title>/)[1];
-    expect(title).toContain(`${companies} Company Tracks`);
+    // 2026-12-12: the title is aimed at "sql interview preparation course"
+    // and carries no count (tests/interview-hub-plan.test.js pins its words);
+    // a count, if one comes back, must be the live one, and the hero says it.
+    for (const m of title.matchAll(/(\d+) Company Tracks/g)) expect(Number(m[1])).toBe(companies);
+    expect(hub).toContain(`${companies} company tracks`);
     expect(hub).toContain(`${bankCountLabel(BANK.challengeCount)} challenges`);
     expect(hub).not.toMatch(/12 Company-Specific Tracks|200\+ challenges/);
   });

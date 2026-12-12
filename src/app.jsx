@@ -39,6 +39,8 @@ import { companySetMatch } from './utils/company-set-match.js';
 import { buildPracticePlan, PLAN_MIN_SOLVES_FOR_SKILLS } from './utils/practice-plan.js';
 import { FIRST_SCREEN_STORAGE_KEY, firstScreenDecision } from './utils/first-screen.js';
 import { MOBILE_RUN_BAR_STORAGE_KEY, MOBILE_RUN_BAR_TEST_ID, isNarrowTouch, isShortViewport, mobileRunBarDecision, runBarLabel, keyboardOffset } from './utils/mobile-run-bar.js';
+import { PHONE_LOOP_FLAG, PHONE_LOOP_SRC, PHONE_LOOP_GLOBAL, phoneLoopSurface } from './utils/phone-loop-gate.js';
+import { PROFILE_REVIEW_FLAG, PROFILE_REVIEW_SRC, PROFILE_REVIEW_GLOBAL, profileReviewWanted } from './utils/profile-review-gate.js';
 
 import { MOBILE_ONE_LAYER_STORAGE_KEY, MOBILE_ONE_LAYER_TEST_ID, ONE_LAYER_EXTRAS, isNarrowTouch as oneLayerNarrowTouch, mobileOneLayerDecision, oneLayerPick, oneLayerRelease } from './utils/mobile-one-layer.js';
 import { INTAKE_KEY, INTAKE_GOALS, INTAKE_ROLES, INTAKE_STEPS, INTAKE_COMPANIES, INTAKE_LEVELS, intakeStepsFor, intakeGoalFor, intakeGoalForIntent, nextIntakeStep, isIntakeStepRequired, isIntakeLevel, isValidIntakeDate, buildIntakeRecord, isIntakeComplete, readIntakeRecord, intakeEventPayload, newCoachGoalState, shouldShowIntake } from './utils/onboarding-intake.js';
@@ -56,6 +58,7 @@ import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-pr
 import { trialEndingLine } from './utils/trial-ending.js';
 import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
+import { requestPortalUrl, launchPortal, readBillingReturn, stripBillingParam, PORTAL_REENTRY_MS } from './utils/billing-portal.js';
 import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, clearPendingPilot, pilotAction, redeemPilotCode, isFinalPilotResult, pilotResultLine } from './utils/pilot-code.js';
 import { createSubmitGate } from './utils/submit-gate.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
@@ -65,7 +68,7 @@ import { shouldEmitLockEvent, lockEventKey } from './utils/lock-events.js';
 import { shouldAskForReview, enabledReviewPlatforms, REVIEW_ASK_REASONS } from './utils/review-ask.js';
 import { milestoneCompanyCopy, milestoneCompanyEventMeta } from './utils/milestone-company-copy.js';
 import { eligibleTargets, findTarget, planTargets, findPlanTarget, companyReadiness, planToDate, daysUntil, readinessBucket, MIN_EVIDENCE_SOLVES, MIN_TAGGED_CHALLENGES, PREP_PLAN_STATUS, TARGET_KIND } from './utils/interview-prep.js';
-import { archetypeForCompany } from './data/interview-archetypes.js';
+import { archetypeForCompany, SIGNED_INTERVIEW_ARCHETYPES } from './data/interview-archetypes.js';
 import { getPrimarySkeleton, getAllSkeletons } from './utils/skeletons.js';
 import { diagnoseResult, diagnosisShort, primaryHint, rowDiffSummary } from './utils/diagnose.js';
 import { formatSqlForDisplay } from './utils/sql-format.js';
@@ -114,7 +117,7 @@ import { FEEDBACK_PROMPT_FLAGS, FBP_SESSION_KEY, FBP_EXIT_DAY_KEY, FBP_STUCK_IDS
 import { t as i18n_t, getCurrentLang, setLang as i18n_setLang, subscribeLang, SUPPORTED_LANGS, localizeChallenge, localizeInterview, localizeQuestion } from './utils/i18n.js';
 import { buildWeeklyReport, detectMilestones, getIsoWeekStart, formatDate as formatWeekDate, entryTs as weekEntryTs } from './utils/weekly-report.js';
 import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory } from './utils/mock-interview.js';
-import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress } from './utils/case-round.js';
+import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress, resumableProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
 import { FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS, followUpsLoader, openFollowUpWhenLoaded } from './utils/challenge-follow-ups.js';
 import { CHALLENGE_LEFT_EVENT, startOpen, noteTyped, noteFlag, leaveHowForView, shouldSendLeft, markSent, challengeLeftPayload } from './utils/challenge-left.js';
@@ -1399,6 +1402,12 @@ const loadAdminPanel = followUpsLoader({ src: '/admin-panel.js', name: 'SQLQuest
 // Interview concepts (public/concept-set.js, src/concept-set/entry.jsx):
 // injected the first time the Interview tab opens — the same loader.
 const loadConceptSet = followUpsLoader({ src: '/concept-set.js', name: 'SQLQuestConceptSet' });
+// The phone practice loop (public/phone-loop.js, src/phone-loop/entry.jsx,
+// flag `phoneQuickLoop`): injected only when phoneLoopSurface says a phone
+// shows its card — the same loader.
+const loadPhoneLoop = followUpsLoader({ src: PHONE_LOOP_SRC, name: PHONE_LOOP_GLOBAL });
+// LinkedIn profile fit review (public/profile-review.js; flag profileFitReview, dark).
+const loadProfileReview = followUpsLoader({ src: PROFILE_REVIEW_SRC, name: PROFILE_REVIEW_GLOBAL });
 
 const getFoundationPracticeExercises = (lessonId) => FOUNDATION_PRACTICE_BY_LESSON[String(lessonId)] || [];
 
@@ -12266,6 +12275,16 @@ CRITICAL RULES:
   // that is absent reads OFF here. src/utils/free-tier-boundary.js decides
   // what each one means; this file only decides when.
   const ftbFlag = (name) => window.FF?.feature?.(name) === true;
+  // LinkedIn profile fit review (2026-12-10, dark): the bundle loads only on
+  // the Interview tab, flag on, for a signed-in account. Its panel state is
+  // this one useState; the bundle holds no hooks. src/utils/profile-review-gate.js.
+  const [profileReview, setProfileReview] = useState(null);
+  const [, setProfileReviewTick] = useState(0);
+  const profileReviewOn = profileReviewWanted({ flagOn: ftbFlag(PROFILE_REVIEW_FLAG), activeTab, isGuest, username: currentUser });
+  useEffect(() => {
+    if (profileReviewOn) loadProfileReview().then(() => setProfileReviewTick(n => n + 1), () => {});
+  }, [profileReviewOn]);
+  const profileReviewApi = profileReviewOn ? (window[PROFILE_REVIEW_GLOBAL] || null) : null;
   // The free-quota holdout (2026-11-25, founder's written go): a browser
   // enrolled in `holdout` reads `freeQuota` OFF — no wall, no counter, the
   // pre-09-26 in-app wording — and everything else stays as it is. EVERY
@@ -18235,18 +18254,46 @@ CRITICAL RULES:
   // Customer Portal (or the support mailbox until that link is configured,
   // see STRIPE_CUSTOMER_PORTAL_URL) and record the intent, so demand for a
   // self-serve door is measurable.
-  const openManageSubscription = (intent = 'manage') => {
-    writeProEvent('manage_subscription_clicked', 'subscription', {
-      intent,
-      proType: proType || null,
-      autoRenew: !!proAutoRenew,
-      portal: !!STRIPE_CUSTOMER_PORTAL_URL,
-    });
+  //
+  // One click (2026-12-10): a trial customer pressed Cancel a minute in, met
+  // the portal LOGIN link (email + emailed code), never got through, and was
+  // charged $99 on day 7. A signed-in account now gets a portal SESSION from
+  // supabase/functions/billing-portal (for a cancel, Stripe's own cancel flow
+  // on the subscription). The blank tab opens inside the click (popup
+  // blockers); any failure or 6 s sends it to STRIPE_CUSTOMER_PORTAL_URL, the
+  // old door (src/utils/billing-portal.js, launchPortal).
+  // One door at a time (review of #665): a second click while the first is
+  // opening is dropped before window.open — the checkoutInFlight pattern,
+  // released when the tab has been sent somewhere.
+  const manageStartedAtRef = useRef(0);
+  const openManageSubscription = (intent = 'manage', surface = null) => {
+    if (checkoutInFlight(manageStartedAtRef.current, Date.now(), PORTAL_REENTRY_MS)) return;
+    manageStartedAtRef.current = Date.now();
     const href = getManageSubscriptionHref(currentUser, proType, intent);
-    try {
-      if (href.startsWith('mailto:')) window.location.href = href;
-      else window.open(href, '_blank', 'noopener');
-    } catch (_) {}
+    const token = currentUser && !isGuestUsername(currentUser) && href === STRIPE_CUSTOMER_PORTAL_URL ? sessionTokenFor(currentUser) : null;
+    const meta = { intent, proType: proType || null, autoRenew: !!proAutoRenew, portal: !!STRIPE_CUSTOMER_PORTAL_URL, surface };
+    writeProEvent('manage_subscription_clicked', 'subscription', { ...meta, via: token ? 'session' : 'login_link' });
+    if (!token) {
+      try {
+        if (href.startsWith('mailto:')) window.location.href = href;
+        else window.open(href, '_blank', 'noopener');
+      } catch (_) {}
+      writeProEvent('manage_subscription_opened', 'subscription', { ...meta, via: 'login_link', error: isGuestUsername(currentUser) ? 'guest' : 'no_session' });
+      return;   // the lock runs out on its own: a login-link tab has no answer to wait for
+    }
+    const username = currentUser;
+    launchPortal({
+      openTab: () => window.open('', '_blank'),
+      navigateSelf: (url) => { window.location.href = url; },
+      fallbackUrl: STRIPE_CUSTOMER_PORTAL_URL,
+      request: () => requestPortalUrl({
+        fetchImpl: window.fetch.bind(window), endpoint: `${window.SUPABASE_URL}/functions/v1/billing-portal`,
+        anonKey: window.SUPABASE_ANON_KEY, username, token, intent,
+      }),
+    }).then((r) => {
+      manageStartedAtRef.current = 0;
+      writeProEvent('manage_subscription_opened', 'subscription', { ...meta, via: r.via, error: r.error, tab: r.tab });
+    }, () => { manageStartedAtRef.current = 0; });
   };
   const cancelProSubscription = () => openManageSubscription('cancel');
   
@@ -26649,13 +26696,62 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     user: currentUser, trialEnd: stripeTrialEnd, plan: proType, autoRenew: proAutoRenew, prices: planPrices(priceRegion),
     attempts: challengeAttempts, solved: solvedChallenges, bank: challenges, order: SQL_ROADMAP_CHALLENGE_ORDER,
     company: prepTarget?.company || null, companyMap: window.challengeCompanies || {}, mocks: mockInterviews,
-    manageHref: getManageSubscriptionHref(currentUser, proType), track: trackActivationEvent,
+    manageHref: getManageSubscriptionHref(currentUser, proType), onManage: () => openManageSubscription('manage', 'trial_start'), track: trackActivationEvent,
     refresh: bumpTrialStart,
     open: (ch) => { setActiveTab('quests'); setPracticeSubTab('challenges'); setTimeout(() => openChallenge(ch), 50); },
   }) : null;
   useEffect(() => {
     if (trialStart) trackActivationEvent('trial_start_card_shown', trialStart.meta, { onceKey: `trial_start_card_shown_${new Date().toISOString().slice(0, 10)}` });
   }, [!!trialStart]);
+
+  // The phone practice loop — "5-minute SQL, no typing" (`phoneQuickLoop`,
+  // dark, 2026-12-10). On a phone (under 768 wide) the Coach and the
+  // challenge list carry one card; it opens five tap-only items made from the
+  // bank. The card, the screens and the generator are public/phone-loop.js,
+  // injected only here (src/utils/phone-loop-gate.js). A loop answer is NOT
+  // a solve: nothing below touches solvedChallenges, attempts, XP, the
+  // streak or the free quota. Each item's queries run on a Database of their
+  // own per dataset (ticketDbFor), never the shared `db`. Hooks above the
+  // early returns; guards tests/phone-loop.test.js.
+  const [phoneLoop, setPhoneLoop] = useState(null);
+  const [, setPhoneLoopTick] = useState(0);
+  const phoneLoopWhere = phoneLoopSurface({
+    flagOn: ftbFlag(PHONE_LOOP_FLAG) && !tournamentSupersedesNow(),
+    width: window.innerWidth, activeTab, practiceSubTab, inChallenge: !!currentChallenge,
+  });
+  useEffect(() => {
+    if (phoneLoopWhere) loadPhoneLoop().then(() => setPhoneLoopTick(n => n + 1), () => {});
+  }, [!!phoneLoopWhere]);
+  const phoneLoopApi = (phoneLoopWhere || phoneLoop) ? (window[PHONE_LOOP_GLOBAL] || null) : null;
+  const phoneLoopShownRef = useRef(null);
+  useEffect(() => {
+    if (!phoneLoopWhere || !phoneLoopApi || phoneLoopShownRef.current === phoneLoopWhere) return;
+    phoneLoopShownRef.current = phoneLoopWhere;
+    trackActivationEvent(phoneLoopApi.EVENTS.shown, { surface: phoneLoopWhere });
+  }, [phoneLoopWhere, !!phoneLoopApi]);
+  const phoneLoopQuery = (dataset) => {
+    const pdb = ticketDbFor(dataset);
+    if (!pdb) return null;
+    return (sql) => { const res = pdb.exec(sql); const last = res[res.length - 1]; return last ? { columns: last.columns, rows: last.values } : { columns: [], rows: [] }; };
+  };
+  const openPhoneLoop = (via) => {
+    const st = phoneLoopApi && phoneLoopApi.open({
+      bank: window.challengesData || challenges, datasets: publicDatasets, order: SQL_ROADMAP_CHALLENGE_ORDER,
+      solved: solvedChallenges, concepts: warmUpQuestions, mocks: mockInterviews, runQueryFor: phoneLoopQuery, track: trackActivationEvent,
+      excludeDatasets: SIGNED_INTERVIEW_ARCHETYPES.map(a => a.dataset), allowHard: !!isPro,
+    }, via);
+    if (st) setPhoneLoop(st);
+  };
+  // The bundle picked the id (curriculum order, the weakest skill touched,
+  // never a challenge whose solution a loop showed); openChallenge applies
+  // the quota. No id: the list, nothing opened.
+  const phoneLoopTryHere = (id) => {
+    setPhoneLoop(null);
+    const ch = id == null ? null : (window.challengesData || challenges).find(c => c.id === id);
+    setActiveTab('quests');
+    setPracticeSubTab('challenges');
+    if (ch) setTimeout(() => openChallenge(ch), 50);
+  };
 
   // The last 48 hours of a Stripe trial (M-10, 2026-11-22): the date, the
   // price that follows (planPrices — never a literal) and what Pro still
@@ -26890,6 +26986,20 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   // breadcrumb's time when the account came back already Pro.
   const proWelcomeReturnRef = useRef(false);
   const proWelcomeMarkerAtRef = useRef(null);
+  // Back from the Stripe portal (2026-12-10): billing-portal's sessions return
+  // to ?billing=returned, its cancel flow to ?billing=cancelled. Recorded once
+  // per load (metric cancel_path), after the session loads so the row carries
+  // the username, then taken off the URL. Stripe's own pro_trial_cancelled /
+  // pro_subscription_cancelled stay the truth of whether anything was cancelled.
+  const billingReturnRef = useRef(typeof window === 'undefined' ? null : readBillingReturn(window.location.search));
+  useEffect(() => {
+    if (!billingReturnRef.current || isSessionLoading) return;
+    const result = billingReturnRef.current;
+    billingReturnRef.current = null;
+    writeProEvent('manage_subscription_returned', 'subscription', { result, proType: proType || null, autoRenew: !!proAutoRenew });
+    try { window.history.replaceState({}, document.title, window.location.pathname + stripBillingParam(window.location.search) + window.location.hash); } catch (_) { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSessionLoading]);
   const pendingPaymentSuccessRef = useRef((() => {
     if (typeof window === 'undefined') return false;
     try { return new URLSearchParams(window.location.search).get('payment') === 'success'; } catch (_) { return false; }
@@ -34239,17 +34349,26 @@ RULES:
 
                 {/* Cancel / change — hands off to Stripe (Customer Portal, or the
                     support mailbox until that link is set). The app never flips
-                    renewal itself; see STRIPE_CUSTOMER_PORTAL_URL. */}
+                    renewal itself; see STRIPE_CUSTOMER_PORTAL_URL. Two doors
+                    (review of #665): 'cancel' opens Stripe's cancel flow, a
+                    deep link to that one task; 'manage' opens the portal home
+                    (card, invoices, plan). */}
                 {proType !== 'lifetime' && proAutoRenew && (
-                  <button
-                    onClick={() => openManageSubscription('cancel')}
-                    className="w-full py-2 mb-6 text-sm transition-colors"
-                    style={{ background: 'transparent', border: '1px solid #2A2E38', borderRadius: '6px', color: '#8A8E99' }}
-                    onMouseEnter={e => { e.currentTarget.style.color = '#F2F0EA'; }}
-                    onMouseLeave={e => { e.currentTarget.style.color = '#8A8E99'; }}
-                  >
-                    Cancel or change subscription
-                  </button>
+                  <div className="flex gap-2 mb-6">
+                    {[['cancel', 'Cancel subscription'], ['manage', 'Change plan or card']].map(([intent, label]) => (
+                      <button
+                        key={intent}
+                        data-testid={`pro-${intent}-subscription`}
+                        onClick={() => openManageSubscription(intent)}
+                        className="flex-1 py-2 text-sm transition-colors"
+                        style={{ background: 'transparent', border: '1px solid #2A2E38', borderRadius: '6px', color: '#8A8E99' }}
+                        onMouseEnter={e => { e.currentTarget.style.color = '#F2F0EA'; }}
+                        onMouseLeave={e => { e.currentTarget.style.color = '#8A8E99'; }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 )}
 
                 {/* Cancel/Downgrade Info */}
@@ -34862,7 +34981,7 @@ RULES:
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              openManageSubscription(proAutoRenew ? 'cancel' : 'reactivate');
+                              openManageSubscription(proAutoRenew ? 'manage' : 'reactivate');
                             }}
                             className="text-xs underline text-gray-400 hover:text-gray-200 transition-colors"
                           >
@@ -35581,6 +35700,10 @@ RULES:
         {/* The trial start card (`trialStartCard`, dark): public/trial-start.js. */}
         {trialStart && window.SQLQuestTrialStart.card(React.createElement, trialStart)}
 
+        {/* The phone practice loop (`phoneQuickLoop`, dark): public/phone-loop.js. */}
+        {phoneLoopApi && phoneLoopWhere && !phoneLoop && phoneLoopApi.card(React.createElement, { lang, surface: phoneLoopWhere, onOpen: () => openPhoneLoop('card') })}
+        {phoneLoopApi && phoneLoop && phoneLoopApi.view(React.createElement, { state: phoneLoop, lang, setState: setPhoneLoop, track: trackActivationEvent, onTryHere: phoneLoopTryHere, onAgain: () => openPhoneLoop('again'), onClose: () => setPhoneLoop(null) })}
+
         {trialEndingOnSurface && (
           <div data-testid="trial-ending-line" className="mb-3 rounded-lg px-4 py-3 text-sm flex flex-wrap items-center gap-x-3 gap-y-1" style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}>
             <span className="font-medium">{trialEnding.lead}</span>
@@ -35590,7 +35713,7 @@ RULES:
               target="_blank"
               rel="noopener noreferrer"
               data-testid="trial-ending-manage"
-              onClick={() => trackActivationEvent('trial_day5_manage_clicked', { plan: proType || null, hoursLeft: trialEnding.hoursLeft })}
+              onClick={(e) => { trackActivationEvent('trial_day5_manage_clicked', { plan: proType || null, hoursLeft: trialEnding.hoursLeft }); e.preventDefault(); openManageSubscription('manage', 'trial_ending'); }}
               className="ml-auto text-xs font-bold underline"
               style={{ color: '#C4B5FD' }}
             >
@@ -41818,8 +41941,8 @@ RULES:
               </div>
             )}
             
-            {/* Saved Progress Banner */}
-            {savedInterviewProgress && (
+            {/* Saved Progress Banner — only for a sitting startInterview would resume */}
+            {resumableProgress(savedInterviewProgress, mockInterviews, userProStatus) && (
               <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -42215,6 +42338,14 @@ RULES:
                 questions on demand — free, not a challenge, no quota. Below
                 the mock list, so the tab's first screen is unchanged. */}
             {conceptApi && conceptApi.card(React.createElement, { set: conceptSet, answered: warmUpAnswered, lang, onOpen: () => openConceptSet('card') })}
+
+            {/* LinkedIn profile fit review (2026-12-10, flag profileFitReview, dark). */}
+            {profileReviewApi && (() => {
+              const ctx = { lang, username: currentUser, token: sessionTokenFor(currentUser), prepTarget, intakeRole: userGoals?.role || null, skillLevels: weaknessTracking?.skillLevels || {}, solvedCount: solvedChallenges.size, endpoint: `${window.SUPABASE_URL}/functions/v1/profile-review`, anonKey: window.SUPABASE_ANON_KEY, fetchImpl: window.fetch.bind(window), storage: localStorage, track: trackActivationEvent };
+              return profileReview
+                ? profileReviewApi.view(React.createElement, { state: profileReview, setState: setProfileReview, ctx })
+                : profileReviewApi.card(React.createElement, { lang, isPro, onOpen: () => { trackActivationEvent(profileReviewApi.EVENTS.opened, {}); setProfileReview(profileReviewApi.initial(ctx)); }, onLocked: () => { trackActivationEvent(profileReviewApi.EVENTS.locked, {}); setProModalReason({ type: 'profile_review', topic: null, solvedCount: solvedChallenges.size }); setShowProModal(true); } });
+            })()}
 
             {/* Interview History */}
             {interviewHistory.length > 0 && (

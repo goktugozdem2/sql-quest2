@@ -6,10 +6,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- ── Primary SEO ─────────────────────────────────────────── -->
-  <!-- 2026-09-07: "sql interview preparation" — 12 → 22 company tracks (ls src/*-sql-interview.html), 200+ → 287 challenges (bank count 2026-09-06) -->
-  <title>SQL Interview Preparation — 34 Company Tracks + Study Plan (2026) | SQLQuest.app</title>
-  <meta name="description" content="The complete SQL interview preparation guide. 34 company-specific question sets for FAANG, marketplaces, finance, AI labs, and data infrastructure roles. 300+ challenges with AI tutoring, including industry tracks for banking, real estate, and manufacturing. Free.">
-  <meta name="keywords" content="sql interview preparation, sql interview prep, sql interview questions, prepare for sql interview, data analyst interview prep, sql practice interview, faang sql interview, data science sql interview">
+  <!-- 2026-12-12 (C1/C5): aimed at "sql interview preparation course / plan / guide" (GSC 90 days: course 19.6, guide 24.6, resources 41); the title no longer carries a count — tests/interview-hub-plan.test.js -->
+  <title>SQL Interview Preparation Course: A 4-Stage Study Plan | SQLQuest.app</title>
+  <meta name="description" content="A SQL interview preparation course and guide in four stages: a readiness test, your weakest skills, your company's question set, then a timed mock interview.">
+  <meta name="keywords" content="sql interview preparation, sql interview preparation course, sql interview prep guide, sql interview prep, sql interview questions, prepare for sql interview, data analyst interview prep, sql practice interview, faang sql interview, data science sql interview">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sqlquest.app/sql-interview-prep/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
@@ -18,9 +18,8 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sqlquest.app/sql-interview-prep/">
   <meta property="og:site_name" content="SQLQuest.app">
-  <!-- 2026-09-07: "sql interview preparation" — og/twitter cards: 12 → 22 tracks, 200+ → 287 challenges -->
-  <meta property="og:title" content="SQL Interview Preparation — 34 Company Tracks + Study Plan (2026) | SQLQuest.app">
-  <meta property="og:description" content="The complete SQL interview preparation guide. 34 company-specific question sets for FAANG, marketplaces, finance, AI labs, and data infrastructure roles. 300+ challenges with AI tutoring, including industry tracks for banking, real estate, and manufacturing. Free.">
+  <meta property="og:title" content="SQL Interview Preparation Course: A 4-Stage Study Plan | SQLQuest.app">
+  <meta property="og:description" content="A SQL interview preparation course and guide in four stages: a readiness test, your weakest skills, your company's question set, then a timed mock interview.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -29,8 +28,8 @@
 
   <!-- ── Twitter Card ─────────────────────────────────────────── -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="SQL Interview Preparation — 34 Company Tracks + Study Plan (2026) | SQLQuest.app">
-  <meta name="twitter:description" content="The complete SQL interview preparation guide. 34 company-specific question sets for FAANG, marketplaces, finance, AI labs, and data infrastructure roles. Free.">
+  <meta name="twitter:title" content="SQL Interview Preparation Course: A 4-Stage Study Plan | SQLQuest.app">
+  <meta name="twitter:description" content="A SQL interview preparation course and guide in four stages: a readiness test, your weakest skills, your company's question set, then a timed mock interview.">
   <meta name="twitter:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:image:alt" content="SQL Quest — the complete SQL interview preparation guide">
 
@@ -41,13 +40,13 @@
   <script defer src="/_vercel/insights/script.js"></script>
 
   <!-- ── Structured Data ──────────────────────────────────────── -->
-  <!-- 2026-09-07: "sql interview preparation" — Course description names all 22 company tracks (was 12) and 287 challenges (was 200+); FAQ 6 carries the per-sector split 32/20/20 = 72 -->
+  <!-- 2026-12-12: the Course description states the four stages; FAQ 6 carries the per-sector split -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "Course",
-    "name": "Complete SQL Interview Preparation",
-    "description": "End-to-end SQL interview preparation covering 34 company-specific question tracks (Amazon, Google, Meta, Apple, Netflix, Uber, Airbnb, Stripe, Shopify, Spotify, Databricks, Snowflake, JPMorgan, Capital One, Plaid, Ramp, Revolut, Wise, Morgan Stanley, OpenAI, Anthropic, NVIDIA, Tesla), 3 topic deep-dives (CTEs, JOINs, Window Functions), 3 industry-specific tracks on real public datasets (Banking via FDIC, Real Estate via NYC OpenData, Manufacturing via UCI AI4I 2020), and 300+ hands-on challenges with AI tutoring.",
+    "name": "SQL Interview Preparation Course",
+    "description": "SQL interview preparation in four stages: a ten-question readiness test scored per skill, practice on your two weakest of the nine Skillmap skills, the question set for the company you are interviewing with (34 company pages), and a timed mock interview. 300+ hands-on challenges with AI tutoring, plus three industry tracks on public datasets (Banking via FDIC, Real Estate via NYC OpenData, Manufacturing via UCI AI4I 2020).",
     "provider": { "@type": "Organization", "name": "SQL Quest", "sameAs": "https://sqlquest.app/" },
     "url": "https://sqlquest.app/sql-interview-prep/",
     "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online" },
@@ -65,27 +64,32 @@
       {
         "@type": "Question",
         "name": "How do I prepare for a SQL interview?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Structured SQL interview prep has three phases. Phase 1 (Days 1-10): Master the fundamentals. SELECT/WHERE/GROUP BY/HAVING, all JOIN types, subqueries, and CTEs. Phase 2 (Days 11-20): Learn advanced patterns. Window functions (ROW_NUMBER, RANK, LAG/LEAD), cohort analysis, sessionization. Phase 3 (Days 21-30): Company-specific drills. Pick the companies you're interviewing at and work through their actual interview patterns. Practice daily, time-box each problem, and always explain your approach out loud before writing SQL." }
+        "acceptedAnswer": { "@type": "Answer", "text": "In four stages, in order. Measure first: the readiness test scores you per skill and names the weakest. Then work your two weakest skills, Easy to Hard, and read the SQL trap pages. Then practise the question set for the company you are interviewing with. Last, sit a timed mock as if it were the screen and review every wrong answer. Time-box each problem and say your approach out loud before you write SQL." }
+      },
+      {
+        "@type": "Question",
+        "name": "Is this a SQL interview preparation course?",
+        "acceptedAnswer": { "@type": "Answer", "text": "It is a self-paced course in the sense of a structured plan you follow in order: the four stages on this page, each one using a part of SQL Quest (the readiness test, the Skillmap and the Coach, the company question sets, the timed mocks). It is not a video course and has no lectures or certificate. The app has short lessons for the basics; the rest is practice on questions checked against the expected rows, with an AI tutor for hints." }
       },
       {
         "@type": "Question",
         "name": "What SQL topics are most important for interviews?",
-        "acceptedAnswer": { "@type": "Answer", "text": "In the order we would study them: GROUP BY and conditional aggregates; JOINs, including self-joins and anti-joins; window functions such as LAG/LEAD and ROW_NUMBER; CTEs and correlated subqueries; date/time functions and NULL handling. Nobody publishes how often each is asked, and we have not measured it. Window functions are the newest idea on the list for most people, so start them early." }
+        "acceptedAnswer": { "@type": "Answer", "text": "In the order we would study them: GROUP BY and conditional aggregates; JOINs, including self-joins and anti-joins; window functions such as LAG/LEAD and ROW_NUMBER; CTEs and correlated subqueries; date/time functions and NULL handling. Nobody publishes how often each is asked, and we have not measured it. If window functions are new to you, start them early." }
       },
       {
         "@type": "Question",
         "name": "How many SQL questions should I practice before an interview?",
-        "acceptedAnswer": { "@type": "Answer", "text": "For entry-level Data Analyst: 60-80 problems covering all fundamentals plus basic window functions. For Data Scientist or mid-level Analyst: 100+ problems with strong coverage of advanced window functions, cohort retention, and A/B test analysis. For senior roles: 150+ problems plus ability to reason about SQL performance and data modeling. Quality of practice matters more than quantity — redo hard problems until you can solve them cold." }
+        "acceptedAnswer": { "@type": "Answer", "text": "We do not give a number: we have not measured how many questions people need, and a count says little about whether you are ready. Follow the plan instead. Take the readiness test, work your two weakest skills from Easy to Hard until you can solve their questions without hints, practise the set for your company, then sit a timed mock. Take the readiness test again after the mock; a skill it still marks weak is where your next questions go. Redo a question you missed until you can solve it cold." }
       },
       {
         "@type": "Question",
         "name": "Which companies ask the hardest SQL interviews?",
-        "acceptedAnswer": { "@type": "Answer", "text": "By difficulty tier: Hardest — Meta, Stripe, and Databricks (deep window functions, business math precision, or scale-thinking). Hard — Google, Netflix, Amazon (strong fundamentals plus pattern recognition). Medium-hard — Uber, Airbnb, Apple (business judgment weighs as much as SQL technique). Medium — JPMorgan, Shopify, Spotify (standard patterns with domain context). Every company asks fundamentals — the differentiator is how deep they go on window functions and how much business reasoning they expect alongside the SQL." }
+        "acceptedAnswer": { "@type": "Answer", "text": "We do not rank companies by difficulty: nobody publishes comparable data on it, and we have not measured it. What differs between screens is the format (a timed online assessment, a take-home, a live round), the data the questions are written on, and how much business reasoning is expected next to the SQL. Where we hold dated candidate reports of a company's round, its page in the list above says how the round runs and cites them; the other pages say plainly that they do not." }
       },
       {
         "@type": "Question",
         "name": "How long does it take to prepare for a SQL interview?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Depends on starting level. If you've done SQL at work for 1+ years: 2-3 weeks of focused prep (1 hour/day). If you finished a SQL course but haven't used it daily: 4-6 weeks. If you're new to SQL: 8-12 weeks to build foundations plus interview-specific practice. The common mistake is under-practicing window functions — they take longer to internalize than candidates expect." }
+        "acceptedAnswer": { "@type": "Answer", "text": "It depends on where you start, and we have not measured how long it takes people, so we will not give you a number. The readiness test is the way to find out for yourself: the skills it marks weak are the work that is left. If your interview has a date, the day-by-day prep plan lays the stages out one skill a day; if the first questions feel new, start with the lessons in the app and give yourself longer." }
       },
       {
         "@type": "Question",
@@ -136,7 +140,7 @@
     <span class="fd" style="font-size:20px;font-weight:800;">SQL Quest</span>
   </a>
   <div class="nl">
-    <a href="/learn-sql/">Learn SQL</a><a href="#companies">Companies</a><a href="#plan">30-Day Plan</a><a href="#topics">Topics</a><a href="#faq">FAQ</a>
+    <a href="/learn-sql/">Learn SQL</a><a href="#companies">Companies</a><a href="#plan">The Plan</a><a href="#topics">Topics</a><a href="#faq">FAQ</a>
     <a href="/app/?src=sql-interview-prep" class="btn bp" style="font-size:14px;padding:10px 24px;">Start Free →</a>
   </div>
 </div></nav>
@@ -144,16 +148,64 @@
 <!-- ── Hero ──────────────────────────────────────────────────── -->
 <section class="hero"><div class="hbg"></div><div class="ho1"></div><div class="ho2"></div><div class="hgr"></div>
   <div class="sec" style="padding-top:140px;padding-bottom:40px;text-align:center;position:relative;z-index:2;">
-    <div class="hb" style="animation:fadeUp .6s .1s both;"><span class="pd"></span><span style="font-size:13px;font-weight:600;color:#c084fc;">The Complete SQL Interview Prep Guide</span></div>
-    <h1 class="fd" style="font-size:clamp(38px,5vw,62px);font-weight:800;line-height:1.08;margin-bottom:24px;animation:fadeUp .6s .2s both;">SQL Interview<br><span class="gt">Preparation</span></h1>
-    <!-- 2026-09-07: "sql interview preparation" — hero counts: 12 → 22 company tracks, 200+ → 287 challenges -->
-    <p style="font-size:18px;line-height:1.8;color:#94a3b8;margin-bottom:36px;max-width:720px;margin-left:auto;margin-right:auto;animation:fadeUp .6s .3s both;">Everything you need to prepare for a SQL interview at a top tech or finance company. 34 company tracks, 3 topic deep-dives, 3 industry tracks on real public data (banking, real estate, manufacturing), 300+ challenges, AI tutoring. Free. No signup.</p>
+    <div class="hb" style="animation:fadeUp .6s .1s both;"><span class="pd"></span><span style="font-size:13px;font-weight:600;color:#c084fc;">A SQL Interview Prep Guide, in Four Stages</span></div>
+    <h1 class="fd" style="font-size:clamp(38px,5vw,62px);font-weight:800;line-height:1.08;margin-bottom:24px;animation:fadeUp .6s .2s both;">SQL Interview Preparation<br><span class="gt">Course</span></h1>
+    <p style="font-size:18px;line-height:1.8;color:#94a3b8;margin-bottom:36px;max-width:720px;margin-left:auto;margin-right:auto;animation:fadeUp .6s .3s both;">A self-paced course in four stages: measure your SQL skills, work the weakest two, practise the question set for your company, then sit a timed mock. 34 company tracks, 300+ challenges, AI tutoring. No signup.</p>
     <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;animation:fadeUp .6s .4s both;">
       <a href="/app/?src=sql-interview-prep" class="btn bp">Start Practicing Free</a>
       <a href="#companies" class="btn bo">Pick a Company ↓</a>
     </div>
+    <!-- interview-hub-start:start -->
+    <div id="start" data-section="hub-first-screen" style="text-align:left;width:100%;max-width:820px;contain:inline-size;margin:36px auto 0;">
+      <span class="sl" style="color:#c084fc;">Start here</span>
+      <div style="margin-top:12px;">
+        <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">Start with:</strong> <a href="/app/?challenge=107&amp;src=interview-prep-start" data-track="cta_hub_first_question" style="color:#c084fc;font-weight:600;">GROUP BY + HAVING</a> (Medium, free). Measures: Aggregation &amp; Grouping. The step every per-customer or per-month number is built on.</p>
+        <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">Readiness:</strong> <a href="/sql-interview-readiness-test/?src=interview-prep-start" data-track="cta_hub_readiness" style="color:#c084fc;font-weight:600;">the SQL interview readiness test</a>, ten questions, no sign-up, a score on each of the seven skills it covers and the weakest one named.</p>
+        <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">A timed mock:</strong> <a href="/app/?interview=sql-fundamentals-free&amp;src=interview-prep-start" data-track="cta_hub_free_mock" style="color:#c084fc;font-weight:600;">the SQL Fundamentals Assessment</a>, 4 written SQL questions in 25 minutes, free.</p>
+        <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this prep:</strong> all 300+ questions without the stop at 10 free challenge solves, the Hard questions past the previews, and the other eleven mock interviews in full, including the ones for Capital One, Revolut and Stripe (the first three questions of the Metrics &amp; Case Round are free to try).</p>
+      </div>
+    </div>
+    <!-- interview-hub-start:end -->
   </div>
 </section>
+
+<!-- ── The plan (generated: scripts/interview-hub-plan.mjs) ── -->
+<!-- interview-hub-plan:start -->
+<section id="plan" data-section="hub-plan" style="background:linear-gradient(180deg,rgba(124,58,237,.03) 0%,transparent 100%);"><div class="sec" style="padding-top:60px;padding-bottom:60px;">
+  <div style="text-align:center;margin-bottom:40px;">
+    <span class="sl" style="color:#c084fc;">The course, in four stages</span>
+    <h2 class="st fd">A SQL interview preparation plan <span class="gt">you can follow in order</span></h2>
+    <p style="font-size:16px;color:#94a3b8;margin-top:16px;max-width:640px;margin:16px auto 0;">Each stage uses one part of SQL Quest and ends where the next one starts. Do them in order; skip a stage only when the readiness test says you already pass it.</p>
+  </div>
+  <div style="max-width:780px;margin:0 auto;">
+    <div class="step" data-hub-stage="1">
+      <p class="d">Stage 1 — Measure</p>
+      <h3>Take the readiness test</h3>
+      <p>Ten questions in your browser, no sign-up. You get a score on each of the seven skills it covers and the weakest one named, with a link to a question on it. <a href="/sql-interview-readiness-test/?src=interview-prep-plan" data-track="cta_hub_plan_readiness" style="color:#c084fc;font-weight:600;">Take the readiness test</a>.</p>
+    </div>
+    <div class="step" data-hub-stage="2">
+      <p class="d">Stage 2 — Your weakest skills</p>
+      <h3>Work the two lowest skills first</h3>
+      <p>Start on the weakest skill the test named, then the next one. Each topic page lists that skill's questions from Easy to Hard; in the app, the Coach keeps your Skillmap of the nine skills up to date from every solve, so you can see the lowest one move. <a href="/app/?goal=interview&amp;src=interview-prep-plan" data-track="cta_hub_plan_app" style="color:#c084fc;font-weight:600;">Practise in the app</a>.</p>
+      <p style="margin-top:10px;">The nine skills, in the order the learning path teaches them: <a href="/sql-exercises/" style="color:#c084fc;">Querying Basics</a> · <a href="/challenges/aggregation/" style="color:#c084fc;">Aggregation &amp; Grouping</a> · <a href="/challenges/joins/" style="color:#c084fc;">Joins</a> · <a href="/challenges/case-when/" style="color:#c084fc;">Conditional Logic</a> · <a href="/challenges/null-handling/" style="color:#c084fc;">NULL Handling</a> · <a href="/challenges/string-functions/" style="color:#c084fc;">String Functions</a> · <a href="/challenges/date-functions/" style="color:#c084fc;">Date Functions</a> · <a href="/challenges/subqueries/" style="color:#c084fc;">Subqueries &amp; CTEs</a> · <a href="/challenges/window-functions/" style="color:#c084fc;">Window Functions</a>.</p>
+      <p style="margin-top:10px;">Then read the five SQL trap pages. Each is a query that runs, returns a plausible number and is wrong, with the fix beside it: <a href="/sql-not-in-null/" style="color:#c084fc;">SQL NOT IN with NULL</a>, <a href="/sql-join-fan-out/" style="color:#c084fc;">SQL join fan-out</a>, <a href="/sql-between-timestamp/" style="color:#c084fc;">SQL BETWEEN with timestamps</a>, <a href="/sql-average-of-averages/" style="color:#c084fc;">SQL average of averages</a>, <a href="/sql-left-join-where-filter/" style="color:#c084fc;">SQL LEFT JOIN with a WHERE filter</a>.</p>
+    </div>
+    <div class="step" data-hub-stage="3">
+      <p class="d">Stage 3 — Your company</p>
+      <h3>Practise the set for the company you are interviewing with</h3>
+      <p>Pick the company from the 34 pages below. Each page opens the questions tagged for that company in the app. Where we hold dated candidate reports of the round, the page says how it runs and cites them; where we do not, it says so. <a href="#companies" style="color:#c084fc;font-weight:600;">Pick a company</a>.</p>
+    </div>
+    <div class="step" data-hub-stage="4">
+      <p class="d">Stage 4 — Rehearse</p>
+      <h3>Sit a timed mock, then review it</h3>
+      <p>Sit the SQL Fundamentals Assessment as if it were the screen: 4 written SQL questions, 25 minutes, one clock, no other tabs, no hints. It is free. Each wrong answer gets a one-sentence diagnosis; retry those questions, then take the readiness test again and compare. The other eleven mocks, by role and for Capital One, Revolut and Stripe, are Pro, except the first three questions of the Metrics &amp; Case Round, which you can sit free. <a href="/app/?interview=sql-fundamentals-free&amp;src=interview-prep-plan" data-track="cta_hub_plan_mock" style="color:#c084fc;font-weight:600;">Start the free mock</a>.</p>
+    </div>
+    <p style="font-size:15px;color:#94a3b8;line-height:1.7;margin-top:24px;">Interview on a date? The <a href="/sql-interview-prep-plan/" data-track="cta_prep_plan_page" style="color:#c084fc;font-weight:600;">2-week SQL interview prep plan</a> lays the same stages out one skill a day, with an Easy, a Medium and a Hard question for each, and the <a href="/sql-mock-interview/" data-track="cta_mock_page" style="color:#c084fc;font-weight:600;">timed SQL mock interview</a> page compares every mock.</p>
+    <p style="font-size:15px;color:#94a3b8;line-height:1.7;margin-top:12px;">Still deciding what to learn besides SQL? The <a href="/data-analyst-roadmap/" data-track="cta_roadmap_page" style="color:#c084fc;font-weight:600;">data analyst roadmap</a> goes from SQL through a spreadsheet, a BI tool, Python and dbt by role, and ends at one of these company interviews.</p>
+    <div style="text-align:center;margin-top:32px;"><a href="/sql-interview-readiness-test/?src=interview-prep-plan" class="btn bp" data-track="cta_hub_plan_start">Start stage 1: the readiness test →</a></div>
+  </div>
+</div></section>
+<!-- interview-hub-plan:end -->
 
 <!-- ── Company Tracks ────────────────────────────────────────── -->
 <section id="companies"><div class="sec" style="padding-top:40px;">
@@ -220,46 +272,16 @@
   <!-- company-grid:end -->
 </div></section>
 
-<!-- ── 30-Day Plan ───────────────────────────────────────────── -->
-<section id="plan" style="background:linear-gradient(180deg,rgba(124,58,237,.03) 0%,transparent 100%);"><div class="sec">
-  <div style="text-align:center;margin-bottom:48px;">
-    <span class="sl" style="color:#c084fc;">The 30-Day Plan</span>
-    <h2 class="st fd">From zero to interview-ready <span class="gt">in 30 days</span></h2>
-  </div>
-
-  <div style="max-width:780px;margin:0 auto;">
-    <div class="step">
-      <p class="d">Days 1-10 — Foundations</p>
-      <h3>Master the fundamentals</h3>
-      <p>SELECT, WHERE, GROUP BY, HAVING, all JOIN types (INNER, LEFT, RIGHT, FULL, CROSS, SELF), subqueries, CTEs, basic date functions, and NULL handling. Skip nothing. Every advanced pattern builds on these.</p>
-    </div>
-    <div class="step">
-      <p class="d">Days 11-20 — Advanced Patterns</p>
-      <h3>Learn window functions cold</h3>
-      <p>ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, running totals, rolling averages, top-N per group, cohort retention, sessionization. Window functions are where hard SQL questions live — don't under-practice here.</p>
-    </div>
-    <div class="step">
-      <p class="d">Days 21-30 — Company Drills</p>
-      <h3>Pattern-match to the company you're targeting</h3>
-      <!-- 2026-09-07: "sql interview preparation" — 12 → 22 tracks -->
-      <p>Pick your target company from the 34 tracks above and work through their interview patterns. Time-box each problem to 15 minutes. Explain your approach out loud before writing SQL. Redo problems until you can solve them cold without hints.</p>
-    </div>
-    <p style="font-size:15px;color:#94a3b8;line-height:1.7;margin-top:24px;">Interview in two weeks? Use the <a href="/sql-interview-prep-plan/" data-track="cta_prep_plan_page" style="color:#c084fc;font-weight:600;">2-week SQL interview prep plan</a>: one skill a day, real questions from Easy to Hard, then a <a href="/sql-mock-interview/" data-track="cta_mock_page" style="color:#c084fc;font-weight:600;">timed SQL mock interview</a> near the end.</p>
-    <p style="font-size:15px;color:#94a3b8;line-height:1.7;margin-top:12px;">Still deciding what to learn besides SQL? The <a href="/data-analyst-roadmap/" data-track="cta_roadmap_page" style="color:#c084fc;font-weight:600;">data analyst roadmap</a> goes from SQL through a spreadsheet, a BI tool, Python and dbt by role, and ends at one of these company interviews.</p>
-    <div style="text-align:center;margin-top:32px;"><a href="/app/?src=sql-interview-prep" class="btn bp">Start the 30-Day Plan Free →</a></div>
-  </div>
-</div></section>
-
 <!-- ── Topic Deep-Dives ──────────────────────────────────────── -->
 <section id="topics"><div class="sec">
   <div style="text-align:center;margin-bottom:40px;">
     <span class="sl" style="color:#c084fc;">Topic Deep-Dives</span>
     <h2 class="st fd">Weak on a topic? <span class="gt">Target it directly.</span></h2>
-    <p style="font-size:16px;color:#94a3b8;margin-top:16px;max-width:600px;margin:16px auto 0;">If you identify a specific gap, drill the pattern before moving to company-specific prep. These are the three topics candidates fail most often.</p>
+    <p style="font-size:16px;color:#94a3b8;margin-top:16px;max-width:600px;margin:16px auto 0;">If you identify a specific gap, drill the pattern before moving to company-specific prep. These three are worth checking first: the readiness test scores each of them, and in each one a query written slightly wrong still runs and returns the wrong rows.</p>
   </div>
   <div class="cg">
-    <a class="cc" href="/challenges/window-functions/"><p class="t">Window Functions</p><p class="d">ROW_NUMBER, RANK, LAG/LEAD, running totals, top-N per group. The single biggest interview gap for most candidates.</p></a>
-    <a class="cc" href="/challenges/joins/"><p class="t">JOINs</p><p class="d">INNER vs LEFT vs anti-joins vs self-joins. When to use each, and what Google/Meta expect you to know.</p></a>
+    <a class="cc" href="/challenges/window-functions/"><p class="t">Window Functions</p><p class="d">ROW_NUMBER, RANK, LAG/LEAD, running totals, top-N per group: a value per row computed over a group, without collapsing the rows.</p></a>
+    <a class="cc" href="/challenges/joins/"><p class="t">JOINs</p><p class="d">INNER vs LEFT vs anti-joins vs self-joins. When to use each, and what happens to the rows that have no match.</p></a>
     <a class="cc" href="/challenges/cte/"><p class="t">CTEs &amp; Subqueries</p><p class="d">Multi-step CTEs, correlated subqueries, when to break a query into readable chunks vs collapse it.</p></a>
     <a class="cc" href="/blog/faang-sql-interview-guide/"><p class="t">FAANG Interview Guide</p><p class="d">Deep walk-through of the FAANG SQL interview loop: format, expectations, what to study.</p></a>
     <!-- 2026-09-07: companion post to the Capital One card above — the screen's format as candidates report it, with the SQL patterns worked -->
@@ -330,11 +352,12 @@
 window.addEventListener('scroll',()=>{document.getElementById('nav').classList.toggle('s',window.scrollY>50)},{passive:true});
 
 const FAQS=[
-  ['How do I prepare for a SQL interview?','Structured SQL interview prep has three phases. Phase 1 (Days 1-10): Master the fundamentals. SELECT/WHERE/GROUP BY/HAVING, all JOIN types, subqueries, and CTEs. Phase 2 (Days 11-20): Learn advanced patterns. Window functions (ROW_NUMBER, RANK, LAG/LEAD), cohort analysis, sessionization. Phase 3 (Days 21-30): Company-specific drills. Pick the companies you\'re interviewing at and work through their actual interview patterns. Practice daily, time-box each problem, and always explain your approach out loud before writing SQL.'],
-  ['What SQL topics are most important for interviews?','In the order we would study them: GROUP BY and conditional aggregates; JOINs, including self-joins and anti-joins; window functions such as LAG/LEAD and ROW_NUMBER; CTEs and correlated subqueries; date/time functions and NULL handling. Nobody publishes how often each is asked, and we have not measured it. Window functions are the newest idea on the list for most people, so start them early.'],
-  ['How many SQL questions should I practice before an interview?','For entry-level Data Analyst: 60-80 problems covering all fundamentals plus basic window functions. For Data Scientist or mid-level Analyst: 100+ problems with strong coverage of advanced window functions, cohort retention, and A/B test analysis. For senior roles: 150+ problems plus ability to reason about SQL performance and data modeling. Quality of practice matters more than quantity — redo hard problems until you can solve them cold.'],
-  ['Which companies ask the hardest SQL interviews?','By difficulty tier: Hardest — Meta, Stripe, and Databricks (deep window functions, business math precision, or scale-thinking). Hard — Google, Netflix, Amazon (strong fundamentals plus pattern recognition). Medium-hard — Uber, Airbnb, Apple (business judgment weighs as much as SQL technique). Medium — JPMorgan, Shopify, Spotify (standard patterns with domain context). Every company asks fundamentals — the differentiator is how deep they go on window functions and how much business reasoning they expect alongside the SQL.'],
-  ['How long does it take to prepare for a SQL interview?','Depends on starting level. If you\'ve done SQL at work for 1+ years: 2-3 weeks of focused prep (1 hour/day). If you finished a SQL course but haven\'t used it daily: 4-6 weeks. If you\'re new to SQL: 8-12 weeks to build foundations plus interview-specific practice. The common mistake is under-practicing window functions — they take longer to internalize than candidates expect.'],
+  ['How do I prepare for a SQL interview?','In four stages, in order. Measure first: the readiness test scores you per skill and names the weakest. Then work your two weakest skills, Easy to Hard, and read the SQL trap pages. Then practise the question set for the company you are interviewing with. Last, sit a timed mock as if it were the screen and review every wrong answer. Time-box each problem and say your approach out loud before you write SQL.'],
+  ['Is this a SQL interview preparation course?','It is a self-paced course in the sense of a structured plan you follow in order: the four stages on this page, each one using a part of SQL Quest (the readiness test, the Skillmap and the Coach, the company question sets, the timed mocks). It is not a video course and has no lectures or certificate. The app has short lessons for the basics; the rest is practice on questions checked against the expected rows, with an AI tutor for hints.'],
+  ['What SQL topics are most important for interviews?','In the order we would study them: GROUP BY and conditional aggregates; JOINs, including self-joins and anti-joins; window functions such as LAG/LEAD and ROW_NUMBER; CTEs and correlated subqueries; date/time functions and NULL handling. Nobody publishes how often each is asked, and we have not measured it. If window functions are new to you, start them early.'],
+  ['How many SQL questions should I practice before an interview?','We do not give a number: we have not measured how many questions people need, and a count says little about whether you are ready. Follow the plan instead. Take the readiness test, work your two weakest skills from Easy to Hard until you can solve their questions without hints, practise the set for your company, then sit a timed mock. Take the readiness test again after the mock; a skill it still marks weak is where your next questions go. Redo a question you missed until you can solve it cold.'],
+  ['Which companies ask the hardest SQL interviews?','We do not rank companies by difficulty: nobody publishes comparable data on it, and we have not measured it. What differs between screens is the format (a timed online assessment, a take-home, a live round), the data the questions are written on, and how much business reasoning is expected next to the SQL. Where we hold dated candidate reports of a company\'s round, its page in the list above says how the round runs and cites them; the other pages say plainly that they do not.'],
+  ['How long does it take to prepare for a SQL interview?','It depends on where you start, and we have not measured how long it takes people, so we will not give you a number. The readiness test is the way to find out for yourself: the skills it marks weak are the work that is left. If your interview has a date, the day-by-day prep plan lays the stages out one skill a day; if the first questions feel new, start with the lessons in the app and give yourself longer.'],
   // 2026-09-07: "sql interview preparation" — answer 6 mirrors the FAQPage JSON-LD above (32/20/20 = 72); keep both in sync
   ['Can I practice SQL on industry data instead of generic ecommerce or movies?','Yes. SQL Quest ships three industry tracks, 121 industry challenges, built on real public datasets and three synthetic ledgers. Banking & Finance: 57 challenges — 27 on FDIC BankFind data covering 200 US banks (JPMorgan, BoA, Citi, Wells Fargo): Tier1 capital, NPL ratio, branch geography, fraud-detection outliers; plus 30 on a synthetic card-transactions ledger (velocity rules, impossible travel, chargeback chains, and the card-analytics patterns a Capital One-style analyst screen asks — monthly spend per account, signup cohorts, rolling 30-day windows). Real Estate: 20 challenges on NYC OpenData (PLUTO building footprints, ACRIS deeds, DOB construction permits). Manufacturing: 20 challenges on UCI AI4I 2020 predictive maintenance dataset — the industry-standard ML benchmark used by Siemens, GE Digital, Honeywell. Each track has its own landing (/finans-sql/, /gayrimenkul-sql/, /uretim-sql/) and you can filter the app via /app.html?sector=finance (or gayrimenkul, uretim). Skillmap is unified across tracks — solving banking challenges still raises your Window Functions level for FAANG prep.']
 ];

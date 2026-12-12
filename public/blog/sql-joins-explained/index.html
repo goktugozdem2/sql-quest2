@@ -79,8 +79,8 @@
     .related h4{font-size:13px;font-weight:700;color:#8b98ab;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
     .related ul{margin-bottom:0;padding-left:20px}.related li{font-size:14px;line-height:1.8}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <!-- Microsoft Clarity behavioral analytics. Project wovalt3jwh.
        Password/email inputs auto-masked. Privacy policy: /privacy.html -->
@@ -196,7 +196,7 @@
 
   <p>The output looks identical to INNER JOIN for matched rows. The difference appears for passengers without a ticket: they still show up, with <code>embarked_port</code> as <code>NULL</code>.</p>
 
-  <table>
+  <div class="tbl-scroll"><table>
     <thead><tr><th>name</th><th>class</th><th>embarked_port</th></tr></thead>
     <tbody>
       <tr><td>Cardeza, Mr</td><td>1st</td><td>S</td></tr>
@@ -204,7 +204,7 @@
       <tr><td>Baxter, Mrs</td><td>1st</td><td><span style="color:#8b98ab">NULL</span></td></tr>
       <tr><td>...</td><td>...</td><td>...</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <p>Use LEFT JOIN whenever you want a complete list of left-side records and any matching right-side data. Common cases: every customer with their order count (some customers have zero orders), every employee with their manager's name (the CEO has no manager), every product with its first-purchase date (some products never sold).</p>
 
