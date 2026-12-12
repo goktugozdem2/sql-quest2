@@ -1,0 +1,76 @@
+# The weekly challenge page, kept current (2026-12-13).
+#
+# /weekly/ is date-stamped: `npm run build:weekly` writes the current week and
+# the archive. It left the main build on 11-22 so that a rebuild stays
+# deterministic, and from then on it was run by hand — and was not: the page
+# sat at W46 for four weeks, and a list maintainer declined SQL Quest partly
+# because "the weekly page does not demonstrate the stated cadence".
+#
+# Mondays 05:10 UTC: rebuild the weekly pages, run the tests, commit only the
+# weekly files and the sitemap manifest to main, and ask deploy-prod to run
+# (a push made with the workflow's own token starts no other workflow; the
+# deploy's own 6-hourly schedule is the fallback).
+#
+# A failure opens or comments on an issue labelled `weekly-page`; nothing is
+# pushed when the tests fail.
+name: Weekly challenge page
+
+on:
+  schedule:
+    - cron: '10 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+  issues: write
+
+concurrency:
+  group: weekly-challenge
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Rebuild the weekly pages
+        run: npm run build:weekly
+      - name: Test
+        run: npm run test:run
+      - name: Commit the weekly files only
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/weekly.html public/weekly public/sitemap.xml public/llms.txt src/data/sitemap-lastmod.json
+          if git diff --cached --quiet; then
+            echo "Nothing changed: the weekly pages are already current."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git commit -m "chore(weekly): the weekly challenge page, week of $(date -u +%G-W%V)"
+          git push origin HEAD:main
+          echo "pushed=true" >> "$GITHUB_OUTPUT"
+      - name: Ask for a deploy
+        if: steps.commit.outputs.pushed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-prod.yml --ref main
+      - name: Report a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          n=$(gh issue list --label weekly-page --state open --json number --jq '.[0].number // empty')
+          body="The weekly challenge page was not refreshed. Run: $RUN_URL"
+          if [ -n "$n" ]; then gh issue comment "$n" --body "$body"; else gh issue create --title "Weekly challenge page: refresh failed" --label weekly-page --body "$body" || gh issue create --title "Weekly challenge page: refresh failed" --body "$body"; fi
