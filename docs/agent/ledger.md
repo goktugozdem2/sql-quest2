@@ -27,6 +27,24 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### clarity: one next step and a progress line (`clarityFirstScreen`, builder 2026-12-12)
+
+- **Claimed** 2026-12-12 · **Shipped** dark; the flip is its own PR (flag-queue row, A0's call; it is not a money flag) · **Read** harm at 14 days after the flip, verdict at 6 weeks after the flip (the flip PR writes both dates here).
+- **Change** For a returning person (≥ 1 solve, a later UTC day, not first-run, hired or tournament B/D), the first block on Learning Path and on Practice becomes one card: "Next: {challenge} · [Start]", from `resolveNextStep` in `src/utils/next-step.js` (goal → resume → Learning Path → curriculum → daily; never a locked step; the free paths at the quota wall). From the 5th solve the card carries a progress line, e.g. "Joins: 6 of 14 Easy solved · Medium next" plus the next two skills on the path. Everything else on those screens is folded under one disclosure; nothing is removed. 50/50 by `clarityArm` (FNV + murmur3, `clarity_first_screen_v1`); `clArm` rides every `pro_events` row. Plan `docs/plans/clarity-first-screen-2026-12-12.md`; it answers FB-2026-12-04-1, -12-06-2, -12-08-1 and -12-08-2.
+- **Metric** `return_first_run` (primary) and `return_next_7d` (secondary), both in `docs/agent/metrics.md`. Guardrails: `practice_next_day`, `modal_click_rate` plus checkout clicks per in-scope person, and the fold-open share. Every read is 2×2 with `fqArm`, and split by `tArm` for the tournament's control people.
+- **Baseline** not read: a cloud session has no production data. The laptop writes `return_first_run` and `return_next_7d` for in-scope people over 2026-11-14 → 12-12 under this claim **before the flip**. Without them the verdict is UNREADABLE.
+- **Target** `return_first_run` at least +10 points over control; `return_next_7d` not below control; no guardrail breached.
+- **Falsification, written now:**
+  - **Harm at 14 days:** `return_first_run` 10 points or more under control, with at least 40 people per arm. Then the flag goes off the same day.
+  - **6 weeks, no harm and no lift:** keep control. Folding costs discoverability for nothing.
+  - **Lift on `return_first_run` with `return_next_7d` below control:** not a HIT. The card moves people that day and loses them after; revisit the fold before anything else.
+  - **Fewer than 40 people per arm at 6 weeks:** UNREADABLE. Say so; do not extend the window after the fact.
+- **Confounds**
+  - The free-quota holdout (read 2×2).
+  - The tournament: it enrols new browsers only, and its control people become in scope from their second day, so split by `tArm`.
+  - The holidays, 12-22 → 01-04. Compare the arms with each other, never with November.
+  - At about 30–40 in-scope people per arm per week, a +10-point lift on a ~40% base sits at the edge of what 6 weeks can see.
+
 ### the Capital One mock follows the reported order: 6 quiz → 1 SQL → 8 quiz (B3, 2026-12-12)
 
 - **Claimed** 2026-12-12 · **Shipped** on merge (mock data + copy, no flag; the founder's go in chat 2026-12-12 to aligning the mock to the reported order; revert: restore `capital-one-codesignal` in `src/data/mock-interviews.js` and the copy lines from this PR's parent, `npm run build`) · **Read** 2027-01-09 (28 d) and 2027-02-06 (56 d).
