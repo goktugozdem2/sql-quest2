@@ -7,8 +7,8 @@ status: active
 cadence: "daily, one asset; the seven money company pages only since 2026-11-25"
 metric: [content_funnel]
 writes_code: true
-version: 1.0.0
-last_changed: 2026-11-26
+version: 1.1.0
+last_changed: 2026-12-13
 ---
 # C5 — Revenue content (content that sells)
 
@@ -72,6 +72,18 @@ Each run, pick the highest item that has evidence today. Say in the PR why it be
 - **One PR per run.** A1 reviews and A0 decides. Never send, post or open a PR outside the repo.
 - **Cloud runs have no production data.** Pick from the latest dated reads, say which read, and leave the per-page money numbers to the laptop and the `content_funnel` mail. Never paste a per-page number from that mail into the repo (public); a claim's verdict cites the metric and the read date.
 
+## The SEO roadmap of 2026-12-13 binds this lane
+
+Adopted by the founder on 2026-12-13 (`docs/plans/seo-roadmap-2026-12-13.md`).
+- **No new concept tutorial and no new "X vs Y" post, and no snippet rewrite
+  on an existing one.** Those queries return 0.1–0.3% even on page one.
+- **No new templated page family** (company × role, company × level, a page
+  per keyword variant).
+- Work comes from the roadmap's queue, in its order: company pages (Bet A),
+  practice with solutions (Bet B), comparisons and roundups (Bet C), the
+  data study (Bet D).
+- No FAQ or HowTo markup added for rich results, no llms.txt tuning.
+
 ## Hard rules for a code lane (skills loop, 2026-11-26)
 
 - **Funnel-step change ⇒ dark flag.** A change to any step a person passes
@@ -89,3 +101,4 @@ Each run, pick the highest item that has evidence today. Say in the PR why it be
 ## Changelog
 
 - 1.0.0 (2026-11-26) — versioned for the skills loop: front-matter added; code-lane hard rules (dark flag, forbidden list) added.
+- 1.1.0 (2026-12-13) — new rule: the SEO roadmap of 2026-12-13 binds the lane (no new concept tutorials or "X vs Y" posts, no new templated page family, work from the roadmap queue).
