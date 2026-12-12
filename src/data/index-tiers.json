@@ -222,6 +222,24 @@
       }
     },
     {
+      "path": "/tesla-sql-interview/",
+      "tier": 2,
+      "added": "2026-12-12",
+      "source": "C5/C1 agent/tesla-apple-first-screen: first screen, title and description",
+      "gate": {
+        "liveMarker": "picked for manufacturing and telemetry SQL, not questions Tesla has asked."
+      }
+    },
+    {
+      "path": "/apple-sql-interview/",
+      "tier": 2,
+      "added": "2026-12-12",
+      "source": "C5/C1 agent/tesla-apple-first-screen: first screen, one sourced row, title and description",
+      "gate": {
+        "liveMarker": "the same BETWEEN on a timestamp, on a week of logins"
+      }
+    },
+    {
       "path": "/best-sql-practice-sites/",
       "tier": 2,
       "added": "2026-12-12",
