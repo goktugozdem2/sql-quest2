@@ -27,10 +27,10 @@ import {
   hubFacts, hubFirstQuestion, startBlock, planBlock, START_MARKERS, PLAN_MARKERS, START_SRC, PLAN_SRC,
 } from '../scripts/interview-hub-plan.mjs';
 import { loadPlanContext, planEligible } from '../scripts/build-prep-plan-page.mjs';
-import { makeChallengeComparator, isFreePreview } from '../src/utils/challenge-order.js';
-import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
 import { QUESTIONS as READINESS_QUESTIONS } from '../src/data/readiness-questions.js';
 import { FREE_MOCK_ID } from '../src/utils/free-tier-boundary.js';
+import { loadMocks } from '../scripts/build-mock-interview-page.mjs';
+import { canStartMock, freePreviewCount } from '../src/utils/case-round.js';
 
 const read = rel => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8');
 const exists = rel => fs.existsSync(new URL(`../${rel}`, import.meta.url));
@@ -93,15 +93,20 @@ describe('"Start with" is a free Medium, first in curriculum order', () => {
     expect(c.difficulty).toBe('Medium');
     expect(planEligible(c, cx)).toBe(true); // not a sector track, not a signed company set, no DML
     expect(c.type).not.toBe('debug');
-    expect(isFreePreview(c) || c.difficulty !== 'Hard').toBe(true);
     expect(text(start)).toContain(`${c.title} (Medium, free)`);
   });
 
-  it('is the first Medium in curriculum order, and not the first Medium by raw id', () => {
-    const mediums = cx.bank.filter(x => x.difficulty === 'Medium' && x.type !== 'debug' && planEligible(x, cx));
-    const curriculum = mediums.slice().sort(makeChallengeComparator(SQL_ROADMAP_CHALLENGE_ORDER))[0];
-    expect(id).toBe(curriculum.id);
-    expect(hubFirstQuestion(cx).id).toBe(curriculum.id);
+  // Pinned by hand, not recomputed with the generator's own comparator (that
+  // would pass whatever the generator does). 107 is the first general Medium
+  // of the learning path on the live bank of 2026-12-12 (CLAUDE.md: "post-Medium
+  // #1 → #107"). If the roadmap or the bank moves it, re-derive by hand and
+  // update this number in the same commit.
+  const EXPECTED_FIRST = 107;
+
+  it('is the curriculum\'s first general Medium (107), never challenge 1 or the first Medium by raw id', () => {
+    expect(id).toBe(EXPECTED_FIRST);
+    expect(hubFirstQuestion(cx).id).toBe(EXPECTED_FIRST);
+    expect(id, 'challenge 1 is the raw-array trap').not.toBe(1);
     const raw = cx.bank.find(x => x.difficulty === 'Medium');
     expect(id, 'raw bank order picked the Start-with question').not.toBe(raw.id);
   });
@@ -118,6 +123,27 @@ describe('every link into the app carries its door', () => {
       for (const h of [...app, ...readiness]) expect(h, h).toMatch(new RegExp(`[?&](?:amp;)?src=${src}(?:&|$)`));
     });
   }
+
+  // #686 review: a paid mock a free person can start (canStartMock — its
+  // first freeQuestionCount questions) must never be called Pro whole, and a
+  // mock nobody free can start must never be offered as free.
+  it('the Pro wording follows canStartMock: every startable paid mock is named as free to try, no other', () => {
+    const NUM = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six' };
+    const mocks = loadMocks();
+    const startable = mocks.filter(m => !m.isFree && canStartMock(m, false));
+    for (const block of [start, plan]) {
+      const t = text(block);
+      for (const m of startable) {
+        const n = freePreviewCount(m);
+        expect(t, m.id).toContain(`the first ${n === 1 ? 'question' : `${NUM[n] || n} questions`} of the ${m.title}`);
+      }
+      for (const m of mocks.filter(x => !canStartMock(x, false))) {
+        expect(t, `${m.id} offered as free`).not.toMatch(new RegExp(`of the ${m.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+      }
+    }
+    expect(text(start)).toMatch(startable.length ? /free to try/ : /mock interviews in full, including the ones for [^.(]*\./);
+    expect(text(plan)).toMatch(startable.length ? /are Pro, except .* which you can sit free\./ : /are Pro\./);
+  });
 
   it('the free mock is the one free mock', () => {
     expect(facts.freeMock.id).toBe(FREE_MOCK_ID);

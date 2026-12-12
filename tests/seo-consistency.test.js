@@ -60,9 +60,39 @@ const FREQUENCY = [
   // claim a failure rate nobody measured.
   /\b(?:candidates|applicants|people)\s+(?:fail|miss|struggle with|get wrong)\s+(?:\w+\s+){0,2}most\b/i,
   /\bfor most candidates\b/i,
+  // #686 review: the other word order ("most candidates forget termination",
+  // "ahead of most candidates") and "for most people" — the same unmeasured
+  // rate. Our own view is written as ours ("our view is", "if X is new to you").
+  /\bmost candidates\b/i,
+  /\bfor most people\b/i,
 ];
 
+export function findFrequencyClaims(text) {
+  return FREQUENCY.flatMap(re => {
+    const m = text.match(re);
+    return m ? [text.slice(Math.max(0, m.index - 40), m.index + m[0].length + 20)] : [];
+  });
+}
+
 describe('no unsourced interview-frequency claims', () => {
+  it('fixture: the shapes added 2026-12-12 fail, plain wording passes', () => {
+    for (const bad of [
+      'These are the three topics candidates fail most often.',
+      'The single biggest interview gap for most candidates.',
+      'Interviewers grade whether you can name all three — most candidates forget termination.',
+      'most candidates write the anchor, fumble the step\'s join direction',
+      'Most candidates we talk to find that a strong portfolio carries more weight.',
+      'practicing one well-designed example puts you ahead of most candidates.',
+      'Window functions are the newest idea on the list for most people, so start them early.',
+    ]) expect(findFrequencyClaims(bad), bad).not.toEqual([]);
+    for (const good of [
+      'These three are worth checking first: the readiness test scores each of them.',
+      'If window functions are new to you, start them early.',
+      'Our view is that a strong portfolio carries more weight than any certificate.',
+      'Name all three: a query that has no stop never ends.',
+    ]) expect(findFrequencyClaims(good), good).toEqual([]);
+  });
+
   it('in any page — body, meta or JSON-LD', () => {
     const hits = [];
     for (const f of pages) {
@@ -134,8 +164,9 @@ export const COMPANY_CLAIMS = [
   // you to know" — company-interview claims with no dated source.
   new RegExp(`\\b(?:Hardest|Hard|Medium(?:-hard)?|Easiest)\\s*[—–:-]\\s*${CO_LIST}`),
   new RegExp(`\\bwhat\\s+${CO}(?:\\s*/\\s*${CO})*\\s+expects?\\b`, 'i'),
-  new RegExp(`\\b${CO}(?:['’]s)?\\s+interview\\s+staple\\b`, 'i'),
-  new RegExp(`\\b${CO}\\s+mülakatlarının\\s+(?:demirbaşı|vazgeçilmezi)`, 'i'),
+  new RegExp(`\\b${CO}(?:['’]s)?\\s+(?:\\w+\\s+)?interview\\s+(?:staple|test|favou?rite)\\b`, 'i'),
+  new RegExp(`\\b${CO}\\s+(?:\\w+\\s+)?mülakatlarının\\s+(?:demirbaşı|vazgeçilmezi|temel testi)`, 'i'),
+  new RegExp(`\\bquestions\\s+at\\s+${CO_LIST}(?:\\s+and\\s+the\\s+AI\\s+labs)?\\s+are\\b`, 'i'),
 ];
 
 export function findCompanyClaims(text) {
@@ -180,6 +211,9 @@ describe('no unsourced company-interview claims', () => {
       'Derived tables are a Google interview staple — they test whether you can decompose a problem',
       "Derived table'lar Google mülakatlarının demirbaşıdır",
       'FIRST_VALUE/LAST_VALUE Amazon mülakatlarının vazgeçilmezidir çünkü',
+      'The correlated-subquery pattern here is a core Google analyst interview test',
+      'Buradaki correlated-subquery deseni Google analyst mülakatlarının temel testidir',
+      '"traverse the org chart" questions at Amazon, Stripe and the AI labs are exactly this skeleton.',
     ]) expect(findCompanyClaims(bad), bad).not.toEqual([]);
     for (const good of [
       'Does this page know what SQL questions Airbnb asks? No, and it does not claim to.',

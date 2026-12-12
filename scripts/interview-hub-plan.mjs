@@ -1,8 +1,8 @@
 // The interview hub's first screen and its four-stage plan (C1/C5, 2026-12-12).
 //
-// Why: /sql-interview-prep/ converts better than any other door we read (90
-// days to 2026-12-12, orchestrator's laptop read of pro_events: 2 of 47
-// arrivals started a trial or paid), but it ranks 19–42 for its own intent:
+// Why: /sql-interview-prep/ converts better than the doors it was compared
+// with (the laptop's content_funnel read to 2026-12-12; per-page numbers go
+// only by mail, never into the repo), but it ranks 19–42 for its own intent:
 // "sql interview preparation course" (position 19.6), "… resources" (41),
 // "sql interview prep guide" (24.6). A searcher who types "course" wants a
 // structured plan, and the page opened on a company grid with a "30-day plan"
@@ -34,7 +34,8 @@
 // Do not hand-edit those blocks.
 
 import { loadPlanContext, planEligible, skillOrder } from './build-prep-plan-page.mjs';
-import { mockRows, pageFacts } from './build-mock-interview-page.mjs';
+import { mockRows, pageFacts, loadMocks } from './build-mock-interview-page.mjs';
+import { canStartMock, freePreviewCount } from '../src/utils/case-round.js';
 import { COMPANIES } from './build-company-crosslinks.mjs';
 import { makeChallengeComparator } from '../src/utils/challenge-order.js';
 import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
@@ -72,6 +73,11 @@ export function hubFacts(cx = loadPlanContext()) {
   const first = hubFirstQuestion(cx);
   if (!first) throw new Error('[interview-hub-plan] no free Medium in the general bank');
   const mocks = pageFacts(mockRows());
+  // A paid mock a free person can still start (canStartMock): its first
+  // questions are free (freePreviewCount). Never call those "Pro" whole.
+  const previews = loadMocks()
+    .filter(m => !m.isFree && canStartMock(m, false))
+    .map(m => ({ id: m.id, title: m.title, free: freePreviewCount(m) }));
   return {
     first,
     firstSlug: cx.slugs.get(first.id),
@@ -83,6 +89,7 @@ export function hubFacts(cx = loadPlanContext()) {
     skillOrder: skillOrder(),
     freeMock: mocks.free,
     proMocks: mocks.proCount,
+    previews,
     mockCompanies: mocks.companies,
     traps: SQL_PATTERNS.map(p => ({ slug: p.slug, h1: p.h1 })),
     companies: Object.keys(COMPANIES).length,
@@ -92,6 +99,13 @@ export function hubFacts(cx = loadPlanContext()) {
 const link = (href, text, track) => `<a href="${href}"${track ? ` data-track="${track}"` : ''} style="color:#c084fc;font-weight:600;">${text}</a>`;
 const appHref = (query, src) => `/app/?${query ? `${query}&amp;` : ''}src=${src}`;
 const readinessHref = src => `/sql-interview-readiness-test/?src=${src}`;
+
+/** "the first 3 questions of the Metrics & Case Round" (and …), or '' when no paid mock has a free preview. */
+export function previewPhrase(previews) {
+  const one = p => `the first ${p.free === 1 ? 'question' : `${word(p.free)} questions`} of the ${esc(p.title)}`;
+  const xs = previews.map(one);
+  return xs.length <= 2 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
+}
 
 /** The first screen, inside the hero after the CTA row. */
 export function startBlock(f) {
@@ -104,7 +118,7 @@ export function startBlock(f) {
         <p style="${row}"><strong style="color:#e2e8f0;">Start with:</strong> ${link(appHref(`challenge=${f.first.id}`, START_SRC), esc(f.first.title), 'cta_hub_first_question')} (${esc(f.first.difficulty)}, free). Measures: ${esc(f.measures.join(', '))}. The step every per-customer or per-month number is built on.</p>
         <p style="${row}"><strong style="color:#e2e8f0;">Readiness:</strong> ${link(readinessHref(START_SRC), 'the SQL interview readiness test', 'cta_hub_readiness')}, ${word(f.readinessCount)} questions, no sign-up, a score on each of the ${word(f.readinessSkills)} skills it covers and the weakest one named.</p>
         <p style="${row}"><strong style="color:#e2e8f0;">A timed mock:</strong> ${link(appHref(`interview=${encodeURIComponent(m.id)}`, START_SRC), `the ${esc(m.title)}`, 'cta_hub_free_mock')}, ${m.questionsCount} written SQL questions in ${m.minutes} minutes, free.</p>
-        <p style="${row}border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this prep:</strong> all ${esc(f.bank)} questions without the stop at ${esc(freeSolvesLabel())}, the Hard questions past the free previews, and the other ${word(f.proMocks)} mock interviews, including the ones for ${esc(f.mockCompanies)}.</p>
+        <p style="${row}border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this prep:</strong> all ${esc(f.bank)} questions without the stop at ${esc(freeSolvesLabel())}, the Hard questions past the previews, and the other ${word(f.proMocks)} mock interviews in full, including the ones for ${esc(f.mockCompanies)}${f.previews.length ? ` (${previewPhrase(f.previews)} ${f.previews.length === 1 && f.previews[0].free === 1 ? 'is' : 'are'} free to try)` : ''}.</p>
       </div>
     </div>
     ${START_MARKERS[1]}`;
@@ -130,7 +144,7 @@ export function planBlock(f) {
   </div>
   <div style="max-width:780px;margin:0 auto;">${stage(1, 'Measure', 'Take the readiness test', `<p>${cap(word(f.readinessCount))} questions in your browser, no sign-up. You get a score on each of the ${word(f.readinessSkills)} skills it covers and the weakest one named, with a link to a question on it. ${link(readinessHref(PLAN_SRC), 'Take the readiness test', 'cta_hub_plan_readiness')}.</p>`)}${stage(2, 'Your weakest skills', 'Work the two lowest skills first', `<p>Start on the weakest skill the test named, then the next one. Each topic page lists that skill's questions from Easy to Hard; in the app, the Coach keeps your Skillmap of the ${word(f.skills)} skills up to date from every solve, so you can see the lowest one move. ${link(appHref('goal=interview', PLAN_SRC), 'Practise in the app', 'cta_hub_plan_app')}.</p>
       <p style="margin-top:10px;">The ${word(f.skills)} skills, in the order the learning path teaches them: ${skillLinks}.</p>
-      <p style="margin-top:10px;">Then read the ${word(f.traps.length)} SQL trap pages. Each is a query that runs, returns a plausible number and is wrong, with the fix beside it: ${trapLinks}.</p>`)}${stage(3, 'Your company', 'Practise the set for the company you are interviewing with', `<p>Pick the company from the ${f.companies} pages below. Each page opens the questions tagged for that company in the app. Where we hold dated candidate reports of the round, the page says how it runs and cites them; where we do not, it says so. ${link('#companies', 'Pick a company')}.</p>`)}${stage(4, 'Rehearse', 'Sit a timed mock, then review it', `<p>Sit the ${esc(m.title)} as if it were the screen: ${m.questionsCount} written SQL questions, ${m.minutes} minutes, one clock, no other tabs, no hints. It is free. Each wrong answer gets a one-sentence diagnosis; retry those questions, then take the readiness test again and compare. The other ${word(f.proMocks)} mocks, by role and for ${esc(f.mockCompanies)}, are Pro. ${link(appHref(`interview=${encodeURIComponent(m.id)}`, PLAN_SRC), 'Start the free mock', 'cta_hub_plan_mock')}.</p>`)}
+      <p style="margin-top:10px;">Then read the ${word(f.traps.length)} SQL trap pages. Each is a query that runs, returns a plausible number and is wrong, with the fix beside it: ${trapLinks}.</p>`)}${stage(3, 'Your company', 'Practise the set for the company you are interviewing with', `<p>Pick the company from the ${f.companies} pages below. Each page opens the questions tagged for that company in the app. Where we hold dated candidate reports of the round, the page says how it runs and cites them; where we do not, it says so. ${link('#companies', 'Pick a company')}.</p>`)}${stage(4, 'Rehearse', 'Sit a timed mock, then review it', `<p>Sit the ${esc(m.title)} as if it were the screen: ${m.questionsCount} written SQL questions, ${m.minutes} minutes, one clock, no other tabs, no hints. It is free. Each wrong answer gets a one-sentence diagnosis; retry those questions, then take the readiness test again and compare. The other ${word(f.proMocks)} mocks, by role and for ${esc(f.mockCompanies)}, are Pro${f.previews.length ? `, except ${previewPhrase(f.previews)}, which you can sit free` : ''}. ${link(appHref(`interview=${encodeURIComponent(m.id)}`, PLAN_SRC), 'Start the free mock', 'cta_hub_plan_mock')}.</p>`)}
     <p style="font-size:15px;color:#94a3b8;line-height:1.7;margin-top:24px;">Interview on a date? The <a href="/sql-interview-prep-plan/" data-track="cta_prep_plan_page" style="color:#c084fc;font-weight:600;">2-week SQL interview prep plan</a> lays the same stages out one skill a day, with an Easy, a Medium and a Hard question for each, and the <a href="/sql-mock-interview/" data-track="cta_mock_page" style="color:#c084fc;font-weight:600;">timed SQL mock interview</a> page compares every mock.</p>
     <p style="font-size:15px;color:#94a3b8;line-height:1.7;margin-top:12px;">Still deciding what to learn besides SQL? The <a href="/data-analyst-roadmap/" data-track="cta_roadmap_page" style="color:#c084fc;font-weight:600;">data analyst roadmap</a> goes from SQL through a spreadsheet, a BI tool, Python and dbt by role, and ends at one of these company interviews.</p>
     <div style="text-align:center;margin-top:32px;"><a href="${readinessHref(PLAN_SRC)}" class="btn bp" data-track="cta_hub_plan_start">Start stage 1: the readiness test →</a></div>

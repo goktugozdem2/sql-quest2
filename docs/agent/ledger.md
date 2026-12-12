@@ -8605,24 +8605,27 @@ that needs its own path — the current rule is written down in the handler.
   data. App links carry `src=interview-prep-start` (first screen) and
   `src=interview-prep-plan` (plan); the hero button keeps
   `src=sql-interview-prep`. Guard: `tests/interview-hub-plan.test.js`.
-- **Why.** The page is the best-converting door we read and ranks poorly for
+- **Why.** The page converts better than the doors it was compared with in
+  the laptop's read (numbers in the content_funnel mail) and ranks poorly for
   its own intent; a "course" searcher wants a structured plan, and the page
   opened on a grid.
 - **Metric** `gsc_page_clicks` (metrics.md) for `/sql-interview-prep/`,
   query slice for the five queries below and the page slice; secondary
   `content_funnel` for page `sql-interview-prep` (trials + purchases per
   landing person).
-- **Baseline** (orchestrator's laptop read of `gsc_daily` and `pro_events`,
-  90 days to 2026-12-12): "sql interview preparation course" position 19.6,
-  63 impressions, 0 clicks; "sql interview prep guide" 24.6; "learn and
-  excel sql interview prep" 23; "sql interview preparation resources" 41;
-  "sql interview preparation and mastery" 42. Conversion: 47 people arrived
-  through the page, 2 started a trial or paid (≈4%), against
-  `/sql-exercises/` 3 of 1,438 and the homepage 3 of 492.
+- **Baseline** (orchestrator's laptop read of `gsc_daily`, 90 days to
+  2026-12-12): "sql interview preparation course" position 19.6, 63
+  impressions, 0 clicks; "sql interview prep guide" 24.6; "learn and excel
+  sql interview prep" 23; "sql interview preparation resources" 41; "sql
+  interview preparation and mastery" 42. Conversion: the page's 90-day
+  `content_funnel` row to 2026-12-12, read by the laptop — per-page numbers
+  never go in the repo; the content_funnel mail holds the baseline. Without
+  it written to the laptop's read before 2027-01-09 the conversion half of
+  the verdict is UNREADABLE.
 - **Target** at 2027-01-23 (window ending 2027-01-20): "sql interview
   preparation course" at position ≤ 10; the page's clicks above zero for the
-  course/guide queries; `content_funnel` for the page not below 2 trials or
-  purchases per 47 landing people (≈4%) at a comparable n.
+  course/guide queries; `content_funnel` for the page not below its
+  baseline rate (in the mail) at a comparable n.
 - **Falsification, written now:** "sql interview preparation course" still
   within 3 positions of 19.6 at ≥ 40 impressions → the copy does not move
   rank on its own; the next lever is links into the hub (C1), not more copy.
@@ -8642,6 +8645,16 @@ that needs its own path — the current rule is written down in the handler.
   first run they also found two challenge descriptions (derived tables "a
   Google interview staple … what Google expects of L5+", FIRST_VALUE "an
   Amazon interview staple", both languages), rewritten here.
+- **After the independent review (REVISE, same day):** per-page conversion
+  numbers removed from this entry (they go only by mail). The plan's mock
+  line follows `canStartMock`: the Metrics & Case Round's free first
+  questions are named, never called Pro whole. The Pro line says "the Hard
+  questions past the previews". llms.txt's readiness lines say seven skills,
+  not nine. seo-consistency now also catches "most candidates …" in either
+  word order and "for most people"; its live hits (recursive CTE post,
+  /learn-sql/, /vs-hackerrank-sql/, /vs-stratascratch/, /fraud-analytics-sql/,
+  the AI-company interviews post, one challenge's "core Google analyst
+  interview test", the hub's FAQ 2) are reworded as our own view or removed.
 - **Confound, stated:** title, description, H1, first screen, plan and FAQ
   ship together; a move cannot be split between them. The free mock and the
   readiness test were already linked elsewhere; the new `src` values let the
