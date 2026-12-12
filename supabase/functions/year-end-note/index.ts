@@ -24,11 +24,15 @@
 //     for this template in email_events. The marker alone is not enough:
 //     it is not one of sq_save_user's server-owned keys, so a browser that
 //     was open with the older record can save over it.
-//   - not in the free-quota holdout (HOLDOUT_FROM): an account created
-//     inside its enrolment window may be in the arm with no quota at all,
-//     where "past the 10 free solves" is false, and an offer mailed into
-//     either arm would move the holdout's money read (2027-01-02).
-//   Most recently active first, MAX_PER_RUN a run.
+//   - not in the free-quota holdout: an account created inside its
+//     enrolment window (HOLDOUT_FROM; users.data.createdAt, else the
+//     users.created_at column) may be in the arm with no quota at all, where
+//     "past the 10 free solves" is false; and any username with a pro_events
+//     row stamped `fqArm` is in the holdout's money read (2027-01-02), which
+//     an offer would move.
+//   - not hired: intent `hired` (src/utils/post-hire.js) has the job.
+//   Most recently active first, MAX_PER_RUN a run. The bulk read selects only
+//   the JSON paths the filter needs; the whole record is re-read at send time.
 //
 // No price in the email (the activated-note rule, 2026-10-01): the price a
 // reader meets is decided when the modal opens — India sees its own — so the
@@ -41,7 +45,24 @@
 // or prefilled_promo_code on the Payment Link fallback). The code only
 // applies if NEWYEAR27 is an ACTIVE promotion code in the Stripe dashboard.
 //
-// Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, SENDER_SECRET.
+// Stripe setup, the founder, before the first send (review of #691):
+//   coupon: 25% off, duration `repeating`, duration_in_months = 1 — NOT
+//     `once`: with checkoutTrial on, a once coupon is spent on the trial's
+//     zero-amount first invoice and the day-7 charge is full price; one
+//     repeating month covers the day-7 annual invoice and nothing after it.
+//   applies_to: the Annual PRODUCT (covers the default and the India annual
+//     prices); redeem_by 2026-12-31 23:59 UTC.
+//   promotion code NEWYEAR27: active, first-time order only.
+// readPromoSetup() checks this against Stripe before every real send and
+// reports it in ?dry=1; a run that finds it wrong answers 500 and sends
+// nothing.
+//
+// checkout-abandon skips anyone mailed this note in the last 14 days, so
+// "the only email I will send about the offer" stays true for the people
+// whose CTA click puts them in its segments.
+//
+// Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RESEND_API_KEY, SENDER_SECRET,
+// STRIPE_SECRET_KEY, STRIPE_PRICE_ANNUAL (STRIPE_PRICE_ANNUAL_IN if set).
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.119.0'
 import { fetchAllRows } from '../_shared/email-history.ts'
@@ -58,6 +79,7 @@ const ACTIVE_DAYS = 90
 const TEMPLATE = 'year_end_note'
 const PROMO_CODE = 'NEWYEAR27'
 const OFFER_ENDS = '31 December 2026'
+const OFFER_END_ISO = '2026-12-31T23:59:00Z'   // the code must live at least this long
 const FREE_SOLVE_QUOTA = 10   // src/utils/free-tier-boundary.js (test-bound)
 const BANK_LABEL = '300+'     // bankCountLabel(bank size) (test-bound)
 // The free-quota holdout's enrolment start (src/utils/free-quota-holdout.js,
@@ -179,6 +201,98 @@ const companyOf = (userData: any): string | null =>
   typeof userData?.prepTarget?.company === 'string' && userData.prepTarget.company.trim()
     ? userData.prepTarget.company.trim() : null
 
+// The bulk read: the columns and JSON paths the filter and the copy use.
+const USERS_SLIM_SELECT = [
+  'username', 'email', 'created_at',
+  'solvedChallenges:data->solvedChallenges', 'lastActive:data->lastActive', 'createdAt:data->createdAt',
+  'proStatus:data->proStatus', 'proTrial:data->proTrial', 'emailOptOut:data->emailOptOut',
+  'yearEndNoteAt:data->yearEndNoteAt', 'displayName:data->displayName',
+  'skillLevels:data->weaknessTracking->skillLevels', 'prepTarget:data->prepTarget', 'intent:data->intent',
+].join(', ')
+const slimUserData = (row: any) => ({
+  solvedChallenges: row.solvedChallenges, lastActive: row.lastActive, createdAt: row.createdAt,
+  proStatus: row.proStatus, proTrial: row.proTrial, emailOptOut: row.emailOptOut,
+  yearEndNoteAt: row.yearEndNoteAt, displayName: row.displayName,
+  weaknessTracking: { skillLevels: row.skillLevels }, prepTarget: row.prepTarget, intent: row.intent,
+})
+
+// The Stripe setup the email depends on. Pure: Stripe's objects in, the
+// problems out (tests run it as written). `problems` stop a real send;
+// `warnings` are reported and do not.
+function promoSetupProblems(codes: any[], annualProducts: string[], now = Date.now()): { problems: string[]; warnings: string[] } {
+  const problems: string[] = []
+  const warnings: string[] = []
+  const deadline = Date.parse(OFFER_END_ISO)
+  if (now > deadline) problems.push('the offer date has passed')
+  if (!annualProducts.length) problems.push('annual product unknown (STRIPE_PRICE_ANNUAL)')
+  const active = (Array.isArray(codes) ? codes : []).filter(c => c?.active === true && c?.code === PROMO_CODE)
+  if (active.length !== 1) {
+    problems.push(`expected exactly one active promotion code ${PROMO_CODE}, found ${active.length}`)
+    return { problems, warnings }
+  }
+  const pc = active[0]
+  const cp = pc.coupon && typeof pc.coupon === 'object' ? pc.coupon : {}
+  if (cp.valid === false) problems.push('the coupon is not valid')
+  if (cp.percent_off !== 25) problems.push(`coupon percent_off is ${cp.percent_off ?? 'unset'}, not 25`)
+  if (cp.duration === 'once' || !cp.duration) {
+    problems.push(`coupon duration is ${cp.duration || 'unset'}: a once coupon is spent on the trial's zero-amount invoice`)
+  } else if (cp.duration === 'forever') {
+    problems.push('coupon duration is forever: the email promises the first year only')
+  } else if (cp.duration === 'repeating' && cp.duration_in_months !== 1) {
+    warnings.push(`coupon repeats for ${cp.duration_in_months} months (1 was the setup)`)
+  }
+  const products = Array.isArray(cp.applies_to?.products) ? cp.applies_to.products : []
+  for (const prod of annualProducts) {
+    if (!products.includes(prod)) problems.push(`the coupon does not apply to the annual product ${prod}`)
+  }
+  const ends = [cp.redeem_by, pc.expires_at].filter(n => typeof n === 'number' && Number.isFinite(n)).map(n => n * 1000)
+  if (ends.length === 0) problems.push('neither the coupon nor the code has an end date; the email says until 31 December')
+  else if (Math.min(...ends) < deadline) problems.push('the code or coupon ends before 2026-12-31 23:59 UTC')
+  if (pc.restrictions?.first_time_transaction !== true) warnings.push('the code is not limited to first-time orders')
+  return { problems, warnings }
+}
+
+// Reads the promotion code and the annual prices' product from Stripe.
+// `coupon` is embedded in a promotion code (API 2023-10-16, the version the
+// other functions pin); its `applies_to` is returned only when expanded.
+async function readPromoSetup(): Promise<{ ok: boolean; problems: string[]; warnings: string[] }> {
+  const key = Deno.env.get('STRIPE_SECRET_KEY') ?? ''
+  if (!key) return { ok: false, problems: ['STRIPE_SECRET_KEY not set'], warnings: [] }
+  const headers = { Authorization: `Bearer ${key}`, 'Stripe-Version': '2023-10-16' }
+  try {
+    const annualProducts: string[] = []
+    for (const envName of ['STRIPE_PRICE_ANNUAL', 'STRIPE_PRICE_ANNUAL_IN']) {
+      const price = Deno.env.get(envName) ?? ''
+      if (!price) continue
+      const r = await fetch(`https://api.stripe.com/v1/prices/${encodeURIComponent(price)}`, { headers })
+      if (!r.ok) return { ok: false, problems: [`Stripe price read failed for ${envName} (${r.status})`], warnings: [] }
+      const p = await r.json()
+      const prod = typeof p?.product === 'string' ? p.product : p?.product?.id
+      if (prod && !annualProducts.includes(prod)) annualProducts.push(prod)
+    }
+    const q = new URLSearchParams({ code: PROMO_CODE, active: 'true', limit: '10' })
+    q.append('expand[]', 'data.coupon.applies_to')
+    const r = await fetch(`https://api.stripe.com/v1/promotion_codes?${q}`, { headers })
+    if (!r.ok) return { ok: false, problems: [`Stripe promotion code read failed (${r.status})`], warnings: [] }
+    const list = await r.json()
+    const out = promoSetupProblems(list?.data || [], annualProducts)
+    return { ok: out.problems.length === 0, ...out }
+  } catch (e) {
+    return { ok: false, problems: [`Stripe read failed: ${(e as Error).message}`], warnings: [] }
+  }
+}
+
+// Interview intent recorded: the intent goal, or a prepTarget company/date.
+const intentGoal = (userData: any): string | null => {
+  const v = userData?.intent
+  if (typeof v === 'string') return v
+  return typeof v?.goal === 'string' ? v.goal : null
+}
+const hasInterviewTarget = (userData: any): boolean =>
+  intentGoal(userData) === 'interview' ||
+  (typeof userData?.prepTarget?.company === 'string' && !!userData.prepTarget.company.trim()) ||
+  (typeof userData?.prepTarget?.date === 'string' && !!userData.prepTarget.date.trim())
+
 // The greeting (coordinator, 2026-12-12): never a username ("Hi bois_126")
 // and never a name guessed from an address or a handle. Only
 // users.data.displayName, and only when it reads as a first name: letters
@@ -210,7 +324,12 @@ const pick = (username: string, len: number) => {
   for (const ch of username) h = (h * 31 + ch.charCodeAt(0)) >>> 0
   return h % len
 }
-const subjectFor = (username: string, solves: number) => SUBJECTS[pick(username, SUBJECTS.length)](solves)
+// "for your interview prep" (the first) only for a person with an interview
+// on record; everyone else picks from the other three.
+const subjectFor = (username: string, solves: number, interview: boolean) => {
+  const pool = interview ? SUBJECTS : SUBJECTS.slice(1)
+  return pool[pick(username, pool.length)](solves)
+}
 
 // The company line names a mock only for the two signed company mocks.
 const COMPANY_MOCKS = new Set(['capital one', 'revolut'])
@@ -301,14 +420,24 @@ Deno.serve(async (req) => {
       })
     }
 
+    // The offer must exist in Stripe as the email states it, or nobody is
+    // mailed. A dry run reports the same check and still renders.
+    const promo = await readPromoSetup()
+    if (!dry && !promo.ok) {
+      return new Response(JSON.stringify({ error: 'promo setup not ready — nothing sent', promo }), {
+        status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      })
+    }
+
     // Every read that decides who is mailed is read WHOLE
     // (../_shared/email-history.ts); a failed read throws and nothing is sent.
     // Registered accounts with an address, paged too: one select is cut at
     // PostgREST's max-rows (1,000), and the accounts table is past that.
-    // Guests have no row and no channel.
+    // Guests have no row and no channel. Only the JSON paths the filter and
+    // the copy need are read; the whole record is re-read at send time.
     const rows = await fetchAllRows((from, to) => supabase
       .from('users')
-      .select('username, email, data')
+      .select(USERS_SLIM_SELECT)
       .not('username', 'like', 'guest_%')
       .not('email', 'is', null)
       .order('username', { ascending: true })
@@ -345,6 +474,17 @@ Deno.serve(async (req) => {
       .range(from, to))
     const alreadySent = new Set((priorSends || []).map((r: any) => r.username))
 
+    // The free-quota holdout's people: any signed-in event stamped with an
+    // arm (src/utils/free-quota-holdout.js, freeQuotaEventStamp).
+    const armRows = await fetchAllRows((from, to) => supabase
+      .from('pro_events')
+      .select('username')
+      .not('metadata->>fqArm', 'is', null)
+      .not('username', 'like', 'guest%')
+      .order('id', { ascending: true })
+      .range(from, to))
+    const inHoldoutTest = new Set((armRows || []).map((r: any) => r.username))
+
     const activeSince = Date.now() - ACTIVE_DAYS * 86400000
     const holdoutFrom = Date.parse(HOLDOUT_FROM)
 
@@ -354,7 +494,7 @@ Deno.serve(async (req) => {
     for (const row of (rows || [])) {
       const username = row.username as string
       const email = (row.email || '').trim()
-      const userData = row.data || {}
+      const userData = slimUserData(row)
       const solves = distinctSolves(userData)
       const activeAt = toMs(userData.lastActive)
       if (!email || !email.includes('@')) { skipped++; continue }
@@ -364,7 +504,9 @@ Deno.serve(async (req) => {
       if (userData.emailOptOut === true) { skipped++; continue }
       if (userData.yearEndNoteAt || alreadySent.has(username)) { skipped++; continue }   // once ever
       if (activeAt < activeSince) { skipped++; continue }                                // active in 90 days
-      if (toMs(userData.createdAt) >= holdoutFrom) { skipped++; continue }               // holdout window
+      const createdAt = toMs(userData.createdAt) || toMs(row.created_at)
+      if (createdAt >= holdoutFrom || inHoldoutTest.has(username)) { skipped++; continue } // holdout
+      if (intentGoal(userData) === 'hired') { skipped++; continue }                       // has the job
       if (recentlyMailed.has(username)) { skipped++; continue }                          // no stacking
       audience.push({ username, email, userData, solves, weakest: weakestSkill(userData), company: companyOf(userData), activeAt })
     }
@@ -375,11 +517,11 @@ Deno.serve(async (req) => {
 
     if (dry) {
       return new Response(JSON.stringify({
-        dry: true, candidates: audience.length, batch: batch.length, cap, skipped,
+        dry: true, promo, candidates: audience.length, batch: batch.length, cap, skipped,
         preview: batch.map(c => ({ username: c.username, solves: c.solves, weakest: c.weakest, company: c.company })),
         samples: batch.slice(0, 3).map(c => ({
           username: c.username,
-          subject: subjectFor(c.username, c.solves),
+          subject: subjectFor(c.username, c.solves, hasInterviewTarget(c.userData)),
           html: renderBody({ ...c, cta }),
         })),
       }, null, 2), { headers: { ...corsHeaders, 'Content-Type': 'application/json' } })
@@ -398,9 +540,18 @@ Deno.serve(async (req) => {
         .maybeSingle()
       const freshData = fresh?.data
       if (!freshData || typeof freshData !== 'object') { skipped++; continue }
-      if (freshData.yearEndNoteAt || freshData.emailOptOut === true || freshData.proStatus === true) { skipped++; continue }
+      if (freshData.yearEndNoteAt || freshData.emailOptOut === true || freshData.proStatus === true || freshData.proTrial === true) { skipped++; continue }
+      // …and the send log, right before the send.
+      const { data: logged, error: logErr } = await supabase
+        .from('email_events')
+        .select('id')
+        .eq('template', TEMPLATE)
+        .eq('username', c.username)
+        .eq('event', 'sent')
+        .limit(1)
+      if (logErr || (Array.isArray(logged) && logged.length > 0)) { skipped++; continue }
       const unsubToken = await ensureUnsubToken(supabase, c.username, freshData)
-      const subject = subjectFor(c.username, c.solves)
+      const subject = subjectFor(c.username, c.solves, hasInterviewTarget(c.userData))
       const html = renderBody({ ...c, cta })
       const ok = await sendAndLog(supabase, RESEND_API_KEY!, {
         to: c.email, username: c.username, template: TEMPLATE, subject, html,

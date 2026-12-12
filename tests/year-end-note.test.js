@@ -21,6 +21,13 @@ const app = read('src/app.jsx');
 const checkoutFn = read('supabase/functions/create-checkout-session/index.ts');
 
 const DAY = 86400000;
+// The handler runs on a fixed clock inside the offer window, so the suite
+// does not start failing on 2027-01-01 when the offer (rightly) closes.
+const FIXED_NOW = Date.parse('2026-12-14T12:00:00Z');
+class FixedDate extends Date {
+  constructor(...a) { if (a.length) super(...a); else super(FIXED_NOW); }
+  static now() { return FIXED_NOW; }
+}
 const clone = (v) => (v === undefined ? v : JSON.parse(JSON.stringify(v)));
 // The handler reads only method, url and the authorization header.
 const fakeRequest = (url, auth) => ({ method: 'GET', url, headers: { get: (k) => (k === 'authorization' ? auth ?? null : null) } });
@@ -37,33 +44,53 @@ beforeAll(async () => {
   serveModule = (deps) => {
     let handler = null;
     const Deno = { serve: (h) => { handler = h; }, env: { get: (k) => deps.env[k] } };
-    new Function('createClient', 'fetchAllRows', 'Deno', 'fetch', 'crypto', body)(
-      () => deps.supabase, fetchAllRows, Deno, deps.fetch, { randomUUID: () => 'tok-' + Math.random().toString(36).slice(2) });
+    new Function('createClient', 'fetchAllRows', 'Deno', 'fetch', 'crypto', 'Date', body)(
+      () => deps.supabase, fetchAllRows, Deno, deps.fetch, { randomUUID: () => 'tok-' + Math.random().toString(36).slice(2) }, FixedDate);
     return handler;
   };
 });
 
 // A fake PostgREST client: enough of the builder for this function's reads.
-function fakeSupabase({ users, paid = [], recent = [], prior = [] }) {
+// The users select is PROJECTED as written (alias:data->a->b), so the slim
+// select itself is under test.
+function project(select, u) {
+  const out = {};
+  for (const part of select.split(',').map(x => x.trim())) {
+    const [alias, path] = part.includes(':') ? part.split(':') : [part, part];
+    if (!path.startsWith('data->')) { out[alias] = u[path]; continue; }
+    let v = u.data;
+    for (const k of path.slice('data->'.length).split('->')) v = v == null ? undefined : v[k];
+    out[alias] = v === undefined ? null : clone(v);
+  }
+  return out;
+}
+function fakeSupabase({ users, paid = [], recent = [], prior = [], arms = [], lateLog = [] }) {
   const db = new Map(users.map(u => [u.username, clone(u)]));
-  const writes = { updates: [], events: [] };
+  const writes = { updates: [], events: [], selects: [] };
   const q = (table) => {
-    const f = { table, eq: {}, gte: null };
+    const f = { table, eq: {}, gte: null, nots: [], select: '' };
     const b = {
-      select() { return b; },
-      not() { return b; },
+      select(sel) { f.select = sel; writes.selects.push([table, sel]); return b; },
+      not(k) { f.nots.push(k); return b; },
       like() { return b; },
       order() { return b; },
       gte(k, v) { f.gte = [k, v]; return b; },
       eq(k, v) { f.eq[k] = v; return b; },
       range(from, to) {
         let rows;
-        if (table === 'users') rows = [...db.values()].map(u => ({ username: u.username, email: u.email, data: clone(u.data) }));
+        if (table === 'users') rows = [...db.values()].map(u => project(f.select, u));
+        else if (table === 'pro_events' && f.nots.includes('metadata->>fqArm')) rows = arms.map(username => ({ username }));
         else if (table === 'pro_events') rows = paid.map(username => ({ username }));
         else if (table === 'email_events' && f.eq.template) rows = prior.map(username => ({ username }));
         else if (table === 'email_events' && f.gte) rows = recent.map(username => ({ username }));
         else rows = [];
         return Promise.resolve({ data: rows.slice(from, to + 1), error: null });
+      },
+      // the send-time point lookup on the send log
+      limit() {
+        const hit = table === 'email_events' && (prior.includes(f.eq.username) || lateLog.includes(f.eq.username) ||
+          writes.events.some(e => e.event === 'sent' && e.template === f.eq.template && e.username === f.eq.username));
+        return Promise.resolve({ data: hit ? [{ id: 1 }] : [], error: null });
       },
       maybeSingle() {
         const u = db.get(f.eq.username);
@@ -79,8 +106,30 @@ function fakeSupabase({ users, paid = [], recent = [], prior = [] }) {
   return { client: { from: q }, db, writes };
 }
 
-const now = Date.now();
-const user = (username, data, email = `${username}@mail.test`) => ({ username, email, data });
+// Stripe as the setup instructions describe it; tests break one field at a time.
+const goodPromo = () => ({
+  code: 'NEWYEAR27', active: true, expires_at: null,
+  restrictions: { first_time_transaction: true },
+  coupon: { valid: true, percent_off: 25, duration: 'repeating', duration_in_months: 1,
+    redeem_by: Date.parse('2026-12-31T23:59:00Z') / 1000, applies_to: { products: ['prod_annual'] } },
+});
+// One fetch for both outside services: Stripe reads by URL, Resend sends.
+function makeFetch(sends, { codes = [goodPromo()], stripeCalls = [] } = {}) {
+  return async (url, init) => {
+    if (String(url).startsWith('https://api.stripe.com/')) {
+      stripeCalls.push(String(url));
+      if (String(url).includes('/v1/prices/')) return { ok: true, status: 200, json: async () => ({ product: 'prod_annual' }) };
+      if (String(url).includes('/v1/promotion_codes')) return { ok: true, status: 200, json: async () => ({ data: codes }) };
+      return { ok: false, status: 404, json: async () => ({}) };
+    }
+    sends.push(JSON.parse(init.body));
+    return { ok: true, status: 200, json: async () => ({ id: `re_${sends.length}` }) };
+  };
+}
+const ENV = { SENDER_SECRET: SECRET, SUPABASE_SERVICE_ROLE_KEY: 'k'.repeat(40), SUPABASE_URL: 'https://x.supabase.co', RESEND_API_KEY: 're_key', STRIPE_SECRET_KEY: 'rk_test_x', STRIPE_PRICE_ANNUAL: 'price_annual', STRIPE_PRICE_ANNUAL_IN: 'price_annual_in' };
+
+const now = FIXED_NOW;
+const user = (username, data, email = `${username}@mail.test`, created_at = '2026-06-01T00:00:00Z') => ({ username, email, data, created_at });
 const solved = (n) => Array.from({ length: n }, (_, i) => i + 1);
 const base = (over = {}) => ({ solvedChallenges: solved(8), lastActive: new Date(now - DAY).toISOString(), createdAt: '2026-06-01T00:00:00Z', ...over });
 
@@ -107,20 +156,26 @@ function population() {
     user('holdout', base({ createdAt: '2026-12-01T09:00:00Z' })),
     user('holdoutms', base({ createdAt: Date.parse('2026-11-28T00:00:00Z') })),
     user('noemail', base(), ''),
+    // no data.createdAt: the users.created_at column decides
+    user('colholdout', base({ createdAt: undefined }), 'colholdout@mail.test', '2026-12-02T08:00:00Z'),
+    // an event stamped with a holdout arm
+    user('armed', base()),
+    user('hired', base({ intent: { goal: 'hired', source: 'coach', prev: 'interview' } })),
   ];
 }
 const ELIGIBLE = ['baris', 'anna', 'cem'];   // by recency
 
-async function run(url, { users = population(), auth = `Bearer ${SECRET}`, ...rest } = {}) {
-  const fake = fakeSupabase({ users, paid: ['payer'], recent: ['quiet'], prior: ['logged'], ...rest });
+async function run(url, { users = population(), auth = `Bearer ${SECRET}`, codes, env = {}, ...rest } = {}) {
+  const fake = fakeSupabase({ users, paid: ['payer'], recent: ['quiet'], prior: ['logged'], arms: ['armed'], ...rest });
   const sends = [];
+  const stripeCalls = [];
   const handler = serveModule({
-    env: { SENDER_SECRET: SECRET, SUPABASE_SERVICE_ROLE_KEY: 'k'.repeat(40), SUPABASE_URL: 'https://x.supabase.co', RESEND_API_KEY: 're_key' },
+    env: { ...ENV, ...env },
     supabase: fake.client,
-    fetch: async (_u, init) => { sends.push(JSON.parse(init.body)); return { ok: true, status: 200, json: async () => ({ id: `re_${sends.length}` }) }; },
+    fetch: makeFetch(sends, { codes, stripeCalls }),
   });
   const res = await handler(fakeRequest(`https://x.supabase.co/functions/v1/year-end-note${url}`, auth));
-  return { status: res.status, body: await res.json(), sends, fake };
+  return { status: res.status, body: await res.json(), sends, fake, stripeCalls };
 }
 
 describe('year-end-note: the gate', () => {
@@ -209,7 +264,7 @@ describe('year-end-note: a send', () => {
 
   it('re-checks the marker, the opt-out and Pro at the moment of sending', async () => {
     const users = population();
-    const fake = fakeSupabase({ users, paid: ['payer'], recent: ['quiet'], prior: ['logged'] });
+    const fake = fakeSupabase({ users, paid: ['payer'], recent: ['quiet'], prior: ['logged'], arms: ['armed'] });
     // between the audience read and the send, anna was marked by another run
     const origFrom = fake.client.from;
     fake.client.from = (t) => {
@@ -219,15 +274,133 @@ describe('year-end-note: a send', () => {
       return b;
     };
     const sends = [];
-    const handler = serveModule({
-      env: { SENDER_SECRET: SECRET, SUPABASE_URL: 'https://x', RESEND_API_KEY: 're' },
-      supabase: fake.client,
-      fetch: async (_u, init) => { sends.push(JSON.parse(init.body)); return { ok: true, status: 200, json: async () => ({ id: 're_1' }) }; },
-    });
+    const handler = serveModule({ env: ENV, supabase: fake.client, fetch: makeFetch(sends) });
     const res = await handler(fakeRequest('https://x/functions/v1/year-end-note', `Bearer ${SECRET}`));
     const body = await res.json();
     expect(sends.map(s => s.to)).not.toContain('anna@mail.test');
     expect(body.sent).toBe(2);
+  });
+});
+
+describe('year-end-note: the review of #691', () => {
+  it('excludes the free-quota holdout: an fqArm event, or created_at in the window when data.createdAt is missing', async () => {
+    const { body } = await run('?dry=1');
+    const names = body.preview.map(p => p.username);
+    expect(names).not.toContain('armed');
+    expect(names).not.toContain('colholdout');
+    // the same people pass once the reason is gone
+    const users = population().map(u => u.username === 'colholdout' ? { ...u, created_at: '2026-05-01T00:00:00Z' } : u);
+    const free = await run('?dry=1', { users, arms: [] });
+    expect(free.body.preview.map(p => p.username)).toEqual(expect.arrayContaining(['armed', 'colholdout']));
+    expect(fn).toContain(".not('metadata->>fqArm', 'is', null)");
+  });
+
+  it('never mails a person whose intent is hired', async () => {
+    const { body } = await run('?dry=1');
+    expect(body.preview.map(p => p.username)).not.toContain('hired');
+    const users = population().map(u => u.username === 'hired' ? { ...u, data: { ...u.data, intent: { goal: 'interview' } } } : u);
+    expect((await run('?dry=1', { users })).body.preview.map(p => p.username)).toContain('hired');
+  });
+
+  it('re-checks the send log right before each send (a concurrent run already mailed anna)', async () => {
+    const { body, sends } = await run('', { lateLog: ['anna'] });
+    expect(sends.map(m => m.to)).not.toContain('anna@mail.test');
+    expect(body.sent).toBe(2);
+    const loop = fn.slice(fn.indexOf('for (const c of batch) {'));
+    expect(loop.indexOf(".eq('username', c.username)\n        .eq('event', 'sent')\n        .limit(1)")).toBeGreaterThan(-1);
+    expect(loop.indexOf('.limit(1)')).toBeLessThan(loop.indexOf('sendAndLog('));
+  });
+
+  it('the bulk read takes only the paths it needs; the whole record is read only at send time', async () => {
+    const { fake } = await run('');
+    const userSelects = fake.writes.selects.filter(([t]) => t === 'users').map(([, sel]) => sel);
+    const bulk = userSelects.filter(sel => sel !== 'data');
+    expect(new Set(bulk).size).toBe(1);
+    expect(bulk[0].split(', ')).not.toContain('data');
+    expect(bulk[0]).toContain('skillLevels:data->weaknessTracking->skillLevels');
+    expect(userSelects.filter(sel => sel === 'data')).toHaveLength(3);   // one per send
+  });
+
+  it('"for your interview prep" goes only to a person with an interview on record', async () => {
+    const cold = Array.from({ length: 40 }, (_, i) => user(`cold${i}`, base()));
+    const warm = Array.from({ length: 40 }, (_, i) => user(`warm${i}`, base({ prepTarget: { date: '2027-01-20' } })));
+    const subjects = async (users) => { const { sends } = await run('', { users, prior: [], recent: [], arms: [] }); return sends.map(m => m.subject); };
+    const coldS = await subjects(cold);
+    expect(coldS).toHaveLength(40);
+    expect(coldS.some(t => /interview prep/.test(t))).toBe(false);
+    expect((await subjects(warm)).some(t => /interview prep/.test(t))).toBe(true);
+  });
+});
+
+// Coupon setup the email depends on (review of #691): with the 7-day trial
+// on, a `once` coupon is spent on the trial's zero invoice. Every real send
+// checks Stripe first and refuses if the setup is not what the email says.
+describe('year-end-note: the Stripe guard', () => {
+  const broken = (mut) => { const c = goodPromo(); mut(c); return [c]; };
+  const cases = [
+    ['a once coupon', broken(c => { c.coupon.duration = 'once'; delete c.coupon.duration_in_months; }), /once/],
+    ['a forever coupon', broken(c => { c.coupon.duration = 'forever'; }), /forever/],
+    ['20% instead of 25%', broken(c => { c.coupon.percent_off = 20; }), /percent_off/],
+    ['not on the annual product', broken(c => { c.coupon.applies_to = { products: ['prod_monthly'] }; }), /annual product/],
+    ['no applies_to at all', broken(c => { delete c.coupon.applies_to; }), /annual product/],
+    ['ends before 31 Dec 23:59 UTC', broken(c => { c.coupon.redeem_by = Date.parse('2026-12-31T12:00:00Z') / 1000; }), /ends before/],
+    ['the code expires early', broken(c => { c.expires_at = Date.parse('2026-12-24T00:00:00Z') / 1000; }), /ends before/],
+    ['no end date anywhere', broken(c => { c.coupon.redeem_by = null; }), /end date/],
+    ['no active code', [], /found 0/],
+    ['two active codes', [goodPromo(), goodPromo()], /found 2/],
+  ];
+  for (const [name, codes, why] of cases) {
+    it(`refuses to send with ${name}, and says why in the dry run`, async () => {
+      const real = await run('', { codes });
+      expect(real.status).toBe(500);
+      expect(real.sends).toHaveLength(0);
+      expect(real.fake.writes.events).toHaveLength(0);
+      expect(real.fake.writes.updates).toHaveLength(0);
+      expect(real.body.promo.problems.join(' | ')).toMatch(why);
+      const dry = await run('?dry=1', { codes });
+      expect(dry.status).toBe(200);
+      expect(dry.body.promo.ok).toBe(false);
+      expect(dry.body.samples.length).toBe(3);
+    });
+  }
+
+  it('refuses without the Stripe key', async () => {
+    const real = await run('', { env: { STRIPE_SECRET_KEY: '' } });
+    expect(real.status).toBe(500);
+    expect(real.sends).toHaveLength(0);
+  });
+
+  it('passes the setup as instructed, reads the code with its coupon\'s applies_to, and the annual prices\' product', async () => {
+    const { body, stripeCalls } = await run('?dry=1');
+    expect(body.promo).toEqual({ ok: true, problems: [], warnings: [] });
+    const list = stripeCalls.find(u => u.includes('/v1/promotion_codes'));
+    const qs = new URL(list).searchParams;
+    expect(qs.get('code')).toBe('NEWYEAR27');
+    expect(qs.get('active')).toBe('true');
+    expect(qs.getAll('expand[]')).toEqual(['data.coupon.applies_to']);
+    expect(stripeCalls.filter(u => u.includes('/v1/prices/'))).toEqual([
+      'https://api.stripe.com/v1/prices/price_annual', 'https://api.stripe.com/v1/prices/price_annual_in']);
+  });
+
+  it('a first-time-order restriction left off is a warning, not a refusal', async () => {
+    const { status, body } = await run('', { codes: broken(c => { c.restrictions = {}; }) });
+    expect(status).toBe(200);
+    expect(body.sent).toBe(3);
+  });
+
+  it('every instruction names the repeating one-month coupon on the Annual product, never once', () => {
+    const claude = read('CLAUDE.md');
+    const row = claude.split('\n').find(l => l.startsWith('| `year-end-note`'));
+    const ledger = read('docs/agent/ledger.md');
+    const claim = ledger.slice(ledger.indexOf('### the year-end offer'), ledger.indexOf('### ', ledger.indexOf('### the year-end offer') + 5));
+    for (const [where, text] of [['CLAUDE.md row', row], ['ledger claim', claim], ['function header', fn.slice(0, fn.indexOf('import '))]]) {
+      expect(text, where).toMatch(/repeating/);
+      expect(text, where).toMatch(/duration_in_months\s*=\s*1/);
+      expect(text, where).toMatch(/Annual PRODUCT/);
+      expect(text, where).toMatch(/2026-12-31 23:59 UTC/);
+      expect(text, where).toMatch(/first-time order/);
+      expect(text, where).not.toMatch(/duration once/);
+    }
   });
 });
 

@@ -63,6 +63,22 @@ import {
 const MIN_SOLVES = 6
 const MAX_PER_RUN = 25
 
+// The year-end offer (supabase/functions/year-end-note, 2026-12-12) tells its
+// reader "this is the only email I will send about the offer — no
+// follow-ups". Its CTA opens the Pro modal, and opening the modal or clicking
+// a plan is exactly what puts a person in this function's two segments — so
+// without this rule the promise would be broken by the next 15:00 run. Anyone
+// whose userData.yearEndNoteAt is within YEAR_END_QUIET_DAYS is skipped in
+// both segments (not stamped: after the window they are ordinary again).
+const YEAR_END_QUIET_DAYS = 14
+function yearEndNoteRecent(userData: any, now = Date.now()): boolean {
+  const v = userData?.yearEndNoteAt
+  if (typeof v !== 'string' && typeof v !== 'number') return false
+  const t = typeof v === 'number' ? v : (/^\d+$/.test(v.trim()) ? Number(v.trim()) : Date.parse(v))
+  if (!Number.isFinite(t)) return false
+  return now - t < YEAR_END_QUIET_DAYS * 86400000
+}
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -386,6 +402,7 @@ Deno.serve(async (req) => {
       if (userData.emailOptOut === true) { skipped++; continue }
       if (userData.proStatus === true) { skipped++; continue }          // they bought
       if (userData.checkoutAbandonEmailAt) { skipped++; continue }      // once ever
+      if (yearEndNoteRecent(userData)) { skipped++; continue }          // year-end note's promise
 
       const solved = (userData.solvedChallenges || []).length
       const planLabel = planLabelFor(click.plan)
@@ -525,6 +542,7 @@ Deno.serve(async (req) => {
       if (userData.proStatus === true) { skipped2++; continue }
       if (userData.modalAbandonEmailAt) { skipped2++; continue }        // once ever
       if (userData.checkoutAbandonEmailAt) { skipped2++; continue }     // already had the other note
+      if (yearEndNoteRecent(userData)) { skipped2++; continue }         // year-end note's promise
 
       const solved = (userData.solvedChallenges || []).length
       if (solved < MIN_SOLVES) { skipped2++; continue }
