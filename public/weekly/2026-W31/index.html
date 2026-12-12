@@ -7,8 +7,8 @@
   <!-- 2026-09-07: stale count → bank figure (200+ → 287 challenges / 219 free; "all free tier" → the Hard gate stated) -->
 
   <!-- ── Primary SEO ─────────────────────────────────────────── -->
-  <title>SQLQuest.app Weekly Challenge — Week 2026-W31: Membership × Country Activity (Cross Join)</title>
-  <meta name="description" content="Week 2026-W31's SQL challenge: Membership × Country Activity (Cross Join) (Medium). Solve it in your browser, share your time, build a weekly SQL habit. Free to start, no signup, fresh challenge every Monday.">
+  <title>SQLQuest.app Weekly Challenge — Week 2026-W31: Handling NULL Values</title>
+  <meta name="description" content="Week 2026-W31's SQL challenge: Handling NULL Values (Easy). Solve it in your browser, share your time, build a weekly SQL habit. Free to start, no signup, fresh challenge every Monday.">
   <meta name="keywords" content="weekly sql challenge, sql challenge of the week, sql practice weekly, sql habit, daily sql challenge, weekly sql problem, sql leaderboard, free sql challenge">
   <meta name="robots" content="noindex, follow">
   <link rel="canonical" href="https://sqlquest.app/weekly/2026-W31/">
@@ -19,15 +19,15 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sqlquest.app/weekly/">
   <meta property="og:site_name" content="SQLQuest.app">
-  <meta property="og:title" content="Week 2026-W31 SQL Challenge: Membership × Country Activity (Cross Join)">
-  <meta property="og:description" content="Marketing wants a membership-tier × country activity grid: every (membership, country) cell with the count of orders placed by customers of that tier from that country — including empty cells. CROSS JOIN distinct memberships (from customer…">
+  <meta property="og:title" content="Week 2026-W31 SQL Challenge: Handling NULL Values">
+  <meta property="og:description" content="NULL means &#39;unknown&#39;, not zero. Find passengers whose age is NULL (unknown). Show name, pclass, fare, and a column called age_display that shows &#39;Unknown&#39; when age is NULL, or the age value when it&#39;s known. Sort by fare descending. Limit t…">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:locale" content="en_US">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Week 2026-W31 SQL Challenge: Membership × Country Activity (Cross Join)">
+  <meta name="twitter:title" content="Week 2026-W31 SQL Challenge: Handling NULL Values">
   <meta name="twitter:description" content="Solve this week's SQL challenge in your browser. Free to start, no signup. Beat the community's time.">
   <meta name="twitter:image" content="https://sqlquest.app/og-image.png">
 
@@ -41,9 +41,9 @@
   {
     "@context": "https://schema.org",
     "@type": "Event",
-    "name": "Week 2026-W31 SQL Challenge — Membership × Country Activity (Cross Join)",
-    "description": "Marketing wants a membership-tier × country activity grid: every (membership, country) cell with the count of orders placed by customers of that tier from that country — including empty cells. CROSS JOIN distinct memberships (from customer…",
-    "startDate": "2026-11-21",
+    "name": "Week 2026-W31 SQL Challenge — Handling NULL Values",
+    "description": "NULL means &#39;unknown&#39;, not zero. Find passengers whose age is NULL (unknown). Show name, pclass, fare, and a column called age_display that shows &#39;Unknown&#39; when age is NULL, or the age value when it&#39;s known. Sort by fare descending. Limit t…",
+    "startDate": "2026-12-12",
     "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode",
     "eventStatus": "https://schema.org/EventScheduled",
     "location": { "@type": "VirtualLocation", "url": "https://sqlquest.app/weekly/" },
@@ -67,13 +67,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}::selection{background:#FFE34D55;color:#000}html{scroll-behavior:smooth}body{background:#06060f;color:#e2e8f0;font-family:'DM Sans',sans-serif;overflow-x:hidden}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}::selection{background:#FFE34D55;color:#000}html{scroll-padding-top:80px}@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}body{background:#06060f;color:#e2e8f0;font-family:'DM Sans',sans-serif;overflow-x:hidden}
     @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}@keyframes pulse-glow{0%,100%{opacity:.4}50%{opacity:.8}}@keyframes spin-slow{to{transform:rotate(360deg)}}
     .fd{font-family:'Space Grotesk',sans-serif}.fm{font-family:'JetBrains Mono','Fira Code',monospace}
     a{color:#FFE34D;text-decoration:none}a:hover{text-decoration:underline}
     .nav{background:rgba(6,6,15,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.06);position:fixed;top:0;left:0;right:0;z-index:100}
     .ni{max-width:1100px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between}
-    .nl{display:flex;align-items:center;gap:24px}.nl a{color:#94a3b8;font-size:14px;font-weight:500;transition:color .2s}.nl a:hover{color:#e2e8f0;text-decoration:none}
+    .nl{display:flex;align-items:center;gap:24px}.nl a:not(.btn):not(.bp){color:#94a3b8;font-size:14px;font-weight:500;transition:color .2s}.nl a:not(.btn):not(.bp):hover{color:#e2e8f0;text-decoration:none}
     .btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;font-weight:700;cursor:pointer;transition:all .3s;text-decoration:none;border:none}
     .bp{padding:13px 32px;font-size:15px;background:linear-gradient(135deg,#FFE34D,#f59e0b);color:#000}.bp:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(255,227,77,.3);text-decoration:none}
     .bo{padding:11px 24px;font-size:14px;background:transparent;color:#FFE34D;border:1px solid rgba(255,227,77,.4)}.bo:hover{background:rgba(255,227,77,.1);transform:translateY(-2px);text-decoration:none}
@@ -140,7 +140,7 @@
       y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
     })(window, document, "clarity", "script", "wovalt3jwh");
   </script>
-</head>
+<style data-footer-fit>@media(max-width:600px){.flk{row-gap:0}.flk a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 4px}.fnav a{display:flex;align-items:center;min-height:44px;padding:0}.flegal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}[data-partner] a{display:inline-flex;align-items:center;min-height:44px}}</style><style data-phone-fit>.btn.bo{min-height:44px}@media(max-width:600px){.ni a,.ni .bp,.nl .btn{min-height:44px}}</style></head>
 <body>
 
 <nav class="nav"><div class="ni">
@@ -152,7 +152,7 @@
     <a href="/sql-interview-prep/">Interview Prep</a>
     <a href="/learn-sql/">Learn SQL</a>
     <a href="/blog/">Blog</a>
-    <a href="/app/" class="btn bp" style="font-size:14px;padding:10px 22px;">Start Free →</a>
+    <a href="/app/?src=weekly-2026-W31" class="btn bp" style="font-size:14px;padding:10px 22px;">Start Free →</a>
   </div>
 </div></nav>
 
@@ -170,7 +170,7 @@
       The SQL Challenge<br><span class="gt">that drops every Monday.</span>
     </h1>
     <p style="font-size:17px;line-height:1.8;color:#94a3b8;margin-bottom:0;max-width:600px;margin-left:auto;margin-right:auto;animation:fadeUp .5s .3s both;">
-      Solve it in your browser. Share your time. Come back next week. 139 challenges in rotation, picked deterministically each week — same challenge for everyone, no leaderboard gaming.
+      Solve it in your browser. Share your time. Come back next week. 160 challenges in rotation, picked deterministically each week — same challenge for everyone, no leaderboard gaming.
     </p>
   </div>
 </section>
@@ -179,11 +179,11 @@
 <section><div class="sec" style="padding-top:0;padding-bottom:40px;">
   <div style="max-width:760px;margin:0 auto 20px;padding:14px 18px;background:rgba(245,158,11,.08);border:1px dashed rgba(245,158,11,.3);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><span style="font-size:13px;color:#fcd34d">📅 You're viewing the archive for <strong>Week 2026-W31</strong>. Each week's challenge is locked deterministically — every visitor that week saw this same problem.</span><a href="/weekly/" style="font-size:12px;color:#FFE34D;font-weight:700;white-space:nowrap;text-decoration:none">→ Current week</a></div>
   <div class="challenge-card" style="animation:fadeUp .5s .4s both;">
-    <span class="difficulty-pill diff-Medium">Medium</span>
-    <h2>Membership × Country Activity (Cross Join)</h2>
-    <p>Marketing wants a membership-tier × country activity grid: every (membership, country) cell with the count of orders placed by customers of that tier from that country — including empty cells. CROSS JOIN distinct memberships (from customer…</p>
+    <span class="difficulty-pill diff-Easy">Easy</span>
+    <h2>Handling NULL Values</h2>
+    <p>NULL means &#39;unknown&#39;, not zero. Find passengers whose age is NULL (unknown). Show name, pclass, fare, and a column called age_display that shows &#39;Unknown&#39; when age is NULL, or the age value when it&#39;s known. Sort by fare descending. Limit t…</p>
     <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
-      <a href="/app/?challenge=156&amp;ref=weekly_2026-W31" class="btn bp blg">
+      <a href="/app/?challenge=103&amp;ref=weekly_2026-W31&amp;src=weekly-2026-W31" class="btn bp blg">
         ▶ Start Challenge
       </a>
       <span style="font-size:13px;color:#8b98ab;">No signup. Browser-based SQL editor. AI Coach if you get stuck.</span>
@@ -224,8 +224,8 @@
     Want more than one a week?<br>
     <span class="gt">300+ challenges, your first 10 solves free.</span>
   </h2>
-  <p style="font-size:16px;color:#94a3b8;max-width:560px;margin:0 auto 32px;">SQL Quest's free tier gives you 10 free challenge solves — any Easy or Medium, or one of the 6 Hard previews — plus the lessons, warm-ups, the daily challenge and the AI Coach with a daily quota.</p>
-  <a href="/app/" class="btn bp blg">Open SQL Quest — Free ⚡</a>
+  <p style="font-size:16px;color:#94a3b8;max-width:560px;margin:0 auto 32px;">SQL Quest's free tier gives you 10 free challenge solves — any Easy or Medium, or a Hard preview — plus the lessons, warm-ups, the daily challenge and the AI Coach with a daily quota.</p>
+  <a href="/app/?src=weekly-2026-W31" class="btn bp blg">Open SQL Quest — Free ⚡</a>
   <p style="font-size:13px;color:#7f8da1;margin-top:18px;">Or: <a href="/learn-sql/">learn SQL from zero</a> · <a href="/sql-interview-prep/">interview prep hub</a> · <a href="/blog/">tutorials blog</a></p>
 </div></section>
 
@@ -234,7 +234,7 @@
   <p>© 2026 SQL Quest · Master SQL through hands-on practice with a real diagnostic loop.</p>
   <div class="flk">
     <a href="/">Home</a>
-    <a href="/app/">Practice</a>
+    <a href="/app/?src=weekly-2026-W31">Practice</a>
     <a href="/learn-sql/">Learn</a>
     <a href="/sql-interview-prep/">Interview Prep</a>
     <a href="/blog/">Blog</a>
@@ -244,14 +244,14 @@
     <a href="/privacy/">Privacy</a>
     <a href="/terms/">Terms</a>
   </div>
-<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;opacity:.55;text-align:center;">SQL Quest is built by Datrick, Inc. · <a href="https://datrick.com/sql-server-to-postgresql-migration" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p></footer>
+<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
 
 <script>
 (function () {
   const weekLabel = '2026-W31';
   const weekNum = '31';
-  const title = 'Membership × Country Activity (Cross Join)';
-  const diff = 'Medium';
+  const title = 'Handling NULL Values';
+  const diff = 'Easy';
   const url = 'https://sqlquest.app/weekly/';
 
   // Build share text (mirrors src/utils/weekly-challenge.js → buildShareText)
