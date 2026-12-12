@@ -47,7 +47,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 <p>Order by <code>passengers</code> descending, then <code>port</code>.</p>
 <p>Three NULL rules meet in this report. <code>COALESCE</code> only replaces NULL — it leaves <code>''</code> exactly where it was, so a blank port has to be turned into NULL first. <code>AVG</code> ignores NULLs, which is why <code>avg_age_known</code> needs no filter and why an average over each <code>pclass</code> and <code>sex</code> group is a clean fill value. And <code>COUNT(age)</code> counts known ages, not passengers.</p>
 <p>The fill has to be computed before you group by port. Group first and the class-and-sex averages are gone.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=316&amp;src=question-blank-is-not-null-a-port-data-quality-report" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=316&amp;src=question-blank-is-not-null-a-port-data-quality-report" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect".</p>
 
   <h2 class="fd">Schema</h2>

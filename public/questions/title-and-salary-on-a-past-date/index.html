@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>An auditor asks: on <strong>2024-07-01</strong>, who was employed, in what title and on what salary, and what does each of them earn now?</p>
 <p>Use <strong>salary_history</strong>: one row per version, and a row applies from <code>valid_from</code> <strong>up to but not including</strong> <code>valid_to</code> (a NULL <code>valid_to</code> means it still applies). Show <strong>exactly these 4 columns</strong>, one row per person employed on that day: <code>staff_id</code>, <code>title_then</code>, <code>salary_then</code>, and <code>salary_now</code> (their current salary, <strong>NULL if they have since left</strong>). Order by <code>staff_id</code>.</p>
 <p>Three things decide the answer: a change that took effect <strong>on</strong> 2024-07-01 is the salary that day; someone hired later is not in the answer; someone who left later still is.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=379&amp;src=question-title-and-salary-on-a-past-date" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=379&amp;src=question-title-and-salary-on-a-past-date" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect".</p>
 
   <h2 class="fd">Schema</h2>

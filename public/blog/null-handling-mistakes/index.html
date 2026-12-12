@@ -90,7 +90,7 @@
     <div style="width:32px;height:32px;border-radius:8px;background:#7c3aed;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
     <span class="fd" style="font-size:18px;font-weight:800;">SQL Quest</span>
   </a>
-  <a data-track="cta_blog" href="/app/?src=blog-null" class="bp">Practice Free →</a>
+  <a data-track="cta_blog" href="/app/?src=blog-null" rel="nofollow" class="bp">Practice Free →</a>
 </div></nav>
 
 <article class="article">
@@ -101,7 +101,7 @@
     <span>·</span>
     <span>12 min read</span>
     <span>·</span>
-    <a data-track="cta_blog" href="/app/?src=blog-null">Drill 10+ NULL challenges →</a>
+    <a data-track="cta_blog" href="/app/?src=blog-null" rel="nofollow">Drill 10+ NULL challenges →</a>
   </div>
   <!-- blog-practice:start -->
   <p style="margin:18px 0 26px;padding:14px 18px;border:1px solid rgba(124,58,237,.3);border-radius:12px;background:rgba(124,58,237,.07);font-size:15px;line-height:1.7;">Skip ahead to practice: <a href="/challenges/null-handling/" data-track="cta_blog_practice" style="color:#c084fc;font-weight:700;">solve NULL handling questions in the browser →</a> · or <a href="/sql-interview-readiness-test/" data-track="cta_blog_readiness" style="color:#c084fc;font-weight:700;">check your SQL interview readiness</a> (10 questions, no signup).</p>
@@ -188,7 +188,7 @@
 
   <p>NOT EXISTS is generally safer and faster — most query optimizers can short-circuit NOT EXISTS as soon as they find any matching row, while NOT IN often forces a full materialization of the subquery. Default to NOT EXISTS unless you have a specific reason for NOT IN.</p>
 
-  <p><a class="practice-link" href="/app/?challenge=103&amp;src=blog-null" data-track="cta_practice_null_mid">▶ Write it yourself: Handling NULL Values</a></p>
+  <p><a class="practice-link" href="/app/?challenge=103&amp;src=blog-null" rel="nofollow" data-track="cta_practice_null_mid">▶ Write it yourself: Handling NULL Values</a></p>
 
   <h2 id="count-difference">Mistake 3: COUNT(*) vs COUNT(col)</h2>
   <p>These look similar, behave differently, and the difference matters for correctness.</p>
@@ -321,7 +321,7 @@
       <li><a href="/blog/is-null-vs-equals-null/">IS NULL vs = NULL</a> — why = NULL returns zero rows, the short sharp version</li>
       <li><a href="/blog/sql-anti-join/">SQL anti-joins</a> — where the NOT IN NULL trap does its worst damage</li>
       <li><a href="/challenges/subqueries/">Browse subquery challenges</a> — NOT IN, NOT EXISTS and the scalar forms on real data, where the NULL is waiting</li>
-      <li><a href="/app/?src=blog-null-handling-mistakes">Filter app challenges to NULL handling</a> — 10+ challenges focused specifically on NULL patterns</li>
+      <li><a href="/app/?src=blog-null-handling-mistakes" rel="nofollow">Filter app challenges to NULL handling</a> — 10+ challenges focused specifically on NULL patterns</li>
       <li><a href="/gayrimenkul-sql/">Real Estate SQL track</a> — NYC PLUTO data is full of NULL owner_name values (city-owned, in litigation, vacant); perfect NULL-trap territory</li>
       <li><a href="/uretim-sql/">Manufacturing SQL track</a> — sensor readings drop to NULL on equipment failure; AVG/SUM behavior on NULLs matters for reliable KPIs</li>
       <li><a href="/blog/sql-joins-explained/#where-vs-on">JOIN's WHERE-vs-ON bug</a> — the most expensive NULL bug in production</li>
@@ -337,7 +337,7 @@
   <div class="cta-box">
     <h3>Catch NULL bugs before production does</h3>
     <p>Every challenge runs against real data with NULL values mixed in. The diagnostic engine flags NULL handling specifically — not just "incorrect" but "you're missing the NULL rows."</p>
-    <a href="/app/?challenge=103&amp;src=blog-null" class="cta-main" data-track="cta_practice_null_end">Start with one question: Handling NULL Values →</a>
+    <a href="/app/?challenge=103&amp;src=blog-null" rel="nofollow" class="cta-main" data-track="cta_practice_null_end">Start with one question: Handling NULL Values →</a>
     <p style="margin:20px auto 0;font-size:13px"><a href="/challenges/" data-track="cta_topic_null_end">or browse practice by topic →</a></p>
   </div>
 </article>

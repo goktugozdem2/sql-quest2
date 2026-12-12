@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>A customer's account page shows their orders from a chosen date onward. To build it, the app asks <code>orders</code> for the rows of <strong>one <code>customer_id</code></strong> with an <strong><code>order_date</code> on or after a given day</strong>. Today SQLite reads all of <code>orders</code> to answer that, and the table is about to grow a thousandfold.</p>
 <p><strong>Make that lookup go straight to the one customer's rows from the given day onward,</strong> without changing, adding or removing a single row.</p>
 <p>Graded on the database after your statements: the grader checks that SQLite now has a structure it can use to find one customer's orders from a date onward, and that <code>orders</code> still holds its 40 rows. You can look at SQLite's plan for the lookup before and after.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=355&amp;src=question-the-account-page-reads-every-order" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=355&amp;src=question-the-account-page-reads-every-order" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, on a fresh copy of the tables every attempt, and is graded on what the table holds after your statements. No signup. A wrong answer says how your table differs, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
