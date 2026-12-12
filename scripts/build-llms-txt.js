@@ -334,7 +334,7 @@ export const ENTRY_POINTS = [
   ['/sql-exercises/', 'SQL exercises by topic, with five worked solutions and the trap on each topic.'],
   ['/questions/', 'Every challenge in the bank as its own page: the prompt, the tables and the skills it measures.'],
   ['/sql-practice-comparison/', 'How SQL Quest compares with DataLemur, StrataScratch, LeetCode and HackerRank, with each competitor fact dated.'],
-  ['/best-sql-practice-sites/', 'Five SQL practice sites reviewed side by side, including where each beats SQL Quest.'],
+  ['/best-sql-practice-sites/', 'Ten SQL practice sites compared on three questions (does it check your query, how fast you can start, who it is for), facts read 2026-12-12, including where each beats SQL Quest.'],
   ['/vs-chatgpt/', 'Why practise on questions with a fixed expected result instead of asking a chat assistant to grade you.'],
   ['/sql-tools/', 'Free in-browser SQL tools: a checker, an explainer and an optimizer.'],
   // /sql-debugging-practice/ exists only while features.debugQuestions is true.
