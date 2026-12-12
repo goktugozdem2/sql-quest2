@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Above-Average Departments (Derived Table) | SQLQuest.app</title>
-  <meta name="description" content="Practice Above-Average Departments (Derived Table) on real sample data. A medium CTE and subquery question: write the query in the browser, graded on the result.">
+  <meta name="description" content="Practice Above-Average Departments (Derived Table) on real sample data. A medium CTE and subquery question with a worked solution: try it in the browser first.">
   <meta name="robots" content="index, follow">
   <meta name="bingbot" content="noindex, follow">
   <link rel="canonical" href="https://sqlquest.app/questions/above-average-departments-derived-table/">
@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://sqlquest.app/questions/above-average-departments-derived-table/">
   <meta property="og:site_name" content="SQLQuest.app">
   <meta property="og:title" content="Above-Average Departments (Derived Table) | SQLQuest.app">
-  <meta property="og:description" content="Practice Above-Average Departments (Derived Table) on real sample data. A medium CTE and subquery question: write the query in the browser, graded on the result.">
+  <meta property="og:description" content="Practice Above-Average Departments (Derived Table) on real sample data. A medium CTE and subquery question with a worked solution: try it in the browser first.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script defer src="/_vercel/insights/script.js"></script>
@@ -51,6 +51,28 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 
   <h2 class="fd">Hint</h2>
   <div class="box" style="font-size:15px;color:#cbd5e1;">Write the department averages as a subquery: (SELECT department, ROUND(AVG(salary)) AS dept_avg FROM employees GROUP BY department) AS d. Then JOIN employees e ON e.department = d.department WHERE e.salary &gt; d.dept_avg.</div>
+
+  <h2 class="fd">Solution</h2>
+  <details class="box" data-solution="true">
+    <summary style="cursor:pointer;font-size:15px;font-weight:700;color:#e2e8f0;" data-track="question_solution_opened">Show the reference solution</summary>
+    <pre style="overflow-x:auto;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre;"><code style="color:inherit;font-size:inherit;">SELECT
+  e.name,
+  e.department,
+  e.salary,
+  d.dept_avg,
+  ROUND(e.salary - d.dept_avg) AS above_avg_by
+FROM employees e
+JOIN (
+  SELECT
+    department,
+    ROUND(AVG(salary)) AS dept_avg
+  FROM employees
+  GROUP BY department
+) d ON e.department = d.department
+WHERE e.salary &gt; d.dept_avg
+ORDER BY above_avg_by DESC;</code></pre>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=33&amp;src=question-above-average-departments-derived-table" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+  </details>
 
   <h2 class="fd">Concepts</h2>
   <p style="font-size:15px;color:#94a3b8;"><code>SELECT</code> <code>Subquery</code> <code>JOIN</code> <code>Aggregation</code> <code>GROUP BY</code> <code>Subquery in FROM</code></p>

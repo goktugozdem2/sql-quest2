@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Reviewed Twice, Scored Higher the Second Time | SQLQuest.app</title>
-  <meta name="description" content="Show exactly these 2 columns: name (from customers) and product. A medium window function question: write the query in the browser, graded on the result.">
+  <meta name="description" content="Show exactly these 2 columns: name (from customers) and product. A medium window function question with a worked solution: try it in the browser first.">
   <meta name="robots" content="index, follow">
   <meta name="bingbot" content="noindex, follow">
   <link rel="canonical" href="https://sqlquest.app/questions/reviewed-twice-scored-higher-the-second-time/">
@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://sqlquest.app/questions/reviewed-twice-scored-higher-the-second-time/">
   <meta property="og:site_name" content="SQLQuest.app">
   <meta property="og:title" content="Reviewed Twice, Scored Higher the Second Time | SQLQuest.app">
-  <meta property="og:description" content="Show exactly these 2 columns: name (from customers) and product. A medium window function question: write the query in the browser, graded on the result.">
+  <meta property="og:description" content="Show exactly these 2 columns: name (from customers) and product. A medium window function question with a worked solution: try it in the browser first.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script defer src="/_vercel/insights/script.js"></script>
@@ -54,6 +54,30 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 
   <h2 class="fd">Hint</h2>
   <div class="box" style="font-size:15px;color:#cbd5e1;">Number each customer's reviews of one product by date with ROW_NUMBER, and count them with COUNT(*) as a window over the same partition. Then put review 1 and review 2 of the same customer and product side by side (a self-join, or LAG on the second row), keep the pairs whose partition count is exactly 2, and compare the stars.</div>
+
+  <h2 class="fd">Solution</h2>
+  <details class="box" data-solution="true">
+    <summary style="cursor:pointer;font-size:15px;font-weight:700;color:#e2e8f0;" data-track="question_solution_opened">Show the reference solution</summary>
+    <pre style="overflow-x:auto;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre;"><code style="color:inherit;font-size:inherit;">WITH r AS (
+  SELECT
+    customer_id,
+    product,
+    stars,
+    ROW_NUMBER() OVER (PARTITION BY customer_id, product ORDER BY review_date) AS rn,
+    COUNT(*) OVER (PARTITION BY customer_id, product) AS n
+  FROM reviews
+)
+SELECT
+  c.name,
+  r1.product
+FROM r r1
+JOIN r r2 ON r2.customer_id = r1.customer_id AND r2.product = r1.product AND r2.rn = 2
+JOIN customers c ON c.customer_id = r1.customer_id
+WHERE r1.rn = 1 AND r1.n = 2 AND r2.stars &gt; r1.stars
+ORDER BY c.name,
+r1.product;</code></pre>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=317&amp;src=question-reviewed-twice-scored-higher-the-second-time" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+  </details>
 
   <h2 class="fd">Concepts</h2>
   <p style="font-size:15px;color:#94a3b8;"><code>SELECT</code> <code>Window Functions</code> <code>ROW_NUMBER</code> <code>PARTITION BY</code> <code>CTE</code> <code>Self-Join</code> <code>JOIN</code></p>

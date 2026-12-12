@@ -767,7 +767,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/class-survival-breakdown/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -785,31 +785,31 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/department-roster-with-group-concat/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/movie-rating-tier-breakdown/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/full-survival-dashboard-by-class/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/genre-financial-report/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/department-compensation-report/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -821,7 +821,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/consistent-director-analysis/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -845,13 +845,13 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/pivot-order-status-by-country/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/genre-box-office-report/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -869,13 +869,13 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/highest-total-salary-budget-department/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/customers-who-never-ordered/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -911,7 +911,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/fare-imputation-analysis/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -923,7 +923,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/union-all-dedup-cross-dataset-search/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -953,7 +953,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/title-social-survival-analysis/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -965,19 +965,19 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/left-join-null-semantics-inactive-customers/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/exists-vs-in-departments-with-top-performers/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/genres-without-blockbusters/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -995,7 +995,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/email-provider-customer-analysis/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1007,19 +1007,19 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/find-duplicate-emails/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/management-hierarchy-overview/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/count-direct-reports/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1031,7 +1031,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/employee-tenure-bands/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1067,19 +1067,19 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/department-performance-rate/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/survival-cross-tab-class-sex/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/departments-with-high-earners/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1103,7 +1103,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/handle-null-ages/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1133,13 +1133,13 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/age-group-survival-analysis/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/performance-vs-salary-analysis/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1151,7 +1151,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/highest-rated-by-genre/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1181,7 +1181,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/director-consistency-report/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1307,163 +1307,163 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/your-first-query/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/pick-your-columns/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/filter-with-where/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/comparison-operators/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/multiple-conditions-and-or/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/the-in-operator/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/sorting-and-limiting/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/counting-rows/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/sum-avg-min-max/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/group-by-basics/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/distinct-values/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/pattern-matching-with-like/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/handling-null-values/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/calculated-columns/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/your-first-join/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/left-join-keep-everyone/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/group-by-having/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/simple-subquery-above-average/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/introduction-to-case-when/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/date-functions-how-long-ago/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/your-first-cte-with-clause/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/window-functions-row-number/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/conditional-counting-with-case/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/self-join-employee-and-manager/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/subquery-in-from-derived-table/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/senior-passengers-by-port/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/recent-hit-movies-2010s/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1475,7 +1475,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/long-named-passengers/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1493,13 +1493,13 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/director-rating-volatility/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/family-size-survival-buckets/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1511,7 +1511,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/department-tenure-span/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1523,139 +1523,139 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/comp-tier-labels/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/membership-display-labels/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/bonus-tier-with-cross-conditions/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/promotion-eligibility-matrix/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/above-department-average-earners/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/customers-without-orders/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/working-age-passengers-between/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/non-sales-roster-not-in/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/employee-display-cards-concat/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/country-codes-in-uppercase/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/default-age-for-missing-records-coalesce/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/monthly-order-count/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/how-many-genres-do-we-cover-distinct/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/department-leaderboard-multi-key-sort/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/passengers-without-mr-or-mrs-not-like/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/rounded-revenue-top-10-from-2015/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/female-survivor-count/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/average-salary-by-department/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/top-5-earners/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/extract-family-names-substr-instr/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/january-2024-orders/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/employee-manager-pairs-self-join/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/earning-more-than-the-boss-self-join/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1667,7 +1667,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/tenure-in-months-date-math/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1679,25 +1679,25 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/day-of-week-order-pattern-strftime/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/country-category-coverage-matrix-cross-join/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/bonus-what-if-matrix-cross-join-values/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/membership-country-activity-cross-join/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1709,25 +1709,25 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/high-volume-categories-having/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/genre-spanning-directors-having/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/rank-vs-dense-rank-side-by-side/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/top-3-salary-tiers-dense-rank/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1739,55 +1739,55 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/second-highest-earner-per-department-row-number/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/year-code-from-order-date-substr/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/movie-title-initial-letter-histogram-substr/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/position-of-in-email-instr/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/email-username-extract-substr-instr/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/your-first-window-function/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/each-salarys-share-of-payroll/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/rank-everyone-by-salary/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/salary-vs-department-average-partition-by/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -1823,85 +1823,85 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/a-subquery-that-returns-one-value/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/a-subquery-that-returns-a-set-in/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/give-a-query-a-name-with/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/insert-a-new-customer/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/promote-your-best-customers/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/delete-the-empty-accounts/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/delete-duplicate-records-keep-the-original/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/give-the-top-performers-a-raise/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/recompute-a-stale-counter/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/movies-rated-above-the-average/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/every-film-by-a-director-who-once-hit-8-5/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/filter-on-an-average-you-just-computed/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/better-than-its-own-genre/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/who-manages-nobody/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -2561,7 +2561,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/names-that-dont-match-their-email/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -2579,7 +2579,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/out-earning-the-boss-what-count-counts/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -2591,7 +2591,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/reviewed-twice-scored-higher-the-second-time/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -2609,31 +2609,31 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/every-employee-next-to-their-departments-top-salary/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/number-each-customers-orders/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/hires-per-year/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/weekend-logins/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/ages-on-record-by-class/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
@@ -2777,43 +2777,43 @@
   </url>
   <url>
     <loc>https://sqlquest.app/questions/every-department-even-the-empty-one/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/staff-on-more-than-one-project/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/nobody-on-an-active-project/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/paid-above-their-departments-average/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/how-many-rows-will-this-join-return/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/missing-from-payroll-or-missing-from-hr/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/questions/each-persons-latest-salary-record/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
