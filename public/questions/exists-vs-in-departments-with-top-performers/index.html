@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>EXISTS vs IN: Departments with Top Performers | SQLQuest.app</title>
-  <meta name="description" content="Write it with EXISTS (correlated subquery). A medium CTE and subquery question: write the query in the browser, graded on the result.">
+  <meta name="description" content="Write it with EXISTS (correlated subquery). A medium CTE and subquery question with a worked solution: try it in the browser first.">
   <meta name="robots" content="index, follow">
   <meta name="bingbot" content="noindex, follow">
   <link rel="canonical" href="https://sqlquest.app/questions/exists-vs-in-departments-with-top-performers/">
@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://sqlquest.app/questions/exists-vs-in-departments-with-top-performers/">
   <meta property="og:site_name" content="SQLQuest.app">
   <meta property="og:title" content="EXISTS vs IN: Departments with Top Performers | SQLQuest.app">
-  <meta property="og:description" content="Write it with EXISTS (correlated subquery). A medium CTE and subquery question: write the query in the browser, graded on the result.">
+  <meta property="og:description" content="Write it with EXISTS (correlated subquery). A medium CTE and subquery question with a worked solution: try it in the browser first.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script defer src="/_vercel/insights/script.js"></script>
@@ -51,6 +51,24 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 
   <h2 class="fd">Hint</h2>
   <div class="box" style="font-size:15px;color:#cbd5e1;">WHERE EXISTS (SELECT 1 FROM employees e2 WHERE e2.department = e1.department AND e2.performance_rating &gt;= 4.5). The correlated subquery references the outer table's department.</div>
+
+  <h2 class="fd">Solution</h2>
+  <details class="box" data-solution="true">
+    <summary style="cursor:pointer;font-size:15px;font-weight:700;color:#e2e8f0;" data-track="question_solution_opened">Show the reference solution</summary>
+    <pre style="overflow-x:auto;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre;"><code style="color:inherit;font-size:inherit;">SELECT
+  e1.department,
+  ROUND(AVG(e1.performance_rating), 2) AS dept_avg_rating
+FROM employees e1
+WHERE EXISTS (
+  SELECT
+    1
+  FROM employees e2
+  WHERE e2.department = e1.department AND e2.performance_rating &gt;= 4.5
+)
+GROUP BY e1.department
+ORDER BY dept_avg_rating DESC;</code></pre>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=35&amp;src=question-exists-vs-in-departments-with-top-performers" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+  </details>
 
   <h2 class="fd">Concepts</h2>
   <p style="font-size:15px;color:#94a3b8;"><code>SELECT</code> <code>EXISTS</code> <code>Subquery</code> <code>Correlated Subquery</code> <code>GROUP BY</code> <code>EXISTS / Subquery</code></p>

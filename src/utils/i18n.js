@@ -735,9 +735,9 @@ const TRANSLATIONS = {
     // Coach next-step card — step-type labels + dynamic reasons +
     // placement check inline state.
     pro: {
-      coachStripLine: 'Free includes the Coach. Pro adds the AI Tutor without the daily cap, Hard challenges, and the full interview bank.',
+      coachStripLine: 'Free includes the Coach. Pro adds a higher daily AI Tutor limit, Hard challenges, and the full interview bank.',
       // Under `freeQuota` (2026-09-26): the free tier is {quota} challenge solves.
-      coachStripLineQuota: 'Free includes the Coach and {quota} challenge solves. Pro opens the whole bank, Hard included, the AI Tutor without the daily cap, and the full interview bank.',
+      coachStripLineQuota: 'Free includes the Coach and {quota} challenge solves. Pro opens the whole bank, Hard included, a higher daily AI Tutor limit, and the full interview bank.',
       coachStripCTA: 'See plans',
       paySuccessTitle: "You're Pro now.",
       paySuccessBody: 'Payment confirmed — your {plan} plan is active. Every Pro feature is unlocked.',

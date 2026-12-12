@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Membership × Country Activity (Cross Join) | SQLQuest.app</title>
-  <meta name="description" content="Practice Membership × Country Activity (Cross Join) on real sample data. A medium JOIN question: write the query in the browser, graded on the result.">
+  <meta name="description" content="Practice Membership × Country Activity (Cross Join) on real sample data. A medium JOIN question with a worked solution: try it in the browser first.">
   <meta name="robots" content="index, follow">
   <meta name="bingbot" content="noindex, follow">
   <link rel="canonical" href="https://sqlquest.app/questions/membership-country-activity-cross-join/">
@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://sqlquest.app/questions/membership-country-activity-cross-join/">
   <meta property="og:site_name" content="SQLQuest.app">
   <meta property="og:title" content="Membership × Country Activity (Cross Join) | SQLQuest.app">
-  <meta property="og:description" content="Practice Membership × Country Activity (Cross Join) on real sample data. A medium JOIN question: write the query in the browser, graded on the result.">
+  <meta property="og:description" content="Practice Membership × Country Activity (Cross Join) on real sample data. A medium JOIN question with a worked solution: try it in the browser first.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script defer src="/_vercel/insights/script.js"></script>
@@ -52,7 +52,35 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <p style="font-size:14px;color:#94a3b8;"><strong style="color:#e2e8f0;">Expected output:</strong> 28 rows, many with order_count = 0</p>
 
   <h2 class="fd">Hint</h2>
-  <div class="box" style="font-size:15px;color:#cbd5e1;">The hint for this one spells out most of the query, so it stays in the editor. Reach for <code>SELECT</code>, <code>CROSS JOIN</code>, <code>LEFT JOIN</code>, and open the hint there if you stall.</div>
+  <div class="box" style="font-size:15px;color:#cbd5e1;">WITH mems AS (SELECT DISTINCT membership FROM customers), ctrs AS (SELECT DISTINCT country FROM orders) SELECT m.membership, c.country, COUNT(o.order_id) AS order_count FROM mems m CROSS JOIN ctrs c LEFT JOIN customers cu ON cu.membership = m.membership LEFT JOIN orders o ON o.customer_id = cu.customer_id AND o.country = c.country GROUP BY m.membership, c.country ORDER BY m.membership, c.country.</div>
+
+  <h2 class="fd">Solution</h2>
+  <details class="box" data-solution="true">
+    <summary style="cursor:pointer;font-size:15px;font-weight:700;color:#e2e8f0;" data-track="question_solution_opened">Show the reference solution</summary>
+    <pre style="overflow-x:auto;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre;"><code style="color:inherit;font-size:inherit;">WITH mems AS (
+  SELECT DISTINCT
+    membership
+  FROM customers
+),
+ctrs AS (
+  SELECT DISTINCT
+    country
+  FROM orders
+)
+SELECT
+  m.membership,
+  c.country,
+  COUNT(o.order_id) AS order_count
+FROM mems m
+CROSS JOIN ctrs c
+LEFT JOIN customers cu ON cu.membership = m.membership
+LEFT JOIN orders o ON o.customer_id = cu.customer_id AND o.country = c.country
+GROUP BY m.membership,
+c.country
+ORDER BY m.membership,
+c.country;</code></pre>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=156&amp;src=question-membership-country-activity-cross-join" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+  </details>
 
   <h2 class="fd">Concepts</h2>
   <p style="font-size:15px;color:#94a3b8;"><code>SELECT</code> <code>CROSS JOIN</code> <code>LEFT JOIN</code> <code>GROUP BY</code> <code>Cross Join</code></p>
