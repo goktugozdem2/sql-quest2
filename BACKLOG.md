@@ -220,7 +220,7 @@ batch 2: `plaid.md`, `ramp.md`, `morgan-stanley.md`; batch 3:
   Aug 2026, plus one aced.io report; medium). Capital One's own business
   analyst page describes cases, not a test (first-party). One line on the
   page stops DS and BA searchers from preparing for the wrong screen.
-- **B3 — Capital One mock: 12 + 2 against the vendor's 14 + 1.**
+- **B3 — Capital One mock: 12 + 2 against the vendor's 14 + 1.** *Done 2026-12-12 (B3, founder's go; ledger "the Capital One mock follows the reported order"): 6 → 1 → 8, 15 items.*
   `capital-one-codesignal` runs 12 multiple choice + 2 written SQL. The
   vendor's assessment is 14 multiple choice + 1 coding. The 12 + 2 split was
   the founder's QA call on 2026-09-19, so changing it needs the founder's go.
@@ -531,7 +531,7 @@ vendor describes its own test" — never Capital One's own statement.
   the Oct 2025 report say 14 + 1, with the SQL task in the middle. Fix the
   words now ("close to the reported shape: theirs is 14 quiz + 1 SQL, ours
   12 + 2"); changing the mock itself is the next line.
-- **B3 / FOUNDER — the Capital One mock's split and order.** Ours: 12 MCQ
+- **B3 / FOUNDER — the Capital One mock's split and order.** *Done 2026-12-12 (founder's go in chat: 6 quiz → 1 SQL → 8 quiz; one confidence-interval item last; the SQL item's weight was not tripled — one report, low).* Ours was: 12 MCQ
   in 48 min, then 2 written SQL in 22. Reported: 6 quiz → 1 SQL → 8 quiz,
   the SQL item reported (once) as worth three quiz items, and a statistics
   item or two at the end. The 12 + 2 split was the founder's QA call

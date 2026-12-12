@@ -73,8 +73,18 @@ export function canResumeProgress(progress, run) {
   if (!progress || !run || progress.interviewId !== run.id) return false;
   const n = Array.isArray(run.questions) ? run.questions.length : 0;
   const i = progress.questionIndex;
-  const answered = Array.isArray(progress.answers) ? progress.answers.length : 0;
-  return Number.isInteger(i) && i >= 0 && i < n && answered <= n;
+  const answers = Array.isArray(progress.answers) ? progress.answers : [];
+  if (!(Number.isInteger(i) && i >= 0 && i < n && answers.length <= n)) return false;
+  // 2026-12-12: the Capital One screen mock was reordered (6 → 1 → 8). A
+  // sitting saved in the old order would resume onto different questions at
+  // the same positions. Every saved answer carries the id of the question it
+  // answered (questionIndex + questionId); if any of them no longer sits at
+  // that position in the run, start fresh instead of mixing two orders.
+  return answers.every((a) => {
+    if (!a || typeof a.questionId !== 'string' || !Number.isInteger(a.questionIndex)) return true;
+    const q = run.questions[a.questionIndex];
+    return !!q && q.id === a.questionId;
+  });
 }
 
 /** The Pro modal reason a finished preview opens with. */

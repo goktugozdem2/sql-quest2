@@ -193,3 +193,10 @@ can name the three parts with the vendor as source (saying the vendor does
 not name Capital One) and P3 as the Capital One report; the dialect line;
 "some items are statistics"; one line on what follows the screen; one line
 for DS and BA searchers. The mock's split stays the founder's call.
+
+**Later, 2026-12-12 (B3, the founder's go):** `capital-one-codesignal` now
+follows the order above — 6 multiple choice on one table (`transactions`),
+1 written SQL task, 8 multiple choice over the four tables, the last one a
+95% confidence interval; 18 + 20 + 32 = 70 minutes. Point weights were not
+changed to P3's 300-for-SQL (one report, low). No new source was read for
+this; item 7 of "What changed" above no longer holds.

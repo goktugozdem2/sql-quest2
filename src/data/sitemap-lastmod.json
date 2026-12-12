@@ -3,8 +3,8 @@
   "updated": "2026-12-12",
   "pages": {
     "/": {
-      "hash": "06109092505b6375",
-      "lastmod": "2026-12-09"
+      "hash": "518ecc5b2688c99a",
+      "lastmod": "2026-12-12"
     },
     "/turkce-sql-ogren/": {
       "hash": "2c4140e779d6b431",
@@ -55,8 +55,8 @@
       "lastmod": "2026-12-04"
     },
     "/capital-one-sql-interview/": {
-      "hash": "ab00f0eb8b16f289",
-      "lastmod": "2026-12-11"
+      "hash": "06a948a1aa1d2f82",
+      "lastmod": "2026-12-12"
     },
     "/wise-sql-interview/": {
       "hash": "6535c40f77343570",
@@ -363,7 +363,7 @@
       "lastmod": "2026-11-29"
     },
     "/blog/capital-one-codesignal-data-analyst-assessment/": {
-      "hash": "30e6ff99eb3bc4f6",
+      "hash": "b098365e94c3f994",
       "lastmod": "2026-12-12"
     },
     "/blog/revolut-data-analyst-sql-screen/": {
@@ -1839,24 +1839,24 @@
       "lastmod": "2026-12-09"
     },
     "/sql-not-in-null/": {
-      "hash": "1ea0a4bcf64e3f07",
-      "lastmod": "2026-12-09"
+      "hash": "783ac0bf5d37e718",
+      "lastmod": "2026-12-12"
     },
     "/sql-join-fan-out/": {
-      "hash": "ecea9f9caff8578e",
-      "lastmod": "2026-12-09"
+      "hash": "45ea175cfbd50830",
+      "lastmod": "2026-12-12"
     },
     "/sql-between-timestamp/": {
-      "hash": "9096a5c3ff147647",
-      "lastmod": "2026-11-27"
+      "hash": "ace10b0dae960fe0",
+      "lastmod": "2026-12-12"
     },
     "/sql-average-of-averages/": {
-      "hash": "23baf58ae967cbd4",
-      "lastmod": "2026-11-27"
+      "hash": "85ada5d91b4e503e",
+      "lastmod": "2026-12-12"
     },
     "/sql-left-join-where-filter/": {
-      "hash": "24556271a62a557b",
-      "lastmod": "2026-12-09"
+      "hash": "2ab09405abf682d8",
+      "lastmod": "2026-12-12"
     },
     "/sql-rollup-interview-questions/": {
       "hash": "f33dbc6b6062f594",
@@ -1867,8 +1867,8 @@
       "lastmod": "2026-11-27"
     },
     "/sql-mock-interview/": {
-      "hash": "e956d318c370d253",
-      "lastmod": "2026-12-04"
+      "hash": "3736977077337863",
+      "lastmod": "2026-12-12"
     },
     "/sql-join-interview-questions/": {
       "hash": "00a89a42f796e1d3",
