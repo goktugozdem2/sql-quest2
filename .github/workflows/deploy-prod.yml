@@ -17,6 +17,12 @@
 # deploying — and only a manual run deploys. That is how the first deploy is
 # checked before anything is switched.
 #
+# The weekly rotation (2026-12-12): /weekly/ is rendered by the deploy build
+# (vercel.json buildCommand → npm run build:deploy), never committed, so the
+# live page shows the ISO week its deployment was built in. A deployment from
+# an earlier week is redeployed by the next run (the 6-hourly schedule at the
+# latest), even with no site change; deploy-decide.sh rule 3b.
+#
 # Batching: one run at a time (group deploy-prod, never cancelled); GitHub
 # keeps only the newest pending run, so a burst of merges becomes one deploy
 # of main's HEAD. The 6-hourly schedule is the safety net for a run that
@@ -97,12 +103,16 @@ jobs:
           live_sha="$(bash scripts/vercel-live-sha.sh)"
           echo "sha=$live_sha" >> "$GITHUB_OUTPUT"
           echo "live production deployment: ${live_sha:-unknown commit}"
+          live_week="$(bash scripts/vercel-live-sha.sh --week)"
+          echo "week=$live_week" >> "$GITHUB_OUTPUT"
+          echo "live deployment built in: ${live_week:-unknown week}"
 
       - name: Decide whether the site changed since then
         id: decide
         if: steps.cfg.outputs.on == 'true'
         env:
           LIVE_SHA: ${{ steps.live.outputs.sha }}
+          LIVE_WEEK: ${{ steps.live.outputs.week }}
           FORCE: ${{ inputs.force == true }}
           EVENT: ${{ github.event_name }}
         run: bash scripts/deploy-decide.sh

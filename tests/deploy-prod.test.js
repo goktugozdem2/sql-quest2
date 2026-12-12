@@ -170,6 +170,18 @@ describe('vercel-live-sha.sh', () => {
     expect(runWith({ deployments: [{ meta: { deployCommitSha: A, githubCommitSha: B } }] }).out).toBe(A);
     expect(runWith({ deployments: [{ meta: { githubCommitSha: B } }] }).out).toBe(B);
   });
+  it('--week prints the ISO week (UTC) the live deployment was created in, or nothing', () => {
+    const runWeek = (json) => {
+      const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'deploy-prod-bin-'));
+      fs.writeFileSync(path.join(bin, 'curl'), `#!/usr/bin/env bash\ncat <<'J'\n${JSON.stringify(json)}\nJ\n`, { mode: 0o755 });
+      const r = spawnSync('bash', [LIVE, '--week'], { encoding: 'utf8', env: { ...globalThis.process.env, PATH: `${bin}:${globalThis.process.env.PATH}`, VERCEL_TOKEN: 't', VERCEL_PROJECT_ID: 'prj_x' } });
+      return r.stdout.trim();
+    };
+    expect(runWeek({ deployments: [{ created: Date.UTC(2026, 10, 22, 12), meta: { deployCommitSha: A } }] })).toBe('2026-W47');
+    expect(runWeek({ deployments: [{ created: Date.UTC(2027, 0, 1, 12) }] }), 'ISO year, not calendar year').toBe('2026-W53');
+    expect(runWeek({ deployments: [] })).toBe('');
+    expect(runWeek({ deployments: [{ created: 'soon' }] })).toBe('');
+  });
   it('prints nothing (= unknown, so the decision deploys) on no deployment, no commit, junk, or an HTTP error', () => {
     expect(runWith({ deployments: [] }).out).toBe('');
     expect(runWith({ deployments: [{ meta: {} }] }).out).toBe('');
@@ -198,10 +210,12 @@ describe('deploy-decide.sh compares against the LIVE deployment, never HEAD^', (
     fs.writeFileSync(path.join(repo, 'vercel.json'), JSON.stringify({ git: { deploymentEnabled: on ? { 'docs/**': false } : { main: false, 'docs/**': false } } }));
     commitTouching([]);
   };
-  const decide = ({ live, force = 'false', event = 'push' }) => {
+  const decide = ({ live, force = 'false', event = 'push', week = '', now = '' }) => {
     const out = path.join(repo, '.gh-output');
     fs.writeFileSync(out, '');
-    const r = spawnSync('bash', [DECIDE], { cwd: repo, encoding: 'utf8', env: { ...globalThis.process.env, LIVE_SHA: live ?? '', FORCE: force, EVENT: event, GITHUB_OUTPUT: out } });
+    const env = { ...globalThis.process.env, LIVE_SHA: live ?? '', LIVE_WEEK: week, FORCE: force, EVENT: event, GITHUB_OUTPUT: out };
+    if (now) env.NOW_WEEK = now; else delete env.NOW_WEEK;
+    const r = spawnSync('bash', [DECIDE], { cwd: repo, encoding: 'utf8', env });
     expect(r.status).toBe(0);
     const m = fs.readFileSync(out, 'utf8').match(/^deploy=(true|false)$/m);
     return m ? m[1] === 'true' : null;
@@ -261,6 +275,24 @@ describe('deploy-decide.sh compares against the LIVE deployment, never HEAD^', (
     setGitMain(false);
     expect(decide({ live, event: 'push' })).toBe(true);
   }, GIT_TIMEOUT);
+  // 2026-12-12: /weekly/ is rendered by the deploy build, so a deployment
+  // built in an earlier ISO week serves last week's challenge. It sat on W47
+  // from 11-22 to 12-12 (awelist/awesome-sql#48: "does not demonstrate the
+  // stated ongoing weekly publication cadence").
+  it('the weekly rotation: a live build from an earlier ISO week redeploys even with nothing changed', () => {
+    commitTouching(['src/a.js']);
+    const live = sha();
+    expect(decide({ live, week: '2026-W49', now: '2026-W50' })).toBe(true);
+    expect(decide({ live, week: '2026-W52', now: '2027-W01' })).toBe(true);
+    expect(decide({ live, week: '2026-W50', now: '2026-W50' })).toBe(false);
+    expect(decide({ live, week: '', now: '2026-W50' }), 'unknown week: the rule says nothing').toBe(false);
+    expect(decide({ live, week: 'junk; rm -rf /', now: '2026-W50' })).toBe(false);
+    expect(decide({ live, week: '2026-W49' }), 'the real clock is past W49').toBe(true);
+  }, GIT_TIMEOUT);
+  it('the workflow hands the live week to the decision', () => {
+    expect(code).toMatch(/live_week="\$\(bash scripts\/vercel-live-sha\.sh --week\)"/);
+    expect(code).toMatch(/LIVE_WEEK: \$\{\{ steps\.live\.outputs\.week \}\}/);
+  });
   it('source guard: no parent-commit or push-before diff anywhere in the decision', () => {
     for (const [name, s] of [['deploy-decide.sh', decideSrc], ['deploy-prod.yml', code]]) {
       expect(s, name).not.toMatch(/HEAD\^|HEAD~|github\.event\.before|\bBEFORE\b|VERCEL_GIT_PREVIOUS_SHA/);

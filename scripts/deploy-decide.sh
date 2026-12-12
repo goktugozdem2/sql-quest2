@@ -21,6 +21,12 @@
 #      and schedule paths on; reverting that one line turns them off again.
 #   2. FORCE=true                                  → deploy
 #   3. LIVE_SHA unknown / not a commit we can find → deploy
+#  3b. LIVE_WEEK (the ISO week the live deployment was built in, from
+#      vercel-live-sha.sh --week) is earlier than this week → deploy: /weekly/
+#      is rendered at deploy time, so last week's build serves last week's
+#      challenge (2026-12-12; /weekly/ sat on W47 from 11-22 to 12-12).
+#      Unknown LIVE_WEEK → this rule says nothing. NOW_WEEK overrides the
+#      clock for tests.
 #   4. LIVE_SHA is HEAD, or HEAD is behind it      → skip
 #   5. a file outside scripts/site-paths.sh's list changed since LIVE_SHA → deploy
 #   6. otherwise                                   → skip
@@ -43,6 +49,15 @@ fi
 
 live="${LIVE_SHA:-}"
 [ -z "$live" ] && decide true "the live deployment's commit is unknown"
+
+now_week="${NOW_WEEK:-$(date -u +%G-W%V)}"
+case "${LIVE_WEEK:-}" in
+  [0-9][0-9][0-9][0-9]-W[0-9][0-9])
+    # Zero-padded labels: a string compare is a date compare.
+    if [[ "$LIVE_WEEK" < "$now_week" ]]; then
+      decide true "the live deployment was built in $LIVE_WEEK and it is now $now_week: /weekly/ is rendered at deploy time"
+    fi ;;
+esac
 
 head="$(git rev-parse HEAD)"
 [ "$live" = "$head" ] && decide false "the live deployment is already $head"

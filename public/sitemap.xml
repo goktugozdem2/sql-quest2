@@ -493,7 +493,7 @@
   </url>
   <url>
     <loc>https://sqlquest.app/terms/</loc>
-    <lastmod>2026-11-22</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
@@ -626,19 +626,19 @@
   </url>
   <url>
     <loc>https://sqlquest.app/blog/banking-sql-interview-questions/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/blog/payments-sql-interview-questions/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://sqlquest.app/blog/ecommerce-sql-interview-questions/</loc>
-    <lastmod>2026-12-10</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2870,7 +2870,7 @@
   <!-- prep-plan:start -->
   <url>
     <loc>https://sqlquest.app/sql-interview-prep-plan/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2879,7 +2879,7 @@
   <!-- mock-page:start -->
   <url>
     <loc>https://sqlquest.app/sql-mock-interview/</loc>
-    <lastmod>2026-12-04</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2897,7 +2897,7 @@
   <!-- analyst-roadmap:start -->
   <url>
     <loc>https://sqlquest.app/data-analyst-roadmap/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
