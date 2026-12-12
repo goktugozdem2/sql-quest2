@@ -27695,7 +27695,7 @@ RULES:
                   <p className="text-xs mb-3 font-medium uppercase tracking-wider" style={{ color: '#8A8E99' }}>What you get with Pro:</p>
                   <div className="grid grid-cols-2 gap-3">
                     {(freeQuotaOn() ? [`Keep solving past your ${FREE_SOLVE_QUOTA} free — all ${bankCountLabel(challenges.length) || challenges.length} challenges open`] : []).concat(['learning', 'job_ready'].includes(getUserIntent()) ? [
-                      'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; the daily cap lifted',
+                      'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; a higher daily limit',
                       'Build the 30-day habit — full streak path, no Pro paywall mid-week',
                       'Train on real sector data — banking (FDIC), real estate (NYC), manufacturing',
                       'Protect the habit — 4 streak freezes a month (free plan: 2)',
@@ -27705,7 +27705,7 @@ RULES:
                     ] : [
                       'Solve the Hard question on the day — the full Hard set, the shape the screens save for last',
                       'Sit the screen before you sit the screen — the timed mock bank, Revolut and Capital One formats included',
-                      'Never stall the night before — the tutor reads your wrong query and stays with you; the daily cap lifted',
+                      'Never stall the night before — the tutor reads your wrong query and stays with you; a higher daily limit',
                       'Train on the tables the fintech screens use — card transactions, a neobank ledger, FDIC banking',
                       'Beat the daily streak — all difficulties of Daily Challenge unlocked',
                       'Build the 30-day habit — full streak path, no Pro paywall mid-week',
@@ -33881,8 +33881,8 @@ RULES:
                       <p className="font-medium" style={{ color: '#F2F0EA' }} data-testid={proModalReason.companyCopy ? 'milestone-company-copy' : undefined}>{proModalReason.companyCopy ? proModalReason.companyCopy.line : `${proModalReason.solvedCount} challenges solved.`}</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {['learning', 'job_ready'].includes(getUserIntent())
-                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor without the free tier\'s daily cap the moment you\'re stuck, and the full 30-day path.'
-                          : 'You\'re past the curiosity phase — this is the spot where most people quit and the few who don\'t get hired. Pro unlocks Hard challenges, the full mock-interview bank, and the AI tutor without the free tier\'s daily cap so you can keep the momentum going.'}
+                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor with a higher daily limit the moment you\'re stuck, and the full 30-day path.'
+                          : 'You\'re past the curiosity phase — this is the spot where most people quit and the few who don\'t get hired. Pro unlocks Hard challenges, the full mock-interview bank, and the AI tutor beyond the free tier\'s daily limit so you can keep the momentum going.'}
                       </p>
                     </div>
                   ) : proModalReason.type === 'coach_path' ? (
@@ -33922,8 +33922,8 @@ RULES:
                       <p className="font-medium" style={{ color: '#F2F0EA' }}>Welcome back to Free.</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {freeQuotaOn()
-                          ? `The Coach, Skillmap, daily streak, lessons, warm-ups and every challenge you've solved stay yours. Past ${FREE_SOLVE_QUOTA} free challenge solves, the rest of the bank, the Hard set, mock interviews and the AI tutor without the free tier's daily cap are Pro. Pick up Pro to keep going where you left off.`
-                          : 'The Coach, Skillmap, daily streak, and your first ~75 challenges stay yours forever. But Hard challenges, sector tracks, mock interviews, and the AI tutor without the free tier\'s daily cap are now locked. Pick up Pro to keep going where you left off.'}
+                          ? `The Coach, Skillmap, daily streak, lessons, warm-ups and every challenge you've solved stay yours. Past ${FREE_SOLVE_QUOTA} free challenge solves, the rest of the bank, the Hard set, mock interviews and the AI tutor beyond the free tier's daily limit are Pro. Pick up Pro to keep going where you left off.`
+                          : 'The Coach, Skillmap, daily streak, and your first ~75 challenges stay yours forever. But Hard challenges, sector tracks, mock interviews, and the AI tutor beyond the free tier\'s daily limit are now locked. Pick up Pro to keep going where you left off.'}
                       </p>
                     </div>
                   ) : proModalReason.type === 'company_set' ? (
@@ -34037,7 +34037,7 @@ RULES:
                         {proModalReason.hardCount} of the {proModalReason.totalCount} {proModalReason.topic}-tagged questions are Hard.
                       </p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
-                        Hard is where {proModalReason.topic} interviews actually live — window functions, recursive CTEs, multi-step pipelines. Pro unlocks the whole set right now, plus mock interview pressure mode and the AI tutor without the free tier's daily cap for the prep sprint.
+                        Hard is where {proModalReason.topic} interviews actually live — window functions, recursive CTEs, multi-step pipelines. Pro unlocks the whole set right now, plus mock interview pressure mode and the AI tutor beyond the free tier's daily limit for the prep sprint.
                       </p>
                     </div>
                   ) : proModalReason.type === 'hard_challenge' ? (
