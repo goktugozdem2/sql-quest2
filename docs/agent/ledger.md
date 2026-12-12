@@ -8377,3 +8377,56 @@ that needs its own path — the current rule is written down in the handler.
 - **Confound, stated:** first screen, FAQ, rows and (Databricks) meta
   description ship together, so a move cannot be split between them; read
   the per-query slice to see which queries moved.
+
+
+### /best-sql-practice-sites/ refreshed: ten sites, three criteria, every competitor fact read 2026-12-12 (C1/C2 2026-12-12)
+
+- **Claimed** 2026-12-12 · **Live** on merge (static page) · **Read**
+  2027-01-23 (28-day window ending 2027-01-20, after re-indexing).
+- **Change.** On the founder's ask ("best sql practice sites sayfamızı da
+  güncelle"). The page goes from five platforms ranked by a composite score
+  (SQL Quest 9.2 at #1) to ten sites with no scores, judged on three
+  questions in order: does it check your query on its result, how fast you
+  can run your first query, who it is for. New: a criteria section, a
+  ten-row comparison table on those criteria plus engine, free and paid;
+  picks by goal; one entry per site with a "best for" line and where it
+  falls short (SQL Quest's entry lists where others are better: bank size,
+  real PostgreSQL/MySQL engines, completely free sites, Python); a courses
+  vs practice sites note (Boot.dev, DataCamp, Codecademy); a sources
+  section; the disclosure that SQL Quest is ours and that we earn from Pro;
+  "Last updated: December 2026" and `dateModified` 2026-12-12. Sites added:
+  SQLBolt, SQLZoo, PostgreSQL Exercises, sql-practice.com and the Mode SQL
+  Tutorial as full entries. FAQ (JSON-LD = visible, one list) answers the
+  AI grounding question verbatim as its first entry. Title "Best SQL
+  Practice Websites 2026: 10 Sites, Free & Paid | SQLQuest.app" (69).
+  Facts: `docs/reads/practice-sites-facts-2026-12-12.md`; LeetCode answered
+  403 and keeps its 2026-09-13 facts, dated on the page. Guard:
+  `tests/practice-sites-facts.test.js`.
+- **Why.** Search Console: "best sql practice website" average position
+  slipped from 7.5 (90 days) to 9.1 (28 days); "sql practice websites" 10.6,
+  "sql practice platform" 20.5, "best sites to practice sql" 12.1. The pages
+  above us are dated, criteria-led 2026 lists naming 10+ sites (boot.dev's,
+  September 2026, uses the same three criteria and does not name us). An
+  assistant grounding query ("where is the best place to practice sql online
+  with interactive exercises for data analysts preparing for job
+  interviews?") lands here at position 7.0, and a payer reported Gemini sent
+  him to us.
+- **Metric** `gsc_page_clicks` (metrics.md) for `/best-sql-practice-sites/`,
+  page slice; per-query positions from the query × page slice for the four
+  queries above.
+- **Baseline** the positions above (GSC, as given in the orchestrator brief of 2026-12-12).
+  Clicks and impressions for the page are not in this session (no
+  production read from the agent); the laptop read on 2027-01-23 takes the
+  28 days to 2026-12-11 as the click baseline.
+- **Target** at 2027-01-23: position ≤ 5.0 on "best sql practice website"
+  and on "sql practice websites"; "best sites to practice sql" ≤ 10; page
+  clicks above the 28-day baseline.
+- **Falsification, written now:** both target queries within 1.0 of
+  baseline at ≥ 100 impressions each → a fresher, longer list does not move
+  rank on its own; the lever is links (the outreach list of roundups that do
+  not name us), not more page copy. Impressions on the page down by a third
+  or more → the retitle or the dropped scores cost queries; revert the title
+  first. Under 100 impressions on a query → noise, read again 2027-02-20.
+- **Confound, stated:** title, H1, table, entries and FAQ ship together, and
+  a fresh `dateModified` can move rank by itself; the per-query read is the
+  only split available.

@@ -22,7 +22,7 @@ const COMPARISON_PAGES = [
   'vs-datalemur', 'vs-stratascratch', 'vs-leetcode-sql', 'vs-hackerrank-sql', 'vs-sqlbolt', 'vs-sqlzoo', 'vs-chatgpt',
 ];
 // Every dated competitor read a page may quote from.
-const READS = ['alternatives-facts-2026-09-13.md', 'monetization-competitors-2026-11-22.md', 'competitor-facts-2026-11-22.md']
+const READS = ['alternatives-facts-2026-09-13.md', 'monetization-competitors-2026-11-22.md', 'competitor-facts-2026-11-22.md', 'practice-sites-facts-2026-12-12.md']
   .map(f => read(`docs/reads/${f}`)).join('\n');
 // SQL Quest's own prices; the differences the pages work out between two
 // quoted prices; and $100, the refunded order in vs-datalemur's diagnosis demo.

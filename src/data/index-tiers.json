@@ -220,6 +220,15 @@
       "gate": {
         "liveMarker": "Are these Spark SQL interview questions?"
       }
+    },
+    {
+      "path": "/best-sql-practice-sites/",
+      "tier": 2,
+      "added": "2026-12-12",
+      "source": "C1/C2 agent/best-sql-practice-sites-refresh: ten sites, three criteria, facts read 2026-12-12",
+      "gate": {
+        "liveMarker": "Last updated: December 2026"
+      }
     }
   ]
 }
