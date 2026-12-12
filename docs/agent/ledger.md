@@ -8388,7 +8388,11 @@ that needs its own path — the current rule is written down in the handler.
   - Title (117 → 69 characters) "Capital One CodeSignal Data Analyst
     Assessment: Format | SQLQuest.app"; H1, description and intro lead with
     the same words, intro carries the "Code Signal" spelling and the
-    Data Analytics Assessment name. Blog index card follows.
+    Data Analytics Assessment name. Blog index card follows. The format is
+    the candidates', "matching CodeSignal's own DAA": neither CodeSignal
+    document names Capital One, and the one report with the same order
+    names neither CodeSignal nor the DAA — both said on the page.
+  - Question 1 is #275, the Capital One page's own (was #276 here).
   - First screen and format section: CodeSignal's DAA in three parts
     (6 quiz → 1 SQL task → 8 quiz, vendor paper Aug 2021 + brief, neither
     names Capital One), the one Capital One report of the same order
@@ -8413,8 +8417,10 @@ that needs its own path — the current rule is written down in the handler.
   (page slice for clicks; the query × page slice for the two target
   queries' positions); secondary `content_funnel`, page
   `blog/capital-one-codesignal-data-analyst-assessment`.
-- **Baseline** Search Console, 90 days to ~2026-12-10 (query → position,
-  impressions, clicks): "capital one codesignal" 8.6, 28, 1; "capital one
+- **Baseline** Search Console, 90 days to 2026-12-12 (query → position,
+  impressions, clicks), as handed to this run in the orchestrator's brief
+  from the laptop's read of `gsc_daily` (the cloud run has no production
+  data and did not read it): "capital one codesignal" 8.6, 28, 1; "capital one
   data analyst assessment" 6.7, 13, 1; "capital one data science assessment"
   7.1, 24, 2; "capital one data analytics assessment" 5.6, 16, 0; "capital
   one code signal assessment" 23.3, 21, 0; "capital one code signal" 9.6, 8,
@@ -8439,10 +8445,23 @@ that needs its own path — the current rule is written down in the handler.
   and FAQ ship together; read the per-query slice to see which queries
   moved. The company page's #670 (12-11) and the Capital One first-screen
   claim (#578) read the sibling URL in the same weeks.
+- **Review of #683 (REVISE, 2026-12-12), fixed on the branch:** the score
+  scale is the brief's and the help center's 200–600 (the 2021 paper says
+  600–850; dossier row corrected after a pdftotext re-read of both PDFs);
+  the business analyst count is 1 + 2 as the dossier has it; the data
+  science line quotes P1's "Python implementation of SQL manipulation" and
+  P8 is cited for the Power Day only; "every report" → "several reports";
+  the worked query says it runs in SQLite and PostgreSQL.
 - **Guard** `tests/capital-one-guide.test.js` (12 → 36 tests) and
   `tests/snippet-length.test.js` (the page joins `SNIPPET_PAGES`, leaves the
   over-cap list). Breaks caught: box S height 3 → 1 (worked query), a
   JSON-LD answer drifting from the visible one, a source URL the dossier
   does not list, "first 5 of the set", "in the screen's proportion", part 3
   "9 quiz questions", the old 117-character title, a DS line claiming a SQL
-  task.
+  task. After the review: the BA paragraph back at "Three … reports
+  describe … graph reading", and the dossier's BA sources cut to (A2) —
+  both fail the BA count test; first-screen question 1 back to #276; a mock
+  answer (66) in the format section and the mock's c1-m2 snippet in a code
+  block — both fail the mock guard; the old H1; the description crediting
+  CodeSignal with the report; the intro without "does not name the
+  platform".

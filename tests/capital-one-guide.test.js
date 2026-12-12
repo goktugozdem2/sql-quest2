@@ -183,6 +183,13 @@ describe('links carry the blog door and point at real things', () => {
     expect(c, 'question 1 exists').toBeTruthy();
     expect(c.difficulty).toBe('Easy');
     expect(decode(first)).toContain(c.title);
+    // review of #683: "question 1" is the Capital One page's own question 1
+    const page = read('../src/capital-one-sql-interview.html');
+    const pageQ1 = (page.match(/href="\/app\/\?challenge=(\d+)&amp;src=company-capital-one" data-track="cta_first_question"/) || [])[1];
+    expect(pageQ1).toBeTruthy();
+    expect(q1.searchParams.get('challenge')).toBe(pageQ1);
+    const end = html.match(/href="\/app\/\?challenge=(\d+)&amp;src=blog-capital-one" class="cta-main"/);
+    expect(end[1]).toBe(pageQ1);
   });
 });
 
@@ -232,21 +239,27 @@ describe('the snippet and the H1 answer the query family (2026-12-12)', () => {
     expect(h1Of()).toMatch(/^Capital One CodeSignal Data Analyst Assessment/);
   });
 
-  it('the H1 says whose description it is', () => {
-    expect(h1Of()).toMatch(/as Candidates and CodeSignal Describe Them$/);
+  it('the H1 says whose description it is, and never makes CodeSignal\'s test Capital One\'s questions', () => {
+    expect(h1Of()).toMatch(/the Format as Candidates Report It, and What CodeSignal Says Its Own Test Asks$/);
+    expect(h1Of()).not.toMatch(/Questions, as (?:Candidates and )?CodeSignal/i);
   });
 
   it('the description names the platform, the role, the three parts and the data science test', () => {
     const d = metaOf('description');
-    expect(d).toMatch(/^Capital One CodeSignal data analyst assessment, as candidates and CodeSignal report it/);
+    // CodeSignal's documents do not name Capital One: the format is the
+    // candidates', and it MATCHES the vendor's description (review of #683)
+    expect(d).toMatch(/^Capital One CodeSignal data analyst assessment as candidates report it, matching CodeSignal's own DAA/);
+    expect(d).not.toMatch(/candidates and CodeSignal report/);
     expect(d).toMatch(/6 quiz items, 1 SQL task, 8 more/);
-    expect(d).toMatch(/data science/);
+    expect(d).toMatch(/data science/i);
   });
 
   it('the intro carries the "Code Signal" spelling and the Data Analytics Assessment name', () => {
     const intro = decode((/<p class="intro">([\s\S]*?)<\/p>/.exec(html) || [])[1] || '');
     expect(intro).toContain('"Code Signal"');
-    expect(intro).toContain("CodeSignal's Data Analytics Assessment");
+    expect(intro).toContain("matches CodeSignal's own description of its Data Analytics Assessment");
+    expect(intro).toMatch(/do not name Capital One/);
+    expect(intro).toMatch(/does not name the platform/);
     expect(intro).toMatch(/^Capital One does not publish the format/);
   });
 
@@ -302,14 +315,27 @@ describe('which role gets which test says what the dossier says', () => {
   it('data science: four Python tasks in 90 minutes, three reports, no SQL task claimed', () => {
     const t = roles();
     expect(t).toMatch(/CodeSignal Data Science Assessment of four tasks in 90 minutes, in Python/);
-    expect(t).toMatch(/None of the data scientist reports describes a SQL task/);
+    expect(t).toMatch(/None of the data scientist reports describes writing SQL itself/);
+    expect(t).toContain('"Python implementation of SQL manipulation"');
     expect(read('../docs/reads/companies/capital-one.md')).toMatch(/\*\*Data scientist:\*\* CodeSignal Data Science Assessment, 4 Python tasks,\s+90 min/);
   });
 
-  it('business analyst: no SQL named, and the page does not invent one', () => {
+  it('business analyst: one report of the graph-and-maths test, two of behavioural and maths, as the dossier counts them', () => {
+    const dossier = read('../docs/reads/companies/capital-one.md');
+    const ba = (dossier.match(/- \*\*Business analyst:\*\*[\s\S]*?(?=\n- \*\*)/) || [''])[0];
+    const graph = (ba.match(/graph reading[^(]*\(([^)]*)\)/) || [])[1] || '';
+    const behav = (ba.match(/two\s+more BA reports name behavioural[^(]*\(([^)]*)\)/) || [])[1] || '';
+    const n = (s) => s.split(/,\s*/).filter(Boolean).length;
+    expect(n(graph)).toBe(1);
+    expect(n(behav)).toBe(2);
+    expect(ba).toMatch(/\*\*3 reports, none names SQL/);
+    const words = ['One', 'two', 'three'];
     const t = roles();
-    expect(t).toMatch(/none of them names SQL/);
-    expect(read('../docs/reads/companies/capital-one.md')).toMatch(/none names SQL/);
+    expect(t).toContain(`${words[n(graph) - 1]} business analyst report (PracHub, reported July 2026) describes an online test of graph reading`);
+    expect(t).toContain(`${words[n(behav) - 1]} more (aced.io, May and June 2026) describe behavioural and maths questions`);
+    expect(t).toContain(`None of the ${words[n(graph) + n(behav) - 1]} names SQL`);
+    const faq = decode(html.slice(html.indexOf('<div class="faq">')));
+    expect(faq).toMatch(/One business analyst report \(July 2026\) describes an online test of graph reading/);
   });
 
   it('every line is reported, never stated as Capital One\'s format', () => {
@@ -390,12 +416,31 @@ describe('how to practise: the page, the set, the mock — and none of the mock 
     expect(decode(practice())).toMatch(/Our practice and mocks are SQL only/);
   });
 
-  it('the page shows no mock question title and no correct answer', () => {
-    const body = decode(html.slice(html.indexOf('<body'))).toLowerCase();
+  it('the page shows no mock question title, correct answer, snippet or solution', () => {
+    const norm = (x) => decode(x).toLowerCase().replace(/\s+/g, ' ').trim();
+    const body = norm(html.slice(html.indexOf('<body')));
+    // the sections written from the sources, where a mock number could leak
+    const shapes = norm(html.slice(html.indexOf('<h2 id="format">'), html.indexOf('<h2 id="schema">')) +
+      section('practice', 'plan'));
+    const code = [...html.matchAll(/<pre>([\s\S]*?)<\/pre>/g)].map(m => norm(m[1]).replace(/\s*;\s*$/, ''));
+    const asNumber = (t) => /^[\d.,%]+$/.test(t.trim());
     for (const q of mock.questions) {
-      expect(body, q.id).not.toContain(q.title.toLowerCase());
+      expect(body, q.id).not.toContain(norm(q.title));
       const right = (q.options || []).find(o => o.id === q.correctOptionId);
-      if (right) expect(body, `${q.id} answer`).not.toContain(right.text.toLowerCase());
+      if (right) {
+        const t = norm(right.text);
+        if (asNumber(t)) {
+          // a bare number: a whole-token match inside the sourced sections only
+          const re = new RegExp(`(?<![\\d.,])${t.replace(/[.%]/g, (c) => `\\${c}`)}(?![\\d]|[.,]\\d)`);
+          expect(re.test(shapes), `${q.id} answer ${t}`).toBe(false);
+        } else {
+          expect(body, `${q.id} answer`).not.toContain(t);
+        }
+      }
+      for (const snip of [...(q.codeSnippets || []).map(c => c.sql), q.solution].filter(Boolean)) {
+        const sn = norm(snip).replace(/\s*;\s*$/, '');
+        for (const c of code) expect(c.includes(sn), `${q.id} code shown`).toBe(false);
+      }
     }
   });
 
