@@ -71,6 +71,24 @@ Candidate-reported:
   question title ("data transformation queries", 2026-05-04).
 - **BI / analytics engineer:** nothing found.
 
+## Re-read 2026-12-12 (C5/C1, for the page's first screen)
+
+T1 re-read with WebFetch on **2026-12-12** (200). The page now shows the
+report as submitted "6 months ago" and the interview as "a year ago" (the
+filtered list gave Oct 2025 on 11-23; the page itself states no month).
+Stages, the SQL question and the presentation are as recorded above and stay
+off the page.
+
+The one line the page uses is under the report's **"Company culture"**
+heading, in a sentence that begins "Though I enjoyed all the conversations
+with the team and answered behaviorals well,". It ends:
+
+> "it doesn't matter if you make so much as one tiny coding mistake."
+
+The page paraphrases it as one candidate's account — good behavioural answers
+did not make up for one tiny coding mistake — and quotes only "so much as one
+tiny coding mistake". Confidence: low (one report). It is not a format fact.
+
 ## What changed
 
 No earlier Tesla read existed; this is the first.

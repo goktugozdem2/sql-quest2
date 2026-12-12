@@ -42,7 +42,7 @@ import { dirname, join } from 'node:path';
 import { loadBank, readCompanyPages } from '../scripts/build-llms-txt.js';
 import { SKILL_TO_RADAR, mapTopicToSkill, CANONICAL_SKILLS } from '../src/utils/skill-calc.js';
 import { isFreePreview } from '../src/utils/challenge-order.js';
-import { SOURCED_SLUGS } from '../scripts/build-company-pages.mjs';
+import { SOURCED_SLUGS, GENERAL_PAGE_NOTES } from '../scripts/build-company-pages.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -407,6 +407,11 @@ export const OFF_SET_LINKS = {
   // NULL). Debug items, not tagged to the set; the button line says so.
   'shopify-sql-interview': [338],
   'databricks-sql-interview': [335],
+  // 2026-12-12 (C5/C1): the Apple and Tesla first screens link Debug 331 (the
+  // same BETWEEN on a timestamp) and Debug 333 (the same whole-number
+  // division). Debug items, not tagged to the set; the button line says so.
+  'apple-sql-interview': [331],
+  'tesla-sql-interview': [333],
 };
 // What each page says about its off-set links (the waiver holds only while it does).
 export const OFF_SET_NOTE = {
@@ -418,6 +423,8 @@ export const OFF_SET_NOTE = {
   'capital-one-sql-interview': /from our Debug set, not the Capital One set/,
   'shopify-sql-interview': /from our Debug set, not the Shopify set/,
   'databricks-sql-interview': /from our Debug set, not the Databricks set/,
+  'apple-sql-interview': /from our Debug set, not the Apple set/,
+  'tesla-sql-interview': /from our Debug set, not the Tesla set/,
   'stripe-sql-interview': /the rest are outside the Stripe set, picked from the bank by topic/,
 };
 // The Debug items (src/data/debug-challenges.js) live outside the main bank.
@@ -910,7 +917,12 @@ describe('6. provenance — sourced and general pages are labelled as such', () 
     for (const p of pages.filter(x => !SOURCED_SLUGS.has(x.slug.replace(/-sql-interview$/, '')))) {
       const note = (p.raw.match(/<!-- company-provenance:start -->([\s\S]*?)<!-- company-provenance:end -->/) || [])[1] || '';
       expect(note, `${p.file}: a general note must say the questions are ours`).toMatch(/SQL Quest challenges/);
-      expect(note, `${p.file}: a general note must say no source exists`).toMatch(/no dated public source/);
+      // A general page listed in GENERAL_PAGE_NOTES cites one dated report
+      // elsewhere on the page (Tesla, review of #682): its note says that
+      // report is too thin for a round, never that no source exists.
+      const slug = p.slug.replace(/-sql-interview$/, '');
+      if (GENERAL_PAGE_NOTES[slug]) expect(note, `${p.file}: a listed general note says its one report is too thin`).toMatch(/one dated candidate report[^.]*too thin to describe how [^.]+ runs its SQL round, so this page does not state one/);
+      else expect(note, `${p.file}: a general note must say no source exists`).toMatch(/no dated public source/);
       // The note itself must not smuggle in the very claims rule 1 forbids.
       expect(note, `${p.file}: the note states a duration`).not.toMatch(/\b\d+[- ]minute\b/i);
     }

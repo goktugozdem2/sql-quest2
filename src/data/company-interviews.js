@@ -577,6 +577,9 @@ export const SOURCED_FORMATS = {
   // reports), hiring-manager rounds can carry no SQL (two reports), the loop
   // varies by team (a recruiter's word + a guide). Not stated, as low or
   // conflicting: a platform, a question count, a length, anything for analysts.
+  // 2026-12-12 (C5/C1): + "What the SQL covers", the dossier's topics as counts
+  // of the two screen reports (A1, A2: join, aggregate per group, a rate per
+  // group or period, 2 of 2); A1's own two steps attributed to A1 alone.
   apple: {
     name: 'Apple',
     role: 'Data Scientist',
@@ -584,6 +587,7 @@ export const SOURCED_FORMATS = {
     format: [
       ['Data scientist screen', 'Two 2026 candidate reports describe a technical screen that pairs SQL with a short Python task. In one (September 2026) it ran live with the hiring manager.', ['prachub-apple-ds-sep26', 'prachub-apple-ds-may26']],
       ['Rounds without SQL', 'Two candidates describe hiring-manager rounds that were product and metrics work with no SQL: A/B testing and channel attribution in one, churn, profit and lifetime value in the other.', ['aced-apple-ds-exp']],
+      ['What the SQL covers', 'Both screen reports describe a join of two tables, an aggregate per group and a rate per group or period: a month-by-month rate in the September 2026 report, and the share of users with a keyboard setting turned on, by language, for one day, in the May 2026 report. The September report adds two steps of its own: profiling the data first (duplicates, NULLs, the timestamp range), and keeping only groups at or above a session-count threshold.', ['prachub-apple-ds-sep26', 'prachub-apple-ds-may26']],
       ['It varies by team', 'A recruiter told one data-scientist candidate that the roles share one job family and the team is assigned after the interviews; a data-analyst prep guide says its description reflects one team\'s structure. Expect the loop to differ from team to team.', ['prachub-apple-ds-oct25', 'aced-apple-da']],
       ['Not stated here', 'How many SQL questions the screen holds (the two reports disagree), how long it runs, the tool and the dialect, and anything about the data-analyst, BI or analytics-engineer loops: no source we could read states them reliably, so this page does not.', []],
     ],
