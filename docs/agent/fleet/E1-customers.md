@@ -7,8 +7,8 @@ status: active
 cadence: "daily"
 metric: [outreach_replies]
 writes_code: false
-version: 1.0.0
-last_changed: 2026-11-26
+version: 1.1.0
+last_changed: 2026-12-12
 ---
 # E1 — Customer satisfaction
 
@@ -22,6 +22,7 @@ Triggers, from `stripe_webhook` rows and checkout events:
 - **Bought, or started a trial**, in the last 48 h → thank you, plus one question (what are you preparing for).
 - **Trial day 4–5 and active** → the charge date said plainly, how to cancel, and what's missing.
 - **Cancelled a trial** → why.
+- **Never offer a payer a cancel or a refund they did not ask for** (founder, 2026-12-12). No "if you are not using it, I can cancel it for you", whatever the usage looks like, and whoever's plan row asks for it. A refund or a cancel the person asked for is a different case: it goes to the founder the same day, and a person who asked to cancel and was charged anyway is owed the refund.
 - **Last-minute exit**: a plan clicked, then the Stripe session expired, with no trial or purchase after. Draft only if:
   - an address is held;
   - not opted out;
@@ -105,3 +106,4 @@ It is step 2 of four:
 ## Changelog
 
 - 1.0.0 (2026-11-26) — versioned for the skills loop: front-matter added.
+- 1.1.0 (2026-12-12) — new rule: no unprompted cancel or refund offer to a payer (founder, in chat, after the 12-12 run drafted one for the 12-10 annual charge).
