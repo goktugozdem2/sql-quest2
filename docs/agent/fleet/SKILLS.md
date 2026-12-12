@@ -6,7 +6,7 @@ Every lane brief in this folder is a skill: versioned front-matter, an owner, a
 metric, and a run history in the ledger. How the loop works: README, "The
 skills loop". Sources: the briefs' front-matter, `runs/*.jsonl`, `papercuts.md`.
 
-**30 skills** — 24 active, 4 reduced, 2 paused.
+**30 skills** — 25 active, 3 reduced, 2 paused.
 Ledger as of **2026-12-11**: 272 runs, 116 merged PRs, 4200 minutes over 198 timed runs, 36.9M tokens.
 Papercuts: 5 open, 5 fixed.
 
@@ -42,7 +42,7 @@ Papercuts: 5 open, 5 fixed.
 | [G1](G1-geo.md) | GEO (generative engine optimization): being found by AI tools | active | laptop | weekly (Wed); Perplexity monthly via the founder | orchestrator | 1.0.0 | `ai_mention_share`, `ai_landings_month` | 2026-12-09 | 4 | 3 | 0 |
 | [P1](P1-partnerships.md) | Partnerships & B2B (institutions that buy for many people) | reduced | laptop | weekly, replies first, since 2026-11-25; 2026-12-22 check decides | orchestrator | 1.0.0 | `team_interest`, `outreach_replies` | 2026-12-08 | 10 | 5 | 0 |
 | [Q1](Q1-content-qa.md) | Content quality control and testing | active | cloud | every content PR before A1; weekly re-check | cloud-A0 | 1.0.0 | `challenge_solve_through` | 2026-11-25 | 3 | 2 | 0 |
-| [R1](R1-company-research.md) | Company interview research (what each important company actually asks) | reduced | laptop | weekly, the seven money pages only, since 2026-11-25 | orchestrator | 1.1.0 | undefined | 2026-12-08 | 11 | 5 | 0 |
+| [R1](R1-company-research.md) | Company interview research (what each important company actually asks) | active | laptop | weekly: due money-page refreshes (A09 list) + 3–5 gated new-company candidates, since 2026-12-12 | orchestrator | 1.2.0 | undefined | 2026-12-08 | 11 | 5 | 0 |
 | [S1](S1-seo-sentinel.md) | SEO sentinel (health and anomalies) | active | laptop | daily (after 15:00 UTC) | orchestrator | 1.0.0 | undefined | 2026-12-07 | 6 | 4 | 0 |
 
 ## Runs outside a lane brief

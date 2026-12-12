@@ -39,6 +39,11 @@ on 2026-12-03/04, AI-anonymised, "reported" month only). They are different
 candidates, but read the family as one site, not seven. F1 and F2 are the
 only first-hand accounts with dates.
 
+**How confidence is counted (orchestrator review of #680, 2026-12-12):**
+independent sources are first-party (F0), each first-hand dated account
+(F1, F2) and the relay family as **one** (F3–F9 = "R"). High needs 3+ of
+those, medium 2, low 1. A fact resting on the relay alone is low.
+
 **Not usable this run:** 1point3acres (403 on thread 1139452 — final for the
 run; its Affirm analytics phone-screen threads are titles only); Glassdoor
 and Interview Query not attempted (IQ answered 429 on the Klarna read the
@@ -50,21 +55,22 @@ exists (200 on 12-12) but has no candidate trail; not used for a fact.
 | fact | sources | confidence |
 |---|---|---|
 | **Analyst candidates go through one shared Risk & Analytics interview process and are matched to a team afterwards** (not interviewed per team). | F0: 3 of the 10 open analytics postings (early-career analyst; both Senior Analyst postings), 12 Dec 2026 | first-party, dated |
-| A recruiter call, then a hiring-manager conversation, opens the process. | F1, F2, F4, F5, F6, F8, F9 | **high** |
-| **A take-home is part of the analyst / DS loop.** | F1, F2, F4, F5 (announced as the next step), F6, F8, F9 | **high** (7 of 9 data reports) |
-| **The take-home is presented to a panel** (slides, then questions). | F1 (15 min + 10 min Q&A, 5–7 slides + a code appendix), F4 (three strategies, panel), F8 (slide deck), F9 (panel presentation) | **high** |
-| Take-home window about two days. | F1 (48 hours, first-hand), F8 (~2 days) | medium |
-| **A written SQL round or SQL assessment.** | F4 (SQL assessment after the recruiter), F6 ("technical centrepiece"), F8 (a medium-difficulty SQL round), F9 (a live 1:1 SQL call on a given schema) | **high** (4 of 9; two 2026, two 2024) |
-| A coding screen whose language is not stated (list or charge-record manipulation). | F5, F7 | medium — do not call it SQL |
-| **A lending business case** (loan products, fees vs interest, delinquency, capital allocation). | F1, F2, F3, F9 | **high** |
-| SQL syntax need not be perfect; reasoning is what is judged. | F9 | low |
-| DS onsite: four one-hour panels; probability questions in the HM screen. | F6 | low |
+| A recruiter call, then a hiring-manager conversation, opens the process. | F1, F2, R (F4, F5, F6, F8, F9) — 3 independent | **high** |
+| **A take-home is part of the analyst / DS loop.** | F1, F2, R (F4, F5 announced, F6, F8, F9) — 7 of 9 data reports (M includes 7 from one relay site); 3 independent | **high** |
+| **The take-home is presented to a panel** (slides, then questions). | F1 (15 min + 10 min Q&A, 5–7 slides + a code appendix), R (F4 three strategies, F8 slide deck, F9 panel) — 2 independent | **medium** (was high) |
+| Take-home window about two days. | F1 (48 hours, first-hand), R (F8, ~2 days) — 2 independent | medium |
+| A written SQL round or SQL assessment. | R only (F4 SQL assessment, F6 "technical centrepiece", F8 medium SQL round, F9 live 1:1 SQL call) — 4 of 9 reports (M includes 7 from one relay site); 1 independent. F2's "technical screen" is not described. | **low** (was high) — **may not reach a page** |
+| A coding screen whose language is not stated (list or charge-record manipulation). | R only (F5, F7) | **low** (was medium) |
+| **A lending business case** (loan products, fees vs interest, delinquency, capital allocation). | F1, F2, R (F3, F9) — 3 independent | **high** |
+| SQL syntax need not be perfect; reasoning is what is judged. | R (F9) | low |
+| DS onsite: four one-hour panels; probability questions in the HM screen. | R (F6) | low |
 | Senior analyst onsite: presentation + a cross-functional round with a product partner + an analyst case panel. | F1 | low |
 | Dialect. | No report names one. Postings: Snowflake 2 of 10, dbt 2 of 10, SQL 10 of 10, Python 8 of 10, no BI tool named (F0). | do not state a dialect for the interview |
 
 ## Topics reported
 
-M = 4 reports that describe SQL content (F4, F6, F8, F9):
+M = 4 reports that describe SQL content (F4, F6, F8, F9) (M includes 4
+from one relay site — every count below is one independent source):
 
 - Window functions — 2 of 4 (F4, F6)
 - Event / status-log funnel (time between events, final state) — 1 of 4
@@ -83,7 +89,7 @@ M = 4 reports that describe SQL content (F4, F6, F8, F9):
 - **F9 (low):** several related tables are handed over with their columns;
   the interviewer asks a run of business questions, each answered with a
   query. Skill: reading a schema and joining fluently.
-- **F3 and F9 (medium, two reports — a case, not SQL):** compare a 0%-APR
+- **F3 and F9 (low: two reports, one relay site — a case, not SQL):** compare a 0%-APR
   instalment loan with a higher merchant fee against an interest-bearing
   loan with a lower fee — which wins for the merchant (F3) or the customer
   (F9), and which KPIs you would watch.
@@ -104,13 +110,17 @@ M = 4 reports that describe SQL content (F4, F6, F8, F9):
 
 ## Page decision
 
-**(a) Enough for a SOURCED page: yes.** High: the take-home and its panel
-presentation; a written SQL round in the loop; a lending business case;
-recruiter → hiring manager first. First-party, dated: the shared R&A
-interview process (3 of 10 postings, 12 Dec 2026) and the postings' SQL
-count (10 of 10). Medium: a two-day take-home window; a coding screen of
-unstated language. Every SQL-topic fact is low (one or two reports) and
-stays off the page except as "two reports describe window functions".
+**(a) Enough for a SOURCED page: yes, on the process — not on the SQL.**
+(Re-rated 2026-12-12 after the orchestrator's review: the relay family
+counts as one source.) High (3 independent: F1, F2, the relay): a
+take-home in the loop; a lending business case; recruiter → hiring
+manager first. Medium (2): the take-home is presented to a panel; a
+two-day window. First-party, dated: the shared R&A interview process (3 of
+10 postings, 12 Dec 2026) and the postings' SQL count (10 of 10). **Low,
+off the page:** the written SQL round (the relay alone), every SQL topic,
+the coding screen. The page's "How the interview runs (sourced)" rows can
+state the take-home, the presentation, the case and the shared process; it
+must not say there is a SQL round — only that the postings name SQL.
 
 **(b) SERP read, 2026-12-12** (WebSearch, US, query "affirm sql interview
 questions"): datalemur.com (dedicated page, "10 Affirm SQL Interview
@@ -121,8 +131,10 @@ a dedicated page: yes, DataLemur.** Calibration: DataLemur also holds Stripe
 (we rank 2.9) and Capital One, and holds none for Revolut or Wise (1.7,
 1.5) or Monzo (curl 404, 12-12).
 
-**(c) Verdict: WRITE PAGE (sourced).** Four high facts and a first-party
-process line, consumer BNPL (the shape of our winners), and only one SQL
-specialist in the results; expect a Stripe-like position, not Revolut's.
+**(c) Verdict: WRITE PAGE (sourced)** — unchanged by the re-rating, but
+narrower: three high and two medium process facts plus a first-party line,
+consumer BNPL (the shape of our winners), and one SQL specialist in the
+results; expect a Stripe-like position, not Revolut's. A SQL-round row
+needs one more first-hand dated account that names it.
 The bank has no loans or instalment table, so the topic block is
 tag-based until B3 adds one (BACKLOG, R1 2026-12-12).

@@ -36,6 +36,12 @@ data-analyst accounts were reported in June 2024 and January 2025 — the
 newest analyst account is eleven months old. Not opened: two BA reports
 (Jan 2025, Apr 2024; titles only).
 
+**How confidence is counted (orchestrator review of #680, 2026-12-12):**
+independent sources are first-party (B0, B0b), the relay family B1–B5 as
+**one** ("R"), and the 4dayweek guide (B8) as one unsourced prep source.
+No first-hand dated account exists, so a candidate-side fact resting on
+the relay alone is low.
+
 **Not usable this run:** Glassdoor (many Booking.com and Booking Holdings
 reviews in the results; not attempted), Interview Query (429 this run).
 DataLemur's "10 Booking.com SQL Interview Questions (Updated 2025)" (200 on
@@ -47,17 +53,17 @@ DataLemur's "10 Booking.com SQL Interview Questions (Updated 2025)" (200 on
 |---|---|---|
 | **Stages:** application (an AI reads the CV and ranks matching roles) → a first call → "Business": several rounds with the manager and team that may test technical expertise, by department and seniority → feedback, usually within a week. | B0 | first-party, one undated page |
 | **3–6 weeks; some technical roles add technical tests and coding interviews**, which can make them slightly longer. A technical assessment is partly a communication exercise. | B0 (FAQ + tips) | first-party |
-| **Data Analyst: a SQL + Python assessment.** | B1, B2 — 2 of 2 DA accounts | **medium**, ageing (Jun 2024, Jan 2025) |
-| Its platform: HackerRank, about five timed questions. | B2; B8 (a 75-minute HackerRank test for technical roles, engineering-shaped, no SQL) | low |
-| **A business case round in the DA loop** (a Black Friday campaign; trust-and-safety / fraud scenarios). | B1, B2 | **medium** |
-| A take-home dataset, an Excel round (pivots, lookups), a SQL + Python technical round with query optimisation. | B2 | low |
-| Business Analyst: a timed online skills assessment first. | B5 (content not stated) | low |
-| Data Engineer: live coding; SQL not named. | B3, B4 (a coding round; a recommender-system design prompt) | medium (that SQL is not named) |
+| Data Analyst: a SQL + Python assessment. | R only (B1, B2) — 2 of 2 DA accounts (M includes 2 from one relay site) | **low** (was medium), ageing (Jun 2024, Jan 2025) |
+| Its platform: HackerRank, about five timed questions. | R (B2); B8 (a 75-minute HackerRank test for technical roles, engineering-shaped, no SQL) | low |
+| A business case round in the DA loop (a Black Friday campaign; trust-and-safety / fraud scenarios). | R only (B1, B2) | **low** (was medium) |
+| A take-home dataset, an Excel round (pivots, lookups), a SQL + Python technical round with query optimisation. | R (B2) | low |
+| Business Analyst: a timed online skills assessment first. | R (B5; content not stated) | low |
+| Data Engineer: live coding; SQL not named. | R only (B3, B4: a coding round; a recommender-system design prompt) | **low** (was medium) |
 | Dialect. | No account names one. Postings (4 data roles): Snowflake 3, dbt 2, Spark 2, MySQL 1, SQL 3, Python 3 (B0b). | do not state |
 
 ## Topics reported
 
-M = 2 DA accounts (B1, B2):
+M = 2 DA accounts (B1, B2) (M includes 2 from one relay site):
 
 - Data manipulation and analysis, unspecified — 1 of 2 (B1)
 - Query optimisation — 1 of 2 (B2)
@@ -85,8 +91,9 @@ M = 2 DA accounts (B1, B2):
 
 **(a) Enough for a SOURCED page: no.** First-party lines exist (stages,
 3–6 weeks, technical tests for some technical roles) but say nothing about
-SQL. The SQL facts are two relayed analyst accounts, medium, from June 2024
-and January 2025; nothing from 2026 for an analyst role.
+SQL. The SQL facts are two analyst accounts from one relay site — low
+(re-rated 2026-12-12, relay family = one source) — from June 2024 and
+January 2025; nothing from 2026 for an analyst role.
 
 **(b) SERP read, 2026-12-12** (WebSearch, US, "booking.com sql interview
 questions"): datalemur.com (dedicated, "10 Booking.com SQL Interview

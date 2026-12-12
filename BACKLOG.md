@@ -673,16 +673,18 @@ company, retold, with a "reported" month and no interview date.
 
 ### New-company run, 2026-12-12: Klarna, Adyen, Robinhood, Booking.com, Affirm
 
-Founder's go in chat (2026-12-12; `orchestrator-decisions.md`): R1 reopened
-for one run to decide which mid-size companies get a page. Dossiers
+Founder's go in chat (2026-12-12; `orchestrator-decisions.md`): the first
+run of the gated weekly new-company pipeline (R1 brief 1.2.0). Confidence
+counts the PracHub relay of Interview Query accounts as one source
+(orchestrator review of #680). Dossiers
 `affirm.md`, `adyen.md`, `booking.md`, `klarna.md`, `robinhood.md`, each
 with a dated counts-only postings file and a "Page decision" section.
 Robinhood: SKIP (most crowded SERP, no analyst account, no trades table).
 
-- **C1 — new company page: Affirm — dossier docs/reads/companies/affirm.md, verdict WRITE PAGE (sourced).**
-- **C1 — new company page: Adyen — dossier docs/reads/companies/adyen.md, verdict WRITE PAGE (sourced).**
-- **C1 — new company page: Booking.com — dossier docs/reads/companies/booking.md, verdict WRITE PAGE (general, topic-tagged only).**
-- **C1 — new company page: Klarna — dossier docs/reads/companies/klarna.md, verdict WRITE PAGE (general, topic-tagged only).**
+- **C1 — new company page: Affirm — dossier docs/reads/companies/affirm.md, verdict WRITE PAGE (sourced).** Sourced rows: the take-home (high), its panel presentation (medium), a lending case (high), recruiter → HM first (high), the shared R&A process (first-party). No SQL-round row: that fact is the relay alone (low). Needs a ledger claim and the 6-week read (position ≤ 10 and ≥ 1 click).
+- **C1 — new company page: Adyen — dossier docs/reads/companies/adyen.md, verdict WRITE PAGE (general, topic-tagged only).** Downgraded from sourced on re-rating (every candidate account is one relay site). Before writing, confirm gate (ii): letsdatascience.com's Adyen set answered 403, so a second SQL-practice page is unverified. Needs a ledger claim and the 6-week read.
+- **C1 — new company page: Booking.com — dossier docs/reads/companies/booking.md, verdict WRITE PAGE (general, topic-tagged only).** Needs a ledger claim and the 6-week read.
+- **C1 — new company page: Klarna — dossier docs/reads/companies/klarna.md, verdict WRITE PAGE (general, topic-tagged only).** Needs a ledger claim and the 6-week read.
 - **B3 — a loan-application status log (BNPL) — no dataset or challenge
   has it.** Affirm DA (PracHub relay of Interview Query, reported Sep 2026;
   one report, low): one row per status event per user → each user's latest
@@ -698,7 +700,8 @@ Robinhood: SKIP (most crowded SERP, no analyst account, no trades table).
 - **FOUNDER — hand reads that would lift a verdict:** three to five dated
   Glassdoor Klarna data-analyst reviews (Klarna → sourced if two agree on
   the SQL test); one 2026 Booking.com data-analyst review (Booking →
-  sourced); 1point3acres Affirm threads 1139452 / 1139680 (403 to the
+  sourced); one first-hand Adyen data-analyst account (Adyen → sourced);
+  1point3acres Affirm threads 1139452 / 1139680 (403 to the
   agent).
 
 ## SEO sentinel — S1, 2026-11-22 (docs/reads/seo-sentinel-2026-11.md)

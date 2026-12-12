@@ -72,19 +72,22 @@ code 76"). Caveat: GSC shows only queries we already rank for, so it is
 blind to a company we have no page for. C7's clusters are the other source;
 re-check monthly.
 
-## New-company candidates — R1 reopened for one run (2026-12-12)
+## New-company candidates — first gated run (2026-12-12)
 
-Founder's go in chat, 2026-12-12 (`docs/agent/fleet/orchestrator-decisions.md`):
-five mid-size companies, to decide which get a page. Each dossier ends with
-a "Page decision" (sourced facts, a dated SERP read, a verdict).
+Founder's go in chat, 2026-12-12 (`docs/agent/fleet/orchestrator-decisions.md`;
+gate in `R1-company-research.md` 1.2.0): five mid-size companies, to decide
+which get a page. Each dossier ends with a "Page decision" (sourced facts, a
+dated SERP read, a verdict). **Confidence counts the PracHub relay of
+Interview Query accounts as one source** (orchestrator review of #680):
+independent = first-party, each first-hand dated account, the relay family.
 
 | company | sector | dossier | confidence of the format | SQL specialist page in the results (12-12) | verdict / what is new |
 |---|---|---|---|---|---|
-| Affirm | fintech (BNPL) | **2026-12-12** | high (take-home + panel presentation; a written SQL round; a lending case) | DataLemur | **WRITE PAGE (sourced).** 9 data accounts (2 first-hand, 2026); first-party: 3 of 10 R&A postings say one shared interview process, team match after; SQL in 10 of 10. Postings `affirm-postings-2026-12-12.md`. |
-| Adyen | fintech (B2B payments) | **2026-12-12** | high (first-party six stages, ~a month; case round; business-model questions); medium–high (DA SQL + Python test, one relay family) | DataLemur | **WRITE PAGE (sourced), after Affirm.** No SQL topic sourced; DE screens name no SQL (3 accounts). Payments-ledger dataset fits. Postings `adyen-postings-2026-12-12.md` (3 data roles). |
-| Booking.com | travel | **2026-12-12** | first-party stages and 3–6 weeks; medium (DA SQL + Python test, 2 accounts from 2024–Jan 2025) | DataLemur | **WRITE PAGE (general, topic-tagged only).** No 2026 analyst account; only 4 open data roles (Snowflake 3 of 4). Postings `booking-postings-2026-12-12.md`. |
+| Affirm | fintech (BNPL) | **2026-12-12** | high (a take-home; a lending case; recruiter → HM first — F1, F2 + relay); medium (panel presentation, ~2-day window); **low: the SQL round (relay only)** | DataLemur | **WRITE PAGE (sourced)** — process rows only, no SQL-round row. 9 data accounts (2 first-hand, 2026; 7 from one relay site); first-party: 3 of 10 R&A postings say one shared interview process, team match after; SQL in 10 of 10. Postings `affirm-postings-2026-12-12.md`. |
+| Adyen | fintech (B2B payments) | **2026-12-12** | first-party six stages; medium (~a month; a case round); **low: the DA SQL + Python test, business-model questions, DE without SQL (relay only)** | DataLemur | **WRITE PAGE (general, topic-tagged only)** — downgraded from sourced after the re-rating: every candidate account is one relay site. Gate (ii) unverified: letsdatascience 403. Payments-ledger dataset fits. Postings `adyen-postings-2026-12-12.md` (3 data roles). |
+| Booking.com | travel | **2026-12-12** | first-party stages and 3–6 weeks; low (DA SQL + Python test, 2 relay accounts from 2024–Jan 2025) | DataLemur | **WRITE PAGE (general, topic-tagged only).** No 2026 analyst account; only 4 open data roles (Snowflake 3 of 4). Postings `booking-postings-2026-12-12.md`. |
 | Klarna | fintech (BNPL) | **2026-12-12** | none (no data-role report readable) | **none** (DataLemur, StrataScratch 404) | **WRITE PAGE (general, topic-tagged only).** The Revolut/Wise SERP shape; postings name SQL in 22 of 24 data roles (Databricks 5, Redshift 4). IQ, CleverPrep, Taro 429. Postings `klarna-postings-2026-12-12.md`. |
-| Robinhood | fintech (brokerage) | **2026-12-12** | high for DS only (SQL in the DS screen, 4 of 5; experimentation round) | DataLemur + dev.to + letsdatascience + PracHub | **SKIP (this run).** Most crowded SERP; no analyst account; 5 open data roles; no trades table. Re-open if Affirm / Adyen reach top 3. Postings `robinhood-postings-2026-12-12.md`. |
+| Robinhood | fintech (brokerage) | **2026-12-12** | medium for DS only (SQL in the DS screen; experimentation round — one first-hand account + the relay each) | DataLemur + dev.to + letsdatascience + PracHub | **SKIP (this run).** Most crowded SERP (fails the gate: more than one SQL-specialist page); no analyst account; 5 open data roles; no trades table. Postings `robinhood-postings-2026-12-12.md`. |
 
 ## Queue (next runs, 2–3 companies each)
 
@@ -110,7 +113,9 @@ a "Page decision" (sourced facts, a dated SERP read, a verdict).
   Apify, no other fetcher.
   - **429:** interviewquery.com, cleverprep.com, jointaro.com (all on the
     Klarna read; IQ not tried again for the others).
-  - **403:** 1point3acres (an Affirm analytics thread).
+  - **403:** 1point3acres (an Affirm analytics thread); letsdatascience.com
+    company sets (curl, all five companies) — so Adyen's and Robinhood's
+    possible second SQL-practice page is unverified.
   - **Empty:** interview.norahq.com Klarna DS guide returned only its title
     (script-rendered).
   - **Not attempted:** Glassdoor, Blind.

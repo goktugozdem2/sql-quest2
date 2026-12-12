@@ -86,4 +86,6 @@ nothing sourced can describe the screen: the page says the format is not
 published, cites the postings count, and practises tagged topics (as the
 Wise page did at first). The bank has no BNPL / instalment table yet (B3,
 R1 2026-12-12). Lift to sourced only after a hand read of dated Glassdoor
-analyst reviews (FOUNDER list).
+analyst reviews (FOUNDER list). (The 2026-12-12 re-rating — relay family
+counts as one source — changes nothing here: no candidate account was
+read.)

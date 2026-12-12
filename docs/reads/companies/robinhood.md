@@ -34,6 +34,11 @@ No Apify, no other fetcher.
 H2, H3, H6 are one relay family (Interview Query via PracHub, 12-03/04).
 H4 and H5 are first-hand and dated.
 
+**How confidence is counted (orchestrator review of #680, 2026-12-12):**
+independent sources are first-party (H0), each first-hand dated account
+(H4, H5), the relay family as **one** (H2, H3, H6 = "R"), and the guide
+(H1) as one prep source. High needs 3+ of those.
+
 **Not usable this run:** 1point3acres (403 on an Affirm thread this run;
 its seven Robinhood DS / analytics-engineer threads stay titles only),
 Glassdoor and Interview Query not attempted (IQ 429 this run). DataLemur's
@@ -44,19 +49,20 @@ candidate trail; not used.
 
 | fact | sources | confidence |
 |---|---|---|
-| **SQL is in the data-science technical screen.** | H2 (a joins question in a combined technical + product round), H3 (SQL on user trading volume, "the main filter"), H4 (intern: 4 SQL + 2 Python in 45 min), H6 (two Robinhood tables, window-function questions) — 4 of 5 DS accounts | **high** |
-| The screen is timed and tight. | H4 (45 min, the candidate did not finish; told finishing is not the point), H6 (fluency under time pressure) | medium |
-| **An experimentation / A/B round in the DS loop.** | H2, H5 (sample size, power, too little data), H3 (A/B design discussion) | **high** |
-| A product case (ROI of a feature, how to test it; a metric reasoned from trades). | H2, H3 | medium |
-| The DS onsite has four rounds: product analytics, "product jam", SQL + Python, experimentation. | H2 | low |
-| The DS SQL screen ran on CodeSignal. | H6 | low |
-| Engineering screens are a CodeSignal coding challenge; non-engineering roles may get a 45-minute HM call instead; the final round is 4–6 interviews of 45–60 min; 4–6 weeks overall. | H1 (prep guide made with a Robinhood interviewer; PracHub list title "New Grad Software Engineer CodeSignal and Super Day", Aug 2026, engineering) | low–medium; engineering half only |
-| Python alongside the SQL (pandas groupby on trades; partial order fills). | H4, H6 | medium |
+| **SQL is in the data-science technical screen.** | H4 (intern: 4 SQL + 2 Python in 45 min, first-hand), R (H2 joins in a technical + product round; H3 SQL on user trading volume, "the main filter"; H6 two Robinhood tables, window functions) — 4 of 5 DS accounts (M includes 3 from one relay site); 2 independent | **medium** (was high) |
+| The screen is timed and tight. | H4 (45 min, did not finish; told finishing is not the point), R (H6 fluency under time pressure) — 2 independent | medium |
+| **An experimentation / A/B round in the DS loop.** | H5 (sample size, power, too little data; first-hand), R (H2; H3 A/B design discussion) — 2 independent | **medium** (was high) |
+| A product case (ROI of a feature, how to test it; a metric reasoned from trades). | R only (H2, H3) | **low** (was medium) |
+| The DS onsite has four rounds: product analytics, "product jam", SQL + Python, experimentation. | R (H2) | low |
+| The DS SQL screen ran on CodeSignal. | R (H6) | low |
+| Engineering screens are a CodeSignal coding challenge; non-engineering roles may get a 45-minute HM call instead; the final round is 4–6 interviews of 45–60 min; 4–6 weeks overall. | H1 (prep guide made with a Robinhood interviewer); PracHub list title "New Grad Software Engineer CodeSignal and Super Day", Aug 2026 (a title, not opened) | low; engineering half only |
+| Python alongside the SQL (pandas groupby on trades; partial order fills). | H4, R (H6) — 2 independent | medium |
 | Dialect. | None stated. Postings (5 data roles): SQL 3, Python 4, experiments 4; Snowflake 1, BigQuery 1, Presto/Trino 1 (H0). | do not state |
 
 ## Topics reported
 
-M = 4 DS accounts with SQL content (H2, H3, H4, H6):
+M = 4 DS accounts with SQL content (H2, H3, H4, H6) (M includes 3 from one
+relay site):
 
 - Joins — 2 of 4 (H2, H4)
 - Window functions — 1 of 4 (H6)
@@ -90,10 +96,11 @@ M = 4 DS accounts with SQL content (H2, H3, H4, H6):
 
 ## Page decision
 
-**(a) Enough for a SOURCED page: yes for data science only.** High: SQL in
-the DS technical screen (4 of 5); an experimentation round. Medium: a timed
-screen; a product case; Python beside the SQL. No analyst or engineer
-account, no platform above low.
+**(a) Enough for a SOURCED page: barely, for data science only**
+(re-rated 2026-12-12, relay family = one source). Nothing is high. Medium
+(2 independent each): SQL in the DS technical screen; an experimentation
+round; a timed screen; Python beside the SQL. Low: the product case, the
+onsite's four rounds, every platform. No analyst or engineer account.
 
 **(b) SERP read, 2026-12-12** (WebSearch, US, "robinhood sql interview
 questions"): datalemur.com (dedicated, "8 Robinhood SQL Interview Questions
@@ -102,9 +109,13 @@ guide), letsdatascience.com (a Robinhood problem set), glassdoor.* (many
 reviews), 1point3acres.com (a senior DS / analytics-engineer phone-screen
 thread), prachub.com (the intern report). **Specialist sites with a
 dedicated page: yes — DataLemur, plus two more prep pages and a ranking
-PracHub report.** The most crowded of the five.
+PracHub report.** The most crowded of the five. (letsdatascience.com's
+Robinhood set answered 403 on 12-12, not opened; with it and the dev.to
+guide this SERP fails the gate's "no more than one SQL-specialist page",
+R1 brief 1.2.0.)
 
-**(c) Verdict: SKIP (this run).** The facts would carry a DS-only page, but
+**(c) Verdict: SKIP (this run)** — unchanged by the re-rating. Medium facts
+would carry a thin DS-only page, but
 the results already hold four dedicated prep pages, there is no analyst
 account and only five open data postings, and the bank has no trades or
 transfers table — the 09-09 rejection stands. Re-open if the Affirm or
