@@ -87,6 +87,12 @@ export const SNIPPET_PAGES = [
   // data analyst assessment" 13 at 6.7, "capital one data science assessment"
   // 24 at 7.1); its 117-character title was cut before "Assessment".
   { src: 'src/blog/capital-one-codesignal-data-analyst-assessment.html', built: 'public/blog/capital-one-codesignal-data-analyst-assessment/index.html' },
+  // 2026-12-12 (C5/C1): two company pages on Google's first page below the top
+  // 3 (90 days: "tesla sql interview questions" 5.3, 2 clicks; "apple sql
+  // interview questions" 8.8, 48 impressions, 0 clicks) with titles of 83–84
+  // characters. Their wording is pinned in tests/tesla-apple-first-screen.test.js.
+  { src: 'src/tesla-sql-interview.html', built: 'public/tesla-sql-interview/index.html' },
+  { src: 'src/apple-sql-interview.html', built: 'public/apple-sql-interview/index.html' },
 ];
 
 // "228 free", "300+ free", "(18 Free)", "first 10 solves", "10 free challenge
@@ -396,7 +402,6 @@ describe('the Capital One title and H1 name the data-analyst CodeSignal screen',
 export const TITLE_OVER_CAP_2026_11_23 = new Set([
   'airbnb-sql-interview.html',
   'anthropic-sql-interview.html',
-  'apple-sql-interview.html',
   'bloomberg-sql-interview.html',
   'doordash-sql-interview.html',
   'goldman-sachs-sql-interview.html',
@@ -414,7 +419,6 @@ export const TITLE_OVER_CAP_2026_11_23 = new Set([
   'snowflake-sql-interview.html',
   'spotify-sql-interview.html',
   'stripe-sql-interview.html',
-  'tesla-sql-interview.html',
   'tiktok-sql-interview.html',
   'uber-sql-interview.html',
   'walmart-sql-interview.html',

@@ -290,6 +290,7 @@ export function practiceSentence({ slug, name, bank, archetypes = COMMITTED_ARCH
     return `${i18nT('practice', 'companySetSourced', { company: name })} In the app's ${name} set ${firstFreePhrase(signedFreeCount(name, scoped, archetypes))}.`;
   }
   if (SOURCED_SLUGS.has(slug)) return i18nT('practice', 'companySetMatched', { company: name });
+  if (GENERAL_PAGE_NOTES[slug]) return GENERAL_PAGE_NOTES[slug].practice({ name, bank });
   return i18nT('practice', 'companySetGeneral', { company: name, bank });
 }
 
@@ -350,6 +351,22 @@ export function withTopicPractice(html, opts) {
 // claim. Membership is SOURCED_SLUGS below — the test binds its own
 // SOURCED_PAGES to it, so the two lists cannot drift.
 
+/**
+ * A general page that cites ONE dated report somewhere on it (its first
+ * screen) cannot also say "we have no dated public source" (review of #682,
+ * 2026-12-12). These entries replace the two generated general sentences —
+ * the provenance note and the topic-practice line — for that page only; every
+ * other general page keeps the shared wording. The page stays general (no
+ * format section, `data-provenance="general"`). Tesla: T1 in
+ * docs/reads/companies/tesla.md, one candidate report, too thin for a round.
+ */
+export const GENERAL_PAGE_NOTES = {
+  tesla: {
+    provenance: name => `we found one dated candidate report for a ${name} data role (cited in “Debug this query” above), and one report is too thin to describe how ${name} runs its SQL round, so this page does not state one — no duration, no platform, no stage list.`,
+    practice: ({ name, bank }) => `These are SQL Quest challenges tagged by topic from the ${bank} bank, not modelled on ${name}'s interview — the one dated candidate report we found is too thin to describe it, so this is general practice on the kind of data ${name} works with.`,
+  },
+};
+
 /** The pages that carry dated, citable sources for the company's own process. */
 export const SOURCED_SLUGS = new Set([
   ...Object.keys(COMPANY_INTERVIEWS),
@@ -398,7 +415,7 @@ export function provenanceBlock({ slug, name }) {
     : 'Formats change; treat them as reported, not official.';
   const body = sourced
     ? `<strong style="color:#e2e8f0;">What is sourced:</strong> ${opener} — each one carries its source and the date it showed. ${caveat} <strong style="color:#e2e8f0;">What is ours:</strong> the practice questions are SQL Quest challenges, picked because their SQL matches the patterns those sources report. They are not questions ${esc(name)} has asked.`
-    : `<strong style="color:#e2e8f0;">What this page is:</strong> we have no dated public source for how ${esc(name)} runs its SQL round, so this page does not state one — no duration, no platform, no stage list. What follows is general SQL interview practice on the kind of data ${esc(name)} works with. <strong style="color:#e2e8f0;">What is ours:</strong> the questions are SQL Quest challenges and the topic emphasis is our editorial judgement, not a measured breakdown of ${esc(name)}'s interview. <a href="/sql-interview-prep/" style="color:#c084fc;text-decoration:none;font-weight:600;">Pages with dated sources</a> say so in this spot.`;
+    : `<strong style="color:#e2e8f0;">What this page is:</strong> ${GENERAL_PAGE_NOTES[slug] ? esc(GENERAL_PAGE_NOTES[slug].provenance(name)) : `we have no dated public source for how ${esc(name)} runs its SQL round, so this page does not state one — no duration, no platform, no stage list.`} What follows is general SQL interview practice on the kind of data ${esc(name)} works with. <strong style="color:#e2e8f0;">What is ours:</strong> the questions are SQL Quest challenges and the topic emphasis is our editorial judgement, not a measured breakdown of ${esc(name)}'s interview. <a href="/sql-interview-prep/" style="color:#c084fc;text-decoration:none;font-weight:600;">Pages with dated sources</a> say so in this spot.`;
   return `<!-- company-provenance:start -->
 <div data-provenance="${sourced ? 'sourced' : 'general'}" style="max-width:760px;margin:0 auto;padding:0 24px;">
   <p style="margin:0 0 8px;padding:14px 18px;border:1px solid rgba(124,58,237,.22);border-left:3px solid #7c3aed;border-radius:10px;background:rgba(124,58,237,.05);font-size:13.5px;line-height:1.8;color:#94a3b8;">${body}</p>

@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- ── Primary SEO ─────────────────────────────────────────── -->
-  <title>Tesla SQL Interview Questions — Practice Manufacturing & Telemetry SQL | SQLQuest.app</title>
-  <meta name="description" content="Practice SQL on manufacturing and telemetry data: sensor rollups, defect rates by line, moving averages over production runs, and quality filters. General interview practice, runnable in the browser, free.">
+  <title>Tesla SQL Interview Questions — Manufacturing Practice | SQLQuest.app</title>
+  <meta name="description" content="Tesla SQL interview prep on manufacturing data: defect rates, sensor rollups, moving averages, and a broken query to debug. General practice, runnable in the browser.">
   <meta name="keywords" content="tesla sql interview, tesla data analyst sql, manufacturing sql, sensor data sql, defect rate sql, production analytics sql">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sqlquest.app/tesla-sql-interview/">
@@ -17,8 +17,8 @@
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sqlquest.app/tesla-sql-interview/">
   <meta property="og:site_name" content="SQLQuest.app">
-  <meta property="og:title" content="Tesla SQL Interview Questions — Practice Manufacturing & Telemetry SQL | SQLQuest.app">
-  <meta property="og:description" content="Practice SQL on manufacturing and telemetry data: sensor rollups, defect rates by line, moving averages over production runs, and quality filters. General interview practice, runnable in the browser, free.">
+  <meta property="og:title" content="Tesla SQL Interview Questions — Manufacturing Practice | SQLQuest.app">
+  <meta property="og:description" content="Tesla SQL interview prep on manufacturing data: defect rates, sensor rollups, moving averages, and a broken query to debug. General practice, runnable in the browser.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -27,8 +27,8 @@
 
   <!-- ── Twitter Card ─────────────────────────────────────────── -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Tesla SQL Interview Questions — Practice Manufacturing & Telemetry SQL | SQLQuest.app">
-  <meta name="twitter:description" content="Practice SQL on manufacturing and telemetry data: sensor rollups, defect rates by line, moving averages over production runs, and quality filters. General interview practice, runnable in the browser, free.">
+  <meta name="twitter:title" content="Tesla SQL Interview Questions — Manufacturing Practice | SQLQuest.app">
+  <meta name="twitter:description" content="Tesla SQL interview prep on manufacturing data: defect rates, sensor rollups, moving averages, and a broken query to debug. General practice, runnable in the browser.">
   <meta name="twitter:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:image:alt" content="SQL Quest — Tesla SQL interview practice platform">
 
@@ -45,7 +45,7 @@
     "@context": "https://schema.org",
     "@type": "Course",
     "name": "Tesla SQL Interview Preparation",
-    "description": "23 hands-on SQL challenges on manufacturing and telemetry data — sensor rollups, quality tiers, moving averages and date math. General interview practice: we have no dated source for how Tesla runs its SQL round.",
+    "description": "23 hands-on SQL challenges on manufacturing and telemetry data — sensor rollups, quality tiers, moving averages and date math. General interview practice: the one dated candidate report we found for a Tesla data role is too thin to describe how Tesla runs its SQL round.",
     "provider": { "@type": "Organization", "name": "SQL Quest", "sameAs": "https://sqlquest.app/" },
     "url": "https://sqlquest.app/tesla-sql-interview/",
     "hasCourseInstance": { "@type": "CourseInstance", "courseMode": "online" },
@@ -65,7 +65,7 @@
         "name": "Does this page know what SQL questions Tesla asks?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No, and it does not claim to. Tesla does not publish its interview questions, and we have no dated, citable source for them — so this page states no round length, no tool and no process. What it has instead is the 23 challenges tagged Tesla in the SQL Quest bank (4 Easy, 11 Medium, 8 Hard), chosen because their SQL matches the analytics work, with the reference solution shown once you solve one. Pages that do carry dated public sources for a company's screen, such as the Capital One page, list them on the page with their dates."
+          "text": "No, and it does not claim to. We found no SQL questions published by Tesla, and the one dated candidate report for a Tesla data role we could read is too thin to describe a round — so this page states no round length, no tool and no process. What it has instead is the 23 challenges tagged Tesla in the SQL Quest bank (4 Easy, 11 Medium, 8 Hard), chosen because their SQL matches the analytics work, with the reference solution shown once you solve one. Pages that do carry dated public sources for a company's screen, such as the Capital One page, list them on the page with their dates."
         }
       },
       {
@@ -89,7 +89,7 @@
         "name": "What SQL dialect should I practice for Tesla?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "We have no source for what Tesla runs internally, so this page does not guess at it. Practise standard SQL: everything here runs on SQLite in the browser, and joins, GROUP BY, CTEs, window functions and date logic transfer unchanged to PostgreSQL, MySQL, Snowflake and BigQuery. Vendor-specific syntax is rarely what an analytics question is actually testing."
+          "text": "No source we read says which SQL dialect Tesla uses, so this page does not guess at it. Practise standard SQL: everything here runs on SQLite in the browser. Joins, GROUP BY, CTEs and window functions are written the same way in PostgreSQL, MySQL and Snowflake; dates are where they differ, and the app lists each difference beside every challenge."
         }
       }
     ]
@@ -154,6 +154,35 @@
       <a href="/app/?company=Tesla&amp;goal=interview" class="btn bp" data-track="cta_hero_primary">Solve Tesla question 1 now: Your First Window Function — free, no sign-up</a>
       <a href="#questions" class="btn bo">See Sample Questions ↓</a>
     </div>
+<!-- company-first-screen:start -->
+<div id="start" data-section="first-screen" style="text-align:left;width:100%;max-width:820px;contain:inline-size;margin:36px auto 0;">
+  <span class="sl">Start here</span>
+  <div style="margin-top:12px;max-width:820px;">
+    <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">Start with:</strong> <a href="/app/?challenge=250&amp;src=company-tesla" data-track="cta_first_question" style="color:#c084fc;">Sensor Readings of Failed Units</a> (Medium): the sensor readings (temperatures, speed, torque) of only the units that failed, on our manufacturing data: reading one table through what another records about the same unit.</p>
+    <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">The set:</strong> <a href="/app/?company=Tesla&amp;goal=interview&amp;src=company-tesla" data-track="cta_first_set" style="color:#c084fc;">all 23 Tesla-tagged challenges in the app</a> (4 Easy, 11 Medium, 8 Hard), picked for manufacturing and telemetry SQL, not questions Tesla has asked.</p>
+    <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;"><strong style="color:#e2e8f0;">Readiness:</strong> <a href="/sql-interview-readiness-test/?company=tesla&amp;src=company-tesla" data-track="cta_first_readiness" style="color:#c084fc;">the Tesla readiness test</a>, ten questions, no sign-up, scored against this set's skill mix.</p>
+    <p style="margin:0;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:15px;line-height:1.7;color:#94a3b8;border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this interview:</strong> the 5 Hard challenges in the Tesla set past its 3 Hard previews, all 300+ challenges without the stop at 10 free challenge solves, and the full mock interview bank, timed and scored. Closest to this interview: <a href="/app/?interview=senior-data-engineer&amp;src=company-tesla" data-track="cta_first_mock" style="color:#c084fc;">the Senior Data Engineer mock (Pro)</a>, 55 minutes, five written questions, including a 7-day rolling average and gap detection, the moving-average and gap shapes this set practises. It is a general mock, not modelled on Tesla: we could not read enough about Tesla's SQL round to model one.</p>
+  </div>
+
+  <div data-first-screen-debug="true" style="margin-top:28px;max-width:820px;padding:20px 22px;border:1px solid rgba(124,58,237,.22);border-radius:14px;background:rgba(124,58,237,.05);">
+    <h2 class="fd" style="font-size:22px;font-weight:800;color:#e2e8f0;">Debug this query</h2>
+    <p style="font-size:15px;line-height:1.75;color:#94a3b8;margin-top:10px;">We found no SQL questions published by Tesla, and the one dated candidate report for a Tesla data role we could read is too thin to describe a round, so this page states no format. In that report, for an entry-level data-analyst role in the US (<a href="https://www.aced.io/experiences/tesla-data-analyst-interview-1aa171" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">aced.io candidate report</a>, read 23 Nov and 12 Dec 2026), the candidate writes that answering the behavioural questions well did not make up for “so much as one tiny coding mistake”. One report is not a format. But accuracy can be practised: a defect rate that runs and returns a plausible number can still be wrong.</p>
+    <p style="font-size:15px;line-height:1.75;color:#e2e8f0;margin-top:12px;"><strong>The ask:</strong> What share of the units had a machine failure, in percent? The query below runs on our manufacturing sample data and answers 2. Find the line.</p>
+    <pre class="fm" style="margin:14px 0 0;padding:14px 16px;overflow-x:auto;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(10,10,25,.7);font-size:13px;line-height:1.7;color:#e2e8f0;"><span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">1</span>SELECT ROUND(100 * SUM(machine_failure) / COUNT(*), 2) AS failure_rate_pct
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">2</span>FROM failure_events;</pre>
+    <details style="margin-top:14px;font-size:15px;line-height:1.75;color:#94a3b8;"><summary style="cursor:pointer;color:#e2e8f0;font-weight:700;">Show the bug</summary>
+      <p style="margin-top:10px;">Line 1: 100, the SUM and the COUNT are all whole numbers, and in SQLite, as in PostgreSQL and SQL Server, a whole number divided by a whole number is a whole number. The data has 1,000 units and 29 of them failed, so 2,900 / 1,000 is cut to 2 before ROUND sees it, and the answer is 2.9, not 2. Make one side a decimal:</p>
+      <pre class="fm" style="margin:14px 0 0;padding:14px 16px;overflow-x:auto;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:rgba(10,10,25,.7);font-size:13px;line-height:1.7;color:#e2e8f0;"><span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">1</span>SELECT ROUND(100.0 * SUM(machine_failure) / COUNT(*), 2) AS failure_rate_pct
+<span style="display:inline-block;width:2.2em;color:#5b6577;user-select:none;">2</span>FROM failure_events;</pre>
+    </details>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px;">
+      <a href="/app/?challenge=333&amp;src=company-tesla" class="btn bo" data-track="cta_first_debug">Fix the same mistake in the app: question 333</a>
+      <span style="font-size:13px;color:#8b98ab;">from our Debug set, not the Tesla set: the same whole-number division, on a survival rate</span>
+      <a href="/sql-debugging-practice/" style="font-size:14px;color:#94a3b8;">All Debug questions</a>
+    </div>
+  </div>
+</div>
+<!-- company-first-screen:end -->
     <div style="display:flex;gap:28px;margin-top:44px;flex-wrap:wrap;justify-content:center;animation:fadeUp .6s .5s both;">
       <div style="display:flex;align-items:center;gap:8px;"><span class="gd"></span><div><p style="font-size:13px;font-weight:700;color:#e2e8f0;">23 challenges</p><p style="font-size:12px;color:#8b98ab;">Manufacturing &amp; telemetry</p></div></div>
       <div style="display:flex;align-items:center;gap:8px;"><span class="gd"></span><div><p style="font-size:13px;font-weight:700;color:#e2e8f0;">Real datasets</p><p style="font-size:12px;color:#8b98ab;">Incl. a manufacturing track</p></div></div>
@@ -165,7 +194,7 @@
 <!-- ── What Tesla Tests ─────────────────────────────────────── -->
 <!-- company-provenance:start -->
 <div data-provenance="general" style="max-width:760px;margin:0 auto;padding:0 24px;">
-  <p style="margin:0 0 8px;padding:14px 18px;border:1px solid rgba(124,58,237,.22);border-left:3px solid #7c3aed;border-radius:10px;background:rgba(124,58,237,.05);font-size:13.5px;line-height:1.8;color:#94a3b8;"><strong style="color:#e2e8f0;">What this page is:</strong> we have no dated public source for how Tesla runs its SQL round, so this page does not state one — no duration, no platform, no stage list. What follows is general SQL interview practice on the kind of data Tesla works with. <strong style="color:#e2e8f0;">What is ours:</strong> the questions are SQL Quest challenges and the topic emphasis is our editorial judgement, not a measured breakdown of Tesla's interview. <a href="/sql-interview-prep/" style="color:#c084fc;text-decoration:none;font-weight:600;">Pages with dated sources</a> say so in this spot.</p>
+  <p style="margin:0 0 8px;padding:14px 18px;border:1px solid rgba(124,58,237,.22);border-left:3px solid #7c3aed;border-radius:10px;background:rgba(124,58,237,.05);font-size:13.5px;line-height:1.8;color:#94a3b8;"><strong style="color:#e2e8f0;">What this page is:</strong> we found one dated candidate report for a Tesla data role (cited in “Debug this query” above), and one report is too thin to describe how Tesla runs its SQL round, so this page does not state one — no duration, no platform, no stage list. What follows is general SQL interview practice on the kind of data Tesla works with. <strong style="color:#e2e8f0;">What is ours:</strong> the questions are SQL Quest challenges and the topic emphasis is our editorial judgement, not a measured breakdown of Tesla's interview. <a href="/sql-interview-prep/" style="color:#c084fc;text-decoration:none;font-weight:600;">Pages with dated sources</a> say so in this spot.</p>
 </div>
 <!-- company-provenance:end -->
 
@@ -193,7 +222,7 @@
 <section id="topic-practice" data-section="topic-practice" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec" style="padding:48px 24px;">
   <span class="sl">Topic practice</span>
   <h2 class="st fd">Every challenge in the Tesla set, by topic</h2>
-  <p data-practice-kind="general" style="font-size:15px;color:#94a3b8;margin:14px 0 22px;max-width:760px;line-height:1.75;">These are SQL Quest challenges tagged by topic from the 300+ bank, not modelled on Tesla's interview — we have no dated public source for it, so this is general practice on the kind of data Tesla works with.</p>
+  <p data-practice-kind="general" style="font-size:15px;color:#94a3b8;margin:14px 0 22px;max-width:760px;line-height:1.75;">These are SQL Quest challenges tagged by topic from the 300+ bank, not modelled on Tesla's interview — the one dated candidate report we found is too thin to describe it, so this is general practice on the kind of data Tesla works with.</p>
   <p data-dialect="note" style="font-size:13px;color:#8b98ab;margin:0 0 16px;max-width:760px;line-height:1.7;">Every query here runs on SQLite in your browser. Joins, GROUP BY, CTEs and window functions are written the same way in PostgreSQL, MySQL and Snowflake; dates are where they differ (SQLite's strftime('%Y-%m', ts) is to_char(ts, 'YYYY-MM') in PostgreSQL), and the app lists each difference beside every challenge.</p>
   <p data-crosslink="topics" style="margin:0 0 16px;max-width:760px;padding:16px 20px;border:1px solid rgba(124,58,237,.25);border-radius:12px;background:rgba(124,58,237,.06);font-size:14px;line-height:1.8;color:#94a3b8;">Drill the skills the Tesla set leans on, one at a time: <a href="/challenges/window-functions/" style="color:#c084fc;text-decoration:none;font-weight:600;">Window function practice</a> · <a href="/challenges/aggregation/" style="color:#c084fc;text-decoration:none;font-weight:600;">GROUP BY exercises</a> · <a href="/challenges/cte/" style="color:#c084fc;text-decoration:none;font-weight:600;">CTE practice</a> · <a href="/challenges/date-functions/" style="color:#c084fc;text-decoration:none;font-weight:600;">Date function practice</a> · <a href="/challenges/joins/" style="color:#c084fc;text-decoration:none;font-weight:600;">JOIN practice</a> — or browse every <a href="/sql-exercises/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL practice question</a>.</p>
   <p data-crosslink="questions" style="margin:0;max-width:760px;padding:0 20px;font-size:13px;line-height:1.9;color:#8b98ab;">Every question in the Tesla set, one page each with the schema and a hint: <a href="/questions/your-first-window-function/" style="color:#c084fc;text-decoration:none;">Your First Window Function</a> · <a href="/questions/top-10-by-tool-wear/" style="color:#c084fc;text-decoration:none;">Top 10 by Tool Wear</a> · <a href="/questions/high-quality-products-only/" style="color:#c084fc;text-decoration:none;">High-Quality Products Only</a> · <a href="/questions/tool-wear-stress-tier/" style="color:#c084fc;text-decoration:none;">Tool Wear Stress Tier</a> · <a href="/questions/employee-tenure-bands/" style="color:#c084fc;text-decoration:none;">Employee Tenure Bands</a> · <a href="/questions/customer-recency-analysis/" style="color:#c084fc;text-decoration:none;">Customer Recency Analysis</a> · <a href="/questions/date-functions-how-long-ago/" style="color:#c084fc;text-decoration:none;">Date Functions: How Long Ago?</a> · <a href="/questions/tenure-in-months-date-math/" style="color:#c084fc;text-decoration:none;">Tenure in Months (Date Math)</a> · <a href="/questions/rank-vs-dense-rank-side-by-side/" style="color:#c084fc;text-decoration:none;">RANK vs DENSE_RANK Side-by-Side</a> · <a href="/questions/second-highest-earner-per-department-row-number/" style="color:#c084fc;text-decoration:none;">Second-Highest Earner Per Department (ROW_NUMBER)</a> · <a href="/questions/salary-vs-department-average-partition-by/" style="color:#c084fc;text-decoration:none;">Salary vs Department Average (PARTITION BY)</a> · <a href="/questions/the-previous-orders-total-lag/" style="color:#c084fc;text-decoration:none;">The Previous Order's Total (LAG)</a> · <a href="/questions/running-total-of-orders/" style="color:#c084fc;text-decoration:none;">Running Total of Orders</a> · <a href="/questions/sensor-readings-of-failed-units/" style="color:#c084fc;text-decoration:none;">Sensor Readings of Failed Units</a> · <a href="/questions/above-average-tool-wear/" style="color:#c084fc;text-decoration:none;">Above-Average Tool Wear</a> · <a href="/questions/running-total-revenue/" style="color:#c084fc;text-decoration:none;">Running Total Revenue</a> · <a href="/questions/year-over-year-growth/" style="color:#c084fc;text-decoration:none;">Year-over-Year Growth</a> · <a href="/questions/7-day-rolling-revenue-average/" style="color:#c084fc;text-decoration:none;">7-Day Rolling Revenue Average</a> · <a href="/questions/moving-average-with-dynamic-window/" style="color:#c084fc;text-decoration:none;">Moving Average with Dynamic Window</a> · <a href="/questions/3-movie-rolling-average-revenue/" style="color:#c084fc;text-decoration:none;">3-Movie Rolling Average Revenue</a> · <a href="/questions/sliding-window-max-revenue/" style="color:#c084fc;text-decoration:none;">Sliding Window Max Revenue</a> · <a href="/questions/month-over-month-revenue-growth/" style="color:#c084fc;text-decoration:none;">Month-over-Month Revenue Growth</a> · <a href="/questions/year-over-year-movie-rating-trends/" style="color:#c084fc;text-decoration:none;">Year-over-Year Movie Rating Trends</a>.</p>
@@ -205,7 +234,7 @@
   <div style="text-align:center;margin-bottom:56px;">
     <span class="sl" style="color:#a5b4fc;">How To Prepare</span>
     <h2 class="st fd">How to prepare for an <span style="color:#a5b4fc;">analytics SQL round</span></h2>
-    <p style="font-size:15px;color:#94a3b8;margin-top:16px;max-width:660px;margin:16px auto 0;line-height:1.8;">General guidance about analytics SQL work — not sourced from Tesla and not a description of its process. We have no dated, citable source for how Tesla runs its SQL round, so this page states none.</p>
+    <p style="font-size:15px;color:#94a3b8;margin-top:16px;max-width:660px;margin:16px auto 0;line-height:1.8;">General guidance about analytics SQL work — not sourced from Tesla and not a description of its process. The one dated candidate report we found for a Tesla data role is too thin to describe how Tesla runs its SQL round, so this page states none.</p>
   </div>
   <div class="fg" id="format-cards"></div>
 </div></section>
@@ -324,7 +353,7 @@ document.getElementById('question-cards').innerHTML=FQ.map(f=>`<a class="qc" hre
 // attached to a duration, a tool or a process anywhere in it; see
 // tests/company-pages.test.js, which fails if one reappears.
 document.getElementById('format-cards').innerHTML=[
-  ['📋','General guidance, not a company process','This page states no round length, no tool and no process for this company, because we have no dated, citable source for any of them — and an invented specific is worse than an honest gap. What follows is general guidance about analytics SQL work. Pages that do have dated public sources for a company’s screen, such as the <a href="/capital-one-sql-interview/" style="color:inherit;text-decoration:underline">Capital One CodeSignal page</a>, list them.','#ef4444'],
+  ['📋','General guidance, not a company process','This page states no round length, no tool and no process for this company, because the one dated candidate report we found is too thin to describe any of them — and an invented specific is worse than an honest gap. What follows is general guidance about analytics SQL work. Pages that do have dated public sources for a company’s screen, such as the <a href="/capital-one-sql-interview/" style="color:inherit;text-decoration:underline">Capital One CodeSignal page</a>, list them.','#ef4444'],
   ['🎯','What an analytics SQL answer has to be','The output is the answer. A query that runs but counts the wrong rows is simply wrong, so the first question is always the grain: one row per what? Say it out loud before typing GROUP BY. Then read the prompt for the filter it hides — a period, a status, an exclusion — and put it where it belongs.','#22d3ee'],
   ['🔧','Where the marks actually go','Three failures cover most of it, and none of them are company-specific: fan-out, where a one-to-many join multiplies whatever you are summing; NULLs, where COUNT(col) skips them, COUNT(*) does not, and an outer join manufactures them; and ties, where RANK and ROW_NUMBER disagree. Work the challenges above first, then the Hard ones — each shows its reference solution once solved.','#c084fc']
 ].map(f=>`<div class="fc" onmouseenter="this.style.borderColor='${f[3]}33'" onmouseleave="this.style.borderColor='rgba(255,255,255,0.05)'"><div style="position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:radial-gradient(circle,${f[3]}10 0%,transparent 70%)"></div><div style="font-size:32px;margin-bottom:14px">${f[0]}</div><h3 class="fd" style="font-size:18px;font-weight:800;color:#f1f5f9;margin-bottom:8px">${f[1]}</h3><p style="font-size:14px;line-height:1.7;color:#94a3b8">${f[2]}</p></div>`).join('');
@@ -334,10 +363,10 @@ document.getElementById('format-cards').innerHTML=[
 // a page fixed only in its visible text is not fixed for the assistants that
 // read the JSON-LD.
 const FAQS=[
-  ['Does this page know what SQL questions Tesla asks?','No, and it does not claim to. Tesla does not publish its interview questions, and we have no dated, citable source for them — so this page states no round length, no tool and no process. What it has instead is the 23 challenges tagged Tesla in the SQL Quest bank (4 Easy, 11 Medium, 8 Hard), chosen because their SQL matches the analytics work, with the reference solution shown once you solve one. Pages that do carry dated public sources for a company\'s screen, such as the Capital One page, list them on the page with their dates.'],
+  ['Does this page know what SQL questions Tesla asks?','No, and it does not claim to. We found no SQL questions published by Tesla, and the one dated candidate report for a Tesla data role we could read is too thin to describe a round — so this page states no round length, no tool and no process. What it has instead is the 23 challenges tagged Tesla in the SQL Quest bank (4 Easy, 11 Medium, 8 Hard), chosen because their SQL matches the analytics work, with the reference solution shown once you solve one. Pages that do carry dated public sources for a company\'s screen, such as the Capital One page, list them on the page with their dates.'],
   ['Which SQL skills does the Tesla practice set cover?','Resolving every challenge tag onto the nine canonical skills the app\'s radar uses, the 23 tagged challenges lean on Querying Basics (23), Window Functions (14), Aggregation & Grouping (12) and Subqueries & CTEs (9) — counts, not shares of an interview. A challenge exercises several skills, so the counts add up to more than 23. The composition section on this page shows all 7 skills the set touches.'],
   ['Are the Tesla practice challenges free?','Your first 10 challenge solves are free, with no signup — pick them from the Easy and Medium challenges in this set or its 3 Hard previews. Pro ($29/mo or $99/yr) opens all 23, and the rest of the 300+ bank. Every challenge runs in the browser and shows its solution once solved.'],
-  ['What SQL dialect should I practice for Tesla?','We have no source for what Tesla runs internally, so this page does not guess at it. Practise standard SQL: everything here runs on SQLite in the browser, and joins, GROUP BY, CTEs, window functions and date logic transfer unchanged to PostgreSQL, MySQL, Snowflake and BigQuery. Vendor-specific syntax is rarely what an analytics question is actually testing.']
+  ['What SQL dialect should I practice for Tesla?','No source we read says which SQL dialect Tesla uses, so this page does not guess at it. Practise standard SQL: everything here runs on SQLite in the browser. Joins, GROUP BY, CTEs and window functions are written the same way in PostgreSQL, MySQL and Snowflake; dates are where they differ, and the app lists each difference beside every challenge.']
 ];
 const faqc=document.getElementById('faqc');
 FAQS.forEach(f=>{const d=document.createElement('div');d.className='fi';d.innerHTML=`<div class="fh"><p style="font-size:16px;font-weight:700;color:#e2e8f0;padding-right:16px">${f[0]}</p><span class="ftg">+</span></div><div class="fa"><p style="font-size:14px;line-height:1.8;color:#94a3b8;padding-top:12px">${f[1]}</p></div>`;d.addEventListener('click',()=>d.classList.toggle('o'));faqc.appendChild(d);});
