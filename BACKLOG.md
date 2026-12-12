@@ -671,6 +671,36 @@ company, retold, with a "reported" month and no interview date.
 - **R1 queue:** Capital One and Snowflake next (12-02), then Monzo (11-30),
   Stripe and Wise (12-06).
 
+### New-company run, 2026-12-12: Klarna, Adyen, Robinhood, Booking.com, Affirm
+
+Founder's go in chat (2026-12-12; `orchestrator-decisions.md`): R1 reopened
+for one run to decide which mid-size companies get a page. Dossiers
+`affirm.md`, `adyen.md`, `booking.md`, `klarna.md`, `robinhood.md`, each
+with a dated counts-only postings file and a "Page decision" section.
+Robinhood: SKIP (most crowded SERP, no analyst account, no trades table).
+
+- **C1 — new company page: Affirm — dossier docs/reads/companies/affirm.md, verdict WRITE PAGE (sourced).**
+- **C1 — new company page: Adyen — dossier docs/reads/companies/adyen.md, verdict WRITE PAGE (sourced).**
+- **C1 — new company page: Booking.com — dossier docs/reads/companies/booking.md, verdict WRITE PAGE (general, topic-tagged only).**
+- **C1 — new company page: Klarna — dossier docs/reads/companies/klarna.md, verdict WRITE PAGE (general, topic-tagged only).**
+- **B3 — a loan-application status log (BNPL) — no dataset or challenge
+  has it.** Affirm DA (PracHub relay of Interview Query, reported Sep 2026;
+  one report, low): one row per status event per user → each user's latest
+  status, the time between a user's consecutive statuses, daily funnel
+  conversion, month-over-month growth. Challenge 82 is a funnel over one
+  status per order, not an event log. A small instalment / loan-status
+  table would also give the Affirm and Klarna pages honest topic practice.
+- **B3 — aggregate of an aggregate with a many-to-one key trap.**
+  Robinhood DS intern (PracHub, first-hand, interview Oct 2026; low): each
+  user's largest transfer at each bank, summed by bank name, where one user
+  maps to several bank ids. Write our own on `finans_neobank` or
+  `finans_fraud`; low priority (Robinhood is SKIP).
+- **FOUNDER — hand reads that would lift a verdict:** three to five dated
+  Glassdoor Klarna data-analyst reviews (Klarna → sourced if two agree on
+  the SQL test); one 2026 Booking.com data-analyst review (Booking →
+  sourced); 1point3acres Affirm threads 1139452 / 1139680 (403 to the
+  agent).
+
 ## SEO sentinel — S1, 2026-11-22 (docs/reads/seo-sentinel-2026-11.md)
 
 - **C1 — RED: Bing index at 1.94 × the sitemap (`in_index` 833 vs 429
