@@ -20,6 +20,8 @@ const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const COMPARISON_PAGES = [
   'best-sql-practice-sites', 'sql-practice-comparison', 'datalemur-alternatives', 'stratascratch-alternatives',
   'vs-datalemur', 'vs-stratascratch', 'vs-leetcode-sql', 'vs-hackerrank-sql', 'vs-sqlbolt', 'vs-sqlzoo', 'vs-chatgpt',
+  // 2026-12-12 (review of #687): the Turkish DataLemur page had a memory-written "~$29/ay".
+  'datalemur-karsilastirma',
 ];
 // Every dated competitor read a page may quote from.
 const READS = ['alternatives-facts-2026-09-13.md', 'monetization-competitors-2026-11-22.md', 'competitor-facts-2026-11-22.md', 'practice-sites-facts-2026-12-12.md']

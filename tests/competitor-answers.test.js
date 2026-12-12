@@ -28,6 +28,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { freeSolvesLabel } from '../src/utils/display-count.js';
+import { PRICE_TABLE } from '../src/utils/regional-price.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -55,6 +56,38 @@ export function undatedPrices(text) {
   return dollars(text).filter(v => !reads.some(r => inText(r, v)));
 }
 
+// Each vendor's figures are its own line in the read's dollar lists, so a
+// figure that is in the read for another vendor (Boot.dev's $59, DataLemur's
+// $180 strike-through) cannot pass in a sentence about this one.
+const FACTS_12_12 = read(READ_FOR_DATE['2026-12-12']);
+export const VENDOR_PRICES = (() => {
+  const out = { 'sql quest': new Set(Object.values(PRICE_TABLE).flatMap(r => [r.monthly, r.annual]).map(n => `$${n}`)) };
+  for (const head of ['## Every dollar figure', '### Dollar figures']) {
+    const at = FACTS_12_12.indexOf(head);
+    if (at < 0) throw new Error(`read lost its list: ${head}`);
+    const end = FACTS_12_12.slice(at + head.length).search(/\n#/);
+    const block = end < 0 ? FACTS_12_12.slice(at) : FACTS_12_12.slice(at, at + head.length + end);
+    for (const m of block.matchAll(/^- ([A-Za-z. ]+?)(?: Premium)?: (.*)$/gm)) {
+      const k = m[1].toLowerCase();
+      out[k] = out[k] || new Set();
+      for (const d of dollars(m[2])) out[k].add(d);
+    }
+  }
+  return out;
+})();
+const VENDOR_RE = /\b(DataLemur|StrataScratch|LeetCode|Interview Query|SQL Quest|Boot\.dev)\b/gi;
+export function misownedPrices(text, owner = null) {
+  const bad = [];
+  for (const m of text.matchAll(/\$\d[\d,]*(?:\.\d+)?/g)) {
+    const v = m[0].replace(/,$/, '');
+    let who = owner;
+    if (!who) for (const n of text.slice(0, m.index).matchAll(VENDOR_RE)) who = n[1];
+    const list = who && VENDOR_PRICES[who.toLowerCase()];
+    if (!list || !list.has(v)) bad.push(`${who || '(no vendor)'}: ${v}`);
+  }
+  return bad;
+}
+
 const answerBlock = html => {
   const m = html.match(/<p class="answer(?:-first)?" data-testid="answer-first"[^>]*>([\s\S]*?)<\/p>/);
   return m ? m[1] : null;
@@ -76,9 +109,12 @@ const meta = (html, name) => decode((html.match(new RegExp(`<meta name="${name}"
 const title = html => decode((html.match(/<title>([^<]*)<\/title>/) || [])[1] || '');
 
 const PAGES = [
-  { slug: 'vs-datalemur', question: 'Is DataLemur free?', faq: 'Is DataLemur free?', titleHas: ['Is DataLemur Free?', 'Pricing'] },
-  { slug: 'vs-stratascratch', question: 'Is StrataScratch free?', faq: 'Is StrataScratch free?', titleHas: ['Is StrataScratch Free?', 'Pricing'] },
-  { slug: 'sql-practice-comparison', question: 'StrataScratch vs DataLemur', faq: 'DataLemur vs StrataScratch: which should I pick in December 2026?', titleHas: ['StrataScratch vs DataLemur', 'LeetCode'] },
+  // 2026-12-12 review: DataLemur's SQL questions open logged out (the
+  // orchestrator's browser read), so its answer opens on what is open, not
+  // on "Partly: paid plans only".
+  { slug: 'vs-datalemur', question: 'Is DataLemur free to practise?', opens: /^Its SQL question bank is open:/, faq: 'Is DataLemur free?', titleHas: ['Is DataLemur Free?'] },
+  { slug: 'vs-stratascratch', question: 'Is StrataScratch free?', opens: /^Partly:/, faq: 'Is StrataScratch free?', titleHas: ['Is StrataScratch Free?', 'Pricing'] },
+  { slug: 'sql-practice-comparison', question: 'StrataScratch vs DataLemur', opens: /^StrataScratch vs DataLemur: /, faq: 'DataLemur vs StrataScratch: which should I pick in December 2026?', titleHas: ['StrataScratch vs DataLemur', 'LeetCode'] },
 ];
 
 describe('the dated-price check, on fixtures whose verdict is known', () => {
@@ -87,6 +123,16 @@ describe('the dated-price check, on fixtures whose verdict is known', () => {
     expect(undatedPrices('Premium is $19/month (read 2026-12-12).')).toEqual(['$19']);
     expect(undatedPrices('Premium is $35/month.')).toEqual(['(no dated read named)']);
     expect(undatedPrices('Premium is $35/month (as listed 2026-09-13).')).toEqual([]);
+  });
+
+  it('binds a figure to the vendor it follows: Boot.dev\'s $59 is in the read but never DataLemur\'s', () => {
+    expect(VENDOR_PRICES.datalemur.has('$15')).toBe(true);
+    expect(VENDOR_PRICES.stratascratch.has('$24')).toBe(true);
+    expect(VENDOR_PRICES.leetcode.has('$35')).toBe(true);
+    expect(misownedPrices('DataLemur is $15 a month; StrataScratch is $24.')).toEqual([]);
+    expect(misownedPrices('DataLemur is $59 a month.')).toEqual(['DataLemur: $59']);
+    expect(misownedPrices('StrataScratch is $15 a month.')).toEqual(['StrataScratch: $15']);
+    expect(misownedPrices('It costs $15.')).toEqual(['(no vendor): $15']);
   });
 });
 
@@ -105,11 +151,12 @@ describe('each competitor question is answered in the first sentence, dated', ()
       const text = plain(answerBlock(html));
       expect(text.startsWith(pg.question), text.slice(0, 80)).toBe(true);
       const first = firstAnswerSentence(text, pg.question);
-      if (pg.question.startsWith('Is ')) expect(first).toMatch(/^(Partly|Yes|No)\b/);
+      expect(first).toMatch(pg.opens);
       expect(datesIn(first), first).toContain('2026-12-12');
-      expect(dollars(first).length, 'the answer quotes the price').toBeGreaterThan(0);
+      expect(dollars(text).length, 'the answer quotes the price').toBeGreaterThan(0);
       expect(undatedPrices(first)).toEqual([]);
       expect(undatedPrices(text)).toEqual([]);
+      expect(misownedPrices(text)).toEqual([]);
     });
 
     it(`${pg.slug}: the title and meta description ask and answer it, dated`, () => {
@@ -119,6 +166,7 @@ describe('each competitor question is answered in the first sentence, dated', ()
       expect(dollars(d).length).toBeGreaterThan(0);
       expect(datesIn(d), d).toContain('2026-12-12');
       expect(undatedPrices(d)).toEqual([]);
+      expect(misownedPrices(d)).toEqual([]);
     });
 
     it(`${pg.slug}: an FAQ entry answers it with the same sentence, JSON-LD and visible alike`, () => {
@@ -140,9 +188,24 @@ describe('each competitor question is answered in the first sentence, dated', ()
     });
   }
 
-  it('vs-datalemur no longer says DataLemur has a free tier or locked questions (gone from its pages on 2026-12-12)', () => {
-    const body = read('src/vs-datalemur.html').replace(/<!--[\s\S]*?-->/g, '');
-    expect(body).not.toMatch(/DataLemur has a free tier|free tier exists|a free sample of its list|Premium-locked|has free questions/i);
+  // Neither the September story (a small free tier, the rest locked) nor the
+  // first 12-12 draft's (paid plans only) matches the logged-out browser read:
+  // the SQL questions open, no lock on any of the 54. Review of #687.
+  const STALE_DATALEMUR = /DataLemur has a free tier|free tier exists|a free sample of its list|Premium-locked|has free questions|DataLemur(?:'s)? free tier|DataLemur Premium|paid[- ]only|paid plans only|only paid plans|no free plan|marks no question|free or paid|account required|DataLemur(?:'un)? ücretsiz tier|hesap gerekli|~30-50/i;
+  for (const f of ['src/vs-datalemur.html', 'src/datalemur-karsilastirma.html']) {
+    it(`${f} carries none of the superseded DataLemur free-tier claims`, () => {
+      const body = read(f).replace(/<!--[\s\S]*?-->/g, '');
+      const hit = body.match(STALE_DATALEMUR);
+      expect(hit && hit[0], f).toBeNull();
+    });
+  }
+  it('no comparison page calls DataLemur paid-only or reads its list as "free or paid"', () => {
+    const re = /DataLemur(?:'s)? free tier|DataLemur Premium|paid[- ]only|paid plans only|only paid plans|no free plan|marks no question|free or paid/i;
+    for (const slug of ['sql-practice-comparison', 'datalemur-alternatives', 'stratascratch-alternatives', 'vs-stratascratch', 'best-sql-practice-sites']) {
+      const body = read(`src/${slug}.html`).replace(/<!--[\s\S]*?-->/g, '');
+      const hit = body.match(re);
+      expect(hit && hit[0], slug).toBeNull();
+    }
   });
 });
 
@@ -175,6 +238,7 @@ describe('/sql-practice-comparison/ answers both X-vs-Y questions up front', () 
       const facts = read(READ_FOR_DATE[date]);
       for (const [h, cells] of rows) {
         for (const v of dollars(cells[col])) expect(inText(facts, v), `${heads[col + 1]} / ${h}: ${v} not in ${READ_FOR_DATE[date]}`).toBe(true);
+        expect(misownedPrices(cells[col], heads[col + 1].replace(/ SQL 50$/, '')), `${heads[col + 1]} / ${h}`).toEqual([]);
       }
     }
   });
@@ -189,6 +253,7 @@ describe('the alternatives pages', () => {
     expect(first).toMatch(/free plan/);
     expect(datesIn(first)).toContain('2026-12-12');
     expect(undatedPrices(first)).toEqual([]);
+    expect(misownedPrices(text)).toEqual([]);
     expect(answerBlock(html)).toMatch(/href="\/app\/\?src=stratascratch-alternatives"/);
   });
 
@@ -201,6 +266,7 @@ describe('the alternatives pages', () => {
     expect(datesIn(text)).toEqual(expect.arrayContaining(['2026-12-07', '2026-12-12']));
     // Its only price is DataLemur's, from the read of the date beside it.
     expect(dollars(text)).toEqual(['$15']);
+    expect(misownedPrices(text)).toEqual([]);
     expect(inText(read(READ_FOR_DATE['2026-12-12']), '$15')).toBe(true);
     expect(sec).toMatch(/href="\/app\/\?src=datalemur-alternatives"/);
     // The 429 is recorded in the read; no Interview Query page is built on it.

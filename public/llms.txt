@@ -587,7 +587,7 @@ Company pages for fintech and banking SQL screens:
 
 ## Pages: Comparisons
 
-- [Is DataLemur Free? DataLemur SQL Pricing (Dec 2026)](https://sqlquest.app/vs-datalemur/)
+- [Is DataLemur Free? What's Open, What's Paid (Dec 2026)](https://sqlquest.app/vs-datalemur/)
 - [SQLQuest.app vs DataLemur (2026) — Hangisi Daha İyi?](https://sqlquest.app/datalemur-karsilastirma/)
 - [SQLBolt: 18 Lessons, 53 Exercises, and What Comes Next](https://sqlquest.app/vs-sqlbolt/)
 - [SQLZoo Practice Exercises vs SQLQuest.app (2026)](https://sqlquest.app/vs-sqlzoo/)

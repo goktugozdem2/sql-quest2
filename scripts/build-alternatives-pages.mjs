@@ -9,8 +9,8 @@
  * 2026-11-22: DataLemur and StrataScratch re-read
  * (monetization-competitors-2026-11-22.md); StrataScratch's monthly went
  * $19 → $24 and the yearly promotion ended ($139). 2026-12-12: both re-read
- * again (practice-sites-facts-2026-12-12.md, addendum): DataLemur's pricing
- * page states no free plan; StrataScratch's free plan went to 20 AI credits a
+ * again (practice-sites-facts-2026-12-12.md, addendum): DataLemur's
+ * SQL questions open logged out (orchestrator's browser read); StrataScratch's free plan went to 20 AI credits a
  * month + 100 one-time. Interview Query answered 429, so its entry keeps the
  * 2026-12-07 read and quotes no price. Nothing here is from memory. Prices carry the date on the page;
  * promotions are called promotions. Counts WE made from a vendor's data are not
@@ -56,7 +56,7 @@ export function tools(sq) {
     datalemur: {
       name: 'DataLemur', url: 'https://datalemur.com/', src: 'https://datalemur.com/pricing',
       checked: '2026-12-12',
-      free: 'No free plan on its pricing page; it links a free SQL tutorial and a free 9-day crash course, and its question list marks no question as free or paid, so how much is free is not stated',
+      free: 'Its SQL questions open without an account, Easy to Hard, and none of the 54 carries a lock (logged-out browser read); it also links a free SQL tutorial and crash course; what a free visitor lacks is not stated',
       paid: '$15/month, $60/year, or $300 one-time (coaching call, signed book, lifetime access)',
       bank: '"100+ SQL Interview questions" on the monthly and yearly plans; "250+ interview questions" with lifetime access; the public list showed 106 questions, 54 of them SQL (counted 2026-12-12)',
       dialects: 'PostgreSQL 14, MySQL',
@@ -161,7 +161,7 @@ const PAGES = {
     // can lift for "what are good alternatives to DataLemur?" — the prompt our
     // vs-datalemur page was cited for (ai-visibility-2026-09-06.md). Facts
     // only from the tools' own entries, so a re-read moves this too.
-    answer: T => `The main DataLemur alternatives for SQL interview practice are StrataScratch, the largest coding bank here with Python and R as well as SQL; LeetCode's SQL 50, a structured 50-question plan that was free when checked on ${CHECKED}; and SQL Quest (ours), which gives ${esc(FREE_SOLVE_QUOTA)} free challenge solves in the browser, maps every attempt onto a nine-skill Skillmap and points you at the weakest skill first. DataLemur itself was ${esc(T.datalemur.paid.split(', or ')[0].replace(', ', ' or '))} when checked on ${esc(T.datalemur.checked)}, and its pricing page states no free plan.`,
+    answer: T => `The main DataLemur alternatives for SQL interview practice are StrataScratch, the largest coding bank here with Python and R as well as SQL; LeetCode's SQL 50, a structured 50-question plan that was free when checked on ${CHECKED}; and SQL Quest (ours), which gives ${esc(FREE_SOLVE_QUOTA)} free challenge solves in the browser, maps every attempt onto a nine-skill Skillmap and points you at the weakest skill first. DataLemur itself was ${esc(T.datalemur.paid.split(', or ')[0].replace(', ', ' or '))} when checked on ${esc(T.datalemur.checked)}, and its SQL questions opened without an account.`,
     // 2026-12-12 (C1): "interview query alternatives" — 95 impressions at 7.3,
     // 0 clicks in 90 days, landing here. Interview Query's pricing page
     // answered 429, so there is no page of its own; one section, from the

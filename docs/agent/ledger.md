@@ -8587,13 +8587,19 @@ that needs its own path — the current rule is written down in the handler.
   and an FAQ entry answer the question it ranks for, dated, every competitor
   price from `docs/reads/practice-sites-facts-2026-12-12.md` (DataLemur and
   StrataScratch re-read today; LeetCode carried from 2026-09-13, dated).
-  - `/vs-datalemur/`: "Is DataLemur free? Partly: … lists only paid plans —
-    $15 a month, $60 a year or $300 one-time — and states no free plan …
-    (datalemur.com, read 2026-12-12)". The 09-07 claims "a free tier exists"
-    and "the list mixes free and Premium-locked items" are gone everywhere on
-    the page (today's pricing page states no free plan; the list marks no
-    question free or paid). Title "Is DataLemur Free? DataLemur SQL Pricing
-    (Dec 2026)" (66).
+  - `/vs-datalemur/`: "Is DataLemur free to practise? Its SQL question bank
+    is open: the questions we opened, Easy to Hard, showed the problem and a
+    PostgreSQL editor without an account, and none of the 54 SQL questions
+    carries a lock (read 2026-12-12)", then what the paid plans ($15 / $60 /
+    $300) list, and that submitting without an account was not tested — from
+    the orchestrator's logged-out browser read (review of this PR; a first
+    draft had called DataLemur paid-only from its pricing page alone). The
+    09-07 "a free tier exists" / "Premium-locked items", "DataLemur
+    Premium" and "✗ Account required" are gone, here, on
+    /sql-practice-comparison/ and on the Turkish /datalemur-karsilastirma/
+    (whose memory-written "~30-50 ücretsiz soru" and "~$29/ay" are replaced
+    from the read). Title "Is DataLemur Free? What's Open, What's Paid (Dec
+    2026)" (69).
   - `/vs-stratascratch/`: new answer-first block; free plan $0, 75+ coding
     questions, 20 AI credits/mo + 100 one-time (was 50/mo); $24 / $139 /
     $289 read today. Title "Is StrataScratch Free? StrataScratch Pricing
@@ -8614,7 +8620,10 @@ that needs its own path — the current rule is written down in the handler.
   - The three hand-written pages' visible FAQ is now generated equal to the
     JSON-LD (vs-datalemur had drifted on six answers; two ratchet lines
     left `scripts/faq-schema-baseline.txt`).
-  Guard: `tests/competitor-answers.test.js`.
+  Also: the unsourced `aggregateRating` (4.8 / 180) is removed from
+  /vs-datalemur/'s JSON-LD. Guard: `tests/competitor-answers.test.js`
+  (each price bound to its own vendor's line in the read; no rating markup
+  on any page).
 - **Why.** Search Console, 90 days to 2026-12-12 (position, impressions,
   clicks): "is datalemur free" 5.2, 82, 0; "is stratascratch free" 4.8,
   73, 0; "stratascratch pricing" 5.4, 47, 0; "stratascratch vs datalemur"
