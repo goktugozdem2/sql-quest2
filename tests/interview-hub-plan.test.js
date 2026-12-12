@@ -172,14 +172,23 @@ describe('the snippet, the H1 and the FAQ', () => {
     expect(schema).toEqual(visible.map(([q, a]) => [q, a]));
   });
 
-  it('answers "Is this a course?" and "How long" honestly, with no number', () => {
+  it('answers "Is this a course?", "How long", "How many" and "hardest" honestly: no number, no company ranking', () => {
     const byQ = Object.fromEntries(visible);
     const course = byQ['Is this a SQL interview preparation course?'];
     expect(course).toMatch(/not a video course/);
     const long = byQ['How long does it take to prepare for a SQL interview?'];
     expect(long).toMatch(/we have not measured/);
     expect(long).not.toMatch(/\d/);
-    for (const q of ['How do I prepare for a SQL interview?', 'Is this a SQL interview preparation course?', 'How long does it take to prepare for a SQL interview?']) {
+    // "How many" (it gave 60-80 / 100+ / 150+ problems, unsourced) answers by
+    // the plan; "Which companies ask the hardest" (it ranked thirteen
+    // companies in tiers, unsourced) names no company.
+    const many = byQ['How many SQL questions should I practice before an interview?'];
+    expect(many).not.toMatch(/\d/);
+    expect(many).toMatch(/readiness test/);
+    const hardest = byQ['Which companies ask the hardest SQL interviews?'];
+    expect(hardest).toMatch(/We do not rank companies/);
+    expect(hardest).not.toMatch(/\b(?:Meta|Google|Amazon|Stripe|Databricks|Netflix|Uber|Airbnb|Apple|JPMorgan|Shopify|Spotify)\b/);
+    for (const q of ['How do I prepare for a SQL interview?', 'Is this a SQL interview preparation course?', 'How long does it take to prepare for a SQL interview?', 'How many SQL questions should I practice before an interview?', 'Which companies ask the hardest SQL interviews?']) {
       for (const re of [FREQUENCY, PROMISE, PRICE]) expect(byQ[q], q).not.toMatch(re);
     }
   });

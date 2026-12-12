@@ -55,6 +55,11 @@ const FREQUENCY = [
   /SQL Quest user surveys?/i,
   /About \d+ responses/i,
   /citation note in our internal tracker/i,
+  // 2026-12-12 (the interview hub, #686): "the three topics candidates fail
+  // most often" and "the single biggest interview gap for most candidates"
+  // claim a failure rate nobody measured.
+  /\b(?:candidates|applicants|people)\s+(?:fail|miss|struggle with|get wrong)\s+(?:\w+\s+){0,2}most\b/i,
+  /\bfor most candidates\b/i,
 ];
 
 describe('no unsourced interview-frequency claims', () => {
@@ -124,6 +129,13 @@ export const COMPANY_CLAIMS = [
   new RegExp(`${CO_LIST}['’]?(?:da|de|ta|te|'da|'de)\\s+(?:sürekli\\s+)?sorulur`, 'i'),
   /\bher FAANG\b/i,
   /\bFAANG (?:mülakatçılarının|interviewers really)\b/i,
+  // 2026-12-12 (the interview hub, #686): a difficulty tier list of companies
+  // ("Hardest — Meta, Stripe, and Databricks") and "what Google/Meta expect
+  // you to know" — company-interview claims with no dated source.
+  new RegExp(`\\b(?:Hardest|Hard|Medium(?:-hard)?|Easiest)\\s*[—–:-]\\s*${CO_LIST}`),
+  new RegExp(`\\bwhat\\s+${CO}(?:\\s*/\\s*${CO})*\\s+expects?\\b`, 'i'),
+  new RegExp(`\\b${CO}(?:['’]s)?\\s+interview\\s+staple\\b`, 'i'),
+  new RegExp(`\\b${CO}\\s+mülakatlarının\\s+(?:demirbaşı|vazgeçilmezi)`, 'i'),
 ];
 
 export function findCompanyClaims(text) {
@@ -163,6 +175,11 @@ describe('no unsourced company-interview claims', () => {
       'Google asks this pattern frequently because',
       "Pareto analizi Netflix ve Spotify'da sorulur çünkü",
       'manager_id üzerinden self-join\'ler her FAANG şirketinde sorulur',
+      'By difficulty tier: Hardest — Meta, Stripe, and Databricks (deep window functions).',
+      'When to use each, and what Google/Meta expect you to know.',
+      'Derived tables are a Google interview staple — they test whether you can decompose a problem',
+      "Derived table'lar Google mülakatlarının demirbaşıdır",
+      'FIRST_VALUE/LAST_VALUE Amazon mülakatlarının vazgeçilmezidir çünkü',
     ]) expect(findCompanyClaims(bad), bad).not.toEqual([]);
     for (const good of [
       'Does this page know what SQL questions Airbnb asks? No, and it does not claim to.',

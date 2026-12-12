@@ -8631,6 +8631,17 @@ that needs its own path — the current rule is written down in the handler.
   from the company pages; revert the first screen first. Impressions on the
   page slice down by a third or more → revert the title first. Under 20
   impressions on the query in the window → noise, read again 2027-02-20.
+- **Also in this PR (coordinator, same day):** three unsourced lines on the
+  page are gone. The FAQ "Which companies ask the hardest" tier list (13
+  companies ranked, no source) now says we do not rank companies and points
+  to the sourced company pages. "How many SQL questions" (60-80 / 100+ /
+  150+, no source) now answers with the plan. The topics section's "the
+  three topics candidates fail most often", "the single biggest interview
+  gap for most candidates" and "what Google/Meta expect" are rewritten.
+  `tests/seo-consistency.test.js` gained patterns for each shape; on their
+  first run they also found two challenge descriptions (derived tables "a
+  Google interview staple … what Google expects of L5+", FIRST_VALUE "an
+  Amazon interview staple", both languages), rewritten here.
 - **Confound, stated:** title, description, H1, first screen, plan and FAQ
   ship together; a move cannot be split between them. The free mock and the
   readiness test were already linked elsewhere; the new `src` values let the
