@@ -8397,6 +8397,10 @@ that needs its own path — the current rule is written down in the handler.
     SQL question or stages, which the dossier says not to add); the query is
     a whole-number division in a failure rate (2 against 2.9), button to
     Debug 333; mock: Senior Data Engineer, general.
+    After review: every other line on the page that said "no dated source"
+    (provenance note, topic line, JSON-LD, FAQ, guidance) now says the one
+    report is too thin to describe a round (Tesla-only `GENERAL_PAGE_NOTES`;
+    the other general pages keep the shared wording).
   - Apple (sourced page): "Start with" #75; the frame cites A1 (Sep 2026),
     the report whose screen began by profiling the data, as one report; the
     query is BETWEEN with a bare end date on a timestamp with a time of day

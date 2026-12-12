@@ -42,7 +42,7 @@ import { dirname, join } from 'node:path';
 import { loadBank, readCompanyPages } from '../scripts/build-llms-txt.js';
 import { SKILL_TO_RADAR, mapTopicToSkill, CANONICAL_SKILLS } from '../src/utils/skill-calc.js';
 import { isFreePreview } from '../src/utils/challenge-order.js';
-import { SOURCED_SLUGS } from '../scripts/build-company-pages.mjs';
+import { SOURCED_SLUGS, GENERAL_PAGE_NOTES } from '../scripts/build-company-pages.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -917,7 +917,12 @@ describe('6. provenance — sourced and general pages are labelled as such', () 
     for (const p of pages.filter(x => !SOURCED_SLUGS.has(x.slug.replace(/-sql-interview$/, '')))) {
       const note = (p.raw.match(/<!-- company-provenance:start -->([\s\S]*?)<!-- company-provenance:end -->/) || [])[1] || '';
       expect(note, `${p.file}: a general note must say the questions are ours`).toMatch(/SQL Quest challenges/);
-      expect(note, `${p.file}: a general note must say no source exists`).toMatch(/no dated public source/);
+      // A general page listed in GENERAL_PAGE_NOTES cites one dated report
+      // elsewhere on the page (Tesla, review of #682): its note says that
+      // report is too thin for a round, never that no source exists.
+      const slug = p.slug.replace(/-sql-interview$/, '');
+      if (GENERAL_PAGE_NOTES[slug]) expect(note, `${p.file}: a listed general note says its one report is too thin`).toMatch(/one dated candidate report[^.]*too thin to describe how [^.]+ runs its SQL round, so this page does not state one/);
+      else expect(note, `${p.file}: a general note must say no source exists`).toMatch(/no dated public source/);
       // The note itself must not smuggle in the very claims rule 1 forbids.
       expect(note, `${p.file}: the note states a duration`).not.toMatch(/\b\d+[- ]minute\b/i);
     }

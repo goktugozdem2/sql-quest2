@@ -557,7 +557,7 @@ export const FIRST_SCREENS = {
       label: 'the Metrics & Case Round mock',
       note: 'with the first 3 of its questions free. You define a metric, catch a wrong denominator and say a result plainly to a non-technical reader, then write the SQL for the metric, on our neobank ledger and card-fraud data. It is a general mock, not modelled on Apple; it is the closest we have to the product and metrics rounds two candidates describe (sourced below).',
     },
-    frame: (src, name) => `One data-scientist candidate who interviewed at ${name} in September 2026 describes a live SQL screen that began with exploring the data, its duplicates, its NULLs and the range of its timestamps, before any metric, and then asked for an average per group, keeping only groups above a count threshold (<a href="#src-prachub-apple-ds-sep26" style="color:#94a3b8;">${esc(src[0])}, ${esc(src[2])}</a>). One report is not a format. But the timestamp range is the check that shows a column holds a time of day, and that changes which rows a date filter keeps.`,
+    frame: (src, name) => `One data-scientist candidate who interviewed at ${name} in September 2026 describes a live SQL screen that began with exploring the data, its duplicates, its NULLs and the range of its timestamps, before any metric, and then asked for an average per group, keeping only groups at or above a count threshold (<a href="#src-prachub-apple-ds-sep26" style="color:#94a3b8;">${esc(src[0])}, ${esc(src[2])}</a>). One report is not a format. But the timestamp range is the check that shows a column holds a time of day, and that changes which rows a date filter keeps.`,
     bugText: cfg => `Line ${cfg.bugLine}: BETWEEN with a bare end date. login_at holds a time of day, so '2024-03-31' means midnight at the start of 31 March, and the one login made later that day, at 23:05, drops out. It was that customer's fourth login of the month, so they fall under the threshold. March has 36 logins from 9 customers, and the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Close the window with a half-open range:`,
   },
 
@@ -565,7 +565,7 @@ export const FIRST_SCREENS = {
   // (docs/reads/companies/tesla.md, 2026-11-23) found one readable candidate
   // report for a Tesla data role (T1, low) and says keep the page general and
   // add neither its SQL question nor its stages. So no sourceKey and no format
-  // claim; the frame's one dated line is T1's takeaway about coding accuracy,
+  // claim; the frame's one dated line is T1's "one tiny coding mistake" line (re-read 2026-12-12),
   // said as one report and pinned by its own test against the dossier.
   // "Start with" is #250, on the manufacturing data the page is about; the
   // hero keeps #168 (its series is pinned). The debug query is a defect rate
@@ -577,7 +577,7 @@ export const FIRST_SCREENS = {
     dataset: 'uretim_industrial',
     firstId: 250,
     firstLabel: 'Start with',
-    firstMeasures: 'sensor readings matched to the units that failed, on our manufacturing data, the base every defect-rate question on a production line is built on.',
+    firstMeasures: 'the sensor readings (temperatures, speed, torque) of only the units that failed, on our manufacturing data: reading one table through what another records about the same unit.',
     setLink: true,
     setNote: name => `picked for manufacturing and telemetry SQL, not questions ${name} has asked.`,
     proText: (f, name) => `the ${f.hard - f.previews} Hard challenges in the ${name} set past its ${f.previews} Hard previews, all ${esc(f.bank)} challenges without the stop at ${esc(freeSolvesLabel())}, and the full mock interview bank, timed and scored.`,
@@ -608,7 +608,7 @@ export const FIRST_SCREENS = {
       label: 'the Senior Data Engineer mock',
       note: '55 minutes, five written questions, including a 7-day rolling average and gap detection, the moving-average and gap shapes this set practises. It is a general mock, not modelled on Tesla: we could not read enough about Tesla\'s SQL round to model one.',
     },
-    frame: () => 'Tesla does not publish its SQL questions, and the one candidate report for a Tesla data role we could read is not enough to describe a round, so this page states no format. In that report, for an entry-level data-analyst role in the US (<a href="https://www.aced.io/experiences/tesla-data-analyst-interview-1aa171" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">aced.io candidate report</a>, read 23 Nov and 12 Dec 2026), the candidate warns that one small coding mistake can count against you. One report is not a format. But accuracy can be practised: a defect rate that runs and returns a plausible number can still be wrong.',
+    frame: () => 'We found no SQL questions published by Tesla, and the one dated candidate report for a Tesla data role we could read is too thin to describe a round, so this page states no format. In that report, for an entry-level data-analyst role in the US (<a href="https://www.aced.io/experiences/tesla-data-analyst-interview-1aa171" rel="nofollow noopener" target="_blank" style="color:#94a3b8;">aced.io candidate report</a>, read 23 Nov and 12 Dec 2026), the candidate writes that answering the behavioural questions well did not make up for “so much as one tiny coding mistake”. One report is not a format. But accuracy can be practised: a defect rate that runs and returns a plausible number can still be wrong.',
     bugText: cfg => `Line ${cfg.bugLine}: 100, the SUM and the COUNT are all whole numbers, and in SQLite, as in PostgreSQL and SQL Server, a whole number divided by a whole number is a whole number. The data has 1,000 units and 29 of them failed, so 2,900 / 1,000 is cut to ${cfg.brokenAnswer} before ROUND sees it, and the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Make one side a decimal:`,
   },
 };

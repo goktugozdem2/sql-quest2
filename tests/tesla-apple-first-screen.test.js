@@ -198,7 +198,20 @@ describe('Tesla: a general page, a defect rate that runs, a frame that claims no
     const urls = [...block().matchAll(/href="(https:[^"]+)"/g)].map(m => m[1]);
     expect(urls).toEqual(['https://www.aced.io/experiences/tesla-data-analyst-interview-1aa171']);
     for (const url of urls) expect(dossier, url).toContain(url);
-    expect(dossier).toMatch(/The candidate's tip was that coding\s+accuracy outweighed the behavioural rounds\./);
+    // The page's one line from T1 is the line recorded in the 2026-12-12
+    // re-read, under its "Company culture" heading: quoted words verbatim,
+    // and the paraphrase keeps the sentence's own contrast.
+    const reread = dossier.split('## Re-read 2026-12-12')[1].split('\n## ')[0];
+    const recorded = (/> "([^"]+)"/.exec(reread) || [])[1];
+    expect(recorded).toBe("it doesn't matter if you make so much as one tiny coding mistake.");
+    expect(reread).toMatch(/\*\*"Company culture"\*\*/);
+    expect(reread).toMatch(/answered behaviorals well,/);
+    const quoted = (/“([^”]+)”/.exec(t) || [])[1];
+    expect(quoted).toBe('so much as one tiny coding mistake');
+    expect(recorded).toContain(quoted);
+    expect(t).toContain('the candidate writes that answering the behavioural questions well did not make up for');
+    expect(t).toContain('read 23 Nov and 12 Dec 2026');
+    expect(t).toContain('We found no SQL questions published by Tesla');
     expect(t).toContain('One report is not a format.');
     expect(t).toContain('so this page states no format');
     // The dossier: "Do not add the Fibonacci question, the presentation, or a platform."
@@ -206,6 +219,41 @@ describe('Tesla: a general page, a defect rate that runs, a frame that claims no
     expect(t).not.toMatch(/Tesla (asks|tests|screens|interviews? (use|cover))/i);
     // A one-report fact never claims more than the report.
     expect(t).not.toMatch(/no (source|report)\b/i);
+  });
+
+  // Review of #682: the first screen cites a dated report, so nothing else on
+  // the page may say there is no dated source — or that Tesla publishes no
+  // questions, which nobody could read (tesla.com/careers answered 403).
+  // Whole page, visible and JSON-LD, src and built; the other general pages
+  // keep the shared wording.
+  const NO_SOURCE = /no dated[^.]{0,40}source|no (dated, )?citable source|does not publish its (sql |interview )?questions/i;
+  for (const rel of PAGES.tesla) {
+    it(`${rel}: while the T1 link is on the page, no line says there is no dated source`, () => {
+      const html = read(rel);
+      expect(html).toContain('href="https://www.aced.io/experiences/tesla-data-analyst-interview-1aa171"');
+      const hits = html.split('\n').filter(l => NO_SOURCE.test(unescape(l))).map(l => l.trim().slice(0, 120));
+      expect(hits).toEqual([]);
+      expect(html.match(/too thin to describe/g).length).toBeGreaterThanOrEqual(7);
+      expect(html).toContain('data-provenance="general"');
+    });
+  }
+  it('the FAQ answers that changed are the same text in JSON-LD and visible', () => {
+    const html = read(PAGES.tesla[0]);
+    const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .map(m => JSON.parse(m[1])).find(j => j['@type'] === 'FAQPage');
+    for (const q of ['Does this page know what SQL questions Tesla asks?', 'What SQL dialect should I practice for Tesla?']) {
+      const fromLd = ld.mainEntity.find(x => x.name === q).acceptedAnswer.text;
+      const line = html.split('\n').find(l => l.trim().startsWith(`['${q}'`));
+      const fromJs = line.trim().replace(/^\['[^']*\?','/, '').replace(/'\],?$/, '').replace(/\\'/g, "'");
+      expect(fromLd, q).toBe(fromJs);
+      expect(fromLd, q).not.toMatch(/date logic transfer|rarely what an analytics question/i);
+    }
+  });
+  it('the other general pages keep the shared provenance wording', () => {
+    const others = fs.readdirSync(new URL('../src/', import.meta.url)).filter(f => /-sql-interview\.html$/.test(f) && f !== 'tesla-sql-interview.html')
+      .map(f => read(`src/${f}`)).filter(h => h.includes('data-provenance="general"'));
+    expect(others.length).toBeGreaterThanOrEqual(10);
+    for (const h of others) expect(h).toMatch(/we have no dated public source for how .+ runs its SQL round/);
   });
 
   it('the set line says what the set is for, not that sources picked it', () => {
@@ -232,6 +280,9 @@ describe('Apple: what the scalar loop does not check', () => {
     expect(dossier).toContain(url);
     expect(dossier).toMatch(/starting with exploring the data \(duplicates, NULLs, timestamp range\) before any metric/);
     expect(dossier).toMatch(/keeping only orgs with at least 400 sessions/);
+    // "at least 400": the threshold is inclusive, so the page says "at or above".
+    expect(t).toContain('keeping only groups at or above a count threshold');
+    expect(t).not.toMatch(/groups above a/);
     // Nothing the dossier rates low or conflicting: no platform, count or length.
     expect(t).not.toMatch(/coderpad|three SQL tasks|\d+[- ]minute/i);
   });
@@ -262,6 +313,7 @@ describe('Apple: what the scalar loop does not check', () => {
     expect(dossier).toMatch(/A rate or share per group or period — 2 of 2/);
     expect(row[1]).toMatch(/The September report adds two steps of its own/);
     for (const rel of PAGES.apple) expect(read(rel), rel).toContain('profiling the data first (duplicates, NULLs, the timestamp range)');
+    expect(row[1]).toContain('at or above a session-count threshold');
   });
 });
 
