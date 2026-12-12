@@ -1,7 +1,7 @@
-# SEO roadmap — proposal for review (2026-12-13)
+# SEO roadmap — adopted 2026-12-13
 
 Asked by the founder: "research the best SEO roadmap for us, let's review it."
-This is a proposal, not a decision. Numbers are ours unless a source is named;
+**Adopted by the founder in chat on 2026-12-13 ("do it as recommended"), with the four decisions of section 7 taken as recommended; section 8 is the work queue.** Numbers are ours unless a source is named;
 outside facts come from `docs/reads/seo-landscape-2026-12-13.md` (web read,
 same day).
 
@@ -165,10 +165,44 @@ Bing: 17–35 clicks a week, down from 280 in September
 - Demand figures are one public source, US only, bucketed.
 - Whether Bing restores rank after the cleanup is unknown.
 
-## 7. Decisions for the founder
+## 7. The four decisions, as taken (founder, 2026-12-13: as recommended)
 
-1. The noindex rule for question pages on 01-16 (yes / no / different rule).
-2. Stopping concept tutorials (this ends a content line the blog has had
-   since summer).
-3. Show HN: which artefact, and whether you post it yourself.
-4. The data study: comfortable publishing aggregated error counts?
+1. **The noindex rule on 2027-01-16: yes.** A question page with no solution,
+   no company-set role and under 5 impressions in 28 days goes to `noindex`
+   through `seo-prune.json`. The list is shown to the founder before it is
+   applied.
+2. **Concept tutorials stop.** No new tutorial or "X vs Y" post, no snippet
+   rewrites on existing ones. Existing posts stay.
+3. **Show HN: one artefact, the SQL trap pages** (five pages, each a real
+   interview trap with a runnable query). The readiness test is the
+   fallback. The founder posts it himself; the fleet prepares the text.
+4. **The data study: yes**, on aggregated error-pattern counts by skill, with
+   no person, username or query text identifiable. The founder reads the
+   numbers before they are published.
+
+## 8. Work queue
+
+Top company pages, Google, 28 days to 2026-12-10 (clicks / position): Wise
+52 / 6.6, Shopify 26 / 11.2, Snowflake 25 / 10.4, Revolut 15 / 10.5, Capital
+One 13 / 12.3, Stripe 12 / 14.7, Walmart 8 / 5.6, OpenAI 7 / 7.0. A first
+screen (`scripts/company-first-screen.mjs`) exists for Wise, Shopify,
+Snowflake, Capital One and Stripe; **Revolut, Walmart and OpenAI have none.**
+
+| # | Bet | Task | Lane | Needs | Done when |
+|---|---|---|---|---|---|
+| 1 | A | First screen for Revolut (a signed set: the free three, the mock) | C5 | — | PR; ledger claim on `gsc_page_clicks` |
+| 2 | A | First screen for Walmart and OpenAI (general pages: no format claim without a dated source) | C5 + R1 | R1's dated read | PR |
+| 3 | A | Stripe (14.7), Capital One (12.3), Shopify (11.2): why they sit off page one — the queries they show for, what the ranking pages have that ours lacks | C1 | GSC query slice | a read with one change per page |
+| 4 | A | Weekly R1 pipeline continues (founder's standing go, 12-12) | R1 | — | weekly |
+| 5 | B | Read the 133 solution pages | C1 | 2027-01-16 | ledger verdict; extend or stop |
+| 6 | B | `/sql-exercises/`: from five worked solutions to one per topic (nine) | B3 | `publishProblems` allows each | PR |
+| 7 | B | Worked example + trap links on the four topic pages with the most impressions (aggregation, window functions, subqueries, CTE) | B3 | — | PR |
+| 8 | B | The noindex list for 01-16 | C1 | decision 1 | list to the founder |
+| 9 | C | Alternatives pages for LeetCode SQL, HackerRank SQL and Interview Query, each from a dated read of the competitor's own pages | C1 + B6 | dated reads | PR per page |
+| 10 | C | Roundups: track the four notes of 12-12; then LearnSQL, KDnuggets, Analytics Vidhya, Northwestern's guide | C3 | Gmail drafts only | replies logged |
+| 11 | C | AlternativeTo: complete the listing; add under LeetCode and StrataScratch | founder | text from C3 | done by hand |
+| 12 | C | Show HN text for the trap pages | C4 | decision 3 | draft to the founder |
+| 13 | C | Bing AI Performance panel, monthly | G1 | signed-in read | number in the read |
+| 14 | D | The data study: counts by skill and pattern, then the page | AN + B3 | decision 4 | numbers to the founder first |
+| 15 | — | Bing: remaining app URLs as the daily quota allows; read 2027-01-09 | S1 | — | ledger verdict |
+| 16 | — | Roadmap read against the three targets | C1 | 2027-02-08 | verdict in the ledger |
