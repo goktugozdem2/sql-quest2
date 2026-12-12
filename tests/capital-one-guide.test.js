@@ -116,24 +116,28 @@ describe('format lines are sourced, never Capital One\'s own words', () => {
 });
 
 describe('the mock is offered by its real numbers', () => {
-  it('70 minutes, 14 questions, 12 multiple choice in 48 then 2 written in 22', () => {
+  // 2026-12-12: the mock follows the reported order, 6 quiz → 1 SQL → 8 quiz.
+  it('70 minutes, 15 questions: 6 multiple choice in 18, 1 written SQL in 20, 8 multiple choice in 32', () => {
     expect(mock).toBeTruthy();
-    const mcq = mock.questions.filter(q => q.type === 'mcq');
-    const written = mock.questions.filter(q => q.type !== 'mcq');
+    const sqlAt = mock.questions.findIndex(q => q.type !== 'mcq');
+    const part1 = mock.questions.slice(0, sqlAt);
+    const part2 = mock.questions.filter(q => q.type !== 'mcq');
+    const part3 = mock.questions.slice(sqlAt + 1);
     const mins = (qs) => qs.reduce((s, q) => s + q.timeLimit, 0) / 60;
     expect(mock.totalTime / 60).toBe(70);
-    expect(mock.questionsCount).toBe(14);
-    expect(mock.questions.length).toBe(14);
-    expect(mcq.length).toBe(12);
-    expect(written.length).toBe(2);
-    expect(mins(mcq)).toBe(48);
-    expect(mins(written)).toBe(22);
-    expect(new Set(mcq.map(q => q.timeLimit))).toEqual(new Set([4 * 60]));
+    expect(mock.questionsCount).toBe(15);
+    expect(mock.questions.length).toBe(15);
+    expect([part1.length, part2.length, part3.length]).toEqual([6, 1, 8]);
+    expect(part3.every(q => q.type === 'mcq')).toBe(true);
+    expect([mins(part1), mins(part2), mins(part3)]).toEqual([18, 20, 32]);
+    expect(new Set(part1.map(q => q.timeLimit))).toEqual(new Set([3 * 60]));
+    expect(new Set(part3.map(q => q.timeLimit))).toEqual(new Set([4 * 60]));
 
     const t = decode(first);
-    expect(t).toContain(`is ${mock.totalTime / 60} minutes and ${mock.questionsCount} questions, timed and scored`);
-    expect(t).toContain(`${mcq.length} multiple choice in ${mins(mcq)} minutes, then ${written.length} written SQL in ${mins(written)}`);
-    expect(t).toContain(`${mcq[0].timeLimit / 60} minutes a multiple-choice question`);
+    expect(t).toContain(`is ${mock.totalTime / 60} minutes and ${mock.questionsCount} questions, timed and scored, in the order CodeSignal describes and a Capital One candidate reports`);
+    expect(t).toContain(`${part1.length} multiple choice on one table in ${mins(part1)} minutes, ${part2.length} written SQL task in ${mins(part2)}, then ${part3.length} multiple choice over four tables in ${mins(part3)}`);
+    expect(t).toContain(`${part1[0].timeLimit / 60} minutes a multiple-choice question in the first part and ${part3[0].timeLimit / 60} in the last`);
+    expect(t).not.toMatch(/close to the reported screen, not a copy/);
     expect(mock.isFree).toBe(false);
     expect(t).toMatch(/Take the timed mock · Pro/);
   });
@@ -412,8 +416,16 @@ describe('how to practise: the page, the set, the mock — and none of the mock 
     expect(decode(p)).toMatch(/· Pro/);
   });
 
-  it('says the practice is SQL only, so the statistics items are not covered', () => {
-    expect(decode(practice())).toMatch(/Our practice and mocks are SQL only/);
+  // 2026-12-12: the mock's last question is one confidence interval (c1-m14);
+  // the page says so and still sends significance tests elsewhere.
+  it('says the practice is SQL, with one confidence interval in the mock and no significance test', () => {
+    const p = decode(practice());
+    expect(p).toMatch(/Our practice is SQL; the mock's last question is one confidence interval worked in SQL, and nothing in it tests significance\./);
+    expect(p).not.toMatch(/SQL only/);
+    const last = mock.questions[mock.questions.length - 1];
+    expect(last.type).toBe('mcq');
+    expect(last.concepts).toContain('Confidence Interval');
+    expect(mock.questions.filter(q => (q.concepts || []).includes('Confidence Interval')).length).toBe(1);
   });
 
   it('the page shows no mock question title, correct answer, snippet or solution', () => {
