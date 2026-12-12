@@ -16,7 +16,13 @@
 //   - on an M-02 page (`cta_hero_primary`) the question it NAMES is too;
 //   - the tracking names do not move (`cta_hero_primary`, Capital One's
 //     `cta_practice_card_data`, `cta_first_question`), so the series go on;
-//   - the generator's two readers agree for every FIRST_SCREENS entry.
+//   - the generator's two readers agree for every FIRST_SCREENS entry;
+//   - where question 1 was picked on cold-visitor evidence over the dossier's
+//     question (#688 review: Wise, Shopify, Amazon), the dossier's question
+//     stays on the screen as the next step, headed "Then", never as a second
+//     question 1;
+//   - a hero link with `challenge=` is not a company-list arrival: the app's
+//     list resolver and the company_direct_v1 test step aside for it.
 import { describe, it, expect, beforeAll } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,6 +32,7 @@ import { loadBank, facts, COMPANY_SET_GATE_ON } from '../scripts/build-company-p
 import { companyFirstQuestion } from '../src/utils/company-first-question.js';
 import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
 import { COMMITTED_ARCHETYPES } from '../scripts/committed-archetypes.mjs';
+import { isCompanyListArrival } from '../src/utils/company-direct.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = rel => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -109,5 +116,38 @@ describe('one first question: the hero button and "Start with" agree', () => {
     const blog = fs.readdirSync(path.join(ROOT, 'src/blog')).find(f => /capital-one/.test(f) && /codesignal/.test(f));
     expect(blog, 'the Capital One CodeSignal blog guide').toBeTruthy();
     expect(read(`src/blog/${blog}`)).toMatch(/challenge=275\b/);
+  });
+
+  it('the next step: a "Then" question follows question 1, is never question 1, and the hero never names it', () => {
+    const withThen = keys.filter(k => FIRST_SCREENS[k].then || (FIRST_SCREENS[k].round && FIRST_SCREENS[k].round.heading));
+    expect(withThen.sort()).toEqual(['amazon', 'shopify', 'wise']);
+    for (const key of withThen) for (const rel of copies(key)) {
+      const html = read(rel);
+      const { btn, sw } = readPage(html, key);
+      const block = html.match(/<!-- company-first-screen:start -->[\s\S]*?<!-- company-first-screen:end -->/)[0];
+      const cfg = FIRST_SCREENS[key];
+      const nextId = cfg.then ? cfg.then.id : cfg.round.ids[0];
+      const track = cfg.then ? 'cta_first_then' : 'cta_round_question';
+      const at = block.indexOf(`challenge=${nextId}&amp;src=${cfg.src}" data-track="${track}"`);
+      expect(at, `${rel}: the next step #${nextId}`).toBeGreaterThan(block.indexOf('data-track="cta_first_question"'));
+      // the link is the first one after a "Then" heading
+      expect(block.slice(0, at), `${rel}: #${nextId} sits under a "Then" heading`).toMatch(/<strong[^>]*>Then[,:][^<]*<\/strong>[^<]*<a href="\/app\/\?$/);
+      expect(Number(sw[1]), rel).not.toBe(nextId);
+      expect(unesc(btn[1]), `${rel}: the hero opens question 1, not the next step`).not.toContain(`challenge=${nextId}`);
+    }
+  });
+});
+
+describe('a hero link that carries challenge= is not a company-list arrival', () => {
+  const app = read('src/app.jsx');
+  it('the app\'s list resolver steps aside when challenge is present', () => {
+    const at = app.indexOf('const pendingListDeepLinkRef = useRef(');
+    expect(at, 'the list resolver is where it was').toBeGreaterThan(-1);
+    const body = app.slice(at, app.indexOf('})());', at));
+    expect(body).toContain("(p.has('company') || p.has('sector')) && !p.has('challenge')");
+  });
+  it('company_direct_v1 does not assign it; a plain company link still is one', () => {
+    expect(isCompanyListArrival('?company=Tesla&challenge=250&goal=interview')).toBe(false);
+    expect(isCompanyListArrival('?company=Tesla&goal=interview')).toBe(true);
   });
 });

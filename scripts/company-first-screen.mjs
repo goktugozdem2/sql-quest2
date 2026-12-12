@@ -91,19 +91,20 @@ export const FIRST_SCREENS = {
   },
 
   // Amazon (C5, 2026-11-26). An older, hand-written page: the block goes in
-  // through the same marker pair, after olderPage. The block's "Start with"
-  // is #131, the first shape in the BIE round reported to us
-  // (docs/reads/amazon-bie-candidate-report-2026-10-21.md); from 2026-12-12
-  // the hero names and opens it too (one first question, firstScreenQuestion;
-  // it named the banner's #19 before). The frame
+  // through the same marker pair, after olderPage. One first question
+  // (2026-12-12): #19, the hero's and the banner's, picked on cold-visitor
+  // evidence (#688 review: it solves through far more often than #131 for a
+  // first-time opener). #131, the first shape in the BIE round reported to us
+  // (docs/reads/amazon-bie-candidate-report-2026-10-21.md), stays on the
+  // screen as the next step: the round row below, headed "Then". The frame
   // cites that report's follow-up, COUNT(*) against COUNT(column).
   amazon: {
     src: 'company-amazon',
     dataset: 'ecommerce',
     sourceKey: 'reported-amzn',
-    firstId: 131,
+    firstId: 19,
     firstLabel: 'Start with',
-    firstMeasures: 'a row compared against its own group\'s average. It is the first shape in the round reported to us (sourced below).',
+    firstMeasures: 'the customers who never placed an order, the people a list of buyers leaves out. Every dormant-customer count starts there, and so does the debug query below.',
     // The app's Debug item on the same COUNT(*) against COUNT(column)
     // difference, on another dataset (titanic). No trap page covers it.
     // 2026-12-05 (C5): the whole reported round, in its order, one tap each.
@@ -111,6 +112,7 @@ export const FIRST_SCREENS = {
     // rolling seven-day rewrite among the third problem's follow-ups; 131, 317, 318 and 319
     // are those shapes on our own tables (the report's "What we did with it").
     round: {
+      heading: 'Then, the reported round, in order',
       ids: [131, 317, 318],
       followUp: 319,
       lead: 'the three SQL problems of the 60-minute round reported to us, in the order the candidate met them, each a challenge on our own data:',
@@ -170,9 +172,16 @@ export const FIRST_SCREENS = {
     ownTest: 'tests/wise-first-screen.test.js',
     src: 'company-wise',
     dataset: 'finans_neobank',
-    firstId: 285,
+    // One first question (2026-12-12): #136, the hero's and the banner's,
+    // picked on cold-visitor evidence (#688 review: first-time openers solve
+    // it; almost none ran #285). #285 stays as the next step ("Then").
+    firstId: 136,
     firstLabel: 'Start with',
-    firstMeasures: 'joins and aggregation on a card ledger. Every per-country number on a money-movement ledger starts there.',
+    firstMeasures: 'a text column brought to one consistent form, the clean-up a country or currency code needs before any per-country number can be trusted.',
+    then: {
+      id: 285,
+      measures: 'joins and aggregation on a card ledger. Every per-country number on a money-movement ledger starts there.',
+    },
     // A Hard, so Pro: the button says so (the Wise test pins it).
     debugId: 341,
     debugNote: '(Hard, Pro)',
@@ -400,15 +409,21 @@ export const FIRST_SCREENS = {
   // report. Debug 338 is tagged Shopify on that same report and carries the
   // same DISTINCT-inside-SUM bug. "Start with" is #75, revenue per month: the
   // grain a "running total over time" question (S4, in the sourced rows)
-  // is built on. From 2026-12-12 the hero names and opens it too (it named
-  // the banner's #34).
+  // is built on. One first question (2026-12-12): #34, the hero's and the
+  // banner's, picked on cold-visitor evidence (#688 review: first-time
+  // openers solve it more often than #75); #75 stays as the next step
+  // ("Then"), with its sourced line.
   shopify: {
     src: 'company-shopify',
     dataset: 'ecommerce',
     sourceKey: 'prachub-shop-oct26',
-    firstId: 75,
+    firstId: 34,
     firstLabel: 'Start with',
-    firstMeasures: 'orders and revenue per month, the grain every "over time" question is built on. In one 2026 Shopify screen, "over time" turned out to mean a running total, and the candidate learned it late (sourced below).',
+    firstMeasures: 'a customer report that keeps the customers with no orders and shows them as zero, not as missing: the inactive-customer list every retention question starts from.',
+    then: {
+      id: 75,
+      measures: 'orders and revenue per month, the grain every "over time" question is built on. In one 2026 Shopify screen, "over time" turned out to mean a running total, and the candidate learned it late (sourced below).',
+    },
     setLink: true,
     debugId: 338,
     debugSameBug: 'the same DISTINCT inside SUM, on units sold per category',
@@ -682,6 +697,12 @@ export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITT
   const lockedHard = f.hard - f.previews;
   const { first, signedFree, signed } = firstScreenQuestion(key, f, d, archetypes, gateOn);
   const firstMeasures = signed ? cfg.signed.firstMeasures(signedFree) : cfg.firstMeasures;
+  // The next step after question 1 (2026-12-12): a dossier-sourced question
+  // kept on the screen when question 1 was picked on cold-visitor evidence.
+  // Never question 1 itself, never a locked Hard, always in the set.
+  const then = cfg.then ? (f.ordered || []).find(c => c.id === cfg.then.id) : null;
+  if (cfg.then && !then) throw new Error(`[first-screen] ${key}: "Then" question ${cfg.then.id} is not in the ${d.name} set`);
+  if (then && (then.id === first.id || (then.difficulty === 'Hard' && !isFreePreview(then)))) throw new Error(`[first-screen] ${key}: "Then" #${then.id} must be a free question other than question 1`);
   const q1 = `/app/?challenge=${first.id}&amp;src=${door}`;
   const set = `/app/?company=${encodeURIComponent(d.name)}&amp;goal=interview&amp;src=${door}`;
   const mock = cfg.mock ? `/app/?interview=${encodeURIComponent(cfg.mock.id)}&amp;src=${door}` : null;
@@ -699,8 +720,9 @@ export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITT
 <section id="start" data-section="first-screen" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec" style="padding-top:28px;padding-bottom:40px;">
   <span class="sl">Start here</span>
   <div style="margin-top:12px;max-width:820px;">
-    <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.firstLabel || 'Question 1')}:</strong> <a href="${q1}" data-track="cta_first_question" style="color:#c084fc;">${esc(first.title)}</a> (${esc(first.difficulty)}): ${esc(firstMeasures)}</p>${cfg.round ? `
-    <p style="${row}"><strong style="color:#e2e8f0;">The reported round, in order:</strong> ${esc(cfg.round.lead)} ${cfg.round.ids.map(roundItem).join(', then ')}.${cfg.round.followUp ? ` ${esc(cfg.round.followUpLead)} ${roundItem(cfg.round.followUp)}.` : ''}</p>` : ''}${cfg.setLink ? `
+    <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.firstLabel || 'Question 1')}:</strong> <a href="${q1}" data-track="cta_first_question" style="color:#c084fc;">${esc(first.title)}</a> (${esc(first.difficulty)}): ${esc(firstMeasures)}</p>${then ? `
+    <p style="${row}"><strong style="color:#e2e8f0;">Then:</strong> <a href="/app/?challenge=${then.id}&amp;src=${door}" data-track="cta_first_then" style="color:#c084fc;">${esc(then.title)}</a> (${esc(then.difficulty)}): ${esc(cfg.then.measures)}</p>` : ''}${cfg.round ? `
+    <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.round.heading || 'The reported round, in order')}:</strong> ${esc(cfg.round.lead)} ${cfg.round.ids.map(roundItem).join(', then ')}.${cfg.round.followUp ? ` ${esc(cfg.round.followUpLead)} ${roundItem(cfg.round.followUp)}.` : ''}</p>` : ''}${cfg.setLink ? `
     <p style="${row}"><strong style="color:#e2e8f0;">The set:</strong> <a href="${set}" data-track="cta_first_set" style="color:#c084fc;">all ${f.n} ${name}-tagged challenges in the app</a> (${f.easy ? `${f.easy} Easy, ` : ''}${f.medium} Medium, ${f.hard} Hard), ${cfg.setNote ? esc(cfg.setNote(d.name)) : `picked because their SQL matches the shapes the sources report, not questions ${name} has asked.`}</p>` : ''}
     <p style="${row}"><strong style="color:#e2e8f0;">Readiness:</strong> <a href="${readiness}" data-track="cta_first_readiness" style="color:#c084fc;">the ${name} readiness test</a>, ten questions, no sign-up, scored against this set's skill mix.</p>
     <p style="${row}border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this interview:</strong> ${cfg.proText ? cfg.proText(f, name) : `${signedFree ? `the other ${f.n - signedFree} questions of the ${f.n} in the ${name} set (its first ${signedFree} are free)` : `the ${lockedHard} Hard questions in this set past the free preview`}, all ${esc(f.bank)} questions without the stop at ${esc(freeSolvesLabel())}, and the full mock interview bank.`}${mock ? ` Closest to this interview: <a href="${mock}" data-track="cta_first_mock" style="color:#c084fc;">${esc(cfg.mock.label)} (Pro)</a>, ${esc(cfg.mock.note)}` : ''}</p>
