@@ -310,6 +310,44 @@ describe('year-end-note: the copy', () => {
     expect(c).not.toMatch(/timed Stripe mock/);
   });
 
+  it('greets by a real first name only, never by a username or a handle-like name', async () => {
+    const people = [
+      user('bois_126', base({ displayName: 'bois126' })),            // the handle without its digits/underscore
+      user('handle_only', base()),                                   // no displayName at all
+      user('dana_92', base({ displayName: 'Dana' })),                // = the handle minus digits/underscore: could be derived, so no
+      user('dk_7', base({ displayName: 'Dana' })),                   // a real first name
+      user('emre', base({ displayName: 'emre' })),                   // the username itself
+      user('x_77', base({ displayName: 'x_77' })),                   // not letters only
+      user('long1', base({ displayName: 'A'.repeat(31) })),          // over 30
+      user('mehmet.k', base({ displayName: 'Mehmet K' })),           // a space is not a first name
+      user('zk_3', base({ displayName: 'Zeynep' })),
+    ];
+    const { body } = await run('?dry=1', { users: people, prior: [], recent: [] });
+    expect(body.preview.map(p => p.username).sort()).toEqual(people.map(p => p.username).sort());
+    const { body: sent, sends } = await run('', { users: people, prior: [], recent: [] });
+    expect(sent.sent).toBe(people.length);
+    const greet = Object.fromEntries(sends.map(m => [m.to.split('@')[0], /<p[^>]*>(Hi[^<]*)<\/p>/.exec(m.html)[1]]));
+    expect(greet['bois_126']).toBe('Hi,');
+    expect(greet['handle_only']).toBe('Hi,');
+    expect(greet['emre']).toBe('Hi,');
+    expect(greet['x_77']).toBe('Hi,');
+    expect(greet['long1']).toBe('Hi,');
+    expect(greet['mehmet.k']).toBe('Hi,');
+    expect(greet['dana_92']).toBe('Hi,');
+    expect(greet['dk_7']).toBe('Hi Dana,');
+    expect(greet['zk_3']).toBe('Hi Zeynep,');
+    for (const m of sends) {
+      const u = m.to.split('@')[0];
+      expect(m.html, u).not.toContain(`Hi ${u}`);
+    }
+  });
+
+  it('never builds a greeting from the username or the address', () => {
+    expect(fn).not.toMatch(/Hi \$\{username\}/);
+    expect(fn).not.toMatch(/Hi \$\{(c\.)?email/);
+    expect(fn).toContain("${name ? `Hi ${name},` : 'Hi,'}");
+  });
+
   it('two different people never get byte-identical bodies', () => {
     const strip = (h) => h.replace(/Hi [^,]+,/, 'Hi X,');
     expect(new Set(samples.map(s => strip(s.html))).size).toBe(samples.length);

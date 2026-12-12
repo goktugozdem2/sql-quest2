@@ -179,6 +179,23 @@ const companyOf = (userData: any): string | null =>
   typeof userData?.prepTarget?.company === 'string' && userData.prepTarget.company.trim()
     ? userData.prepTarget.company.trim() : null
 
+// The greeting (coordinator, 2026-12-12): never a username ("Hi bois_126")
+// and never a name guessed from an address or a handle. Only
+// users.data.displayName, and only when it reads as a first name: letters
+// only, at most 30, and not the username itself (or the username with its
+// digits, underscores, dots and dashes taken out). Anything else is "Hi,".
+// Note: the app does not write displayName today, so most rows greet "Hi,".
+function greetingName(username: string, userData: any): string | null {
+  const raw = userData?.displayName
+  if (typeof raw !== 'string') return null
+  const name = raw.trim()
+  if (!name || name.length > 30 || !/^\p{L}+$/u.test(name)) return null
+  const u = (username || '').toLowerCase()
+  const n = name.toLowerCase()
+  if (n === u || n === u.replace(/[\d_.\-]+/g, '')) return null
+  return name
+}
+
 // Subjects: the founder is named in every one (CLAUDE.md, "Email voice"),
 // four phrasings chosen by username so a batch never reads as one mailing
 // and the same person always gets the same one.
@@ -198,8 +215,9 @@ const subjectFor = (username: string, solves: number) => SUBJECTS[pick(username,
 // The company line names a mock only for the two signed company mocks.
 const COMPANY_MOCKS = new Set(['capital one', 'revolut'])
 
-function renderBody(args: { username: string; solves: number; weakest: string | null; company: string | null; cta: string }): string {
-  const { username, solves, weakest, company, cta } = args
+function renderBody(args: { username: string; userData?: any; solves: number; weakest: string | null; company: string | null; cta: string }): string {
+  const { username, userData, solves, weakest, company, cta } = args
+  const name = greetingName(username, userData)
   const openers = [
     `I'm Göktuğ, and I build SQL Quest. I'm writing this myself, one at a time, to a short list of people who put real work into the app this year and have not upgraded.`,
     `This is Göktuğ, the founder of SQL Quest. Before the year ends I'm writing by hand to a short list of people, and you are on it because of the work you have done in the app.`,
@@ -226,7 +244,7 @@ function renderBody(args: { username: string; solves: number; weakest: string | 
 
   return `
     <div style="font-family: -apple-system, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #1f2937;">
-      <p style="font-size: 15px; line-height: 1.8;">Hi ${username},</p>
+      <p style="font-size: 15px; line-height: 1.8;">${name ? `Hi ${name},` : 'Hi,'}</p>
       <p style="font-size: 15px; line-height: 1.8;">${opener}</p>
       <p style="font-size: 15px; line-height: 1.8;">${progress} ${quota}</p>
       <p style="font-size: 15px; line-height: 1.8;">
