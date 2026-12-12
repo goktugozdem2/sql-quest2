@@ -208,3 +208,33 @@ describe('the alternatives pages', () => {
     expect(fs.existsSync(path.join(ROOT, 'src/interview-query-alternatives.html')), 'a page needs a dated read of its prices first').toBe(false);
   });
 });
+
+// 2026-12-12 (coordinator, on this PR): /vs-datalemur/ carried
+// "aggregateRating": 4.8 from 180 ratings in its SoftwareApplication JSON-LD,
+// with no source anywhere. Self-serving review markup also breaks Google's
+// review-snippet rules. No page — hand-written in src/ or generated into
+// public/ — may emit rating or review counts in its structured data.
+const RATING_KEYS = /"(?:aggregateRating|ratingCount|reviewCount|ratingValue)"\s*:/;
+const htmlFiles = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+  const p = path.join(dir, e.name);
+  if (e.isDirectory()) return e.name === 'node_modules' ? [] : htmlFiles(p);
+  return e.name.endsWith('.html') ? [p] : [];
+});
+export const ratingMarkup = html => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+  .filter(m => RATING_KEYS.test(m[1])).length;
+
+describe('no page emits rating or review markup', () => {
+  it('the check finds a rating in a fixture and passes one without', () => {
+    expect(ratingMarkup('<script type="application/ld+json">{"@type":"SoftwareApplication","aggregateRating":{"ratingValue":"4.8","ratingCount":"180"}}</script>')).toBe(1);
+    expect(ratingMarkup('<script type="application/ld+json">{"@type":"SoftwareApplication","offers":[]}</script>')).toBe(0);
+    // A JS identifier like freePreviewCount is not structured data.
+    expect(ratingMarkup('<script>const freePreviewCount = 6;</script>')).toBe(0);
+  });
+
+  it('no src or public page carries aggregateRating / ratingCount / reviewCount in its JSON-LD', () => {
+    const hits = ['src', 'public'].flatMap(d => htmlFiles(path.join(ROOT, d)))
+      .filter(f => ratingMarkup(fs.readFileSync(f, 'utf8')))
+      .map(f => path.relative(ROOT, f));
+    expect(hits).toEqual([]);
+  });
+});

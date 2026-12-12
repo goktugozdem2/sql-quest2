@@ -42,6 +42,7 @@
   <script defer src="/_vercel/insights/script.js"></script>
 
   <!-- ── Structured Data — SoftwareApplication ─────────────────── -->
+  <!-- 2026-12-12: the aggregateRating (4.8 from 180 ratings) is gone — no source for it, and self-serving review markup breaks Google's review-snippet rules. tests/competitor-answers.test.js fails any page that emits one. -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -55,8 +56,7 @@
       { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free — 10 challenge solves, the Coach, AI tutor (daily quota), adaptive path, 9-skill Skillmap" },
       { "@type": "Offer", "price": "29", "priceCurrency": "USD", "name": "Pro Monthly — AI Coach without the free tier's daily cap, full Hard challenges, mock interview bank" },
       { "@type": "Offer", "price": "99", "priceCurrency": "USD", "name": "Pro Yearly — Same as monthly, billed once a year" }
-    ],
-    "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.8", "ratingCount": "180", "bestRating": "5" }
+    ]
   }
   </script>
 
