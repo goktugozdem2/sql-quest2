@@ -467,8 +467,8 @@
       "lastmod": "2026-12-09"
     },
     "/questions/class-survival-breakdown/": {
-      "hash": "0b76e58bbd35cfb0",
-      "lastmod": "2026-12-04"
+      "hash": "33902a12d902dc12",
+      "lastmod": "2026-12-12"
     },
     "/questions/salary-percentile-ranking/": {
       "hash": "65527915902b7df3",
@@ -479,32 +479,32 @@
       "lastmod": "2026-12-09"
     },
     "/questions/department-roster-with-group-concat/": {
-      "hash": "ad1c8fd4beaa897a",
-      "lastmod": "2026-12-04"
+      "hash": "d7252f3389d1a9d8",
+      "lastmod": "2026-12-12"
     },
     "/questions/movie-rating-tier-breakdown/": {
-      "hash": "891f2ec23a2276e5",
-      "lastmod": "2026-11-27"
+      "hash": "f836f27495f0601c",
+      "lastmod": "2026-12-12"
     },
     "/questions/full-survival-dashboard-by-class/": {
-      "hash": "139bf1c3c756d40d",
-      "lastmod": "2026-12-04"
+      "hash": "88de8e4253f64ae8",
+      "lastmod": "2026-12-12"
     },
     "/questions/genre-financial-report/": {
-      "hash": "dfad7b8c4940d987",
-      "lastmod": "2026-11-27"
+      "hash": "cf028cff17f01b06",
+      "lastmod": "2026-12-12"
     },
     "/questions/department-compensation-report/": {
-      "hash": "9a511f841872b5a9",
-      "lastmod": "2026-11-27"
+      "hash": "9421a0af517edbec",
+      "lastmod": "2026-12-12"
     },
     "/questions/order-sessionization-by-customer/": {
       "hash": "fcae310920dda3a6",
       "lastmod": "2026-12-09"
     },
     "/questions/consistent-director-analysis/": {
-      "hash": "c3eef1c52cac3307",
-      "lastmod": "2026-11-27"
+      "hash": "6c5d1ee872802085",
+      "lastmod": "2026-12-12"
     },
     "/questions/cumulative-distinct-customers-over-time/": {
       "hash": "5242535012cbacb3",
@@ -519,15 +519,15 @@
       "lastmod": "2026-12-09"
     },
     "/questions/pivot-order-status-by-country/": {
-      "hash": "3516f19032e47792",
-      "lastmod": "2026-11-27"
+      "hash": "943eea3bc4c513c2",
+      "lastmod": "2026-12-12"
     },
     "/questions/genre-box-office-report/": {
-      "hash": "43630a91abfda351",
-      "lastmod": "2026-11-27"
+      "hash": "dfa2e76f88e4e98a",
+      "lastmod": "2026-12-12"
     },
     "/questions/below-department-average/": {
-      "hash": "60c1beb6e0354dc8",
+      "hash": "7fe71ea676309475",
       "lastmod": "2026-12-12"
     },
     "/questions/employees-earning-more-than-manager/": {
@@ -535,12 +535,12 @@
       "lastmod": "2026-12-09"
     },
     "/questions/highest-total-salary-budget-department/": {
-      "hash": "e591e0b12bf84563",
-      "lastmod": "2026-11-27"
+      "hash": "17c50b50f81163db",
+      "lastmod": "2026-12-12"
     },
     "/questions/customers-who-never-ordered/": {
-      "hash": "2805aadd64d9d939",
-      "lastmod": "2026-12-09"
+      "hash": "d6c1eed9a177e7e7",
+      "lastmod": "2026-12-12"
     },
     "/questions/top-spender-per-country/": {
       "hash": "0afc81fccb5dde2d",
@@ -563,16 +563,16 @@
       "lastmod": "2026-11-27"
     },
     "/questions/fare-imputation-analysis/": {
-      "hash": "498c24dfc04e6666",
-      "lastmod": "2026-11-27"
+      "hash": "6e04cf06d22a8aad",
+      "lastmod": "2026-12-12"
     },
     "/questions/detect-repeat-buyers-within-7-days/": {
       "hash": "64445b7806872246",
       "lastmod": "2026-12-09"
     },
     "/questions/union-all-dedup-cross-dataset-search/": {
-      "hash": "5b0ac5cd6ab4d471",
-      "lastmod": "2026-11-27"
+      "hash": "8955a842daa793da",
+      "lastmod": "2026-12-12"
     },
     "/questions/highest-fare-per-port/": {
       "hash": "9620e71428ac9d4d",
@@ -591,24 +591,24 @@
       "lastmod": "2026-11-27"
     },
     "/questions/title-social-survival-analysis/": {
-      "hash": "1a8b68cd4333d7a7",
-      "lastmod": "2026-11-27"
+      "hash": "3b76e5ce049a9e15",
+      "lastmod": "2026-12-12"
     },
     "/questions/above-average-departments-derived-table/": {
-      "hash": "bc9c2c2570b71e2e",
+      "hash": "9b6f53a017dd3797",
       "lastmod": "2026-12-12"
     },
     "/questions/left-join-null-semantics-inactive-customers/": {
-      "hash": "ddb7b52bc2c2a8cd",
-      "lastmod": "2026-12-09"
+      "hash": "775481c4b1d98919",
+      "lastmod": "2026-12-12"
     },
     "/questions/exists-vs-in-departments-with-top-performers/": {
-      "hash": "8edfc8edf55d8086",
-      "lastmod": "2026-11-27"
+      "hash": "3244eb4075895e8f",
+      "lastmod": "2026-12-12"
     },
     "/questions/genres-without-blockbusters/": {
-      "hash": "bd49a4e33a84c302",
-      "lastmod": "2026-11-27"
+      "hash": "e227588ee051e778",
+      "lastmod": "2026-12-12"
     },
     "/questions/category-revenue-with-relabeling/": {
       "hash": "5257c9e2fee48ef0",
@@ -619,32 +619,32 @@
       "lastmod": "2026-11-27"
     },
     "/questions/email-provider-customer-analysis/": {
-      "hash": "3feaf21f51fddf99",
-      "lastmod": "2026-11-27"
+      "hash": "04c60e94655f2685",
+      "lastmod": "2026-12-12"
     },
     "/questions/rank-movies-by-rating/": {
       "hash": "55d00bb0703021fc",
       "lastmod": "2026-11-27"
     },
     "/questions/find-duplicate-emails/": {
-      "hash": "670153309f3f7ea8",
-      "lastmod": "2026-11-27"
+      "hash": "45bc63aea0aaca20",
+      "lastmod": "2026-12-12"
     },
     "/questions/management-hierarchy-overview/": {
-      "hash": "41ab4e010149e2c6",
-      "lastmod": "2026-12-09"
+      "hash": "ac11aad86d888fa1",
+      "lastmod": "2026-12-12"
     },
     "/questions/count-direct-reports/": {
-      "hash": "92eb09c3c1632bfd",
-      "lastmod": "2026-11-27"
+      "hash": "f5603bedc6e40897",
+      "lastmod": "2026-12-12"
     },
     "/questions/recursive-team-size-rollup/": {
       "hash": "32a5c0e77efe87fe",
       "lastmod": "2026-11-27"
     },
     "/questions/employee-tenure-bands/": {
-      "hash": "a9ecfb19cb46ebc5",
-      "lastmod": "2026-11-27"
+      "hash": "87156968aa154335",
+      "lastmod": "2026-12-12"
     },
     "/questions/quarterly-hiring-cohort-report/": {
       "hash": "d6924cfacff22edc",
@@ -667,16 +667,16 @@
       "lastmod": "2026-11-27"
     },
     "/questions/department-performance-rate/": {
-      "hash": "d15fc94fc6d32561",
-      "lastmod": "2026-11-27"
+      "hash": "f12fbd532ad31289",
+      "lastmod": "2026-12-12"
     },
     "/questions/survival-cross-tab-class-sex/": {
-      "hash": "d94bcab3dcae5428",
-      "lastmod": "2026-11-27"
+      "hash": "def37a91a14e9469",
+      "lastmod": "2026-12-12"
     },
     "/questions/departments-with-high-earners/": {
-      "hash": "cf1a621e423c023d",
-      "lastmod": "2026-11-27"
+      "hash": "b5d4bf8e6cdb6559",
+      "lastmod": "2026-12-12"
     },
     "/questions/consecutive-ids/": {
       "hash": "0689dd9c1cde1674",
@@ -691,8 +691,8 @@
       "lastmod": "2026-11-27"
     },
     "/questions/handle-null-ages/": {
-      "hash": "81bba23b62ddb76a",
-      "lastmod": "2026-11-27"
+      "hash": "7d728f9753258bb5",
+      "lastmod": "2026-12-12"
     },
     "/questions/customer-lifetime-value/": {
       "hash": "1f9c183ae60dcd97",
@@ -711,20 +711,20 @@
       "lastmod": "2026-11-27"
     },
     "/questions/age-group-survival-analysis/": {
-      "hash": "0698df7ad9ad58c1",
-      "lastmod": "2026-11-27"
+      "hash": "0ec74eb15a3a1911",
+      "lastmod": "2026-12-12"
     },
     "/questions/performance-vs-salary-analysis/": {
-      "hash": "f7f0341c5aeb58fd",
-      "lastmod": "2026-11-27"
+      "hash": "ca7ee9c2b467f30b",
+      "lastmod": "2026-12-12"
     },
     "/questions/order-status-dashboard/": {
       "hash": "9b1f830674ab4e72",
       "lastmod": "2026-12-04"
     },
     "/questions/highest-rated-by-genre/": {
-      "hash": "3959182bee6d9837",
-      "lastmod": "2026-11-27"
+      "hash": "29ba0d898ab2291f",
+      "lastmod": "2026-12-12"
     },
     "/questions/membership-tier-revenue-analysis/": {
       "hash": "52449c680e3d6e10",
@@ -743,8 +743,8 @@
       "lastmod": "2026-11-27"
     },
     "/questions/director-consistency-report/": {
-      "hash": "edb772123b8668bf",
-      "lastmod": "2026-11-27"
+      "hash": "694fe65339c00313",
+      "lastmod": "2026-12-12"
     },
     "/questions/top-n-products-per-category/": {
       "hash": "59ca82e2eee8a527",
@@ -827,120 +827,120 @@
       "lastmod": "2026-11-27"
     },
     "/questions/your-first-query/": {
-      "hash": "c9bfdd22449538ae",
-      "lastmod": "2026-11-27"
+      "hash": "aa071e3e81f604aa",
+      "lastmod": "2026-12-12"
     },
     "/questions/pick-your-columns/": {
-      "hash": "3753ba793a1cb2b8",
-      "lastmod": "2026-11-27"
+      "hash": "1d54486b51475a40",
+      "lastmod": "2026-12-12"
     },
     "/questions/filter-with-where/": {
-      "hash": "bc38aea4bd7df8a0",
-      "lastmod": "2026-11-27"
+      "hash": "f4002c45562f6242",
+      "lastmod": "2026-12-12"
     },
     "/questions/comparison-operators/": {
-      "hash": "a065913d9272eba6",
-      "lastmod": "2026-11-27"
+      "hash": "bf0466cd1a9aa222",
+      "lastmod": "2026-12-12"
     },
     "/questions/multiple-conditions-and-or/": {
-      "hash": "0c033c64e806364f",
-      "lastmod": "2026-11-27"
+      "hash": "196ef25a9eb5a073",
+      "lastmod": "2026-12-12"
     },
     "/questions/the-in-operator/": {
-      "hash": "37abe1ebaae2cc04",
-      "lastmod": "2026-11-27"
+      "hash": "0bd06243d81c75dd",
+      "lastmod": "2026-12-12"
     },
     "/questions/sorting-and-limiting/": {
-      "hash": "69da8f5018381b66",
-      "lastmod": "2026-11-27"
+      "hash": "638821b745894981",
+      "lastmod": "2026-12-12"
     },
     "/questions/counting-rows/": {
-      "hash": "e9bbd766f49347c6",
-      "lastmod": "2026-11-27"
+      "hash": "8f21acb0beb19c58",
+      "lastmod": "2026-12-12"
     },
     "/questions/sum-avg-min-max/": {
-      "hash": "4199a928d81d3df5",
-      "lastmod": "2026-11-27"
+      "hash": "3cb3d247bb06c350",
+      "lastmod": "2026-12-12"
     },
     "/questions/group-by-basics/": {
-      "hash": "fd5ffeecb1713af9",
-      "lastmod": "2026-11-27"
+      "hash": "3a14ff821794119e",
+      "lastmod": "2026-12-12"
     },
     "/questions/distinct-values/": {
-      "hash": "fbd4f858bbae6e8a",
-      "lastmod": "2026-11-27"
+      "hash": "74c69ef643a77cd8",
+      "lastmod": "2026-12-12"
     },
     "/questions/pattern-matching-with-like/": {
-      "hash": "4a14627095355deb",
-      "lastmod": "2026-11-27"
+      "hash": "9adb12bdac056f51",
+      "lastmod": "2026-12-12"
     },
     "/questions/handling-null-values/": {
-      "hash": "0620d7be1091d396",
-      "lastmod": "2026-11-27"
+      "hash": "67577a5df8857924",
+      "lastmod": "2026-12-12"
     },
     "/questions/calculated-columns/": {
-      "hash": "001cb9a38e3c796d",
-      "lastmod": "2026-12-04"
+      "hash": "918fc01022ed8283",
+      "lastmod": "2026-12-12"
     },
     "/questions/your-first-join/": {
-      "hash": "b050347285598c4b",
-      "lastmod": "2026-11-27"
+      "hash": "28d22418b24132fa",
+      "lastmod": "2026-12-12"
     },
     "/questions/left-join-keep-everyone/": {
-      "hash": "b1b3b60f9813c68d",
-      "lastmod": "2026-11-27"
+      "hash": "acdbf1e79e3be8f2",
+      "lastmod": "2026-12-12"
     },
     "/questions/group-by-having/": {
-      "hash": "5599ab4f5953fba5",
-      "lastmod": "2026-11-27"
+      "hash": "9ad33c81a4f43c5b",
+      "lastmod": "2026-12-12"
     },
     "/questions/simple-subquery-above-average/": {
-      "hash": "d5dcb09d4a4f78af",
-      "lastmod": "2026-11-27"
+      "hash": "d767d81675d6de99",
+      "lastmod": "2026-12-12"
     },
     "/questions/introduction-to-case-when/": {
-      "hash": "3457ab7887968af0",
-      "lastmod": "2026-11-27"
+      "hash": "062e0a227f7fcb9d",
+      "lastmod": "2026-12-12"
     },
     "/questions/date-functions-how-long-ago/": {
-      "hash": "c9fbb1b25c70ea49",
-      "lastmod": "2026-11-27"
+      "hash": "e49280d70ff40788",
+      "lastmod": "2026-12-12"
     },
     "/questions/your-first-cte-with-clause/": {
-      "hash": "e6ecf5b595aaacb3",
-      "lastmod": "2026-11-27"
+      "hash": "734b576863ec4482",
+      "lastmod": "2026-12-12"
     },
     "/questions/window-functions-row-number/": {
-      "hash": "0727ef95c7c2c8b9",
-      "lastmod": "2026-11-27"
+      "hash": "f11bb24d6b11efca",
+      "lastmod": "2026-12-12"
     },
     "/questions/conditional-counting-with-case/": {
-      "hash": "d04aebada6e3fefa",
-      "lastmod": "2026-11-27"
+      "hash": "f1b9466c5cee9d35",
+      "lastmod": "2026-12-12"
     },
     "/questions/self-join-employee-and-manager/": {
-      "hash": "3a93d7d0620efde2",
-      "lastmod": "2026-11-27"
+      "hash": "ecd64f31e3838154",
+      "lastmod": "2026-12-12"
     },
     "/questions/subquery-in-from-derived-table/": {
-      "hash": "f2e39f314560a531",
-      "lastmod": "2026-11-27"
+      "hash": "5bd59e1829269747",
+      "lastmod": "2026-12-12"
     },
     "/questions/senior-passengers-by-port/": {
-      "hash": "8c988144d4d95223",
-      "lastmod": "2026-11-27"
+      "hash": "b52aa4900a2e2c11",
+      "lastmod": "2026-12-12"
     },
     "/questions/recent-hit-movies-2010s/": {
-      "hash": "df19da8107e1a276",
-      "lastmod": "2026-11-27"
+      "hash": "ea40355b01e6719e",
+      "lastmod": "2026-12-12"
     },
     "/questions/monthly-order-volume-in-2024/": {
       "hash": "f6e8b1805ca64242",
       "lastmod": "2026-11-27"
     },
     "/questions/long-named-passengers/": {
-      "hash": "adc828e3ef31a374",
-      "lastmod": "2026-11-27"
+      "hash": "efd4009bab202b6e",
+      "lastmod": "2026-12-12"
     },
     "/questions/earliest-movie-per-genre/": {
       "hash": "39bcab16503825e5",
@@ -951,204 +951,204 @@
       "lastmod": "2026-11-27"
     },
     "/questions/director-rating-volatility/": {
-      "hash": "0cbcd0b0a9d8fc3e",
-      "lastmod": "2026-11-27"
+      "hash": "68b3e1278be04da0",
+      "lastmod": "2026-12-12"
     },
     "/questions/family-size-survival-buckets/": {
-      "hash": "38e8eb1e6723880c",
-      "lastmod": "2026-11-27"
+      "hash": "b5743400e02c0e96",
+      "lastmod": "2026-12-12"
     },
     "/questions/inactive-customers-by-tier/": {
       "hash": "11cee7653049e2d0",
       "lastmod": "2026-11-27"
     },
     "/questions/department-tenure-span/": {
-      "hash": "d8f80d9d81150977",
-      "lastmod": "2026-11-27"
+      "hash": "f41d67af3f5f0e80",
+      "lastmod": "2026-12-12"
     },
     "/questions/month-over-month-customer-growth/": {
       "hash": "0b9bbcb406b6c593",
       "lastmod": "2026-11-27"
     },
     "/questions/comp-tier-labels/": {
-      "hash": "e40b9dd494820d3c",
-      "lastmod": "2026-11-27"
+      "hash": "1ddcc21fbcc5bf69",
+      "lastmod": "2026-12-12"
     },
     "/questions/membership-display-labels/": {
-      "hash": "6b1f53a655ed67bf",
-      "lastmod": "2026-11-27"
+      "hash": "72feb1df77e7a74c",
+      "lastmod": "2026-12-12"
     },
     "/questions/bonus-tier-with-cross-conditions/": {
-      "hash": "8221aaabac22b332",
-      "lastmod": "2026-11-27"
+      "hash": "8ebcbab3ede131f5",
+      "lastmod": "2026-12-12"
     },
     "/questions/promotion-eligibility-matrix/": {
-      "hash": "9cd9eced32a3fd4f",
-      "lastmod": "2026-11-27"
+      "hash": "45f5f8b533bea586",
+      "lastmod": "2026-12-12"
     },
     "/questions/above-department-average-earners/": {
-      "hash": "06c3c24e4f9528b5",
-      "lastmod": "2026-11-27"
+      "hash": "1e909ebb8d779e0f",
+      "lastmod": "2026-12-12"
     },
     "/questions/customers-without-orders/": {
-      "hash": "f54b8388ea48fea7",
-      "lastmod": "2026-11-27"
+      "hash": "4b9a753acbfddcba",
+      "lastmod": "2026-12-12"
     },
     "/questions/working-age-passengers-between/": {
-      "hash": "989c9dd9d178a4e6",
-      "lastmod": "2026-11-27"
+      "hash": "8694f9cebe77f1ed",
+      "lastmod": "2026-12-12"
     },
     "/questions/non-sales-roster-not-in/": {
-      "hash": "a7acfbcf67881792",
-      "lastmod": "2026-11-27"
+      "hash": "89c0a7e23c37909d",
+      "lastmod": "2026-12-12"
     },
     "/questions/employee-display-cards-concat/": {
-      "hash": "f38d07689ba570be",
-      "lastmod": "2026-11-27"
+      "hash": "5fbb713b066f4ed0",
+      "lastmod": "2026-12-12"
     },
     "/questions/country-codes-in-uppercase/": {
-      "hash": "ea8d51c9ca3568db",
-      "lastmod": "2026-11-27"
+      "hash": "e973bb9e1b5240f7",
+      "lastmod": "2026-12-12"
     },
     "/questions/default-age-for-missing-records-coalesce/": {
-      "hash": "e5a539762f2eefb3",
-      "lastmod": "2026-11-27"
+      "hash": "a525a0560b905f20",
+      "lastmod": "2026-12-12"
     },
     "/questions/monthly-order-count/": {
-      "hash": "dfd2688320d5bbb6",
-      "lastmod": "2026-11-27"
+      "hash": "c7e879d3bef916b9",
+      "lastmod": "2026-12-12"
     },
     "/questions/how-many-genres-do-we-cover-distinct/": {
-      "hash": "beba5e14bad67e8c",
-      "lastmod": "2026-11-27"
+      "hash": "c2cc6d5d59b509a4",
+      "lastmod": "2026-12-12"
     },
     "/questions/department-leaderboard-multi-key-sort/": {
-      "hash": "f7df6300815852d3",
-      "lastmod": "2026-11-27"
+      "hash": "c7c2af6a5ee3fe34",
+      "lastmod": "2026-12-12"
     },
     "/questions/passengers-without-mr-or-mrs-not-like/": {
-      "hash": "222f935add13cdd1",
-      "lastmod": "2026-11-27"
+      "hash": "ec33f7624011ed5b",
+      "lastmod": "2026-12-12"
     },
     "/questions/rounded-revenue-top-10-from-2015/": {
-      "hash": "2378f37b1ab61fa9",
-      "lastmod": "2026-11-27"
+      "hash": "8b8421856aafd2c1",
+      "lastmod": "2026-12-12"
     },
     "/questions/female-survivor-count/": {
-      "hash": "a8b0eef2a749d972",
-      "lastmod": "2026-11-27"
+      "hash": "60b8be1c592c5ed6",
+      "lastmod": "2026-12-12"
     },
     "/questions/average-salary-by-department/": {
-      "hash": "eedbef7afafd9fa3",
-      "lastmod": "2026-11-27"
+      "hash": "da5fd578bdfe4202",
+      "lastmod": "2026-12-12"
     },
     "/questions/top-5-earners/": {
-      "hash": "efa1d30fd1503788",
-      "lastmod": "2026-11-27"
+      "hash": "91c3d2290c55891d",
+      "lastmod": "2026-12-12"
     },
     "/questions/extract-family-names-substr-instr/": {
-      "hash": "0dac8199f0b20eba",
-      "lastmod": "2026-11-27"
+      "hash": "69a2ef386115676e",
+      "lastmod": "2026-12-12"
     },
     "/questions/january-2024-orders/": {
-      "hash": "f1e86e7dc66e05dc",
-      "lastmod": "2026-11-27"
+      "hash": "7849538e1db66e0c",
+      "lastmod": "2026-12-12"
     },
     "/questions/employee-manager-pairs-self-join/": {
-      "hash": "f63d1c3b3a9b8c92",
-      "lastmod": "2026-11-27"
+      "hash": "061376000bee1a9e",
+      "lastmod": "2026-12-12"
     },
     "/questions/earning-more-than-the-boss-self-join/": {
-      "hash": "08ce11ea1d949f14",
-      "lastmod": "2026-12-09"
+      "hash": "8e45131d929ba28b",
+      "lastmod": "2026-12-12"
     },
     "/questions/same-year-hires-in-same-department-self-join/": {
       "hash": "572b2c7a5ffda267",
       "lastmod": "2026-11-27"
     },
     "/questions/tenure-in-months-date-math/": {
-      "hash": "f369160e6a95d9c6",
-      "lastmod": "2026-11-27"
+      "hash": "25ecf15f7a72fe75",
+      "lastmod": "2026-12-12"
     },
     "/questions/customer-signup-quarter-date-case/": {
       "hash": "81d195a76e97396c",
       "lastmod": "2026-11-27"
     },
     "/questions/day-of-week-order-pattern-strftime/": {
-      "hash": "feb88f4360d62071",
-      "lastmod": "2026-11-27"
+      "hash": "481b1a3a6223fc94",
+      "lastmod": "2026-12-12"
     },
     "/questions/country-category-coverage-matrix-cross-join/": {
-      "hash": "3c85931ba4b5704c",
-      "lastmod": "2026-12-09"
+      "hash": "a5448d223d1a4912",
+      "lastmod": "2026-12-12"
     },
     "/questions/bonus-what-if-matrix-cross-join-values/": {
-      "hash": "5d4d61fd09c9fc92",
-      "lastmod": "2026-11-27"
+      "hash": "9e9427fe7ee98b5a",
+      "lastmod": "2026-12-12"
     },
     "/questions/membership-country-activity-cross-join/": {
-      "hash": "b36eb6798d0cd4da",
-      "lastmod": "2026-11-27"
+      "hash": "26b264dfb7c22814",
+      "lastmod": "2026-12-12"
     },
     "/questions/active-spender-cohort-having/": {
       "hash": "306cfe0e2953d6c8",
       "lastmod": "2026-11-27"
     },
     "/questions/high-volume-categories-having/": {
-      "hash": "07e2618588f47e56",
-      "lastmod": "2026-11-27"
+      "hash": "b5b715b90148dedd",
+      "lastmod": "2026-12-12"
     },
     "/questions/genre-spanning-directors-having/": {
-      "hash": "d269ec9770feae3c",
-      "lastmod": "2026-11-27"
+      "hash": "ba4856cbd182724c",
+      "lastmod": "2026-12-12"
     },
     "/questions/rank-vs-dense-rank-side-by-side/": {
-      "hash": "012077620e3bfa79",
-      "lastmod": "2026-11-27"
+      "hash": "183c43ef859bfa09",
+      "lastmod": "2026-12-12"
     },
     "/questions/top-3-salary-tiers-dense-rank/": {
-      "hash": "df708085db854199",
-      "lastmod": "2026-11-27"
+      "hash": "43e31107d555ec6e",
+      "lastmod": "2026-12-12"
     },
     "/questions/most-recent-order-per-customer-row-number/": {
       "hash": "0a80d119c03cbed4",
       "lastmod": "2026-11-27"
     },
     "/questions/second-highest-earner-per-department-row-number/": {
-      "hash": "e57fc5882812b88d",
-      "lastmod": "2026-11-27"
+      "hash": "00d898a0022e24ad",
+      "lastmod": "2026-12-12"
     },
     "/questions/year-code-from-order-date-substr/": {
-      "hash": "9d3a9cdf8aaa70d1",
-      "lastmod": "2026-11-27"
+      "hash": "abbfde1136021b44",
+      "lastmod": "2026-12-12"
     },
     "/questions/movie-title-initial-letter-histogram-substr/": {
-      "hash": "8c578346dba46e58",
-      "lastmod": "2026-11-27"
+      "hash": "ad375fe609ea66cb",
+      "lastmod": "2026-12-12"
     },
     "/questions/position-of-in-email-instr/": {
-      "hash": "8023e2568c782bee",
-      "lastmod": "2026-11-27"
+      "hash": "789567684e144a5f",
+      "lastmod": "2026-12-12"
     },
     "/questions/email-username-extract-substr-instr/": {
-      "hash": "f03bf86fcce77185",
-      "lastmod": "2026-11-27"
+      "hash": "bd982094ef7859b8",
+      "lastmod": "2026-12-12"
     },
     "/questions/your-first-window-function/": {
-      "hash": "256651a3fba62300",
-      "lastmod": "2026-11-27"
+      "hash": "bfe32fe281e03943",
+      "lastmod": "2026-12-12"
     },
     "/questions/each-salarys-share-of-payroll/": {
-      "hash": "b552564d18603db8",
-      "lastmod": "2026-11-27"
+      "hash": "003912f3cf5490ad",
+      "lastmod": "2026-12-12"
     },
     "/questions/rank-everyone-by-salary/": {
-      "hash": "ae06bc5cbc53a6c9",
-      "lastmod": "2026-11-27"
+      "hash": "f108a2ef4b8be4c8",
+      "lastmod": "2026-12-12"
     },
     "/questions/salary-vs-department-average-partition-by/": {
-      "hash": "578cc886b33eeb66",
-      "lastmod": "2026-11-27"
+      "hash": "4b2edfb641f4f1e8",
+      "lastmod": "2026-12-12"
     },
     "/questions/the-previous-orders-total-lag/": {
       "hash": "f6684267df5e88fd",
@@ -1171,60 +1171,60 @@
       "lastmod": "2026-11-27"
     },
     "/questions/a-subquery-that-returns-one-value/": {
-      "hash": "35edbb5a9b3fa05d",
-      "lastmod": "2026-12-09"
+      "hash": "7d110c675fbd29cc",
+      "lastmod": "2026-12-12"
     },
     "/questions/a-subquery-that-returns-a-set-in/": {
-      "hash": "5e2a7d772b6e9f1b",
-      "lastmod": "2026-12-09"
+      "hash": "158f873c23c402d6",
+      "lastmod": "2026-12-12"
     },
     "/questions/give-a-query-a-name-with/": {
-      "hash": "368d8d5a88b4d5c5",
-      "lastmod": "2026-12-09"
+      "hash": "77d30ec53808dda0",
+      "lastmod": "2026-12-12"
     },
     "/questions/insert-a-new-customer/": {
-      "hash": "b33f0816460eec67",
-      "lastmod": "2026-11-27"
+      "hash": "f33f97a75b962cad",
+      "lastmod": "2026-12-12"
     },
     "/questions/promote-your-best-customers/": {
-      "hash": "6c0fef6cc4aff355",
-      "lastmod": "2026-11-27"
+      "hash": "6310322f8ca78cf0",
+      "lastmod": "2026-12-12"
     },
     "/questions/delete-the-empty-accounts/": {
-      "hash": "a8f106e5ef7b43c0",
-      "lastmod": "2026-11-27"
+      "hash": "bc6492dbc8ca9fff",
+      "lastmod": "2026-12-12"
     },
     "/questions/delete-duplicate-records-keep-the-original/": {
-      "hash": "bc2299fd08ecc598",
-      "lastmod": "2026-11-27"
+      "hash": "18c39bc049d8b5bf",
+      "lastmod": "2026-12-12"
     },
     "/questions/give-the-top-performers-a-raise/": {
-      "hash": "1d8a0d2323e48e50",
-      "lastmod": "2026-11-27"
+      "hash": "e748edec1a5d4712",
+      "lastmod": "2026-12-12"
     },
     "/questions/recompute-a-stale-counter/": {
-      "hash": "a34d6403ff430efb",
-      "lastmod": "2026-11-27"
+      "hash": "c355b8fe66e64e16",
+      "lastmod": "2026-12-12"
     },
     "/questions/movies-rated-above-the-average/": {
-      "hash": "ea26c09b6eee156d",
-      "lastmod": "2026-11-27"
+      "hash": "711193eddca6b509",
+      "lastmod": "2026-12-12"
     },
     "/questions/every-film-by-a-director-who-once-hit-8-5/": {
-      "hash": "e8db484dd8afe6e0",
-      "lastmod": "2026-11-27"
+      "hash": "755b8a1495d12b91",
+      "lastmod": "2026-12-12"
     },
     "/questions/filter-on-an-average-you-just-computed/": {
-      "hash": "9b38ff92f400d09e",
-      "lastmod": "2026-11-27"
+      "hash": "2fb512437672d77b",
+      "lastmod": "2026-12-12"
     },
     "/questions/better-than-its-own-genre/": {
-      "hash": "80c62c0761ce8d76",
-      "lastmod": "2026-11-27"
+      "hash": "73e5bc90b7486ac9",
+      "lastmod": "2026-12-12"
     },
     "/questions/who-manages-nobody/": {
-      "hash": "0c07b3554d7d523e",
-      "lastmod": "2026-11-27"
+      "hash": "8d008173b9596b6b",
+      "lastmod": "2026-12-12"
     },
     "/questions/top-10-banks-by-assets/": {
       "hash": "35680db4c6b15ba6",
@@ -1663,8 +1663,8 @@
       "lastmod": "2026-12-04"
     },
     "/questions/names-that-dont-match-their-email/": {
-      "hash": "1ec84678bb34a501",
-      "lastmod": "2026-11-27"
+      "hash": "d9d3bf423daf0b76",
+      "lastmod": "2026-12-12"
     },
     "/questions/her-own-first-name/": {
       "hash": "e77dc0ee73dbd8e7",
@@ -1675,16 +1675,16 @@
       "lastmod": "2026-11-27"
     },
     "/questions/out-earning-the-boss-what-count-counts/": {
-      "hash": "0ef2c1c881f9910b",
-      "lastmod": "2026-11-27"
+      "hash": "a698e73d34fc63d7",
+      "lastmod": "2026-12-12"
     },
     "/questions/blank-is-not-null-a-port-data-quality-report/": {
       "hash": "9825e1e02a0b2783",
       "lastmod": "2026-11-27"
     },
     "/questions/reviewed-twice-scored-higher-the-second-time/": {
-      "hash": "405c130453e8522a",
-      "lastmod": "2026-12-09"
+      "hash": "b2fce6c39bf065d9",
+      "lastmod": "2026-12-12"
     },
     "/questions/three-day-login-streaks/": {
       "hash": "630c09499478cc03",
@@ -1695,24 +1695,24 @@
       "lastmod": "2026-12-04"
     },
     "/questions/every-employee-next-to-their-departments-top-salary/": {
-      "hash": "144d4254106479fa",
-      "lastmod": "2026-11-27"
+      "hash": "a10998b2f19c7e26",
+      "lastmod": "2026-12-12"
     },
     "/questions/number-each-customers-orders/": {
-      "hash": "985ae8ec878f4207",
-      "lastmod": "2026-11-27"
+      "hash": "cad9128cc6a4982c",
+      "lastmod": "2026-12-12"
     },
     "/questions/hires-per-year/": {
-      "hash": "d8f6dd9531a2ffff",
-      "lastmod": "2026-11-27"
+      "hash": "1552cca1b7126099",
+      "lastmod": "2026-12-12"
     },
     "/questions/weekend-logins/": {
-      "hash": "62f1d433a47516e3",
-      "lastmod": "2026-11-27"
+      "hash": "11a7fe54e2a4b250",
+      "lastmod": "2026-12-12"
     },
     "/questions/ages-on-record-by-class/": {
-      "hash": "61a03fa5bb9cd44d",
-      "lastmod": "2026-11-27"
+      "hash": "4804a7590e5661af",
+      "lastmod": "2026-12-12"
     },
     "/questions/build-the-vip-mailing-list/": {
       "hash": "7d1d3b2b3ff421b7",
@@ -1807,32 +1807,32 @@
       "lastmod": "2026-12-09"
     },
     "/questions/every-department-even-the-empty-one/": {
-      "hash": "9a9dda1933ff15ff",
-      "lastmod": "2026-12-09"
+      "hash": "7cb2716342954e5f",
+      "lastmod": "2026-12-12"
     },
     "/questions/staff-on-more-than-one-project/": {
-      "hash": "278ee07cbf7f04b4",
-      "lastmod": "2026-12-09"
+      "hash": "968ca24825952773",
+      "lastmod": "2026-12-12"
     },
     "/questions/nobody-on-an-active-project/": {
-      "hash": "0cc49e89172c0443",
-      "lastmod": "2026-12-09"
+      "hash": "5cb56a70c13f7ce4",
+      "lastmod": "2026-12-12"
     },
     "/questions/paid-above-their-departments-average/": {
-      "hash": "ce51e05f10e4523b",
-      "lastmod": "2026-12-09"
+      "hash": "524fa5afcc88cb35",
+      "lastmod": "2026-12-12"
     },
     "/questions/how-many-rows-will-this-join-return/": {
-      "hash": "0bde227d0bd3f251",
-      "lastmod": "2026-12-09"
+      "hash": "fa9005ebe94849b9",
+      "lastmod": "2026-12-12"
     },
     "/questions/missing-from-payroll-or-missing-from-hr/": {
-      "hash": "4107d7d67880adbb",
-      "lastmod": "2026-12-09"
+      "hash": "bfbcb013ff2437de",
+      "lastmod": "2026-12-12"
     },
     "/questions/each-persons-latest-salary-record/": {
-      "hash": "2128ebd37f9af8bb",
-      "lastmod": "2026-12-09"
+      "hash": "219ecc09e5bcb34f",
+      "lastmod": "2026-12-12"
     },
     "/questions/title-and-salary-on-a-past-date/": {
       "hash": "e65004e18ccc1bfb",

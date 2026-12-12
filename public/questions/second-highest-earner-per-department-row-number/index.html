@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Second-Highest Earner Per Department (ROW_NUMBER) | SQLQuest.app</title>
-  <meta name="description" content="Practice Second-Highest Earner Per Department (ROW_NUMBER) on real sample data. A medium window function question: write the query in the browser, graded on the result.">
+  <meta name="description" content="Practice Second-Highest Earner Per Department (ROW_NUMBER) on real sample data. A medium window function question with a worked solution: try it in the browser first.">
   <meta name="robots" content="index, follow">
   <meta name="bingbot" content="noindex, follow">
   <link rel="canonical" href="https://sqlquest.app/questions/second-highest-earner-per-department-row-number/">
@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://sqlquest.app/questions/second-highest-earner-per-department-row-number/">
   <meta property="og:site_name" content="SQLQuest.app">
   <meta property="og:title" content="Second-Highest Earner Per Department (ROW_NUMBER) | SQLQuest.app">
-  <meta property="og:description" content="Practice Second-Highest Earner Per Department (ROW_NUMBER) on real sample data. A medium window function question: write the query in the browser, graded on the result.">
+  <meta property="og:description" content="Practice Second-Highest Earner Per Department (ROW_NUMBER) on real sample data. A medium window function question with a worked solution: try it in the browser first.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script defer src="/_vercel/insights/script.js"></script>
@@ -52,7 +52,28 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <p style="font-size:14px;color:#94a3b8;"><strong style="color:#e2e8f0;">Expected output:</strong> Engineering | Bob | 90000</p>
 
   <h2 class="fd">Hint</h2>
-  <div class="box" style="font-size:15px;color:#cbd5e1;">The hint for this one spells out most of the query, so it stays in the editor. Reach for <code>SELECT</code>, <code>Window Functions</code>, <code>ROW_NUMBER</code>, and open the hint there if you stall.</div>
+  <div class="box" style="font-size:15px;color:#cbd5e1;">WITH r AS (SELECT department, name, salary, ROW_NUMBER() OVER (PARTITION BY department ORDER BY salary DESC, name ASC) AS rn FROM employees) SELECT department, name, salary FROM r WHERE rn = 2 ORDER BY department.</div>
+
+  <h2 class="fd">Solution</h2>
+  <details class="box" data-solution="true">
+    <summary style="cursor:pointer;font-size:15px;font-weight:700;color:#e2e8f0;" data-track="question_solution_opened">Show the reference solution</summary>
+    <pre style="overflow-x:auto;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre;"><code style="color:inherit;font-size:inherit;">WITH r AS (
+  SELECT
+    department,
+    name,
+    salary,
+    ROW_NUMBER() OVER (PARTITION BY department ORDER BY salary DESC, name ASC) AS rn
+  FROM employees
+)
+SELECT
+  department,
+  name,
+  salary
+FROM r
+WHERE rn = 2
+ORDER BY department;</code></pre>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=163&amp;src=question-second-highest-earner-per-department-row-number" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+  </details>
 
   <h2 class="fd">Concepts</h2>
   <p style="font-size:15px;color:#94a3b8;"><code>SELECT</code> <code>Window Functions</code> <code>ROW_NUMBER</code> <code>CTE</code> <code>PARTITION BY</code></p>
