@@ -74,6 +74,15 @@ describe('when it asks', () => {
   it('never asks for a company already on record', () => {
     expect(at(1, null, { knownCompany: 'Capital One' })).toMatchObject({ assign: true, ask: false });
   });
+
+  // Readiness walk 2026-12-08: under the tournament's arm B ladder the line is
+  // not rendered (pathUi.suppressAsks), but the decision still said ask — so
+  // intake_shown was written for a line nobody saw and the ask was counted.
+  it('a suppressed screen asks nothing but still assigns the arm', () => {
+    expect(at(1, null, { suppressed: true })).toEqual({ assign: true, arm: 'ask', ask: false, askNumber: 0 });
+    expect(at(3, { arm: 'ask', asks: 1, answer: null }, { suppressed: true }).ask).toBe(false);
+    expect(companyAskDecision({ flagOn: true, solves: 1, aid: CONTROL, suppressed: true })).toMatchObject({ assign: true, arm: 'control', ask: false });
+  });
 });
 
 describe('the search box', () => {
@@ -124,6 +133,33 @@ describe('the app wiring (source guards)', () => {
   it('shows what the answer did: the plan and the Interview tab', () => {
     expect(block).toContain("setActiveTab('guide')");
     expect(block).toContain("setActiveTab('trials')");
+  });
+
+  // Readiness walk 2026-12-08: the payoff kept the challenge page's scroll
+  // (y 1,150 at 1366, y 1,518 at 375), so the plan card and the company pin it
+  // links to were above the fold.
+  it('the payoff opens its tab at the top', () => {
+    for (const to of ['plan', 'interview']) {
+      const at = block.indexOf(`company_ask_payoff_clicked', { to: '${to}'`);
+      const handler = block.slice(at, block.indexOf('}}>', at));
+      expect(handler, to).toContain('window.scrollTo({ top: 0 })');
+    }
+  });
+
+  it('the decision is told when the render is suppressed', () => {
+    expect(app).toContain('suppressed: !!pathUi.suppressAsks,');
+  });
+
+  // Readiness walk 2026-12-08 at 375: a 14px input zooms the page on iOS
+  // focus, and the chips were 30-34px tall.
+  it('on a phone: a 16px input and 44px targets', () => {
+    const input = block.slice(block.indexOf('id="company-ask-input"'), block.indexOf('/>', block.indexOf('id="company-ask-input"')));
+    expect(input).toContain('text-base sm:text-sm');
+    for (const attr of ['id="company-ask-input"', 'data-company-ask-undecided', 'data-company-ask-skip', 'data-company-ask-option', 'data-company-ask-go="plan"', 'data-company-ask-go="interview"']) {
+      const at = block.indexOf(attr);
+      const tag = block.slice(block.lastIndexOf('<', at), block.indexOf('>', block.indexOf('className=', at)));
+      expect(tag, attr).toContain('min-h-[44px] sm:min-h-0');
+    }
   });
 
   it('one event per step, with the step named (item 9)', () => {

@@ -264,11 +264,13 @@ number = `wallAt` (the 10th free solve).
 - Result: **22 steps, 2 a day, 10 days, wall at 10, 90% finance
   datasets.**
 - Steps:
-  - Free part: 168E · 177E · 200E · 201E · 202E · 203E · 207E · 208E · 276E ·
+  - Free part: 168E · 177E · 200E · 201E · 202E · 203E · 207E · 209E · 276E ·
     **277E**
   - Free mock: `sql-fundamentals-free`
-  - After the wall: 210M · 211M · 212M · 213M · 214M · 218M · 278M · 279M ·
-    216H P · 260H P
+  - After the wall: 210M · 211M · 212M · 213M · 214M · 215M · 278M · 279M ·
+    260H P · 270H P
+  - (2026-12-04: the payments set, 360-371, joined the finance sector and
+    moved three picks: 208 → 209, 218 → 215, 216 → 270.)
   - Last: `top-10-most-asked` P
 - #276–279 sit on the card ledger (Capital One's set). Outside the Capital
   One company view the gate does not apply, so they are free here.

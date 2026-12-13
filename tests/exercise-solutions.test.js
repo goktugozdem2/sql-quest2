@@ -32,6 +32,7 @@ import {
   loadContext, publishProblems, displayedSql, renderPage, renderSolutions, squash,
 } from '../scripts/build-exercise-solutions.mjs';
 import { SQL_PATTERNS } from '../src/data/sql-patterns.js';
+import { withoutNofollow } from '../scripts/app-links-nofollow.mjs'; // built pages carry rel="nofollow" on app links
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const BUILT = path.join(ROOT, 'public/sql-exercises/index.html');
@@ -247,7 +248,7 @@ describe('the committed page', () => {
 
   it('is what public/ serves (when built)', () => {
     if (!fs.existsSync(BUILT)) return;
-    const built = fs.readFileSync(BUILT, 'utf8');
+    const built = withoutNofollow(fs.readFileSync(BUILT, 'utf8'));
     expect(between(built, 'solutions')).toBe(between(page, 'solutions'));
     expect(between(built, 'topic-traps')).toBe(between(page, 'topic-traps'));
   });

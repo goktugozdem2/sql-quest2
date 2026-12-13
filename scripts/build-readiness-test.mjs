@@ -56,7 +56,9 @@ import { SKILL_TO_RADAR, mapTopicToSkill } from '../src/utils/skill-calc.js';
 import { QUESTIONS, companySkillWeights, READINESS_ROLES, HEALTH_GOALS, EXTRA_QUESTIONS, SHARE_SKILLS, selectQuestions, applyRoleWeights, encodeShareCode, decodeShareCode, healthDaysOut, buildHealthRoadmap } from '../src/data/readiness-questions.js';
 import { SQL_ROADMAP_CHALLENGE_ORDER } from '../src/data/roadmap-stages.js';
 import { SQL_PATTERNS } from '../src/data/sql-patterns.js';
-import { INTERVIEW_ARCHETYPES } from '../src/data/interview-archetypes.js';
+// The signed members that are live by the committed flags (Stripe waits on
+// `stripeInterviewSet`, 2026-12-04) — the app reads the same set at runtime.
+import { COMMITTED_ARCHETYPES } from './committed-archetypes.mjs';
 import { FREE_SOLVE_QUOTA } from '../src/utils/display-count.js';
 import { companyReadinessAllowed } from '../src/utils/health-check.js';
 
@@ -130,8 +132,9 @@ export const TRAP_FOR_SKILL = {
 // Every other company gets the generic timed mock page. Both are Pro.
 // (CH below is keyed "c<id>", never a bare id: a bare "318" key reads as the
 // exact bank total to tests/site-counts.test.js.)
-export const ARCHETYPE_MOCKS = { 'capital-one': 'capital-one-codesignal', revolut: 'revolut-analytics-screen' };
-export const ARCHETYPE_SLUGS = new Set(INTERVIEW_ARCHETYPES.flatMap(a => a.members.map(m => m.pageSlug)));
+const SIGNED_MOCKS = { 'capital-one': 'capital-one-codesignal', revolut: 'revolut-analytics-screen', stripe: 'stripe-payments-screen' };
+export const ARCHETYPE_SLUGS = new Set(COMMITTED_ARCHETYPES.flatMap(a => a.members.map(m => m.pageSlug)));
+export const ARCHETYPE_MOCKS = Object.fromEntries(Object.entries(SIGNED_MOCKS).filter(([slug]) => ARCHETYPE_SLUGS.has(slug)));
 
 export function buildData() {
   const bank = loadBank();
@@ -158,7 +161,7 @@ export function buildData() {
     for (const s of SKILLS) next[s] = nextFor(s, pool, all);
     // The app's measure overlay and status strip ask the same helper, so the
     // page and the app agree on who gets a company number (signed archetypes).
-    const archetype = companyReadinessAllowed(name, { healthCheck: true });
+    const archetype = companyReadinessAllowed(name, { healthCheck: true, archetypes: COMMITTED_ARCHETYPES });
     const mock = archetype && ARCHETYPE_MOCKS[slug]
       ? { href: `/app/?interview=${ARCHETYPE_MOCKS[slug]}&src=health-check`, label: `The timed ${name} mock interview` }
       : null;

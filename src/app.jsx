@@ -39,6 +39,8 @@ import { companySetMatch } from './utils/company-set-match.js';
 import { buildPracticePlan, PLAN_MIN_SOLVES_FOR_SKILLS } from './utils/practice-plan.js';
 import { FIRST_SCREEN_STORAGE_KEY, firstScreenDecision } from './utils/first-screen.js';
 import { MOBILE_RUN_BAR_STORAGE_KEY, MOBILE_RUN_BAR_TEST_ID, isNarrowTouch, isShortViewport, mobileRunBarDecision, runBarLabel, keyboardOffset } from './utils/mobile-run-bar.js';
+import { PHONE_LOOP_FLAG, PHONE_LOOP_SRC, PHONE_LOOP_GLOBAL, phoneLoopSurface } from './utils/phone-loop-gate.js';
+import { PROFILE_REVIEW_FLAG, PROFILE_REVIEW_SRC, PROFILE_REVIEW_GLOBAL, profileReviewWanted } from './utils/profile-review-gate.js';
 
 import { MOBILE_ONE_LAYER_STORAGE_KEY, MOBILE_ONE_LAYER_TEST_ID, ONE_LAYER_EXTRAS, isNarrowTouch as oneLayerNarrowTouch, mobileOneLayerDecision, oneLayerPick, oneLayerRelease } from './utils/mobile-one-layer.js';
 import { INTAKE_KEY, INTAKE_GOALS, INTAKE_ROLES, INTAKE_STEPS, INTAKE_COMPANIES, INTAKE_LEVELS, intakeStepsFor, intakeGoalFor, intakeGoalForIntent, nextIntakeStep, isIntakeStepRequired, isIntakeLevel, isValidIntakeDate, buildIntakeRecord, isIntakeComplete, readIntakeRecord, intakeEventPayload, newCoachGoalState, shouldShowIntake } from './utils/onboarding-intake.js';
@@ -56,7 +58,9 @@ import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-pr
 import { trialEndingLine } from './utils/trial-ending.js';
 import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
+import { requestPortalUrl, launchPortal, readBillingReturn, stripBillingParam, PORTAL_REENTRY_MS } from './utils/billing-portal.js';
 import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, clearPendingPilot, pilotAction, redeemPilotCode, isFinalPilotResult, pilotResultLine } from './utils/pilot-code.js';
+import { createSubmitGate } from './utils/submit-gate.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
 import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
 import { expandStageChallenges, placementStartIndex as roadmapPlacementStartIndex } from './utils/roadmap.js';
@@ -64,7 +68,7 @@ import { shouldEmitLockEvent, lockEventKey } from './utils/lock-events.js';
 import { shouldAskForReview, enabledReviewPlatforms, REVIEW_ASK_REASONS } from './utils/review-ask.js';
 import { milestoneCompanyCopy, milestoneCompanyEventMeta } from './utils/milestone-company-copy.js';
 import { eligibleTargets, findTarget, planTargets, findPlanTarget, companyReadiness, planToDate, daysUntil, readinessBucket, MIN_EVIDENCE_SOLVES, MIN_TAGGED_CHALLENGES, PREP_PLAN_STATUS, TARGET_KIND } from './utils/interview-prep.js';
-import { archetypeForCompany } from './data/interview-archetypes.js';
+import { archetypeForCompany, SIGNED_INTERVIEW_ARCHETYPES } from './data/interview-archetypes.js';
 import { getPrimarySkeleton, getAllSkeletons } from './utils/skeletons.js';
 import { diagnoseResult, diagnosisShort, primaryHint, rowDiffSummary } from './utils/diagnose.js';
 import { formatSqlForDisplay } from './utils/sql-format.js';
@@ -76,8 +80,9 @@ import { buildUserSkill, pickNextBySkill, toCanonicalSkill, isLegacyMasteryRecor
 import { classifyErrorPatterns, recordErrorPatterns, describeErrorPatterns, patternCount, emptyErrorStore } from './utils/error-patterns.js';
 import { isDebugChallenge, debugQuestionsOn, brokenQueryFor, debugEditorValue, emptyDebugStats, recordDebugSpot, recordDebugFix, debugStatsSummary, debugBugLine, withDebugLock, proModalReasonLabel, debugLockedAs } from './utils/debug-questions.js';
 import { coachDebugDoorOn, coachDebugDoorModel } from './utils/coach-debug-door.js';
-import { nudgeAllowed, nudgeHeaders, nudgeUsername, personalNudgeLines } from './utils/live-nudge.js';
-import { HIRED_INTENT, isHired, ticketLocked, shouldAskOffer } from './utils/post-hire.js';
+import { tutoringDoorModel, TUTORING_DISMISS_KEY, TUTORING_FEEDBACK_TOPIC } from './utils/tutoring-door.js';
+import { nudgeAllowed, nudgeCappedToday, utcDay, nudgeHeaders, nudgeUsername, personalNudgeLines } from './utils/live-nudge.js';
+import { HIRED_INTENT, isHired, ticketLocked, shouldAskOffer, hiredConfirmStep, intentAfterLeavingHired, hiredRecordPrev, minutesHired } from './utils/post-hire.js';
 import { gradeTicket, ticketFeedback } from './utils/ticket-grade.js';
 import { isStateGraded, gradeStateChallenge, runStateAttempt } from './utils/state-grade.js';
 import { TICKETS } from './data/tickets.js';
@@ -89,6 +94,7 @@ import { bootTiming } from './utils/boot-timing.js';
 import { armWebVitals, isInternalUser } from './utils/web-vitals-report.js';
 import { starterHintFor, starterSqlFromHint } from './utils/starter-query.js';
 import { RUNNABLE_STARTER_KEY, RUNNABLE_STARTER_TEST_ID, isDesktopScreen, isEmptyEditorOpen, normalizeRunnableStarterRecord, runnableStarterDecision, runnableStarterText, isUntouchedStarter } from './utils/runnable-starter.js';
+import { FIRST_RUN_BANNER_RUN_KEY, FIRST_RUN_BANNER_RUN_TEST_ID, FIRST_RUN_BANNER_RUN_LABEL, firstRunBannerRunDecision, isPrefilledFirstOpen, normalizeFirstRunBannerRunRecord, showBannerRun } from './utils/first-run-banner-run.js';
 import { dueRetrievals, pickRetrievalChallenge, recordRetrieval, dailyQuota, MAX_DUE_SHOWN } from './utils/spaced-retrieval.js';
 import { computeRecap, shouldShowRecap } from './utils/session-recap.js';
 import { getAnonId } from './utils/anon-id.js';
@@ -113,8 +119,9 @@ import { OUTCOME_ASK_KEY, canShowLeastReady, leastReadyExtra, outcomeAskTrigger,
 import { t as i18n_t, getCurrentLang, setLang as i18n_setLang, subscribeLang, SUPPORTED_LANGS, localizeChallenge, localizeInterview, localizeQuestion } from './utils/i18n.js';
 import { buildWeeklyReport, detectMilestones, getIsoWeekStart, formatDate as formatWeekDate, entryTs as weekEntryTs } from './utils/weekly-report.js';
 import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory } from './utils/mock-interview.js';
-import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress } from './utils/case-round.js';
+import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress, resumableProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
+import { FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS, followUpsLoader, openFollowUpWhenLoaded } from './utils/challenge-follow-ups.js';
 import { CHALLENGE_LEFT_EVENT, startOpen, noteTyped, noteFlag, leaveHowForView, shouldSendLeft, markSent, challengeLeftPayload } from './utils/challenge-left.js';
 
 // 2026-09-12 (founder's cleanup item 12): the sector deep-link parameter is
@@ -1381,6 +1388,28 @@ const FOUNDATIONS_ROADMAP_LESSONS = {
     ],
   },
 };
+
+// The follow-ups bundle (public/follow-ups.js), injected on demand — only
+// after a correct Submit on an anchor challenge with `challengeFollowUps` on.
+// One load in flight, one retry after 2 s, then given up for the page
+// (src/utils/challenge-follow-ups.js followUpsLoader).
+const loadFollowUps = followUpsLoader();
+// The trial start card's bundle (public/trial-start.js, `trialStartCard`):
+// the same loader — one in flight, one retry after 2 s, 10 s timeout.
+const loadTrialStart = followUpsLoader({ src: '/trial-start.js', name: 'SQLQuestTrialStart' });
+// The admin panel's bundle (public/admin-panel.js, src/admin-panel/entry.jsx):
+// injected the first time the panel opens (`?admin=true`, Ctrl+Shift+A), never
+// for anyone else — the same loader, one retry after 2 s, 10 s timeout.
+const loadAdminPanel = followUpsLoader({ src: '/admin-panel.js', name: 'SQLQuestAdminPanel' });
+// Interview concepts (public/concept-set.js, src/concept-set/entry.jsx):
+// injected the first time the Interview tab opens — the same loader.
+const loadConceptSet = followUpsLoader({ src: '/concept-set.js', name: 'SQLQuestConceptSet' });
+// The phone practice loop (public/phone-loop.js, src/phone-loop/entry.jsx,
+// flag `phoneQuickLoop`): injected only when phoneLoopSurface says a phone
+// shows its card — the same loader.
+const loadPhoneLoop = followUpsLoader({ src: PHONE_LOOP_SRC, name: PHONE_LOOP_GLOBAL });
+// LinkedIn profile fit review (public/profile-review.js; flag profileFitReview, dark).
+const loadProfileReview = followUpsLoader({ src: PROFILE_REVIEW_SRC, name: PROFILE_REVIEW_GLOBAL });
 
 const getFoundationPracticeExercises = (lessonId) => FOUNDATION_PRACTICE_BY_LESSON[String(lessonId)] || [];
 
@@ -3345,6 +3374,10 @@ const levels = window.gameLevels || [{ name: 'Novice', minXP: 0 }];
 const achievements = window.gameAchievements || [];
 const dailyChallenges = window.dailyChallengesData || [];
 const mockInterviews = window.mockInterviewsData || [];
+// A mock's own line in the current language (`pinSub`, `formatLine`): a
+// practice screen (Stripe's) says what it is instead of the sourced-format
+// copy. The words live with the mock in data.js (2026-12-04).
+const mockLine = (m, k) => m && (m[k + '_' + getCurrentLang()] || m[k]);
 
 // ============ STATIC TOPIC EXPLANATIONS ============
 // Pre-written explanations for SQL concepts - shown instantly without AI call
@@ -4769,6 +4802,9 @@ const FEEDBACK_TOPICS = [
   // the review card's "send a private note instead" path can preset a topic
   // and get its own placeholder question. Set via the `initialTopic` prop.
   { id: 'review', label: 'topicOther', placeholder: 'placeholderReview', hidden: true },
+  // `tutoring` is hidden the same way: preset only by the 1:1 session door
+  // (src/utils/tutoring-door.js) while no booking page is configured.
+  { id: 'tutoring', label: 'topicOther', placeholder: 'placeholderTutoring', hidden: true },
 ];
 
 /**
@@ -5206,7 +5242,7 @@ function ReviewAskCard({ solves, platform, onShown, onReview, onPrivateNote, onC
  * score/XP value — the one place DESIGN.md permits it on this card.
  */
 function InterviewPrepCard({
-  targets, target, dateValue, readiness, plan, minEvidenceSolves, minTagged, mockMinutes,
+  targets, target, dateValue, readiness, plan, minEvidenceSolves, minTagged, mockMinutes, formatLine,
   onTargetChange, onDateChange, onClear, onOpenItem, onShown,
 }) {
   // One impression event per mount, like ReviewAskCard: if this is on screen
@@ -5356,7 +5392,7 @@ function InterviewPrepCard({
                 {i18n_t('interviewPrep', 'whatItIs', { company, n: readiness.parts.coverage.total })}
               </p>
               <p className="text-[11px] mt-1" style={{ color: '#8A8E99' }}>
-                {i18n_t('interviewPrep', 'notAffiliated', { company })}
+                {formatLine || i18n_t('interviewPrep', 'notAffiliated', { company })}
               </p>
               <div className="mt-3">
                 <Part
@@ -6253,19 +6289,19 @@ function SQLQuest() {
   const [changePasswordSuccess, setChangePasswordSuccess] = useState('');
   
   // Admin state
+  // The panel carries no password (2026-12-09): every tool in it reads and
+  // writes this browser's localStorage only, so a client-side password
+  // guarded nothing and shipped in public/app.js for anyone to read. The one
+  // server read (Referrals) keeps its own server-checked secret.
+  // tests/admin-no-client-password.test.js pins both.
   const [showAdminPanel, setShowAdminPanel] = useState(false);
-  const [adminPassword, setAdminPassword] = useState('');
-  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
   const [allUsers, setAllUsers] = useState([]);
   const [adminError, setAdminError] = useState('');
-  const [selectedUserForReset, setSelectedUserForReset] = useState(null);
-  const [newPasswordForReset, setNewPasswordForReset] = useState('');
   const [adminTab, setAdminTab] = useState('users'); // 'users' | 'challenges' | 'referrals'
 
-  // Referrals (affiliate dashboard) state. The password here is SEPARATE
-  // from adminPassword above — it gates the referrals-summary edge function
-  // (REFERRALS_ADMIN_PASSWORD secret) so dashboard reads aren't shielded
-  // only by the in-app 'adminadmin' constant.
+  // Referrals (affiliate dashboard) state. The password here gates the
+  // referrals-summary edge function (REFERRALS_ADMIN_PASSWORD secret, checked
+  // server-side); it is typed by the founder and never stored.
   const [referralsPassword, setReferralsPassword] = useState('');
   const [referralsAuthed, setReferralsAuthed] = useState(false);
   const [referralsLoading, setReferralsLoading] = useState(false);
@@ -6288,8 +6324,6 @@ function SQLQuest() {
     core: { title: '', description: '', dataset: 'titanic', hint: '', solution: '', concept: '' },
     insight: { type: 'mcq', question: '', options: ['', '', '', ''], correct: 0, explanation: '' }
   });
-  // Admin password (change this to your desired admin password)
-  const ADMIN_PASSWORD = 'adminadmin';
   
   const [showApiKeyModal, setShowApiKeyModal] = useState(false);
   const [aiDailyUsage, setAiDailyUsage] = useState(() => {
@@ -6338,6 +6372,9 @@ function SQLQuest() {
     } catch (_) { return emptyErrorStore(); }
   });
   const lastErrorPatternsRef = useRef([]);
+  // One grading per Submit: a double tap wrote two attempt rows (src/utils/submit-gate.js).
+  const submitGateRef = useRef(null);
+  if (!submitGateRef.current) submitGateRef.current = createSubmitGate();
   // Debug items (debugQuestions): spots correct ÷ attempted, fixes solved ÷
   // attempted — src/utils/debug-questions.js. Never a gate, never a radar axis.
   const [debugStats, setDebugStats] = useState(() => {
@@ -7119,6 +7156,10 @@ function SQLQuest() {
   });
   const setUserIntent = (goal, source) => {
     const rec = { goal, source, at: new Date().toISOString() };
+    // 'hired' carries the goal it replaced, so "Back to interview prep"
+    // restores it on any device (2026-12-06; hiredRecordPrev in post-hire.js).
+    const prevGoal = hiredRecordPrev(goal, intentRecord?.goal, getUserIntent());
+    if (prevGoal) rec.prev = prevGoal;
     setIntentRecord(rec);
     try {
       localStorage.setItem('sqlquest_intent_asked', '1');
@@ -7294,8 +7335,9 @@ function SQLQuest() {
       userData: d,
       region: priceRegion,
       indiaPayNow: window.FF?.feature?.('indiaPayNow') === true,
+      promo: activePromoCode,
     });
-  }, [currentUser, showProModal, priceRegion]);
+  }, [currentUser, showProModal, priceRegion, activePromoCode]);
   // The Pro modal's order (2026-10-08, PLAN item 2): plans first or today's
   // order, half of browsers by aid when `modalPlansFirst` is on.
   // src/utils/modal-layout.js; guards tests/modal-layout.test.js.
@@ -7333,7 +7375,7 @@ function SQLQuest() {
     // Server-created session (checkoutSessions) or the Payment Link. A
     // fallback re-enters with linkFallback and does not count a second click.
     const sessionsOn = !opts.linkFallback && window.FF?.feature?.('checkoutSessions') === true;
-    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true });
+    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true, promo: activePromoCode });
     if (!opts.linkFallback) {
       trackActivationEvent('pro_checkout_clicked', { plan, email: email || null, modalReason: proModalReasonLabel(proModalReason), patternSlug: proModalReason?.patternSlug || null, linkSrc: proModalReason?.linkSrc || null, priceRegion, via: sessionsOn ? 'session' : 'link', trial });
     }
@@ -7550,6 +7592,16 @@ function SQLQuest() {
     } catch (_) {}
   };
 
+  // The current render's trackActivationEvent, for listeners and timers that
+  // outlive the render that registered them. A listener added once (deps [])
+  // and calling trackActivationEvent directly keeps the FIRST render's
+  // closure, where currentUser is still null: every save_refused /
+  // save_recovered row from 2026-09-22 to 2026-12-06 was written as username
+  // 'guest' with solvedCount 0, though each came from a registered account
+  // (A3 2026-12-06). Call through the ref.
+  const trackActivationEventRef = useRef(null);
+  trackActivationEventRef.current = trackActivationEvent;
+
   // A save the server refused as a regression (2026-09-22) — see _flushCloudSave
   // and migration 20260922160000. One event per session is enough to count it.
   const saveRefusedSentRef = useRef(false);
@@ -7570,7 +7622,7 @@ function SQLQuest() {
       const m = String(detail.message || '').match(/solved (\d+) -> (\d+), xp ([\d.]+) -> ([\d.]+)/);
       if (!saveRefusedSentRef.current) {
         saveRefusedSentRef.current = true;
-        trackActivationEvent('save_refused', m
+        trackActivationEventRef.current('save_refused', m
           ? { oldSolved: +m[1], newSolved: +m[2], oldXp: +m[3], newXp: +m[4] }
           : {});
       }
@@ -7587,10 +7639,10 @@ function SQLQuest() {
           const res = await _flushCloudSave(username, merged);
           if (!res || !res.ok) throw (res && res.error) || new Error('merged save failed');
           try { localStorage.setItem(`sqlquest_user_${username}`, JSON.stringify(merged)); } catch (_) {}
-          trackActivationEvent('save_recovered', { newSolves: summary.newSolves, newAttempts: summary.newAttempts, cloudSolves: (cloud.solvedChallenges || []).length });
+          trackActivationEventRef.current('save_recovered', { newSolves: summary.newSolves, newAttempts: summary.newAttempts, cloudSolves: (cloud.solvedChallenges || []).length });
           await loadUserSession(username, isGuestRow ? { localOnly: true } : {});
         } catch (err) {
-          trackActivationEvent('save_recovery_failed', { message: String((err && err.message) || err).slice(0, 120) });
+          trackActivationEventRef.current('save_recovery_failed', { message: String((err && err.message) || err).slice(0, 120) });
         }
       })();
     };
@@ -8093,9 +8145,8 @@ function SQLQuest() {
   // moment and write one web_vital per metric for this document. Bots (hard
   // or soft signal), localhost and internal accounts load nothing. The ref
   // keeps a report that lands minutes later (LCP/CLS wait for a page hide)
-  // on the current trackActivationEvent, not the first render's closure.
-  const trackActivationEventRef = useRef(null);
-  trackActivationEventRef.current = trackActivationEvent;
+  // on the current trackActivationEvent, not the first render's closure
+  // (trackActivationEventRef, declared above the save-refused listener).
   useEffect(() => {
     if (isSessionLoading) return;
     try {
@@ -8297,6 +8348,10 @@ function SQLQuest() {
   const [warmUpQuestion, setWarmUpQuestion] = useState(null);
   const [warmUpAnswer, setWarmUpAnswer] = useState(null);
   const [warmUpCorrect, setWarmUpCorrect] = useState(null);
+  // Interview concepts (2026-12-09): the same modal, opened on the concept
+  // set from the Interview tab instead of today's ten. src/utils/concept-set.js.
+  const [warmUpMode, setWarmUpMode] = useState('daily');
+  const [, setConceptSetTick] = useState(0);
   
   // Explain This Query
   const [explainQuery, setExplainQuery] = useState(null);
@@ -8372,6 +8427,14 @@ function SQLQuest() {
   // the exact text the `starter` arm put in the editor on this open, or null.
   // Declared here, far above the showAuth / dbReady returns.
   const [challengeRunnableStarter, setChallengeRunnableStarter] = useState(null);
+  // `firstRunBannerRun` (desktop A/B, 2026-12-07): this open of #91 offers
+  // "Run this query" on the first-run banner (the `run` arm). Set only by
+  // openChallenge; false for every other open and whenever the flag is off.
+  const [bannerRunOffered, setBannerRunOffered] = useState(false);
+  // The #91 prefill branch of openChallenge marks the open as a candidate
+  // ({ savedQuery }); the effect after firstRunBannerRunOpen decides on the
+  // NEXT render, when the banner's own render condition is current.
+  const [bannerRunCandidate, setBannerRunCandidate] = useState(null);
   // A deep link to a locked Hard swapped for a free Hard preview (2026-11-22,
   // src/utils/paid-wall.js previewSwapMatch): the note above the problem.
   const [deepLinkSwapNote, setDeepLinkSwapNote] = useState(null);
@@ -8408,6 +8471,10 @@ function SQLQuest() {
   // Populated by diagnoseResult() in submitChallenge's failure branch; cleared
   // on challenge open and successful submits. See src/utils/diagnose.js.
   const [challengeDiagnosis, setChallengeDiagnosis] = useState(null);
+  // The interviewer's follow-up after a correct answer (`challengeFollowUps`,
+  // dark): null unless the flag is on — only openFollowUpAfterSolve and the
+  // follow-ups bundle (through followUpCtx, reached only behind the flag) set it.
+  const [followUp, setFollowUp] = useState(null);
   // Collapse state for the wrong-answer diagnostic panel — Murat feedback:
   // the full panel (headline + details + hints + preview table) eats too
   // much vertical space, especially on smaller screens. Click the header
@@ -8646,6 +8713,9 @@ function SQLQuest() {
   // only when the diagnosis kind changed (src/utils/live-nudge.js) — ~100 wrong
   // submits a day against a $10/month tutor budget (2026-10-03).
   const nudgeBudgetRef = useRef({ challengeId: null, sent: 0, lastKind: null });
+  // The UTC day the server's nudge cap answered 429 (live-nudge.js): no more
+  // nudge calls from this tab until that day is over.
+  const nudgeCappedDayRef = useRef(null);
   const requestSmartTutorNudge = async (challenge, userQuery, diagnosis) => {
     // Local telemetry — surfaces in the browser console when the live
     // tutor declines to fire so we can debug "why didn't help reach the
@@ -8657,6 +8727,10 @@ function SQLQuest() {
     }
     if (!diagnosis) {
       console.debug('[live-tutor] no-fire: diagnosis was null', { challengeId: challenge.id, userQueryLen: (userQuery || '').length });
+      return;
+    }
+    if (nudgeCappedToday(nudgeCappedDayRef.current, Date.now())) {
+      console.debug('[live-tutor] no-fire: server day cap reached', { challengeId: challenge.id });
       return;
     }
     const budget = nudgeAllowed(nudgeBudgetRef.current, challenge.id, diagnosis.kind);
@@ -8731,6 +8805,7 @@ function SQLQuest() {
         }),
       });
       if (!response.ok) {
+        if (response.status === 429) nudgeCappedDayRef.current = utcDay(Date.now());
         trackActivationEvent('tutor_nudge_failed', { challengeId: challenge.id, status: response.status });
         return;
       }
@@ -10224,180 +10299,8 @@ function SQLQuest() {
     playSound('success');
   };
 
-  // === WARM UP QUIZ DATA (100 Questions) ===
-  const warmUpQuestions = [
-    // === SELECT Basics (w1-w10) ===
-    { id: 'w1', q: "You need only name and email from users. Which is best practice?", options: ["SELECT *", "SELECT name, email", "SELECT ALL", "GET name, email"], correct: 1, topic: 'SELECT Basics', explain: "SELECT * fetches unnecessary data and is slower. Always specify needed columns." },
-    { id: 'w7', q: "SELECT DISTINCT city, country - what makes a row unique?", options: ["City only", "Country only", "City + Country combo", "Either one"], correct: 2, topic: 'SELECT Basics', explain: "DISTINCT considers the combination of ALL listed columns for uniqueness." },
-    { id: 'w17', q: "Which is correct to alias a column?", options: ["SELECT name CALLED n", "SELECT name AS n", "SELECT name ALIAS n", "SELECT name = n"], correct: 1, topic: 'SELECT Basics', explain: "AS is the standard SQL keyword for aliasing. Some databases allow just space (name n)." },
-    { id: 'w18', q: "You have 2 queries returning same columns. How do you combine results?", options: ["JOIN them", "Use UNION", "Use MERGE", "Not possible"], correct: 1, topic: 'SELECT Basics', explain: "UNION stacks results vertically. JOIN combines horizontally based on matching columns." },
-    { id: 'w35', q: "What is the correct order of SQL clauses?", options: ["SELECT FROM WHERE GROUP HAVING ORDER", "FROM SELECT WHERE GROUP ORDER HAVING", "SELECT WHERE FROM GROUP ORDER HAVING", "FROM WHERE SELECT ORDER GROUP HAVING"], correct: 0, topic: 'SELECT Basics', explain: "Remember: SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT" },
-    { id: 'w36', q: "Why might SELECT * be problematic in production?", options: ["It's slower", "Breaks if columns change", "Uses more memory", "All of these"], correct: 3, topic: 'SELECT Basics', explain: "SELECT * is fragile, inefficient, and can expose sensitive columns unexpectedly." },
-    { id: 'w37', q: "Which is NOT valid column alias syntax?", options: ["col AS alias", "col alias", "col = alias", "alias: col"], correct: 3, topic: 'SELECT Basics', explain: "The colon syntax is not valid SQL. AS is standard, space works in most DBs." },
-    { id: 'w38', q: "Query A returns: 1,2,2. Query B returns: 2,3. What does A UNION ALL B return?", options: ["1,2,3", "1,2,2,2,3", "1,2,2,3", "Error"], correct: 1, topic: 'SELECT Basics', explain: "UNION ALL keeps ALL rows including duplicates. UNION would return 1,2,3." },
-    { id: 'w39', q: "SELECT * FROM a, b - what does this produce?", options: ["Error", "Cartesian product (cross join)", "Inner join", "Union"], correct: 1, topic: 'SELECT Basics', explain: "Comma syntax without WHERE creates a cross join - every row in a paired with every row in b." },
-    { id: 'w40', q: "What does SELECT 1 + '2' return in most databases?", options: ["'12' (string)", "3 (number)", "Error", "NULL"], correct: 1, topic: 'SELECT Basics', explain: "Most databases implicitly convert '2' to number 2, then add. Some may concatenate to '12'." },
-    
-    // === Filter & Sort (w11-w20) ===
-    { id: 'w2', q: "You want sales over $100, grouped by region, but only regions with 5+ orders. Where goes the $100 filter?", options: ["HAVING", "WHERE", "Both work", "ORDER BY"], correct: 1, topic: 'Filter & Sort', explain: "WHERE filters individual rows BEFORE grouping. HAVING filters groups AFTER." },
-    { id: 'w6', q: "What does ORDER BY do?", options: ["Filters rows", "Groups rows", "Sorts results", "Limits output"], correct: 2, topic: 'Filter & Sort', explain: "ORDER BY sorts the final result set. It runs after SELECT." },
-    { id: 'w10', q: "What does LIMIT 5 OFFSET 10 return?", options: ["First 5 rows", "Rows 6-10", "Rows 11-15", "Last 5 rows"], correct: 2, topic: 'Filter & Sort', explain: "OFFSET 10 skips first 10 rows, then LIMIT 5 returns next 5 (rows 11-15)." },
-    { id: 'w11', q: "Why does WHERE status = NULL return no rows even when NULLs exist?", options: ["Syntax error", "NULL can't be compared with =", "Need quotes", "Works fine"], correct: 1, topic: 'Filter & Sort', explain: "NULL represents unknown. Unknown = Unknown is unknown, not TRUE. Use IS NULL instead." },
-    { id: 'w30', q: "What does BETWEEN 10 AND 20 include?", options: ["10 and 20 (inclusive)", "Only 11-19", "10 but not 20", "Neither endpoint"], correct: 0, topic: 'Filter & Sort', explain: "BETWEEN is inclusive on both ends. It's equivalent to >= 10 AND <= 20." },
-    { id: 'w31', q: "Column has: 'A', 'B', NULL. What does WHERE col IN ('A','B') return?", options: ["A, B, NULL", "A, B only", "All rows", "No rows"], correct: 1, topic: 'Filter & Sort', explain: "IN doesn't match NULL because NULL comparisons are unknown. Use OR col IS NULL." },
-    { id: 'w41', q: "ORDER BY price DESC, name ASC - how does this sort?", options: ["By price only", "Price high→low, then name A→Z for ties", "Name first, then price", "Error - can't mix"], correct: 1, topic: 'Filter & Sort', explain: "First sorts by price descending. When prices tie, sorts alphabetically by name." },
-    { id: 'w42', q: "ORDER BY 1, 2 - what do the numbers mean?", options: ["Sort ascending", "Column positions in SELECT", "Limit rows", "Error"], correct: 1, topic: 'Filter & Sort', explain: "Numbers refer to SELECT column positions. ORDER BY 1 sorts by first selected column." },
-    { id: 'w43', q: "What's wrong with: SELECT * FROM users ORDER BY random() LIMIT 1?", options: ["Nothing, gets random row", "Slow on large tables", "Syntax error", "Returns NULL"], correct: 1, topic: 'Filter & Sort', explain: "This works but sorts entire table randomly first - very inefficient. Better methods exist." },
-    { id: 'w44', q: "LIKE 'abc%' vs LIKE '%abc' - which can use an index?", options: ["First one", "Second one", "Both", "Neither"], correct: 0, topic: 'Filter & Sort', explain: "Leading wildcard (%abc) prevents index use because it can't seek to a starting point." },
-    
-    // === GROUP BY (w21-w30) ===
-    { id: 'w3', q: "Sales by region, but only show regions totaling > $1M. Which clause?", options: ["WHERE total > 1000000", "HAVING SUM(amount) > 1000000", "LIMIT BY total", "GROUP BY > 1000000"], correct: 1, topic: 'GROUP BY', explain: "HAVING filters AFTER aggregation. WHERE runs before GROUP BY so can't see totals yet." },
-    { id: 'w8', q: "GROUP BY department - what happens to individual employee rows?", options: ["Deleted", "Collapsed into one row per department", "Sorted", "Nothing"], correct: 1, topic: 'GROUP BY', explain: "All rows with same department become ONE row. You can only show department or aggregates." },
-    { id: 'w13', q: "Which clause is used with aggregate functions to filter groups?", options: ["WHERE", "HAVING", "GROUP BY", "ORDER BY"], correct: 1, topic: 'GROUP BY', explain: "HAVING works on groups, WHERE works on rows. Common interview question!" },
-    { id: 'w19', q: "Filter before grouping: WHERE. Filter after grouping:", options: ["MORE WHERE", "HAVING", "AFTER", "GROUP FILTER"], correct: 1, topic: 'GROUP BY', explain: "WHERE → rows, HAVING → groups. This is fundamental to GROUP BY queries." },
-    { id: 'w45', q: "Can you use WHERE and HAVING in the same query?", options: ["No, pick one", "Yes, WHERE first then HAVING", "Depends on database", "Only with subquery"], correct: 1, topic: 'GROUP BY', explain: "Yes! WHERE filters rows first, remaining rows are grouped, then HAVING filters groups." },
-    { id: 'w46', q: "SELECT name, COUNT(*) FROM users GROUP BY department - what happens?", options: ["Works fine", "Error - name not in GROUP BY", "Returns NULL for name", "Returns first name"], correct: 1, topic: 'GROUP BY', explain: "Most databases error because 'name' isn't grouped or aggregated. MySQL may pick arbitrary value." },
-    { id: 'w47', q: "Query: WHERE price > 10 GROUP BY category HAVING COUNT(*) > 5. What runs first?", options: ["HAVING", "GROUP BY", "WHERE", "All at once"], correct: 2, topic: 'GROUP BY', explain: "Order: FROM → WHERE (filter rows) → GROUP BY (aggregate) → HAVING (filter groups)." },
-    { id: 'w48', q: "GROUP BY country, city - what defines each group?", options: ["Country only", "City only", "Unique country+city combination", "Either one"], correct: 2, topic: 'GROUP BY', explain: "Each unique combination of country AND city forms a separate group." },
-    { id: 'w49', q: "SELECT city, COUNT(*) FROM users GROUP BY 1 - what is '1'?", options: ["Error", "First column in SELECT (city)", "Column named '1'", "Row number"], correct: 1, topic: 'GROUP BY', explain: "GROUP BY 1 refers to the first column in SELECT list. Useful but can be confusing." },
-    { id: 'w50', q: "SELECT dept AS d, COUNT(*) FROM emp GROUP BY d - does this work?", options: ["Yes in all databases", "Error in most databases", "Depends on database", "Only with HAVING"], correct: 2, topic: 'GROUP BY', explain: "MySQL/Postgres allow aliases in GROUP BY. SQL Server/Oracle don't. Know your database!" },
-    
-    // === Aggregation (w31-w40) ===
-    { id: 'w4', q: "Table has 100 rows. 20 have NULL in 'email'. What's COUNT(*) vs COUNT(email)?", options: ["100 and 100", "100 and 80", "80 and 80", "100 and 20"], correct: 1, topic: 'Aggregation', explain: "COUNT(*) counts all rows. COUNT(column) counts non-NULL values only." },
-    { id: 'w9', q: "Find highest salary but ignore NULL values. Which function?", options: ["TOP(salary)", "HIGHEST(salary)", "MAX(salary)", "UPPER(salary)"], correct: 2, topic: 'Aggregation', explain: "MAX() returns the highest value and automatically ignores NULLs." },
-    { id: 'w21', q: "Column has: 10, 20, NULL, 30. What's AVG()?", options: ["15 (divides by 4)", "20 (divides by 3)", "NULL", "Error"], correct: 1, topic: 'Aggregation', explain: "AVG() ignores NULL! It's (10+20+30)/3 = 20, not (10+20+0+30)/4 = 15." },
-    { id: 'w27', q: "Values: 10, 20, 30. What's the difference between AVG and SUM/COUNT?", options: ["No difference", "AVG = SUM/COUNT(column)", "AVG rounds down", "AVG includes NULL"], correct: 1, topic: 'Aggregation', explain: "AVG() is equivalent to SUM()/COUNT() for that column. Both ignore NULLs." },
-    { id: 'w34', q: "What does ROUND(3.756, 1) return?", options: ["3.7", "3.8", "4", "3.76"], correct: 1, topic: 'Aggregation', explain: "Rounds to 1 decimal place. 3.756 → 3.8 (rounds up because .056 >= .05)." },
-    { id: 'w51', q: "Column has all NULLs. What's SUM(column)?", options: ["0", "NULL", "Error", "Empty"], correct: 1, topic: 'Aggregation', explain: "SUM of nothing (all NULLs) is NULL, not 0. Use COALESCE(SUM(col), 0) for 0." },
-    { id: 'w52', q: "Column: 'A', 'A', 'B', NULL. What's COUNT(DISTINCT column)?", options: ["4", "3", "2", "1"], correct: 2, topic: 'Aggregation', explain: "COUNT(DISTINCT) counts unique non-NULL values: 'A' and 'B' = 2." },
-    { id: 'w53', q: "Find lowest salary, ignoring NULLs:", options: ["SMALL(salary)", "MIN(salary)", "LEAST(salary)", "BOTTOM(salary)"], correct: 1, topic: 'Aggregation', explain: "MIN() returns minimum value, automatically ignoring NULLs." },
-    { id: 'w54', q: "Why does AVG(col) sometimes give unexpected results with integers?", options: ["Bug", "Integer division truncates", "NULLs", "No reason"], correct: 1, topic: 'Aggregation', explain: "In some databases, AVG of integers returns integer (truncated). Cast to decimal first." },
-    { id: 'w55', q: "Can you nest aggregates: SELECT SUM(AVG(salary)) FROM employees?", options: ["Yes", "No, need subquery", "Only with GROUP BY", "Error always"], correct: 1, topic: 'Aggregation', explain: "You can't nest aggregates directly. Use subquery: SELECT SUM(avg_sal) FROM (SELECT AVG(salary) avg_sal...)" },
-    
-    // === JOIN Tables (w41-w50) ===
-    { id: 'w5', q: "Users table has 100 rows, Orders has 50. INNER JOIN on user_id matches 40. How many rows returned?", options: ["150", "100", "50", "40 or more"], correct: 3, topic: 'JOIN Tables', explain: "INNER JOIN returns only matches. Could be exactly 40 or more if users have multiple orders." },
-    { id: 'w12', q: "LEFT JOIN users to orders. User 'Bob' has no orders. What happens?", options: ["Bob excluded", "Bob appears with NULLs for order columns", "Error", "Bob duplicated"], correct: 1, topic: 'JOIN Tables', explain: "LEFT JOIN keeps ALL left rows. Non-matching right columns become NULL." },
-    { id: 'w26', q: "Why use table aliases like 'SELECT u.name FROM users u'?", options: ["Required by SQL", "Shorter to type, clearer", "Runs faster", "Prevents errors"], correct: 1, topic: 'JOIN Tables', explain: "Aliases are optional but make queries readable, especially with multiple tables." },
-    { id: 'w33', q: "You need ALL users and ALL orders, matched where possible. Which JOIN?", options: ["INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL OUTER JOIN"], correct: 3, topic: 'JOIN Tables', explain: "FULL OUTER JOIN returns all rows from both tables, with NULLs where no match." },
-    { id: 'w56', q: "Table A has 3 rows, Table B has 4 rows. CROSS JOIN returns how many?", options: ["7", "12", "4", "3"], correct: 1, topic: 'JOIN Tables', explain: "CROSS JOIN = Cartesian product. Every row paired with every row: 3 × 4 = 12 rows." },
-    { id: 'w57', q: "Find employees earning more than their manager. What type of join?", options: ["INNER JOIN", "Self-join", "OUTER JOIN", "CROSS JOIN"], correct: 1, topic: 'JOIN Tables', explain: "Self-join: JOIN employees e1 ON employees e2 WHERE e1.manager_id = e2.id AND e1.salary > e2.salary" },
-    { id: 'w58', q: "NATURAL JOIN - why is it dangerous in production?", options: ["Slow", "Joins on ALL matching column names automatically", "Syntax error", "Deprecated"], correct: 1, topic: 'JOIN Tables', explain: "NATURAL JOIN auto-matches column names. Adding a column could silently change behavior!" },
-    { id: 'w59', q: "Can you JOIN more than 2 tables?", options: ["No, max 2", "Yes, no limit", "Up to 5", "Depends on database"], correct: 1, topic: 'JOIN Tables', explain: "No limit! SELECT * FROM a JOIN b ON... JOIN c ON... JOIN d ON... is valid." },
-    { id: 'w60', q: "LEFT JOIN users u ON orders o ... WHERE o.status = 'active' - what's wrong?", options: ["Nothing", "WHERE cancels LEFT JOIN effect", "Syntax error", "Need INNER JOIN"], correct: 1, topic: 'JOIN Tables', explain: "WHERE on right table filters out NULLs, making it act like INNER JOIN. Use AND in ON instead." },
-    { id: 'w61', q: "SELECT * FROM a RIGHT JOIN b equals SELECT * FROM b ___ a", options: ["RIGHT JOIN", "LEFT JOIN", "INNER JOIN", "CROSS JOIN"], correct: 1, topic: 'JOIN Tables', explain: "RIGHT JOIN a,b = LEFT JOIN b,a. Just swap table order and join type." },
-    
-    // === Subqueries (w51-w60) ===
-    { id: 'w15', q: "Find employees earning above average. Which approach?", options: ["WHERE salary > AVG(salary)", "WHERE salary > (SELECT AVG(salary) FROM emp)", "HAVING salary > AVG", "ORDER BY AVG"], correct: 1, topic: 'Subqueries', explain: "Can't use aggregate in WHERE directly. Subquery calculates average first, then outer query filters." },
-    { id: 'w32', q: "Find customers with at least one order. EXISTS vs IN?", options: ["EXISTS is usually faster", "IN is always faster", "Same performance", "EXISTS doesn't work"], correct: 0, topic: 'Subqueries', explain: "EXISTS stops at first match. IN must complete subquery. EXISTS often faster for large datasets." },
-    { id: 'w62', q: "Where can subqueries appear?", options: ["Only in WHERE", "Only in SELECT", "In SELECT, FROM, WHERE, HAVING", "Only in FROM"], correct: 2, topic: 'Subqueries', explain: "Subqueries work in SELECT (scalar), FROM (derived table), WHERE, HAVING, and even JOIN." },
-    { id: 'w63', q: "SELECT * FROM emp e WHERE salary > (SELECT AVG(salary) FROM emp WHERE dept=e.dept). What type?", options: ["Simple subquery", "Correlated subquery", "Derived table", "CTE"], correct: 1, topic: 'Subqueries', explain: "Correlated: subquery references outer query (e.dept). Runs once per outer row - can be slow!" },
-    { id: 'w64', q: "Find customers with NO orders. Which is correct?", options: ["WHERE NOT EXISTS (SELECT 1 FROM orders WHERE...)", "WHERE orders = NULL", "WHERE COUNT(orders) = 0", "NOT HAVING orders"], correct: 0, topic: 'Subqueries', explain: "NOT EXISTS returns true when subquery finds no matching rows. Very useful pattern!" },
-    { id: 'w65', q: "Can a subquery in FROM return multiple columns?", options: ["No, only one", "Yes, it's a derived table", "Only with alias", "Error"], correct: 1, topic: 'Subqueries', explain: "FROM subquery creates a derived table - can have any columns. Must have alias." },
-    { id: 'w66', q: "WHERE id IN (SELECT id FROM other WHERE ...) - what if subquery returns NULL?", options: ["Works fine", "No rows match NULL", "Error", "All rows match"], correct: 1, topic: 'Subqueries', explain: "IN never matches NULL because NULL comparisons are unknown. Filter NULLs in subquery." },
-    { id: 'w67', q: "JOIN vs subquery - which is faster?", options: ["Always JOIN", "Always subquery", "Depends - check query plan", "No difference"], correct: 2, topic: 'Subqueries', explain: "Modern optimizers often produce same plan. Always EXPLAIN to know for sure!" },
-    { id: 'w68', q: "SELECT (SELECT MAX(price) FROM products) as max_price - what is this?", options: ["Correlated subquery", "Scalar subquery", "Derived table", "Error"], correct: 1, topic: 'Subqueries', explain: "Scalar subquery returns exactly one value. Can be used anywhere a value is expected." },
-    { id: 'w69', q: "Can you use ORDER BY in a subquery?", options: ["No, never", "Yes, always", "Only with LIMIT/TOP", "Only in FROM"], correct: 2, topic: 'Subqueries', explain: "ORDER BY in subquery is only meaningful with LIMIT (to get top N). Otherwise optimizer ignores it." },
-    
-    // === Window Functions (w61-w70) ===
-    { id: 'w20', q: "Rank employees by salary. Two earn $50k. What's ROW_NUMBER()?", options: ["Both get 1", "1 and 2 (arbitrary)", "Both get 1, next gets 2", "Error"], correct: 1, topic: 'Window Functions', explain: "ROW_NUMBER always gives unique sequential numbers. Ties get arbitrary different numbers." },
-    { id: 'w23', q: "RANK() vs ROW_NUMBER() with ties: scores 100,100,90. RANK gives:", options: ["1,2,3", "1,1,3", "1,1,2", "1,2,2"], correct: 1, topic: 'Window Functions', explain: "RANK gives same rank to ties (1,1) then SKIPS to 3. DENSE_RANK would give 1,1,2." },
-    { id: 'w28', q: "SUM(sales) OVER (PARTITION BY region) - what does PARTITION BY do?", options: ["Filters regions", "Restarts sum for each region", "Orders by region", "Groups like GROUP BY"], correct: 1, topic: 'Window Functions', explain: "PARTITION BY divides rows into groups. Each group gets its own calculation, but rows aren't collapsed." },
-    { id: 'w70', q: "Scores: 100,100,90. RANK: 1,1,3. DENSE_RANK:", options: ["1,1,3", "1,1,2", "1,2,3", "1,2,2"], correct: 1, topic: 'Window Functions', explain: "DENSE_RANK has no gaps. After ties (1,1), next value is 2, not 3." },
-    { id: 'w71', q: "Calculate each sale vs previous sale. Which function?", options: ["PREV()", "LAG()", "BEFORE()", "LAST()"], correct: 1, topic: 'Window Functions', explain: "LAG(column) accesses previous row's value in the window. Great for comparisons!" },
-    { id: 'w72', q: "Show next month's target alongside current. Which function?", options: ["LAG()", "LEAD()", "NEXT()", "FUTURE()"], correct: 1, topic: 'Window Functions', explain: "LEAD(column) looks ahead to next row. LAG looks back, LEAD looks forward." },
-    { id: 'w73', q: "SUM(sales) OVER (ORDER BY date) - what type of sum?", options: ["Total sum", "Running cumulative sum", "Daily sum", "Error"], correct: 1, topic: 'Window Functions', explain: "ORDER BY without PARTITION creates running total. Each row shows sum up to that point." },
-    { id: 'w74', q: "Window function vs GROUP BY: rows are...", options: ["Collapsed in both", "Kept in window, collapsed in GROUP BY", "Same result", "Collapsed in window"], correct: 1, topic: 'Window Functions', explain: "Key difference! GROUP BY collapses rows. Window functions calculate but KEEP all rows." },
-    { id: 'w75', q: "NTILE(4) on 10 rows creates buckets of size:", options: ["4,4,4,4", "3,3,2,2", "2,2,3,3", "Error"], correct: 1, topic: 'Window Functions', explain: "NTILE divides rows as evenly as possible. 10÷4 = 2r2, so two groups get 3, two get 2." },
-    { id: 'w76', q: "WHERE ROW_NUMBER() OVER (...) = 1 - does this work?", options: ["Yes", "No, use subquery/CTE", "Only in HAVING", "Only PostgreSQL"], correct: 1, topic: 'Window Functions', explain: "Window functions run AFTER WHERE. Wrap in subquery or CTE to filter on window result." },
-    
-    // === NULL Handling (w77-w86) - NEW IMPROVED SECTION ===
-    { id: 'w77', q: "CONCAT('Hello', NULL) returns:", options: ["'Hello'", "'HelloNULL'", "NULL", "Error"], correct: 2, topic: 'NULL Handling', explain: "In standard SQL, any operation with NULL returns NULL. Use COALESCE to handle." },
-    { id: 'w78', q: "10 + NULL equals:", options: ["10", "NULL", "0", "Error"], correct: 1, topic: 'NULL Handling', explain: "NULL means unknown. 10 + unknown = unknown (NULL). This is NULL propagation." },
-    { id: 'w79', q: "WHERE name <> 'John' - does this return rows where name IS NULL?", options: ["Yes", "No", "Depends", "Error"], correct: 1, topic: 'NULL Handling', explain: "NULL <> 'John' is UNKNOWN, not TRUE. Only TRUE rows are returned. Add OR name IS NULL." },
-    { id: 'w80', q: "ORDER BY column ASC - where do NULLs appear?", options: ["First", "Last", "Depends on database", "Filtered out"], correct: 2, topic: 'NULL Handling', explain: "PostgreSQL/Oracle: NULLs last (ASC). MySQL/SQL Server: NULLs first. Use NULLS FIRST/LAST to control." },
-    { id: 'w81', q: "COALESCE(NULL, NULL, 'default', 'other') returns:", options: ["NULL", "'default'", "'other'", "Error"], correct: 1, topic: 'NULL Handling', explain: "COALESCE returns FIRST non-NULL value. Checks left to right, returns 'default'." },
-    { id: 'w82', q: "Column: 1, 2, NULL. What's SUM() vs SUM() with COALESCE?", options: ["3 vs 3", "NULL vs 3", "3 vs 6", "Error"], correct: 0, topic: 'NULL Handling', explain: "SUM ignores NULL so both give 3. COALESCE is useful for replacing NULLs BEFORE summing." },
-    { id: 'w83', q: "GROUP BY puts NULL values:", options: ["In separate groups", "In one NULL group together", "Excluded", "Causes error"], correct: 1, topic: 'NULL Handling', explain: "All NULL values group together as one group. Useful to know for data analysis!" },
-    { id: 'w14', q: "LIKE pattern '%sql%' on NULL value returns:", options: ["TRUE", "FALSE", "NULL/UNKNOWN", "Error"], correct: 2, topic: 'NULL Handling', explain: "Any comparison with NULL (including LIKE) returns UNKNOWN, which WHERE treats as FALSE." },
-    { id: 'w97', q: "What is NULL = NULL?", options: ["TRUE", "FALSE", "NULL/UNKNOWN", "Error"], correct: 2, topic: 'NULL Handling', explain: "The #1 SQL gotcha! NULL represents unknown, so unknown=unknown is unknown, not TRUE." },
-    { id: 'w99', q: "To check for NULL, use:", options: ["= NULL", "== NULL", "IS NULL", "EQUALS NULL"], correct: 2, topic: 'NULL Handling', explain: "IS NULL is the only correct way. = NULL returns UNKNOWN, not TRUE, even for NULL values." },
-    
-    // === String Functions (w87-w91) - Consolidated ===
-    { id: 'w25', q: "Extract first 3 chars from 'Database'. Which is correct?", options: ["LEFT('Database',3)", "SUBSTR('Database',1,3)", "Both work", "Neither"], correct: 2, topic: 'String Functions', explain: "LEFT is simpler but not in all DBs. SUBSTR(string, start, length) is more universal." },
-    { id: 'w84', q: "Find users whose name CONTAINS 'son' (case-insensitive):", options: ["LIKE '%son%'", "LOWER(name) LIKE '%son%'", "CONTAINS(name,'son')", "INSTR(name,'son')"], correct: 1, topic: 'String Functions', explain: "LIKE is case-sensitive in most DBs. Lowercase both sides for case-insensitive search." },
-    { id: 'w85', q: "Column has '  data  '. TRIM vs LTRIM vs RTRIM?", options: ["All return 'data'", "TRIM removes both sides, L/R one side", "No difference", "TRIM errors"], correct: 1, topic: 'String Functions', explain: "TRIM removes both ends. LTRIM removes left spaces, RTRIM removes right spaces." },
-    { id: 'w86', q: "What does || do in SQL?", options: ["OR operator", "String concatenation", "Division", "Comparison"], correct: 1, topic: 'String Functions', explain: "|| concatenates strings in standard SQL. Some DBs use CONCAT() or + instead." },
-    { id: 'w29', q: "Clean up 'JOHN DOE' to 'John Doe'. Which approach?", options: ["LOWER()", "UPPER()", "INITCAP() or custom logic", "TRIM()"], correct: 2, topic: 'String Functions', explain: "INITCAP capitalizes first letter of each word. Not in all DBs - may need UPPER+LOWER combo." },
-    
-    // === CASE & Conditionals (w92-w96) ===
-    { id: 'w16', q: "Show 'N/A' for NULL emails. Which function?", options: ["IFNULL(email,'N/A')", "COALESCE(email,'N/A')", "Both work", "NVL(email,'N/A')"], correct: 2, topic: 'CASE & Logic', explain: "COALESCE is standard SQL. IFNULL (MySQL), NVL (Oracle), ISNULL (SQL Server) are alternatives." },
-    { id: 'w22', q: "Convert numeric status (1,2,3) to text ('Low','Med','High'):", options: ["IF statements", "CASE WHEN status=1 THEN 'Low'...", "SWITCH(status)", "DECODE(status)"], correct: 1, topic: 'CASE & Logic', explain: "CASE WHEN is standard SQL for conditional logic. Most versatile option." },
-    { id: 'w88', q: "CASE WHEN x=1 THEN 'A' WHEN x=2 THEN 'B' - what if x=3?", options: ["Error", "Returns NULL", "Returns 'B'", "Returns empty string"], correct: 1, topic: 'CASE & Logic', explain: "Without ELSE, unmatched cases return NULL. Always add ELSE for clarity!" },
-    { id: 'w89', q: "Can CASE be used in ORDER BY?", options: ["No", "Yes", "Only in SELECT", "Only with GROUP BY"], correct: 1, topic: 'CASE & Logic', explain: "CASE works anywhere! ORDER BY CASE WHEN vip=1 THEN 0 ELSE 1 END puts VIPs first." },
-    { id: 'w90', q: "CASE WHEN NULL THEN 'Yes' ELSE 'No' END returns:", options: ["'Yes'", "'No'", "NULL", "Error"], correct: 1, topic: 'CASE & Logic', explain: "WHEN NULL is never TRUE (it's unknown). Use WHEN column IS NULL instead." },
-    
-    // === Advanced & Performance (w97-w100) ===
-    { id: 'w91', q: "WITH cte AS (SELECT...) SELECT * FROM cte - what's the benefit?", options: ["Faster execution", "Readability & reusability", "Creates permanent table", "Required for JOINs"], correct: 1, topic: 'Advanced', explain: "CTEs make complex queries readable. Named subquery you can reference multiple times." },
-    { id: 'w92', q: "Recursive CTE - what's a real use case?", options: ["Faster queries", "Org chart hierarchy", "Better indexes", "Joining tables"], correct: 1, topic: 'Advanced', explain: "Recursive CTEs traverse hierarchies: org charts, folder trees, bill of materials." },
-    { id: 'w93', q: "EXPLAIN SELECT... - why use it?", options: ["Runs query", "Shows estimated execution plan", "Explains syntax", "Documents query"], correct: 1, topic: 'Advanced', explain: "EXPLAIN shows how database will execute query. Essential for optimization!" },
-    { id: 'w94', q: "Index on column 'email'. Which query benefits?", options: ["WHERE email LIKE '%@gmail%'", "WHERE email = 'test@test.com'", "ORDER BY UPPER(email)", "All of them"], correct: 1, topic: 'Advanced', explain: "Only exact match uses index. Leading wildcard and functions on column prevent index use." },
-    { id: 'w95', q: "Query is slow. First debugging step?", options: ["Add more indexes", "EXPLAIN the query", "Rewrite as subquery", "Upgrade server"], correct: 1, topic: 'Advanced', explain: "Always EXPLAIN first! Understand what's slow before trying fixes." },
-    { id: 'w96', q: "CAST('123' AS INTEGER) vs implicit conversion - which is better?", options: ["Implicit is fine", "Explicit CAST is clearer & safer", "Same thing", "Neither works"], correct: 1, topic: 'Advanced', explain: "Explicit CAST documents intent and avoids unexpected conversion behavior." },
-    { id: 'w98', q: "SELECT * FROM big_table LIMIT 10 - is this always fast?", options: ["Yes, only reads 10 rows", "No, depends on ORDER BY", "Always slow", "Depends on indexes"], correct: 1, topic: 'Advanced', explain: "Without ORDER BY, fast (stops after 10). With ORDER BY, must sort ALL rows first!" },
-    { id: 'w24', q: "Get records from last 7 days. Which is more portable?", options: ["DATE_SUB(NOW(), 7)", "CURRENT_DATE - INTERVAL '7 days'", "DATEADD(day,-7,GETDATE())", "Varies by database"], correct: 3, topic: 'Advanced', explain: "Date functions vary wildly! MySQL, PostgreSQL, SQL Server all have different syntax." },
-    { id: 'w87', q: "Transaction: BEGIN, INSERT, error occurs. What happens to INSERT?", options: ["Saved anyway", "Rolled back", "Partially saved", "Depends"], correct: 1, topic: 'Advanced', explain: "Transactions are atomic. Error = ROLLBACK, all changes undone. Crucial for data integrity!" },
-    { id: 'w100', q: "Why avoid SELECT DISTINCT as a 'fix' for duplicate rows?", options: ["It's slow", "Hides the real problem (bad JOIN)", "Doesn't work", "All of above"], correct: 1, topic: 'Advanced', explain: "DISTINCT masks issues. If you're getting duplicates, fix your JOIN logic instead!" },
-
-    // === Date Functions (w101-w105) — dedicated section, sparse in v1 ===
-    { id: 'w101', q: "To get the year from a date column in SQLite, which is correct?", options: ["YEAR(col)", "EXTRACT(YEAR FROM col)", "strftime('%Y', col)", "col.year"], correct: 2, topic: 'Date Functions', explain: "SQLite uses strftime('%Y', col). PostgreSQL uses EXTRACT(YEAR FROM col). MySQL has both YEAR() and EXTRACT(). Know your database's dialect." },
-    { id: 'w102', q: "In SQLite, to count days between two dates as an integer, which works?", options: ["date1 - date2", "DATEDIFF(date1, date2)", "CAST(JULIANDAY(date1) - JULIANDAY(date2) AS INTEGER)", "DATE_SUB(date1, date2)"], correct: 2, topic: 'Date Functions', explain: "SQLite has no DATEDIFF. JULIANDAY returns a day number; subtract and CAST to drop the decimal. MySQL has DATEDIFF(d1, d2); SQL Server has DATEDIFF(part, d1, d2)." },
-    { id: 'w103', q: "Which expression returns the first day of the month for a given date in SQLite?", options: ["date(col, 'start of month')", "MONTH_START(col)", "date_trunc('month', col)", "FIRST_DAY(col)"], correct: 0, topic: 'Date Functions', explain: "SQLite: date(col, 'start of month'). PostgreSQL: date_trunc('month', col). MySQL: DATE_FORMAT(col, '%Y-%m-01'). All solve the same problem differently." },
-    { id: 'w104', q: "Counting age in full years from a birthdate. Which avoids leap-year drift over decades?", options: ["(CURRENT_DATE - birthdate) / 365", "YEAR(CURRENT_DATE) - YEAR(birthdate)", "FLOOR((JULIANDAY('now') - JULIANDAY(birthdate)) / 365.25)", "AGE(birthdate)"], correct: 2, topic: 'Date Functions', explain: "365.25 compensates for leap years (approximately). Dividing by 365 drifts. YEAR-difference ignores month/day. AGE() is Postgres-only." },
-    { id: 'w105', q: "To count orders per calendar month in SQLite, which works?", options: ["GROUP BY MONTH(order_date)", "GROUP BY strftime('%Y-%m', order_date)", "GROUP BY DATE_TRUNC('month', order_date)", "GROUP BY date.month"], correct: 1, topic: 'Date Functions', explain: "SQLite has no MONTH(). strftime('%Y-%m', col) is the standard idiom — groups orders from all years into per-month buckets like '2024-03', '2024-04'." },
-
-    // === String Functions deepening (w106-w108) ===
-    { id: 'w106', q: "REPLACE('a.b.c', '.', '') returns what?", options: ["'a.b.c'", "'ab.c'", "'abc'", "Error"], correct: 2, topic: 'String Functions', explain: "REPLACE replaces EVERY occurrence of the pattern, not just the first. Useful to strip characters. Result: 'abc'." },
-    { id: 'w107', q: "INSTR('hello', 'z') returns what in SQLite?", options: ["-1", "0", "NULL", "Error"], correct: 1, topic: 'String Functions', explain: "INSTR (SQLite, MySQL) returns 0 when the substring is not found. Position-based — don't compare against -1 like in many programming languages." },
-    { id: 'w108', q: "LENGTH(NULL) returns what?", options: ["0", "NULL", "Empty string", "Error"], correct: 1, topic: 'String Functions', explain: "Every function that touches NULL returns NULL (except IS NULL, COALESCE, NULLIF). Wrap in COALESCE(LENGTH(col), 0) if you need 0 for missing values." },
-
-    // === Window Functions advanced (w109-w112) ===
-    { id: 'w109', q: "SUM(sales) OVER (ORDER BY date) — without specifying ROWS/RANGE, what's the default frame?", options: ["ROWS UNBOUNDED PRECEDING TO CURRENT ROW", "RANGE UNBOUNDED PRECEDING TO CURRENT ROW", "ROWS 1 PRECEDING TO CURRENT ROW", "Whole partition"], correct: 1, topic: 'Window Functions', explain: "Default is RANGE UNBOUNDED PRECEDING TO CURRENT ROW. With ties in ORDER BY, RANGE groups tied rows together. Classic bug: rows with the same date get the same running total, not sequential." },
-    { id: 'w110', q: "FIRST_VALUE(price) OVER (PARTITION BY customer ORDER BY date) returns what for each row?", options: ["First price ever for that customer", "Current row's price", "Last price", "NULL"], correct: 0, topic: 'Window Functions', explain: "FIRST_VALUE returns the earliest price in the ordered partition. Gotcha: LAST_VALUE with default frame returns the CURRENT row, not the actual last — needs ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING." },
-    { id: 'w111', q: "Why can't you write COUNT(DISTINCT user_id) OVER (ORDER BY date) in most databases?", options: ["Syntax error only", "DISTINCT isn't supported inside window aggregates in SQLite/MySQL/Postgres", "Window functions can't count", "It works — just slowly"], correct: 1, topic: 'Window Functions', explain: "Most databases forbid DISTINCT inside window aggregates. Classic workaround: ROW_NUMBER per user ordered by date, then SUM(CASE WHEN rn=1 THEN 1 ELSE 0 END) OVER (ORDER BY date)." },
-    { id: 'w112', q: "QUALIFY is a clause that some databases added. What does it do?", options: ["Adds filtering on column type", "Filters rows based on window function results (like WHERE does for raw columns)", "Improves performance", "Limits rows"], correct: 1, topic: 'Window Functions', explain: "Snowflake, BigQuery, Teradata support QUALIFY for filtering on window output without a subquery wrapper. SELECT ... QUALIFY ROW_NUMBER() OVER (...) = 1. Elsewhere: wrap in CTE." },
-
-    // === DML (w113-w115) — completely new topic ===
-    { id: 'w113', q: "To update users.tier based on matching rows in subscriptions, which portable patterns exist?", options: ["UPDATE users u JOIN subscriptions s ON ... SET u.tier = s.tier", "UPDATE users SET tier = (SELECT tier FROM subscriptions WHERE user_id = users.id)", "MERGE INTO users USING subscriptions ...", "All of these work somewhere"], correct: 3, topic: 'DML', explain: "MySQL allows UPDATE...JOIN. Postgres prefers UPDATE...FROM. SQL Server + Oracle use MERGE. Correlated subquery in SET works everywhere but can be slow on large tables." },
-    { id: 'w114', q: "DELETE FROM users; (no WHERE) — what happens?", options: ["Error: WHERE required", "Deletes all rows — no warning", "Deletes one row", "Asks for confirmation"], correct: 1, topic: 'DML', explain: "SQL deletes every row with no warning. No confirmation dialog, no error. Always run DELETEs inside a transaction and SELECT first with the same WHERE to confirm the row count." },
-    { id: 'w115', q: "INSERT INTO archive (id, name) SELECT id, name FROM users WHERE active = 0 — what does this do?", options: ["Copies matching rows to archive", "Moves rows (also removes from users)", "Creates a view", "Error — needs VALUES"], correct: 0, topic: 'DML', explain: "INSERT...SELECT copies rows; it does NOT delete from source. To move, combine INSERT+DELETE inside a single transaction so a crash between them can't lose data." },
-
-    // === Constraints (w116-w118) — new topic ===
-    { id: 'w116', q: "Declaring a column as PRIMARY KEY implies which constraints?", options: ["NOT NULL only", "UNIQUE only", "NOT NULL and UNIQUE", "No other constraints"], correct: 2, topic: 'Constraints', explain: "PRIMARY KEY = NOT NULL + UNIQUE + (usually) an automatic index. A table has at most one PRIMARY KEY (though it can be composite), but can have multiple UNIQUE constraints." },
-    { id: 'w117', q: "orders.user_id has FOREIGN KEY → users.id. You DELETE a user that has orders. What happens by default?", options: ["Deletes the user and their orders", "Deletes the user, orders keep the orphan user_id", "Error: cannot delete referenced user", "Sets orders.user_id to NULL"], correct: 2, topic: 'Constraints', explain: "Default behavior is RESTRICT (or NO ACTION) — the DELETE fails if orphans would be created. Change with ON DELETE CASCADE (also delete orders) or SET NULL (nullify user_id)." },
-    { id: 'w118', q: "A column has a UNIQUE constraint. Can you insert multiple NULL values?", options: ["Yes in most DBs — NULL is not equal to NULL", "No, UNIQUE blocks duplicates including NULL", "Only if the column is NOT NULL", "Depends on storage engine only"], correct: 0, topic: 'Constraints', explain: "Most databases (Postgres, SQLite, MySQL, Oracle) allow multiple NULLs under UNIQUE because NULL ≠ NULL. SQL Server allows only ONE NULL. Nasty portability pitfall." },
-
-    // === Set Operations (w119-w120) ===
-    { id: 'w119', q: "UNION vs UNION ALL — which is usually faster and why?", options: ["UNION, fewer rows to process", "UNION ALL, skips the dedup step", "Same performance", "UNION, uses index"], correct: 1, topic: 'Set Operations', explain: "UNION deduplicates (requires a sort or hash). UNION ALL just concatenates streams. If you know there are no duplicates, always use UNION ALL — it's strictly cheaper." },
-    { id: 'w120', q: "Query A returns (1,2,2,3), Query B returns (2,3,3,4). What does A INTERSECT B return?", options: ["(2,3)", "(2,2,3,3)", "(1,4)", "(2,2,3)"], correct: 0, topic: 'Set Operations', explain: "INTERSECT returns DISTINCT values appearing in both sides — like UNION, it deduplicates. INTERSECT ALL (where supported) keeps the minimum count of each dup: (2,3,3)." },
-
-    // === Performance (w121-w123) — new dedicated topic ===
-    { id: 'w121', q: "Your app loops through users and runs SELECT * FROM orders WHERE user_id = ? for each. What is this antipattern called?", options: ["Batch processing", "N+1 query problem", "Cartesian join", "Normalization"], correct: 1, topic: 'Performance', explain: "N+1: 1 query for users + N queries for each user's orders. Fix with one JOIN or WHERE user_id IN (...). Nearly every ORM has this pitfall — eager-loading flags exist for this reason." },
-    { id: 'w122', q: "You have an index on (country, city). Which queries use it efficiently?", options: ["WHERE city = 'Paris'", "WHERE country = 'FR'", "WHERE city = 'Paris' AND country = 'FR'", "Both the second and third"], correct: 3, topic: 'Performance', explain: "Composite indexes are usable from the left-most column onward. country alone ✓. country + city ✓. city alone ✗ (leading column missing). The order in WHERE doesn't matter; the order in the index does." },
-    { id: 'w123', q: "You wrote SELECT * FROM orders, users; orders has 10k rows, users has 5k. How many rows return?", options: ["15,000", "10,000", "5,000", "50,000,000"], correct: 3, topic: 'Performance', explain: "Comma-join without ON/WHERE is a Cartesian product: 10k × 5k = 50 million rows. Forgetting the join condition is a classic production incident — prefer explicit JOIN...ON so missing conditions fail loudly." },
-
-    // === Subquery / CTE pitfalls (w124-w126) ===
-    { id: 'w124', q: "A recursive CTE without a base case or without a terminating condition will:", options: ["Return one row", "Return nothing", "Infinite-loop until the DB aborts it", "Error immediately"], correct: 2, topic: 'Subqueries', explain: "Recursive CTEs need a terminating condition. Without one, some DBs hit a recursion limit and abort (Postgres defaults around 100k rows). Always include a base case AND a depth guard." },
-    { id: 'w125', q: "SELECT name, (SELECT city FROM addresses WHERE user_id = u.id) FROM users u — what if a user has 2 addresses?", options: ["Returns both cities concatenated", "Picks arbitrarily", "Runtime error: scalar subquery returned > 1 row", "Returns the first address"], correct: 2, topic: 'Subqueries', explain: "A scalar subquery must return 0 or 1 row. Multiple rows → runtime error. Fix with LIMIT 1 (arbitrary pick) or aggregate (MIN/MAX/GROUP_CONCAT) to collapse to one value." },
-    { id: 'w126', q: "A non-recursive CTE referenced 3 times in one query — is it computed once or three times?", options: ["Always once (cached)", "Always three times", "Depends on the optimizer: may inline or materialize", "Error"], correct: 2, topic: 'Subqueries', explain: "Postgres < 12 always materialized (compute once). Postgres 12+ inlines by default (3 computations). SQL Server always inlines. Use the MATERIALIZED hint (Postgres) to force caching expensive CTEs." },
-
-    // === GROUP BY gotchas (w127-w128) ===
-    { id: 'w127', q: "SELECT MAX(salary) FROM employees HAVING MAX(salary) > 100000 — is this valid?", options: ["No, HAVING requires GROUP BY", "Yes — the whole table is treated as one implicit group", "Only in MySQL", "Yes but returns nothing"], correct: 1, topic: 'GROUP BY', explain: "With no GROUP BY, the whole table is implicitly one group. HAVING filters that single group. Rarely useful — but technically valid standard SQL." },
-    { id: 'w128', q: "GROUP BY ROLLUP(country, city) adds what to the results?", options: ["Error — invalid syntax", "Subtotal rows per country plus a grand total row", "Just country totals", "Removes duplicates"], correct: 1, topic: 'GROUP BY', explain: "ROLLUP generates hierarchical subtotals: every (country, city) group, plus per-country totals, plus a grand total (all NULLs in group columns). CUBE goes further: every combination of grouping columns." },
-
-    // === NULL Handling deepening (w129-w130) ===
-    { id: 'w129', q: "CASE column WHEN NULL THEN 'missing' ELSE 'present' END — what does this return for NULL values in column?", options: ["'missing'", "'present' (even for NULLs!)", "'missing' always", "Error"], correct: 1, topic: 'NULL Handling', explain: "Simple CASE uses = for comparison, and NULL = NULL is UNKNOWN, not TRUE. Always falls through to ELSE. Use searched CASE: CASE WHEN column IS NULL THEN 'missing' ELSE 'present' END." },
-    { id: 'w130', q: "ORDER BY salary + bonus DESC — bonus is NULL for some rows. How do those rows sort?", options: ["Treated as if bonus = 0", "salary + NULL = NULL, so they cluster at one end", "Error", "Randomly"], correct: 1, topic: 'NULL Handling', explain: "Any arithmetic with NULL yields NULL. Those rows all have NULL totals and cluster at one end (top or bottom depending on DB default). Fix: ORDER BY salary + COALESCE(bonus, 0) DESC." },
-  ];
+  // === WARM UP QUIZ DATA — the bank lives in src/data/warm-up-questions.js (data.js) ===
+  const warmUpQuestions = window.warmUpQuizBank || [];
 
   // Get today's 10 questions (rotates daily)
   const getTodaysWarmUpQuestions = () => {
@@ -10421,7 +10324,25 @@ function SQLQuest() {
   });
 
   const [warmUpXPAwarded, setWarmUpXPAwarded] = useState(false);
+  // The concept set: the Warm-Up questions tagged `concept: true`, in bank
+  // order, read through the lazy bundle (loaded when the Interview tab opens).
+  useEffect(() => {
+    if (activeTab === 'trials') loadConceptSet().then(() => setConceptSetTick(n => n + 1), () => {});
+  }, [activeTab]);
+  const conceptApi = window.SQLQuestConceptSet || null;
+  const conceptSet = conceptApi ? conceptApi.questions(warmUpQuestions) : [];
+  const openConceptSet = (via = 'card') => {
+    if (conceptSet.length === 0) return;
+    trackActivationEvent(conceptApi.EVENTS.opened, { ...conceptApi.opened(conceptSet, warmUpAnswered), via });
+    setWarmUpMode('concepts');
+    setWarmUpQuestion(conceptSet[0]);
+    setWarmUpAnswer(null);
+    setWarmUpCorrect(null);
+    setWarmUpXPAwarded(false);
+    setShowWarmUp(true);
+  };
   const startWarmUp = () => {
+    setWarmUpMode('daily');
     // Get today's 10 questions (rotates daily)
     const todaysQuestions = getTodaysWarmUpQuestions();
     const unanswered = todaysQuestions.filter(q => !warmUpAnswered.has(q.id));
@@ -10451,6 +10372,14 @@ function SQLQuest() {
   };
 
   const nextWarmUp = () => {
+    if (warmUpMode === 'concepts') {
+      const nq = conceptApi.next(conceptSet, warmUpQuestion?.id);
+      setWarmUpQuestion(nq || { id: 'done', q: '', options: [], correct: -1, topic: null });
+      setWarmUpAnswer(null);
+      setWarmUpCorrect(null);
+      setWarmUpXPAwarded(false);
+      return;
+    }
     // Get today's 10 questions (rotates daily)
     const todaysQuestions = getTodaysWarmUpQuestions();
     const unanswered = todaysQuestions.filter(q => !warmUpAnswered.has(q.id) && q.id !== warmUpQuestion?.id);
@@ -10479,6 +10408,7 @@ function SQLQuest() {
     setWarmUpAnswer(idx);
     const isCorrect = idx === warmUpQuestion.correct;
     setWarmUpCorrect(isCorrect);
+    if (warmUpMode === 'concepts' && conceptApi) trackActivationEvent(conceptApi.EVENTS.answered, conceptApi.answered(warmUpQuestion, idx));
     if (isCorrect) {
       playSound('success');
       // Only award XP for first correct answer on this question
@@ -12355,6 +12285,93 @@ CRITICAL RULES:
   // that is absent reads OFF here. src/utils/free-tier-boundary.js decides
   // what each one means; this file only decides when.
   const ftbFlag = (name) => window.FF?.feature?.(name) === true;
+  // The 1:1 session door (`tutoringDoor`, dark; src/utils/tutoring-door.js):
+  // one neutral card at three moments — stuck on a challenge, a mock not
+  // passed, the Coach of an engaged person. No price, no checkout, no gate.
+  // A click opens the founder's booking page when one is configured, else the
+  // feedback box on the hidden `tutoring` topic. The tick only re-renders
+  // after a dismissal; the dismissal itself lives in localStorage.
+  const [, setTutoringDoorTick] = useState(0);
+  const renderTutoringDoor = (surface, extra = {}) => {
+    let dismissedAt = null;
+    try { dismissedAt = localStorage.getItem(TUTORING_DISMISS_KEY); } catch (_) {}
+    const door = tutoringDoorModel({
+      doorOn: ftbFlag('tutoringDoor'),
+      surface,
+      lang: resolveLang(),
+      dismissedAt,
+      hired: isHired(intentRecord),
+      timedMockRunning: !!(activeInterview && !interviewCompleted && !practiceMode),
+      challengeStatus,
+      wrongAttemptCount,
+      stuckAsk,
+      solveCount: solvedChallenges.size,
+      ...extra,
+    });
+    if (!door) return null;
+    const meta = { surface, hasLink: !!door.href, solves: solvedChallenges.size, pro: !!isPro };
+    return (
+      <div
+        className="rounded-xl p-4 mb-4"
+        style={{ background: '#16181F', border: '1px solid #2A2E38' }}
+        data-testid={`tutoring-door-${surface}`}
+        ref={(el) => {
+          if (!el) return;
+          try {
+            const k = 'sqlquest_tutoring_door_shown_' + surface;
+            if (sessionStorage.getItem(k)) return;
+            sessionStorage.setItem(k, '1');
+            trackActivationEvent('tutoring_door_shown', meta);
+          } catch (_) {}
+        }}
+      >
+        <p className="text-sm font-bold" style={{ color: '#F2F0EA' }}>{door.title}</p>
+        <p className="text-sm mt-1" style={{ color: '#8A8E99' }}>{door.body}</p>
+        <div className="flex items-center gap-3 mt-3">
+          <button
+            type="button"
+            data-testid={`tutoring-door-${surface}-cta`}
+            className="px-3 py-2 rounded-lg text-sm font-medium transition"
+            style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#F2F0EA', minHeight: 44 }}
+            onClick={() => {
+              trackActivationEvent('tutoring_door_clicked', meta);
+              if (door.href) {
+                try { window.open(door.href, '_blank', 'noopener'); } catch (_) {}
+              } else {
+                setReviewFeedbackTopic(TUTORING_FEEDBACK_TOPIC);
+                setShowFeedback(true);
+              }
+            }}
+          >
+            {door.cta}
+          </button>
+          <button
+            type="button"
+            data-testid={`tutoring-door-${surface}-dismiss`}
+            className="text-xs underline"
+            style={{ color: '#8A8E99', minHeight: 44 }}
+            onClick={() => {
+              try { localStorage.setItem(TUTORING_DISMISS_KEY, String(Date.now())); } catch (_) {}
+              trackActivationEvent('tutoring_door_dismissed', meta);
+              setTutoringDoorTick(t => t + 1);
+            }}
+          >
+            {door.dismiss}
+          </button>
+        </div>
+      </div>
+    );
+  };
+  // LinkedIn profile fit review (2026-12-10, dark): the bundle loads only on
+  // the Interview tab, flag on, for a signed-in account. Its panel state is
+  // this one useState; the bundle holds no hooks. src/utils/profile-review-gate.js.
+  const [profileReview, setProfileReview] = useState(null);
+  const [, setProfileReviewTick] = useState(0);
+  const profileReviewOn = profileReviewWanted({ flagOn: ftbFlag(PROFILE_REVIEW_FLAG), activeTab, isGuest, username: currentUser });
+  useEffect(() => {
+    if (profileReviewOn) loadProfileReview().then(() => setProfileReviewTick(n => n + 1), () => {});
+  }, [profileReviewOn]);
+  const profileReviewApi = profileReviewOn ? (window[PROFILE_REVIEW_GLOBAL] || null) : null;
   // The free-quota holdout (2026-11-25, founder's written go): a browser
   // enrolled in `holdout` reads `freeQuota` OFF — no wall, no counter, the
   // pre-09-26 in-app wording — and everything else stays as it is. EVERY
@@ -13864,6 +13881,9 @@ CRITICAL RULES:
       record: companyAskRecord,
       aid: getAnonId(),
       knownCompany: prepTarget.company || null,
+      // The render is skipped under pathUi.suppressAsks; the decision must
+      // agree, or intake_shown is written for a line nobody saw.
+      suppressed: !!pathUi.suppressAsks,
     });
     if (!decision.assign && !decision.ask) return;
     let next = { ...companyAskRecord };
@@ -14159,12 +14179,12 @@ CRITICAL RULES:
         <div className="border-t border-green-500/20 pt-3 mb-3" data-company-ask="done" data-company-ask-answer={company}>
           <p className="text-sm text-[#F2F0EA]">{i18n_t('companyAsk', 'done', { company })}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" data-company-ask-go="plan" className="px-3 py-1.5 text-xs font-semibold" style={chip}
-              onClick={() => { trackActivationEvent('company_ask_payoff_clicked', { to: 'plan', company }); setCurrentChallenge(null); setActiveTab('guide'); }}>
+            <button type="button" data-company-ask-go="plan" className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}
+              onClick={() => { trackActivationEvent('company_ask_payoff_clicked', { to: 'plan', company }); setCurrentChallenge(null); setActiveTab('guide'); try { window.scrollTo({ top: 0 }); } catch (_) {} }}>
               {i18n_t('companyAsk', 'seePlan', { company })}
             </button>
-            <button type="button" data-company-ask-go="interview" className="px-3 py-1.5 text-xs font-semibold" style={chip}
-              onClick={() => { trackActivationEvent('company_ask_payoff_clicked', { to: 'interview', company }); setCurrentChallenge(null); setActiveTab('trials'); }}>
+            <button type="button" data-company-ask-go="interview" className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}
+              onClick={() => { trackActivationEvent('company_ask_payoff_clicked', { to: 'interview', company }); setCurrentChallenge(null); setActiveTab('trials'); try { window.scrollTo({ top: 0 }); } catch (_) {} }}>
               {i18n_t('companyAsk', 'seeInterview', { company })}
             </button>
           </div>
@@ -14180,17 +14200,17 @@ CRITICAL RULES:
             value={companyAskQuery} placeholder={i18n_t('companyAsk', 'placeholder')}
             onChange={e => setCompanyAskQuery(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && companyAskQuery.trim() && matches[0]) { e.preventDefault(); answerCompanyAsk(matches[0]); } }}
-            className="min-w-0 flex-1 px-3 py-2 text-sm" style={{ ...chip, minWidth: '12rem' }} />
+            className="min-w-0 flex-1 px-3 py-2 text-base sm:text-sm min-h-[44px] sm:min-h-0" style={{ ...chip, minWidth: '12rem' }} />
           <button type="button" data-company-ask-undecided="true" onClick={() => answerCompanyAsk(COMPANY_ASK_UNDECIDED)}
-            className="px-3 py-2 text-xs font-semibold" style={chip}>{i18n_t('companyAsk', 'undecided')}</button>
+            className="px-3 py-2 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}>{i18n_t('companyAsk', 'undecided')}</button>
           <button type="button" data-company-ask-skip="true" onClick={skipCompanyAsk}
-            className="px-2 py-2 text-xs underline" style={muted}>{i18n_t('companyAsk', 'skip')}</button>
+            className="px-2 py-2 text-xs underline min-h-[44px] sm:min-h-0" style={muted}>{i18n_t('companyAsk', 'skip')}</button>
         </div>
         {companyAskQuery.trim() && (
           <div className="mt-2 flex flex-wrap gap-2" data-company-ask-matches="true">
             {matches.length ? matches.map(c => (
               <button key={c} type="button" data-company-ask-option={c} onClick={() => answerCompanyAsk(c)}
-                className="px-3 py-1.5 text-xs font-semibold" style={chip}>{c}</button>
+                className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}>{c}</button>
             )) : <span className="text-xs" style={muted}>{i18n_t('companyAsk', 'noMatch')}</span>}
           </div>
         )}
@@ -18326,18 +18346,46 @@ CRITICAL RULES:
   // Customer Portal (or the support mailbox until that link is configured,
   // see STRIPE_CUSTOMER_PORTAL_URL) and record the intent, so demand for a
   // self-serve door is measurable.
-  const openManageSubscription = (intent = 'manage') => {
-    writeProEvent('manage_subscription_clicked', 'subscription', {
-      intent,
-      proType: proType || null,
-      autoRenew: !!proAutoRenew,
-      portal: !!STRIPE_CUSTOMER_PORTAL_URL,
-    });
+  //
+  // One click (2026-12-10): a trial customer pressed Cancel a minute in, met
+  // the portal LOGIN link (email + emailed code), never got through, and was
+  // charged $99 on day 7. A signed-in account now gets a portal SESSION from
+  // supabase/functions/billing-portal (for a cancel, Stripe's own cancel flow
+  // on the subscription). The blank tab opens inside the click (popup
+  // blockers); any failure or 6 s sends it to STRIPE_CUSTOMER_PORTAL_URL, the
+  // old door (src/utils/billing-portal.js, launchPortal).
+  // One door at a time (review of #665): a second click while the first is
+  // opening is dropped before window.open — the checkoutInFlight pattern,
+  // released when the tab has been sent somewhere.
+  const manageStartedAtRef = useRef(0);
+  const openManageSubscription = (intent = 'manage', surface = null) => {
+    if (checkoutInFlight(manageStartedAtRef.current, Date.now(), PORTAL_REENTRY_MS)) return;
+    manageStartedAtRef.current = Date.now();
     const href = getManageSubscriptionHref(currentUser, proType, intent);
-    try {
-      if (href.startsWith('mailto:')) window.location.href = href;
-      else window.open(href, '_blank', 'noopener');
-    } catch (_) {}
+    const token = currentUser && !isGuestUsername(currentUser) && href === STRIPE_CUSTOMER_PORTAL_URL ? sessionTokenFor(currentUser) : null;
+    const meta = { intent, proType: proType || null, autoRenew: !!proAutoRenew, portal: !!STRIPE_CUSTOMER_PORTAL_URL, surface };
+    writeProEvent('manage_subscription_clicked', 'subscription', { ...meta, via: token ? 'session' : 'login_link' });
+    if (!token) {
+      try {
+        if (href.startsWith('mailto:')) window.location.href = href;
+        else window.open(href, '_blank', 'noopener');
+      } catch (_) {}
+      writeProEvent('manage_subscription_opened', 'subscription', { ...meta, via: 'login_link', error: isGuestUsername(currentUser) ? 'guest' : 'no_session' });
+      return;   // the lock runs out on its own: a login-link tab has no answer to wait for
+    }
+    const username = currentUser;
+    launchPortal({
+      openTab: () => window.open('', '_blank'),
+      navigateSelf: (url) => { window.location.href = url; },
+      fallbackUrl: STRIPE_CUSTOMER_PORTAL_URL,
+      request: () => requestPortalUrl({
+        fetchImpl: window.fetch.bind(window), endpoint: `${window.SUPABASE_URL}/functions/v1/billing-portal`,
+        anonKey: window.SUPABASE_ANON_KEY, username, token, intent,
+      }),
+    }).then((r) => {
+      manageStartedAtRef.current = 0;
+      writeProEvent('manage_subscription_opened', 'subscription', { ...meta, via: r.via, error: r.error, tab: r.tab });
+    }, () => { manageStartedAtRef.current = 0; });
   };
   const cancelProSubscription = () => openManageSubscription('cancel');
   
@@ -19301,6 +19349,7 @@ CRITICAL RULES:
         skillLevels: calculateSkillLevelsFromPerformance(),
         solvedIds: solvedChallenges,
         daysLeft: daysUntil(prepTarget.date, Date.now()),
+        isPro,
       });
       if (plan.today.length) ch = bank.find(c => c.id === plan.today[0].id) || null;
     } catch (_) { /* fall through to the curriculum */ }
@@ -21268,16 +21317,6 @@ CRITICAL RULES:
   };
 
   // ============ ADMIN FUNCTIONS ============
-  const authenticateAdmin = () => {
-    if (adminPassword === ADMIN_PASSWORD) {
-      setIsAdminAuthenticated(true);
-      setAdminError('');
-      loadAllUsers();
-    } else {
-      setAdminError('Invalid admin password');
-    }
-  };
-
   const loadAllUsers = () => {
     try {
       const users = [];
@@ -21328,7 +21367,7 @@ CRITICAL RULES:
   };
 
   const deleteUser = async (username) => {
-    if (!confirm(`Are you sure you want to delete user "${username}"? This action cannot be undone.`)) {
+    if (!confirm(`Remove the copy of "${username}" saved in this browser? The account in Supabase is not touched.`)) {
       return;
     }
     try {
@@ -21338,50 +21377,10 @@ CRITICAL RULES:
       delete leaderboardData[username];
       localStorage.setItem('sqlquest_leaderboard', JSON.stringify(leaderboardData));
       loadAllUsers();
-      alert(`User "${username}" has been deleted.`);
+      alert(`The copy of "${username}" saved in this browser was removed.`);
     } catch (err) {
       console.error('Error deleting user:', err);
       setAdminError('Error deleting user');
-    }
-  };
-
-  const resetUserPassword = async (username) => {
-    if (!newPasswordForReset || newPasswordForReset.length < 6) {
-      setAdminError('New password must be at least 6 characters');
-      return;
-    }
-    // 2026-09-13: a browser can no longer replace another account's password
-    // (sq_save_user keeps the stored hash). Resets happen in Supabase with the
-    // service role, or through the user's own "Forgot password" email.
-    if (isSupabaseConfigured()) {
-      setAdminError('Password resets run server-side now: ask the user to use "Forgot password", or reset it in Supabase.');
-      return;
-    }
-    try {
-      // Load the latest userData from cloud first — relying on the admin's
-      // own localStorage means we'd often be patching a stale shadow copy
-      // (and writing it back without ever syncing to Supabase, which used
-      // to be this function's silent failure mode).
-      const userData = (await loadUserData(username)) || {};
-
-      // Generate new salt and hash using the same method as registration
-      const salt = generateSalt();
-      const passwordHash = await hashPassword(newPasswordForReset, salt);
-
-      userData.salt = salt;
-      userData.passwordHash = passwordHash;
-
-      // force: true — propagate to Supabase so the target user can actually
-      // log in with the new password (not just on the admin's own browser).
-      await saveUserData(username, userData, { force: true });
-
-      setSelectedUserForReset(null);
-      setNewPasswordForReset('');
-      setAdminError('');
-      alert(`Password reset successfully for "${username}"`);
-    } catch (err) {
-      console.error('Error resetting password:', err);
-      setAdminError('Could not reset password — cloud sync failed. ' + (err?.message || ''));
     }
   };
 
@@ -21425,11 +21424,7 @@ CRITICAL RULES:
 
   const closeAdminPanel = () => {
     setShowAdminPanel(false);
-    setIsAdminAuthenticated(false);
-    setAdminPassword('');
     setAdminError('');
-    setSelectedUserForReset(null);
-    setNewPasswordForReset('');
     setAdminTab('users');
     setEditingChallenge(null);
     setShowChallengeForm(false);
@@ -21439,6 +21434,37 @@ CRITICAL RULES:
     setReferralsError('');
     setReferralsRows([]);
     setReferralsTotals({ clicks: 0, signups: 0, conversions: 0, mrr_cents: 0 });
+  };
+
+  // The admin panel renders from public/admin-panel.js (src/admin-panel/entry.jsx,
+  // 2026-12-09 app.js slim): its JSX was ~7.7 kB of app.js gzipped and no
+  // learner ever opens it. State and handlers stay here; the bundle is loaded
+  // the first time showAdminPanel turns true, and until it lands (or after it
+  // failed twice) the overlay says so and still closes on a click outside.
+  // Hooks above the `if (showAuth)` / `if (!dbReady) return` early returns.
+  const [adminPanelLoad, setAdminPanelLoad] = useState('idle'); // 'idle' | 'ready' | 'failed'
+  useEffect(() => {
+    if (showAdminPanel) loadAdminPanel().then(() => setAdminPanelLoad('ready'), () => setAdminPanelLoad('failed'));
+    // No sign-in step any more: the users list (this browser's copies) loads on open.
+    if (showAdminPanel) loadAllUsers();
+  }, [showAdminPanel]);
+  const renderAdminPanel = (variant) => {
+    const api = window.SQLQuestAdminPanel;
+    if (api) return api[variant](React, {
+      adminChallenges, adminError, adminTab, allUsers, challengeForm, closeAdminPanel, currentUser, deleteChallenge,
+      deleteUser, duplicateChallenge, editingChallenge, exportAllUsers, exportChallenges, exportUserData, importChallenges,
+      loadAdminChallenges, loadAllUsers, loadReferrals, openEditChallengeForm, openNewChallengeForm,
+      referralsAuthed, referralsError, referralsLoading, referralsPassword, referralsRows, referralsSinceDays,
+      referralsTotals, resetChallengeForm, saveChallengeForm, setAdminError, setAdminTab, setChallengeForm,
+      setEditingChallenge, setReferralsPassword, setReferralsSinceDays, setShowChallengeForm, showChallengeForm, unlockUser,
+    });
+    return (
+      <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={closeAdminPanel} data-testid="admin-panel-loading">
+        <div className="bg-gray-900 rounded-2xl border border-red-500/30 p-6 w-full max-w-md" onClick={e => e.stopPropagation()}>
+          <p className="text-gray-400 text-center">{adminPanelLoad === 'failed' ? 'The admin panel did not load. Reload the page to try again.' : 'Loading the admin panel…'}</p>
+        </div>
+      </div>
+    );
   };
 
   // Fetch the referrals dashboard from referrals-summary edge function.
@@ -23698,13 +23724,16 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // 2026-11-26 the gate walled every set past three, so this was implied;
     // now a topical set opens past three and the banner carries on into it
     // once the first three are done, instead of showing no button.
-    const firstThree = ftbFlag('companySetGate') ? companySetFreeIds(scoped) : null;
+    const firstThree = ftbFlag('companySetGate') ? companySetFreeIds(scoped, companyFilter) : null;
     return (firstThree && pickNextChallenge(scoped, c => firstThree.has(c.id) && opens(c)))
       || pickNextChallenge(scoped, opens);
   };
 
   // The free three of a company's set under `companySetGate`, else null —
   // callers fall back to "everything not Hard-locked", today's meaning.
+  // From 2026-12-04 they are the first three of the set AUTHORED for the
+  // company (companySetFreeIds with the company): Revolut 300/301/303, not
+  // 275/277/300 from Capital One's ledger.
   //
   // 2026-09-20 (founder QA round 5, item 5): the gate only applies where the
   // set was AUTHORED for that company — a signed archetype member (today
@@ -23728,7 +23757,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   );
   const companyGateFreeIds = () => (
     ftbFlag('companySetGate') && companyFilter && !isPro && companyHasAuthoredSet(companyFilter)
-      ? companySetFreeIds(companyScopedChallenges())
+      ? companySetFreeIds(companyScopedChallenges(), companyFilter)
       : null
   );
 
@@ -24019,6 +24048,66 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     }
     return decision;
   };
+  // `firstRunBannerRun` (2026-12-07): decide the arm at a prefilled #91 open
+  // on a desktop screen. Assigns once per browser and fires
+  // `first_run_banner_run_assigned`; returns { arm, assign, show }.
+  //   bannerShown — the first-run banner renders for this open (its own
+  //                 condition: showFirstRunSimpleShell && !pathUi.active), so
+  //                 nobody is assigned who could not see the difference
+  //                 (lesson-first, list / interview deep links, hired, path arms).
+  // Order is the contract (tests/first-run-banner-run.test.js source guards):
+  // the flag check comes before any matchMedia, localStorage or anon-id read,
+  // and nothing is written or sent outside `if (decision.assign)`.
+  const firstRunBannerRunOpen = (challenge, { savedQuery = '', bannerShown = false } = {}) => {
+    const none = { arm: null, assign: false, show: false };
+    // Flag off, or a built tournament challenger owns the first screen (plan
+    // §2.3): nothing read, nothing written, nothing sent.
+    if (!ftbFlag('firstRunBannerRun') || tournamentSupersedesNow()) return none;
+    const eligible = isPrefilledFirstOpen({
+      challengeId: challenge?.id,
+      savedQuery,
+      solvedCount: solvedChallenges.size,
+      bannerShown,
+      // Minor 6 (review of #601): a person who already ran #91 earlier in this
+      // page session (challenge_first_run sent for it) has already met the
+      // step this test is about — reopening it must not assign them.
+      ranThisSession: firstRunSentRef.current.has(challenge?.id),
+    });
+    if (!eligible) return none;
+    let desktop = false;
+    try {
+      desktop = isDesktopScreen({ width: window.innerWidth, finePointer: !!window.matchMedia?.('(pointer: fine)')?.matches });
+    } catch (_) { desktop = false; }
+    let stored = null;
+    try { stored = JSON.parse(localStorage.getItem(FIRST_RUN_BANNER_RUN_KEY) || 'null'); } catch (_) { stored = null; }
+    const decision = firstRunBannerRunDecision({ flagOn: true, desktop, eligible, stored, aid: getAnonId() });
+    if (decision.assign) {
+      try { localStorage.setItem(FIRST_RUN_BANNER_RUN_KEY, JSON.stringify({ arm: decision.arm, at: Date.now() })); } catch (_) { /* ignore */ }
+      let viewport = null;
+      try { viewport = `desktop:${window.innerWidth}x${window.innerHeight}`; } catch (_) { viewport = null; }
+      trackActivationEvent('first_run_banner_run_assigned', { arm: decision.arm, test: FIRST_RUN_BANNER_RUN_TEST_ID, challengeId: challenge.id, viewport });
+    }
+    return decision;
+  };
+  // Decide on the render after the #91 open, with the banner's render
+  // condition as it is now (a stale openChallenge closure could still read
+  // firstRunCompleted as false). Above the showAuth / dbReady early returns.
+  useEffect(() => {
+    if (!bannerRunCandidate) return;
+    const candidate = bannerRunCandidate;
+    setBannerRunCandidate(null);
+    if (!currentChallenge) return;
+    const decision = firstRunBannerRunOpen(currentChallenge, {
+      savedQuery: candidate.savedQuery,
+      bannerShown: showFirstRunSimpleShell && !pathUi.active,
+    });
+    setBannerRunOffered(decision.show);
+  }, [bannerRunCandidate]);
+  // The person's firstRunBannerRun arm while the flag is on, else null.
+  const firstRunBannerRunArmNow = () => {
+    if (!ftbFlag('firstRunBannerRun')) return null;
+    try { return normalizeFirstRunBannerRunRecord(JSON.parse(localStorage.getItem(FIRST_RUN_BANNER_RUN_KEY) || 'null')).arm; } catch (_) { return null; }
+  };
   // The person's runnableStarter arm while the flag is on, else null.
   const runnableStarterArmNow = () => {
     if (!ftbFlag('runnableStarter')) return null;
@@ -24296,6 +24385,8 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     const savedQuery = challengeQueries[challenge.id] || '';
     setChallengeStarterHint(null);
     setChallengeRunnableStarter(null);
+    setBannerRunOffered(false);
+    setBannerRunCandidate(null);
     if (!(opts && opts.openedFrom === 'deeplink_swap')) setDeepLinkSwapNote(null);
     // A Debug item opens on the AI's query — only when no draft is saved —
     // and never takes the first-run starter branches below.
@@ -24304,6 +24395,10 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
       setChallengeQuery(debugValue);
     } else if (!savedQuery && solvedChallenges.size === 0 && challenge.id === 91) {
       setChallengeQuery(`${ZERO_SQL_FIRST_QUERY};`);
+      // `firstRunBannerRun` (desktop A/B): a candidate only. The arm is decided
+      // after this render, when the banner's render condition is known (the
+      // effect beside firstRunBannerRunOpen).
+      setBannerRunCandidate({ savedQuery });
     } else if (!savedQuery && solvedChallenges.size === 0) {
       // The starter line is a placeholder now, not text in the editor: as a
       // comment it sat beside the person's own query and was submitted with
@@ -24336,6 +24431,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     }
     setChallengeResult({ columns: [], rows: [], error: null });
     setChallengeStatus(null);
+    submitGateRef.current.reset(); // a fresh view grades the next Submit
     setWrongAttemptCount(0);
     setStuckAsk(null);
     setShowAiNudge(false);
@@ -24362,6 +24458,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     }
     setShowChallengeSkills(false); // reset to hidden on new challenge so students always get think-first time
     setChallengeDiagnosis(null);
+    setFollowUp(null);
     setShowInlineAiHelp(false);
     setInlineAiMessages([]);
     inlineSilentAnsweredRef.current = 0;
@@ -25347,7 +25444,10 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     if (id == null || firstRunSentRef.current.has(id)) return;
     firstRunSentRef.current.add(id);
     const at = challengeOpenedAtRef.current.id === id ? challengeOpenedAtRef.current.at : 0;
-    trackActivationEvent('challenge_first_run', { challengeId: id, via, secondsOpen: at ? Math.round((Date.now() - at) / 1000) : null, starterArm: runnableStarterArmNow(), ...extra });
+    // `bannerRunArm` only while firstRunBannerRun is on and the person holds
+    // an arm: with the flag off the row is today's, key for key.
+    const bannerRunArm = firstRunBannerRunArmNow();
+    trackActivationEvent('challenge_first_run', { challengeId: id, via, secondsOpen: at ? Math.round((Date.now() - at) / 1000) : null, starterArm: runnableStarterArmNow(), ...(bannerRunArm ? { bannerRunArm } : {}), ...extra });
   };
 
   // ── Feedback capture points 2-4 (E2, 2026-11-22) ─────────────────────────
@@ -25541,6 +25641,49 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser, dbReady, isSessionLoading]);
 
+  // ── Progressive follow-ups (FB-2026-11-29-2, `challengeFollowUps`, dark) ──
+  // After a correct Submit on an anchor challenge (362), the interviewer's next
+  // question, in a card under the verdict; the editor keeps the correct query.
+  // The steps, the card and the grading call live in public/follow-ups.js
+  // (src/follow-ups/entry.jsx), injected only here, after such a solve — out
+  // of app.js for its budget. Graded by resultsMatch against a pinned
+  // reference, explained by diagnoseResult, and NOT a solve: no attempt, XP,
+  // streak or quota (src/utils/challenge-follow-ups.js; guards
+  // tests/challenge-follow-ups.test.js). Flag off, or PostgreSQL mode: nothing
+  // below runs.
+  const followUpsOn = () => ftbFlag(FOLLOW_UP_FLAG) && !pgActive;
+  // What is on screen NOW, for the loader's callback (its closure holds the
+  // solve's): the challenge, and the follow-up state — which the opener also
+  // writes here before React re-renders, so a second callback on the same
+  // load sees the first one's start. Ref writes, nothing else.
+  const followUpLive = useRef({});
+  followUpLive.current.challengeId = currentChallenge?.id ?? null;
+  followUpLive.current.state = followUp;
+  // A step waits for an answer on this challenge (same rule as followUpOpen in
+  // the util, which the tests pin; inlined for the app.js budget).
+  const isFollowUpOpen = () => followUpsOn() && !!followUp && !followUp.done && followUp.challengeId === currentChallenge?.id;
+  const openFollowUpAfterSolve = (challenge, base) => {
+    if (!followUpsOn() || !FOLLOW_UP_ANCHORS.includes(challenge?.id)) return;
+    // One start per load, no card if the person has left, one failure event
+    // per page (src/utils/challenge-follow-ups.js). The tracker goes through
+    // the ref: the closure's would stamp the pre-solve solvedCount (A2).
+    openFollowUpWhenLoaded({
+      load: loadFollowUps, challengeId: challenge.id, base, track: followUpTrack,
+      onChallenge: () => followUpLive.current.challengeId === challenge.id,
+      getState: () => followUpLive.current.state,
+      setState: (next) => { followUpLive.current.state = next; setFollowUp(next); },
+    });
+  };
+  // Everything the bundle may touch, for the card and for Submit: the
+  // follow-up's own state, "Your Output", the tracker, the app's grader and
+  // diagnosis. Nothing that records a solve, an attempt, XP or quota.
+  const followUpTrack = (...a) => trackActivationEventRef.current(...a);
+  const followUpCtx = () => ({
+    state: followUp, setState: setFollowUp, lang, query: challengeQuery, db,
+    track: followUpTrack, compare: resultsMatch, diagnose: diagnoseResult, hint: primaryHint,
+    show: (user) => { setChallengeResult(user); setChallengeRunAt(Date.now()); setChallengeRunMs(null); },
+  });
+
   const runChallengeQuery = () => {
     if (pgActive) { runChallengeQueryPg(false); return; }
     if (!db) return;
@@ -25569,6 +25712,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     // change, leaving users confused whether the Run button actually fired.
     // Real user feedback from a 1:1 SQL teaching session.
     const startTime = performance.now();
+    submitGateRef.current.reset(); // Run clears the verdict, so the next Submit grades
     try {
       if (isStateGraded(currentChallenge)) {
         // Run on a fresh copy: show the person's last SELECT if they wrote
@@ -25701,11 +25845,14 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
 
   const submitChallenge = () => {
     if (pgActive) { runChallengeQueryPg(true); return; }
+    // An open follow-up takes Submit (flag off: never open).
+    if (isFollowUpOpen()) { window.SQLQuestFollowUps?.answer(followUpCtx()); return; }
     // Submit on the empty editor of a first-time opener runs the starter the
     // way Run does — shown, not graded (a SELECT * would be marked wrong
     // before the person has written a line). 2026-11-22.
     if (db && currentChallenge && !challengeQuery.trim() && starterSqlFromHint(challengeStarterHint)) { runChallengeQuery(); return; }
     if (!db || !challengeQuery.trim() || !currentChallenge) return;
+    if (!submitGateRef.current.admit(currentChallenge.id, challengeQuery, Date.now())) return;
     setRunSubmitNudge(null);
     // The `starter` arm's text submitted as placed is graded like any query —
     // and can never be a solve (forced wrong below).
@@ -25811,6 +25958,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         armOneLayerAtSolve(currentChallenge.id);
         pathLayerAtSolve();
         addToHistory(challengeQuery, true, `challenge #${currentChallenge.id} ✓`);
+        openFollowUpAfterSolve(currentChallenge, challengeQuery);
         // First-session warm-up momentum: count distinct challenges solved
         // this session (re-solves don't inflate the goal). Fire an event the
         // first time the session hits the 3-solve buyer threshold so §11 can
@@ -26307,6 +26455,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         console.warn('Diagnostic failed in error path:', diagErr);
         setChallengeDiagnosis(null);
       }
+    } finally {
+      submitGateRef.current.settle(Date.now());
     }
   };
 
@@ -26627,6 +26777,78 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     trackActivationEvent('header_pro_shown', { solves: practiceSolveCount, trialOffered: trialOfferOn }, { onceKey: 'header_pro_shown' });
   }, [!!headerPro, isSessionLoading, currentUser]);
 
+  // The trial start card (`trialStartCard`, dark, 2026-12-08): a Stripe trial
+  // with < 3 solves since it started leads the Coach and the list with ONE
+  // card. Card + logic are public/trial-start.js (src/trial-start/entry.jsx),
+  // injected only here; pure half src/utils/trial-start-card.js, guards
+  // tests/trial-start-card.test.js. Hooks above the early returns.
+  const [, setTrialStartTick] = useState(0);
+  const bumpTrialStart = () => setTrialStartTick(n => n + 1);
+  const trialStartOn = ftbFlag('trialStartCard') && userProStatus && !!stripeTrialEnd && !currentChallenge && (activeTab === 'guide' || activeTab === 'quests');
+  useEffect(() => {
+    if (trialStartOn) loadTrialStart().then(bumpTrialStart, () => {});
+  }, [trialStartOn]);
+  const trialStart = trialStartOn && window.SQLQuestTrialStart ? window.SQLQuestTrialStart.model({
+    user: currentUser, trialEnd: stripeTrialEnd, plan: proType, autoRenew: proAutoRenew, prices: planPrices(priceRegion),
+    attempts: challengeAttempts, solved: solvedChallenges, bank: challenges, order: SQL_ROADMAP_CHALLENGE_ORDER,
+    company: prepTarget?.company || null, companyMap: window.challengeCompanies || {}, mocks: mockInterviews,
+    manageHref: getManageSubscriptionHref(currentUser, proType), onManage: () => openManageSubscription('manage', 'trial_start'), track: trackActivationEvent,
+    refresh: bumpTrialStart,
+    open: (ch) => { setActiveTab('quests'); setPracticeSubTab('challenges'); setTimeout(() => openChallenge(ch), 50); },
+  }) : null;
+  useEffect(() => {
+    if (trialStart) trackActivationEvent('trial_start_card_shown', trialStart.meta, { onceKey: `trial_start_card_shown_${new Date().toISOString().slice(0, 10)}` });
+  }, [!!trialStart]);
+
+  // The phone practice loop — "5-minute SQL, no typing" (`phoneQuickLoop`,
+  // dark, 2026-12-10). On a phone (under 768 wide) the Coach and the
+  // challenge list carry one card; it opens five tap-only items made from the
+  // bank. The card, the screens and the generator are public/phone-loop.js,
+  // injected only here (src/utils/phone-loop-gate.js). A loop answer is NOT
+  // a solve: nothing below touches solvedChallenges, attempts, XP, the
+  // streak or the free quota. Each item's queries run on a Database of their
+  // own per dataset (ticketDbFor), never the shared `db`. Hooks above the
+  // early returns; guards tests/phone-loop.test.js.
+  const [phoneLoop, setPhoneLoop] = useState(null);
+  const [, setPhoneLoopTick] = useState(0);
+  const phoneLoopWhere = phoneLoopSurface({
+    flagOn: ftbFlag(PHONE_LOOP_FLAG) && !tournamentSupersedesNow(),
+    width: window.innerWidth, activeTab, practiceSubTab, inChallenge: !!currentChallenge,
+  });
+  useEffect(() => {
+    if (phoneLoopWhere) loadPhoneLoop().then(() => setPhoneLoopTick(n => n + 1), () => {});
+  }, [!!phoneLoopWhere]);
+  const phoneLoopApi = (phoneLoopWhere || phoneLoop) ? (window[PHONE_LOOP_GLOBAL] || null) : null;
+  const phoneLoopShownRef = useRef(null);
+  useEffect(() => {
+    if (!phoneLoopWhere || !phoneLoopApi || phoneLoopShownRef.current === phoneLoopWhere) return;
+    phoneLoopShownRef.current = phoneLoopWhere;
+    trackActivationEvent(phoneLoopApi.EVENTS.shown, { surface: phoneLoopWhere });
+  }, [phoneLoopWhere, !!phoneLoopApi]);
+  const phoneLoopQuery = (dataset) => {
+    const pdb = ticketDbFor(dataset);
+    if (!pdb) return null;
+    return (sql) => { const res = pdb.exec(sql); const last = res[res.length - 1]; return last ? { columns: last.columns, rows: last.values } : { columns: [], rows: [] }; };
+  };
+  const openPhoneLoop = (via) => {
+    const st = phoneLoopApi && phoneLoopApi.open({
+      bank: window.challengesData || challenges, datasets: publicDatasets, order: SQL_ROADMAP_CHALLENGE_ORDER,
+      solved: solvedChallenges, concepts: warmUpQuestions, mocks: mockInterviews, runQueryFor: phoneLoopQuery, track: trackActivationEvent,
+      excludeDatasets: SIGNED_INTERVIEW_ARCHETYPES.map(a => a.dataset), allowHard: !!isPro,
+    }, via);
+    if (st) setPhoneLoop(st);
+  };
+  // The bundle picked the id (curriculum order, the weakest skill touched,
+  // never a challenge whose solution a loop showed); openChallenge applies
+  // the quota. No id: the list, nothing opened.
+  const phoneLoopTryHere = (id) => {
+    setPhoneLoop(null);
+    const ch = id == null ? null : (window.challengesData || challenges).find(c => c.id === id);
+    setActiveTab('quests');
+    setPracticeSubTab('challenges');
+    if (ch) setTimeout(() => openChallenge(ch), 50);
+  };
+
   // The last 48 hours of a Stripe trial (M-10, 2026-11-22): the date, the
   // price that follows (planPrices — never a literal) and what Pro still
   // holds, on the Coach and the challenge list, with "Manage plan". Pure
@@ -26636,12 +26858,13 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         proTrial: true,
         proTrialEnd: stripeTrialEnd,
         plan: proType,
+        autoRenew: proAutoRenew,
         prices: planPrices(priceRegion),
         hardLeft: challenges.filter(c => c.difficulty === 'Hard' && !solvedChallenges.has(c.id)).length,
         mockTitle: companyMockTitle(prepTarget?.company || null),
       })
     : null;
-  const trialEndingOnSurface = !!trialEnding && (activeTab === 'guide' || (activeTab === 'quests' && !currentChallenge));
+  const trialEndingOnSurface = !!trialEnding && !trialStart && (activeTab === 'guide' || (activeTab === 'quests' && !currentChallenge));
   useEffect(() => {
     if (!trialEndingOnSurface) return;
     const day = new Date().toISOString().slice(0, 10);
@@ -26859,6 +27082,20 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   // breadcrumb's time when the account came back already Pro.
   const proWelcomeReturnRef = useRef(false);
   const proWelcomeMarkerAtRef = useRef(null);
+  // Back from the Stripe portal (2026-12-10): billing-portal's sessions return
+  // to ?billing=returned, its cancel flow to ?billing=cancelled. Recorded once
+  // per load (metric cancel_path), after the session loads so the row carries
+  // the username, then taken off the URL. Stripe's own pro_trial_cancelled /
+  // pro_subscription_cancelled stay the truth of whether anything was cancelled.
+  const billingReturnRef = useRef(typeof window === 'undefined' ? null : readBillingReturn(window.location.search));
+  useEffect(() => {
+    if (!billingReturnRef.current || isSessionLoading) return;
+    const result = billingReturnRef.current;
+    billingReturnRef.current = null;
+    writeProEvent('manage_subscription_returned', 'subscription', { result, proType: proType || null, autoRenew: !!proAutoRenew });
+    try { window.history.replaceState({}, document.title, window.location.pathname + stripBillingParam(window.location.search) + window.location.hash); } catch (_) { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSessionLoading]);
   const pendingPaymentSuccessRef = useRef((() => {
     if (typeof window === 'undefined') return false;
     try { return new URLSearchParams(window.location.search).get('payment') === 'success'; } catch (_) { return false; }
@@ -27355,17 +27592,37 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const [ticketReplyFeedback, setTicketReplyFeedback] = useState('');
   const [ticketReplyLoading, setTicketReplyLoading] = useState(false);
   const [offerAskOpen, setOfferAskOpen] = useState(false);
+  // One press never sets the status (2026-12-06, FB-2026-12-06-1): the
+  // Coach's "Got the offer?" opens a question; only its explicit yes writes
+  // 'hired'. 'idle' | 'confirming' — the step is hiredConfirmStep (post-hire.js).
+  const [hiredConfirm, setHiredConfirm] = useState('idle');
   const ticketDbsRef = useRef({});
   const hired = isHired(intentRecord);
 
+  // Called only after an explicit yes: the Coach's confirm or the offer
+  // dialog (tests/hired-confirm.test.js pins both call sites). `confirmed`
+  // splits these rows from the one-press rows written before 2026-12-06.
   const setHiredStatus = (source) => {
+    try { localStorage.setItem('sqlquest_pre_hired_intent', getUserIntent() || ''); } catch (_) {}
     setUserIntent(HIRED_INTENT, source);
-    trackActivationEvent('post_hire_status_set', { status: 'hired', source });
+    trackActivationEvent('post_hire_status_set', { status: 'hired', source, confirmed: true });
     setActiveTab('guide');
   };
+  const answerHiredConfirm = (action) => {
+    const r = hiredConfirmStep(hiredConfirm, action, 'coach_link');
+    setHiredConfirm(r.state);
+    if (r.event) trackActivationEvent(r.event.name, r.event.meta);
+    if (r.setHired) setHiredStatus('coach_link');
+  };
+  // Undo: back to the goal held before the status — the account-synced
+  // record's `prev` first, this browser's saved copy as the fallback.
   const leaveHiredStatus = () => {
-    setUserIntent('interview', 'post_hire_back');
-    trackActivationEvent('post_hire_status_set', { status: 'preparing', source: 'first90_back' });
+    let prev = null;
+    try { prev = localStorage.getItem('sqlquest_pre_hired_intent'); localStorage.removeItem('sqlquest_pre_hired_intent'); } catch (_) {}
+    const back = intentAfterLeavingHired(intentRecord?.prev, prev);
+    const mins = minutesHired(intentRecord?.at);
+    setUserIntent(back, 'post_hire_back');
+    trackActivationEvent('post_hire_status_set', { status: 'preparing', source: 'first90_back', backTo: back, minutesHired: mins });
   };
 
   const ticketDbFor = (dataset) => {
@@ -27461,9 +27718,11 @@ RULES:
   const offerAskSourceRef = useRef('outcome_link');
   const answerOfferAsk = (answer) => {
     try { localStorage.setItem('sqlquest_offer_asked', '1'); } catch (_) {}
+    // The door (email link or the in-app outcome ask) rides on this event;
+    // the hired write keeps its one literal source (review F1, #577).
     trackActivationEvent('offer_ask_answered', { answer, source: offerAskSourceRef.current });
     setOfferAskOpen(false);
-    if (answer === 'yes') setHiredStatus(offerAskSourceRef.current);
+    if (answer === 'yes') setHiredStatus('outcome_link');
   };
 
   // ── The in-app interview asks (2026-11-25) ───────────────────────────────
@@ -27726,9 +27985,8 @@ RULES:
                   <p className="text-xs mb-3 font-medium uppercase tracking-wider" style={{ color: '#8A8E99' }}>What you get with Pro:</p>
                   <div className="grid grid-cols-2 gap-3">
                     {(freeQuotaOn() ? [`Keep solving past your ${FREE_SOLVE_QUOTA} free — all ${bankCountLabel(challenges.length) || challenges.length} challenges open`] : []).concat(['learning', 'job_ready'].includes(getUserIntent()) ? [
-                      'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; the daily cap lifted',
+                      'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; a higher daily limit',
                       'Build the 30-day habit — full streak path, no Pro paywall mid-week',
-                      '200+ warm-up questions — micro-drills for daily fluency',
                       'Train on real sector data — banking (FDIC), real estate (NYC), manufacturing',
                       'Protect the habit — 4 streak freezes a month (free plan: 2)',
                       'Grow into the Hard set — the shape interview screens save for last, ready when you are',
@@ -27737,11 +27995,10 @@ RULES:
                     ] : [
                       'Solve the Hard question on the day — the full Hard set, the shape the screens save for last',
                       'Sit the screen before you sit the screen — the timed mock bank, Revolut and Capital One formats included',
-                      'Never stall the night before — the tutor reads your wrong query and stays with you; the daily cap lifted',
+                      'Never stall the night before — the tutor reads your wrong query and stays with you; a higher daily limit',
                       'Train on the tables the fintech screens use — card transactions, a neobank ledger, FDIC banking',
                       'Beat the daily streak — all difficulties of Daily Challenge unlocked',
                       'Build the 30-day habit — full streak path, no Pro paywall mid-week',
-                      '200+ warm-up questions — micro-drills for daily fluency',
                       'Direct support — questions answered by the person who built it',
                     ]).concat(DEBUG_QUESTIONS_ON ? [i18n_t('pro', 'debugFeature')] : []).map(feat => (
                       <div key={feat} className="flex items-start gap-2">
@@ -27758,11 +28015,11 @@ RULES:
   const renderOfferAsk = () => !offerAskOpen ? null : (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-testid="offer-ask">
       <div className="w-full max-w-md p-6" style={{ background: '#16181F', border: '1px solid #2A2E38', borderRadius: '10px' }} role="dialog" aria-modal="true">
-        <p className="text-lg font-bold" style={{ color: '#F2F0EA' }}>Did you get the offer?</p>
-        <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>If you did, SQL Quest switches from interview prep to your first 90 days in the job: real requests from a PM, on real data, where you decide the columns.</p>
-        <div className="flex gap-2 mt-5">
-          <button type="button" onClick={() => answerOfferAsk('yes')} className="px-4 py-2 rounded-lg text-sm font-bold" style={{ background: '#FFE34D', color: '#0E0F13' }}>Yes, I got the job</button>
-          <button type="button" onClick={() => answerOfferAsk('not_yet')} className="px-4 py-2 rounded-lg text-sm border border-gray-700 text-gray-300">Not yet</button>
+        <p className="text-lg font-bold" style={{ color: '#F2F0EA' }}>{i18n_t('postHire', 'offerTitle')}</p>
+        <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>{i18n_t('postHire', 'offerBody')}</p>
+        <div className="flex flex-wrap gap-2 mt-5">
+          <button type="button" onClick={() => answerOfferAsk('yes')} className="px-4 py-2 rounded-lg text-sm font-medium border border-gray-600 text-gray-100 hover:border-gray-400">{i18n_t('postHire', 'confirmYes')}</button>
+          <button type="button" onClick={() => answerOfferAsk('not_yet')} className="px-4 py-2 rounded-lg text-sm font-medium border border-gray-600 text-gray-100 hover:border-gray-400">{i18n_t('postHire', 'confirmNotYet')}</button>
         </div>
       </div>
     </div>
@@ -27772,9 +28029,13 @@ RULES:
     const solvedN = TICKETS.filter(t => ticketLog[t.id]?.solvedAt).length;
     return (
       <div className="bg-gray-900/60 rounded-xl border border-gray-700 p-4 mb-4" data-testid="first90-card">
-        <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-1">First 90 Days</p>
-        <p className="text-base font-bold text-gray-100">Requests from the business, on real data</p>
-        <p className="text-xs text-gray-400 mt-1 mb-3">A ticket says what someone needs to know, not which columns to return. You pick the grain and the filters; the answer is checked on its figures. {solvedN} of {TICKETS.length} done.</p>
+        <div className="flex items-start justify-between gap-3 mb-1">
+          <p className="text-[11px] uppercase tracking-wider text-gray-500">{i18n_t('postHire', 'cardEyebrow')}</p>
+          {/* The undo sits at the top, where a mis-tap lands (2026-12-06). */}
+          <button type="button" onClick={leaveHiredStatus} data-testid="first90-back" className="text-xs underline underline-offset-2 text-gray-400 hover:text-gray-200 text-right">{i18n_t('postHire', 'backToPrep')}</button>
+        </div>
+        <p className="text-base font-bold text-gray-100">{i18n_t('postHire', 'cardTitle')}</p>
+        <p className="text-xs text-gray-400 mt-1 mb-3">{i18n_t('postHire', 'cardBody', { done: solvedN, total: TICKETS.length })}</p>
         <div className="space-y-2">
           {TICKETS.map((t, i) => {
             const solved = !!ticketLog[t.id]?.solvedAt;
@@ -27786,12 +28047,11 @@ RULES:
                   <span className="block text-sm font-medium text-gray-100">{t.title}</span>
                   <span className="block text-xs text-gray-500">{t.from} · {t.due}</span>
                 </span>
-                <span className="text-xs shrink-0" style={{ color: solved ? '#4ADE80' : '#8A8E99' }}>{solved ? 'Done' : locked ? 'Pro' : 'Open'}</span>
+                <span className="text-xs shrink-0" style={{ color: solved ? '#4ADE80' : '#8A8E99' }}>{solved ? i18n_t('postHire', 'ticketDone') : locked ? 'Pro' : i18n_t('postHire', 'ticketOpen')}</span>
               </button>
             );
           })}
         </div>
-        <button type="button" onClick={leaveHiredStatus} className="mt-3 text-xs underline underline-offset-2 text-gray-500">Back to interview prep</button>
       </div>
     );
   };
@@ -27800,9 +28060,19 @@ RULES:
     if (hired) return null;
     const intent = getUserIntent();
     if (!(intent === 'interview' || intent === 'job_ready' || prepTarget.date || prepTarget.company)) return null;
+    if (hiredConfirm === 'confirming') return (
+      <div className="mb-4 rounded-lg border border-gray-700 p-3" data-testid="hired-confirm" role="group" aria-label={i18n_t('postHire', 'confirmQuestion')}>
+        <p className="text-sm font-medium text-gray-100">{i18n_t('postHire', 'confirmQuestion')}</p>
+        <p className="text-xs text-gray-400 mt-1">{i18n_t('postHire', 'confirmWhat')}</p>
+        <div className="flex flex-wrap gap-2 mt-3">
+          <button type="button" onClick={() => answerHiredConfirm('yes')} data-testid="hired-confirm-yes" className="px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-600 text-gray-100 hover:border-gray-400">{i18n_t('postHire', 'confirmYes')}</button>
+          <button type="button" onClick={() => answerHiredConfirm('not_yet')} data-testid="hired-confirm-no" className="px-3 py-1.5 rounded-lg text-xs font-medium border border-gray-600 text-gray-100 hover:border-gray-400">{i18n_t('postHire', 'confirmNotYet')}</button>
+        </div>
+      </div>
+    );
     return (
       <p className="text-xs text-gray-500 mb-4" data-testid="got-the-job">
-        Got the offer? <button type="button" onClick={() => setHiredStatus('coach_link')} className="underline underline-offset-2 text-gray-300">Switch to your first 90 days</button>
+        {i18n_t('postHire', 'gotOffer')} <button type="button" onClick={() => answerHiredConfirm('open')} className="underline underline-offset-2 text-gray-300">{i18n_t('postHire', 'switchLink')}</button>
       </p>
     );
   };
@@ -27874,119 +28144,7 @@ RULES:
         {paymentSuccessModal}
         {proWelcomeModal}
         {/* Admin Panel Modal - accessible even when not logged in */}
-        {showAdminPanel && (
-          <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={closeAdminPanel}>
-            <div className="bg-gray-900 rounded-2xl border border-red-500/30 p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-red-400">🔐 Admin Panel</h2>
-                <button onClick={closeAdminPanel} className="text-gray-400 hover:text-[#F2F0EA] text-xl">✕</button>
-              </div>
-              
-              {!isAdminAuthenticated ? (
-                <div className="max-w-md mx-auto">
-                  <p className="text-gray-400 mb-4 text-center">Enter admin password to access user management.</p>
-                  <input
-                    type="password"
-                    value={adminPassword}
-                    onChange={(e) => setAdminPassword(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && authenticateAdmin()}
-                    placeholder="Admin password"
-                    className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-[#F2F0EA] mb-3 focus:border-red-500 focus:outline-none"
-                    autoFocus
-                  />
-                  {adminError && <p className="text-red-400 text-sm mb-3">{adminError}</p>}
-                  <button
-                    onClick={authenticateAdmin}
-                    className="w-full py-3 bg-red-600 hover:bg-red-700 rounded-lg font-bold transition-all"
-                  >
-                    Access Admin Panel
-                  </button>
-                </div>
-              ) : (
-                <div>
-                  <div className="flex items-center justify-between mb-4 p-3 bg-gray-800/50 rounded-lg">
-                    <div className="text-sm text-gray-400">
-                      <span className="font-bold text-[#F2F0EA]">{allUsers.length}</span> registered users
-                    </div>
-                    <div className="flex gap-2">
-                      <button onClick={loadAllUsers} className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm">🔄 Refresh</button>
-                      <button onClick={exportAllUsers} className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm">📥 Export All</button>
-                    </div>
-                  </div>
-                  
-                  {adminError && <p className="text-red-400 text-sm mb-3 p-2 bg-red-500/10 rounded">{adminError}</p>}
-                  
-                  {selectedUserForReset && (
-                    <div className="mb-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                      <h4 className="font-bold text-yellow-400 mb-2">Reset Password for "{selectedUserForReset}"</h4>
-                      <div className="flex gap-2">
-                        <input type="text" value={newPasswordForReset} onChange={(e) => setNewPasswordForReset(e.target.value)} placeholder="New password (min 6 chars)" className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded text-[#F2F0EA] text-sm focus:border-yellow-500 focus:outline-none" />
-                        <button onClick={() => resetUserPassword(selectedUserForReset)} className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 rounded text-sm font-medium">Reset</button>
-                        <button onClick={() => { setSelectedUserForReset(null); setNewPasswordForReset(''); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm">Cancel</button>
-                      </div>
-                    </div>
-                  )}
-                  
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
-                      <thead>
-                        <tr className="border-b border-gray-700 text-left">
-                          <th className="py-3 px-2 text-gray-400">Username</th>
-                          <th className="py-3 px-2 text-gray-400">XP</th>
-                          <th className="py-3 px-2 text-gray-400">Challenges</th>
-                          <th className="py-3 px-2 text-gray-400">Status</th>
-                          <th className="py-3 px-2 text-gray-400">Last Active</th>
-                          <th className="py-3 px-2 text-gray-400">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {allUsers.map((user, idx) => (
-                          <tr key={user.username} className={`border-b border-gray-800 ${idx % 2 === 0 ? 'bg-gray-800/30' : ''}`}>
-                            <td className="py-3 px-2">
-                              <div className="flex items-center gap-2">
-                                <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xs font-bold">{user.username.charAt(0).toUpperCase()}</div>
-                                <span className="font-medium">{user.username}</span>
-                                {user.hasPassword && <span className="text-green-400 text-xs">🔒</span>}
-                              </div>
-                            </td>
-                            <td className="py-3 px-2 text-yellow-400 font-medium">{user.xp.toLocaleString()}</td>
-                            <td className="py-3 px-2">{user.challengesSolved}</td>
-                            <td className="py-3 px-2">
-                              {user.isPermanentLock ? (
-                                <span className="text-red-400 text-xs font-medium">🚫 LOCKED</span>
-                              ) : user.isLocked ? (
-                                <span className="text-yellow-400 text-xs">⏳ Temp Lock</span>
-                              ) : (
-                                <span className="text-green-400 text-xs">✓ OK</span>
-                              )}
-                            </td>
-                            <td className="py-3 px-2 text-gray-400 text-xs">{user.lastActive}</td>
-                            <td className="py-3 px-2">
-                              <div className="flex gap-1">
-                                {user.isLocked && (
-                                  <button onClick={() => unlockUser(user.username)} className="px-2 py-1 bg-green-600/20 hover:bg-green-600/40 text-green-400 rounded text-xs" title="Unlock account">🔓</button>
-                                )}
-                                <button onClick={() => setSelectedUserForReset(user.username)} className="px-2 py-1 bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-400 rounded text-xs" title="Reset password">🔑</button>
-                                <button onClick={() => exportUserData(user.username)} className="px-2 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 rounded text-xs" title="Export">📥</button>
-                                <button onClick={() => deleteUser(user.username)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete">🗑️</button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                    {allUsers.length === 0 && <div className="text-center py-8 text-gray-500">No users found</div>}
-                  </div>
-                  
-                  <div className="mt-6 p-4 bg-gray-800/50 rounded-lg text-xs text-gray-500">
-                    <p><strong>Note:</strong> User data is stored in browser localStorage. Passwords are hashed with SHA-256 + salt.</p>
-                    <p className="mt-1"><strong>Security:</strong> 5 failed attempts within 5 minutes = 5 minute lock.</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
+        {showAdminPanel && renderAdminPanel('auth')}
         
         <div className="bg-black/50 backdrop-blur-sm rounded-2xl border border-purple-500/30 p-8 w-full max-w-md">
           <div className="text-center mb-8">
@@ -28481,6 +28639,7 @@ RULES:
                     minEvidenceSolves={MIN_EVIDENCE_SOLVES}
                     minTagged={MIN_TAGGED_CHALLENGES}
                     mockMinutes={mock ? Math.round((mock.totalTime || 0) / 60) : null}
+                    formatLine={mockLine(mock, 'formatLine')}
                     onTargetChange={(company) => {
                       setPrepPreference({ company });
                       trackActivationEvent('prep_target_set', {
@@ -28708,18 +28867,21 @@ RULES:
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setShowWarmUp(false)}>
           <div className="bg-gray-900 rounded-2xl border border-yellow-500/30 w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-1">
-              <h2 className="text-lg font-bold flex items-center gap-2">🧠 Quick Warm Up</h2>
+              <h2 className="text-lg font-bold flex items-center gap-2">{warmUpMode === 'concepts' && conceptApi ? conceptApi.text(lang, 'title') : '🧠 Quick Warm Up'}</h2>
               <button onClick={() => setShowWarmUp(false)} className="text-gray-400 hover:text-[#F2F0EA]">✕</button>
             </div>
             <p className="text-xs text-gray-500 mb-4">
               {(() => {
+                if (warmUpMode === 'concepts' && conceptApi) return conceptApi.text(lang, 'count', conceptApi.progress(conceptSet, warmUpAnswered));
                 const todaysQs = getTodaysWarmUpQuestions();
                 const answeredToday = todaysQs.filter(q => warmUpAnswered.has(q.id)).length;
                 return `${answeredToday}/10 today`;
               })()} • {warmUpQuestion.topic && <span className="text-purple-400">{warmUpQuestion.topic}</span>}
             </p>
             
-            {warmUpQuestion.id === 'done' ? (
+            {warmUpQuestion.id === 'done' && warmUpMode === 'concepts' && conceptApi ? (
+              conceptApi.done(React.createElement, { set: conceptSet, answered: warmUpAnswered, lang, onAgain: () => openConceptSet('again'), onClose: () => setShowWarmUp(false) })
+            ) : warmUpQuestion.id === 'done' ? (
               <>
                 <div className="text-center py-8">
                   <p className="text-4xl mb-4">🎉</p>
@@ -32931,6 +33093,10 @@ RULES:
                 <FeedbackPromptCard key="least_ready-mock_results" kind="least_ready" answered={!!fbPrompt.answered} onSend={fbSendPrompt} onSkip={fbSkipPrompt} />
               </div>
             )}
+            {/* The 1:1 session door, mock surface: a finished mock that was
+                not passed (never the free preview's cut-off screen). */}
+            {renderTutoringDoor('mock_result', { timedMockRunning: false, mockCompleted: true, mockPassed: !!interviewResults.passed, mockPreview: !!interviewResults.preview })}
+
             {/* The "How You Compare" block was removed on 2026-09-19 (founder
                 QA item 11). Its numbers were simulated — getPeerComparison
                 invents an average and an attempt count from the interview's
@@ -34017,8 +34183,8 @@ RULES:
                       <p className="font-medium" style={{ color: '#F2F0EA' }} data-testid={proModalReason.companyCopy ? 'milestone-company-copy' : undefined}>{proModalReason.companyCopy ? proModalReason.companyCopy.line : `${proModalReason.solvedCount} challenges solved.`}</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {['learning', 'job_ready'].includes(getUserIntent())
-                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor without the free tier\'s daily cap the moment you\'re stuck, the full 30-day path, and 200+ warm-ups that turn practice into fluency.'
-                          : 'You\'re past the curiosity phase — this is the spot where most people quit and the few who don\'t get hired. Pro unlocks Hard challenges, the full mock-interview bank, and the AI tutor without the free tier\'s daily cap so you can keep the momentum going.'}
+                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor with a higher daily limit the moment you\'re stuck, and the full 30-day path.'
+                          : 'You\'re past the curiosity phase — this is the spot where most people quit and the few who don\'t get hired. Pro unlocks Hard challenges, the full mock-interview bank, and the AI tutor beyond the free tier\'s daily limit so you can keep the momentum going.'}
                       </p>
                     </div>
                   ) : proModalReason.type === 'coach_path' ? (
@@ -34058,8 +34224,8 @@ RULES:
                       <p className="font-medium" style={{ color: '#F2F0EA' }}>Welcome back to Free.</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {freeQuotaOn()
-                          ? `The Coach, Skillmap, daily streak, lessons, warm-ups and every challenge you've solved stay yours. Past ${FREE_SOLVE_QUOTA} free challenge solves, the rest of the bank, the Hard set, mock interviews and the AI tutor without the free tier's daily cap are Pro. Pick up Pro to keep going where you left off.`
-                          : 'The Coach, Skillmap, daily streak, and your first ~75 challenges stay yours forever. But Hard challenges, sector tracks, mock interviews, and the AI tutor without the free tier\'s daily cap are now locked. Pick up Pro to keep going where you left off.'}
+                          ? `The Coach, Skillmap, daily streak, lessons, warm-ups and every challenge you've solved stay yours. Past ${FREE_SOLVE_QUOTA} free challenge solves, the rest of the bank, the Hard set, mock interviews and the AI tutor beyond the free tier's daily limit are Pro. Pick up Pro to keep going where you left off.`
+                          : 'The Coach, Skillmap, daily streak, and your first ~75 challenges stay yours forever. But Hard challenges, sector tracks, mock interviews, and the AI tutor beyond the free tier\'s daily limit are now locked. Pick up Pro to keep going where you left off.'}
                       </p>
                     </div>
                   ) : proModalReason.type === 'company_set' ? (
@@ -34073,7 +34239,7 @@ RULES:
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         The first {proModalReason.freeCount} are free to try. The other {Math.max(0, (proModalReason.setSize || 0) - (proModalReason.freeCount || 0))}
                         {proModalReason.mockTitle ? ` — and the ${proModalReason.mockTitle} — ` : ' '}
-                        open with Pro: the set, ranked the way {proModalReason.topic} asks it. Everything you have solved stays yours.
+                        open with Pro. Everything you have solved stays yours.
                       </p>
                     </div>
                   ) : proModalReason.type === 'case_round' ? (
@@ -34136,8 +34302,10 @@ RULES:
                       </p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {proModalReason.minutes && proModalReason.questions
-                          ? `${proModalReason.minutes} minutes, ${proModalReason.questions} questions, timed and scored — sit the screen before you sit the screen. `
-                          : 'A timed, scored sitting — sit the screen before you sit the screen. '}
+                          ? `${proModalReason.minutes} minutes, ${proModalReason.questions} questions, timed and scored`
+                          : 'A timed, scored sitting'}
+                        {/* A practice screen (Stripe's) says so instead of "the screen" (2026-12-04). */}
+                        {(cl => cl ? `. ${cl} ` : ' — sit the screen before you sit the screen. ')(mockLine(mockInterviews.find(i => i.title === proModalReason.mockTitle), 'clockLine'))}
                         Pro opens it and every other mock, plus the Hard set. Everything you have solved stays yours.
                       </p>
                     </div>
@@ -34149,7 +34317,7 @@ RULES:
                         {proModalReason.topic || 'This mock'} is Pro.
                       </p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
-                        A timed, scored sitting — the way the real round is asked. Pro opens every mock, and the Hard set your path is built from. Or set it aside on the Coach and keep going free.
+                        {`A timed, scored sitting${(cl => cl ? `. ${cl}` : ' — the way the real round is asked.')(mockLine(mockInterviews.find(i => i.title === proModalReason.topic), 'clockLine'))} Pro opens every mock, and the Hard set your path is built from. Or set it aside on the Coach and keep going free.`}
                       </p>
                     </div>
                   ) : proModalReason.type === 'company_set_complete' ? (
@@ -34161,7 +34329,7 @@ RULES:
                         {proModalReason.gate
                           // Free-tier boundary M1: under the gate the rest of the
                           // set is not "Hard" — it is the set. Say what is true.
-                          ? `You've proven you're close. The other ${proModalReason.hardCount} in the ${proModalReason.topic} set${proModalReason.mockTitle ? `, and the ${proModalReason.mockTitle},` : ''} open with Pro — ranked the way ${proModalReason.topic} asks them.`
+                          ? `You've proven you're close. The other ${proModalReason.hardCount} in the ${proModalReason.topic} set${proModalReason.mockTitle ? `, and the ${proModalReason.mockTitle},` : ''} open with Pro.`
                           : `You've proven you're close. The remaining ${proModalReason.hardCount} are Hard — the recursive CTEs, window functions, and multi-step pipelines the actual ${proModalReason.topic} screen tests. Pro opens all of them, plus mock interview pressure mode, for the final push.`}
                       </p>
                     </div>
@@ -34171,7 +34339,7 @@ RULES:
                         {proModalReason.hardCount} of the {proModalReason.totalCount} {proModalReason.topic}-tagged questions are Hard.
                       </p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
-                        Hard is where {proModalReason.topic} interviews actually live — window functions, recursive CTEs, multi-step pipelines. Pro unlocks the whole set right now, plus mock interview pressure mode and the AI tutor without the free tier's daily cap for the prep sprint.
+                        Hard is where {proModalReason.topic} interviews actually live — window functions, recursive CTEs, multi-step pipelines. Pro unlocks the whole set right now, plus mock interview pressure mode and the AI tutor beyond the free tier's daily limit for the prep sprint.
                       </p>
                     </div>
                   ) : proModalReason.type === 'hard_challenge' ? (
@@ -34183,7 +34351,7 @@ RULES:
                   ) : proModalReason.type === 'rate_limit' ? (
                     <p className="mt-2" style={{ color: '#8A8E99' }}>You've used today's free AI tutor calls. The Coach has more work for you — Pro raises the daily cap so you can keep practicing without waiting until tomorrow.</p>
                   ) : ['learning', 'job_ready'].includes(getUserIntent()) ? (
-                    <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you the moment you're stuck. A 30-day path that builds the habit. 200+ warm-up drills for daily fluency. Real sector data to practice on — and Hard challenges waiting when you're ready.</p>
+                    <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you the moment you're stuck. A 30-day path that builds the habit. Real sector data to practice on — and Hard challenges waiting when you're ready.</p>
                   ) : (
                     <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you at 2am when you're stuck. Hard challenges that mirror real interview questions. Mock interview pressure under a timer. Sector tracks built on real public data.</p>
                   )}
@@ -34483,17 +34651,26 @@ RULES:
 
                 {/* Cancel / change — hands off to Stripe (Customer Portal, or the
                     support mailbox until that link is set). The app never flips
-                    renewal itself; see STRIPE_CUSTOMER_PORTAL_URL. */}
+                    renewal itself; see STRIPE_CUSTOMER_PORTAL_URL. Two doors
+                    (review of #665): 'cancel' opens Stripe's cancel flow, a
+                    deep link to that one task; 'manage' opens the portal home
+                    (card, invoices, plan). */}
                 {proType !== 'lifetime' && proAutoRenew && (
-                  <button
-                    onClick={() => openManageSubscription('cancel')}
-                    className="w-full py-2 mb-6 text-sm transition-colors"
-                    style={{ background: 'transparent', border: '1px solid #2A2E38', borderRadius: '6px', color: '#8A8E99' }}
-                    onMouseEnter={e => { e.currentTarget.style.color = '#F2F0EA'; }}
-                    onMouseLeave={e => { e.currentTarget.style.color = '#8A8E99'; }}
-                  >
-                    Cancel or change subscription
-                  </button>
+                  <div className="flex gap-2 mb-6">
+                    {[['cancel', 'Cancel subscription'], ['manage', 'Change plan or card']].map(([intent, label]) => (
+                      <button
+                        key={intent}
+                        data-testid={`pro-${intent}-subscription`}
+                        onClick={() => openManageSubscription(intent)}
+                        className="flex-1 py-2 text-sm transition-colors"
+                        style={{ background: 'transparent', border: '1px solid #2A2E38', borderRadius: '6px', color: '#8A8E99' }}
+                        onMouseEnter={e => { e.currentTarget.style.color = '#F2F0EA'; }}
+                        onMouseLeave={e => { e.currentTarget.style.color = '#8A8E99'; }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 )}
 
                 {/* Cancel/Downgrade Info */}
@@ -34839,509 +35016,7 @@ RULES:
       )}
       
       {/* Admin Panel Modal */}
-      {showAdminPanel && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={closeAdminPanel}>
-          <div className="bg-gray-900 rounded-2xl border border-red-500/30 p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-red-400">🔐 Admin Panel</h2>
-              <button onClick={closeAdminPanel} className="text-gray-400 hover:text-[#F2F0EA] text-xl">✕</button>
-            </div>
-            
-            {!isAdminAuthenticated ? (
-              <div className="max-w-md mx-auto">
-                <p className="text-gray-400 mb-4 text-center">Enter admin password to access user management.</p>
-                <input
-                  type="password"
-                  value={adminPassword}
-                  onChange={(e) => setAdminPassword(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && authenticateAdmin()}
-                  placeholder="Admin password"
-                  className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-[#F2F0EA] mb-3 focus:border-red-500 focus:outline-none"
-                />
-                {adminError && <p className="text-red-400 text-sm mb-3">{adminError}</p>}
-                <button
-                  onClick={authenticateAdmin}
-                  className="w-full py-3 bg-red-600 hover:bg-red-700 rounded-lg font-bold transition-all"
-                >
-                  Access Admin Panel
-                </button>
-              </div>
-            ) : (
-              <div>
-                {/* Admin Tabs */}
-                <div className="flex gap-2 mb-4">
-                  <button
-                    onClick={() => { setAdminTab('users'); loadAllUsers(); }}
-                    className={`px-4 py-2 rounded-lg font-medium transition-all ${adminTab === 'users' ? 'bg-red-600 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
-                  >
-                    👥 Users
-                  </button>
-                  <button
-                    onClick={() => { setAdminTab('challenges'); loadAdminChallenges(); }}
-                    className={`px-4 py-2 rounded-lg font-medium transition-all ${adminTab === 'challenges' ? 'bg-red-600 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
-                  >
-                    📅 Daily Challenges
-                  </button>
-                  <button
-                    onClick={() => { setAdminTab('referrals'); }}
-                    className={`px-4 py-2 rounded-lg font-medium transition-all ${adminTab === 'referrals' ? 'bg-red-600 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
-                  >
-                    💸 Referrals
-                  </button>
-                </div>
-
-                {adminError && <p className="text-red-400 text-sm mb-3 p-2 bg-red-500/10 rounded">{adminError}</p>}
-
-                {adminTab === 'users' ? (
-                  <>
-                    {/* Admin Actions Bar */}
-                    <div className="flex items-center justify-between mb-4 p-3 bg-gray-800/50 rounded-lg">
-                      <div className="text-sm text-gray-400">
-                        <span className="font-bold text-[#F2F0EA]">{allUsers.length}</span> registered users
-                      </div>
-                      <div className="flex gap-2">
-                        <button onClick={loadAllUsers} className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm">🔄 Refresh</button>
-                        <button onClick={exportAllUsers} className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm">📥 Export All</button>
-                      </div>
-                    </div>
-                    
-                    {/* Password Reset Modal */}
-                    {selectedUserForReset && (
-                      <div className="mb-4 p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                        <h4 className="font-bold text-yellow-400 mb-2">Reset Password for "{selectedUserForReset}"</h4>
-                        <div className="flex gap-2">
-                          <input
-                            type="text"
-                            value={newPasswordForReset}
-                            onChange={(e) => setNewPasswordForReset(e.target.value)}
-                            placeholder="New password (min 6 chars)"
-                            className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded text-[#F2F0EA] text-sm focus:border-yellow-500 focus:outline-none"
-                          />
-                          <button onClick={() => resetUserPassword(selectedUserForReset)} className="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 rounded text-sm font-medium">Reset</button>
-                          <button onClick={() => { setSelectedUserForReset(null); setNewPasswordForReset(''); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded text-sm">Cancel</button>
-                        </div>
-                      </div>
-                    )}
-                    
-                    {/* Users Table */}
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm">
-                        <thead>
-                          <tr className="border-b border-gray-700 text-left">
-                            <th className="py-3 px-2 text-gray-400 font-medium">Username</th>
-                            <th className="py-3 px-2 text-gray-400 font-medium">XP</th>
-                            <th className="py-3 px-2 text-gray-400 font-medium">Challenges</th>
-                            <th className="py-3 px-2 text-gray-400 font-medium">Status</th>
-                            <th className="py-3 px-2 text-gray-400 font-medium">Last Active</th>
-                            <th className="py-3 px-2 text-gray-400 font-medium">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {allUsers.map((user, idx) => (
-                            <tr key={user.username} className={`border-b border-gray-800 ${idx % 2 === 0 ? 'bg-gray-800/30' : ''}`}>
-                              <td className="py-3 px-2">
-                                <div className="flex items-center gap-2">
-                                  <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xs font-bold">
-                                    {user.username.charAt(0).toUpperCase()}
-                                  </div>
-                                  <div>
-                                    <span className="font-medium">{user.username}</span>
-                                    {user.hasPassword && <span className="ml-1 text-green-400 text-xs">🔒</span>}
-                                    {user.username === currentUser && <span className="ml-1 text-yellow-400 text-xs">(you)</span>}
-                                  </div>
-                                </div>
-                              </td>
-                              <td className="py-3 px-2 text-yellow-400 font-medium">{user.xp.toLocaleString()}</td>
-                              <td className="py-3 px-2">{user.challengesSolved}</td>
-                              <td className="py-3 px-2">
-                                {user.isPermanentLock ? (
-                                  <span className="text-red-400 text-xs font-medium">🚫 LOCKED</span>
-                                ) : user.isLocked ? (
-                                  <span className="text-yellow-400 text-xs">⏳ Temp Lock</span>
-                                ) : user.lockoutCount > 0 ? (
-                                  <span className="text-orange-400 text-xs">⚠️ {user.lockoutCount}/3</span>
-                                ) : (
-                                  <span className="text-green-400 text-xs">✓ OK</span>
-                                )}
-                              </td>
-                              <td className="py-3 px-2 text-gray-400 text-xs">{user.lastActive}</td>
-                              <td className="py-3 px-2">
-                                <div className="flex gap-1">
-                                  {user.isLocked && (
-                                    <button onClick={() => unlockUser(user.username)} className="px-2 py-1 bg-green-600/20 hover:bg-green-600/40 text-green-400 rounded text-xs" title="Unlock">🔓</button>
-                                  )}
-                                  <button onClick={() => setSelectedUserForReset(user.username)} className="px-2 py-1 bg-yellow-600/20 hover:bg-yellow-600/40 text-yellow-400 rounded text-xs" title="Reset password">🔑</button>
-                                  <button onClick={() => exportUserData(user.username)} className="px-2 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 rounded text-xs" title="Export">📥</button>
-                                  <button onClick={() => deleteUser(user.username)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete" disabled={user.username === currentUser}>🗑️</button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                      {allUsers.length === 0 && <div className="text-center py-8 text-gray-500">No users found</div>}
-                    </div>
-                  </>
-                ) : adminTab === 'challenges' ? (
-                  <>
-                    {/* Daily Challenges Management */}
-                    <div className="flex items-center justify-between mb-4 p-3 bg-gray-800/50 rounded-lg">
-                      <div className="text-sm text-gray-400">
-                        <span className="font-bold text-[#F2F0EA]">{adminChallenges.length}</span> daily challenges
-                        <span className="ml-2 text-yellow-400">({adminChallenges.filter(c => c.isCustom).length} custom)</span>
-                      </div>
-                      <div className="flex gap-2">
-                        <button onClick={openNewChallengeForm} className="px-3 py-1.5 bg-green-600 hover:bg-green-700 rounded text-sm font-medium">➕ Add New</button>
-                        <button onClick={exportChallenges} className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm">📥 Export</button>
-                        <label className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-sm cursor-pointer">
-                          📤 Import
-                          <input type="file" accept=".json" onChange={importChallenges} className="hidden" />
-                        </label>
-                      </div>
-                    </div>
-                    
-                    {/* Challenge Form Modal */}
-                    {showChallengeForm && (
-                      <div className="mb-4 p-4 bg-gray-800/80 border border-yellow-500/30 rounded-xl">
-                        <h4 className="font-bold text-yellow-400 mb-4">{editingChallenge ? '✏️ Edit Challenge' : '➕ New Challenge'}</h4>
-                        
-                        {/* Basic Info */}
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-                          <div>
-                            <label className="block text-xs text-gray-400 mb-1">Day</label>
-                            <select value={challengeForm.day} onChange={e => setChallengeForm({...challengeForm, day: e.target.value})} className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm">
-                              {['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'].map(d => <option key={d}>{d}</option>)}
-                            </select>
-                          </div>
-                          <div>
-                            <label className="block text-xs text-gray-400 mb-1">Difficulty</label>
-                            <select value={challengeForm.difficulty} onChange={e => setChallengeForm({...challengeForm, difficulty: e.target.value})} className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm">
-                              {['Easy', 'Medium', 'Hard', 'Mixed'].map(d => <option key={d}>{d}</option>)}
-                            </select>
-                          </div>
-                          <div>
-                            <label className="block text-xs text-gray-400 mb-1">Topic *</label>
-                            <input value={challengeForm.topic} onChange={e => setChallengeForm({...challengeForm, topic: e.target.value})} placeholder="e.g. JOIN Basics" className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm" />
-                          </div>
-                          <div>
-                            <label className="block text-xs text-gray-400 mb-1">Dataset</label>
-                            <select value={challengeForm.core.dataset} onChange={e => setChallengeForm({...challengeForm, core: {...challengeForm.core, dataset: e.target.value}})} className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm">
-                              {['titanic', 'movies', 'employees', 'ecommerce'].map(d => <option key={d}>{d}</option>)}
-                            </select>
-                          </div>
-                        </div>
-                        
-                        {/* Warm-up Section */}
-                        <div className="mb-4 p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
-                          <h5 className="font-medium text-blue-400 mb-2">🔥 Warm-up Question</h5>
-                          <div className="mb-2">
-                            <label className="block text-xs text-gray-400 mb-1">Type</label>
-                            <select value={challengeForm.warmup.type} onChange={e => setChallengeForm({...challengeForm, warmup: {...challengeForm.warmup, type: e.target.value}})} className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm">
-                              <option value="mcq">Multiple Choice</option>
-                              <option value="truefalse">True/False</option>
-                              <option value="debug">Debug Code</option>
-                            </select>
-                          </div>
-                          <div className="mb-2">
-                            <label className="block text-xs text-gray-400 mb-1">Question</label>
-                            <input value={challengeForm.warmup.question} onChange={e => setChallengeForm({...challengeForm, warmup: {...challengeForm.warmup, question: e.target.value}})} placeholder="Enter warm-up question" className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm" />
-                          </div>
-                          {challengeForm.warmup.type !== 'truefalse' && (
-                            <div className="grid grid-cols-2 gap-2 mb-2">
-                              {challengeForm.warmup.options.map((opt, i) => (
-                                <div key={i} className="flex items-center gap-1">
-                                  <input type="radio" name="warmupCorrect" checked={challengeForm.warmup.correct === i} onChange={() => setChallengeForm({...challengeForm, warmup: {...challengeForm.warmup, correct: i}})} />
-                                  <input value={opt} onChange={e => { const opts = [...challengeForm.warmup.options]; opts[i] = e.target.value; setChallengeForm({...challengeForm, warmup: {...challengeForm.warmup, options: opts}}); }} placeholder={`Option ${i+1}`} className="flex-1 px-2 py-1 bg-gray-700 border border-gray-600 rounded text-xs" />
-                                </div>
-                              ))}
-                            </div>
-                          )}
-                          {challengeForm.warmup.type === 'truefalse' && (
-                            <div className="flex gap-4 mb-2">
-                              <label className="flex items-center gap-2"><input type="radio" name="warmupTF" checked={challengeForm.warmup.correct === true} onChange={() => setChallengeForm({...challengeForm, warmup: {...challengeForm.warmup, correct: true}})} /> True</label>
-                              <label className="flex items-center gap-2"><input type="radio" name="warmupTF" checked={challengeForm.warmup.correct === false} onChange={() => setChallengeForm({...challengeForm, warmup: {...challengeForm.warmup, correct: false}})} /> False</label>
-                            </div>
-                          )}
-                          <div>
-                            <label className="block text-xs text-gray-400 mb-1">Explanation</label>
-                            <input value={challengeForm.warmup.explanation} onChange={e => setChallengeForm({...challengeForm, warmup: {...challengeForm.warmup, explanation: e.target.value}})} placeholder="Explain the answer" className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm" />
-                          </div>
-                        </div>
-                        
-                        {/* Core Challenge Section */}
-                        <div className="mb-4 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                          <h5 className="font-medium text-yellow-400 mb-2">💻 SQL Challenge</h5>
-                          <div className="grid grid-cols-2 gap-3 mb-2">
-                            <div>
-                              <label className="block text-xs text-gray-400 mb-1">Title *</label>
-                              <input value={challengeForm.core.title} onChange={e => setChallengeForm({...challengeForm, core: {...challengeForm.core, title: e.target.value}})} placeholder="e.g. Find Top Customers" className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm" />
-                            </div>
-                            <div>
-                              <label className="block text-xs text-gray-400 mb-1">Concept</label>
-                              <input value={challengeForm.core.concept} onChange={e => setChallengeForm({...challengeForm, core: {...challengeForm.core, concept: e.target.value}})} placeholder="e.g. GROUP BY with HAVING" className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm" />
-                            </div>
-                          </div>
-                          <div className="mb-2">
-                            <label className="block text-xs text-gray-400 mb-1">Description (use **bold** for emphasis)</label>
-                            <textarea value={challengeForm.core.description} onChange={e => setChallengeForm({...challengeForm, core: {...challengeForm.core, description: e.target.value}})} placeholder="Describe the challenge..." rows={2} className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm" />
-                          </div>
-                          <div className="mb-2">
-                            <label className="block text-xs text-gray-400 mb-1">Solution SQL *</label>
-                            <textarea value={challengeForm.core.solution} onChange={e => setChallengeForm({...challengeForm, core: {...challengeForm.core, solution: e.target.value}})} placeholder="SELECT ... FROM ..." rows={2} className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm font-mono" />
-                          </div>
-                          <div>
-                            <label className="block text-xs text-gray-400 mb-1">Hint</label>
-                            <input value={challengeForm.core.hint} onChange={e => setChallengeForm({...challengeForm, core: {...challengeForm.core, hint: e.target.value}})} placeholder="A helpful hint for users" className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm" />
-                          </div>
-                        </div>
-                        
-                        {/* Insight Check Section */}
-                        <div className="mb-4 p-3 bg-purple-500/10 border border-purple-500/30 rounded-lg">
-                          <h5 className="font-medium text-purple-400 mb-2">🧠 Insight Check</h5>
-                          <div className="mb-2">
-                            <label className="block text-xs text-gray-400 mb-1">Question</label>
-                            <input value={challengeForm.insight.question} onChange={e => setChallengeForm({...challengeForm, insight: {...challengeForm.insight, question: e.target.value}})} placeholder="Test conceptual understanding" className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm" />
-                          </div>
-                          <div className="grid grid-cols-2 gap-2 mb-2">
-                            {challengeForm.insight.options.map((opt, i) => (
-                              <div key={i} className="flex items-center gap-1">
-                                <input type="radio" name="insightCorrect" checked={challengeForm.insight.correct === i} onChange={() => setChallengeForm({...challengeForm, insight: {...challengeForm.insight, correct: i}})} />
-                                <input value={opt} onChange={e => { const opts = [...challengeForm.insight.options]; opts[i] = e.target.value; setChallengeForm({...challengeForm, insight: {...challengeForm.insight, options: opts}}); }} placeholder={`Option ${i+1}`} className="flex-1 px-2 py-1 bg-gray-700 border border-gray-600 rounded text-xs" />
-                              </div>
-                            ))}
-                          </div>
-                          <div>
-                            <label className="block text-xs text-gray-400 mb-1">Explanation</label>
-                            <input value={challengeForm.insight.explanation} onChange={e => setChallengeForm({...challengeForm, insight: {...challengeForm.insight, explanation: e.target.value}})} placeholder="Explain why this is correct" className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm" />
-                          </div>
-                        </div>
-                        
-                        {/* Form Actions */}
-                        <div className="flex gap-2">
-                          <button onClick={saveChallengeForm} className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded font-medium">💾 Save Challenge</button>
-                          <button onClick={() => { setShowChallengeForm(false); setEditingChallenge(null); resetChallengeForm(); setAdminError(''); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded">Cancel</button>
-                        </div>
-                      </div>
-                    )}
-                    
-                    {/* Challenges List */}
-                    <div className="space-y-2 max-h-96 overflow-y-auto">
-                      {adminChallenges.map((challenge, idx) => (
-                        <div key={challenge.id} className={`p-3 rounded-lg border ${challenge.isCustom ? 'bg-yellow-500/5 border-yellow-500/30' : 'bg-gray-800/50 border-gray-700'}`}>
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2 mb-1">
-                                <span className="text-sm font-bold text-[#F2F0EA]">#{idx + 1}</span>
-                                <span className={`px-2 py-0.5 rounded text-xs ${
-                                  challenge.difficulty === 'Easy' ? 'bg-green-500/20 text-green-400' :
-                                  challenge.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                                  challenge.difficulty === 'Hard' ? 'bg-red-500/20 text-red-400' :
-                                  'bg-gray-500/20 text-gray-400'
-                                }`}>{challenge.difficulty}</span>
-                                <span className="text-gray-400 text-xs">{challenge.day}</span>
-                                {challenge.isCustom && <span className="px-1.5 py-0.5 bg-yellow-500/30 text-yellow-400 rounded text-xs">Custom</span>}
-                              </div>
-                              <p className="font-medium text-yellow-400">{challenge.core?.title || challenge.topic}</p>
-                              <p className="text-xs text-gray-400 mt-1">{challenge.topic} • {challenge.core?.dataset}</p>
-                            </div>
-                            <div className="flex gap-1 ml-2">
-                              <button onClick={() => openEditChallengeForm(challenge)} className="px-2 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 rounded text-xs" title="Edit">✏️</button>
-                              <button onClick={() => duplicateChallenge(challenge)} className="px-2 py-1 bg-purple-600/20 hover:bg-purple-600/40 text-purple-400 rounded text-xs" title="Duplicate">📋</button>
-                              {challenge.isCustom && (
-                                <button onClick={() => deleteChallenge(challenge.id)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete">🗑️</button>
-                              )}
-                            </div>
-                          </div>
-                          
-                          {/* Expandable Details */}
-                          <details className="mt-2">
-                            <summary className="text-xs text-gray-500 cursor-pointer hover:text-gray-400">View details</summary>
-                            <div className="mt-2 p-2 bg-gray-900/50 rounded text-xs space-y-2">
-                              <div>
-                                <span className="text-blue-400">Warm-up:</span>
-                                <span className="text-gray-300 ml-1">{challenge.warmup?.question}</span>
-                              </div>
-                              <div>
-                                <span className="text-yellow-400">Challenge:</span>
-                                <span className="text-gray-300 ml-1">{challenge.core?.description}</span>
-                              </div>
-                              <div>
-                                <span className="text-green-400">Solution:</span>
-                                <code className="text-green-300 ml-1 bg-gray-800 px-1 rounded">{challenge.core?.solution}</code>
-                              </div>
-                              <div>
-                                <span className="text-purple-400">Insight:</span>
-                                <span className="text-gray-300 ml-1">{challenge.insight?.question}</span>
-                              </div>
-                            </div>
-                          </details>
-                        </div>
-                      ))}
-                      
-                      {adminChallenges.length === 0 && (
-                        <div className="text-center py-8 text-gray-500">
-                          No challenges found. Click "Add New" to create one!
-                        </div>
-                      )}
-                    </div>
-                    
-                    {/* Info */}
-                    <div className="mt-4 p-3 bg-gray-800/50 rounded-lg text-xs text-gray-500">
-                      <p><strong>💡 Tip:</strong> Custom challenges are stored in your browser. Export them to save a backup!</p>
-                      <p className="mt-1"><strong>📅 Schedule:</strong> Challenges cycle through in order. Add more to extend the rotation.</p>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    {/* Referrals (affiliate) Dashboard */}
-                    {!referralsAuthed ? (
-                      <div className="max-w-md mx-auto">
-                        <p className="text-gray-400 mb-4 text-center">
-                          Enter the <code className="text-yellow-400">REFERRALS_ADMIN_PASSWORD</code> Supabase secret to load partner stats.
-                        </p>
-                        <input
-                          type="password"
-                          value={referralsPassword}
-                          onChange={(e) => setReferralsPassword(e.target.value)}
-                          onKeyDown={(e) => { if (e.key === 'Enter') loadReferrals(); }}
-                          placeholder="Referrals admin password"
-                          className="w-full px-4 py-3 bg-gray-800 border border-gray-700 rounded-lg text-[#F2F0EA] mb-3 focus:border-red-500 focus:outline-none"
-                          autoFocus
-                        />
-                        {referralsError && <p className="text-red-400 text-sm mb-3">{referralsError}</p>}
-                        <button
-                          onClick={() => loadReferrals()}
-                          disabled={referralsLoading}
-                          className="w-full py-3 bg-red-600 hover:bg-red-700 disabled:opacity-50 rounded-lg font-bold transition-all"
-                        >
-                          {referralsLoading ? 'Loading…' : 'Load Referrals'}
-                        </button>
-                      </div>
-                    ) : (
-                      <>
-                        {/* Filters + Refresh */}
-                        <div className="flex items-center justify-between mb-4 p-3 bg-gray-800/50 rounded-lg flex-wrap gap-2">
-                          <div className="flex items-center gap-2 text-sm">
-                            <span className="text-gray-400">Window:</span>
-                            <select
-                              value={referralsSinceDays}
-                              onChange={(e) => setReferralsSinceDays(parseInt(e.target.value, 10) || 90)}
-                              className="px-2 py-1 bg-gray-800 border border-gray-700 rounded text-[#F2F0EA] text-sm"
-                            >
-                              <option value={7}>Last 7 days</option>
-                              <option value={30}>Last 30 days</option>
-                              <option value={90}>Last 90 days</option>
-                              <option value={365}>Last 365 days</option>
-                            </select>
-                          </div>
-                          <div className="flex gap-2">
-                            <button
-                              onClick={() => loadReferrals()}
-                              disabled={referralsLoading}
-                              className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 rounded text-sm"
-                            >
-                              {referralsLoading ? '…' : '🔄 Refresh'}
-                            </button>
-                            <button
-                              onClick={() => {
-                                const blob = new Blob([JSON.stringify({ totals: referralsTotals, rows: referralsRows }, null, 2)], { type: 'application/json' });
-                                const url = URL.createObjectURL(blob);
-                                const a = document.createElement('a');
-                                a.href = url;
-                                a.download = `referrals-${referralsSinceDays}d-${Date.now()}.json`;
-                                document.body.appendChild(a); a.click(); document.body.removeChild(a);
-                                URL.revokeObjectURL(url);
-                              }}
-                              className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm"
-                            >
-                              📥 Export JSON
-                            </button>
-                          </div>
-                        </div>
-
-                        {/* Totals strip */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-                          {[
-                            { label: 'Clicks',      value: referralsTotals.clicks.toLocaleString(),       color: 'text-gray-200' },
-                            { label: 'Signups',     value: referralsTotals.signups.toLocaleString(),      color: 'text-blue-400' },
-                            { label: 'Conversions', value: referralsTotals.conversions.toLocaleString(),  color: 'text-green-400' },
-                            { label: 'Revenue',     value: '$' + ((referralsTotals.mrr_cents || 0) / 100).toFixed(2), color: 'text-yellow-400' },
-                          ].map(t => (
-                            <div key={t.label} className="p-3 bg-gray-800/50 rounded-lg">
-                              <div className="text-xs text-gray-400 uppercase tracking-wider">{t.label}</div>
-                              <div className={`text-2xl font-bold ${t.color}`}>{t.value}</div>
-                            </div>
-                          ))}
-                        </div>
-
-                        {referralsError && <p className="text-red-400 text-sm mb-3 p-2 bg-red-500/10 rounded">{referralsError}</p>}
-
-                        {/* Per-partner table */}
-                        <div className="overflow-x-auto">
-                          <table className="w-full text-sm">
-                            <thead>
-                              <tr className="border-b border-gray-700 text-left">
-                                <th className="py-3 px-2 text-gray-400 font-medium">Ref Code</th>
-                                <th className="py-3 px-2 text-gray-400 font-medium">Partner</th>
-                                <th className="py-3 px-2 text-gray-400 font-medium">Channel</th>
-                                <th className="py-3 px-2 text-gray-400 font-medium text-right">Clicks</th>
-                                <th className="py-3 px-2 text-gray-400 font-medium text-right">Signups</th>
-                                <th className="py-3 px-2 text-gray-400 font-medium text-right">Conv.</th>
-                                <th className="py-3 px-2 text-gray-400 font-medium text-right">Click→Conv</th>
-                                <th className="py-3 px-2 text-gray-400 font-medium text-right">Revenue</th>
-                                <th className="py-3 px-2 text-gray-400 font-medium text-right">Commission</th>
-                                <th className="py-3 px-2 text-gray-400 font-medium">Last seen</th>
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {referralsRows.map((row, idx) => {
-                                const clicks = Number(row.clicks) || 0;
-                                const signups = Number(row.signups) || 0;
-                                const conversions = Number(row.conversions) || 0;
-                                const mrr = Number(row.mrr_cents) || 0;
-                                const commissionPct = Number(row.commission_pct) || 0;
-                                const commission = mrr * commissionPct / 100;
-                                const clickToConv = clicks > 0 ? (conversions / clicks * 100).toFixed(1) + '%' : '—';
-                                return (
-                                  <tr key={row.ref_code} className={`border-b border-gray-800 ${idx % 2 === 0 ? 'bg-gray-800/30' : ''}`}>
-                                    <td className="py-3 px-2 font-mono text-xs">{row.ref_code}</td>
-                                    <td className="py-3 px-2">
-                                      {row.display_name || <span className="text-gray-600 italic">unregistered</span>}
-                                      {row.active === false && <span className="ml-1 text-red-400 text-xs">⏸</span>}
-                                    </td>
-                                    <td className="py-3 px-2 text-gray-400 text-xs">{row.channel || '—'}</td>
-                                    <td className="py-3 px-2 text-right">{clicks.toLocaleString()}</td>
-                                    <td className="py-3 px-2 text-right text-blue-400">{signups.toLocaleString()}</td>
-                                    <td className="py-3 px-2 text-right text-green-400 font-medium">{conversions.toLocaleString()}</td>
-                                    <td className="py-3 px-2 text-right text-gray-400">{clickToConv}</td>
-                                    <td className="py-3 px-2 text-right text-yellow-400 font-medium">${(mrr / 100).toFixed(2)}</td>
-                                    <td className="py-3 px-2 text-right text-purple-400">${(commission / 100).toFixed(2)}</td>
-                                    <td className="py-3 px-2 text-gray-500 text-xs">
-                                      {row.last_event_at ? new Date(row.last_event_at).toLocaleDateString() : '—'}
-                                    </td>
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                          </table>
-                          {referralsRows.length === 0 && !referralsLoading && (
-                            <div className="text-center py-8 text-gray-500">No referral activity in this window.</div>
-                          )}
-                        </div>
-
-                        <div className="mt-4 p-3 bg-gray-800/50 rounded-lg text-xs text-gray-500">
-                          <p><strong>💡 Setup:</strong> Add a partner via SQL — <code>insert into referral_partners (ref_code, display_name, channel, commission_pct) values (...);</code></p>
-                          <p className="mt-1"><strong>🔗 Share link:</strong> <code>sqlquest.app/?ref=&lt;ref_code&gt;</code> — anonymous click + signup + conversion all auto-attributed.</p>
-                        </div>
-                      </>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+      {showAdminPanel && renderAdminPanel('main')}
       
       {/* Profile Modal - Slides from right */}
       {showProfile && (
@@ -35608,7 +35283,7 @@ RULES:
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              openManageSubscription(proAutoRenew ? 'cancel' : 'reactivate');
+                              openManageSubscription(proAutoRenew ? 'manage' : 'reactivate');
                             }}
                             className="text-xs underline text-gray-400 hover:text-gray-200 transition-colors"
                           >
@@ -36324,6 +35999,13 @@ RULES:
             without being told what was left; this says the date, the price
             and what Pro still holds, and where to manage it. No accent: it is
             information, not an ask. */}
+        {/* The trial start card (`trialStartCard`, dark): public/trial-start.js. */}
+        {trialStart && window.SQLQuestTrialStart.card(React.createElement, trialStart)}
+
+        {/* The phone practice loop (`phoneQuickLoop`, dark): public/phone-loop.js. */}
+        {phoneLoopApi && phoneLoopWhere && !phoneLoop && phoneLoopApi.card(React.createElement, { lang, surface: phoneLoopWhere, onOpen: () => openPhoneLoop('card') })}
+        {phoneLoopApi && phoneLoop && phoneLoopApi.view(React.createElement, { state: phoneLoop, lang, setState: setPhoneLoop, track: trackActivationEvent, onTryHere: phoneLoopTryHere, onAgain: () => openPhoneLoop('again'), onClose: () => setPhoneLoop(null) })}
+
         {trialEndingOnSurface && (
           <div data-testid="trial-ending-line" className="mb-3 rounded-lg px-4 py-3 text-sm flex flex-wrap items-center gap-x-3 gap-y-1" style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}>
             <span className="font-medium">{trialEnding.lead}</span>
@@ -36333,7 +36015,7 @@ RULES:
               target="_blank"
               rel="noopener noreferrer"
               data-testid="trial-ending-manage"
-              onClick={() => trackActivationEvent('trial_day5_manage_clicked', { plan: proType || null, hoursLeft: trialEnding.hoursLeft })}
+              onClick={(e) => { trackActivationEvent('trial_day5_manage_clicked', { plan: proType || null, hoursLeft: trialEnding.hoursLeft }); e.preventDefault(); openManageSubscription('manage', 'trial_ending'); }}
               className="ml-auto text-xs font-bold underline"
               style={{ color: '#C4B5FD' }}
             >
@@ -36543,6 +36225,31 @@ RULES:
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
               <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Step 2 of 2 · your first challenge</p>
               <div className="flex items-center gap-3">
+              {/* `firstRunBannerRun`, `run` arm: #91 opens with its query
+                  already written and Run below the first screen, so the
+                  banner runs it. Same look as today's button; after the
+                  first run (or an edit) the banner is today's. */}
+              {showBannerRun({
+                offered: bannerRunOffered && currentChallenge.id === 91,
+                query: challengeQuery,
+                prefill: ZERO_SQL_FIRST_QUERY,
+                hasResult: challengeResult.columns.length > 0 || !!challengeResult.error,
+              }) ? (
+              <button
+                data-testid="first-run-banner-run"
+                onClick={() => {
+                  trackActivationEvent('first_run_banner_run_clicked', {
+                    challengeId: currentChallenge?.id ?? null,
+                    arm: 'run',
+                  });
+                  runChallengeQuery();
+                  scrollToChallengeEditor();
+                }}
+                className="shrink-0 inline-flex items-center gap-2 rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-4 py-2 text-sm font-bold text-cyan-100 transition-all hover:bg-cyan-500/25"
+              >
+                <Play size={14} /> {FIRST_RUN_BANNER_RUN_LABEL}
+              </button>
+              ) : (
               <button
                 onClick={() => {
                   trackActivationEvent('first_run_start_writing', {
@@ -36554,6 +36261,7 @@ RULES:
               >
                 Start writing →
               </button>
+              )}
               <button
                 onClick={goToLessonsFromChallenge}
                 className="shrink-0 text-xs text-cyan-300/80 underline underline-offset-2 transition-colors hover:text-cyan-200"
@@ -37154,6 +36862,7 @@ RULES:
                   skillLevels: calculateSkillLevelsFromPerformance(),
                   solvedIds: solvedChallenges,
                   daysLeft: daysUntil(prepTarget.date, Date.now()),
+                  isPro,
                 });
                 if (!plan.today.length) return null;
                 const openPlanItem = (item) => {
@@ -37299,6 +37008,9 @@ RULES:
                   </div>
                 );
               })()}
+              {/* The 1:1 session door, Coach surface: under the Debug door, for a
+                  person with five or more solves; hidden for a hired person. */}
+              {renderTutoringDoor('coach')}
               {renderSqlRoadmap()}
               {renderFoundationsRoadmapLesson()}
 
@@ -37728,12 +37440,12 @@ RULES:
                                 {isCurriculumMock
                                   ? (mockLocked
                                       ? 'This mock is Pro. Sit it under a timer, scored — or set it aside and keep going free.'
-                                      : `${minutes ?? '—'} minutes under a timer, scored. The way the real round is asked.`)
+                                      : `${minutes ?? '—'} minutes under a timer, scored. ${mockLine(mock, 'clockLine') || 'The way the real round is asked.'}`)
                                   : i18n_t('interviewPrep', 'coachMockReason', { n: minutes ?? '—' })}
                               </p>
                               {!isCurriculumMock && (
                                 <p className="text-[11px] text-gray-500 mt-1">
-                                  {i18n_t('interviewPrep', 'coachMockWhat', { company: company || '' })}
+                                  {mockLine(mock, 'formatLine') || i18n_t('interviewPrep', 'coachMockWhat', { company: company || '' })}
                                 </p>
                               )}
                             </div>
@@ -39980,7 +39692,7 @@ RULES:
                                 const p = companySetProgress({ scoped, solved: solvedChallenges, freeIds: gateIds });
                                 const mockLine = companyMockTitle(companyFilter) ? ` and the ${companyMockTitle(companyFilter)}` : '';
                                 if (p.allFreeSolved) {
-                                  return `Free set complete — ${p.freeSolved} of ${p.freeCount} solved. The other ${p.proCount}${mockLine} open with Pro, ranked the way ${companyFilter} asks them.`;
+                                  return `Free set complete — ${p.freeSolved} of ${p.freeCount} solved. The other ${p.proCount}${mockLine} open with Pro.`;
                                 }
                                 return `${p.freeCount} of ${companyFilter}'s ${p.setSize} are free to try — ${p.freeSolved} of ${p.freeCount} solved. The rest${mockLine} open with Pro.`;
                               }
@@ -40561,7 +40273,11 @@ RULES:
                     // view. The catcher and the win line already read the bank;
                     // the three surfaces must agree for the same user. `rows`
                     // is for the on-screen sort only.
-                    const hardListMode = !isPro && difficultyFilter === 'hard';
+                    // Not in a gated company view (2026-12-04 review of #554):
+                    // there the gate walls previews past the free three, so
+                    // "N … are free previews — the unlocked rows on top" sat
+                    // above walled rows. No banner, no previews-first sort.
+                    const hardListMode = !isPro && difficultyFilter === 'hard' && !companyGateFreeIds();
                     const rows = hardListMode
                       ? filtered.slice().sort(makeChallengeComparator(SQL_ROADMAP_CHALLENGE_ORDER, { previewsFirst: true }))
                       : filtered;
@@ -40643,7 +40359,9 @@ RULES:
                       const isQuotaLocked = quotaGate({ flagOn: freeQuotaOn(), isPro, solvedCount: solvedChallenges.size, alreadySolved: isSolved }).gated;
                       // A free Hard preview, shown to someone it is a preview
                       // FOR. Pro users never see the tag or the blue border.
-                      const isPreview = !isPro && isFreePreview(c) && !isQuotaLocked;
+                      // A row a company set walls is not one (A2 2026-12-04:
+                      // "🔒 Pro" beside "Free preview" on Revolut's 11 and 24).
+                      const isPreview = !isPro && isFreePreview(c) && !isQuotaLocked && !isLocked;
                       const diffColor = c.difficulty === 'Easy' ? 'text-green-400' : c.difficulty === 'Medium' ? 'text-yellow-400' : 'text-red-400';
                       // Localized title + description for the card. Filter
                       // logic above runs against raw English fields, so id /
@@ -41589,6 +41307,11 @@ RULES:
                     </div>
                   )}
 
+                  {/* The interviewer's follow-up (`challengeFollowUps`, dark):
+                      one card under the verdict, independent of the verdict
+                      panel so a Run does not hide it. Flag off: never rendered. */}
+                  {followUpsOn() && followUp?.challengeId === currentChallenge.id && window.SQLQuestFollowUps?.card(React.createElement, followUpCtx())}
+
                   {/* The one question no other signal can answer: is this
                       challenge badly written, or honestly hard? Solve rates
                       and error counts look identical in both cases, so without
@@ -41658,6 +41381,10 @@ RULES:
                       )}
                     </div>
                   )}
+
+                  {/* The 1:1 session door, stuck surface: only after the stuck ask
+                      above was answered or dismissed (never two asks stacked). */}
+                  {renderTutoringDoor('stuck')}
 
                   {/* Wrong-answer diagnostic panel — explains WHY the submit failed,
                        not just that it did. Renders after every failed submit and
@@ -42012,7 +41739,10 @@ RULES:
                        spec. The expected-output table is reference material the
                        student consults WHILE writing, so a short scroll-down is
                        fine — better than a long scroll-down before they type. */}
-                  {challengeExpected.rows.length > 0 && (
+                  {/* While a follow-up step is open, the expected rows shown are
+                      the ORIGINAL question's — hidden, so they are not read as
+                      the follow-up's target (flag off: never open). */}
+                  {challengeExpected.rows.length > 0 && !isFollowUpOpen() && (
                     <div className="bg-black/30 rounded-xl border border-blue-500/30 p-4" data-onboarding="expected">
                       <h3 className="font-bold mb-3 text-blue-300">📋 {i18n_t('practice', 'expectedOutput', { n: challengeExpected.rows.length })}</h3>
                       <div className="overflow-auto max-h-48">
@@ -42524,8 +42254,8 @@ RULES:
               </div>
             )}
             
-            {/* Saved Progress Banner */}
-            {savedInterviewProgress && (
+            {/* Saved Progress Banner — only for a sitting startInterview would resume */}
+            {resumableProgress(savedInterviewProgress, mockInterviews, userProStatus) && (
               <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
@@ -42627,7 +42357,7 @@ RULES:
                   <div className="text-xs font-bold uppercase tracking-wide text-purple-300 mb-1">
                     🎯 {i18n_t('interview', 'targetPinTitle', { company: interviewTarget.company })}
                   </div>
-                  <p className="text-xs text-gray-400 mb-3">{i18n_t('interview', moreMocks.length > 0 ? 'targetPinSubMore' : 'targetPinSub')}</p>
+                  <p className="text-xs text-gray-400 mb-3">{mockLine(m, 'pinSub') || i18n_t('interview', moreMocks.length > 0 ? 'targetPinSubMore' : 'targetPinSub')}</p>
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
                       <h3 className="text-lg font-bold">{im.title}</h3>
@@ -42916,6 +42646,19 @@ RULES:
                 );
               }); })()}
             </div>
+
+            {/* Interview concepts (2026-12-09): the Warm-Up's concept-tagged
+                questions on demand — free, not a challenge, no quota. Below
+                the mock list, so the tab's first screen is unchanged. */}
+            {conceptApi && conceptApi.card(React.createElement, { set: conceptSet, answered: warmUpAnswered, lang, onOpen: () => openConceptSet('card') })}
+
+            {/* LinkedIn profile fit review (2026-12-10, flag profileFitReview, dark). */}
+            {profileReviewApi && (() => {
+              const ctx = { lang, username: currentUser, token: sessionTokenFor(currentUser), prepTarget, intakeRole: userGoals?.role || null, skillLevels: weaknessTracking?.skillLevels || {}, solvedCount: solvedChallenges.size, endpoint: `${window.SUPABASE_URL}/functions/v1/profile-review`, anonKey: window.SUPABASE_ANON_KEY, fetchImpl: window.fetch.bind(window), storage: localStorage, track: trackActivationEvent };
+              return profileReview
+                ? profileReviewApi.view(React.createElement, { state: profileReview, setState: setProfileReview, ctx })
+                : profileReviewApi.card(React.createElement, { lang, isPro, onOpen: () => { trackActivationEvent(profileReviewApi.EVENTS.opened, {}); setProfileReview(profileReviewApi.initial(ctx)); }, onLocked: () => { trackActivationEvent(profileReviewApi.EVENTS.locked, {}); setProModalReason({ type: 'profile_review', topic: null, solvedCount: solvedChallenges.size }); setShowProModal(true); } });
+            })()}
 
             {/* Interview History */}
             {interviewHistory.length > 0 && (

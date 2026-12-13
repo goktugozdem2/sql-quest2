@@ -384,6 +384,8 @@ const TRANSLATIONS = {
       // from the review card's "send a private note instead" path, so the
       // existing four-chip widget is visually unchanged for everyone else.
       placeholderReview: 'What worked, what did not, what would you tell someone considering it?',
+      // The 1:1 session door's request (hidden `tutoring` topic).
+      placeholderTutoring: 'What would you like to work on in a 1:1 session, and is there an interview date? Leave an email so I can reply.',
       emailPlaceholder: 'Email (optional — only so we can reply)',
       // Quote consent. A DISTINCT checkbox, default off, because sending
       // feedback is not consent to be quoted. Nothing is offered in return
@@ -752,9 +754,9 @@ const TRANSLATIONS = {
     // Coach next-step card — step-type labels + dynamic reasons +
     // placement check inline state.
     pro: {
-      coachStripLine: 'Free includes the Coach. Pro adds the AI Tutor without the daily cap, Hard challenges, and the full interview bank.',
+      coachStripLine: 'Free includes the Coach. Pro adds a higher daily AI Tutor limit, Hard challenges, and the full interview bank.',
       // Under `freeQuota` (2026-09-26): the free tier is {quota} challenge solves.
-      coachStripLineQuota: 'Free includes the Coach and {quota} challenge solves. Pro opens the whole bank, Hard included, the AI Tutor without the daily cap, and the full interview bank.',
+      coachStripLineQuota: 'Free includes the Coach and {quota} challenge solves. Pro opens the whole bank, Hard included, a higher daily AI Tutor limit, and the full interview bank.',
       coachStripCTA: 'See plans',
       paySuccessTitle: "You're Pro now.",
       paySuccessBody: 'Payment confirmed — your {plan} plan is active. Every Pro feature is unlocked.',
@@ -1198,7 +1200,7 @@ const TRANSLATIONS = {
       clear: 'Clear',
       readinessTitle: 'Where you are',
       readinessScore: '{n} of 100',
-      whatItIs: 'This counts how much of our own {company} material you have finished: {n} challenges written on the same card-transaction tables, your Skillmap on what those challenges ask for, and the timed mock. It measures our material, not an interview.',
+      whatItIs: 'This counts how much of our own {company} material you have finished: {n} challenges written on the same tables as the mock, your Skillmap on what those challenges ask for, and the timed mock. It measures our material, not an interview.',
       notAffiliated: 'The mock follows a format candidates describe. SQL Quest is not affiliated with {company} and has no knowledge of how they actually assess anyone.',
       partCoverage: '{company} challenges finished',
       partSkills: 'Radar on the skills this set asks for',
@@ -1311,6 +1313,26 @@ const TRANSLATIONS = {
       skip: 'Skip',
       thanks: 'Thank you. The founder reads every one of these himself.',
       error: 'It did not send. Try again in a moment.',
+    },
+    // The hired status asks before it switches (2026-12-06, FB-2026-12-06-1):
+    // "Got the offer?" on the Coach opens one question; only the explicit
+    // yes writes the status. The `?outcome=passed` dialog shares the answers.
+    postHire: {
+      gotOffer: 'Got the offer?',
+      switchLink: 'Switch to your first 90 days',
+      confirmQuestion: 'Did you accept a job offer?',
+      confirmWhat: 'If you did, your Coach switches from interview prep to your first 90 days in the job. You can switch back from that card.',
+      confirmYes: 'Yes, I accepted an offer',
+      confirmNotYet: 'Not yet',
+      backToPrep: 'Not hired yet? Back to interview prep',
+      offerTitle: 'Did you get the offer?',
+      offerBody: 'If you did, SQL Quest switches from interview prep to your first 90 days in the job: real requests from a PM, on real data, where you decide the columns.',
+      // The First 90 Days card (ticket titles stay in English: they are data).
+      cardEyebrow: 'First 90 Days',
+      cardTitle: 'Requests from the business, on real data',
+      cardBody: 'A ticket says what someone needs to know, not which columns to return. You pick the grain and the filters; the answer is checked on its figures. {done} of {total} done.',
+      ticketDone: 'Done',
+      ticketOpen: 'Open',
     },
     authErrors: {
       resetSessionFailed: 'We could not start the password reset. Open the link from the email again; if it keeps failing, request a new one with "Forgot password".',
@@ -1618,6 +1640,7 @@ const TRANSLATIONS = {
       placeholderIdea: 'Ne eklerdin ve bu sana ne kazandırırdı?',
       placeholderOther: 'Aklında ne var?',
       placeholderReview: 'Ne işe yaradı, ne yaramadı, kullanmayı düşünen birine ne söylerdin?',
+      placeholderTutoring: 'Birebir seansta ne üzerinde çalışmak istersin, mülakat tarihin var mı? Cevap yazabilmem için e-posta bırak.',
       emailPlaceholder: 'E-posta (isteğe bağlı — sadece cevap yazabilelim diye)',
       quoteConsent: 'Bunu sitede alıntılayabilirsin',
       quoteConsentHelp: 'Varsayılan olarak kapalı. İşaretlesen de işaretlemesen de hesabında hiçbir şey değişmez.',
@@ -2338,7 +2361,7 @@ const TRANSLATIONS = {
       clear: 'Temizle',
       readinessTitle: 'Nerede olduğun',
       readinessScore: '100 üzerinden {n}',
-      whatItIs: 'Bu sayı, kendi {company} materyalimizin ne kadarını bitirdiğini sayar: aynı kart işlemi tabloları üzerine yazılmış {n} soru, bu soruların istediği becerilerdeki beceri radarın ve süreli prova. Kendi materyalimizi ölçer, bir mülakatı değil.',
+      whatItIs: 'Bu sayı, kendi {company} materyalimizin ne kadarını bitirdiğini sayar: provayla aynı tablolar üzerine yazılmış {n} soru, bu soruların istediği becerilerdeki beceri radarın ve süreli prova. Kendi materyalimizi ölçer, bir mülakatı değil.',
       notAffiliated: 'Prova, adayların anlattığı bir formatı izler. SQL Quest {company} ile bağlantılı değildir ve onların kimi nasıl değerlendirdiğine dair bir bilgisi yoktur.',
       partCoverage: 'Bitirilen {company} sorusu',
       partSkills: 'Bu setin istediği becerilerde radar',
@@ -2434,6 +2457,22 @@ const TRANSLATIONS = {
       skip: 'Geç',
       thanks: 'Teşekkürler. Kurucu bunların her birini kendisi okuyor.',
       error: 'Gönderilemedi. Birazdan tekrar dene.',
+    },
+    postHire: {
+      gotOffer: 'Teklifi aldın mı?',
+      switchLink: 'İlk 90 gününe geç',
+      confirmQuestion: 'Bir iş teklifini kabul ettin mi?',
+      confirmWhat: 'Ettiysen Koç, mülakat hazırlığından işteki ilk 90 gününe geçer. O karttan geri dönebilirsin.',
+      confirmYes: 'Evet, bir teklifi kabul ettim',
+      confirmNotYet: 'Henüz değil',
+      backToPrep: 'Henüz işe girmedin mi? Mülakat hazırlığına dön',
+      offerTitle: 'Teklifi aldın mı?',
+      offerBody: 'Aldıysan SQL Quest mülakat hazırlığından işteki ilk 90 gününe geçer: bir PM\'den gerçek veri üzerinde gerçek istekler; kolonlara sen karar verirsin.',
+      cardEyebrow: 'İlk 90 Gün',
+      cardTitle: 'İş tarafından gelen istekler, gerçek veri üzerinde',
+      cardBody: 'Bir talep, birinin neyi bilmesi gerektiğini söyler; hangi kolonları döndüreceğini değil. Satır düzeyini ve filtreleri sen seçersin; cevap rakamlarına göre kontrol edilir. {total} talepten {done} tanesi bitti.',
+      ticketDone: 'Bitti',
+      ticketOpen: 'Aç',
     },
     authErrors: {
       resetSessionFailed: 'Şifre sıfırlama oturumu kurulamadı. Linki email\'den tekrar tıkla; eğer aynı hata sürerse "Şifremi unuttum" ile yeni bir link iste.',

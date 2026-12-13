@@ -4,6 +4,8 @@
  * /sql-mock-interview/ (scripts/build-mock-interview-page.mjs). Same CSS,
  * nav and footer as the trap and rollup pages (scripts/build-pattern-pages.mjs),
  * so the guides look like the rest of the content set.
+ * Also used by /sql-join-interview-questions/ (scripts/build-join-questions-page.mjs,
+ * 2026-12-09), which passes `extraCss` for its cards; the default adds nothing.
  *
  * Every guide writes its SOURCE page under src/, which build-static-pages.js
  * copies to public/ with the analytics tag, and adds itself to the sitemap
@@ -34,7 +36,7 @@ const EXTRA_CSS = `.bp{padding:13px 26px;font-size:15px;background:#FFE34D;color
 const ld = objs => objs.map(o => `  <script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n');
 
 /** The whole page around `body` (already HTML). */
-export function shell({ generator, dataFile, title, description, url, ldObjects, crumb, body }) {
+export function shell({ generator, dataFile, title, description, url, ldObjects, crumb, body, extraCss = '' }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -59,7 +61,7 @@ ${ld(ldObjects)}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>${CSS}
-${EXTRA_CSS}</style>
+${EXTRA_CSS}${extraCss ? `\n${extraCss}` : ''}</style>
 </head>
 <body>
 <nav class="nav"><div class="ni"><a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#e2e8f0;"><span style="width:32px;height:32px;border-radius:9px;background:#7c3aed;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><span class="fd" style="font-weight:800;font-size:18px;">SQL Quest</span></a><a href="/sql-interview-prep/" style="font-size:14px;">Interview prep</a></div></nav>

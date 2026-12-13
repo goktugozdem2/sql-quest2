@@ -68,8 +68,8 @@
     .related h4{font-size:13px;font-weight:700;color:#8b98ab;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
     .related ul{margin-bottom:0;padding-left:20px}.related li{font-size:14px;line-height:1.8}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <!-- Microsoft Clarity behavioral analytics. Project wovalt3jwh.
        Password/email inputs auto-masked. Privacy policy: /privacy.html -->
@@ -87,7 +87,7 @@
     <div style="width:32px;height:32px;border-radius:8px;background:#7c3aed;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
     <span class="fd" style="font-size:18px;font-weight:800;">SQL Quest</span>
   </a>
-  <a data-track="cta_blog" href="/app/?src=blog-windows" class="bp">Practice Free →</a>
+  <a data-track="cta_blog" href="/app/?src=blog-windows" rel="nofollow" class="bp">Practice Free →</a>
 </div></nav>
 
 <article class="article">
@@ -100,7 +100,7 @@
     <span>·</span>
     <span>16 min read</span>
     <span>·</span>
-    <a href="/challenges/window-functions/">Practice 70 window challenges →</a>
+    <a href="/challenges/window-functions/">Practice 74 window challenges →</a>
   </div>
   <!-- blog-practice:start -->
   <p style="margin:18px 0 26px;padding:14px 18px;border:1px solid rgba(124,58,237,.3);border-radius:12px;background:rgba(124,58,237,.07);font-size:15px;line-height:1.7;">Skip ahead to practice: <a href="/challenges/window-functions/" data-track="cta_blog_practice" style="color:#c084fc;font-weight:700;">solve window function questions in the browser →</a> · or <a href="/sql-interview-readiness-test/" data-track="cta_blog_readiness" style="color:#c084fc;font-weight:700;">check your SQL interview readiness</a> (10 questions, no signup).</p>
@@ -152,7 +152,7 @@
     <li><strong>The order and frame</strong> — for functions that care about row position (ranking, LAG/LEAD, running totals), <code>ORDER BY</code> defines the sequence and <code>ROWS BETWEEN</code> defines how many neighboring rows feed the calculation.</li>
   </ul>
 
-  <p><a class="practice-link" href="/app/?challenge=168&amp;src=blog-windows" data-track="cta_practice_windows_mid">▶ Write one yourself: Your First Window Function</a></p>
+  <p><a class="practice-link" href="/app/?challenge=168&amp;src=blog-windows" rel="nofollow" data-track="cta_practice_windows_mid">▶ Write one yourself: Your First Window Function</a></p>
 
   <h2 id="ranking">Ranking — ROW_NUMBER, RANK, DENSE_RANK</h2>
   <p>Three ranking functions exist because they handle ties differently. Use the table below to choose:</p>
@@ -168,7 +168,7 @@
 
   <p>Imagine three employees with $180k, $170k, $170k, $160k salaries. The output:</p>
 
-  <table>
+  <div class="tbl-scroll"><table>
     <thead><tr><th>name</th><th>salary</th><th>row_num</th><th>rnk</th><th>dense</th></tr></thead>
     <tbody>
       <tr><td>Alice</td><td>180000</td><td>1</td><td>1</td><td>1</td></tr>
@@ -176,7 +176,7 @@
       <tr><td>Carol</td><td>170000</td><td>3</td><td>2</td><td>2</td></tr>
       <tr><td>Dan</td><td>160000</td><td>4</td><td>4</td><td>3</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <p>Read the differences:</p>
   <ul>
@@ -406,7 +406,7 @@
 <span class="kw">WHERE</span> rn = <span class="num">1</span>
 <span class="kw">ORDER BY</span> customer_id;</code></pre>
   </div>
-  <table data-q-result="latest-per-customer">
+  <div class="tbl-scroll"><table data-q-result="latest-per-customer">
     <thead><tr><th>customer_id</th><th>order_date</th><th>product</th></tr></thead>
     <tbody>
       <tr><td>1</td><td>2024-02-15</td><td>Webcam 4K</td></tr>
@@ -420,9 +420,9 @@
       <tr><td>9</td><td>2024-02-22</td><td>Throw Pillow</td></tr>
       <tr><td>10</td><td>2024-02-23</td><td>Smart Watch</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>Ten customers placed orders, so ten rows come back. Why not <code>SELECT customer_id, MAX(order_date), product … GROUP BY customer_id</code>? SQLite happens to accept it: with exactly one <code>MAX()</code> in the query, it fills the other columns from the row that holds the maximum, and on this table it returns the same ten rows. PostgreSQL rejects it because <code>product</code> is neither grouped nor aggregated, and MySQL rejects it under its default <code>ONLY_FULL_GROUP_BY</code> mode. The ROW_NUMBER version runs everywhere and makes the tiebreak explicit.</p>
-  <p><a class="practice-link" href="/app/?challenge=162&amp;src=blog-windows" data-track="cta_practice_windows_latest">▶ Write it yourself: Most Recent Order Per Customer</a></p>
+  <p><a class="practice-link" href="/app/?challenge=162&amp;src=blog-windows" rel="nofollow" data-track="cta_practice_windows_latest">▶ Write it yourself: Most Recent Order Per Customer</a></p>
 
   <h3 id="month-over-month">Month-over-month change</h3>
   <p>LAG compares a row with the row before it, so the rows have to be months first. Aggregate in a CTE, then apply LAG to the monthly rows:</p>
@@ -441,15 +441,15 @@
 <span class="kw">FROM</span> monthly
 <span class="kw">ORDER BY</span> month;</code></pre>
   </div>
-  <table data-q-result="month-over-month">
+  <div class="tbl-scroll"><table data-q-result="month-over-month">
     <thead><tr><th>month</th><th>revenue</th><th>change</th><th>pct_change</th></tr></thead>
     <tbody>
       <tr><td>2024-01</td><td>4471.81</td><td>NULL</td><td>NULL</td></tr>
       <tr><td>2024-02</td><td>3684.63</td><td>-787.18</td><td>-17.6</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>The first month has no previous month, so LAG returns NULL and so does every expression built on it. That NULL is correct: there is nothing to compare January with. The <code>100.0</code> keeps the division in decimals; <code>100 *</code> with two integer columns would truncate. Applying LAG straight to the order rows would compare each order with the previous order, not each month with the previous month.</p>
-  <p><a class="practice-link" href="/app/?challenge=84&amp;src=blog-windows" data-track="cta_practice_windows_mom">▶ Write it yourself: Month-over-Month Revenue Growth</a></p>
+  <p><a class="practice-link" href="/app/?challenge=84&amp;src=blog-windows" rel="nofollow" data-track="cta_practice_windows_mom">▶ Write it yourself: Month-over-Month Revenue Growth</a></p>
 
   <h3 id="streaks">The longest run of consecutive days (gaps and islands)</h3>
   <p>The <code>logins</code> table holds one row per login. To find streaks of 3 or more consecutive login days per customer, reduce each login to its day, number the days per customer, and subtract the number from the date. Consecutive days give the same difference, so each streak shares one value, the "island".</p>
@@ -473,7 +473,7 @@ islands <span class="kw">AS</span> (
 <span class="kw">HAVING</span> <span class="kw">COUNT</span>(*) &gt;= <span class="num">3</span>
 <span class="kw">ORDER BY</span> days <span class="kw">DESC</span>, customer_id, streak_start;</code></pre>
   </div>
-  <table data-q-result="login-streaks">
+  <div class="tbl-scroll"><table data-q-result="login-streaks">
     <thead><tr><th>customer_id</th><th>streak_start</th><th>streak_end</th><th>days</th></tr></thead>
     <tbody>
       <tr><td>4</td><td>2024-03-10</td><td>2024-03-14</td><td>5</td></tr>
@@ -482,12 +482,12 @@ islands <span class="kw">AS</span> (
       <tr><td>2</td><td>2024-03-05</td><td>2024-03-07</td><td>3</td></tr>
       <tr><td>4</td><td>2024-03-01</td><td>2024-03-03</td><td>3</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>Two details carry the answer. <code>DISTINCT</code> matters because customer 2 logged in twice on March 6: without it, that day takes two row numbers, the island splits in two, and customer 2's 3-day streak disappears from the result. <code>julianday()</code> matters because customer 8's streak crosses from March into April, and subtracting day-of-month numbers would break it at the month boundary. Customer 4 has two separate streaks, and each comes back as its own row.</p>
-  <p><a class="practice-link" href="/app/?challenge=68&amp;src=blog-windows" data-track="cta_practice_windows_streaks">▶ Write it yourself: Engagement Streaks</a></p>
+  <p><a class="practice-link" href="/app/?challenge=68&amp;src=blog-windows" rel="nofollow" data-track="cta_practice_windows_streaks">▶ Write it yourself: Engagement Streaks</a></p>
 
   <h2 id="practice">Practice with real challenges</h2>
-  <p>Window functions are pure pattern recognition. Reading about them gets you 10% of the way; writing 30+ challenges from cold memory gets you the rest. SQL Quest has 70 window-function-specific challenges, sliced by sub-pattern.</p>
+  <p>Window functions are pure pattern recognition. Reading about them gets you 10% of the way; writing 30+ challenges from cold memory gets you the rest. SQL Quest has 74 window-function-specific challenges, sliced by sub-pattern.</p>
 
   <h2 id="faq">FAQ</h2>
   <h3>What is the difference between RANK, DENSE_RANK, and ROW_NUMBER?</h3>
@@ -514,7 +514,7 @@ islands <span class="kw">AS</span> (
     <ul>
       <li><a href="/blog/row-number-vs-rank-vs-dense-rank/">ROW_NUMBER vs RANK vs DENSE_RANK</a> — the tie behavior, shown on real salary data</li>
       <li><a href="/blog/sql-running-total/">SQL running totals</a> — SUM OVER (ORDER BY), the tie trap, and the self-join it replaced</li>
-      <li><a href="/challenges/window-functions/">70 window function challenges</a> — sliced by ranking, LAG/LEAD, running totals, top-N</li>
+      <li><a href="/challenges/window-functions/">74 window function challenges</a> — sliced by ranking, LAG/LEAD, running totals, top-N</li>
       <li><a href="/finans-sql/">Banking SQL track</a> — QoQ asset growth, top-3 banks per state, NPL acceleration with LAG (FDIC data)</li>
       <li><a href="/uretim-sql/">Manufacturing SQL track</a> — sensor reading rolling averages, tool-wear trajectory, machine uptime windowing (UCI AI4I)</li>
       <li><a href="/sql-tutorial/">12-lesson SQL tutorial</a> — Lessons 11 and 12 cover window functions end-to-end</li>
@@ -530,7 +530,7 @@ islands <span class="kw">AS</span> (
   <div class="cta-box">
     <h3>The interview screen wants window functions cold</h3>
     <p>Each challenge runs in your browser against a real SQLite engine. The AI Coach explains why your query failed — wrong partition, wrong frame, missing tie-handling — instead of just "incorrect."</p>
-    <a href="/app/?challenge=168&amp;src=blog-windows" class="cta-main" data-track="cta_practice_windows_end">Start with one question: Your First Window Function →</a>
+    <a href="/app/?challenge=168&amp;src=blog-windows" rel="nofollow" class="cta-main" data-track="cta_practice_windows_end">Start with one question: Your First Window Function →</a>
     <p style="margin:20px auto 0;font-size:13px"><a href="/challenges/window-functions/" data-track="cta_topic_windows_end">or browse the whole window-function set →</a></p>
   </div>
 </article>
@@ -540,7 +540,7 @@ islands <span class="kw">AS</span> (
 <!-- related-links:end -->
 <footer class="ft">
   <p>© 2026 SQL Quest · <a href="/">Home</a> · <a href="/blog/">Blog</a> · <a href="/learn-sql/">Learn SQL</a> · <a href="/sql-cheat-sheet/">Cheat Sheet</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a> · <a href="/privacy/">Privacy</a></p>
-<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by Datrick, Inc. · <a href="https://datrick.com/sql-server-to-postgresql-migration" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p></footer>
+<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
 
   <script defer src="/blog-quiz.js"></script>
   <script defer src="/track.js"></script>

@@ -1,6 +1,8 @@
 # Wise — SQL interview dossier
 
-**Dossier date:** 2026-11-22 (R1, first run). **Refresh by:** 2027-01-21.
+**Dossier date:** 2026-11-22 (R1, first run); **refreshed 2026-12-06** (R1,
+weekly money-page run). **Refresh by:** 2027-02-04.
+**Postings:** `wise-postings-2026-12-06.md`.
 **Re-checked:** 2026-12-01 (C5, Q1 item 9): every page row re-fetched, quotes
 in `wise-recheck-2026-12-01.md`. Corrections are marked "(12-01)" below.
 **Page:** `/wise-sql-interview/` — a general page ("no dated public source").
@@ -33,6 +35,8 @@ WebFetch unless marked Apify.
 | W14 | TechPrep — Wise interview process | https://www.techprep.app/blog/wise-interview-process | none | prep guide, software engineers | 200 |
 | W15 | ophyai — Wise interview guide | https://ophyai.com/blog/company-guides/wise-interview-guide | published 2026-03-20, updated 2026-10-09 | prep guide; says it read Wise's pages through search summaries | 200 |
 | W16 | Indeed — Wise company Q&A | https://www.indeed.com/cmp/Wise-6/interviews?fjobtitle=Product+Analyst | answers dated 2023-01-25 and 2025-09-07 | Q&A, role unstated | Apify 200 |
+| W18 | Wise's open data and analytics postings on wise.jobs (vacancy sitemap + each posting's JobPosting JSON-LD), counts only | https://wise.jobs/vacanciessitemap.xml | sitemap lastmod 2026-12-05; postings dated 2026-03-09 → 2026-12-04 | first-party postings | 2026-12-06, curl 200 ×42 — `wise-postings-2026-12-06.md` |
+| W19 | PracHub — Wise interview experiences list (5 reports: 4 software engineer, 1 backend; no data role) | https://prachub.com/interview-experiences?company=Wise | Oct 2026 → May 2024 | list | 2026-12-06, WebFetch 200 |
 | W17 | LeetCode Discuss — Wise interview experience | https://leetcode.com/discuss/post/7364263/wise-formerly-transferwise-interview-exp-zkny/ | 2025-11-21 | candidate report, software engineer (off-role) | Apify 200 |
 
 Also read, no process detail: two wise.jobs blog posts on product analytics
@@ -53,6 +57,8 @@ interviewquery `/wise-data-analyst` slug (404).
 | AI is encouraged on a take-home; be transparent about how you used it; fully AI-generated or uncredited work and live AI assistants/prompters in video interviews are prohibited. (12-01 wording.) | W4 | first-party, one page |
 | A separate SQL test or SQL round for analysts. | W16 (2023, role unstated), W9, W11, W12 | **low** — platform, length and live-vs-written not established |
 | Data Scientist: online behavioural assessment → long multi-part HackerRank (coding, probability/stats, a notebook EDA + model task) → one live, mostly non-technical final. The Q2 2026 candidate named no SQL section. | W8, W13 | medium |
+| **(12-06) Wise's warehouse is Snowflake**, in Wise's own postings: 3 of 41 open data/analytics postings say "our warehouse is Snowflake"; 13 of 41 name Snowflake; 14 name dbt, 16 Airflow. None names BigQuery, Redshift, PostgreSQL or Databricks. **Nothing says the take-home or any SQL test is in Snowflake** — the case page (W3) still names no tool. | W18 | first-party, dated count |
+| (12-06) The postings name SQL in 34 of 41 (9 "advanced SQL"), Python in 30, a BI tool in 22 (Looker, Tableau, Power BI as examples). None names an assessment platform, a take-home or the interview stages. | W18 | first-party, dated count |
 | **A ~30-minute SQL interview:** **no opened source describes one.** Every 30-minute round found is a recruiter / phone screen (W7, W14, W15; W17 for engineering). | — | do not state |
 | W15 claims Wise publishes no limit on the case and estimates 3–6 hours — **contradicted by W3**. | W3 vs W15 | W3 wins (first-party) |
 
@@ -93,6 +99,21 @@ First-party (W7, old): analysts must be comfortable writing ad hoc SQL.
   interview source.
 
 ## What changed since the existing reads
+
+**2026-12-06 (R1 weekly refresh):**
+- **New first-party fact:** Wise's postings name its warehouse — "our
+  warehouse is Snowflake" in 3 of 41 open data/analytics postings, Snowflake
+  named in 13 (W18). The page's FAQ answer "We have no source for what Wise
+  runs internally" (`src/wise-sql-interview.html:100` JSON-LD and `:413`
+  visible FAQ) is now out of date: proposed fix in BACKLOG (R1, 12-06). The
+  advice to practise standard SQL stands — no source ties the case or a SQL
+  test to Snowflake.
+- **No new candidate report for a Wise data role.** PracHub lists five Wise
+  reports, all engineering (W19); aced.io's company filter again returns an
+  unfiltered list (one Wise PM report). The "separate SQL test" row stays low.
+- **Trap:** Greenhouse board `wise` is Wise Benefits (Horace Mann), not Wise.
+- Nothing else on the live page is contradicted; the six format rows re-read
+  on 12-01 stand.
 
 There was no Wise read. New: Wise's own careers site documents the analyst
 take-home (7 days, ~2 h, ≤ 3 h, the scoring) — the first first-party format

@@ -79,8 +79,8 @@
     .related h4{font-size:13px;font-weight:700;color:#8b98ab;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
     .related ul{margin-bottom:0;padding-left:20px}.related li{font-size:14px;line-height:1.8}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <!-- Microsoft Clarity behavioral analytics. Project wovalt3jwh.
        Password/email inputs auto-masked. Privacy policy: /privacy.html -->
@@ -109,7 +109,7 @@
     <span>·</span>
     <span>14 min read</span>
     <span>·</span>
-    <a href="/challenges/joins/">Practice 92 JOIN challenges →</a>
+    <a href="/challenges/joins/">Practice the JOIN challenges →</a>
   </div>
   <!-- blog-practice:start -->
   <p style="margin:18px 0 26px;padding:14px 18px;border:1px solid rgba(124,58,237,.3);border-radius:12px;background:rgba(124,58,237,.07);font-size:15px;line-height:1.7;">Skip ahead to practice: <a href="/challenges/joins/" data-track="cta_blog_practice" style="color:#c084fc;font-weight:700;">solve JOIN questions in the browser →</a> · or <a href="/sql-interview-readiness-test/" data-track="cta_blog_readiness" style="color:#c084fc;font-weight:700;">check your SQL interview readiness</a> (10 questions, no signup).</p>
@@ -196,7 +196,7 @@
 
   <p>The output looks identical to INNER JOIN for matched rows. The difference appears for passengers without a ticket: they still show up, with <code>embarked_port</code> as <code>NULL</code>.</p>
 
-  <table>
+  <div class="tbl-scroll"><table>
     <thead><tr><th>name</th><th>class</th><th>embarked_port</th></tr></thead>
     <tbody>
       <tr><td>Cardeza, Mr</td><td>1st</td><td>S</td></tr>
@@ -204,7 +204,7 @@
       <tr><td>Baxter, Mrs</td><td>1st</td><td><span style="color:#8b98ab">NULL</span></td></tr>
       <tr><td>...</td><td>...</td><td>...</td></tr>
     </tbody>
-  </table>
+  </table></div>
 
   <p>Use LEFT JOIN whenever you want a complete list of left-side records and any matching right-side data. Common cases: every customer with their order count (some customers have zero orders), every employee with their manager's name (the CEO has no manager), every product with its first-purchase date (some products never sold).</p>
 
@@ -383,7 +383,7 @@
     <ul>
       <li><a href="/blog/sql-anti-join/">SQL anti-joins</a> — LEFT JOIN…IS NULL vs NOT EXISTS vs NOT IN, and the NULL trap</li>
       <li><a href="/blog/left-join-vs-inner-join/">LEFT JOIN vs INNER JOIN</a> — the two most-used joins compared on one dataset, with the row counts shown</li>
-      <li><a href="/challenges/joins/">Browse 92 JOIN challenges</a> — sliced by difficulty (Easy, Medium, Hard) and by JOIN type</li>
+      <li><a href="/challenges/joins/">Browse the JOIN challenges</a> — sliced by difficulty (Easy, Medium, Hard) and by JOIN type</li>
       <li><a href="/gayrimenkul-sql/">Real Estate SQL track</a> — practice 3-table JOINs (properties ↔ sales ↔ owners) on real NYC PLUTO/ACRIS data</li>
       <li><a href="/finans-sql/">Banking SQL track</a> — practice multi-table joins (institutions ↔ financials ↔ branches) on FDIC data</li>
       <li><a href="/sql-tutorial/">12-lesson SQL tutorial</a> — Lessons 6 and 7 cover JOINs end-to-end with practice</li>
@@ -405,7 +405,7 @@
 </article>
 
 <!-- related-links:start -->
-<p data-crosslink="related" style="max-width:760px;margin:32px auto;padding:0 20px;font-size:14px;line-height:1.8;color:#94a3b8;">Where joins come up in interviews: <a href="/sql-interview-questions-data-analyst/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL interview questions for data analysts</a>.</p>
+<p data-crosslink="related" style="max-width:760px;margin:32px auto;padding:0 20px;font-size:14px;line-height:1.8;color:#94a3b8;">Where joins come up in interviews: <a href="/sql-join-interview-questions/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL join interview questions, what each one tests</a> · <a href="/sql-interview-questions-data-analyst/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL interview questions for data analysts</a>.</p>
 <!-- related-links:end -->
 <footer class="ft">
   <p>© 2026 SQL Quest · <a href="/">Home</a> · <a href="/blog/">Blog</a> · <a href="/learn-sql/">Learn SQL</a> · <a href="/sql-cheat-sheet/">Cheat Sheet</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a> · <a href="/privacy/">Privacy</a></p>

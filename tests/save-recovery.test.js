@@ -41,4 +41,22 @@ describe('wiring (source guards)', () => {
     expect(body).toMatch(/'save_recovered'/);
     expect(body).toMatch(/'save_recovery_failed'/);
   });
+  // A3 2026-12-06: the listener is added once (deps []), so a direct
+  // trackActivationEvent call kept the first render's closure — currentUser
+  // null — and every save_refused / save_recovered row was written as
+  // username 'guest' with solvedCount 0. The three events go through the ref.
+  it('reports through the current render, not the first one (trackActivationEventRef)', () => {
+    const i = app.indexOf('const saveRefusedSentRef = useRef(false);');
+    const end = app.indexOf("window.addEventListener('sq:save-refused', onRefused);", i);
+    const listener = app.slice(i, end);
+    expect(end).toBeGreaterThan(i);
+    for (const ev of ['save_refused', 'save_recovered', 'save_recovery_failed']) {
+      expect(listener).toContain(`trackActivationEventRef.current('${ev}'`);
+    }
+    expect(listener).not.toMatch(/(^|[^.\w])trackActivationEvent\(/m);
+    // The ref is assigned on every render, above the listener that reads it.
+    const decl = app.indexOf('trackActivationEventRef.current = trackActivationEvent;');
+    expect(decl).toBeGreaterThan(-1);
+    expect(decl).toBeLessThan(i);
+  });
 });

@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Salary vs Department Average (PARTITION BY) | SQLQuest.app</title>
-  <meta name="description" content="HR wants each employee measured against their own department's average. A medium window function question: write the query in the browser, graded on the result.">
+  <meta name="description" content="HR wants each employee measured against their own department's average. A medium window function question with a worked solution: try it in the browser first.">
   <meta name="robots" content="index, follow">
   <meta name="bingbot" content="noindex, follow">
   <link rel="canonical" href="https://sqlquest.app/questions/salary-vs-department-average-partition-by/">
@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://sqlquest.app/questions/salary-vs-department-average-partition-by/">
   <meta property="og:site_name" content="SQLQuest.app">
   <meta property="og:title" content="Salary vs Department Average (PARTITION BY) | SQLQuest.app">
-  <meta property="og:description" content="HR wants each employee measured against their own department's average. A medium window function question: write the query in the browser, graded on the result.">
+  <meta property="og:description" content="HR wants each employee measured against their own department's average. A medium window function question with a worked solution: try it in the browser first.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script defer src="/_vercel/insights/script.js"></script>
@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>Comparing everyone to the company average was too blunt — a Sales rep and an Engineer aren't on the same scale. HR wants each employee measured against <strong>their own department's average</strong>.</p>
 <p>Show <strong>name</strong>, <strong>department</strong>, <strong>salary</strong>, <strong>dept_avg</strong> (their department's average salary, rounded to 2 decimals) and <strong>diff_from_dept_avg</strong> (salary minus that average, rounded to 2 decimals). Order by department, then salary descending, then name.</p>
 <p>The new idea is <code>PARTITION BY</code>: it splits the table into groups and restarts the window in each one. <code>AVG(salary) OVER (PARTITION BY department)</code> gives each row its <strong>own department's</strong> average, not the company's. This is the difference between a window function and <code>GROUP BY</code> in one line — you still get all 50 rows, but the aggregate is now per-group.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=171&amp;src=question-salary-vs-department-average-partition-by" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=171&amp;src=question-salary-vs-department-average-partition-by" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -53,6 +53,20 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 
   <h2 class="fd">Hint</h2>
   <div class="box" style="font-size:15px;color:#cbd5e1;">AVG(salary) OVER (PARTITION BY department) — then subtract it from salary for the difference. Both need ROUND(..., 2).</div>
+
+  <h2 class="fd">Solution</h2>
+  <details class="box" data-solution="true">
+    <summary style="cursor:pointer;font-size:15px;font-weight:700;color:#e2e8f0;" data-track="question_solution_opened">Show the reference solution</summary>
+    <pre style="overflow-x:auto;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre;"><code style="color:inherit;font-size:inherit;">SELECT
+  name,
+  department,
+  salary,
+  ROUND(AVG(salary) OVER (PARTITION BY department), 2) AS dept_avg,
+  ROUND(salary - AVG(salary) OVER (PARTITION BY department), 2) AS diff_from_dept_avg
+FROM employees
+ORDER BY department, salary DESC, name;</code></pre>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=171&amp;src=question-salary-vs-department-average-partition-by" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+  </details>
 
   <h2 class="fd">Concepts</h2>
   <p style="font-size:15px;color:#94a3b8;"><code>SELECT</code> <code>Window Functions</code> <code>PARTITION BY</code> <code>AVG</code></p>
@@ -73,6 +87,6 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   </div>
 </main>
 <script defer src="/track.js"></script>
-<footer class="ft">SQL Quest — personalized SQL interview practice · <a href="/questions/">All SQL interview questions</a> · <a href="/sql-exercises/">Practice by difficulty</a> · <a href="/sql-interview-prep/">Company guides</a> · <a href="/sql-tools/">Free SQL tools</a>: <a href="/sql-query-checker/">query checker</a>, <a href="/sql-query-explainer/">explainer</a>, <a href="/sql-query-optimizer/">optimizer</a> · <a href="/privacy/">Privacy</a><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by Datrick, Inc. · <a href="https://datrick.com/sql-server-to-postgresql-migration" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p></footer>
+<footer class="ft">SQL Quest — personalized SQL interview practice · <a href="/questions/">All SQL interview questions</a> · <a href="/sql-exercises/">Practice by difficulty</a> · <a href="/sql-interview-prep/">Company guides</a> · <a href="/sql-tools/">Free SQL tools</a>: <a href="/sql-query-checker/">query checker</a>, <a href="/sql-query-explainer/">explainer</a>, <a href="/sql-query-optimizer/">optimizer</a> · <a href="/privacy/">Privacy</a><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
 </body>
 </html>

@@ -82,7 +82,7 @@
   <a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#e2e8f0;"><span style="width:32px;height:32px;border-radius:9px;background:#7c3aed;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><span class="fd" style="font-size:18px;font-weight:800;">SQL Quest</span></a>
   <div style="display:flex;gap:12px;align-items:center;">
     <a href="/blog/" style="font-size:14px;color:#94a3b8;">Blog</a>
-    <a href="/app/?src=blog-whatiscte" class="bp" data-track="cta_blog">Practice Free →</a>
+    <a href="/app/?src=blog-whatiscte" rel="nofollow" class="bp" data-track="cta_blog">Practice Free →</a>
   </div>
 </div></nav>
 
@@ -152,7 +152,7 @@ seniors <span class="kw">AS</span> (
 <span class="kw">SELECT COUNT</span>(*) <span class="kw">AS</span> senior_count, <span class="kw">ROUND</span>(<span class="kw">AVG</span>(salary)) <span class="kw">AS</span> avg_salary
 <span class="kw">FROM</span> seniors;</code></pre></div>
   <p>One <code>WITH</code>, commas between definitions, and each CTE can use the ones above it. This is how a gnarly report stays maintainable: filter → enrich → aggregate, each step named, each step testable on its own by changing the final SELECT.</p>
-  <p><a class="practice-link" href="/app/?challenge=179&amp;src=blog-whatiscte" data-track="cta_practice_whatiscte_mid">▶ Write it yourself: Give a Query a Name (WITH)</a></p>
+  <p><a class="practice-link" href="/app/?challenge=179&amp;src=blog-whatiscte" rel="nofollow" data-track="cta_practice_whatiscte_mid">▶ Write it yourself: Give a Query a Name (WITH)</a></p>
 
   <h2 id="when-not">When a plain subquery is fine</h2>
   <p>Honesty over dogma: not everything needs a CTE.</p>
@@ -188,7 +188,7 @@ seniors <span class="kw">AS</span> (
   <div class="cta-box">
     <h3>You now know what a CTE is. Make it muscle memory.</h3>
     <p>The challenge takes two minutes, runs in your browser, and the Coach explains <em>why</em> a wrong CTE is wrong — including the scoping trap above.</p>
-    <a href="/app/?challenge=179&amp;src=blog-whatiscte" class="cta-main" data-track="cta_practice_whatiscte_end">Start with one question: Give a Query a Name (WITH) →</a>
+    <a href="/app/?challenge=179&amp;src=blog-whatiscte" rel="nofollow" class="cta-main" data-track="cta_practice_whatiscte_end">Start with one question: Give a Query a Name (WITH) →</a>
     <p style="margin:20px auto 0;font-size:13px"><a href="/challenges/cte/" data-track="cta_topic_whatiscte_end">or browse the whole CTE set →</a></p>
   </div>
 </article>
@@ -198,7 +198,7 @@ seniors <span class="kw">AS</span> (
 <!-- related-links:end -->
 <footer class="ft">
   <p>© 2026 SQL Quest · <a href="/">Home</a> · <a href="/blog/">Blog</a> · <a href="/learn-sql/">Learn SQL</a> · <a href="/sql-cheat-sheet/">Cheat Sheet</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a> · <a href="/privacy/">Privacy</a></p>
-<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by Datrick, Inc. · <a href="https://datrick.com/sql-server-to-postgresql-migration" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p></footer>
+<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
 
   <script defer src="/blog-quiz.js"></script>
 </body>

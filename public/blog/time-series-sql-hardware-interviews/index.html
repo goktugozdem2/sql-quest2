@@ -67,8 +67,8 @@
     .related h4{font-size:13px;font-weight:700;color:#8b98ab;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
     .related ul{margin-bottom:0;padding-left:20px}.related li{font-size:14px;line-height:1.8}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <!-- Microsoft Clarity behavioral analytics. Project wovalt3jwh.
        Password/email inputs auto-masked. Privacy policy: /privacy.html -->
@@ -86,7 +86,7 @@
     <div style="width:32px;height:32px;border-radius:8px;background:#7c3aed;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
     <span class="fd" style="font-size:18px;font-weight:800;">SQL Quest</span>
   </a>
-  <a data-track="cta_blog" href="/app/?src=blog-timeseries" class="bp">Practice Free →</a>
+  <a data-track="cta_blog" href="/app/?src=blog-timeseries" rel="nofollow" class="bp">Practice Free →</a>
 </div></nav>
 
 
@@ -141,7 +141,7 @@
 <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span>, name</code></pre>
   </div>
   <p>Running that against the practice dataset gives exactly this:</p>
-  <table>
+  <div class="tbl-scroll"><table>
     <tr><th>salary</th><th>rnk</th><th>dense</th><th>rn</th></tr>
     <tr><td>115000</td><td>1</td><td>1</td><td>1</td></tr>
     <tr><td>110000</td><td>2</td><td>2</td><td>2</td></tr>
@@ -151,7 +151,7 @@
     <tr><td>98000</td><td>5</td><td>5</td><td>6</td></tr>
     <tr><td>95000</td><td>7</td><td>6</td><td>7</td></tr>
     <tr><td>95000</td><td>7</td><td>6</td><td>8</td></tr>
-  </table>
+  </table></div>
   <p>Read the tie at 98,000. <code>RANK</code> gives both position 5, then jumps to 7 — position 6 never exists. <code>DENSE_RANK</code> gives both 5 and continues at 6. <code>ROW_NUMBER</code> refuses to tie at all, which is why it needs <code>name</code> in the <code>ORDER BY</code> to stay deterministic.</p>
   <div class="callout"><p><strong>Choosing:</strong> dedup wants <code>ROW_NUMBER</code> (exactly one row survives). "Top 3 distinct values" wants <code>DENSE_RANK</code> (a three-way tie for first still leaves room for second and third). Use <code>RANK</code> when the skipped number is information — 5th out of 8 competitors means something different if four people tied for first.</p></div>
 
@@ -171,7 +171,7 @@
   <p>The first row's <code>prev_total</code> is <code>NULL</code> — there is nothing before it. That NULL is correct and it is also the most common source of a wrong answer: filter it away with <code>WHERE delta IS NOT NULL</code> and your "average change" silently excludes the first period. Decide deliberately, and say which you chose.</p>
   <div class="warn"><p><strong>Missing periods:</strong> <code>LAG</code> returns the previous <em>row</em>, not the previous <em>day</em>. If a machine reported nothing on Tuesday, LAG compares Wednesday to Monday and calls it a day-over-day change. In production data with gaps, that difference matters — which leads directly to the next pattern.</p></div>
 
-  <p><a class="practice-link" href="/app/?challenge=172&amp;src=blog-timeseries" data-track="cta_practice_timeseries_mid">▶ Write the LAG yourself: The Previous Order's Total</a></p>
+  <p><a class="practice-link" href="/app/?challenge=172&amp;src=blog-timeseries" rel="nofollow" data-track="cta_practice_timeseries_mid">▶ Write the LAG yourself: The Previous Order's Total</a></p>
 
   <h2 id="gaps">Gaps and islands</h2>
   <p>"Which machines reported continuously?" and "how long was the longest uninterrupted run?" are the same question, and the technique is one of the most satisfying tricks in SQL: subtract a row number from the sequence value. Consecutive rows produce a constant difference; that constant becomes the group id.</p>
@@ -216,7 +216,7 @@ g <span class="kw">AS</span> (
   <div class="cta-box">
     <h3 class="fd">Practice time-series SQL free</h3>
     <p>Frames, ranking ties, LAG deltas, gaps and islands, and production rates — runnable, with an AI tutor that explains why a query is wrong.</p>
-    <a href="/app/?challenge=172&amp;src=blog-timeseries" class="cta-main" data-track="cta_practice_timeseries_end">Start with one question: The Previous Order's Total (LAG) →</a>
+    <a href="/app/?challenge=172&amp;src=blog-timeseries" rel="nofollow" class="cta-main" data-track="cta_practice_timeseries_end">Start with one question: The Previous Order's Total (LAG) →</a>
     <p style="margin:20px auto 0;font-size:13px"><a href="/challenges/window-functions/" data-track="cta_topic_timeseries_end">or browse the whole window-function set →</a></p>
   </div>
   <div class="related">
@@ -236,7 +236,7 @@ g <span class="kw">AS</span> (
 <!-- related-links:end -->
 <footer class="ft">
   <p>© 2026 SQL Quest · <a href="/">Home</a> · <a href="/blog/">Blog</a> · <a href="/learn-sql/">Learn SQL</a> · <a href="/sql-cheat-sheet/">Cheat Sheet</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a> · <a href="/privacy/">Privacy</a></p>
-<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by Datrick, Inc. · <a href="https://datrick.com/sql-server-to-postgresql-migration" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p></footer>
+<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
 
   <script defer src="/blog-quiz.js"></script>
   <script defer src="/track.js"></script>

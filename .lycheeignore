@@ -23,6 +23,11 @@
 # rather than spoof a browser agent.
 ^https?://(www\.)?teamblind\.com([/:?#]|$)
 
+# 403 to the link checker and to WebFetch, 200 to a browser-rendering fetch (Apify,
+# 2026-12-01; docs/reads/companies/wise-recheck-2026-12-01.md). Cited on the Wise page
+# as source [5]; first failed the weekly check on 2026-12-07 (run 47875823989).
+^https?://(www\.)?startup\.jobs([/:?#]|$)
+
 # Akamai 403 to non-browser clients, browser user agent included.
 ^https?://dev\.mysql\.com([/:?#]|$)
 

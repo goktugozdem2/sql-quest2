@@ -84,7 +84,10 @@ export const PERSONAS = {
   },
   untaggedToSector: {
     profile: { company: 'American Express', sector: 'finans', level: 'basics' },
-    ids: [168, 177, 200, 201, 202, 203, 207, 208, 276, 277, 'sql-fundamentals-free', 210, 211, 212, 213, 214, 218, 278, 279, 216, 260, 'top-10-most-asked'],
+    // 2026-12-04: the payments set (360-371) is sector `finans`, so the
+    // sector's skill mix moved and with it three picks (208→209, 218→215,
+    // 216→270). The reversed bank gives the same plan.
+    ids: [168, 177, 200, 201, 202, 203, 207, 209, 276, 277, 'sql-fundamentals-free', 210, 211, 212, 213, 214, 215, 278, 279, 260, 270, 'top-10-most-asked'],
     length: 22, daily: 2, planDays: 10, wallAt: 10,
   },
   indiaPhoneBeginner: {

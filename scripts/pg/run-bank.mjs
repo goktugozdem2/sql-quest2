@@ -37,7 +37,7 @@ const here = rel => fileURLToPath(new URL(rel, import.meta.url));
 export function loadBank() {
   const sb = { window: { challengesData: [] }, console: { log() {}, warn() {} } };
   vm.createContext(sb);
-  for (const f of ['datasets.js', 'challenges.js', 'finans-data.js', 'finans-fraud-data.js', 'neobank-data.js',
+  for (const f of ['datasets.js', 'challenges.js', 'finans-data.js', 'finans-fraud-data.js', 'neobank-data.js', 'payments-data.js',
     'gayrimenkul-data.js', 'uretim-data.js', 'sector-challenges.js']) vm.runInContext(readFileSync(here(`../../src/data/${f}`), 'utf8'), sb);
   return { datasets: sb.window.publicDatasetsData, bank: sb.window.challengesData };
 }

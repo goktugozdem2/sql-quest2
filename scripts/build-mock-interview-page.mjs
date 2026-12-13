@@ -41,6 +41,9 @@ export function loadMocks() {
   return ctx.window.mockInterviewsData;
 }
 
+/** "A", "A and B", "A, B and C". */
+const listJoin = xs => (xs.length <= 2 ? xs.join(' and ') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+
 /** The company page a sourced mock links to, e.g. Capital One → /capital-one-sql-interview/. */
 export const companyPagePath = company => `/${String(company).toLowerCase().replace(/[^a-z0-9]+/g, '-')}-sql-interview/`;
 
@@ -77,7 +80,7 @@ export function pageFacts(rows = mockRows()) {
     proShortest: byLength.find(r => !r.isFree),
     sourced,
     companyList: companies,
-    companies: companies.join(' and '),
+    companies: listJoin(companies),
   };
 }
 
@@ -106,7 +109,8 @@ export function renderMockInterviewPage(mocks = loadMocks()) {
   const sourcedByCompany = f.companyList.map(c => {
     const n = f.sourced.filter(r => r.company === c).length;
     return `<a href="${companyPagePath(c)}">${esc(c)}</a> (${n === 1 ? 'one mock' : n === 2 ? 'two mocks' : `${n} mocks`})`;
-  }).join(' and ');
+  });
+  const sourcedList = listJoin(sourcedByCompany);
   const body = `  <h1 class="fd">${esc(MOCK_PAGE_H1)}</h1>
   <p class="answer" data-answer-first="true">SQL Quest's mock interviews run in your browser against a clock: a time limit for the whole sitting and one for each question, your query checked against the expected rows, and a score against a pass mark at the end. The ${esc(f.free.title)} (${f.free.questionsCount} questions, ${f.free.minutes} minutes) is free with no signup. The other ${f.proCount} mocks are Pro, from ${f.proShortest.minutes} to ${f.longest.minutes} minutes.</p>
 
@@ -115,7 +119,7 @@ export function renderMockInterviewPage(mocks = loadMocks()) {
 
   <h2 class="fd">The mocks</h2>
   ${table}
-  <p class="lead" style="margin-top:12px;">${f.sourced.length} of the Pro mocks are practice modelled on what candidates report about ${f.companyList.length === 1 ? 'one company\'s screen' : `${f.companyList.length === 2 ? 'two' : f.companyList.length} companies' screens`}: ${sourcedByCompany}. Each company page gives the format with its sources and dates; no company wrote or endorsed these mocks. The questions and answers of every mock stay in the app, so the first time you meet a question is under the clock.</p>
+  <p class="lead" style="margin-top:12px;">${f.sourced.length} of the Pro mocks are practice modelled on what candidates report about ${f.companyList.length === 1 ? 'one company\'s screen' : `${['', 'one', 'two', 'three', 'four'][f.companyList.length] || f.companyList.length} companies' screens`}: ${sourcedList}. Each company page gives what candidates report, with its sources and dates; no company wrote or endorsed these mocks. The questions and answers of every mock stay in the app, so the first time you meet a question is under the clock.</p>
 
   <h2 class="fd">How to rehearse a timed SQL screen</h2>
   <ol class="steps">${REHEARSE_STEPS.map(s => `<li><strong>${esc(s.h)}</strong> ${inline(s.p)}${s.link ? stepLink[s.link] : ''}</li>`).join('')}</ol>

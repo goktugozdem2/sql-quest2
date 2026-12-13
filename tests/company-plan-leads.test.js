@@ -108,9 +108,11 @@ describe('the Coach plan for Stripe starts with the six', () => {
       expect(RANK[byId.get(first[i - 1]).difficulty]).toBeLessThanOrEqual(RANK[byId.get(first[i]).difficulty]);
     }
     // Pinned: days 1–2 are the six; the rest of the set follows in curriculum order.
+    // 2026-12-04: the twelve payments challenges (360-371) are tagged Stripe,
+    // so they join the set after the six in curriculum order.
     expect(planIds(plan)).toEqual([
-      [286, 280, 292], [293, 294, 298], [37, 79, 24], [50, 174, 175], [176, 56, 66],
-      [75, 121, 124], [126, 162, 172], [173, 9, 11], [13, 26, 30], [58, 61, 98, 'top-10-most-asked'],
+      [286, 280, 292], [293, 294, 298], [37, 79, 24], [50, 174, 175], [176, 360, 56],
+      [66, 75, 121], [124, 126, 162], [172, 173, 361], [362, 363, 364], [365, 370, 98, 'top-10-most-asked'],
     ]);
   });
 
@@ -150,13 +152,18 @@ describe('the roadmap for Stripe puts the six first inside each difficulty', () 
     });
   }
 
-  it('basics (the interview default): 286 is step 1, 280 and 292 inside the free ten, all six in the plan', () => {
+  // 2026-12-04: with the payments set (360-371) tagged Stripe, the set's skill
+  // mix moved, and a basics plan's two Hard slots go to the skills it now
+  // weighs most (79, 74); 298, the one Hard lead, no longer gets a slot. The
+  // five non-Hard leads keep their places, and every lead still comes first
+  // inside its difficulty.
+  it('basics (the interview default): 286 is step 1, 280 and 292 inside the free ten, the five non-Hard leads in the plan', () => {
     const r = buildRoadmap({ company: 'Stripe', level: 'basics' }, bank, opts);
     expect(roadmapIds(r)).toEqual([
-      286, 98, 104, 138, 168, 174, 176, 177, 280, 292, 'sql-fundamentals-free',
-      293, 294, 37, 56, 66, 75, 121, 126, 298, 79, 'top-10-most-asked',
+      286, 104, 138, 168, 174, 176, 177, 360, 280, 292, 'sql-fundamentals-free',
+      293, 294, 37, 56, 66, 75, 124, 126, 79, 74, 'top-10-most-asked',
     ]);
-    for (const id of STRIPE_SIX) expect(roadmapIds(r)).toContain(id);
+    for (const id of STRIPE_SIX.filter(id => byId.get(id).difficulty !== 'Hard')) expect(roadmapIds(r)).toContain(id);
   });
 });
 

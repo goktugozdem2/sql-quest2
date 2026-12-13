@@ -560,6 +560,307 @@
       "date": "2026-12-04T09:35:00Z",
       "by": "laptop-orchestrator",
       "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-interview-readiness-test/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:37:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-practice-comparison/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:38:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-datalemur/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:39:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-hackerrank-sql/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:40:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-leetcode-sql/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:41:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-sqlzoo/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:42:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-stratascratch/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:42:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/string-functions/",
+      "engine": "gsc",
+      "date": "2026-12-05T09:43:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/capital-one-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-06T11:05:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/stripe-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-06T11:06:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/revolut-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-06T11:07:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-sqlbolt/",
+      "engine": "gsc",
+      "date": "2026-12-06T11:08:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/challenges/advanced/",
+      "engine": "gsc",
+      "date": "2026-12-06T11:08:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/banking-sql-interview-questions/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:12:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/payments-sql-interview-questions/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:13:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/ecommerce-sql-interview-questions/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:14:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/revolut-data-analyst-sql-screen/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:14:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/meta-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:15:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/google-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:16:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/databricks-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:16:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/microsoft-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:17:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/nvidia-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:17:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/openai-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-07T11:18:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/amazon-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:21:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/monzo-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:22:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/paypal-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:22:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/coinbase-sql-interview/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:23:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/sql-anti-join/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:24:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/is-null-vs-equals-null/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:24:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/blog/left-join-vs-inner-join/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:25:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/vs-datalemur/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:26:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-mock-interview/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:26:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/",
+      "engine": "gsc",
+      "date": "2026-12-08T11:27:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/sql-join-interview-questions/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:36:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/data-analyst-roadmap/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:37:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/after-the-sql-course/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:37:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/every-department-even-the-empty-one/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:38:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/nobody-on-an-active-project/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:38:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/how-many-rows-will-this-join-return/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:38:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/missing-from-payroll-or-missing-from-hr/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:39:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/each-persons-latest-salary-record/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:39:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/paid-above-their-departments-average/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:40:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
+    },
+    {
+      "url": "https://sqlquest.app/questions/staff-on-more-than-one-project/",
+      "engine": "gsc",
+      "date": "2026-12-09T21:40:00Z",
+      "by": "laptop-orchestrator",
+      "result": "requested"
     }
   ],
   "unrecorded": [

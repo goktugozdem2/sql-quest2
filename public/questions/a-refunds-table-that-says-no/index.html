@@ -45,7 +45,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 <p>- <code>refund_id</code>: a whole number, and no two refunds may share one;<br>- <code>order_id</code>: must be the <code>order_id</code> of an order that exists in <code>orders</code>;<br>- <code>amount</code>: must be greater than zero;<br>- <code>reason</code>: text.</p>
 <p>Then <strong>record one refund</strong>: <code>refund_id</code> 1, for order 37 (the cancelled one), <code>amount</code> 29.99, <code>reason</code> 'Order cancelled'.</p>
 <p>After your statements, the grader tries to write four bad rows (a repeated id, an order that does not exist, a negative amount, an amount of zero) and one good one (refund 5: 10.00 for order 5). Your table must turn the four away and accept the good one.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=329&amp;src=question-a-refunds-table-that-says-no" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=329&amp;src=question-a-refunds-table-that-says-no" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, on a fresh copy of the tables every attempt, and is graded on what the table holds after your statements. No signup. A wrong answer says how your table differs, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -72,6 +72,6 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   </div>
 </main>
 <script defer src="/track.js"></script>
-<footer class="ft">SQL Quest — personalized SQL interview practice · <a href="/questions/">All SQL interview questions</a> · <a href="/sql-exercises/">Practice by difficulty</a> · <a href="/sql-interview-prep/">Company guides</a> · <a href="/sql-tools/">Free SQL tools</a>: <a href="/sql-query-checker/">query checker</a>, <a href="/sql-query-explainer/">explainer</a>, <a href="/sql-query-optimizer/">optimizer</a> · <a href="/privacy/">Privacy</a><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by Datrick, Inc. · <a href="https://datrick.com/sql-server-to-postgresql-migration" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p></footer>
+<footer class="ft">SQL Quest — personalized SQL interview practice · <a href="/questions/">All SQL interview questions</a> · <a href="/sql-exercises/">Practice by difficulty</a> · <a href="/sql-interview-prep/">Company guides</a> · <a href="/sql-tools/">Free SQL tools</a>: <a href="/sql-query-checker/">query checker</a>, <a href="/sql-query-explainer/">explainer</a>, <a href="/sql-query-optimizer/">optimizer</a> · <a href="/privacy/">Privacy</a><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
 </body>
 </html>

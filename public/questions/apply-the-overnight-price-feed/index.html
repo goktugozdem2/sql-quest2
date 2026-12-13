@@ -45,7 +45,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 <p><strong>Apply the feed to <code>product_prices</code>:</strong></p>
 <p>- a product that <code>product_prices</code> does not have yet gets a row;<br>- a feed row replaces a stored price only if its <code>updated_at</code> is <strong>later</strong> than the stored one; a row stamped the same time or earlier changes nothing;<br>- when the feed has several rows for one product, the latest one is the price that should end up stored (if it is newer than what is stored).</p>
 <p>The store's <code>updated_at</code> must say when the stored price was set. Graded on <code>product_prices</code> after your statements run, on a fresh copy each attempt.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=359&amp;src=question-apply-the-overnight-price-feed" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=359&amp;src=question-apply-the-overnight-price-feed" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, on a fresh copy of the tables every attempt, and is graded on what the table holds after your statements. No signup. A wrong answer says how your table differs, not just "incorrect".</p>
 
   <h2 class="fd">Schema</h2>
@@ -72,6 +72,6 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   </div>
 </main>
 <script defer src="/track.js"></script>
-<footer class="ft">SQL Quest — personalized SQL interview practice · <a href="/questions/">All SQL interview questions</a> · <a href="/sql-exercises/">Practice by difficulty</a> · <a href="/sql-interview-prep/">Company guides</a> · <a href="/sql-tools/">Free SQL tools</a>: <a href="/sql-query-checker/">query checker</a>, <a href="/sql-query-explainer/">explainer</a>, <a href="/sql-query-optimizer/">optimizer</a> · <a href="/privacy/">Privacy</a><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by Datrick, Inc. · <a href="https://datrick.com/sql-server-to-postgresql-migration" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p></footer>
+<footer class="ft">SQL Quest — personalized SQL interview practice · <a href="/questions/">All SQL interview questions</a> · <a href="/sql-exercises/">Practice by difficulty</a> · <a href="/sql-interview-prep/">Company guides</a> · <a href="/sql-tools/">Free SQL tools</a>: <a href="/sql-query-checker/">query checker</a>, <a href="/sql-query-explainer/">explainer</a>, <a href="/sql-query-optimizer/">optimizer</a> · <a href="/privacy/">Privacy</a><p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
 </body>
 </html>

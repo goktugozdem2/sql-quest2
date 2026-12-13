@@ -21,12 +21,23 @@
 // holds, so a locked Hard lead (Stripe's 298) is never planned, and a
 // company with no entry gets exactly the plan it had before.
 //
+// A SIGNED company's set wall (2026-12-04, review of #552): under
+// `companySetGate` a signed member's view opens only the free three of its
+// authored set (`companySetFreeIds`), so for a non-Pro person the plan keeps
+// only those (plus anything already solved — solved is never taken back).
+// Revolut's Today was 275, 277, 300 — two of them walled in its view; it is
+// now 300, 301, 303. Stripe's card-ledger leads (280, 286, 292…) are walled
+// the same way once `stripeInterviewSet` is on, and Today becomes 360, 361,
+// 362 with no edit here. `setGateOn` defaults to the flag's committed value
+// (on), like the roadmap's `companySetGateOn`; `archetypes` is for tests.
+//
 // Pure: no React, no storage, no clock of its own.
 
 import { SKILL_TO_RADAR, mapTopicToSkill, CANONICAL_SKILLS } from './skill-calc.js';
 import { isFreePreview, makeChallengeComparator } from './challenge-order.js';
 import { dailyQuota } from './spaced-retrieval.js';
 import { planLeadIds } from './interview-prep.js';
+import { companyAuthoredSet, companySetFreeIds } from './free-tier-boundary.js';
 import { SQL_ROADMAP_CHALLENGE_ORDER } from '../data/roadmap-stages.js';
 
 export const PLAN_TODAY_MAX = 3;
@@ -65,10 +76,16 @@ export function buildPracticePlan({
   skillLevels = {},
   solvedIds = [],
   daysLeft = null,
+  isPro = false,
+  setGateOn = true,
+  archetypes,
 } = {}) {
   const { scope, company: scopedCompany } = planScope(company, bank, companyMap);
   const solved = new Set(Array.from(solvedIds || []).map(Number));
-  const free = scope.filter(playableFree);
+  const setFree = setGateOn && !isPro && scopedCompany && companyAuthoredSet(scope, scopedCompany, archetypes).length
+    ? companySetFreeIds(scope, scopedCompany, archetypes)
+    : null;
+  const free = scope.filter(c => playableFree(c) && (!setFree || setFree.has(c.id) || solved.has(c.id)));
   const unsolved = free.filter(c => !solved.has(c.id));
   const solvedInScope = free.length - unsolved.length;
 

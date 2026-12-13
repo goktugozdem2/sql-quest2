@@ -113,7 +113,7 @@
     <div style="width:32px;height:32px;border-radius:8px;background:#7c3aed;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
     <span class="fd" style="font-size:18px;font-weight:800;">SQL Quest</span>
   </a>
-  <a data-track="cta_blog" href="/app/?src=validate-ai-generated-sql" class="bp">Practice Free →</a>
+  <a data-track="cta_blog" href="/app/?src=validate-ai-generated-sql" rel="nofollow" class="bp">Practice Free →</a>
 </div></nav>
 
 <article class="article">
@@ -187,7 +187,7 @@
 
   <p>Notice which error is harder to catch. A query that returns nothing makes you look at it. This one returned more rows than the truth, and a reviewer skimming the top of the result would have seen plausible data and moved on. <strong>Volume reads as confidence.</strong> That is what makes generated SQL worth a procedure rather than a glance.</p>
 
-  <a class="practice-link" data-track="cta_practice_validate_ai_sql_mid" href="/app/?challenge=290&amp;src=validate-ai-generated-sql">Solve this one yourself, on the same ledger →</a>
+  <a class="practice-link" data-track="cta_practice_validate_ai_sql_mid" href="/app/?challenge=290&amp;src=validate-ai-generated-sql" rel="nofollow">Solve this one yourself, on the same ledger →</a>
 
   <h2 id="c1">Check 1: write the result contract before you read the query</h2>
 
@@ -229,7 +229,7 @@
 
   <p>Test each predicate on its own, and build a fixture for every edge case &mdash; a test dataset of clean rows proves almost nothing. If NULL semantics are the weak point, the <a href="/challenges/null-handling/">NULL handling exercises</a> drill exactly this, and <a href="/blog/is-null-vs-equals-null/">IS NULL versus = NULL</a> covers why the comparison form never matches.</p>
 
-  <a class="practice-link" data-track="cta_practice_validate_ai_sql_null" href="/app/?challenge=287&amp;src=validate-ai-generated-sql">Count resolved and still-open disputes yourself →</a>
+  <a class="practice-link" data-track="cta_practice_validate_ai_sql_null" href="/app/?challenge=287&amp;src=validate-ai-generated-sql" rel="nofollow">Count resolved and still-open disputes yourself →</a>
 
   <h2 id="c4">Check 4: measure join cardinality before you aggregate</h2>
 
@@ -255,7 +255,7 @@
 
   <p>When both aggregates are needed, compute them at their own grain in separate CTEs and join the results, rather than asking one pass to be two grains at once.</p>
 
-  <a class="practice-link" data-track="cta_practice_validate_ai_sql_grain" href="/app/?challenge=291&amp;src=validate-ai-generated-sql">Compute spend and disputes without the fan-out →</a>
+  <a class="practice-link" data-track="cta_practice_validate_ai_sql_grain" href="/app/?challenge=291&amp;src=validate-ai-generated-sql" rel="nofollow">Compute spend and disputes without the fan-out →</a>
 
   <h2 id="c6">Check 6: check known rows by hand</h2>
 
@@ -290,11 +290,11 @@
 
   <!-- debug-discovery:start --><div data-debug-section="true"><h2 class="fd" id="fix-the-ai">Fix a query an AI wrote</h2>
   <p>12 practice questions open on a query an AI assistant wrote for the task. Each runs, and each returns the wrong answer: a join that repeats rows, a NULL in a NOT IN, a date bound that drops the last day. Find the line, fix it, and the checker grades your fix like any other question.</p>
-  <ul><li><a href="/app/?challenge=331&amp;src=validate-ai-debug" data-track="cta_ai_debug">The First Week's Logins</a> (Easy)</li><li><a href="/app/?challenge=335&amp;src=validate-ai-debug" data-track="cta_ai_debug">Nobody's Manager</a> (Medium)</li><li><a href="/app/?challenge=336&amp;src=validate-ai-debug" data-track="cta_ai_debug">Completed Orders for Every Customer</a> (Medium)</li></ul></div><!-- debug-hub-link:start --><p style="margin-top:14px;">All of them, with the bug each one trains: <a href="/sql-debugging-practice/" data-track="cta_ai_debug_hub">SQL debugging practice</a>.</p><!-- debug-hub-link:end --><!-- debug-discovery:end -->
+  <ul><li><a href="/app/?challenge=331&amp;src=validate-ai-debug" rel="nofollow" data-track="cta_ai_debug">The First Week's Logins</a> (Easy)</li><li><a href="/app/?challenge=335&amp;src=validate-ai-debug" rel="nofollow" data-track="cta_ai_debug">Nobody's Manager</a> (Medium)</li><li><a href="/app/?challenge=336&amp;src=validate-ai-debug" rel="nofollow" data-track="cta_ai_debug">Completed Orders for Every Customer</a> (Medium)</li></ul></div><!-- debug-hub-link:start --><p style="margin-top:14px;">All of them, with the bug each one trains: <a href="/sql-debugging-practice/" data-track="cta_ai_debug_hub">SQL debugging practice</a>.</p><!-- debug-hub-link:end --><!-- debug-discovery:end -->
 <div class="cta-box">
     <h3>Practice the judgment, not the syntax</h3>
     <p>Reading about validation builds recognition. Catching a wrong query builds judgment, and that only comes from predicting a result, running it, and being wrong in a way you can see. Every query on this page came from the same ledger the exercises use.</p>
-    <a class="cta-main" data-track="cta_practice_validate_ai_sql_end" href="/app/?challenge=290&amp;src=validate-ai-generated-sql">Practice SQL validation — free →</a>
+    <a class="cta-main" data-track="cta_practice_validate_ai_sql_end" href="/app/?challenge=290&amp;src=validate-ai-generated-sql" rel="nofollow">Practice SQL validation — free →</a>
   </div>
 
   <p>Validating SQL is one part of reviewing AI output. For a reusable workflow that tests prompts against success criteria and failure cases, continue with <a data-track="editorial_claudequest_click" href="https://claudequest.app/blog/practice-ai-prompting-with-feedback?ref=sqlquest&amp;utm_source=sqlquest&amp;utm_medium=editorial_link&amp;utm_campaign=validate_ai_generated_sql">ClaudeQuest&rsquo;s structured AI-output review loop</a>.</p>
@@ -334,7 +334,7 @@
 
 <footer class="ft">
   <p>© 2026 SQL Quest · <a href="/">Home</a> · <a href="/blog/">Blog</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a> · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></p>
-<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by Datrick, Inc. · <a href="https://datrick.com/sql-server-to-postgresql-migration" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p></footer>
+<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
   <script defer src="/track.js"></script>
 </body>
 </html>

@@ -860,6 +860,8 @@ silently killed streak-reminder/skill-decay/welcome-back for months).
 | `activated-note` | **NOT SCHEDULED** | the second ask (founder's week-2 item 8, 2026-09-12): registered, 6+ solves, never paid, once ever, 40 a run, quiet 7 days after any other campaign. `?dry=1` previews. The founder deploys and runs it; nothing schedules it. CTA `/app/?src=activated_note&pro=1` opens the Pro modal (reason `email_link`). Guards: tests/activated-note.test.js. |
 | `lapsed-pro` | **NOT SCHEDULED** | win-back for expired Pro. `?dry=1` previews the audience. Targets `proStatus=true` AND expiry past — the stale flag IS the segment. 5+ solves, 3d after expiry, once per user ever, capped 8/run. The only channel that reaches them: they stopped returning, so no in-app trigger can fire. Cron deliberately unset — sending is a decision, not a default. **DO NOT SCHEDULE without rewriting the copy first (measured 2026-09-08).** The audience is now 50 accounts, and the email tells a non-payer "Your SQL Quest Pro trial ended {N} days ago" under the subject "Your trial ended before the best part shipped". For at least 7 of them that sentence is false in our favour: their trial did not lapse, the client's auto-renew branch kept pushing `proExpiry` forward on every login until **we** removed it on 2026-09-07 (src/utils/pro-access.js). Telling someone their trial ended, when what actually happened is that we withdrew access we had been giving them by mistake, is a lie of omission in an outward-facing email. Also measured: **0 of the 50 have been active since the fix**, so there is no confusion to clean up and no urgency — 44 were trials, expiries run 2026-03-26 to 09-04, 13 have 10+ solves, 47 have an email. If this segment is ever mailed, the honest version says we were still giving them Pro and stopped, and says why. That is the founder's call to make, not a default to inherit. |
 | `interview-outcome-note` | **NOT SCHEDULED** | the one question after the date (2026-09-19): to a person whose `prepTarget.date` passed 1–14 days ago, once per date, "How did it go?" with three links (`?src=outcome_note&outcome=passed|failed|moved`) the app records as `interview_outcome` and takes the past date off the record. `?dry=1` previews, `?limit=` lowers the cap of 20. Founder runs it. Guards: tests/interview-outcome-note.test.js; metric `interview_outcome`. |
+| `stripe-webhook` trial emails | (webhook) | **Stripe trials only** (2026-12-10): `trial_started` at checkout, `trial_ending` on `customer.subscription.trial_will_end` (3 days before the charge; the Stripe endpoint must subscribe to it), `trial_cancelled` when a trial is set to cancel. Transactional, founder voice, once per subscription per template (`email_events.meta->>subscription_id`). `trial-reminder-cron` above covers only the old card-less trial and excludes Stripe trials on purpose — before this, a Stripe trialist got no automatic email before the charge (only what the founder wrote by hand). Metric `trial_notice`. |
+| `stripe-webhook` first-payment thank-you | (webhook) | **Every payer, once ever** (2026-12-11): `first_payment_thanks` when money first arrives — a paid checkout (also before the row exists, and never a $0 coupon checkout), or a trial's first charge (`after_trial`, also when applied late); never a trial start, a renewal or a returning payer (earlier money in `pro_events` → `not_sent {why: prior_payer}`). Founder voice, after the reply, deduped in `email_events` by username AND address. When the function secret `TRUSTPILOT_AFS_BCC` holds the Trustpilot Automatic Feedback Service address (`…@invite.trustpilot.com`, Trustpilot Business → AFS) it goes in BCC and Trustpilot invites the person to review after the delay set there (2 weeks); the email says so in one line. No BCC on `emailOptOut`; internal accounts get nothing. The address is never logged (`meta.trustpilot_invite` is a boolean) and never committed. Metric `review_invites`. |
 | `resend-webhook` | (webhook) | Resend delivered/opened/clicked/bounced → email_events |
 
 **Every sender refuses anything but the service role (2026-09-17).** Found
@@ -946,7 +948,7 @@ and the annual badge come from `PRICE_TABLE` in `src/utils/regional-price.js`
 the existing Monthly/Annual products — ids in
 docs/plans/monetization-2026-09-24.md. Public pages quote the default region.
 Rewritten Coach-forward:
-- "Free includes the Coach. Pro adds:" → Unlimited AI Tutor, Hard challenges, Full Mock Interview bank, All Daily difficulties, Full Warm-Up bank, 30-Day Challenge, Priority support.
+- "Free includes the Coach. Pro adds:" → AI Tutor without the free daily cap, Hard challenges, Full Mock Interview bank, All Daily difficulties, 30-Day Challenge, Priority support. Warm-ups are free for everyone and are never a Pro feature (PR #592; `tests/pro-modal-no-warmup-claim.test.js`).
 
 **The Stripe side (walked and fixed 2026-09-20).** Checkout is Stripe
 **Payment Links** (`CHECKOUT_LINKS` in app.jsx), so the product name, the
@@ -1007,6 +1009,15 @@ URLs filled, brand icon is the bolt, brand colour #FFE34D.
   `pro_checkout_expired` carries `trial` / `region` from the session's own
   metadata. The Stripe endpoint must subscribe to `setup_intent.setup_failed`
   (dashboard, founder).
+- **A webhook row under username `unknown` is a lost mapping (2026-11-28).**
+  Every Checkout Session makes a new Stripe customer and the checkout
+  overwrites `stripeCustomerId`, so a second subscription orphaned the
+  first one's events (one person was very likely charged on both; the paid invoice left
+  no row). `resolveSubscriber` (stripe-webhook `attribution.ts`) now names
+  the person from the subscription's metadata or its Checkout Session; only
+  the customer-id row is ever written. Failure rows carry the decline code
+  and 3D Secure facts (`decline.ts`). Guards:
+  `tests/stripe-webhook-attribution.test.js`.
 
 ### The first-session tournament (2026-11-26, dark; launch 2026-12-12)
 
@@ -1447,6 +1458,39 @@ Replaced by `intakeAfterFirstSolve`; `goalGate: false`, the component kept for t
   That was the pre-registered stop-and-look; read the funnel split by
   company and never sum the rows. A Revolut arrival with a named target now
   gets the prep flow (readiness, day plan, mock offer) Capital One's did.
+
+### Stripe — the third interview-prep member (signed 2026-12-04, ON 2026-12-04)
+
+- `payments-platform-analyst` on `finans_payments` (an authored merchant
+  ledger: merchants, charges with status + decline_code, refunds, disputes,
+  fees, payouts; `scripts/generate-payments-ledger.js`, seed 20261204), member
+  Stripe, `declaredBy: 'Göktuğ'`, `flag: 'stripeInterviewSet'` (ON from
+  2026-12-04, founder's go "öneriyorsan yap"; rollback: set `stripeInterviewSet: false`, `npm run build`, commit the pages). Set
+  360-371 (Stripe-only tags), mock `stripe-payments-screen` (Pro, four written
+  questions in 30 minutes — our length and count, a "practice screen", never
+  Stripe's format; no MCQ, no source describes any).
+- **`SIGNED_INTERVIEW_ARCHETYPES` vs `INTERVIEW_ARCHETYPES`:** the first is the
+  registry as signed (validators, registry tests); the second is the LIVE one
+  (a flagged member only when its flag is on) and is what every default reads.
+  Node has no window, so page generators read the committed flag through
+  `scripts/committed-archetypes.mjs` — a flip is one line plus `npm run build`.
+  **A generator or a test that asks "is X signed?" passes
+  `COMMITTED_ARCHETYPES`**, never the Node default (which reads every flagged
+  member as dark): the Stripe page named 174 as question 1 that way.
+- A practice-screen mock carries its own app lines (`pinSub`, `formatLine`,
+  EN + `_tr`, and `clockLine`, EN, in data.js); the Interview tab's pin, the
+  prep card, the Coach's mock offer, the curriculum mock step and the
+  `coach_mock` / `mock_link` Pro modals read them before the sourced-format
+  or "real round" copy, which stays Capital One's and Revolut's
+  (tests/practice-screen-copy.test.js).
+- The Stripe page's FAQ "Are the Stripe practice challenges free?" is written
+  by `withFreeFaq` (scripts/build-company-pages.mjs, `FREE_FAQ_PAGES`) from the
+  committed flags, so the rollback is the flag plus a build. Tests that check
+  the flip read `committedFlag('stripeInterviewSet')`, never assert it.
+- The flip is money-adjacent (the company-set gate walls Stripe's set past its
+  first three). Ledger: "Stripe: the third interview-prep member".
+  Guards: tests/stripe-mock.test.js, tests/challenges-360-371.test.js,
+  tests/payments-ledger.test.js.
 
 ### P2 — retention (2026-09-12)
 

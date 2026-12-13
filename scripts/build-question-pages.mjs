@@ -22,11 +22,13 @@
 
 import { SQL_PATTERNS, PATTERNS_FOR_CHALLENGE } from '../src/data/sql-patterns.js';
 import { ROLLUP_PRACTICE, ROLLUP_SLUG } from '../src/data/sql-rollup.js';
+import { JQ_CHALLENGES, JQ_SLUG } from '../src/data/sql-join-questions.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { questionSlugs, loadQuestionBank, isQuestionPageItem } from './question-slugs.mjs';
 import { SKILL_PAGE } from './build-company-pages.mjs';
+import { publishProblems, loadContext as loadSolutionContext, displayedSql } from './build-exercise-solutions.mjs';
 import { SKILL_TO_RADAR, mapTopicToSkill, CANONICAL_SKILLS } from '../src/utils/skill-calc.js';
 import { isFreePreview } from '../src/utils/challenge-order.js';
 import { challengeTableData } from '../src/utils/challenge-datasets.js';
@@ -49,6 +51,22 @@ const plain = s => String(s || '').replace(/\*\*|`/g, '').replace(/\s+/g, ' ').t
 // hands over the answer is a page nobody needs to leave.
 const squashWs = s => String(s || '').replace(/\s+/g, ' ').trim();
 export const showHint = c => !!c.hint && !squashWs(c.hint).includes(squashWs(c.solution).slice(0, 60));
+// A question page shows its reference solution (founder's Go, 2026-12-12).
+//
+// GSC, 28 days to 12-10: 323 of 336 question pages indexed, 266 shown, 5,147
+// impressions and 46 clicks between them — about 19 impressions a page. The
+// queries that reach them are the question itself ("second highest salary in
+// each department sql"), asked by people who want the answer, and the pages
+// had none. So an Easy or Medium page now carries the bank's own solution.
+//
+// Which pages: exactly the ones /sql-exercises/ may show (publishProblems in
+// build-exercise-solutions.mjs) — Easy or Medium, a core challenge on a
+// classic dataset; never a Hard (what Pro sells), a sector challenge, the
+// Revolut set, a challenge tagged for a signed archetype's company, or a mock
+// interview's answer — and never a state-graded (DML/DDL) challenge.
+// tests/question-pages.test.js pins both directions.
+export const solutionPublished = (c, sx) => !!c.solution && c.grade !== 'state' && publishProblems(c, sx).length === 0;
+export const solutionIds = (bank, sx = loadSolutionContext()) => new Set(bank.filter(c => solutionPublished(c, sx)).map(c => c.id));
 const RANKING = /\b(?:ROW_NUMBER|DENSE_RANK|RANK|NTILE|PERCENT_RANK)\s*\(/i;
 export const primarySkill = c => { const skills = canon(c); return skills.find(s => s !== 'Querying Basics') || skills[0] || 'Querying Basics'; };
 
@@ -97,7 +115,7 @@ export function relatedQuestions(c, bank, primary = primarySkill(c)) {
 function loadDatasets() {
   const ctx = { window: {}, console: { log() {}, warn() {} } };
   vm.createContext(ctx);
-  for (const f of ['datasets.js', 'finans-data.js', 'finans-fraud-data.js', 'neobank-data.js', 'gayrimenkul-data.js', 'uretim-data.js']) {
+  for (const f of ['datasets.js', 'finans-data.js', 'finans-fraud-data.js', 'neobank-data.js', 'payments-data.js', 'gayrimenkul-data.js', 'uretim-data.js']) {
     const p = path.join(ROOT, 'src/data', f);
     if (fs.existsSync(p)) vm.runInContext(fs.readFileSync(p, 'utf8'), ctx);
   }
@@ -203,6 +221,9 @@ const foot = `<script defer src="/track.js"></script>
 // the difficulty and topic in words a searcher uses, then what happens on the
 // page. Never the solution, never the hint, never a free count
 // (tests/question-pages.test.js, "snippet").
+// 2026-12-12: a page that shows its solution says so in both — the searcher
+// who types the question wants the answer, and the snippet is where they
+// learn the page has it. The query itself still never reaches the snippet.
 export const QUESTION_TITLE_MAX = 70;
 export const QUESTION_DESC_MIN = 120;
 export const QUESTION_DESC_MAX = 170;
@@ -235,11 +256,13 @@ export function questionTasks(c) {
 }
 export const questionTask = c => questionTasks(c)[0];
 
-export function questionSnippet(c) {
-  const tails = [' — SQL Interview Question', ' — SQL Question', ''];
+export function questionSnippet(c, withSolution = false) {
+  const tails = withSolution
+    ? [' — SQL Question with Solution', ' — SQL Question & Solution', ' — with Solution', ' — SQL Question', '']
+    : [' — SQL Interview Question', ' — SQL Question', ''];
   const title = tails.map(t => `${c.title}${t}${BRAND}`).find(t => t.length <= QUESTION_TITLE_MAX) || `${c.title}${BRAND}`;
   const diff = c.difficulty.toLowerCase();
-  const tail = `${diff === 'easy' ? 'An' : 'A'} ${diff} ${SNIPPET_TOPIC[primarySkill(c)] || 'SQL'} question: write the query in the browser, graded on the result.`;
+  const tail = `${diff === 'easy' ? 'An' : 'A'} ${diff} ${SNIPPET_TOPIC[primarySkill(c)] || 'SQL'} question${withSolution ? ' with a worked solution: try it in the browser first' : ': write the query in the browser, graded on the result'}.`;
   const room = QUESTION_DESC_MAX - tail.length - 1;
   const tasks = questionTasks(c);
   const task = tasks.find(x => x.length <= room) || cutWords(tasks[0], room);
@@ -275,14 +298,15 @@ export const QUESTION_NOTES = {
 };
 
 export function renderQuestion(c, ctx) {
-  const { slugs, datasets, companies, bank, taggedBy } = ctx;
+  const { slugs, datasets, companies, bank, taggedBy, solutions = new Set() } = ctx;
+  const solved = solutions.has(c.id);
   const slug = slugs.get(c.id);
   const url = `${SITE}/questions/${slug}/`;
   const skills = canon(c);
   const primary = skills.find(s => s !== 'Querying Basics') || skills[0] || 'Querying Basics';
   const free = playableFree(c);
   const cos = (taggedBy[c.id] || []).map(n => companies[n.toLowerCase()]).filter(Boolean);
-  const { title, description } = { ...questionSnippet(c), ...(QUESTION_SNIPPETS[slug] || {}) };
+  const { title, description } = { ...questionSnippet(c, solved), ...(QUESTION_SNIPPETS[slug] || {}) };
   const concepts = [...new Set([...(c.skills || []), c.category].filter(Boolean))];
   const topicLinks = skills.filter(s => SKILL_PAGE[s]).map(s => `<a href="${SKILL_PAGE[s][0]}">${esc(SKILL_PAGE[s][1])}</a>`);
   if (RANKING.test(c.solution || '')) topicLinks.push('<a href="/challenges/ranking-functions/">Ranking function practice</a>');
@@ -318,14 +342,22 @@ export function renderQuestion(c, ctx) {
   ${c.example && c.example.output ? `<p style="font-size:14px;color:#94a3b8;"><strong style="color:#e2e8f0;">Expected output:</strong> ${esc(c.example.output)}</p>` : ''}
 
   <h2 class="fd">Hint</h2>
-  <div class="box" style="font-size:15px;color:#cbd5e1;">${!free ? 'This is a Pro challenge — the hint, the step-by-step tutor and the reference solution open in the app.' : showHint(c) ? md(c.hint) : `The hint for this one spells out most of the query, so it stays in the editor. Reach for ${concepts.slice(0, 3).map(t => `<code>${esc(t)}</code>`).join(', ')}, and open the hint there if you stall.`}</div>
+  <div class="box" style="font-size:15px;color:#cbd5e1;">${!free ? 'This is a Pro challenge — the hint, the step-by-step tutor and the reference solution open in the app.' : (showHint(c) || (solved && c.hint)) ? md(c.hint) : `The hint for this one spells out most of the query, so it stays in the editor. Reach for ${concepts.slice(0, 3).map(t => `<code>${esc(t)}</code>`).join(', ')}, and open the hint there if you stall.`}</div>
 
-  <h2 class="fd">Concepts</h2>
+${solved ? `  <h2 class="fd">Solution</h2>
+  <details class="box" data-solution="true">
+    <summary style="cursor:pointer;font-size:15px;font-weight:700;color:#e2e8f0;" data-track="question_solution_opened">Show the reference solution</summary>
+    <pre style="overflow-x:auto;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre;"><code style="color:inherit;font-size:inherit;">${esc(displayedSql(c))}</code></pre>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="${appUrl}" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+  </details>
+
+` : ''}  <h2 class="fd">Concepts</h2>
   <p style="font-size:15px;color:#94a3b8;">${concepts.map(t => `<code>${esc(t)}</code>`).join(' ')}</p>
   ${topicLinks.length ? `<p style="font-size:15px;color:#94a3b8;margin-top:8px;">Practise the topic: ${topicLinks.join(' · ')}</p>` : ''}
   <p style="font-size:15px;color:#94a3b8;margin-top:8px;">Read the concept: <a href="${guideFor(c)[0]}">${esc(guideFor(c)[1])}</a></p>${(PATTERNS_FOR_CHALLENGE[c.id] || []).length ? `
   <p style="font-size:15px;color:#94a3b8;margin-top:8px;">The trap to watch for: ${PATTERNS_FOR_CHALLENGE[c.id].map(s => SQL_PATTERNS.find(p => p.slug === s)).map(p => `<a href="/${p.slug}/">${esc(p.short)}</a>`).join(' · ')}</p>` : ''}${ROLLUP_PRACTICE.includes(c.id) ? `
-  <p style="font-size:15px;color:#94a3b8;margin-top:8px;">Subtotals, grand totals and tree rollups: <a href="/${ROLLUP_SLUG}/">SQL rollup interview questions, worked</a></p>` : ''}
+  <p style="font-size:15px;color:#94a3b8;margin-top:8px;">Subtotals, grand totals and tree rollups: <a href="/${ROLLUP_SLUG}/">SQL rollup interview questions, worked</a></p>` : ''}${JQ_CHALLENGES.includes(c.id) ? `
+  <p style="font-size:15px;color:#94a3b8;margin-top:8px;">What an interviewer tests with this one, and its trap: <a href="/${JQ_SLUG}/">SQL join interview questions</a></p>` : ''}
 
   ${cos.length ? `<h2 class="fd">In these company practice sets</h2>
   <p style="font-size:15px;color:#94a3b8;">${cos.map(x => `<a href="${x.url}">${esc(x.name)}</a>`).join(' · ')}</p>
@@ -401,7 +433,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const slugs = questionSlugs(bank);
   const taggedBy = {};
   for (const [id, names] of Object.entries(tags)) taggedBy[id] = names;
-  const ctx = { slugs, datasets: loadDatasets(), companies: companyPages(), bank, taggedBy };
+  const ctx = { slugs, datasets: loadDatasets(), companies: companyPages(), bank, taggedBy, solutions: solutionIds(bank) };
   const dir = path.join(PUB, 'questions');
   fs.rmSync(dir, { recursive: true, force: true });
   for (const c of bank) {
@@ -411,5 +443,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   fs.writeFileSync(path.join(dir, 'index.html'), renderHub(bank, slugs));
   const n = writeSitemap(slugs);
-  console.log(`[question-pages] ${bank.length} question pages + hub · sitemap block ${n} URLs`);
+  console.log(`[question-pages] ${bank.length} question pages (${ctx.solutions.size} with a solution) + hub · sitemap block ${n} URLs`);
 }

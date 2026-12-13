@@ -35,6 +35,18 @@ export const END = '<!-- related-links:end -->';
 /** The page the 2026-11-23 push links to (see the block at the end of RELATED). */
 export const DA = '/sql-interview-questions-data-analyst/';
 
+/** /sql-join-interview-questions/ (2026-12-09, scripts/build-join-questions-page.mjs):
+ * linked in the same commit from the joins topic page and the three join posts
+ * below. Guard: tests/sql-join-questions.test.js. */
+export const JQ = '/sql-join-interview-questions/';
+
+/** /data-analyst-roadmap/ (2026-12-10, scripts/build-data-analyst-roadmap.mjs):
+ * linked in the same commit from the two after-a-course pages, the beginners'
+ * page, the data analyst questions page and the Capital One page below, and by
+ * hand from /sql-interview-prep/, /sql-exercises/ and the homepage footer.
+ * Guard: tests/data-analyst-roadmap.test.js. */
+export const RM = '/data-analyst-roadmap/';
+
 /**
  * 2026-11-30 (C1): company pages first until 2027-01-15
  * (orchestrator-decisions.md, 2026-11-28), and the traffic-drop read
@@ -104,6 +116,7 @@ export const RELATED = {
   'learn-sql-for-beginners.html': { lead: 'Already past the basics', links: [
     ['/after-the-sql-course/', 'after the SQL course: what to practise next'],
     ['/after-bootcamp/', 'after a data bootcamp: interview-ready SQL'],
+    [RM, 'the data analyst roadmap: what to learn after SQL'],
   ] },
   'best-sql-practice-sites.html': { lead: 'Compare in detail', links: [
     ['/datalemur-alternatives/', 'DataLemur alternatives'],
@@ -133,6 +146,9 @@ export const RELATED = {
     ['/coinbase-sql-interview/', 'Coinbase'],
     ['/chime-sql-interview/', 'Chime'],
     ['/monzo-sql-interview/', 'Monzo'],
+    // 2026-11-23: the two finance sector guides (docs/reads/sector-articles-keywords-2026-11-23.md).
+    ['/blog/payments-sql-interview-questions/', 'payments SQL interview questions'],
+    ['/blog/banking-sql-interview-questions/', 'banking SQL interview questions'],
     [DA, 'SQL interview questions for data analysts'],
   ] },
   'blog/sql-for-fraud-analytics.html': { lead: 'Practise it for a fintech interview', links: [
@@ -141,6 +157,9 @@ export const RELATED = {
     ['/coinbase-sql-interview/', 'Coinbase'],
     ['/chime-sql-interview/', 'Chime'],
     ['/monzo-sql-interview/', 'Monzo'],
+    // 2026-11-23: the two finance sector guides (docs/reads/sector-articles-keywords-2026-11-23.md).
+    ['/blog/payments-sql-interview-questions/', 'payments SQL interview questions'],
+    ['/blog/banking-sql-interview-questions/', 'banking SQL interview questions'],
     [DA, 'SQL interview questions for data analysts'],
   ] },
   'turkce-sql-ogren.html': { lead: 'Karşılaştırma', links: [
@@ -157,10 +176,21 @@ export const RELATED = {
   'after-bootcamp.html': { lead: 'Teaching a data cohort', links: [
     ['/for-teams/', 'SQL interview practice for your whole cohort'],
     [DA, 'SQL interview questions for data analysts, by level'],
+    [RM, 'the data analyst roadmap, from SQL to the interview'],
   ] },
   'after-the-sql-course.html': { lead: 'Running a SQL course', links: [
     ['/for-teams/', 'seats for your students'],
     [DA, 'the SQL a data analyst interview asks, by level'],
+    [RM, 'what to learn after SQL: the data analyst roadmap'],
+  ] },
+  // 2026-12-10: the roadmap's analyst row links the Capital One page (G1 read
+  // of 2026-12-09: assistant-shaped "Capital One SQL and Excel" queries on
+  // Bing); the page links back, and the data analyst questions page too.
+  'capital-one-sql-interview.html': { lead: 'Learning the tools around the SQL', links: [
+    [RM, 'the data analyst roadmap: SQL, a spreadsheet, a BI tool, then the interview'],
+  ] },
+  'sql-interview-questions-data-analyst.html': { lead: 'Still choosing what to learn', links: [
+    [RM, 'the data analyst roadmap: what to learn after SQL, by role'],
   ] },
   // 2026-11-23 (C1, the /sql-exercises/ link push repeated on the next
   // page-two page): /sql-interview-questions-data-analyst/ ranked 17.4 on
@@ -190,6 +220,7 @@ export const RELATED = {
   ] },
   'challenges/joins.html': { lead: 'Preparing for an analyst interview', links: [
     [DA, 'SQL interview questions for data analysts'],
+    [JQ, 'SQL join interview questions and their traps'],
   ] },
   'challenges/null-handling.html': { lead: 'Preparing for an analyst interview', links: [
     [DA, 'SQL interview questions for data analysts'],
@@ -218,12 +249,15 @@ export const RELATED = {
     [DA, 'SQL interview questions for data analysts'],
   ] },
   'blog/sql-joins-explained.html': { lead: 'Where joins come up in interviews', links: [
+    [JQ, 'SQL join interview questions, what each one tests'],
     [DA, 'SQL interview questions for data analysts'],
   ] },
   'blog/left-join-vs-inner-join.html': { lead: 'Where this comes up in interviews', links: [
+    [JQ, 'SQL join interview questions and their traps'],
     [DA, 'SQL interview questions for data analysts'],
   ] },
   'blog/sql-anti-join.html': { lead: 'Where this comes up in interviews', links: [
+    [JQ, 'SQL join interview questions, anti-joins included'],
     [DA, 'SQL interview questions for data analysts'],
   ] },
   'blog/where-vs-having.html': { lead: 'Where this comes up in interviews', links: [

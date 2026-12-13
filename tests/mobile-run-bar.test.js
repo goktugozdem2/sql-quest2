@@ -232,7 +232,7 @@ describe('every challenge in the bank: the starter on tables[0] runs on its data
   const sb = { window: { challengesData: [] }, console: { log() {}, warn() {} } };
   vm.createContext(sb);
   for (const f of ['datasets.js', 'finans-data.js', 'finans-fraud-data.js', 'gayrimenkul-data.js',
-    'neobank-data.js', 'uretim-data.js', 'challenges.js', 'sector-challenges.js']) {
+    'neobank-data.js', 'payments-data.js', 'uretim-data.js', 'challenges.js', 'sector-challenges.js']) {
     vm.runInContext(readFileSync(here(`../src/data/${f}`), 'utf8'), sb);
   }
   const { publicDatasetsData: datasets, challengesData: bank } = sb.window;

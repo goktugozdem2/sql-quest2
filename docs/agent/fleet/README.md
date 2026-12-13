@@ -93,6 +93,13 @@ dated `queue-*.md` files are history. The running state of the objective is
      `landing_engaged`, 0 stamped. They sat in "none: landed on a page"
      (~19 a day in 11-17 → 11-23). NotebookLM is a fetch a person asked
      for: count it as an AI-assistant signal, never as a visitor.
+   - the Baidu app-only crawler (`baidu_app`, C8 2026-12-08, from
+     12-04): first `app_opened` whose `landingSrc` matches
+     `^ref:(.+\.)?baidu\.com$` and no `landing_view` ever. It walks past
+     `cn_app` and `app1lang`, which both need an empty `landingSrc`. All
+     `Asia/Shanghai`, `langs = 1`, a different window size each, one
+     `challenge_opened`, 0 runs; 6 people 12-04 → 12-07 (4 in 52 s on
+     12-07). Not yet in `scripts/scorecard-weekly.sql` (BACKLOG, B2).
 3. **Proof.**
    - Every new test fails by name under one deliberate break, and the
      commit says which break.

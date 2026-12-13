@@ -708,6 +708,16 @@ window.FEATURE_FLAGS = {
     // coach_debug_door; ledger "the Coach's Debug door".
     coachDebugDoor: true,
 
+    // The 1:1 session door (founder, 2026-12-13, dark): one neutral card at
+    // three moments (stuck on a challenge after the stuck ask, a mock not
+    // passed, the Coach at 5+ solves) saying a live session with the founder
+    // exists. No price, no checkout, no gate; a click opens the booking page
+    // when one is set, else the feedback box on the hidden `tutoring` topic.
+    // src/utils/tutoring-door.js; events tutoring_door_shown / _clicked /
+    // _dismissed; metric `tutoring_door`; ledger "the 1:1 session door".
+    // Flag-queue row 33: founder's go (it offers his hours).
+    tutoringDoor: false,
+
     // Run is not Submit (2026-11-23, src/utils/run-submit-nudge.js): an A/B
     // by aid (run_submit_nudge_v1, murmur-finalised hash). A person with ZERO
     // solves whose Run returns rows on an unsolved challenge is assigned once
@@ -752,6 +762,24 @@ window.FEATURE_FLAGS = {
     // merge (chat, 2026-11-26). src/utils/runnable-starter.js; ledger "a
     // runnable starter in the editor"; metric runnable_starter_split.
     runnableStarter: true,
+    // ── The first challenge's banner runs the query (desktop A/B, 2026-12-07)
+    // An A/B by aid (first_run_banner_run_v1, murmur-finalised hash), assigned
+    // at the first open of #91 that places its prefilled query (no solve, no
+    // draft, not already run this page session) while the first-run banner
+    // renders, on a DESKTOP screen (≥ 1024 wide, fine pointer), written once
+    // as `first_run_banner_run_assigned {arm, challengeId, viewport}`. `run`:
+    // while the editor still holds the prefill and nothing has run, the
+    // first-run banner's button reads "Run this query" and runs it in place
+    // (event `first_run_banner_run_clicked`); `control`: "Start writing →".
+    // #91 is outside runnableStarter (skips #91) and companyDirectOpen (opens
+    // a company question); phones are out. Measured 30 d to 12-06: desktop #91
+    // first opens 113 / 233 ran (48.5%); Run sat below the first screen for
+    // 88%. DARK: the orchestrator decides the flip in its own row; not a
+    // third test in the desktop open → first-run cell (orchestrator
+    // 2026-12-07). src/utils/first-run-banner-run.js; ledger "the
+    // first challenge's banner runs the query"; metric
+    // first_run_banner_run_split.
+    firstRunBannerRun: false,
     // ── The tutor-limit signup ask says why (A3, 2026-11-27) ──────────────
     // When a guest's tutor calls run out (ai-tutor 429, plan 'guest'), the
     // signup modal shows "More AI help with a free account" / "Guest AI help
@@ -835,6 +863,90 @@ window.FEATURE_FLAGS = {
     // founder runs interview-outcome-note with `&debrief=1` so the email says
     // the one question follows.
     interviewDebrief: false,
+    // Stripe, the third interview-prep member (signed by Göktuğ 2026-12-04,
+    // chat: "Stripe için başlat"; src/data/interview-archetypes.js,
+    // `payments-platform-analyst`). ON: Stripe is a signed archetype in the
+    // app — the prep flow (readiness, day plan, the `stripe-payments-screen`
+    // mock), the "written for their reported screen" set line, and, under
+    // `companySetGate`, the Stripe company view frees the first 3 of the set
+    // and walls the rest for non-Pro (money-adjacent: needs the founder's
+    // flip). OFF: today's product; the twelve challenges (360-371) and the
+    // Pro mock are in the bank either way. The company page and the
+    // readiness page are rebuilt from the committed value
+    // (scripts/committed-archetypes.mjs), so the flip PR runs `npm run build`.
+    // Ledger: "Stripe: the third interview-prep member"; metric
+    // interview_prep_funnel, split by company, never summed.
+    // ON 2026-12-04 — founder's written go in chat ("öneriyorsan yap"), after
+    // #549 and #552 merged and A2 walked them (docs/reads/live-qa-2026-12-04.md).
+    // Rollback: set `stripeInterviewSet: false`, `npm run build`, commit the
+    // pages (the Stripe page — hero, topic sentence, first screen, FAQ — and
+    // llms.txt are written from this value; tests read it, so they stay green).
+    stripeInterviewSet: true,
+
+    // ── Progressive follow-ups after a correct answer (2026-12-07) ────────
+    // FB-2026-11-29-2 (a paying user preparing for Stripe; B6 run 1 item 10).
+    // After a correct Submit on challenge 362 (the Stripe set's dispute rate
+    // per merchant), one inline card under the verdict, "Follow-up from the
+    // interviewer": step 1 adds a $250 minimum-volume rule, step 2 asks in
+    // which month the new leader's rate jumped. The editor keeps the correct
+    // query; Submit grades the open step with resultsMatch against a pinned
+    // reference and explains a miss with the existing diagnosis; the
+    // unchanged solving query is not graded. Steps and card load on demand
+    // (public/follow-ups.js); off in PostgreSQL mode. Not a
+    // solve: no attempt, XP, streak or free-quota use. No price, plan, trial
+    // or gate. DARK on merge — flag-queue row 29. Off = nothing runs (by
+    // test). src/utils/challenge-follow-ups.js; events followup_shown /
+    // followup_submitted / followup_completed; ledger "the interviewer's
+    // follow-up"; metric followup_reach.
+    challengeFollowUps: false,
+
+    // The trial start card (2026-12-08, founder-approved). A person in a
+    // Stripe trial (`proTrial` + `proTrialEnd` from the webhook) with fewer
+    // than 3 challenges solved since it started sees ONE card leading the
+    // Coach and the challenge list: "Your trial: start here", one challenge
+    // (their company's plan, else the curriculum's next), what Pro opened,
+    // the date the free week ends + the price after it (planPrices) and
+    // "Manage subscription". Gone after 3 solves in the trial or once
+    // dismissed; while it shows, the last-48-hours line (trialEndingLine)
+    // yields to it. Activation, not money: no price, plan, trial, gate or
+    // checkout change. Card + logic load on demand (public/trial-start.js).
+    // DARK on merge — flag-queue row 30. src/utils/trial-start-card.js;
+    // events trial_start_card_shown / _clicked / _dismissed; ledger "the
+    // trial start card"; metric trial_activation.
+    trialStartCard: false,
+
+    // ── The phone practice loop: "5-minute SQL, no typing" (2026-12-10) ───
+    // Founder's go, chat 2026-12-10. On a phone (viewport under 768 wide), a
+    // card on the Coach and the challenge list opens five tap-only items made
+    // from the bank: pick the right query (the reference vs wrong variants
+    // that were RUN and differ), count the rows (counted on the dataset), tap
+    // the buggy line, one concept warm-up; a verdict and one sentence each;
+    // an end screen with the score, the weakest skill touched, "Continue on
+    // your laptop" (share sheet / copy of the challenge link — no new sender)
+    // and "Try one here", both to an unsolved challenge whose solution no
+    // loop has shown. NOT a solve: no attempt, XP, streak or free quota.
+    // The card, the screens and the generator are public/phone-loop.js,
+    // injected only on a phone with this on (src/utils/phone-loop-gate.js);
+    // yields to a built tournament challenger. Not an A/B (~110 new phone
+    // openers in 28 days): before/after. DARK: flag-queue row 31 — no flip
+    // before the `mobileRunBar` read on 2026-12-23 (no overlapping phone
+    // tests). src/utils/phone-loop.js; events phone_loop_*; ledger "a phone
+    // practice loop with no typing"; metric phone_loop.
+    phoneQuickLoop: false,
+    // LinkedIn profile fit review (2026-12-10, FB-2026-12-10-2; spec: the
+    // get-hired design doc r2, founder-approved 2026-12-10). A card on the
+    // Interview tab: paste the profile (or LinkedIn's "Save to PDF"), get a
+    // fit score in five areas against the person's own target, the three
+    // biggest gaps with a rewrite each, and a "Proven on SQL Quest" line
+    // from their own Skillmap. Pro only, 3 a UTC calendar month, enforced by
+    // the `profile-review` edge function with the session token; no extra
+    // charge. Nothing of the profile is stored server-side; the result stays
+    // on the device. Card + form are public/profile-review.js, injected only
+    // on the Interview tab with this on for a signed-in account. DARK until
+    // the founder applies 20261210120000_profile_review_usage.sql and deploys
+    // `profile-review` (flag-queue row 32). Ledger "LinkedIn profile fit
+    // review"; metric profile_review_use.
+    profileFitReview: false,
   },
 };
 

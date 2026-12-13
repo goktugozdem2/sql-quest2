@@ -195,6 +195,12 @@ Deno.serve(async (req) => {
     // proType as "was a subscriber" would have told a person who never paid
     // that their subscription lapsed — the one sentence in this email that
     // absolutely must be true. Only a stripe_webhook purchase counts.
+    //
+    // applied:false rows COUNT (2026-12-07, stripe-webhook #454): a paid
+    // invoice on a subscription no account holds is written with
+    // `applied: false` — no access came of it, but the person paid, so they
+    // are a payer. Do not add a filter on `applied` here
+    // (tests/stripe-webhook-attribution.test.js pins it).
     const { data: paidRows } = await supabase
       .from('pro_events')
       .select('username')

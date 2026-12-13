@@ -180,8 +180,11 @@ describe('the post is linked and listed', () => {
     expect(html).toContain('/app/?company=Revolut&amp;goal=interview&amp;src=blog-revolut');
     expect(html).toContain('/sql-interview-readiness-test/?company=revolut');
     expect(html).toContain('/app/?interview=revolut-analytics-screen&amp;src=revolut-blog');
-    expect(html).toContain('/questions/monthly-spend-per-account/');
+    // 2026-12-04 (#552): question 1 is the first of Revolut's AUTHORED free
+    // three — 300, not Capital One's 275, which its company view walls.
+    expect(html).toContain('/questions/card-spend-by-category-august-2026/');
+    expect(html).not.toContain('Monthly Spend Per Account');
     expect(win.challengesData.concat(loadWindow(['../src/data/sector-challenges.js']).challengesData || [])
-      .some(c => c.title === 'Monthly Spend Per Account')).toBe(true);
+      .some(c => c.title === 'Card Spend by Category, August 2026')).toBe(true);
   });
 });

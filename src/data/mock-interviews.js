@@ -1096,9 +1096,14 @@ window.mockInterviewsData = [
   // `finans_fraud` (accounts / merchants / transactions / chargebacks).
   // Not affiliated with Capital One.
   //
-  // Shape: 12 MCQ (48 min) then 2 written-SQL (22 min) = 70 min, 14 questions
-  // (2026-09-19; was 8 + 6 — the four hard written questions moved to
-  // capital-one-live-sql, a 60-minute practice round).
+  // Shape (2026-12-12, founder's go): 6 MCQ on one table (18 min) → 1 written
+  // SQL task (20 min) → 8 MCQ over the four tables (32 min) = 70 min, 15
+  // questions — the order CodeSignal describes for its
+  // Data Analytics Assessment (docs/reads/companies/capital-one.md: vendor
+  // V4/V5, one Capital One report P3). The vendor's expected times are
+  // 10–15 / 15–25 / 25–30 min. Before 12-12: 12 MCQ (48 min) then 2 written
+  // SQL (22 min), 14 questions (2026-09-19; was 8 + 6 — the four hard written
+  // questions moved to capital-one-live-sql, a 60-minute practice round).
   // The MCQ half shipped 2026-09-07; before that the product had only the SQL
   // half, i.e. the smaller half of the screen people were actually sitting.
   //
@@ -1117,24 +1122,290 @@ window.mockInterviewsData = [
     role: 'Data Analyst',
     difficulty: 'Medium',
     totalTime: 70 * 60, // 70 minutes — the candidate-reported assessment length
-    questionsCount: 14, // 12 multiple choice (48 min) + 2 written SQL (22 min) — 2026-09-19, founder QA round 3
+    // A sitting saved before this date (no saved question id) does not resume
+    // into the new order — src/utils/case-round.js, canResumeProgress.
+    questionsRevisedAt: '2026-12-12',
+    questionsCount: 15, // 6 multiple choice (18 min) → 1 written SQL (20 min) → 8 multiple choice (32 min) — 2026-12-12, the reported order
     isFree: false,
-    description: 'The data analyst screen candidates report for Capital One: a ~70-minute CodeSignal assessment over CSV-style tables, mostly multiple choice plus written SQL. This mock runs both halves in that proportion — 12 multiple-choice questions in 48 minutes, then 2 written-SQL questions in 22 — on a synthetic card-transactions dataset (accounts, merchants, transactions, chargebacks). Candidate-reported format; not affiliated with or endorsed by Capital One.',
+    description: 'The data analyst screen candidates report for Capital One is a ~70-minute CodeSignal assessment over CSV-style tables. CodeSignal describes its Data Analytics Assessment as 15 items in three parts — 6 quiz questions on one table, then 1 SQL task, then 8 quiz questions over several tables — and one Capital One candidate reports that order. This mock follows it: 6 multiple-choice questions on the transactions table in 18 minutes, 1 written SQL task in 20, then 8 multiple-choice questions over all four tables in 32, the last one a confidence interval. It runs on a synthetic card-transactions dataset (accounts, merchants, transactions, chargebacks), and the questions are ours. Candidate-reported format; not affiliated with or endorsed by Capital One.',
     title_tr: 'Capital One Data Analyst — CodeSignal Tarzı Mock',
-    description_tr: 'Adayların Capital One data analyst eleme sınavı için aktardığı format: CSV tarzı tablolar üzerinde ~70 dakikalık, çoğunlukla çoktan seçmeli ve yazılı SQL içeren bir CodeSignal değerlendirmesi. Bu mock her iki yarıyı da bu oranla çalıştırır — 48 dakikada 12 çoktan seçmeli soru, ardından 22 dakikada 2 yazılı SQL sorusu — sentetik bir kart işlemleri veri seti (accounts, merchants, transactions, chargebacks) üzerinde. Adayların aktardığı formattır; Capital One ile bağlantılı ya da onun onaylı değildir.',
+    description_tr: 'Adayların Capital One data analyst eleme sınavı için aktardığı format: CSV tarzı tablolar üzerinde ~70 dakikalık bir CodeSignal değerlendirmesi. CodeSignal kendi Data Analytics Assessment\'ını üç bölümde 15 madde olarak tanımlar — tek bir tablo üzerinde 6 test sorusu, ardından 1 SQL görevi, ardından birden fazla tablo üzerinde 8 test sorusu — ve bir Capital One adayı aynı sırayı aktarır. Bu mock aynı sırayı izler: 18 dakikada transactions tablosu üzerinde 6 çoktan seçmeli soru, 20 dakikada 1 yazılı SQL görevi, ardından 32 dakikada dört tablonun tamamı üzerinde 8 çoktan seçmeli soru; sonuncusu bir güven aralığı. Sentetik bir kart işlemleri veri seti (accounts, merchants, transactions, chargebacks) üzerinde çalışır ve sorular bizimdir. Adayların aktardığı formattır; Capital One ile bağlantılı ya da onun onaylı değildir.',
     role_tr: 'Data Analyst',
-    skills: ['Multiple Choice', 'JOINs', 'GROUP BY', 'CASE WHEN', 'CTEs', 'Window Functions', 'Date Functions', 'NULL Handling'],
+    skills: ['Multiple Choice', 'JOINs', 'GROUP BY', 'CASE WHEN', 'CTEs', 'Window Functions', 'Date Functions', 'NULL Handling', 'Statistics'],
     questions: [
-      // ---- Section 1: multiple choice over the provided tables (12 questions,
-      // 48 min). Candidate reports put the multiple-choice section first and
-      // make it the larger half of the screen. Every correct option below is
-      // COMPUTED from the finans_fraud data by `verify.sql` and asserted by
-      // scripts/validate-capital-one-mock.mjs — never hand-written. Each
-      // option carries a machine-comparable `value` so the validator can prove
+      // ---- Part 1: 6 multiple choice on ONE table, `transactions` (3 min
+      // each, 18 min). 2026-12-12 (founder's go): the mock follows the order
+      // candidates report and CodeSignal describes for its Data Analytics
+      // Assessment — 6 quiz items on one table, then 1 SQL task, then 8 quiz
+      // items over several tables (docs/reads/companies/capital-one.md, V4/V5
+      // and P3). Until 12-12 it was 12 multiple choice, then 2 written SQL.
+      // Every correct option below is COMPUTED from the finans_fraud data by
+      // `verify.sql` and asserted by scripts/validate-capital-one-mock.mjs and
+      // tests/capital-one-mock-order.test.js — never hand-written. Each
+      // option carries a machine-comparable `value` so the check can prove
       // exactly one option matches the number the data actually produces.
       {
-        id: 'c1-m1',
+        id: 'c1-m4',
         order: 1,
+        type: 'mcq',
+        title: 'Count the first week of April',
+        title_tr: 'Nisan\'ın ilk haftasını say',
+        description: '**txn_at** is a full ISO timestamp such as `2026-04-07T18:22:41.006Z`. How many transactions fall on the **first seven calendar days of April 2026** — 2026-04-01 through 2026-04-07, both days included?',
+        description_tr: '**txn_at** tam bir ISO zaman damgasıdır, örneğin `2026-04-07T18:22:41.006Z`. **Nisan 2026\'nın ilk yedi takvim gününe** — 2026-04-01 ile 2026-04-07 arası, iki gün de dahil — kaç işlem düşüyor?',
+        timeLimit: 3 * 60,
+        difficulty: 'Easy',
+        points: 8,
+        dataset: 'finans_fraud',
+        options: [
+          { id: 'm4a', text: '207', text_tr: '207', value: '207' },
+          { id: 'm4b', text: '248', text_tr: '248', value: '248' },
+          { id: 'm4c', text: '277', text_tr: '277', value: '277' },
+          { id: 'm4d', text: '1,119', text_tr: '1.119', value: '1119' }
+        ],
+        correctOptionId: 'm4b',
+        explanation: '248. The two near misses are the two ways to get the window boundary wrong: 207 stops at 2026-04-06 and loses the 41 transactions on the 7th, 277 runs through 2026-04-08 and gains 29 that do not belong. 1,119 is the whole of April. Because txn_at carries a time component, comparing the raw string against \'2026-04-07\' excludes that entire day — DATE(txn_at) BETWEEN \'2026-04-01\' AND \'2026-04-07\' is what makes the last day inclusive.',
+        explanation_tr: '248. İki yakın seçenek, pencere sınırını yanlış almanın iki yolu: 207, 2026-04-06\'da durur ve 7\'sindeki 41 işlemi kaybeder; 277, 2026-04-08\'e kadar gider ve oraya ait olmayan 29 işlemi ekler. 1.119 ise Nisan\'ın tamamıdır. txn_at bir saat bileşeni taşıdığı için ham string\'i \'2026-04-07\' ile karşılaştırmak o günün tamamını dışarıda bırakır — son günü dahil eden ifade DATE(txn_at) BETWEEN \'2026-04-01\' AND \'2026-04-07\'.',
+        hints: [
+          'Seven days inclusive means the 1st and the 7th both count',
+          'A timestamp string is greater than the bare date string of the same day — strip the time with DATE() before comparing'
+        ],
+        hints_tr: [
+          'Yedi gün, iki uç dahil demek: hem 1\'i hem 7\'si sayılır',
+          'Bir zaman damgası string\'i aynı günün çıplak tarih string\'inden büyüktür — karşılaştırmadan önce DATE() ile saati at'
+        ],
+        concepts: ['Date Filter', 'BETWEEN', 'DATE()', 'Inclusive Bounds', 'COUNT'],
+        verify: {
+          sql: "SELECT COUNT(*) AS txn_count FROM transactions WHERE DATE(txn_at) BETWEEN '2026-04-01' AND '2026-04-07'"
+        }
+      },
+      {
+        id: 'c1-m13',
+        order: 2,
+        type: 'mcq',
+        title: 'The typical transaction',
+        title_tr: 'Tipik işlem',
+        description: 'Risk wants the **median** transaction amount: the middle value when all **2,165** amounts are sorted from smallest to largest. What is it?',
+        description_tr: 'Risk ekibi **medyan** işlem tutarını istiyor: **2.165** tutarın tamamı küçükten büyüğe sıralandığında ortadaki değer. Kaçtır?',
+        timeLimit: 3 * 60,
+        difficulty: 'Medium',
+        points: 10,
+        dataset: 'finans_fraud',
+        options: [
+          { id: 'm13a', text: '166.73', text_tr: '166,73', value: '166.73' },
+          { id: 'm13b', text: '132.68', text_tr: '132,68', value: '132.68' },
+          { id: 'm13c', text: '132.82', text_tr: '132,82', value: '132.82' },
+          { id: 'm13d', text: '132.18', text_tr: '132,18', value: '132.18' }
+        ],
+        correctOptionId: 'm13c',
+        explanation: '132.82. With 2,165 amounts the median is the 1,083rd in sorted order: 1,082 below it, 1,082 above. SQLite has no MEDIAN function, so number the sorted rows and keep rn = (n + 1) / 2, or take LIMIT 1 OFFSET n / 2. 132.68 is row 1,082: ROW_NUMBER counts from 1, so rn = n / 2 stops one row short. 132.18 is the median of the 2,081 distinct amounts — deduplicating first drops the 84 repeated amounts the question counts. 166.73 is the mean, pulled up by a long tail of large tickets (the largest is 9,425.39); that pull is why a "typical transaction" question asks for the median.',
+        explanation_tr: '132,82. 2.165 tutarda medyan, sıralı listede 1.083. sıradakidir: altında 1.082, üstünde 1.082 tutar var. SQLite\'ta MEDIAN fonksiyonu yok; sıralı satırları numaralandırıp rn = (n + 1) / 2 olanı tut ya da LIMIT 1 OFFSET n / 2 al. 132,68 1.082. satır: ROW_NUMBER 1\'den saymaya başlar, dolayısıyla rn = n / 2 bir satır erken durur. 132,18 ise 2.081 farklı tutarın medyanı — önce tekilleştirmek, sorunun saydığı 84 tekrarlanan tutarı atar. 166,73 ortalamadır; uzun bir büyük işlem kuyruğu onu yukarı çeker (en büyüğü 9.425,39). "Tipik işlem" sorusunun medyanı istemesinin sebebi bu çekiştir.',
+        hints: [
+          'The median is a position in the sorted list, not a formula over the values',
+          'With an odd count n and rows numbered from 1, the middle row is number (n + 1) / 2'
+        ],
+        hints_tr: [
+          'Medyan sıralı listede bir konumdur, değerler üzerinde bir formül değil',
+          'Satır sayısı n tek ve satırlar 1\'den numaralanıyorsa ortadaki satır (n + 1) / 2 numaralıdır'
+        ],
+        concepts: ['Median', 'ROW_NUMBER', 'ORDER BY', 'Distribution'],
+        verify: {
+          sql: "SELECT amount FROM (SELECT amount, ROW_NUMBER() OVER (ORDER BY amount) AS rn, COUNT(*) OVER () AS n FROM transactions) WHERE rn = (n + 1) / 2"
+        }
+      },
+      {
+        id: 'c1-m5',
+        order: 3,
+        type: 'mcq',
+        title: 'Share of transactions over 200',
+        title_tr: '200 üzerindeki işlemlerin payı',
+        description: 'Across **all** transactions in the table, what percentage have **amount > 200**? Give the share **of transactions**, rounded to one decimal place.',
+        description_tr: 'Tablodaki **tüm** işlemler içinde **amount > 200** olanların yüzdesi nedir? **İşlem sayısı** üzerinden payı, bir ondalık basamağa yuvarlanmış olarak ver.',
+        timeLimit: 3 * 60,
+        difficulty: 'Medium',
+        points: 10,
+        dataset: 'finans_fraud',
+        options: [
+          { id: 'm5a', text: '12.1%', text_tr: '%12,1', value: '12.1' },
+          { id: 'm5b', text: '22.5%', text_tr: '%22,5', value: '22.5' },
+          { id: 'm5c', text: '51.6%', text_tr: '%51,6', value: '51.6' },
+          { id: 'm5d', text: '77.5%', text_tr: '%77,5', value: '77.5' }
+        ],
+        correctOptionId: 'm5b',
+        explanation: '22.5% — 488 of the 2,165 transactions clear 200. 77.5% is its complement, the share at or below 200. 51.6% is the share of the *money*, not of the transactions: large tickets are a fifth of the rows but over half the volume, and mixing those two denominators is the most common way this question is failed. 12.1% is the share of transactions at high-risk-tier merchants, a different cut entirely.',
+        explanation_tr: '%22,5 — 2.165 işlemin 488\'i 200\'ü aşıyor. %77,5 bunun tümleyeni, yani 200 ve altındakilerin payı. %51,6 ise işlemlerin değil *paranın* payı: büyük tutarlar satırların beşte biri ama hacmin yarısından fazlası ve bu iki paydayı karıştırmak bu sorunun en sık kaybedilme biçimi. %12,1 ise high-risk tier merchant\'lardaki işlemlerin payı, bambaşka bir kesit.',
+        hints: [
+          'The denominator is the transaction count, so this is COUNT-based, not SUM-based',
+          '100.0 * matching_rows / all_rows — the .0 is what stops integer division returning 0'
+        ],
+        hints_tr: [
+          'Payda işlem sayısı olduğu için bu SUM değil COUNT tabanlı bir hesap',
+          '100.0 * eşleşen_satır / tüm_satırlar — tam sayı bölmesinin 0 döndürmesini engelleyen şey o .0'
+        ],
+        concepts: ['Percentage', 'Conditional Aggregation', 'CASE WHEN', 'Denominator'],
+        verify: {
+          sql: "SELECT ROUND(100.0 * SUM(CASE WHEN amount > 200 THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM transactions"
+        }
+      },
+      {
+        id: 'c1-m11',
+        order: 4,
+        type: 'mcq',
+        title: 'The average of averages',
+        title_tr: 'Ortalamaların ortalaması',
+        description: 'Finance asks for **the average transaction amount**. The analyst answers with the query below. What does it return, and what is it?',
+        description_tr: 'Finans ekibi **ortalama işlem tutarını** istiyor. Analist aşağıdaki sorguyla cevap veriyor. Sorgu ne döndürür ve bu ne demektir?',
+        timeLimit: 3 * 60,
+        difficulty: 'Medium',
+        points: 10,
+        dataset: 'finans_fraud',
+        codeSnippets: [
+          {
+            label: 'The analyst\'s query',
+            label_tr: 'Analistin sorgusu',
+            sql: "SELECT ROUND(AVG(merchant_avg), 2) AS avg_amount\nFROM (\n  SELECT merchant_id, AVG(amount) AS merchant_avg\n  FROM transactions\n  GROUP BY merchant_id\n);"
+          }
+        ],
+        options: [
+          { id: 'm11a', text: '166.73 — the same number as AVG(amount) over all transactions', text_tr: '166,73 — tüm işlemler üzerinde AVG(amount) ile aynı sayı', value: '166.73' },
+          { id: 'm11b', text: '168.03 — the average of the 25 merchant averages, where a small merchant weighs as much as a large one', text_tr: '168,03 — 25 merchant ortalamasının ortalaması; küçük bir merchant büyük biri kadar ağırlık taşır', value: '168.03' },
+          { id: 'm11c', text: '162.47 — the average of each account\'s average', text_tr: '162,47 — her hesabın ortalamasının ortalaması', value: '162.47' },
+          { id: 'm11d', text: '180.23 — the average of the category averages', text_tr: '180,23 — kategori ortalamalarının ortalaması', value: '180.23' }
+        ],
+        correctOptionId: 'm11b',
+        explanation: '168.03, and it is not the average transaction. Averaging the 25 merchant averages gives each merchant one vote, however many transactions it has, so a merchant with 20 large tickets counts as much as one with 100 small ones. The average transaction is AVG(amount) over the rows themselves: 166.73. 162.47 and 180.23 are the same mistake at other grains (account, category). The answer to "average X" is almost always one AVG over the rows, or SUM / COUNT — not an AVG of AVGs.',
+        explanation_tr: '168,03, ve bu ortalama işlem değildir. 25 merchant ortalamasının ortalaması, işlem sayısı ne olursa olsun her merchant\'a bir oy verir; 20 büyük işlemli bir merchant 100 küçük işlemli biri kadar sayılır. Ortalama işlem, satırların kendisi üzerinde AVG(amount)\'tur: 166,73. 162,47 ve 180,23 aynı hatanın başka grain\'lerdeki hâli (hesap, kategori). "Ortalama X" sorusunun cevabı neredeyse her zaman satırlar üzerinde tek bir AVG ya da SUM / COUNT\'tur — AVG\'lerin AVG\'si değil.',
+        hints: [
+          'How many rows does the inner query return, and does each carry the same number of transactions?',
+          'Compare with SUM(amount) / COUNT(*) over the whole table'
+        ],
+        hints_tr: [
+          'İç sorgu kaç satır döndürür ve her satır aynı sayıda işlem taşır mı?',
+          'Tüm tablo üzerinde SUM(amount) / COUNT(*) ile karşılaştır'
+        ],
+        concepts: ['AVG', 'Grain', 'Subquery', 'Weighted Average'],
+        verify: {
+          sql: "SELECT ROUND(AVG(merchant_avg), 2) AS avg_amount FROM (SELECT merchant_id, AVG(amount) AS merchant_avg FROM transactions GROUP BY merchant_id)"
+        }
+      },
+      {
+        id: 'c1-m8',
+        order: 5,
+        type: 'mcq',
+        title: 'Which query counts April correctly?',
+        title_tr: 'Nisan\'ı hangi sorgu doğru sayıyor?',
+        description: 'Two analysts count April 2026 transactions. **txn_at** is stored as a full ISO string, e.g. `2026-04-30T11:21:24.844Z`. April 2026 genuinely contains **1,119** transactions. Which statement about the two queries is true?',
+        description_tr: 'İki analist Nisan 2026 işlemlerini sayıyor. **txn_at** tam bir ISO string olarak saklanıyor, örneğin `2026-04-30T11:21:24.844Z`. Nisan 2026 gerçekte **1.119** işlem içeriyor. İki sorguyla ilgili hangi ifade doğrudur?',
+        timeLimit: 3 * 60,
+        difficulty: 'Hard',
+        points: 12,
+        dataset: 'finans_fraud',
+        codeSnippets: [
+          {
+            label: 'Query A',
+            label_tr: 'Sorgu A',
+            sql: "SELECT COUNT(*)\nFROM transactions\nWHERE txn_at BETWEEN '2026-04-01' AND '2026-04-30';"
+          },
+          {
+            label: 'Query B',
+            label_tr: 'Sorgu B',
+            sql: "SELECT COUNT(*)\nFROM transactions\nWHERE strftime('%Y-%m', txn_at) = '2026-04';"
+          }
+        ],
+        options: [
+          { id: 'm8a', text: 'A returns 1,119 and B returns 1,084 — strftime drops rows', text_tr: 'A 1.119, B 1.084 döndürür — strftime satır düşürür', value: '1084|1119' },
+          { id: 'm8b', text: 'B returns 1,119 and A returns 1,084 — A silently loses 2026-04-30', text_tr: 'B 1.119, A 1.084 döndürür — A sessizce 2026-04-30\'u kaybeder', value: '1119|1084' },
+          { id: 'm8c', text: 'Both return 1,119 — BETWEEN on a date string and strftime are equivalent here', text_tr: 'İkisi de 1.119 döndürür — burada tarih string\'i üzerinde BETWEEN ile strftime eşdeğerdir', value: '1119|1119' },
+          { id: 'm8d', text: 'Both return 1,084 — neither can see the last day of the month', text_tr: 'İkisi de 1.084 döndürür — ikisi de ayın son gününü göremez', value: '1084|1084' }
+        ],
+        correctOptionId: 'm8b',
+        explanation: 'B is right at 1,119; A returns 1,084 and loses exactly the 35 transactions dated 2026-04-30. BETWEEN compares strings, and \'2026-04-30T11:21:24.844Z\' sorts AFTER the bare bound \'2026-04-30\', so every timestamped row on the upper bound day falls outside the range. The query throws no error and the number looks reasonable, which is what makes it dangerous. Either match the month with strftime, or push the upper bound to the start of the next month with a strict < (txn_at < \'2026-05-01\').',
+        explanation_tr: 'Doğru olan B, 1.119; A ise 1.084 döndürür ve tam olarak 2026-04-30 tarihli 35 işlemi kaybeder. BETWEEN string karşılaştırır ve \'2026-04-30T11:21:24.844Z\', çıplak sınır olan \'2026-04-30\'dan SONRA sıralanır; dolayısıyla üst sınır günündeki saat bilgisi taşıyan her satır aralığın dışında kalır. Sorgu hata vermez ve sayı makul görünür — tehlikeli olmasının sebebi budur. Ya ayı strftime ile eşle ya da üst sınırı kesin < ile bir sonraki ayın başına taşı (txn_at < \'2026-05-01\').',
+        hints: [
+          'BETWEEN on TEXT is a string comparison, character by character — not a date comparison',
+          'Ask what happens to a row whose txn_at is exactly on the upper bound day but at 11:21 in the morning'
+        ],
+        hints_tr: [
+          'TEXT üzerinde BETWEEN karakter karakter bir string karşılaştırmasıdır — tarih karşılaştırması değil',
+          'txn_at\'i tam olarak üst sınır gününde ama sabah 11:21\'de olan bir satıra ne olduğunu sor'
+        ],
+        concepts: ['Date Filter', 'BETWEEN', 'strftime', 'String Comparison', 'Off-by-one'],
+        verify: {
+          sql: "SELECT (SELECT COUNT(*) FROM transactions WHERE strftime('%Y-%m', txn_at) = '2026-04') AS b_count, (SELECT COUNT(*) FROM transactions WHERE txn_at BETWEEN '2026-04-01' AND '2026-04-30') AS a_count"
+        }
+      },
+      {
+        id: 'c1-m12',
+        order: 6,
+        type: 'mcq',
+        title: 'Compared with the previous transaction',
+        title_tr: 'Bir önceki işlemle karşılaştırma',
+        description: 'For every account, compare each transaction with **that account\'s previous transaction** (ordered by **txn_at**). How many transactions are **more than double** the previous one? An account\'s first transaction has no previous one and does not count.',
+        description_tr: 'Her hesap için her işlemi **o hesabın bir önceki işlemiyle** karşılaştır (**txn_at**\'e göre sıralı). Kaç işlem bir öncekinin **iki katından fazla**? Bir hesabın ilk işleminin öncesi yoktur ve sayılmaz.',
+        timeLimit: 3 * 60,
+        difficulty: 'Hard',
+        points: 12,
+        dataset: 'finans_fraud',
+        options: [
+          { id: 'm12a', text: '476', text_tr: '476', value: '476' },
+          { id: 'm12b', text: '483', text_tr: '483', value: '483' },
+          { id: 'm12c', text: '683', text_tr: '683', value: '683' },
+          { id: 'm12d', text: '61', text_tr: '61', value: '61' }
+        ],
+        correctOptionId: 'm12b',
+        explanation: '483. The previous transaction has to be the same account\'s: LAG(amount) OVER (PARTITION BY account_id ORDER BY txn_at). Without PARTITION BY the previous row is whatever transaction came just before in time, often another account\'s, and the count is 476. 683 treats a missing previous amount as 0, so every account\'s first transaction counts. 61 compares each transaction with its account\'s average instead of its previous one — a different question.',
+        explanation_tr: '483. Bir önceki işlem aynı hesabın olmalı: LAG(amount) OVER (PARTITION BY account_id ORDER BY txn_at). PARTITION BY olmadan bir önceki satır zamanda hemen önce gelen işlemdir, çoğu zaman başka bir hesabın; sayı 476 olur. 683 eksik bir önceki tutarı 0 sayar, böylece her hesabın ilk işlemi sayılır. 61 her işlemi bir öncekiyle değil hesabının ortalamasıyla karşılaştırır — başka bir soru.',
+        hints: [
+          'The previous transaction of the same account is a window function with a partition',
+          'What does LAG return for an account\'s first row, and does amount > 2 * NULL pass?'
+        ],
+        hints_tr: [
+          'Aynı hesabın bir önceki işlemi, partition\'lı bir window fonksiyonudur',
+          'LAG bir hesabın ilk satırı için ne döndürür ve amount > 2 * NULL geçer mi?'
+        ],
+        concepts: ['Window Functions', 'LAG', 'PARTITION BY', 'NULL Handling'],
+        verify: {
+          sql: "SELECT COUNT(*) AS n FROM (SELECT amount, LAG(amount) OVER (PARTITION BY account_id ORDER BY txn_at) AS prev FROM transactions) WHERE amount > 2 * prev"
+        }
+      },
+      // ---- Part 2: the one SQL task (20 min). 2026-12-12: c1-q2 stays — a
+      // join and aggregates at the right grain, the vendor's "10–20 lines" with
+      // joins. c1-q1 (daily April volume, one table) left the mock: its skill
+      // is challenge 289 in the Capital One set and questions 1 and 5 here.
+      // No `explainApproach` here, on purpose (2026-09-29): every dated source
+      // this mock is built from (candidate reports on Blind 2021–2025, prep
+      // guides 2025–2026 — src/capital-one-sql-interview.html, `Sources`)
+      // describes a timed CodeSignal assessment with nobody to talk to. The
+      // "Explain your approach" box would train the wrong format; it lives in
+      // capital-one-live-sql, the round after this one.
+      {
+        id: 'c1-q2',
+        order: 7,
+        title: 'Spend by merchant category — at the right grain',
+        title_tr: 'Merchant kategorisine göre harcama — doğru grain',
+        description: 'Summarise all transactions by **merchant category**. Join **transactions** to **merchants** on **merchant_id** and show **category**, **merchant_count** (number of *distinct* merchants in that category that received at least one transaction), **txn_count** (number of transactions), **total_amount** (sum of **amount**, rounded to 2 decimal places), and **avg_amount** (average **amount**, rounded to 2 decimal places). One row per category. Sort by **total_amount** descending, then **category** ascending.',
+        description_tr: 'Tüm işlemleri **merchant category** bazında özetle. **transactions** tablosunu **merchant_id** üzerinden **merchants** ile join et; **category**, **merchant_count** (o kategoride en az bir işlem alan *farklı* merchant sayısı), **txn_count** (işlem sayısı), **total_amount** (**amount** toplamı, 2 ondalık basamağa yuvarlı) ve **avg_amount** (ortalama **amount**, 2 ondalık basamağa yuvarlı) kolonlarını göster. Her kategori için tek satır. **total_amount** azalan, sonra **category** artan sırada sırala.',
+        timeLimit: 20 * 60,
+        difficulty: 'Medium',
+        points: 30, // 2026-12-12: the one SQL task keeps about the share the two had (30 / 176 = 17%; 25 / 149 = 17% before)
+        dataset: 'finans_fraud',
+        solution: "SELECT m.category, COUNT(DISTINCT m.merchant_id) AS merchant_count, COUNT(t.txn_id) AS txn_count, ROUND(SUM(t.amount), 2) AS total_amount, ROUND(AVG(t.amount), 2) AS avg_amount FROM transactions t JOIN merchants m ON m.merchant_id = t.merchant_id GROUP BY m.category ORDER BY total_amount DESC, m.category ASC",
+        hints: [
+          'The rows are transactions, so COUNT(*) counts transactions — merchant_count needs COUNT(DISTINCT m.merchant_id)',
+          'GROUP BY m.category only; every other column must be an aggregate'
+        ],
+        hints_tr: [
+          "Satırlar işlem satırları, yani COUNT(*) işlemleri sayar — merchant_count için COUNT(DISTINCT m.merchant_id) gerekir",
+          'Sadece m.category ile GROUP BY yap; diğer her kolon bir aggregate olmalı'
+        ],
+        concepts: ['INNER JOIN', 'GROUP BY', 'COUNT DISTINCT', 'AVG', 'Grain']
+      },
+      // ---- Part 3: 8 multiple choice over the four tables — joins, NULLs,
+      // and one statistics item last (4 min each, 32 min). The vendor's part 3
+      // includes basic statistical inference; one Capital One report's last
+      // items were confidence intervals (dossier P3).
+      {
+        id: 'c1-m1',
+        order: 8,
         type: 'mcq',
         title: 'Read the grouped aggregate',
         title_tr: 'Gruplanmış aggregate\'i oku',
@@ -1174,8 +1445,42 @@ window.mockInterviewsData = [
         }
       },
       {
+        id: 'c1-m3',
+        order: 9,
+        type: 'mcq',
+        title: 'Pick the right grain',
+        title_tr: 'Doğru grain\'i seç',
+        description: 'How many **distinct accounts** made at least one transaction at an **Electronics**-category merchant? Transactions, accounts and merchants are three different grains inside that join — read the one the question asks for.',
+        description_tr: 'En az bir kez **Electronics** kategorisindeki bir merchant\'ta işlem yapan kaç **farklı hesap** var? Bu join içinde transactions, accounts ve merchants üç ayrı grain — sorunun istediğini oku.',
+        timeLimit: 4 * 60,
+        difficulty: 'Medium',
+        points: 10,
+        dataset: 'finans_fraud',
+        options: [
+          { id: 'm3a', text: '84', text_tr: '84', value: '84' },
+          { id: 'm3b', text: '66', text_tr: '66', value: '66' },
+          { id: 'm3c', text: '200', text_tr: '200', value: '200' },
+          { id: 'm3d', text: '1', text_tr: '1', value: '1' }
+        ],
+        correctOptionId: 'm3b',
+        explanation: '66. There are 84 Electronics transactions, but they belong to only 66 distinct accounts — several accounts shopped there more than once, so COUNT(*) over-counts by 18. 200 is every account in the table (all of them transacted somewhere, just not all at Electronics), and 1 is the number of Electronics merchants. Three plausible numbers, three different grains: COUNT(DISTINCT t.account_id) is the only one that answers the question asked.',
+        explanation_tr: '66. 84 adet Electronics işlemi var ama bunlar yalnızca 66 farklı hesaba ait — bazı hesaplar orada birden fazla alışveriş yapmış, dolayısıyla COUNT(*) 18 fazla sayıyor. 200 tablodaki tüm hesaplar (hepsi bir yerlerde işlem yapmış, ama hepsi Electronics\'te değil), 1 ise Electronics merchant sayısı. Üç makul sayı, üç farklı grain: sorulan soruya cevap veren tek ifade COUNT(DISTINCT t.account_id).',
+        hints: [
+          'COUNT(*) counts join output rows — one per transaction, not one per account',
+          'An account that bought electronics twice must still be counted once'
+        ],
+        hints_tr: [
+          'COUNT(*) join çıktısındaki satırları sayar — hesap başına değil, işlem başına bir tane',
+          'İki kez elektronik alan bir hesap yine de bir kez sayılmalı'
+        ],
+        concepts: ['COUNT DISTINCT', 'Grain', 'INNER JOIN', 'Duplicates'],
+        verify: {
+          sql: "SELECT COUNT(DISTINCT t.account_id) AS distinct_accounts FROM transactions t JOIN merchants m ON m.merchant_id = t.merchant_id WHERE m.category = 'Electronics'"
+        }
+      },
+      {
         id: 'c1-m2',
-        order: 2,
+        order: 10,
         type: 'mcq',
         title: 'What the fan-out join reports',
         title_tr: 'Fan-out join ne rapor eder',
@@ -1215,110 +1520,8 @@ window.mockInterviewsData = [
         }
       },
       {
-        id: 'c1-m3',
-        order: 3,
-        type: 'mcq',
-        title: 'Pick the right grain',
-        title_tr: 'Doğru grain\'i seç',
-        description: 'How many **distinct accounts** made at least one transaction at an **Electronics**-category merchant? Transactions, accounts and merchants are three different grains inside that join — read the one the question asks for.',
-        description_tr: 'En az bir kez **Electronics** kategorisindeki bir merchant\'ta işlem yapan kaç **farklı hesap** var? Bu join içinde transactions, accounts ve merchants üç ayrı grain — sorunun istediğini oku.',
-        timeLimit: 4 * 60,
-        difficulty: 'Medium',
-        points: 10,
-        dataset: 'finans_fraud',
-        options: [
-          { id: 'm3a', text: '84', text_tr: '84', value: '84' },
-          { id: 'm3b', text: '66', text_tr: '66', value: '66' },
-          { id: 'm3c', text: '200', text_tr: '200', value: '200' },
-          { id: 'm3d', text: '1', text_tr: '1', value: '1' }
-        ],
-        correctOptionId: 'm3b',
-        explanation: '66. There are 84 Electronics transactions, but they belong to only 66 distinct accounts — several accounts shopped there more than once, so COUNT(*) over-counts by 18. 200 is every account in the table (all of them transacted somewhere, just not all at Electronics), and 1 is the number of Electronics merchants. Three plausible numbers, three different grains: COUNT(DISTINCT t.account_id) is the only one that answers the question asked.',
-        explanation_tr: '66. 84 adet Electronics işlemi var ama bunlar yalnızca 66 farklı hesaba ait — bazı hesaplar orada birden fazla alışveriş yapmış, dolayısıyla COUNT(*) 18 fazla sayıyor. 200 tablodaki tüm hesaplar (hepsi bir yerlerde işlem yapmış, ama hepsi Electronics\'te değil), 1 ise Electronics merchant sayısı. Üç makul sayı, üç farklı grain: sorulan soruya cevap veren tek ifade COUNT(DISTINCT t.account_id).',
-        hints: [
-          'COUNT(*) counts join output rows — one per transaction, not one per account',
-          'An account that bought electronics twice must still be counted once'
-        ],
-        hints_tr: [
-          'COUNT(*) join çıktısındaki satırları sayar — hesap başına değil, işlem başına bir tane',
-          'İki kez elektronik alan bir hesap yine de bir kez sayılmalı'
-        ],
-        concepts: ['COUNT DISTINCT', 'Grain', 'INNER JOIN', 'Duplicates'],
-        verify: {
-          sql: "SELECT COUNT(DISTINCT t.account_id) AS distinct_accounts FROM transactions t JOIN merchants m ON m.merchant_id = t.merchant_id WHERE m.category = 'Electronics'"
-        }
-      },
-      {
-        id: 'c1-m4',
-        order: 4,
-        type: 'mcq',
-        title: 'Count the first week of April',
-        title_tr: 'Nisan\'ın ilk haftasını say',
-        description: '**txn_at** is a full ISO timestamp such as `2026-04-07T18:22:41.006Z`. How many transactions fall on the **first seven calendar days of April 2026** — 2026-04-01 through 2026-04-07, both days included?',
-        description_tr: '**txn_at** tam bir ISO zaman damgasıdır, örneğin `2026-04-07T18:22:41.006Z`. **Nisan 2026\'nın ilk yedi takvim gününe** — 2026-04-01 ile 2026-04-07 arası, iki gün de dahil — kaç işlem düşüyor?',
-        timeLimit: 4 * 60,
-        difficulty: 'Easy',
-        points: 8,
-        dataset: 'finans_fraud',
-        options: [
-          { id: 'm4a', text: '207', text_tr: '207', value: '207' },
-          { id: 'm4b', text: '248', text_tr: '248', value: '248' },
-          { id: 'm4c', text: '277', text_tr: '277', value: '277' },
-          { id: 'm4d', text: '1,119', text_tr: '1.119', value: '1119' }
-        ],
-        correctOptionId: 'm4b',
-        explanation: '248. The two near misses are the two ways to get the window boundary wrong: 207 stops at 2026-04-06 and loses the 41 transactions on the 7th, 277 runs through 2026-04-08 and gains 29 that do not belong. 1,119 is the whole of April. Because txn_at carries a time component, comparing the raw string against \'2026-04-07\' excludes that entire day — DATE(txn_at) BETWEEN \'2026-04-01\' AND \'2026-04-07\' is what makes the last day inclusive.',
-        explanation_tr: '248. İki yakın seçenek, pencere sınırını yanlış almanın iki yolu: 207, 2026-04-06\'da durur ve 7\'sindeki 41 işlemi kaybeder; 277, 2026-04-08\'e kadar gider ve oraya ait olmayan 29 işlemi ekler. 1.119 ise Nisan\'ın tamamıdır. txn_at bir saat bileşeni taşıdığı için ham string\'i \'2026-04-07\' ile karşılaştırmak o günün tamamını dışarıda bırakır — son günü dahil eden ifade DATE(txn_at) BETWEEN \'2026-04-01\' AND \'2026-04-07\'.',
-        hints: [
-          'Seven days inclusive means the 1st and the 7th both count',
-          'A timestamp string is greater than the bare date string of the same day — strip the time with DATE() before comparing'
-        ],
-        hints_tr: [
-          'Yedi gün, iki uç dahil demek: hem 1\'i hem 7\'si sayılır',
-          'Bir zaman damgası string\'i aynı günün çıplak tarih string\'inden büyüktür — karşılaştırmadan önce DATE() ile saati at'
-        ],
-        concepts: ['Date Filter', 'BETWEEN', 'DATE()', 'Inclusive Bounds', 'COUNT'],
-        verify: {
-          sql: "SELECT COUNT(*) AS txn_count FROM transactions WHERE DATE(txn_at) BETWEEN '2026-04-01' AND '2026-04-07'"
-        }
-      },
-      {
-        id: 'c1-m5',
-        order: 5,
-        type: 'mcq',
-        title: 'Share of transactions over 200',
-        title_tr: '200 üzerindeki işlemlerin payı',
-        description: 'Across **all** transactions in the table, what percentage have **amount > 200**? Give the share **of transactions**, rounded to one decimal place.',
-        description_tr: 'Tablodaki **tüm** işlemler içinde **amount > 200** olanların yüzdesi nedir? **İşlem sayısı** üzerinden payı, bir ondalık basamağa yuvarlanmış olarak ver.',
-        timeLimit: 4 * 60,
-        difficulty: 'Medium',
-        points: 10,
-        dataset: 'finans_fraud',
-        options: [
-          { id: 'm5a', text: '12.1%', text_tr: '%12,1', value: '12.1' },
-          { id: 'm5b', text: '22.5%', text_tr: '%22,5', value: '22.5' },
-          { id: 'm5c', text: '51.6%', text_tr: '%51,6', value: '51.6' },
-          { id: 'm5d', text: '77.5%', text_tr: '%77,5', value: '77.5' }
-        ],
-        correctOptionId: 'm5b',
-        explanation: '22.5% — 488 of the 2,165 transactions clear 200. 77.5% is its complement, the share at or below 200. 51.6% is the share of the *money*, not of the transactions: large tickets are a fifth of the rows but over half the volume, and mixing those two denominators is the most common way this question is failed. 12.1% is the share of transactions at high-risk-tier merchants, a different cut entirely.',
-        explanation_tr: '%22,5 — 2.165 işlemin 488\'i 200\'ü aşıyor. %77,5 bunun tümleyeni, yani 200 ve altındakilerin payı. %51,6 ise işlemlerin değil *paranın* payı: büyük tutarlar satırların beşte biri ama hacmin yarısından fazlası ve bu iki paydayı karıştırmak bu sorunun en sık kaybedilme biçimi. %12,1 ise high-risk tier merchant\'lardaki işlemlerin payı, bambaşka bir kesit.',
-        hints: [
-          'The denominator is the transaction count, so this is COUNT-based, not SUM-based',
-          '100.0 * matching_rows / all_rows — the .0 is what stops integer division returning 0'
-        ],
-        hints_tr: [
-          'Payda işlem sayısı olduğu için bu SUM değil COUNT tabanlı bir hesap',
-          '100.0 * eşleşen_satır / tüm_satırlar — tam sayı bölmesinin 0 döndürmesini engelleyen şey o .0'
-        ],
-        concepts: ['Percentage', 'Conditional Aggregation', 'CASE WHEN', 'Denominator'],
-        verify: {
-          sql: "SELECT ROUND(100.0 * SUM(CASE WHEN amount > 200 THEN 1 ELSE 0 END) / COUNT(*), 1) AS pct FROM transactions"
-        }
-      },
-      {
         id: 'c1-m6',
-        order: 6,
+        order: 11,
         type: 'mcq',
         title: 'Rank 1 by total spend',
         title_tr: 'Toplam harcamada 1. sıra',
@@ -1336,12 +1539,12 @@ window.mockInterviewsData = [
           // total must not be the largest number offered, and no merchant
           // appears twice. This distractor is Quick Stop — really rank 2 at
           // 33,517.90 — summed through a join to chargebacks on account_id,
-          // the fan-out from Q2 (38,548.55, computed from the data).
+          // the fan-out from Q10, c1-m2 (38,548.55, computed from the data).
           { id: 'm6d', text: 'Quick Stop — 38,548.55', text_tr: 'Quick Stop — 38.548,55', value: 'Quick Stop|38548.55' }
         ],
         correctOptionId: 'm6b',
-        explanation: 'Petra Gas, 37,510.23. RideHail Inc has the most transactions (101) but small ones, so it is rank 1 by count, not by total. BigBox Mart is rank 3. Quick Stop is really rank 2 at 33,517.90; 38,548.55 is its total after a join to chargebacks on account_id, where every transaction repeats once per chargeback on its account (the fan-out from Q2), which pushes it past the real leader. Read which measure the ranking is over, and check the join did not multiply the rows it sums.',
-        explanation_tr: 'Petra Gas, 37.510,23. RideHail Inc en çok işleme sahip (101) ama tutarlar küçük; sayıda 1. sıra, toplamda değil. BigBox Mart 3. sıra. Quick Stop gerçekte 33.517,90 ile 2. sıra; 38.548,55 onun chargebacks tablosuna account_id üzerinden join edildikten sonraki toplamı: her işlem hesabındaki her chargeback için bir kez tekrarlanır (Q2\'deki fan-out) ve bu onu gerçek liderin önüne taşır. Sıralamanın hangi ölçüt üzerinden olduğunu oku ve join\'in topladığı satırları katlamadığını kontrol et.',
+        explanation: 'Petra Gas, 37,510.23. RideHail Inc has the most transactions (101) but small ones, so it is rank 1 by count, not by total. BigBox Mart is rank 3. Quick Stop is really rank 2 at 33,517.90; 38,548.55 is its total after a join to chargebacks on account_id, where every transaction repeats once per chargeback on its account (the fan-out from question 10), which pushes it past the real leader. Read which measure the ranking is over, and check the join did not multiply the rows it sums.',
+        explanation_tr: 'Petra Gas, 37.510,23. RideHail Inc en çok işleme sahip (101) ama tutarlar küçük; sayıda 1. sıra, toplamda değil. BigBox Mart 3. sıra. Quick Stop gerçekte 33.517,90 ile 2. sıra; 38.548,55 onun chargebacks tablosuna account_id üzerinden join edildikten sonraki toplamı: her işlem hesabındaki her chargeback için bir kez tekrarlanır (10. sorudaki fan-out) ve bu onu gerçek liderin önüne taşır. Sıralamanın hangi ölçüt üzerinden olduğunu oku ve join\'in topladığı satırları katlamadığını kontrol et.',
         hints: [
           'Total amount and transaction count rank merchants in different orders — the busiest merchant is not the biggest',
           'ROW_NUMBER() OVER (ORDER BY SUM(t.amount) DESC) over a per-merchant aggregate gives you the ranking'
@@ -1357,7 +1560,7 @@ window.mockInterviewsData = [
       },
       {
         id: 'c1-m7',
-        order: 7,
+        order: 12,
         type: 'mcq',
         title: 'COUNT over a nullable column',
         title_tr: 'NULL alabilen bir kolon üzerinde COUNT',
@@ -1397,54 +1600,8 @@ window.mockInterviewsData = [
         }
       },
       {
-        id: 'c1-m8',
-        order: 8,
-        type: 'mcq',
-        title: 'Which query counts April correctly?',
-        title_tr: 'Nisan\'ı hangi sorgu doğru sayıyor?',
-        description: 'Two analysts count April 2026 transactions. **txn_at** is stored as a full ISO string, e.g. `2026-04-30T11:21:24.844Z`. April 2026 genuinely contains **1,119** transactions. Which statement about the two queries is true?',
-        description_tr: 'İki analist Nisan 2026 işlemlerini sayıyor. **txn_at** tam bir ISO string olarak saklanıyor, örneğin `2026-04-30T11:21:24.844Z`. Nisan 2026 gerçekte **1.119** işlem içeriyor. İki sorguyla ilgili hangi ifade doğrudur?',
-        timeLimit: 4 * 60,
-        difficulty: 'Hard',
-        points: 12,
-        dataset: 'finans_fraud',
-        codeSnippets: [
-          {
-            label: 'Query A',
-            label_tr: 'Sorgu A',
-            sql: "SELECT COUNT(*)\nFROM transactions\nWHERE txn_at BETWEEN '2026-04-01' AND '2026-04-30';"
-          },
-          {
-            label: 'Query B',
-            label_tr: 'Sorgu B',
-            sql: "SELECT COUNT(*)\nFROM transactions\nWHERE strftime('%Y-%m', txn_at) = '2026-04';"
-          }
-        ],
-        options: [
-          { id: 'm8a', text: 'A returns 1,119 and B returns 1,084 — strftime drops rows', text_tr: 'A 1.119, B 1.084 döndürür — strftime satır düşürür', value: '1084|1119' },
-          { id: 'm8b', text: 'B returns 1,119 and A returns 1,084 — A silently loses 2026-04-30', text_tr: 'B 1.119, A 1.084 döndürür — A sessizce 2026-04-30\'u kaybeder', value: '1119|1084' },
-          { id: 'm8c', text: 'Both return 1,119 — BETWEEN on a date string and strftime are equivalent here', text_tr: 'İkisi de 1.119 döndürür — burada tarih string\'i üzerinde BETWEEN ile strftime eşdeğerdir', value: '1119|1119' },
-          { id: 'm8d', text: 'Both return 1,084 — neither can see the last day of the month', text_tr: 'İkisi de 1.084 döndürür — ikisi de ayın son gününü göremez', value: '1084|1084' }
-        ],
-        correctOptionId: 'm8b',
-        explanation: 'B is right at 1,119; A returns 1,084 and loses exactly the 35 transactions dated 2026-04-30. BETWEEN compares strings, and \'2026-04-30T11:21:24.844Z\' sorts AFTER the bare bound \'2026-04-30\', so every timestamped row on the upper bound day falls outside the range. The query throws no error and the number looks reasonable, which is what makes it dangerous. Either match the month with strftime, or push the upper bound to the start of the next month with a strict < (txn_at < \'2026-05-01\').',
-        explanation_tr: 'Doğru olan B, 1.119; A ise 1.084 döndürür ve tam olarak 2026-04-30 tarihli 35 işlemi kaybeder. BETWEEN string karşılaştırır ve \'2026-04-30T11:21:24.844Z\', çıplak sınır olan \'2026-04-30\'dan SONRA sıralanır; dolayısıyla üst sınır günündeki saat bilgisi taşıyan her satır aralığın dışında kalır. Sorgu hata vermez ve sayı makul görünür — tehlikeli olmasının sebebi budur. Ya ayı strftime ile eşle ya da üst sınırı kesin < ile bir sonraki ayın başına taşı (txn_at < \'2026-05-01\').',
-        hints: [
-          'BETWEEN on TEXT is a string comparison, character by character — not a date comparison',
-          'Ask what happens to a row whose txn_at is exactly on the upper bound day but at 11:21 in the morning'
-        ],
-        hints_tr: [
-          'TEXT üzerinde BETWEEN karakter karakter bir string karşılaştırmasıdır — tarih karşılaştırması değil',
-          'txn_at\'i tam olarak üst sınır gününde ama sabah 11:21\'de olan bir satıra ne olduğunu sor'
-        ],
-        concepts: ['Date Filter', 'BETWEEN', 'strftime', 'String Comparison', 'Off-by-one'],
-        verify: {
-          sql: "SELECT (SELECT COUNT(*) FROM transactions WHERE strftime('%Y-%m', txn_at) = '2026-04') AS b_count, (SELECT COUNT(*) FROM transactions WHERE txn_at BETWEEN '2026-04-01' AND '2026-04-30') AS a_count"
-        }
-      },
-      {
         id: 'c1-m9',
-        order: 9,
+        order: 13,
         type: 'mcq',
         title: 'NOT IN over a column with NULLs',
         title_tr: 'NULL içeren bir kolon üzerinde NOT IN',
@@ -1485,7 +1642,7 @@ window.mockInterviewsData = [
       },
       {
         id: 'c1-m10',
-        order: 10,
+        order: 14,
         type: 'mcq',
         title: 'A LEFT JOIN with a WHERE on the right table',
         title_tr: 'Sağ tablo üzerinde WHERE olan bir LEFT JOIN',
@@ -1525,131 +1682,38 @@ window.mockInterviewsData = [
         }
       },
       {
-        id: 'c1-m11',
-        order: 11,
+        id: 'c1-m14',
+        order: 15,
         type: 'mcq',
-        title: 'The average of averages',
-        title_tr: 'Ortalamaların ortalaması',
-        description: 'Finance asks for **the average transaction amount**. The analyst answers with the query below. What does it return, and what is it?',
-        description_tr: 'Finans ekibi **ortalama işlem tutarını** istiyor. Analist aşağıdaki sorguyla cevap veriyor. Sorgu ne döndürür ve bu ne demektir?',
-        timeLimit: 4 * 60,
-        difficulty: 'Medium',
-        points: 10,
-        dataset: 'finans_fraud',
-        codeSnippets: [
-          {
-            label: 'The analyst\'s query',
-            label_tr: 'Analistin sorgusu',
-            sql: "SELECT ROUND(AVG(merchant_avg), 2) AS avg_amount\nFROM (\n  SELECT merchant_id, AVG(amount) AS merchant_avg\n  FROM transactions\n  GROUP BY merchant_id\n);"
-          }
-        ],
-        options: [
-          { id: 'm11a', text: '166.73 — the same number as AVG(amount) over all transactions', text_tr: '166,73 — tüm işlemler üzerinde AVG(amount) ile aynı sayı', value: '166.73' },
-          { id: 'm11b', text: '168.03 — the average of the 25 merchant averages, where a small merchant weighs as much as a large one', text_tr: '168,03 — 25 merchant ortalamasının ortalaması; küçük bir merchant büyük biri kadar ağırlık taşır', value: '168.03' },
-          { id: 'm11c', text: '162.47 — the average of each account\'s average', text_tr: '162,47 — her hesabın ortalamasının ortalaması', value: '162.47' },
-          { id: 'm11d', text: '180.23 — the average of the category averages', text_tr: '180,23 — kategori ortalamalarının ortalaması', value: '180.23' }
-        ],
-        correctOptionId: 'm11b',
-        explanation: '168.03, and it is not the average transaction. Averaging the 25 merchant averages gives each merchant one vote, however many transactions it has, so a merchant with 20 large tickets counts as much as one with 100 small ones. The average transaction is AVG(amount) over the rows themselves: 166.73. 162.47 and 180.23 are the same mistake at other grains (account, category). The answer to "average X" is almost always one AVG over the rows, or SUM / COUNT — not an AVG of AVGs.',
-        explanation_tr: '168,03, ve bu ortalama işlem değildir. 25 merchant ortalamasının ortalaması, işlem sayısı ne olursa olsun her merchant\'a bir oy verir; 20 büyük işlemli bir merchant 100 küçük işlemli biri kadar sayılır. Ortalama işlem, satırların kendisi üzerinde AVG(amount)\'tur: 166,73. 162,47 ve 180,23 aynı hatanın başka grain\'lerdeki hâli (hesap, kategori). "Ortalama X" sorusunun cevabı neredeyse her zaman satırlar üzerinde tek bir AVG ya da SUM / COUNT\'tur — AVG\'lerin AVG\'si değil.',
-        hints: [
-          'How many rows does the inner query return, and does each carry the same number of transactions?',
-          'Compare with SUM(amount) / COUNT(*) over the whole table'
-        ],
-        hints_tr: [
-          'İç sorgu kaç satır döndürür ve her satır aynı sayıda işlem taşır mı?',
-          'Tüm tablo üzerinde SUM(amount) / COUNT(*) ile karşılaştır'
-        ],
-        concepts: ['AVG', 'Grain', 'Subquery', 'Weighted Average'],
-        verify: {
-          sql: "SELECT ROUND(AVG(merchant_avg), 2) AS avg_amount FROM (SELECT merchant_id, AVG(amount) AS merchant_avg FROM transactions GROUP BY merchant_id)"
-        }
-      },
-      {
-        id: 'c1-m12',
-        order: 12,
-        type: 'mcq',
-        title: 'Compared with the previous transaction',
-        title_tr: 'Bir önceki işlemle karşılaştırma',
-        description: 'For every account, compare each transaction with **that account\'s previous transaction** (ordered by **txn_at**). How many transactions are **more than double** the previous one? An account\'s first transaction has no previous one and does not count.',
-        description_tr: 'Her hesap için her işlemi **o hesabın bir önceki işlemiyle** karşılaştır (**txn_at**\'e göre sıralı). Kaç işlem bir öncekinin **iki katından fazla**? Bir hesabın ilk işleminin öncesi yoktur ve sayılmaz.',
+        title: 'A 95% confidence interval for the mean',
+        title_tr: 'Ortalama için %95 güven aralığı',
+        description: 'Risk wants a **95% confidence interval** for the **mean amount** of transactions at **high**-risk-tier merchants (**merchants.risk_tier = \'high\'**). Use the normal approximation — mean ± 1.96 × s / √n, where **s** is the sample standard deviation (divide by n − 1) — and round each end to two decimal places. Which interval is it?',
+        description_tr: 'Risk ekibi **high** risk tier\'daki merchant\'larda (**merchants.risk_tier = \'high\'**) yapılan işlemlerin **ortalama tutarı** için **%95 güven aralığı** istiyor. Normal yaklaşımı kullan — ortalama ± 1,96 × s / √n; **s** örneklem standart sapması (n − 1\'e böl) — ve iki ucu da iki ondalık basamağa yuvarla. Aralık hangisi?',
         timeLimit: 4 * 60,
         difficulty: 'Hard',
         points: 12,
         dataset: 'finans_fraud',
         options: [
-          { id: 'm12a', text: '476', text_tr: '476', value: '476' },
-          { id: 'm12b', text: '483', text_tr: '483', value: '483' },
-          { id: 'm12c', text: '683', text_tr: '683', value: '683' },
-          { id: 'm12d', text: '61', text_tr: '61', value: '61' }
+          { id: 'm14a', text: '146.69 to 186.77', text_tr: '146,69 ile 186,77 arası', value: '146.69|186.77' },
+          { id: 'm14b', text: '177.62 to 425.33', text_tr: '177,62 ile 425,33 arası', value: '177.62|425.33' },
+          { id: 'm14c', text: '197.53 to 405.42', text_tr: '197,53 ile 405,42 arası', value: '197.53|405.42' },
+          { id: 'm14d', text: '-1,703.27 to 2,306.22', text_tr: '-1.703,27 ile 2.306,22 arası', value: '-1703.27|2306.22' }
         ],
-        correctOptionId: 'm12b',
-        explanation: '483. The previous transaction has to be the same account\'s: LAG(amount) OVER (PARTITION BY account_id ORDER BY txn_at). Without PARTITION BY the previous row is whatever transaction came just before in time, often another account\'s, and the count is 476. 683 treats a missing previous amount as 0, so every account\'s first transaction counts. 61 compares each transaction with its account\'s average instead of its previous one — a different question.',
-        explanation_tr: '483. Bir önceki işlem aynı hesabın olmalı: LAG(amount) OVER (PARTITION BY account_id ORDER BY txn_at). PARTITION BY olmadan bir önceki satır zamanda hemen önce gelen işlemdir, çoğu zaman başka bir hesabın; sayı 476 olur. 683 eksik bir önceki tutarı 0 sayar, böylece her hesabın ilk işlemi sayılır. 61 her işlemi bir öncekiyle değil hesabının ortalamasıyla karşılaştırır — başka bir soru.',
+        correctOptionId: 'm14b',
+        explanation: '177.62 to 425.33. The 262 high-risk-tier transactions average 301.47 with a sample standard deviation of 1,022.83, so the standard error is 1,022.830 / √262 ≈ 63.191 and the interval is 301.475 ± 1.96 × 63.191 = 301.475 ± 123.854, which rounds to 177.62 and 425.33. 146.69 to 186.77 is the same interval over all 2,165 transactions: the filter to the high-risk tier was lost on the way through the join. 197.53 to 405.42 uses z = 1.645, a 90% interval. -1,703.27 to 2,306.22 leaves out the √n: it describes how single transactions spread, not how uncertain their mean is. The interval is wide because a few very large tickets (the largest is 8,754.25) inflate s — worth noticing before reading 301.47 as a typical amount.',
+        explanation_tr: '177,62 ile 425,33 arası. High risk tier\'daki 262 işlemin ortalaması 301,47, örneklem standart sapması 1.022,83; standart hata 1.022,830 / √262 ≈ 63,191 ve aralık 301,475 ± 1,96 × 63,191 = 301,475 ± 123,854; yuvarlanınca 177,62 ve 425,33. 146,69 ile 186,77 aynı aralığın 2.165 işlemin tamamı üzerindeki hâli: join yolunda high risk tier filtresi kaybolmuş. 197,53 ile 405,42 z = 1,645 kullanır, yani %90 aralığı. -1.703,27 ile 2.306,22 √n\'i atlar: tek tek işlemlerin nasıl dağıldığını anlatır, ortalamalarının ne kadar belirsiz olduğunu değil. Aralığın geniş olmasının sebebi birkaç çok büyük işlemin (en büyüğü 8.754,25) s\'yi şişirmesi — 301,47\'yi tipik tutar diye okumadan önce fark edilmeye değer.',
         hints: [
-          'The previous transaction of the same account is a window function with a partition',
-          'What does LAG return for an account\'s first row, and does amount > 2 * NULL pass?'
+          'Only the high-risk-tier transactions are in the sample: join merchants, filter, then compute n, the mean and s over what is left',
+          'SQLite has no STDEV: the sample variance is SUM((amount - mean) * (amount - mean)) / (n - 1), and SQRT() gives s'
         ],
         hints_tr: [
-          'Aynı hesabın bir önceki işlemi, partition\'lı bir window fonksiyonudur',
-          'LAG bir hesabın ilk satırı için ne döndürür ve amount > 2 * NULL geçer mi?'
+          'Örneklemde yalnızca high risk tier işlemleri var: merchants\'ı join et, filtrele, sonra kalan üzerinde n\'i, ortalamayı ve s\'yi hesapla',
+          'SQLite\'ta STDEV yok: örneklem varyansı SUM((amount - ortalama) * (amount - ortalama)) / (n - 1), SQRT() de s\'yi verir'
         ],
-        concepts: ['Window Functions', 'LAG', 'PARTITION BY', 'NULL Handling'],
+        concepts: ['Confidence Interval', 'Standard Deviation', 'INNER JOIN', 'Statistics'],
         verify: {
-          sql: "SELECT COUNT(*) AS n FROM (SELECT amount, LAG(amount) OVER (PARTITION BY account_id ORDER BY txn_at) AS prev FROM transactions) WHERE amount > 2 * prev"
+          sql: "WITH h AS (SELECT t.amount FROM transactions t JOIN merchants m ON m.merchant_id = t.merchant_id WHERE m.risk_tier = 'high'), s AS (SELECT COUNT(*) AS n, AVG(amount) AS mean FROM h), v AS (SELECT SUM((h.amount - s.mean) * (h.amount - s.mean)) / (s.n - 1) AS var FROM h CROSS JOIN s) SELECT ROUND(s.mean - 1.96 * sqrt(v.var / s.n), 2) AS lo, ROUND(s.mean + 1.96 * sqrt(v.var / s.n), 2) AS hi FROM s CROSS JOIN v"
         }
-      },
-      // ---- Section 2: written SQL (2 questions, 22 min). The four harder
-      // written questions moved to capital-one-live-sql (2026-09-19). ----
-      // No `explainApproach` here, on purpose (2026-09-29): every dated source
-      // this mock is built from (candidate reports on Blind 2021–2025, prep
-      // guides 2025–2026 — src/capital-one-sql-interview.html, `Sources`)
-      // describes a timed CodeSignal assessment with nobody to talk to. The
-      // "Explain your approach" box would train the wrong format; it lives in
-      // capital-one-live-sql, the round after this one.
-      {
-        id: 'c1-q1',
-        order: 13,
-        title: 'Daily card volume for April 2026',
-        title_tr: 'Nisan 2026 günlük kart hacmi',
-        description: 'Operations wants a daily volume report for **April 2026** only. From **transactions**, show **txn_day** (the calendar day of **txn_at** as `YYYY-MM-DD`), **txn_count** (number of transactions that day), and **total_amount** (sum of **amount**, rounded to 2 decimal places). **txn_at** is stored as an ISO timestamp string, e.g. `2026-04-30T11:21:24.844Z`. Sort by **txn_day** ascending.',
-        description_tr: 'Operasyon ekibi yalnızca **Nisan 2026** için günlük hacim raporu istiyor. **transactions** tablosundan **txn_day** (**txn_at** alanının `YYYY-MM-DD` biçiminde takvim günü), **txn_count** (o günkü işlem sayısı) ve **total_amount** (**amount** toplamı, 2 ondalık basamağa yuvarlı) kolonlarını göster. **txn_at** ISO zaman damgası string\'i olarak saklanır, örn. `2026-04-30T11:21:24.844Z`. **txn_day** artan sırada sırala.',
-        timeLimit: 11 * 60,
-        difficulty: 'Easy',
-        points: 10,
-        dataset: 'finans_fraud',
-        solution: "SELECT strftime('%Y-%m-%d', txn_at) AS txn_day, COUNT(*) AS txn_count, ROUND(SUM(amount), 2) AS total_amount FROM transactions WHERE strftime('%Y-%m', txn_at) = '2026-04' GROUP BY txn_day ORDER BY txn_day ASC",
-        hints: [
-          "strftime('%Y-%m', txn_at) = '2026-04' filters to April without a BETWEEN on raw strings",
-          "GROUP BY the same strftime('%Y-%m-%d', ...) expression (or its alias) that you SELECT as txn_day"
-        ],
-        hints_tr: [
-          "strftime('%Y-%m', txn_at) = '2026-04' ham string üzerinde BETWEEN kullanmadan Nisan'a filtreler",
-          "SELECT'te txn_day olarak verdiğin strftime('%Y-%m-%d', ...) ifadesine (veya alias'ına) göre GROUP BY yap"
-        ],
-        concepts: ['strftime', 'Date Filter', 'GROUP BY', 'COUNT', 'SUM', 'ROUND']
-      },
-      {
-        id: 'c1-q2',
-        order: 14,
-        title: 'Spend by merchant category — at the right grain',
-        title_tr: 'Merchant kategorisine göre harcama — doğru grain',
-        description: 'Summarise all transactions by **merchant category**. Join **transactions** to **merchants** on **merchant_id** and show **category**, **merchant_count** (number of *distinct* merchants in that category that received at least one transaction), **txn_count** (number of transactions), **total_amount** (sum of **amount**, rounded to 2 decimal places), and **avg_amount** (average **amount**, rounded to 2 decimal places). One row per category. Sort by **total_amount** descending, then **category** ascending.',
-        description_tr: 'Tüm işlemleri **merchant category** bazında özetle. **transactions** tablosunu **merchant_id** üzerinden **merchants** ile join et; **category**, **merchant_count** (o kategoride en az bir işlem alan *farklı* merchant sayısı), **txn_count** (işlem sayısı), **total_amount** (**amount** toplamı, 2 ondalık basamağa yuvarlı) ve **avg_amount** (ortalama **amount**, 2 ondalık basamağa yuvarlı) kolonlarını göster. Her kategori için tek satır. **total_amount** azalan, sonra **category** artan sırada sırala.',
-        timeLimit: 11 * 60,
-        difficulty: 'Medium',
-        points: 15,
-        dataset: 'finans_fraud',
-        solution: "SELECT m.category, COUNT(DISTINCT m.merchant_id) AS merchant_count, COUNT(t.txn_id) AS txn_count, ROUND(SUM(t.amount), 2) AS total_amount, ROUND(AVG(t.amount), 2) AS avg_amount FROM transactions t JOIN merchants m ON m.merchant_id = t.merchant_id GROUP BY m.category ORDER BY total_amount DESC, m.category ASC",
-        hints: [
-          'The rows are transactions, so COUNT(*) counts transactions — merchant_count needs COUNT(DISTINCT m.merchant_id)',
-          'GROUP BY m.category only; every other column must be an aggregate'
-        ],
-        hints_tr: [
-          "Satırlar işlem satırları, yani COUNT(*) işlemleri sayar — merchant_count için COUNT(DISTINCT m.merchant_id) gerekir",
-          'Sadece m.category ile GROUP BY yap; diğer her kolon bir aggregate olmalı'
-        ],
-        concepts: ['INNER JOIN', 'GROUP BY', 'COUNT DISTINCT', 'AVG', 'Grain']
       },
     ],
     passingScore: 60
@@ -2076,6 +2140,152 @@ window.mockInterviewsData = [
           'ORDER BY azalanken ilk %10 decile = 1\'dir; dış sorguda ona göre filtrele'
         ],
         concepts: ['CTE', 'NTILE', 'Window Functions', 'GROUP BY', 'Top-N']
+      }
+    ],
+    passingScore: 60
+  },
+  {
+    // ---------------------------------------------------------------------------
+    // Stripe — a practice screen (2026-12-04). Every question runs on the
+    // payments ledger (`finans_payments`, src/data/payments-data.js), the way
+    // the registry requires of a member's mock (src/data/interview-archetypes.js).
+    // What is sourced: the QUESTION SHAPES — the dated reports in
+    // docs/reads/companies/stripe.md (re-read 2026-12-03) describe SQL and
+    // metrics questions where choosing the metric is the hard part, approval
+    // and decline shares, and a dispute rate by merchant. What is OURS: four
+    // written questions in 30 minutes. Only one report gives a length and a
+    // count for an analyst round, and one report is not a format, so this is
+    // labelled a practice screen and never Stripe's. No multiple choice: no
+    // source describes any. Written answers are graded on the rows, like every
+    // other written mock question; `gradingNotes` say what full marks need.
+    // Every reference number is pinned by tests/stripe-mock.test.js.
+    // No `explainApproach`: the box stays only where a live round grades the
+    // reasoning (tests/mock-approach.test.js).
+    // ---------------------------------------------------------------------------
+    id: 'stripe-payments-screen',
+    // Its question shapes come from dated, readable sources. Lists under Company mocks.
+    sourced: true,
+    title: 'Stripe Data Analyst — SQL and Metrics Practice Screen',
+    company: 'Stripe',
+    role: 'Data Analyst',
+    difficulty: 'Medium',
+    totalTime: 30 * 60, // our choice: four written questions, 6 + 8 + 8 + 8 minutes
+    questionsCount: 4,
+    isFree: false,
+    description: 'A practice screen, not Stripe\'s format: four written SQL and metrics questions in 30 minutes on a synthetic payments ledger (merchants, charges, refunds, disputes, fees). Candidate reports describe SQL and metrics questions where choosing the metric is the hard part; these are approval rate, dispute rate by value, refund rate and repeat customers, each with its denominator to get right. The length and the count are ours. Stripe does not publish the format of its rounds, and this mock is not affiliated with or endorsed by Stripe.',
+    title_tr: 'Stripe Data Analyst — SQL ve Metrik Pratik Elemesi',
+    description_tr: 'Bir pratik eleme, Stripe\'ın formatı değil: sentetik bir ödeme defterinde (işyerleri, ödemeler, iadeler, itirazlar, ücretler) 30 dakikada dört yazılı SQL ve metrik sorusu. Aday aktarımları, zor kısmın metriği seçmek olduğu SQL ve metrik sorularını anlatıyor; buradakiler onay oranı, tutara göre itiraz oranı, iade oranı ve tekrar eden müşteriler, her birinde doğru kurulması gereken bir payda var. Süre ve soru sayısı bizim seçimimiz. Stripe turlarının formatını yayımlamaz ve bu mock Stripe ile bağlantılı ya da onun onaylı değildir.',
+    // A practice screen's own lines in the app (2026-12-04, A2's flip
+    // blocker): the Interview tab's target pin reads `pinSub`, the prep card
+    // and the Coach's mock offer read `formatLine`, each before its
+    // sourced-format copy (Capital One's, Revolut's). Every mock that says
+    // "not {company}'s format" carries all five: tests/practice-screen-copy.test.js.
+    pinSub: 'A practice screen, not Stripe\'s format: the question shapes come from candidate reports, the length and the count are ours. Everything below is general practice.',
+    pinSub_tr: 'Bir pratik eleme, Stripe\'ın formatı değil: soru şekilleri aday aktarımlarından, süre ve soru sayısı bizim. Aşağıdakiler genel pratik.',
+    formatLine: 'This mock is our practice screen, not Stripe\'s format. SQL Quest is not affiliated with Stripe, and the result measures our own material.',
+    formatLine_tr: 'Bu mock bizim pratik elememiz, Stripe\'ın formatı değil. SQL Quest Stripe ile bağlantılı değildir; sonuç kendi materyalimizi ölçer.',
+    // English only, like the three surfaces that read it (the curriculum mock
+    // step, the `coach_mock` and `mock_link` Pro modals): instead of "the way
+    // the real round is asked" / "sit the screen before you sit the screen".
+    clockLine: 'Our practice screen, not Stripe\'s format: the reported shapes under a clock.',
+    role_tr: 'Data Analyst',
+    skills: ['Metric Definition', 'Conditional Aggregation', 'JOINs', 'Fan-out', 'CTEs', 'HAVING'],
+    questions: [
+      {
+        id: 'sp-q1',
+        order: 1,
+        title: 'Approval rate by merchant category, October 2026',
+        title_tr: 'Ekim 2026\'da işyeri kategorisine göre onay oranı',
+        description: 'From **charges** joined to **merchants**, report each **category**\'s **attempts** (every charge created in October 2026, any status) and **approval_pct** (succeeded attempts as a percentage of attempts, rounded to 1 decimal). Order by **approval_pct** ascending, then **category**.',
+        description_tr: '**charges** ile **merchants**\'ı join ederek her **category** için **attempts** (Ekim 2026\'da oluşturulan her ödeme, her durum) ve **approval_pct** (başarılı denemelerin denemelere yüzdesi, 1 ondalık) raporla. **approval_pct** artan, sonra **category** sırala.',
+        timeLimit: 6 * 60,
+        difficulty: 'Medium',
+        points: 20,
+        dataset: 'finans_payments',
+        solution: "SELECT m.category, COUNT(*) AS attempts, ROUND(100.0 * SUM(c.status = 'succeeded') / COUNT(*), 1) AS approval_pct FROM charges c JOIN merchants m ON m.merchant_id = c.merchant_id WHERE c.created_at >= '2026-10-01' AND c.created_at < '2026-11-01' GROUP BY m.category ORDER BY approval_pct, m.category",
+        gradingNotes: 'Reference: six rows, marketplace first at 76.5% of 17 attempts, ecommerce and food_delivery last at 100%. Graded on the rows. Full marks need: every attempt in the denominator, failed ones included (filtering status in WHERE makes every rate 100); a half-open October range on created_at; 100.0 so the division is not integer division.',
+        gradingNotes_tr: 'Referans: altı satır; ilk sırada 17 denemede %76,5 ile marketplace, sonda %100 ile ecommerce ve food_delivery. Satırlar üzerinden puanlanır. Tam puan için: paydada başarısızlar dahil her deneme (status\'ü WHERE\'de filtrelemek her oranı 100 yapar); created_at üzerinde yarı açık Ekim aralığı; bölme tam sayı bölmesi olmasın diye 100.0.',
+        hints: [
+          'SUM(c.status = \'succeeded\') counts approvals; COUNT(*) counts attempts',
+          'The status filter belongs in the numerator, not in WHERE'
+        ],
+        hints_tr: [
+          'SUM(c.status = \'succeeded\') onayları, COUNT(*) denemeleri sayar',
+          'Status koşulu WHERE\'e değil paya aittir'
+        ],
+        concepts: ['Conditional Aggregation', 'Rates', 'INNER JOIN', 'Date Filter']
+      },
+      {
+        id: 'sp-q2',
+        order: 2,
+        title: 'Dispute rate by value, per category',
+        title_tr: 'Kategori başına tutara göre itiraz oranı',
+        description: 'Over **succeeded** charges created in **September and October 2026**, report each **category**\'s **gross_usd** (sum of charge **amount**), **disputed_usd** (sum of **disputes.amount** on those charges, 0 if none) and **dispute_rate_pct** (disputed over gross, rounded to 2 decimals); round the dollar columns to 2 decimals. Order by **dispute_rate_pct** descending, then **category**.',
+        description_tr: '**Eylül ve Ekim 2026**\'da oluşturulan **başarılı** ödemeler üzerinden her **category** için **gross_usd** (ödeme **amount** toplamı), **disputed_usd** (bu ödemelerdeki **disputes.amount** toplamı, yoksa 0) ve **dispute_rate_pct** (itiraz edilenin brüte oranı, 2 ondalık) raporla; dolar kolonlarını 2 ondalığa yuvarla. **dispute_rate_pct** azalan, sonra **category** sırala.',
+        timeLimit: 8 * 60,
+        difficulty: 'Medium',
+        points: 25,
+        dataset: 'finans_payments',
+        solution: "SELECT m.category, ROUND(SUM(c.amount), 2) AS gross_usd, ROUND(COALESCE(SUM(d.amount), 0), 2) AS disputed_usd, ROUND(100.0 * COALESCE(SUM(d.amount), 0) / SUM(c.amount), 2) AS dispute_rate_pct FROM charges c JOIN merchants m ON m.merchant_id = c.merchant_id LEFT JOIN disputes d ON d.charge_id = c.charge_id WHERE c.status = 'succeeded' AND c.created_at >= '2026-09-01' AND c.created_at < '2026-11-01' GROUP BY m.category ORDER BY dispute_rate_pct DESC, m.category",
+        gradingNotes: 'Reference: digital_goods 42.06% (172.38 of 409.81), travel 13.28%, marketplace 6.19%, saas 4.35%, then ecommerce and food_delivery at 0. Graded on the rows. Full marks need: a LEFT JOIN, so categories with no dispute stay at 0 instead of vanishing; the window on the charge date, not the dispute date; a value rate, not a count. Say why value and count can rank categories differently: one travel dispute outweighs ten small ones.',
+        gradingNotes_tr: 'Referans: digital_goods %42,06 (409,81\'in 172,38\'i), travel %13,28, marketplace %6,19, saas %4,35, sonra 0 ile ecommerce ve food_delivery. Satırlar üzerinden puanlanır. Tam puan için: itirazı olmayan kategoriler kaybolmasın, 0\'da kalsın diye LEFT JOIN; pencere itiraz tarihine değil ödeme tarihine göre; sayı oranı değil tutar oranı. Tutar ve sayının kategorileri neden farklı sıralayabildiğini söyle: tek bir seyahat itirazı on küçük itirazdan ağır basar.',
+        hints: [
+          'LEFT JOIN disputes and COALESCE the missing sums to 0',
+          'Filter the charge dates; a dispute can open weeks after its charge'
+        ],
+        hints_tr: [
+          'disputes\'u LEFT JOIN et, eksik toplamları COALESCE ile 0 yap',
+          'Ödeme tarihlerini filtrele; bir itiraz ödemeden haftalar sonra açılabilir'
+        ],
+        concepts: ['LEFT JOIN', 'COALESCE', 'Rates', 'Metric Definition']
+      },
+      {
+        id: 'sp-q3',
+        order: 3,
+        title: 'Refund rate per merchant, October charges',
+        title_tr: 'Ekim ödemelerinde işyeri başına iade oranı',
+        description: 'For merchants with **at least 5 succeeded** charges created in **October 2026**, report **merchant** (**merchants.name**), **charges** (those succeeded charges) and **refund_rate_pct**: the **refunds.amount** on those charges, whenever refunded, as a percentage of their **amount**, rounded to 2 decimals (0 if none). A charge can carry **two** partial refunds. Order by **refund_rate_pct** descending, then **merchant**.',
+        description_tr: '**Ekim 2026**\'da oluşturulmuş **en az 5 başarılı** ödemesi olan işyerleri için **merchant** (**merchants.name**), **charges** (o başarılı ödemeler) ve **refund_rate_pct** raporla: bu ödemelerdeki **refunds.amount** toplamı, ne zaman iade edildiğinden bağımsız, ödemelerin **amount** toplamına yüzde olarak, 2 ondalık (yoksa 0). Bir ödemenin **iki** kısmi iadesi olabilir. **refund_rate_pct** azalan, sonra **merchant** sırala.',
+        timeLimit: 8 * 60,
+        difficulty: 'Medium',
+        points: 25,
+        dataset: 'finans_payments',
+        solution: "WITH r AS (SELECT charge_id, SUM(amount) AS refunded FROM refunds GROUP BY charge_id) SELECT m.name AS merchant, COUNT(*) AS charges, ROUND(100.0 * COALESCE(SUM(r.refunded), 0) / SUM(c.amount), 2) AS refund_rate_pct FROM charges c JOIN merchants m ON m.merchant_id = c.merchant_id LEFT JOIN r ON r.charge_id = c.charge_id WHERE c.status = 'succeeded' AND c.created_at >= '2026-10-01' AND c.created_at < '2026-11-01' GROUP BY m.merchant_id, m.name HAVING COUNT(*) >= 5 ORDER BY refund_rate_pct DESC, merchant",
+        gradingNotes: 'Reference: eleven merchants, Harbor Stays first at 20.47%, Pixelvault 11.56% on 7 charges, Lumen Notes 7.31% on 8, Saltbox Kitchen 4.2% on 11. Graded on the rows. The trap: joining refunds row by row repeats a charge that has two partial refunds, so its amount is counted twice; Pixelvault then reads 9.92% on 8 charges. Sum refunds per charge first, then join. HAVING, not WHERE, holds the minimum.',
+        gradingNotes_tr: 'Referans: on bir işyeri; ilk sırada %20,47 ile Harbor Stays, 7 ödemede %11,56 ile Pixelvault, 8 ödemede %7,31 ile Lumen Notes, 11 ödemede %4,2 ile Saltbox Kitchen. Satırlar üzerinden puanlanır. Tuzak: iadeleri satır satır join etmek iki kısmi iadesi olan ödemeyi tekrarlar ve tutarı iki kez sayılır; Pixelvault o zaman 8 ödemede %9,92 görünür. Önce iadeleri ödeme başına topla, sonra join et. Alt sınırı WHERE değil HAVING tutar.',
+        hints: [
+          'Sum refunds per charge_id in a CTE so each charge meets one row',
+          'The minimum of five is a condition on a count: HAVING'
+        ],
+        hints_tr: [
+          'Her ödeme tek satırla eşleşsin diye iadeleri bir CTE\'de charge_id başına topla',
+          'Beşlik alt sınır bir sayım üzerindeki koşuldur: HAVING'
+        ],
+        concepts: ['CTE', 'Fan-out', 'LEFT JOIN', 'HAVING', 'Rates']
+      },
+      {
+        id: 'sp-q4',
+        order: 4,
+        title: 'Repeat customers by category',
+        title_tr: 'Kategoriye göre tekrar eden müşteriler',
+        description: 'A **repeat customer** paid the **same merchant** at least twice (two **succeeded** charges, any dates in the ledger). Per **category**, report **customers** (distinct customer-and-merchant pairs with a succeeded charge), **repeat_customers** and **repeat_pct** (rounded to 1 decimal). Order by **repeat_pct** descending, then **category**.',
+        description_tr: '**Tekrar eden müşteri**, **aynı işyerine** en az iki kez ödemiş müşteridir (iki **başarılı** ödeme, defterdeki herhangi bir tarih). Her **category** için **customers** (başarılı ödemesi olan farklı müşteri ve işyeri çiftleri), **repeat_customers** ve **repeat_pct** (1 ondalık) raporla. **repeat_pct** azalan, sonra **category** sırala.',
+        timeLimit: 8 * 60,
+        difficulty: 'Hard',
+        points: 30,
+        dataset: 'finans_payments',
+        solution: "WITH pc AS (SELECT m.category, c.merchant_id, c.customer_id, COUNT(*) AS paid FROM charges c JOIN merchants m ON m.merchant_id = c.merchant_id WHERE c.status = 'succeeded' GROUP BY m.category, c.merchant_id, c.customer_id) SELECT category, COUNT(*) AS customers, SUM(paid >= 2) AS repeat_customers, ROUND(100.0 * SUM(paid >= 2) / COUNT(*), 1) AS repeat_pct FROM pc GROUP BY category ORDER BY repeat_pct DESC, category",
+        gradingNotes: 'Reference: saas first at 42.3% (22 of 52), ecommerce last at 23.1% (6 of 26). Graded on the rows. Full marks need: the grain first, one row per customer and merchant in a CTE, then a second GROUP BY by category; only succeeded charges, so a declined attempt and its retry are one payment, not a repeat. Say what the metric leaves out: a customer of two merchants in one category counts twice, once per merchant.',
+        gradingNotes_tr: 'Referans: ilk sırada %42,3 ile saas (52\'de 22), sonda %23,1 ile ecommerce (26\'da 6). Satırlar üzerinden puanlanır. Tam puan için: önce tanecik, bir CTE\'de müşteri ve işyeri başına bir satır, sonra kategoriye göre ikinci bir GROUP BY; yalnız başarılı ödemeler, ki reddedilen deneme ve tekrarı tek ödeme sayılsın, tekrar değil. Metriğin neyi dışarıda bıraktığını söyle: aynı kategoride iki işyerinin müşterisi, işyeri başına bir kez olmak üzere iki kez sayılır.',
+        hints: [
+          'Count paid charges per (merchant_id, customer_id) first, then group those rows by category',
+          'SUM(paid >= 2) counts the repeat pairs'
+        ],
+        hints_tr: [
+          'Önce (merchant_id, customer_id) başına ödenen ödemeleri say, sonra o satırları kategoriye göre grupla',
+          'SUM(paid >= 2) tekrar eden çiftleri sayar'
+        ],
+        concepts: ['CTE', 'GROUP BY', 'Grain', 'Conditional Aggregation']
       }
     ],
     passingScore: 60

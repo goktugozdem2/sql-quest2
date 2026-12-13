@@ -6,7 +6,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { NUDGE_HEADERS, nudgeHeaders, nudgeUsername, nudgeAllowed, NUDGE_MAX_PER_CHALLENGE, personalNudgeLines } from '../src/utils/live-nudge.js';
+import { NUDGE_HEADERS, nudgeHeaders, nudgeUsername, nudgeAllowed, NUDGE_MAX_PER_CHALLENGE, personalNudgeLines, nudgeCappedToday, utcDay } from '../src/utils/live-nudge.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -70,6 +70,35 @@ describe('live nudge — budget', () => {
     expect(body.indexOf('nudgeAllowed(')).toBeLessThan(body.indexOf('fetch('));
     expect(body).toContain("trackActivationEvent('tutor_nudge_shown'");
     expect((body.match(/trackActivationEvent\('tutor_nudge_failed'/g) || []).length).toBe(3);
+  });
+});
+
+describe('live nudge — the server day cap (A3, 2026-12-09)', () => {
+  it('a 429 holds for the rest of that UTC day and lifts at UTC midnight', () => {
+    const t = Date.parse('2026-12-08T16:54:04Z');
+    const day = utcDay(t);
+    expect(day).toBe('2026-12-08');
+    expect(nudgeCappedToday(day, Date.parse('2026-12-08T18:27:40Z'))).toBe(true);
+    expect(nudgeCappedToday(day, Date.parse('2026-12-08T23:59:59Z'))).toBe(true);
+    expect(nudgeCappedToday(day, Date.parse('2026-12-09T00:00:00Z'))).toBe(false);
+    expect(nudgeCappedToday(null, t)).toBe(false);
+    expect(nudgeCappedToday(undefined, t)).toBe(false);
+  });
+
+  it('app.jsx checks the cap before the budget and the call, and sets it only on a 429', () => {
+    const body = app.slice(app.indexOf('const requestSmartTutorNudge'), app.indexOf('// ─── LIVE AI TUTOR'));
+    const capAt = body.indexOf('nudgeCappedToday(nudgeCappedDayRef.current');
+    expect(capAt).toBeGreaterThan(0);
+    expect(capAt).toBeLessThan(body.indexOf('nudgeAllowed('));
+    expect(capAt).toBeLessThan(body.indexOf('fetch('));
+    expect(body).toMatch(/if \(response\.status === 429\) nudgeCappedDayRef\.current = utcDay\(Date\.now\(\)\);/);
+    expect((body.match(/nudgeCappedDayRef\.current = /g) || []).length).toBe(1);
+  });
+
+  it('the cap ref is a hook above the early returns', () => {
+    const decl = app.indexOf('const nudgeCappedDayRef = useRef(null);');
+    expect(decl).toBeGreaterThan(0);
+    expect(decl).toBeLessThan(app.indexOf('  if (showAuth) {'));
   });
 });
 

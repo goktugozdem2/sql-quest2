@@ -39,7 +39,7 @@ import vm from 'node:vm';
 import { loadQuestionBank, questionSlugs } from './question-slugs.mjs';
 import { formatSqlForDisplay } from '../src/utils/sql-format.js';
 import { SQL_PATTERNS } from '../src/data/sql-patterns.js';
-import { archetypeMemberCompanies, INTERVIEW_ARCHETYPES } from '../src/data/interview-archetypes.js';
+import { archetypeMemberCompanies, SIGNED_INTERVIEW_ARCHETYPES } from '../src/data/interview-archetypes.js';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 export const PAGE = path.join(ROOT, 'src/sql-exercises.html');
@@ -143,7 +143,7 @@ export const squash = s => String(s || '').replace(/\s+/g, '').replace(/;$/, '')
  * Why a challenge may NOT have its solution on the page — [] when it may.
  * The generator refuses to write on any reason; the test calls it too.
  */
-export function publishProblems(c, { tags, datasets, mockSolutions, sectorIds, archetypes = INTERVIEW_ARCHETYPES }) {
+export function publishProblems(c, { tags, datasets, mockSolutions, sectorIds, archetypes = SIGNED_INTERVIEW_ARCHETYPES }) {
   const problems = [];
   if (!c) return ['not in the bank'];
   if (c.difficulty !== 'Easy' && c.difficulty !== 'Medium') problems.push(`difficulty is ${c.difficulty} — only Easy and Medium solutions are published`);

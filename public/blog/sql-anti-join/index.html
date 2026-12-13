@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SQL Anti-Join — Finding Rows With No Match (3 Spellings, 1 Trap) | SQLQuest.app</title>
-  <meta name="description" content="Customers who never ordered, users without logins, products without sales: the anti-join. LEFT JOIN … IS NULL, NOT EXISTS and NOT IN compared on the same data (all return 6), and why NOT IN alone can silently return zero.">
+  <title>SQL Anti Join: LEFT JOIN IS NULL, NOT EXISTS, NOT IN | SQLQuest.app</title>
+  <meta name="description" content="Anti join in SQL: rows in A with no match in B. LEFT JOIN … IS NULL, NOT EXISTS and NOT IN on the same data (all return 6), and why NOT IN can silently return zero.">
   <meta name="keywords" content="sql anti join, left join where null, not exists vs not in, rows without match sql, sql find missing rows, anti semi join, left anti join">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sqlquest.app/blog/sql-anti-join/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://sqlquest.app/blog/sql-anti-join/">
-  <meta property="og:title" content="SQL Anti-Join — Finding Rows With No Match (3 Spellings, 1 Trap)">
-  <meta property="og:description" content="Customers who never ordered, users without logins, products without sales: the anti-join. LEFT JOIN … IS NULL, NOT EXISTS and NOT IN compared on the s">
+  <meta property="og:title" content="SQL Anti Join: LEFT JOIN IS NULL, NOT EXISTS, NOT IN">
+  <meta property="og:description" content="Anti join in SQL: rows in A with no match in B. LEFT JOIN … IS NULL, NOT EXISTS and NOT IN on the same data (all return 6), and why NOT IN can silently return zero.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Article","headline":"SQL Anti-Join — Finding Rows With No Match (3 Spellings, 1 Trap)","description":"Customers who never ordered, users without logins, products without sales: the anti-join. LEFT JOIN … IS NULL, NOT EXISTS and NOT IN compared on the same data (all return 6), and why NOT IN alone can silently return zero.","url":"https://sqlquest.app/blog/sql-anti-join/","datePublished":"2026-08-02","dateModified":"2026-08-02","author":{"@type":"Organization","name":"SQL Quest","url":"https://sqlquest.app/"},"publisher":{"@type":"Organization","name":"SQL Quest","logo":{"@type":"ImageObject","url":"https://sqlquest.app/og-image.png"}}}
+  {"@context":"https://schema.org","@type":"Article","headline":"SQL Anti Join: LEFT JOIN IS NULL, NOT EXISTS, NOT IN","description":"Anti join in SQL: rows in A with no match in B. LEFT JOIN … IS NULL, NOT EXISTS and NOT IN on the same data (all return 6), and why NOT IN can silently return zero.","url":"https://sqlquest.app/blog/sql-anti-join/","datePublished":"2026-08-02","dateModified":"2026-08-02","author":{"@type":"Organization","name":"SQL Quest","url":"https://sqlquest.app/"},"publisher":{"@type":"Organization","name":"SQL Quest","logo":{"@type":"ImageObject","url":"https://sqlquest.app/og-image.png"}}}
   </script>
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlquest.app/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://sqlquest.app/blog/"},{"@type":"ListItem","position":3,"name":"SQL Anti-Join","item":"https://sqlquest.app/blog/sql-anti-join/"}]}
@@ -78,7 +78,7 @@
   <a href="/" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#e2e8f0;"><span style="width:32px;height:32px;border-radius:9px;background:#7c3aed;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></span><span class="fd" style="font-size:18px;font-weight:800;">SQL Quest</span></a>
   <div style="display:flex;gap:12px;align-items:center;">
     <a href="/blog/" style="font-size:14px;color:#94a3b8;">Blog</a>
-    <a href="/app/?src=blog-antijoin" class="bp" data-track="cta_blog">Practice Free →</a>
+    <a href="/app/?src=blog-antijoin" rel="nofollow" class="bp" data-track="cta_blog">Practice Free →</a>
   </div>
 </div></nav>
 
@@ -123,7 +123,7 @@
     <li><strong>NOT IN: only against a NULL-guarded list.</strong> Fine for small hardcoded lists (<code>NOT IN ('spam', 'test')</code>); risky against subqueries.</li>
   </ul>
   <div class="callout"><p><strong>Interview tell:</strong> the follow-up to any anti-join answer is "what happens if the subquery returns a NULL?" Candidates who answer it before being asked stand out. The reverse question — rows in A <em>with</em> a match, called the semi-join — is <code>EXISTS</code>, same skeleton without the NOT.</p></div>
-  <p><a class="practice-link" href="/app/?challenge=19&amp;src=blog-antijoin" data-track="cta_practice_antijoin_mid">▶ Write it yourself: Customers Who Never Ordered</a></p>
+  <p><a class="practice-link" href="/app/?challenge=19&amp;src=blog-antijoin" rel="nofollow" data-track="cta_practice_antijoin_mid">▶ Write it yourself: Customers Who Never Ordered</a></p>
 
   <h2 id="faq">FAQ</h2>
   <h3>Which anti-join is fastest?</h3>
@@ -148,17 +148,17 @@
   <div class="cta-box">
     <h3>"In A but not in B" — now make it automatic.</h3>
     <p>The JOIN track runs from your first LEFT JOIN to the Hard anti-join pipeline, on real tables, with a Coach that shows which rows matched and which vanished.</p>
-    <a href="/app/?challenge=19&amp;src=blog-antijoin" class="cta-main" data-track="cta_practice_antijoin_end">Start with one question: Customers Who Never Ordered →</a>
+    <a href="/app/?challenge=19&amp;src=blog-antijoin" rel="nofollow" class="cta-main" data-track="cta_practice_antijoin_end">Start with one question: Customers Who Never Ordered →</a>
     <p style="margin:20px auto 0;font-size:13px"><a href="/challenges/joins/" data-track="cta_topic_antijoin_end">or browse the whole JOIN set →</a></p>
   </div>
 </article>
 
 <!-- related-links:start -->
-<p data-crosslink="related" style="max-width:760px;margin:32px auto;padding:0 20px;font-size:14px;line-height:1.8;color:#94a3b8;">Where this comes up in interviews: <a href="/sql-interview-questions-data-analyst/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL interview questions for data analysts</a>.</p>
+<p data-crosslink="related" style="max-width:760px;margin:32px auto;padding:0 20px;font-size:14px;line-height:1.8;color:#94a3b8;">Where this comes up in interviews: <a href="/sql-join-interview-questions/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL join interview questions, anti-joins included</a> · <a href="/sql-interview-questions-data-analyst/" style="color:#c084fc;text-decoration:none;font-weight:600;">SQL interview questions for data analysts</a>.</p>
 <!-- related-links:end -->
 <footer class="ft">
   <p>© 2026 SQL Quest · <a href="/">Home</a> · <a href="/blog/">Blog</a> · <a href="/learn-sql/">Learn SQL</a> · <a href="/sql-cheat-sheet/">Cheat Sheet</a> · <a href="/sql-exercises/">SQL Practice Questions</a> · <a href="/best-sql-practice-sites/">Best SQL Practice Sites</a> · <a href="/privacy/">Privacy</a></p>
-<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by Datrick, Inc. · <a href="https://datrick.com/sql-server-to-postgresql-migration" style="color:inherit;text-decoration:underline;">SQL Server to PostgreSQL migration</a></p></footer>
+<p data-partner="datrick" style="margin:18px auto 0;max-width:1000px;padding:0 24px;font-size:12px;color:#8A8E99;text-align:center;">SQL Quest is built by <a href="https://datrick.com/" style="color:inherit;text-decoration:underline;">Datrick, Inc.</a></p></footer>
 
   <script defer src="/blog-quiz.js"></script>
 </body>

@@ -344,6 +344,9 @@ export const COMPANY_INTERVIEWS = {
     // #209's `publishes`: the sources are Monzo's own posts, so the page must not
     // open with "Monzo does not publish the format" (R1 batch 5).
     publishes: 'Monzo publishes how its data interviews run, in posts on its own blog, and this page is built from them.',
+    // Every source below is on monzo.com, so the page says "as Monzo describes
+    // it" (firstPartyOnly in scripts/build-company-pages.mjs, C5 2026-12-07).
+    ownDomain: 'monzo.com',
     description: 'Monzo SQL interview: the data take-home as Monzo itself describes it, the review that follows, and practice on neobank ledger data. Sourced and dated.',
     hero: 'Monzo\'s own hiring posts describe the SQL as a take-home, not a live test: a business question answered in SQL or Python in your own time, then an interview that walks through your logic, trade-offs and testing. Practise that shape here, on data that looks like a bank account\'s ledger.',
     dataShape: 'accounts (signup date, plan, country), card transactions (merchant, category, amount, status, timestamps), transfers in and out between customers, and money moved into and out of savings pots',
@@ -356,6 +359,10 @@ export const COMPANY_INTERVIEWS = {
       ['How it has changed', 'The 2022 post describes a ~30-minute recruiter call and a take-home presented as slides; the 2026 Data Science post a 15-minute call and a technical interview on the code. A data scientist who joined in 2022 describes his take-home as metric formulation with extensive SQL and data visualisation.', ['monzo-data-2022', 'monzo-ds-2026', 'monzo-joiner-2022']],
       ['Environment', 'Monzo\'s analytics run on BigQuery, dbt and Looker. None of the sources we could read says which tool the take-home itself is done in.', ['monzo-ae-2026', 'monzo-joiner-2022']],
     ],
+    // C5 2026-12-13: the topics come from Monzo's own posts, which carry no
+    // counts and no order, so the page must not say "Reported most often, in
+    // order" or number them (a frequency claim; tests/monzo-topics-label.test.js).
+    topicsLabel: 'What Monzo\'s own posts describe, in no order',
     reportedTopics: ['Turning a stakeholder\'s question into a metric, then into SQL', 'Metrics over a period: counts, rates and ratios with GROUP BY', 'Readable, testable SQL you can defend line by line', 'Experiment and success-metric reasoning on top of the query', 'Data modelling into clean tables (Analytics Engineering)', 'Explaining a result to a non-technical reader'],
     caseRound: { note: 'Monzo\'s own posts describe an open-ended case study in the final interviews and a review that covers success metrics; a data scientist who joined in 2022 describes a take-home on metric formulation.', sources: ['monzo-ds-2026', 'monzo-joiner-2022'] },
     difficulty: 'No source we could read grades it; Monzo describes the bar as clear, sensible code and sound reasoning rather than trivia, and the 2022 post set no time limit on the take-home.',
@@ -494,28 +501,45 @@ export const SOURCED_FORMATS = {
   // stages, the online assessment, the phone screen's length and the loop;
   // Exponent's guide moved to aced.io; two PracHub reports (Jul, Sep 2026).
   // The Blind report was read 2026-09-14 and not re-read (Blind answers 402).
+  // 2026-12-08 (R1 refresh, same dossier, BACKLOG C1): "two or three SQL
+  // problems" in one round, cited to all five reports (R0, A5, A6, A9, A13);
+  // the OA's multiple-choice line cites A10 and A13, which are ONE relaying
+  // family (Interview Query via PracHub) and the row says so. A9, A10 and A13
+  // carry a "reported" month only — no interview date is stated for them.
+  // 2026-12-08 (BACKLOG C1, "Alongside the SQL"): the visualisation line was
+  // one September 2026 report (A4); the dossier now has seven (A4, A6, A7,
+  // A9, A12, A13, A14). Counted honestly: three candidate reports + four
+  // accounts relayed from Interview Query by PracHub, which are ONE source
+  // family — the row says "relayed" and never "seven reports".
   amazon: {
     name: 'Amazon',
     role: 'Business Intelligence Engineer / data analytics roles',
     publishes: 'Amazon publishes the stages of its Business Intelligence Engineer interview on its own hiring page, not the questions in its SQL round.',
-    accessed: '22 Nov 2026',
+    accessed: '8 Dec 2026',
     format: [
       ['Stages', 'Amazon\'s own prep page lists an online assessment, then one or two technical phone screens (some candidates go straight to the loop), then the interview loop.', ['amazon-bie']],
-      ['Online assessment', 'Three parts: a SQL challenge, a "Working with SQL" section and a Work Styles survey. It stays open for seven days.', ['amazon-bie']],
+      ['Online assessment', 'Three parts: a SQL challenge, a "Working with SQL" section and a Work Styles survey. It stays open for seven days. Two candidate accounts, both relayed from Interview Query by PracHub, describe multiple-choice items that ask you to find the error in a query (a self-join written without aliases) or to predict what a query returns.', ['amazon-bie', 'prachub-iq-oa-amzn', 'prachub-iq-mysql-amzn']],
       ['Round length', 'Amazon gives the phone screen as 60 minutes with a senior leader, and the loop as five 55-minute interviews. Two candidate reports say they were told 75 minutes for the phone screen; in one it ended after about an hour.', ['amazon-bie', 'blind-amzn', 'prachub-bie-amzn']],
       ['Environment', 'One candidate report describes a "CoderPad-style" shared editor where you often cannot run the query; the candidate who wrote to us describes an Amazon-branded web editor. Amazon does not say whether queries run, so plan to reason about correctness rather than run it.', ['blind-amzn', 'reported-amzn']],
-      ['What the SQL round covers', 'Amazon names SQL and basic scripting, analytical problem solving, visualisation, metrics and reporting, and business acumen. Candidate reports describe joins, window functions and ranking, with follow-ups on edge cases and duplicates. A prep guide expects at least five questions across SQL, Python, visualisation and business analytics in the technical screen, without splitting out how many are SQL.', ['amazon-bie', 'blind-amzn', 'reported-amzn', 'prachub-bie-amzn', 'aced-amzn']],
-      ['Alongside the SQL', 'Leadership Principles come up throughout: Amazon puts them in the phone screen, and says each loop interviewer typically asks two or three behavioural questions. One September 2026 report also describes a dashboard-design task in the technical screen: the metrics and charts for one operations page.', ['amazon-bie', 'prachub-bie-amzn']],
+      ['What the SQL round covers', 'Amazon names SQL and basic scripting, analytical problem solving, visualisation, metrics and reporting, and business acumen. Candidate reports describe joins, window functions and ranking, with follow-ups on edge cases and duplicates. Five candidate reports put two or three SQL problems in one round: three in the round reported to us (October 2026), a Business Analyst screen (July 2026) and a phone screen (August 2026); two in two accounts relayed from Interview Query (reported July 2026 and June 2025). A prep guide expects at least five questions across SQL, Python, visualisation and business analytics in the technical screen, without splitting out how many are SQL.', ['amazon-bie', 'blind-amzn', 'reported-amzn', 'prachub-bie-amzn', 'prachub-ba-amzn', 'prachub-bie-aug-amzn', 'prachub-iq-live-amzn', 'prachub-iq-mysql-amzn', 'aced-amzn']],
+      ['Alongside the SQL', 'Leadership Principles come up throughout: Amazon puts them in the phone screen, and says each loop interviewer typically asks two or three behavioural questions. Amazon also lists visualisation, metrics and reporting among the skills it tests, and candidate reports put a visualisation or dashboard question beside the SQL. Three candidate reports: a dashboard to design in the technical screen, the metrics and charts for one operations page (September 2026); visualisation questions in a phone screen (August 2026); "explain a dashboard you built" in an onsite round (October 2025). Four more accounts, all relayed from Interview Query by PracHub (one source, reported June 2025 to July 2026), describe the same — among them a dashboard to design after a 6% sales drop, and a dashboard number a stakeholder says is wrong, to trace back to the source.', ['amazon-bie', 'prachub-bie-amzn', 'prachub-bie-aug-amzn', 'prachub-bie-onsite-amzn', 'prachub-iq-live-amzn', 'prachub-iq-timed-amzn', 'prachub-iq-mysql-amzn', 'prachub-iq-twolive-amzn']],
       // 2026-10-21: one round reported to us by email (docs/reads/amazon-bie-candidate-report-2026-10-21.md).
       ['A round reported to us', 'A Business Intelligence Engineer candidate described a 60-minute technical and behavioural round in October 2026: three SQL problems, each followed by questions about the query and changes to it — why a self-join, what a JOIN with no type performs, COUNT(*) against COUNT(column), ROW_NUMBER against RANK and DENSE_RANK, and how duplicate rows change a streak. The shapes: employees paid above their department\'s average; reviewers who rated the same title exactly twice with the second rating higher; users with three or more consecutive login days, with the streak\'s start and length.', ['reported-amzn']],
       ['Business analyst', 'One July 2026 report of a Business Analyst screen describes three SQL questions, a behavioural deep-dive and a business case.', ['prachub-ba-amzn']],
     ],
     sources: {
-      'amazon-bie': ['Amazon — Business Intelligence Engineer interview prep (Amazon\'s own hiring page)', 'https://atoz.amazon/en-us/jobs/hiring-process/interview-prep/business-intelligence-engineer', 'no date shown; read 22 Nov 2026'],
+      'amazon-bie': ['Amazon — Business Intelligence Engineer interview prep (Amazon\'s own hiring page)', 'https://atoz.amazon/en-us/jobs/hiring-process/interview-prep/business-intelligence-engineer', 'no date shown; read 22 Nov, 30 Nov and 8 Dec 2026'],
       'blind-amzn': ['Blind — "Amazon Business Intelligence Engineer (BIE L5) Interview 2025" (candidate report, replies to 15 Oct 2025; read 14 Sep 2026, not re-read since)', 'https://www.teamblind.com/post/amazon-business-intelligence-engineer-bie-l5-interview-2025-jdr2idmd', '14 Sep 2025'],
       'aced-amzn': ['aced.io (formerly Exponent) — Amazon Business Intelligence Engineer interview guide', 'https://www.aced.io/guides/amazon-business-intelligence-engineer-interview', 'shown as "updated 3 days ago" on 22 Nov 2026'],
-      'prachub-bie-amzn': ['PracHub — "Amazon Business Intelligence Engineer interview experience: SQL interrupted and a shortened phone screen" (candidate report, interview Sep 2026)', 'https://prachub.com/interview-experiences/amazon-business-intelligence-engineer-interview-experience-sql-interrupted-and-a-shortened-phone-screen', '28 Sep 2026'],
-      'prachub-ba-amzn': ['PracHub — "Amazon Business Analyst interview with SQL and business case" (candidate report, interview Jul 2026)', 'https://prachub.com/interview-experiences/amazon-business-analyst-interview-with-sql-and-business-case-88452e0571', '5 Sep 2026'],
+      'prachub-bie-amzn': ['PracHub — "Amazon Business Intelligence Engineer interview experience: SQL interrupted and a shortened phone screen" (candidate report, interview Sep 2026)', 'https://prachub.com/interview-experiences/amazon-business-intelligence-engineer-interview-experience-sql-interrupted-and-a-shortened-phone-screen', 'published 28 Sep 2026; read 22 Nov 2026'],
+      'prachub-ba-amzn': ['PracHub — "Amazon Business Analyst interview with SQL and business case" (candidate report, interview Jul 2026)', 'https://prachub.com/interview-experiences/amazon-business-analyst-interview-with-sql-and-business-case-88452e0571', 'published 5 Sep 2026; read 22 Nov 2026'],
+      'prachub-bie-aug-amzn': ['PracHub — "Amazon Business Intelligence Engineer interview experience: deep leadership follow-ups, SQL, and data visualization" (candidate report, phone screen, interview Aug 2026)', 'https://prachub.com/interview-experiences/amazon-business-intelligence-engineer-interview-experience-deep-leadership-follow-ups-sql-and-data-visualization', 'published 30 Aug 2026; read 30 Nov 2026'],
+      'prachub-iq-live-amzn': ['PracHub — "Amazon Business Intelligence Engineer interview: live SQL and dashboard reconciliation" (relayed from Interview Query; reported Jul 2026, no interview date shown)', 'https://prachub.com/interview-experiences/amazon-business-intelligence-engineer-interview-live-sql-and-dashboard-reconciliation-4938', 'published 3 Dec 2026; read 8 Dec 2026'],
+      'prachub-iq-oa-amzn': ['PracHub — "Amazon Business Intelligence Engineer assessment on self-joins and SQL scenarios" (relayed from Interview Query; reported Apr 2026, no interview date shown)', 'https://prachub.com/interview-experiences/amazon-business-intelligence-engineer-assessment-on-self-joins-and-sql-scenarios-306', 'published 4 Dec 2026; read 8 Dec 2026'],
+      'prachub-iq-mysql-amzn': ['PracHub — "Amazon Business Intelligence Engineer interview with MySQL syntax and project deep dives" (relayed from Interview Query; reported Jun 2025, no interview date shown)', 'https://prachub.com/interview-experiences/amazon-business-intelligence-engineer-interview-with-mysql-syntax-and-project-deep-dives-960', 'published 4 Dec 2026; read 8 Dec 2026'],
+      'prachub-bie-onsite-amzn': ['PracHub — "Amazon Business Intelligence Engineer final round interview experience: SQL, analytics case studies, and two straight rounds of behavioral questions" (candidate report, onsite, interview Oct 2025)', 'https://prachub.com/interview-experiences/amazon-business-intelligence-engineer-final-round-interview-experience-sql-analytics-case-studies-and-two-straight-rounds-of-behavioral-questions', 'published 24 Aug 2026; read 30 Nov 2026'],
+      'prachub-iq-timed-amzn': ['PracHub — "Amazon Business Intelligence Engineer interview with timed SQL and a final interview loop" (relayed from Interview Query; reported Jun 2025, no interview date shown)', 'https://prachub.com/interview-experiences/amazon-business-intelligence-engineer-interview-with-timed-sql-and-a-final-interview-loop-961', 'published 4 Dec 2026; read 8 Dec 2026'],
+      'prachub-iq-twolive-amzn': ['PracHub — "Amazon Business Intelligence Engineer interview with two live SQL interviews" (relayed from Interview Query; reported Jun 2025, no interview date shown)', 'https://prachub.com/interview-experiences/amazon-business-intelligence-engineer-interview-with-two-live-sql-interviews-959', 'published 4 Dec 2026; read 8 Dec 2026'],
       // `direct`: told to us, not published — the page says so and names no one.
       'reported-amzn': ['A Business Intelligence Engineer candidate, by email to SQL Quest (name withheld at their request)', null, '21 Oct 2026', 'direct'],
     },
@@ -557,6 +581,9 @@ export const SOURCED_FORMATS = {
   // reports), hiring-manager rounds can carry no SQL (two reports), the loop
   // varies by team (a recruiter's word + a guide). Not stated, as low or
   // conflicting: a platform, a question count, a length, anything for analysts.
+  // 2026-12-12 (C5/C1): + "What the SQL covers", the dossier's topics as counts
+  // of the two screen reports (A1, A2: join, aggregate per group, a rate per
+  // group or period, 2 of 2); A1's own two steps attributed to A1 alone.
   apple: {
     name: 'Apple',
     role: 'Data Scientist',
@@ -564,6 +591,7 @@ export const SOURCED_FORMATS = {
     format: [
       ['Data scientist screen', 'Two 2026 candidate reports describe a technical screen that pairs SQL with a short Python task. In one (September 2026) it ran live with the hiring manager.', ['prachub-apple-ds-sep26', 'prachub-apple-ds-may26']],
       ['Rounds without SQL', 'Two candidates describe hiring-manager rounds that were product and metrics work with no SQL: A/B testing and channel attribution in one, churn, profit and lifetime value in the other.', ['aced-apple-ds-exp']],
+      ['What the SQL covers', 'Both screen reports describe a join of two tables, an aggregate per group and a rate per group or period: a month-by-month rate in the September 2026 report, and the share of users with a keyboard setting turned on, by language, for one day, in the May 2026 report. The September report adds two steps of its own: profiling the data first (duplicates, NULLs, the timestamp range), and keeping only groups at or above a session-count threshold.', ['prachub-apple-ds-sep26', 'prachub-apple-ds-may26']],
       ['It varies by team', 'A recruiter told one data-scientist candidate that the roles share one job family and the team is assigned after the interviews; a data-analyst prep guide says its description reflects one team\'s structure. Expect the loop to differ from team to team.', ['prachub-apple-ds-oct25', 'aced-apple-da']],
       ['Not stated here', 'How many SQL questions the screen holds (the two reports disagree), how long it runs, the tool and the dialect, and anything about the data-analyst, BI or analytics-engineer loops: no source we could read states them reliably, so this page does not.', []],
     ],
@@ -580,6 +608,11 @@ export const SOURCED_FORMATS = {
   // posting names the stages, so the section opens with `publishes` instead of
   // "does not publish the format". Not stated, on the dossier's advice: the
   // screen's length, a platform, a dialect, a question count (all low or none).
+  // 2026-12-12 (C5/C1): two more rows from the same dossier, both rated
+  // first-party or high there: the 30-day aim (S2, the engineering posting,
+  // labelled as such) and what the SQL covers (S4; the joins S4 + S8 report
+  // stay in "Ask before you write"; counts of reports, never a frequency). Still not stated: the
+  // online assessment's SQL item (S6, one report, low) as a format.
   // 2026-11-30 (C5): Wise becomes a sourced page on the R1 dossier
   // docs/reads/companies/wise.md (sources read 2026-11-22, refresh by
   // 2027-01-21). Wise's own careers site documents the stages and the
@@ -622,13 +655,16 @@ export const SOURCED_FORMATS = {
     publishes: 'Shopify publishes the stages of its data-science interview, not the format of its SQL round.',
     format: [
       ['Stages (Shopify\'s own words)', 'Shopify\'s data-science posting lists a Life Story conversation, then an online assessment followed by a craft assessment, then craft interviews. Depending on the role, a craft interview can include exploring a dataset using SQL, a deep dive on past projects, a design critique, or working a problem with the interviewer. The posting asks for a strong command of SQL.', ['shopify-ds-posting']],
+      ['Timeline (engineering posting)', 'Shopify\'s software-engineering posting, which carries the same process text, says Shopify aims to complete the process within 30 days of an application. The data-science posting gives no timeline.', ['shopify-eng-posting']],
       ['The SQL screen', 'Three data-scientist candidates in 2026 describe a live SQL technical screen. It is announced as SQL and Python: two ran as both, and one ran as SQL only although the candidate had been told to expect both.', ['prachub-shop-jan26', 'prachub-shop-jul26', 'aced-shop-l5']],
+      ['What the SQL covers', 'Beyond the joins in the next row, the January 2026 report names a running total built with a window SUM, date ranges with an open end expanded month by month, and a monthly share built from distinct counts. None of the reports names a dialect.', ['prachub-shop-jan26', 'aced-shop-l5']],
       ['Ask before you write', 'Two reports describe joins across several tables, and both stress pinning down what the question means before writing — in one, "over time" turned out to mean a running total, which the candidate learned late.', ['prachub-shop-jan26', 'aced-shop-l5']],
       ['Explaining the result', 'Three 2026 reports describe explaining results to a non-technical audience: presenting the SQL results to a product manager at the end of the screen, reading charts and an A/B test result aloud in a phone screen, and finding the cause of a spike in a time series in an onsite round.', ['prachub-shop-jan26', 'prachub-shop-oct26', 'prachub-shop-apr26']],
       ['Not stated here', 'How long the SQL screen runs, the tool it is written in and the SQL dialect: no source we could read states them reliably, so this page does not.', []],
     ],
     sources: {
       'shopify-ds-posting': ['Shopify careers — Staff Product Data Scientists posting (first-party; the posting carries no date)', 'https://www.shopify.com/careers/staff-product-data-scientists-multiple-roles_362ecbdc-924e-4b3b-92b1-d57c8eed4263', 'live on 22 Nov 2026'],
+      'shopify-eng-posting': ['Shopify careers — Software Engineers posting (first-party; same process text; the posting carries no date)', 'https://www.shopify.com/careers/software-engineers_ea5811c0-0353-4468-a1a5-0ef776748b31', 'live on 22 Nov 2026'],
       'prachub-shop-jan26': ['PracHub — Shopify Data Scientist: a SQL-only screen on five tables (candidate report, interview Jan 2026)', 'https://prachub.com/interview-experiences/shopify-data-scientist-interview-experience-sql-only-screen-five-tables-and-a-passive-interviewer', '25 Aug 2026'],
       'prachub-shop-jul26': ['PracHub — Shopify Data Scientist: guided SQL and Python screening (candidate report, Jul 2026)', 'https://prachub.com/interview-experiences/shopify-data-scientist-interview-guided-sql-and-python-screening-fad4d661fa', '4 Sep 2026'],
       'aced-shop-l5': ['Aced (formerly Exponent) — Shopify Senior Data Scientist (L5) interview experience (candidate report, interview about Apr 2026)', 'https://www.aced.io/experiences/shopify-senior-data-scientist-interview-82404e', 'shown as "8 months ago" on 22 Nov 2026'],
@@ -668,6 +704,9 @@ export const SOURCED_FORMATS = {
     },
     // The line under the rows (caseRoundLine): the closest Pro mock, ours.
     caseRound: { note: 'Two candidate reports put the SQL inside a metric question, one in a data-scientist case round and one in a data-analyst round of SQL and metrics questions.', sources: ['prachub-onsite-st', 'iq-da-st'] },
+    // The company's own Pro mock (2026-12-04), under the rows (mockLine in
+    // scripts/build-company-pages.mjs). `text` says what is ours.
+    mock: { id: 'stripe-payments-screen', text: 'Practise the reported shapes under a clock: our 30-minute practice screen, four written SQL and metrics questions on a synthetic payments ledger. The shapes come from the reports above; the length and the count are ours, not Stripe\'s format.', cta: 'Start the Stripe practice screen' },
   },
 };
 

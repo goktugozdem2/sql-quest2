@@ -8,20 +8,25 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-04, scheduled run)
+### Today (G0, 2026-12-13, scheduled run). Day 33.
 
-**2 payers / 30 d:** the Stripe-set trial converted to $29 monthly on 12-02
-(E1). The 12-10 call stands: missed, best case 2 plus any first purchase in
-6 days. An India-priced, interview-target clicker with 40 solves went to the
-trial path on 12-02, because `indiaPayNow` is still off, and left Stripe.
+**A customer told "cancelled" on 12-07 was charged $29 on 12-11.** Refund
+and cancel are the founder's, today.
+
+Both 12-12 trials were cancelled by the people themselves, with 0 charges.
+One of them was engaged (48 solves). The trial emails are live. The
+one-click cancel is not: the Stripe key lacks a permission.
+
+The honest count of people who chose to pay this month is 3.
 
 | | Value | As of | Source |
 |---|---|---|---|
-| Payers / 30 d | **2** (11-21 annual; 12-02 monthly after trial) | 2026-12-03 | E1 |
-| $29 renewal | next retry 12-05 13:38 UTC | 2026-12-03 | E1 |
-| India clicks on the trial path since #499 | 1 (12-02, left after ~10 min) | 2026-12-03 | E1 |
-| Days left | **66** (day 24 of 90) | | |
-| Next checkpoint | **2026-12-10: 4**: missed, best case 2 | | objectives.md |
+| Payers / 30 d | **4** (3 kept + 1 at risk) | 2026-12-10 | B2 day-30 #673 |
+| Six-solvers / 30 d | **90 of 283** | 2026-12-10 | B2 day-30 #673 |
+| Active paying subscribers | 7 (one charged after asking to cancel) | 2026-12-10 / 12-12 | B2, E1 |
+| Trials in flight | 1: monthly to 12-17 20:54 (inactive since 12-11) | 2026-12-12 | E1 |
+| Days left | **57** (day 33 of 90) | | |
+| Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
 
@@ -184,6 +189,36 @@ a read date. G0 closes a bet only on its read.
 - **2026-12-04.** The Stripe trial converted, the first after-trial
   conversion since the 11-21 annual. `indiaPayNow` is the one money action
   left before 12-10, and its cost is now a named person, not a rate.
+- **2026-12-05.** B2 wrote the O2 row from webhook rows (#535). The first
+  move on the short factor: six-solvers 64 → 81. One read, not a trend.
+- **2026-12-06.** A returning India payer bought again on 12-04, after
+  "hired". With the 12-10 trial charge, the checkpoint is reachable on
+  paper. The founder-row backlog is the blocker: 3 rows, 2 to 4 days old.
+- **2026-12-07.** One payer lost (the $29 renewal, cancel asked), two
+  trials gained (both end 12-12). `indiaPayNow` is closed out of the daily
+  plan by the stop rule after five days not done.
+- **2026-12-08.** D2 counted the 12-04 India payer: 3 payers / 30 d. 12-10
+  is one charge away. The short factor is still six-solvers (86 vs ~290);
+  D2 asks for half the builder tokens on first-session activation.
+- **2026-12-09.** Quiet money days, and E1 has been silent for three days.
+  The founder's Stripe cancellation has under 32 hours left. Activation is
+  now on a calendar (12-11, 12-18). That is the first time the short factor
+  has dated work against it.
+- **2026-12-10.** Day 30. Two quiet money days in a row. The assistant
+  door is growing, and it carries a stale price from a founder-owned post.
+  E1's silence is now the orchestrator's problem, not a G0 row.
+- **2026-12-11.** The checkpoint's fourth payer is a person who tried to
+  cancel and could not. A target met that way is a refund risk, not
+  progress. The cancel and trial-email fixes landed the same evening. They
+  only help once deployed, and the next two trials charge today.
+- **2026-12-12.** Day 30 read: 4 raw, 3 kept, the reset rule silent. Two of
+  the trials converting this week belong to people who never came back after
+  day 1. That is money we may have to give back, and the first lever this
+  week is honesty with those two, not acquisition.
+- **2026-12-13.** Trust before growth: one customer charged after a
+  confirmed cancel, one unused $99 annual. Both are founder fixes in
+  Stripe. The engaged trial that cancelled is the first case worth an
+  answer on why trials do not convert.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -205,6 +240,15 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-02 | 1 (from 12-02) | 64 (11-22) | money: two charges inside 12-10; the call is tomorrow | 3 | 2 shipped ($29 note, flag ON), 1 not done (founder), 1 due 12-03 | `2026-12-03.md` |
 | 2026-12-03 | 1 | 64 (11-22) | the call: 12-10 missed (best case 2); reset read on 12-10 | 3 | 1 shipped (the call), 1 not written (B2), 1 not done (founder) | `2026-12-04.md` |
 | 2026-12-04 | 2 | 64 (11-22) | money: `indiaPayNow` still off (one India click lost to the trial path) | 3 | 1 half (trial read), 1 not done (founder), 1 due 12-10 | `2026-12-05.md` |
+| 2026-12-05 | 2 | 81 (12-03) | money: the 12-10 trial charge; `indiaPayNow` still off | 3 | 1 not done (founder), 2 due | `2026-12-06.md` |
+| 2026-12-06 | 2 (+1 uncounted) | 81 (12-03) | money: the 12-10 charge, the India go + secret | 4 | 0 of 2 founder rows | `2026-12-07.md` |
+| 2026-12-07 | 2 (+1 uncounted) | 81 (12-03) | money: the 12-10 charge; the Stripe cancellation before 12-11 | 3 | 2 of 3 (note sent, retry read) | `2026-12-08.md` |
+| 2026-12-08 | 3 | 86 (12-06) | volume: half the builder tokens on activation (D2 opt 1); money: the 12-10 charge | 4 | unreadable (no E1 run since 12-06) | `2026-12-09.md` |
+| 2026-12-09 | 3 | 86 (12-06) | money: the 12-10 charge; volume: firstRunBannerRun 12-11 | 3 | 1 of 2 readable done (activation row) | `2026-12-10.md` |
+| 2026-12-10 | 3 | 86 (12-06) | money: the 14:32 charge; L2: the $19 dev.to line | 4 | 0 of 2 readable (E1 silent, cancel unreadable) | `2026-12-11.md` |
+| 2026-12-11 | 3 kept + 1 at risk | 86 (12-06) | money: refund offer, deploy before the 12-12 charges | 4 | 0 of 4 (B2 row missing; 3 unreadable) | `2026-12-12.md` |
+| 2026-12-12 | 4 (3 kept + 1 at risk) | 90 (12-10) | money: refund offers to two inactive annuals; deploys | 5 | 1 of 4 (B2 row done) | `2026-12-13.md` |
+| 2026-12-13 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: refund the charged cancel; Stripe key permission | 6 | 2.5 of 4 (Snowflake read, webhook live, 12-12 annual moot) | `2026-12-14.md` |
 
 ## Weekly
 

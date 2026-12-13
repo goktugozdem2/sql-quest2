@@ -46,7 +46,7 @@ describe('the company banner button', () => {
   // question the company page's hero names (companyFirstQuestion, which the
   // page generator calls with the flag) — and carries on past them after.
   it('starts in the set\'s first three under the flag, then carries on into the set', () => {
-    expect(fn).toContain("const firstThree = ftbFlag('companySetGate') ? companySetFreeIds(scoped) : null;");
+    expect(fn).toContain("const firstThree = ftbFlag('companySetGate') ? companySetFreeIds(scoped, companyFilter) : null;");
     expect(fn).toContain('pickNextChallenge(scoped, c => firstThree.has(c.id) && opens(c))');
     expect(fn).toContain('|| pickNextChallenge(scoped, opens)');
     expect(fn).toContain('authored: companyHasAuthoredSet(companyFilter)');
