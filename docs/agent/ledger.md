@@ -8860,3 +8860,56 @@ that needs its own path — the current rule is written down in the handler.
   y 708, above the fold; at 375×812 it starts at y 891, below it — this
   page's hero (logo tile, three-line H1, a three-line button) is taller than
   the other money pages'. The hero is outside this change.
+
+### the Monzo topic list stops reading as a ranking (C5)
+
+- **Claimed** 2026-12-13 · **Shipped** on merge (static page; one data field,
+  `topicsLabel`; no flag, no app change) · **Read** 2027-01-10 (28 d) and
+  2027-02-07 (56 d).
+- **Change** `/monzo-sql-interview/`'s "What Monzo SQL questions test" box was
+  headed "Reported most often, in order" and numbered its six topics 1–6, and
+  the FAQ "What SQL topics come up in Monzo interviews?" opened with "Reported
+  most often". Monzo's four sources are its own blog posts, which give no
+  counts and no order, so both were a frequency claim the sourcing rule
+  forbids. The entry now carries `topicsLabel` ("What Monzo's own posts
+  describe, in no order"): the generator drops the rank numbers and the FAQ
+  answer (JSON-LD and visible, kept equal by the generator) opens with the
+  label. The six topics and every sourced row are unchanged.
+- **Why this one:** pick order. (1) `customer-voice-2026-12-06.md` holds no
+  open company-page request. (2) `competitors-2026-12-07.md` routes no open
+  item to C5 (S16 on Monzo is a C1 index check; S10 is C3's links). (3)
+  `company-pages-off-page-one-2026-12-13.md` covers Stripe, Capital One and
+  Shopify, all changed or held; `seo-landscape-2026-12-13.md` names no
+  Monzo or Amazon change. Snowflake (12-12), Revolut (12-13) and Capital One
+  (12-11/12) changed in the last 3 days; open PR #688 rewrites Amazon's hero
+  and first-question block, so Amazon waits. Monzo is the money page with no
+  change since 12-10 that #688 leaves alone, and the frequency label is a
+  rule break on it today.
+- **Not shipped, and why:** an Analytics Engineering stages row (recruiter
+  call → initial call → one-week take-home → case study → behavioural, per
+  `competitors-2026-12-07.md` §6). A format row needs the post fetched on the
+  day, and this cloud run's network refused monzo.com (proxy 403,
+  2026-12-13). Queued for the next run that can reach it, with the
+  "Accessed" date moved to that day.
+- **Metric** `gsc_page_clicks` on `https://sqlquest.app/monzo-sql-interview/`
+  (readable today from `gsc_daily`). Second read: `content_funnel`, page
+  `monzo-sql-interview`, `trial_or_purchase` per 1,000 `landing_people` at
+  28 and 56 days (laptop mail; no per-page number is written here).
+- **Baseline** the page's 28 days to 2026-12-13 in `gsc_daily` (clicks,
+  impressions, position), read by the laptop; this cloud run has no
+  production data.
+- **Target** honesty, not growth: clicks and average position not worse than
+  baseline beyond noise at 28 d (clicks ≥ 0.7× baseline, position within 1.5),
+  and `trial_or_purchase` per 1,000 landers not below baseline at 56 d.
+- **Falsification, written now:** clicks below 0.7× baseline with position
+  down more than 1.5 at ≥ 100 impressions → the FAQ answer's new opening hurt
+  the snippet; shorten the label to "From Monzo's own posts". Under 100
+  impressions at 28 d → noise, read at 56 d.
+- **Confound, stated:** the open → first-run A/Bs, the free-quota holdout and
+  the tournament meet the same people; split by arms. The window holds the
+  year-end weeks.
+- **Guard** `tests/monzo-topics-label.test.js`: the entry carries the label;
+  src and public carry no "most often", head the list with the label with no
+  rank numbers, and open the FAQ JSON-LD answer with it. Break caught: the
+  `topicsLabel` line removed and the company pages rebuilt → 4 tests failed
+  by name (the entry, and src's "most often", list heading and FAQ answer).
