@@ -688,6 +688,16 @@ window.FEATURE_FLAGS = {
     // coach_debug_door; ledger "the Coach's Debug door".
     coachDebugDoor: true,
 
+    // The 1:1 session door (founder, 2026-12-13, dark): one neutral card at
+    // three moments (stuck on a challenge after the stuck ask, a mock not
+    // passed, the Coach at 5+ solves) saying a live session with the founder
+    // exists. No price, no checkout, no gate; a click opens the booking page
+    // when one is set, else the feedback box on the hidden `tutoring` topic.
+    // src/utils/tutoring-door.js; events tutoring_door_shown / _clicked /
+    // _dismissed; metric `tutoring_door`; ledger "the 1:1 session door".
+    // Flag-queue row 33: founder's go (it offers his hours).
+    tutoringDoor: false,
+
     // Run is not Submit (2026-11-23, src/utils/run-submit-nudge.js): an A/B
     // by aid (run_submit_nudge_v1, murmur-finalised hash). A person with ZERO
     // solves whose Run returns rows on an unsolved challenge is assigned once

@@ -384,6 +384,8 @@ const TRANSLATIONS = {
       // from the review card's "send a private note instead" path, so the
       // existing four-chip widget is visually unchanged for everyone else.
       placeholderReview: 'What worked, what did not, what would you tell someone considering it?',
+      // The 1:1 session door's request (hidden `tutoring` topic).
+      placeholderTutoring: 'What would you like to work on in a 1:1 session, and is there an interview date? Leave an email so I can reply.',
       emailPlaceholder: 'Email (optional — only so we can reply)',
       // Quote consent. A DISTINCT checkbox, default off, because sending
       // feedback is not consent to be quoted. Nothing is offered in return
@@ -1621,6 +1623,7 @@ const TRANSLATIONS = {
       placeholderIdea: 'Ne eklerdin ve bu sana ne kazandırırdı?',
       placeholderOther: 'Aklında ne var?',
       placeholderReview: 'Ne işe yaradı, ne yaramadı, kullanmayı düşünen birine ne söylerdin?',
+      placeholderTutoring: 'Birebir seansta ne üzerinde çalışmak istersin, mülakat tarihin var mı? Cevap yazabilmem için e-posta bırak.',
       emailPlaceholder: 'E-posta (isteğe bağlı — sadece cevap yazabilelim diye)',
       quoteConsent: 'Bunu sitede alıntılayabilirsin',
       quoteConsentHelp: 'Varsayılan olarak kapalı. İşaretlesen de işaretlemesen de hesabında hiçbir şey değişmez.',
