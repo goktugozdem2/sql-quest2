@@ -8931,3 +8931,50 @@ that needs its own path — the current rule is written down in the handler.
   rank numbers, and open the FAQ JSON-LD answer with it. Break caught: the
   `topicsLabel` line removed and the company pages rebuilt → 4 tests failed
   by name (the entry, and src's "most often", list heading and FAQ answer).
+
+### the 1:1 session door (`tutoringDoor`) — **OPEN** (dark)
+
+- **Claimed** 2026-12-13 · **Shipped** dark (`tutoringDoor: false`); flips on
+  its own PR on the founder's go (flag-queue row 33: the door offers his
+  hours) · **Read** flip + 28 days.
+- **Change** One neutral card, "Ask for a session", at three moments: on a
+  challenge after the third wrong submit once the stuck ask is answered or
+  dismissed (never two asks stacked); on the results of a mock that was not
+  passed (never the free preview's cut-off); on the Coach of a person with
+  five or more solves, under the Debug door. It says a live 1:1 session with
+  the person who builds SQL Quest exists. No price, no checkout, no gate, no
+  accent. A click opens the founder's booking page when
+  `TUTORING_BOOKING_URL` holds an https URL, and otherwise the feedback box
+  on the hidden `tutoring` topic, so the request lands in `feedback`.
+  "Not now" hides all three surfaces for 30 days. Hidden for a hired person
+  and while a timed mock runs. src/utils/tutoring-door.js.
+- **Why** docs/reads: none yet; the evidence is the founder's own mail,
+  read 2026-12-13 (office-hours design "SQL Quest Coached"): the two
+  subscribers who use the product most got a plan, a critique and a live
+  mock from him by hand; one named a price for a live mock; two asked for
+  practice that behaves like an interviewer. Two people is the whole
+  evidence, which is why this is a door that measures asking and not a
+  booking system.
+- **Metric** `tutoring_door` (`docs/agent/metrics.md`, defined in this PR):
+  people shown → clicked → left a request (a `feedback` row with topic
+  `tutoring`, or a click with `hasLink = true`), by surface.
+- **Baseline** 0: the door did not exist. Context: in the 30 days to
+  2026-12-13, 109 people solved five or more challenges and 47 started a
+  mock.
+- **Target** In 28 days from the flip: at least 150 people shown, at least
+  8 clicked, at least 3 requests with a way to reply.
+- **Falsification, written now:** fewer than 3 clicks at 150 or more people
+  shown → nobody asks at these moments; the door goes off and no booking
+  system is built into the app. Under 150 shown at 28 days → UNREADABLE,
+  read again at 56.
+- **Guardrail** `hint_to_solve` on challenges where the stuck surface showed
+  must not fall against the 28 days before (the card sits under a wrong
+  verdict); dismissals above half of people shown at 14 days → the stuck
+  surface goes first.
+- **Confound, stated:** the free-quota holdout, the open → first-run A/Bs
+  and the tournament meet the same people; the door is not randomised, so
+  this is a count of asks, not an effect on solving or paying.
+- **Guard** `tests/tutoring-door.test.js` (24). Breaks caught: the
+  stuck-ask condition removed from the helper → "never stacks on the
+  unanswered stuck ask" failed; `doorOn !== true` loosened to a truthy read →
+  "hides every surface while off, and for a non-boolean truthy value" failed.
