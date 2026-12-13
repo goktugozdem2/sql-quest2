@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>Find customers whose ordering pattern shows <strong>engagement streaks</strong> — runs of <strong>3 or more orders</strong> where every consecutive pair is <strong>at most 7 days apart</strong>. Order by streak_length descending, then customer_id. This is the gaps-and-islands pattern that powers session-style metrics at every e-commerce shop: when does a customer 'go hot' for a stretch?</p>
 <p>For each qualifying streak, show <strong>customer_id</strong>, <strong>streak_start</strong> (first order_date in the run), <strong>streak_end</strong> (last order_date), and <strong>streak_length</strong> (count of orders in the streak).</p>
 <p>The pattern (this is the interview answer): use LAG to get the previous order date per customer, flag a new streak whenever the gap exceeds 7 days, then SUM the flag as a running total — that running total IS the streak id. Group by (customer_id, streak_id) and HAVING COUNT &gt;= 3.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=68&amp;src=question-engagement-streaks-3-orders-7-day-gaps" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=68&amp;src=question-engagement-streaks-3-orders-7-day-gaps" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect".</p>
 
   <h2 class="fd">Schema</h2>

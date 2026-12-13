@@ -43,7 +43,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="meta"><span class="tag medium">Medium</span><span class="tag">Free</span><span class="tag">Querying Basics</span><span class="tag">Conditional Logic</span><span class="tag">Joins</span><span class="tag">Aggregation &amp; Grouping</span></div>
   <div class="prob"><p><strong>Pivot the ledger into spend segments.</strong> A dataset question on a card screen often wants one row per category with the transaction mix across amount buckets as COLUMNS — that is conditional aggregation: <code>SUM(CASE WHEN ... THEN 1 ELSE 0 END)</code> once per bucket. Buckets: <strong>small</strong> below 25, <strong>mid</strong> from 25 up to but not including 100, <strong>large</strong> 100 and above.</p>
 <p>Return <strong>category</strong>, <strong>small_txns</strong>, <strong>mid_txns</strong>, <strong>large_txns</strong>, and <strong>total_txns</strong> (COUNT of all transactions in the category). Order by total_txns descending, then category ascending.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=281&amp;src=question-ticket-size-mix-by-category" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=281&amp;src=question-ticket-size-mix-by-category" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>

@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Default Age for Missing Records (COALESCE) | SQLQuest.app</title>
-  <meta name="description" content="The passenger registry has missing age values for several rows. An easy NULL handling question: write the query in the browser, graded on the result.">
+  <meta name="description" content="The passenger registry has missing age values for several rows. An easy NULL handling question with a worked solution: try it in the browser first.">
   <meta name="robots" content="index, follow">
   <meta name="bingbot" content="noindex, follow">
   <link rel="canonical" href="https://sqlquest.app/questions/default-age-for-missing-records-coalesce/">
@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://sqlquest.app/questions/default-age-for-missing-records-coalesce/">
   <meta property="og:site_name" content="SQLQuest.app">
   <meta property="og:title" content="Default Age for Missing Records (COALESCE) | SQLQuest.app">
-  <meta property="og:description" content="The passenger registry has missing age values for several rows. An easy NULL handling question: write the query in the browser, graded on the result.">
+  <meta property="og:description" content="The passenger registry has missing age values for several rows. An easy NULL handling question with a worked solution: try it in the browser first.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script defer src="/_vercel/insights/script.js"></script>
@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>The passenger registry has <strong>missing age values</strong> for several rows. A demographics dashboard wants every row to display <strong>either the real age or 0</strong> instead of NULL — so the chart bins don't crash on missing values.</p>
 <p>Show <strong>passenger_id</strong>, <strong>name</strong>, <strong>age</strong> (the raw value, NULL allowed), and <strong>reported_age</strong> (<code>COALESCE(age, 0)</code>). Order by passenger_id. Limit to 15 rows.</p>
 <p><strong>COALESCE</strong> returns the first non-NULL argument from its list. It's the portable, ANSI-standard way to provide a default for NULL. SQLite also accepts <code>IFNULL(age, 0)</code> and MySQL has <code>IFNULL</code>, but COALESCE works everywhere.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=137&amp;src=question-default-age-for-missing-records-coalesce" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=137&amp;src=question-default-age-for-missing-records-coalesce" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -52,7 +52,21 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <p style="font-size:14px;color:#94a3b8;"><strong style="color:#e2e8f0;">Expected output:</strong> reported_age = 0</p>
 
   <h2 class="fd">Hint</h2>
-  <div class="box" style="font-size:15px;color:#cbd5e1;">The hint for this one spells out most of the query, so it stays in the editor. Reach for <code>SELECT</code>, <code>NULL Handling</code>, <code>COALESCE</code>, and open the hint there if you stall.</div>
+  <div class="box" style="font-size:15px;color:#cbd5e1;">SELECT passenger_id, name, age, COALESCE(age, 0) AS reported_age FROM passengers ORDER BY passenger_id LIMIT 15. COALESCE checks arguments left to right and returns the first one that isn't NULL.</div>
+
+  <h2 class="fd">Solution</h2>
+  <details class="box" data-solution="true">
+    <summary style="cursor:pointer;font-size:15px;font-weight:700;color:#e2e8f0;" data-track="question_solution_opened">Show the reference solution</summary>
+    <pre style="overflow-x:auto;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre;"><code style="color:inherit;font-size:inherit;">SELECT
+  passenger_id,
+  name,
+  age,
+  COALESCE(age, 0) AS reported_age
+FROM passengers
+ORDER BY passenger_id
+LIMIT 15;</code></pre>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=137&amp;src=question-default-age-for-missing-records-coalesce" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+  </details>
 
   <h2 class="fd">Concepts</h2>
   <p style="font-size:15px;color:#94a3b8;"><code>SELECT</code> <code>NULL Handling</code> <code>COALESCE</code></p>

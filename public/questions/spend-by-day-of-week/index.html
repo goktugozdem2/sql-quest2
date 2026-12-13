@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p><strong>Card volume has a weekly shape and every issuer's staffing plan depends on it.</strong> <code>strftime('%w', txn_at)</code> turns a timestamp into a weekday code — a one-character string, <code>'0'</code> for Sunday through <code>'6'</code> for Saturday. There is no day-name function in SQLite, so the label comes from a <code>CASE</code> over that code.</p>
 <p>Return <strong>dow</strong> (the <code>'%w'</code> code as it comes, a string), <strong>day_name</strong> (Sunday … Saturday), <strong>txn_count</strong>, <strong>total_spend</strong> (SUM of amount, rounded to 2 decimals) and <strong>avg_ticket</strong> (AVG of amount, rounded to 2 decimals). Seven rows. Order by dow ascending.</p>
 <p>Read the answer before you move on: the busiest day and the biggest-basket day are not the same day.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=288&amp;src=question-spend-by-day-of-week" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=288&amp;src=question-spend-by-day-of-week" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>

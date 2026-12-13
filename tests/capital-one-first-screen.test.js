@@ -29,9 +29,11 @@ import Database from 'better-sqlite3';
 import { loadBank, facts } from '../scripts/build-company-pages.mjs';
 import { FIRST_SCREENS, firstScreenBlock, withFirstScreen } from '../scripts/company-first-screen.mjs';
 import { freeSolvesLabel } from '../src/utils/display-count.js';
+import { withoutNofollow } from '../scripts/app-links-nofollow.mjs';
 
 const here = rel => fileURLToPath(new URL(rel, import.meta.url));
-const read = rel => readFileSync(here(rel), 'utf8');
+// built pages carry rel="nofollow" on app links (scripts/app-links-nofollow.mjs); read them as the generators wrote them
+const read = rel => withoutNofollow(readFileSync(here(rel), 'utf8'));
 
 const PAGES = ['../src/capital-one-sql-interview.html', '../public/capital-one-sql-interview/index.html'];
 const START = '<!-- company-first-screen:start -->';

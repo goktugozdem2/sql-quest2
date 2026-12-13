@@ -43,7 +43,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="meta"><span class="tag hard">Hard</span><span class="tag">Pro</span><span class="tag">Querying Basics</span><span class="tag">Conditional Logic</span><span class="tag">Aggregation &amp; Grouping</span><span class="tag">Joins</span></div>
   <div class="prob"><p><strong>Declines are where a card team looks first, and they are always read as a rate, never a count.</strong> An <strong>attempt</strong> is a <code>card_payment</code> whose status is <code>completed</code> or <code>declined</code> (reversals are not attempts). Join to <code>users</code> and, per <strong>plan</strong>, count attempts, declines, and declines whose <code>decline_reason</code> is <code>insufficient_funds</code>.</p>
 <p>Return <strong>plan</strong>, <strong>attempts</strong>, <strong>declined</strong>, <strong>insufficient_funds</strong> and <strong>decline_rate_pct</strong> (100.0 * declined / attempts, rounded to 1 decimal). Order by decline_rate_pct descending.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=305&amp;src=question-card-decline-rate-by-plan" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=305&amp;src=question-card-decline-rate-by-plan" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect".</p>
 
   <h2 class="fd">Schema</h2>
