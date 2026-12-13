@@ -80,6 +80,7 @@ import { buildUserSkill, pickNextBySkill, toCanonicalSkill, isLegacyMasteryRecor
 import { classifyErrorPatterns, recordErrorPatterns, describeErrorPatterns, patternCount, emptyErrorStore } from './utils/error-patterns.js';
 import { isDebugChallenge, debugQuestionsOn, brokenQueryFor, debugEditorValue, emptyDebugStats, recordDebugSpot, recordDebugFix, debugStatsSummary, debugBugLine, withDebugLock, proModalReasonLabel, debugLockedAs } from './utils/debug-questions.js';
 import { coachDebugDoorOn, coachDebugDoorModel } from './utils/coach-debug-door.js';
+import { tutoringDoorModel, TUTORING_DISMISS_KEY, TUTORING_FEEDBACK_TOPIC } from './utils/tutoring-door.js';
 import { nudgeAllowed, nudgeCappedToday, utcDay, nudgeHeaders, nudgeUsername, personalNudgeLines } from './utils/live-nudge.js';
 import { HIRED_INTENT, isHired, ticketLocked, shouldAskOffer, hiredConfirmStep, intentAfterLeavingHired, hiredRecordPrev, minutesHired } from './utils/post-hire.js';
 import { gradeTicket, ticketFeedback } from './utils/ticket-grade.js';
@@ -4800,6 +4801,9 @@ const FEEDBACK_TOPICS = [
   // the review card's "send a private note instead" path can preset a topic
   // and get its own placeholder question. Set via the `initialTopic` prop.
   { id: 'review', label: 'topicOther', placeholder: 'placeholderReview', hidden: true },
+  // `tutoring` is hidden the same way: preset only by the 1:1 session door
+  // (src/utils/tutoring-door.js) while no booking page is configured.
+  { id: 'tutoring', label: 'topicOther', placeholder: 'placeholderTutoring', hidden: true },
 ];
 
 /**
@@ -12275,6 +12279,83 @@ CRITICAL RULES:
   // that is absent reads OFF here. src/utils/free-tier-boundary.js decides
   // what each one means; this file only decides when.
   const ftbFlag = (name) => window.FF?.feature?.(name) === true;
+  // The 1:1 session door (`tutoringDoor`, dark; src/utils/tutoring-door.js):
+  // one neutral card at three moments — stuck on a challenge, a mock not
+  // passed, the Coach of an engaged person. No price, no checkout, no gate.
+  // A click opens the founder's booking page when one is configured, else the
+  // feedback box on the hidden `tutoring` topic. The tick only re-renders
+  // after a dismissal; the dismissal itself lives in localStorage.
+  const [, setTutoringDoorTick] = useState(0);
+  const renderTutoringDoor = (surface, extra = {}) => {
+    let dismissedAt = null;
+    try { dismissedAt = localStorage.getItem(TUTORING_DISMISS_KEY); } catch (_) {}
+    const door = tutoringDoorModel({
+      doorOn: ftbFlag('tutoringDoor'),
+      surface,
+      lang: resolveLang(),
+      dismissedAt,
+      hired: isHired(intentRecord),
+      timedMockRunning: !!(activeInterview && !interviewCompleted && !practiceMode),
+      challengeStatus,
+      wrongAttemptCount,
+      stuckAsk,
+      solveCount: solvedChallenges.size,
+      ...extra,
+    });
+    if (!door) return null;
+    const meta = { surface, hasLink: !!door.href, solves: solvedChallenges.size, pro: !!isPro };
+    return (
+      <div
+        className="rounded-xl p-4 mb-4"
+        style={{ background: '#16181F', border: '1px solid #2A2E38' }}
+        data-testid={`tutoring-door-${surface}`}
+        ref={(el) => {
+          if (!el) return;
+          try {
+            const k = 'sqlquest_tutoring_door_shown_' + surface;
+            if (sessionStorage.getItem(k)) return;
+            sessionStorage.setItem(k, '1');
+            trackActivationEvent('tutoring_door_shown', meta);
+          } catch (_) {}
+        }}
+      >
+        <p className="text-sm font-bold" style={{ color: '#F2F0EA' }}>{door.title}</p>
+        <p className="text-sm mt-1" style={{ color: '#8A8E99' }}>{door.body}</p>
+        <div className="flex items-center gap-3 mt-3">
+          <button
+            type="button"
+            data-testid={`tutoring-door-${surface}-cta`}
+            className="px-3 py-2 rounded-lg text-sm font-medium transition"
+            style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#F2F0EA', minHeight: 44 }}
+            onClick={() => {
+              trackActivationEvent('tutoring_door_clicked', meta);
+              if (door.href) {
+                try { window.open(door.href, '_blank', 'noopener'); } catch (_) {}
+              } else {
+                setReviewFeedbackTopic(TUTORING_FEEDBACK_TOPIC);
+                setShowFeedback(true);
+              }
+            }}
+          >
+            {door.cta}
+          </button>
+          <button
+            type="button"
+            data-testid={`tutoring-door-${surface}-dismiss`}
+            className="text-xs underline"
+            style={{ color: '#8A8E99', minHeight: 44 }}
+            onClick={() => {
+              try { localStorage.setItem(TUTORING_DISMISS_KEY, String(Date.now())); } catch (_) {}
+              trackActivationEvent('tutoring_door_dismissed', meta);
+              setTutoringDoorTick(t => t + 1);
+            }}
+          >
+            {door.dismiss}
+          </button>
+        </div>
+      </div>
+    );
+  };
   // LinkedIn profile fit review (2026-12-10, dark): the bundle loads only on
   // the Interview tab, flag on, for a signed-in account. Its panel state is
   // this one useState; the bundle holds no hooks. src/utils/profile-review-gate.js.
@@ -32795,6 +32876,10 @@ RULES:
               </div>
             )}
             
+            {/* The 1:1 session door, mock surface: a finished mock that was
+                not passed (never the free preview's cut-off screen). */}
+            {renderTutoringDoor('mock_result', { timedMockRunning: false, mockCompleted: true, mockPassed: !!interviewResults.passed, mockPreview: !!interviewResults.preview })}
+
             {/* The "How You Compare" block was removed on 2026-09-19 (founder
                 QA item 11). Its numbers were simulated — getPeerComparison
                 invents an average and an attempt count from the interview's
@@ -36705,6 +36790,9 @@ RULES:
                   </div>
                 );
               })()}
+              {/* The 1:1 session door, Coach surface: under the Debug door, for a
+                  person with five or more solves; hidden for a hired person. */}
+              {renderTutoringDoor('coach')}
               {renderSqlRoadmap()}
               {renderFoundationsRoadmapLesson()}
 
@@ -41075,6 +41163,10 @@ RULES:
                       )}
                     </div>
                   )}
+
+                  {/* The 1:1 session door, stuck surface: only after the stuck ask
+                      above was answered or dismissed (never two asks stacked). */}
+                  {renderTutoringDoor('stuck')}
 
                   {/* Wrong-answer diagnostic panel — explains WHY the submit failed,
                        not just that it did. Renders after every failed submit and
