@@ -8931,3 +8931,34 @@ that needs its own path — the current rule is written down in the handler.
   rank numbers, and open the FAQ JSON-LD answer with it. Break caught: the
   `topicsLabel` line removed and the company pages rebuilt → 4 tests failed
   by name (the entry, and src's "most often", list heading and FAQ answer).
+
+### a return code for people who reached Stripe and left: half price on the annual plan, no trial on a discounted session (2026-12-13)
+
+- **Decided by the founder** in the 12-13 office hours (design doc "SQL Quest
+  Pro is the subscription for the whole job search", step 1). The discount,
+  the Stripe coupon and the sends are his; this entry covers the code path.
+- **What shipped (source, not deployed):** `create-checkout-session` resolves
+  a promo code before it shapes the session; a session that carries a
+  discount has no 7-day trial (`trial_skipped_promo`); when Stripe refuses a
+  discount for the chosen price the same session opens without it
+  (`promo_not_applied`) instead of a 502. The Pro modal's cards and the
+  click's `trial` follow the same rule. The link form is
+  `/app/?promo=<CODE>&pro=1&plan=annual&src=return_code`.
+- **Metric:** `checkout_abandonment` (people whose `pro_checkout_expired` is
+  followed by `pro_purchase_completed`), split by `promo: true` on
+  `pro_checkout_started`.
+- **Baseline (2026-09-21 → 12-12, webhook):** 57 people with an expired
+  checkout, 6 paid later; 51 never paid — 26 guests with no address, 25
+  registered, 21 of those already sent the automatic note.
+- **Target:** of the registered people written to with the code, at least 3
+  pay by 2027-01-15.
+- **Falsification, written first:** fewer than 2 pay and the replies are not
+  about price → price is not why they left; no second discount round, and
+  the next read starts from what they said. A paid session with `promo: true`
+  and `trial: true` in the same row → the rule is broken; fix before any
+  further send.
+- **Needs the founder:** the Stripe coupon and promotion code (50% off, once,
+  limited to the annual product); `supabase functions deploy
+  create-checkout-session`; the sends. The live app bundle is behind source,
+  so until a cloud rebuild the modal may still print the trial line next to
+  the code — the server drops the trial either way.

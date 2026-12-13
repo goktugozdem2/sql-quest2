@@ -47,6 +47,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.119.0";
 import Stripe from "https://esm.sh/stripe@12.0.0?target=deno";
 import { recoveryParams } from "../_shared/checkout-recovery.ts";
 import { dropsIndiaTrial } from "../_shared/india-pay-now.ts";
+import { promoDropsTrial, withoutDiscount } from "../_shared/promo-session.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
   apiVersion: "2023-10-16",
@@ -259,6 +260,17 @@ serve(async (req) => {
     trial = false;
     notes.push("trial_already_used");
   }
+  // The code is resolved BEFORE the session is shaped, because a session
+  // that carries a discount has no trial (../_shared/promo-session.ts).
+  let promotionCode: string | null = null;
+  if (typeof promo === "string" && promo) {
+    promotionCode = await resolvePromotionCode(promo);
+    if (!promotionCode) notes.push("promo_not_found");
+  }
+  if (promoDropsTrial({ trial, promotionCode })) {
+    trial = false;
+    notes.push("trial_skipped_promo");
+  }
 
   const metadata = {
     username,
@@ -298,11 +310,7 @@ serve(async (req) => {
   // Stripe refuses `discounts` together with `allow_promotion_codes`, so a
   // code that resolves to an ACTIVE promotion code is applied, and anything
   // else leaves the field open for the buyer to type one.
-  if (typeof promo === "string" && promo) {
-    const promotionCode = await resolvePromotionCode(promo);
-    if (promotionCode) params.discounts = [{ promotion_code: promotionCode }];
-    else notes.push("promo_not_found");
-  }
+  if (promotionCode) params.discounts = [{ promotion_code: promotionCode }];
   if (!params.discounts) params.allow_promotion_codes = true;
 
   // M-11 (2026-11-22): on expiry Stripe attaches a recovery URL that opens a
@@ -316,7 +324,24 @@ serve(async (req) => {
   try {
     // deno-lint-ignore no-explicit-any
     const tStripe = Date.now();
-    const session = await stripe.checkout.sessions.create(params as any);
+    // deno-lint-ignore no-explicit-any
+    let session: any;
+    try {
+      // deno-lint-ignore no-explicit-any
+      session = await stripe.checkout.sessions.create(params as any);
+    } catch (err) {
+      // A code never costs a person their checkout: Stripe refuses a
+      // discount that does not apply to this price (a coupon limited to the
+      // annual product on a monthly session), so open the same session
+      // without it. Any other failure is thrown on to the handler below.
+      if (!params.discounts) throw err;
+      const code = (err as { code?: string })?.code || "";
+      console.error(`[create-checkout-session] discount refused (${code || "no code"}); retrying without it`);
+      notes.push("promo_not_applied");
+      // deno-lint-ignore no-explicit-any
+      session = await stripe.checkout.sessions.create(withoutDiscount(params) as any);
+      delete params.discounts;
+    }
     // Where the click's wait goes (2026-11-20): before Stripe (trial lookup,
     // promo) and the Stripe call itself.
     console.log(`timing pre=${tStripe - tStart}ms stripe=${Date.now() - tStripe}ms`);
