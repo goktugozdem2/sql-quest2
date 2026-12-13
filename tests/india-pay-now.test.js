@@ -103,11 +103,11 @@ describe('app.jsx wiring', () => {
   });
 
   it('the modal’s offer reads the modal’s own priceRegion and the flag, and recomputes when the region arrives', () => {
-    expect(app).toMatch(/trialOffered\(\{[^}]*userData: d,\s*region: priceRegion,\s*indiaPayNow: window\.FF\?\.feature\?\.\('indiaPayNow'\) === true,\s*\}\);\s*\}, \[currentUser, showProModal, priceRegion\]\);/);
+    expect(app).toMatch(/trialOffered\(\{[^}]*userData: d,\s*region: priceRegion,\s*indiaPayNow: window\.FF\?\.feature\?\.\('indiaPayNow'\) === true,\s*promo: activePromoCode,\s*\}\);\s*\}, \[currentUser, showProModal, priceRegion, activePromoCode\]\);/);
   });
 
   it('the click’s trial (pro_checkout_clicked.trial and the session body) reads the same region and flag', () => {
-    expect(app).toContain("const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true });");
+    expect(app).toContain("const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true, promo: activePromoCode });");
   });
 });
 
