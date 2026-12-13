@@ -8,26 +8,24 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-12, scheduled run). Day 32.
+### Today (G0, 2026-12-13, scheduled run). Day 33.
 
-**B2's day-30 row is in (#673):**
-- **4 payers / 30 d: 3 kept + 1 at risk.** 3 are first-ever.
-- 90 six-solvers.
-- 7 subscribers, $95.83 MRR.
-- The reset rule does not fire. The checkpoint (4) is met on the raw count.
-  G0 holds 3 until the at-risk payer chooses to stay.
-- Next checkpoint: 01-09, 6.
+**A customer told "cancelled" on 12-07 was charged $29 on 12-11.** Refund
+and cancel are the founder's, today.
 
-Today a second inactive annual trial charges $99 (13:00 UTC): the dispute
-case. The deploys and the Snowflake cancellation cannot be read from main.
+Both 12-12 trials were cancelled by the people themselves, with 0 charges.
+One of them was engaged (48 solves). The trial emails are live. The
+one-click cancel is not: the Stripe key lacks a permission.
+
+The honest count of people who chose to pay this month is 3.
 
 | | Value | As of | Source |
 |---|---|---|---|
-| Payers / 30 d | **4** (3 kept + 1 at risk; 3 first-ever) | 2026-12-10 | B2 day-30 #673 |
+| Payers / 30 d | **4** (3 kept + 1 at risk) | 2026-12-10 | B2 day-30 #673 |
 | Six-solvers / 30 d | **90 of 283** | 2026-12-10 | B2 day-30 #673 |
-| Active paying subscribers | 7, $95.83 MRR | 2026-12-10 | B2 day-30 #673 |
-| Trials in flight | 3: annual 12-12 13:00 (inactive), monthly 12-12 23:09 (active), monthly 12-17 20:54 | 2026-12-11 | E1 |
-| Days left | **58** (day 32 of 90) | | |
+| Active paying subscribers | 7 (one charged after asking to cancel) | 2026-12-10 / 12-12 | B2, E1 |
+| Trials in flight | 1: monthly to 12-17 20:54 (inactive since 12-11) | 2026-12-12 | E1 |
+| Days left | **57** (day 33 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -217,6 +215,10 @@ a read date. G0 closes a bet only on its read.
   the trials converting this week belong to people who never came back after
   day 1. That is money we may have to give back, and the first lever this
   week is honesty with those two, not acquisition.
+- **2026-12-13.** Trust before growth: one customer charged after a
+  confirmed cancel, one unused $99 annual. Both are founder fixes in
+  Stripe. The engaged trial that cancelled is the first case worth an
+  answer on why trials do not convert.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -246,6 +248,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-10 | 3 | 86 (12-06) | money: the 14:32 charge; L2: the $19 dev.to line | 4 | 0 of 2 readable (E1 silent, cancel unreadable) | `2026-12-11.md` |
 | 2026-12-11 | 3 kept + 1 at risk | 86 (12-06) | money: refund offer, deploy before the 12-12 charges | 4 | 0 of 4 (B2 row missing; 3 unreadable) | `2026-12-12.md` |
 | 2026-12-12 | 4 (3 kept + 1 at risk) | 90 (12-10) | money: refund offers to two inactive annuals; deploys | 5 | 1 of 4 (B2 row done) | `2026-12-13.md` |
+| 2026-12-13 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: refund the charged cancel; Stripe key permission | 6 | 2.5 of 4 (Snowflake read, webhook live, 12-12 annual moot) | `2026-12-14.md` |
 
 ## Weekly
 
