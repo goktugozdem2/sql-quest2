@@ -80,6 +80,7 @@ import { buildUserSkill, pickNextBySkill, toCanonicalSkill, isLegacyMasteryRecor
 import { classifyErrorPatterns, recordErrorPatterns, describeErrorPatterns, patternCount, emptyErrorStore } from './utils/error-patterns.js';
 import { isDebugChallenge, debugQuestionsOn, brokenQueryFor, debugEditorValue, emptyDebugStats, recordDebugSpot, recordDebugFix, debugStatsSummary, debugBugLine, withDebugLock, proModalReasonLabel, debugLockedAs } from './utils/debug-questions.js';
 import { coachDebugDoorOn, coachDebugDoorModel } from './utils/coach-debug-door.js';
+import { tutoringDoorModel, TUTORING_DISMISS_KEY, TUTORING_FEEDBACK_TOPIC } from './utils/tutoring-door.js';
 import { nudgeAllowed, nudgeCappedToday, utcDay, nudgeHeaders, nudgeUsername, personalNudgeLines } from './utils/live-nudge.js';
 import { HIRED_INTENT, isHired, ticketLocked, shouldAskOffer, hiredConfirmStep, intentAfterLeavingHired, hiredRecordPrev, minutesHired } from './utils/post-hire.js';
 import { gradeTicket, ticketFeedback } from './utils/ticket-grade.js';
@@ -4800,6 +4801,9 @@ const FEEDBACK_TOPICS = [
   // the review card's "send a private note instead" path can preset a topic
   // and get its own placeholder question. Set via the `initialTopic` prop.
   { id: 'review', label: 'topicOther', placeholder: 'placeholderReview', hidden: true },
+  // `tutoring` is hidden the same way: preset only by the 1:1 session door
+  // (src/utils/tutoring-door.js) while no booking page is configured.
+  { id: 'tutoring', label: 'topicOther', placeholder: 'placeholderTutoring', hidden: true },
 ];
 
 /**
@@ -7325,8 +7329,9 @@ function SQLQuest() {
       userData: d,
       region: priceRegion,
       indiaPayNow: window.FF?.feature?.('indiaPayNow') === true,
+      promo: activePromoCode,
     });
-  }, [currentUser, showProModal, priceRegion]);
+  }, [currentUser, showProModal, priceRegion, activePromoCode]);
   // The Pro modal's order (2026-10-08, PLAN item 2): plans first or today's
   // order, half of browsers by aid when `modalPlansFirst` is on.
   // src/utils/modal-layout.js; guards tests/modal-layout.test.js.
@@ -7364,7 +7369,7 @@ function SQLQuest() {
     // Server-created session (checkoutSessions) or the Payment Link. A
     // fallback re-enters with linkFallback and does not count a second click.
     const sessionsOn = !opts.linkFallback && window.FF?.feature?.('checkoutSessions') === true;
-    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true });
+    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true, promo: activePromoCode });
     if (!opts.linkFallback) {
       trackActivationEvent('pro_checkout_clicked', { plan, email: email || null, modalReason: proModalReasonLabel(proModalReason), patternSlug: proModalReason?.patternSlug || null, linkSrc: proModalReason?.linkSrc || null, priceRegion, via: sessionsOn ? 'session' : 'link', trial });
     }
@@ -12274,6 +12279,83 @@ CRITICAL RULES:
   // that is absent reads OFF here. src/utils/free-tier-boundary.js decides
   // what each one means; this file only decides when.
   const ftbFlag = (name) => window.FF?.feature?.(name) === true;
+  // The 1:1 session door (`tutoringDoor`, dark; src/utils/tutoring-door.js):
+  // one neutral card at three moments — stuck on a challenge, a mock not
+  // passed, the Coach of an engaged person. No price, no checkout, no gate.
+  // A click opens the founder's booking page when one is configured, else the
+  // feedback box on the hidden `tutoring` topic. The tick only re-renders
+  // after a dismissal; the dismissal itself lives in localStorage.
+  const [, setTutoringDoorTick] = useState(0);
+  const renderTutoringDoor = (surface, extra = {}) => {
+    let dismissedAt = null;
+    try { dismissedAt = localStorage.getItem(TUTORING_DISMISS_KEY); } catch (_) {}
+    const door = tutoringDoorModel({
+      doorOn: ftbFlag('tutoringDoor'),
+      surface,
+      lang: resolveLang(),
+      dismissedAt,
+      hired: isHired(intentRecord),
+      timedMockRunning: !!(activeInterview && !interviewCompleted && !practiceMode),
+      challengeStatus,
+      wrongAttemptCount,
+      stuckAsk,
+      solveCount: solvedChallenges.size,
+      ...extra,
+    });
+    if (!door) return null;
+    const meta = { surface, hasLink: !!door.href, solves: solvedChallenges.size, pro: !!isPro };
+    return (
+      <div
+        className="rounded-xl p-4 mb-4"
+        style={{ background: '#16181F', border: '1px solid #2A2E38' }}
+        data-testid={`tutoring-door-${surface}`}
+        ref={(el) => {
+          if (!el) return;
+          try {
+            const k = 'sqlquest_tutoring_door_shown_' + surface;
+            if (sessionStorage.getItem(k)) return;
+            sessionStorage.setItem(k, '1');
+            trackActivationEvent('tutoring_door_shown', meta);
+          } catch (_) {}
+        }}
+      >
+        <p className="text-sm font-bold" style={{ color: '#F2F0EA' }}>{door.title}</p>
+        <p className="text-sm mt-1" style={{ color: '#8A8E99' }}>{door.body}</p>
+        <div className="flex items-center gap-3 mt-3">
+          <button
+            type="button"
+            data-testid={`tutoring-door-${surface}-cta`}
+            className="px-3 py-2 rounded-lg text-sm font-medium transition"
+            style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#F2F0EA', minHeight: 44 }}
+            onClick={() => {
+              trackActivationEvent('tutoring_door_clicked', meta);
+              if (door.href) {
+                try { window.open(door.href, '_blank', 'noopener'); } catch (_) {}
+              } else {
+                setReviewFeedbackTopic(TUTORING_FEEDBACK_TOPIC);
+                setShowFeedback(true);
+              }
+            }}
+          >
+            {door.cta}
+          </button>
+          <button
+            type="button"
+            data-testid={`tutoring-door-${surface}-dismiss`}
+            className="text-xs underline"
+            style={{ color: '#8A8E99', minHeight: 44 }}
+            onClick={() => {
+              try { localStorage.setItem(TUTORING_DISMISS_KEY, String(Date.now())); } catch (_) {}
+              trackActivationEvent('tutoring_door_dismissed', meta);
+              setTutoringDoorTick(t => t + 1);
+            }}
+          >
+            {door.dismiss}
+          </button>
+        </div>
+      </div>
+    );
+  };
   // LinkedIn profile fit review (2026-12-10, dark): the bundle loads only on
   // the Interview tab, flag on, for a signed-in account. Its panel state is
   // this one useState; the bundle holds no hooks. src/utils/profile-review-gate.js.
@@ -27694,7 +27776,7 @@ RULES:
                   <p className="text-xs mb-3 font-medium uppercase tracking-wider" style={{ color: '#8A8E99' }}>What you get with Pro:</p>
                   <div className="grid grid-cols-2 gap-3">
                     {(freeQuotaOn() ? [`Keep solving past your ${FREE_SOLVE_QUOTA} free — all ${bankCountLabel(challenges.length) || challenges.length} challenges open`] : []).concat(['learning', 'job_ready'].includes(getUserIntent()) ? [
-                      'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; the daily cap lifted',
+                      'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; a higher daily limit',
                       'Build the 30-day habit — full streak path, no Pro paywall mid-week',
                       'Train on real sector data — banking (FDIC), real estate (NYC), manufacturing',
                       'Protect the habit — 4 streak freezes a month (free plan: 2)',
@@ -27704,7 +27786,7 @@ RULES:
                     ] : [
                       'Solve the Hard question on the day — the full Hard set, the shape the screens save for last',
                       'Sit the screen before you sit the screen — the timed mock bank, Revolut and Capital One formats included',
-                      'Never stall the night before — the tutor reads your wrong query and stays with you; the daily cap lifted',
+                      'Never stall the night before — the tutor reads your wrong query and stays with you; a higher daily limit',
                       'Train on the tables the fintech screens use — card transactions, a neobank ledger, FDIC banking',
                       'Beat the daily streak — all difficulties of Daily Challenge unlocked',
                       'Build the 30-day habit — full streak path, no Pro paywall mid-week',
@@ -32794,6 +32876,10 @@ RULES:
               </div>
             )}
             
+            {/* The 1:1 session door, mock surface: a finished mock that was
+                not passed (never the free preview's cut-off screen). */}
+            {renderTutoringDoor('mock_result', { timedMockRunning: false, mockCompleted: true, mockPassed: !!interviewResults.passed, mockPreview: !!interviewResults.preview })}
+
             {/* The "How You Compare" block was removed on 2026-09-19 (founder
                 QA item 11). Its numbers were simulated — getPeerComparison
                 invents an average and an attempt count from the interview's
@@ -33880,8 +33966,8 @@ RULES:
                       <p className="font-medium" style={{ color: '#F2F0EA' }} data-testid={proModalReason.companyCopy ? 'milestone-company-copy' : undefined}>{proModalReason.companyCopy ? proModalReason.companyCopy.line : `${proModalReason.solvedCount} challenges solved.`}</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {['learning', 'job_ready'].includes(getUserIntent())
-                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor without the free tier\'s daily cap the moment you\'re stuck, and the full 30-day path.'
-                          : 'You\'re past the curiosity phase — this is the spot where most people quit and the few who don\'t get hired. Pro unlocks Hard challenges, the full mock-interview bank, and the AI tutor without the free tier\'s daily cap so you can keep the momentum going.'}
+                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor with a higher daily limit the moment you\'re stuck, and the full 30-day path.'
+                          : 'You\'re past the curiosity phase — this is the spot where most people quit and the few who don\'t get hired. Pro unlocks Hard challenges, the full mock-interview bank, and the AI tutor beyond the free tier\'s daily limit so you can keep the momentum going.'}
                       </p>
                     </div>
                   ) : proModalReason.type === 'coach_path' ? (
@@ -33921,8 +34007,8 @@ RULES:
                       <p className="font-medium" style={{ color: '#F2F0EA' }}>Welcome back to Free.</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {freeQuotaOn()
-                          ? `The Coach, Skillmap, daily streak, lessons, warm-ups and every challenge you've solved stay yours. Past ${FREE_SOLVE_QUOTA} free challenge solves, the rest of the bank, the Hard set, mock interviews and the AI tutor without the free tier's daily cap are Pro. Pick up Pro to keep going where you left off.`
-                          : 'The Coach, Skillmap, daily streak, and your first ~75 challenges stay yours forever. But Hard challenges, sector tracks, mock interviews, and the AI tutor without the free tier\'s daily cap are now locked. Pick up Pro to keep going where you left off.'}
+                          ? `The Coach, Skillmap, daily streak, lessons, warm-ups and every challenge you've solved stay yours. Past ${FREE_SOLVE_QUOTA} free challenge solves, the rest of the bank, the Hard set, mock interviews and the AI tutor beyond the free tier's daily limit are Pro. Pick up Pro to keep going where you left off.`
+                          : 'The Coach, Skillmap, daily streak, and your first ~75 challenges stay yours forever. But Hard challenges, sector tracks, mock interviews, and the AI tutor beyond the free tier\'s daily limit are now locked. Pick up Pro to keep going where you left off.'}
                       </p>
                     </div>
                   ) : proModalReason.type === 'company_set' ? (
@@ -34036,7 +34122,7 @@ RULES:
                         {proModalReason.hardCount} of the {proModalReason.totalCount} {proModalReason.topic}-tagged questions are Hard.
                       </p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
-                        Hard is where {proModalReason.topic} interviews actually live — window functions, recursive CTEs, multi-step pipelines. Pro unlocks the whole set right now, plus mock interview pressure mode and the AI tutor without the free tier's daily cap for the prep sprint.
+                        Hard is where {proModalReason.topic} interviews actually live — window functions, recursive CTEs, multi-step pipelines. Pro unlocks the whole set right now, plus mock interview pressure mode and the AI tutor beyond the free tier's daily limit for the prep sprint.
                       </p>
                     </div>
                   ) : proModalReason.type === 'hard_challenge' ? (
@@ -36704,6 +36790,9 @@ RULES:
                   </div>
                 );
               })()}
+              {/* The 1:1 session door, Coach surface: under the Debug door, for a
+                  person with five or more solves; hidden for a hired person. */}
+              {renderTutoringDoor('coach')}
               {renderSqlRoadmap()}
               {renderFoundationsRoadmapLesson()}
 
@@ -41074,6 +41163,10 @@ RULES:
                       )}
                     </div>
                   )}
+
+                  {/* The 1:1 session door, stuck surface: only after the stuck ask
+                      above was answered or dismissed (never two asks stacked). */}
+                  {renderTutoringDoor('stuck')}
 
                   {/* Wrong-answer diagnostic panel — explains WHY the submit failed,
                        not just that it did. Renders after every failed submit and

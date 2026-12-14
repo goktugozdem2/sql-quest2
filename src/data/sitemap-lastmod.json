@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-12",
+  "updated": "2026-12-14",
   "pages": {
     "/": {
       "hash": "f001d111162dbdf9",
@@ -51,7 +51,7 @@
       "lastmod": "2026-12-12"
     },
     "/revolut-sql-interview/": {
-      "hash": "65f3a6f637c2171c",
+      "hash": "7b824d836a7afa26",
       "lastmod": "2026-12-12"
     },
     "/capital-one-sql-interview/": {
@@ -163,8 +163,8 @@
       "lastmod": "2026-12-12"
     },
     "/sql-tutorial/": {
-      "hash": "56dd3cbaaf3484e9",
-      "lastmod": "2026-12-12"
+      "hash": "8bff3a12988cfe7b",
+      "lastmod": "2026-12-14"
     },
     "/learn-sql-for-beginners/": {
       "hash": "e375a0a3f708e228",
@@ -288,11 +288,11 @@
     },
     "/terms/": {
       "hash": "e3039248ca41d3e9",
-      "lastmod": "2026-12-12"
+      "lastmod": "2026-12-14"
     },
     "/refund/": {
       "hash": "744ebc961368ec1b",
-      "lastmod": "2026-12-12"
+      "lastmod": "2026-12-14"
     },
     "/nvidia-sql-interview/": {
       "hash": "81d5e5a822369e75",
@@ -376,15 +376,15 @@
     },
     "/blog/banking-sql-interview-questions/": {
       "hash": "9473e1e333edc012",
-      "lastmod": "2026-12-12"
+      "lastmod": "2026-12-14"
     },
     "/blog/payments-sql-interview-questions/": {
       "hash": "0f6981f7a9b3699b",
-      "lastmod": "2026-12-12"
+      "lastmod": "2026-12-14"
     },
     "/blog/ecommerce-sql-interview-questions/": {
       "hash": "3345a8304511ce33",
-      "lastmod": "2026-12-12"
+      "lastmod": "2026-12-14"
     },
     "/doordash-sql-interview/": {
       "hash": "5dad4389c69d6d8d",
@@ -423,8 +423,8 @@
       "lastmod": "2026-12-12"
     },
     "/monzo-sql-interview/": {
-      "hash": "93b18259a28f7852",
-      "lastmod": "2026-12-12"
+      "hash": "5a29d737f0a8926b",
+      "lastmod": "2026-12-13"
     },
     "/chime-sql-interview/": {
       "hash": "346234d3a63a3483",
@@ -1864,11 +1864,11 @@
     },
     "/sql-interview-prep-plan/": {
       "hash": "6d980a3c08b9be34",
-      "lastmod": "2026-12-12"
+      "lastmod": "2026-12-14"
     },
     "/sql-mock-interview/": {
       "hash": "c047654a7d005218",
-      "lastmod": "2026-12-12"
+      "lastmod": "2026-12-14"
     },
     "/sql-join-interview-questions/": {
       "hash": "1532fa9e89a3523e",
@@ -1876,7 +1876,7 @@
     },
     "/data-analyst-roadmap/": {
       "hash": "0793c2f3dd6d3fe6",
-      "lastmod": "2026-12-12"
+      "lastmod": "2026-12-14"
     },
     "/sql-debugging-practice/": {
       "hash": "39c11e5cfa5f9967",

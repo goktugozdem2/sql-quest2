@@ -31,5 +31,30 @@ describe('Terms of Service, section 4', () => {
     expect(terms).toContain('The AI tutor is not unlimited on any plan.');
     const home = fs.readFileSync(path.join(ROOT, 'src/index.html'), 'utf8');
     expect(home).not.toMatch(/without the daily cap|unlimited (AI )?tutor/i);
+    // the app says the same (2026-12-13): Pro raises the limit, it does not remove it
+    const app = fs.readFileSync(path.join(ROOT, 'src/app.jsx'), 'utf8') + fs.readFileSync(path.join(ROOT, 'src/utils/i18n.js'), 'utf8');
+    expect(app).not.toMatch(/daily cap lifted|without the (free tier\\?'s )?daily cap|unlimited AI tutor/i);
+  });
+
+  // 2026-12-14: the same maintainer found /sql-tutorial/ saying "the AI Coach
+  // (10 calls per day)" while every other page said 20. Any page that puts a
+  // number of daily calls beside the tutor or the Coach must use a number the
+  // function enforces.
+  it('no marketing page states a daily tutor allowance the function does not enforce', () => {
+    const allowed = new Set(['free', 'guest', 'monthly', 'annual', 'lifetime'].map(limit));
+    const dirs = ['src', 'src/blog', 'src/challenges'];
+    const bad = [];
+    for (const d of dirs) {
+      for (const f of fs.readdirSync(path.join(ROOT, d)).filter(n => n.endsWith('.html'))) {
+        const text = fs.readFileSync(path.join(ROOT, d, f), 'utf8').replace(/<[^>]+>/g, ' ');
+        const re = /(?:tutor|coach)[^.]{0,40}?\b(\d+)\s+(?:AI\s+)?(?:tutor\s+)?calls?\s+(?:per|a)\s+day|\b(\d+)\s+(?:AI\s+)?(?:tutor|coach)\s+calls?\s+(?:per|a)\s+day/gi;
+        let m;
+        while ((m = re.exec(text))) {
+          const n = Number(m[1] || m[2]);
+          if (!allowed.has(n)) bad.push(`${d}/${f}: "${m[0].trim().slice(0, 80)}"`);
+        }
+      }
+    }
+    expect(bad).toEqual([]);
   });
 });

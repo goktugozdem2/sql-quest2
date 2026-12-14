@@ -7622,3 +7622,102 @@ the webhook. Those five people already paid, so the webhook never invites
 them unless one of them pays a first time again under a new account. A
 review that Trustpilot holds as "pending" (the first one, 2026-12-11) shows in
 Business, not on the public page.
+
+## `return_first_run`
+
+**Clarity A/B (`clarityFirstScreen`; plan
+`docs/plans/clarity-first-screen-2026-12-12.md`; ledger "clarity: one next
+step and a progress line").** The question the change answers: when a
+returning person opens the app, do they know where to start?
+
+Of people in scope (a person with at least one solve, opening the app on a
+later UTC day than their first `app_opened`; `clarityInScope` in
+`src/utils/next-step.js`), counted **once per person** on their first
+in-scope day (the day of `clarity_assigned`): the share with a
+`challenge_first_run` (or, as a cross-check, any `challenge_run`) within 30
+minutes of that day's first `app_opened`. People by `aid`. Split by `clArm`
+(`clarity` / `control`) and always 2×2 with `fqArm` (the free-quota holdout
+is live until its 2027-01-02 read). Same crawler filter and internal-account
+exclusions as `second_session_7d`.
+
+- **Events, all from the flip, all carrying `clArm`:**
+  - `clarity_assigned {arm, solves, tab}`, once per person: this is the
+    denominator;
+  - `clarity_next_shown {source: goal|resume|path|curriculum|daily|free_paths, kind, skill, difficulty}`,
+    once per person per day;
+  - `clarity_next_started {source, kind}`;
+  - `clarity_fold_opened {surface: guide|quests}`.
+- **Baseline:** read by the laptop for in-scope people over 2026-11-14 →
+  12-12. Before the flip there is no `clarity_assigned`, so the baseline's
+  denominator is people with ≥ 1 prior solve and an `app_opened` on a later
+  UTC day, at their first such day. No arm, one number.
+- **Traps:**
+  - `app_opened` fires once per browser per UTC day, so a person whose tab
+    stayed open across midnight has no row that day. Count only days with
+    an `app_opened` in both arms. The bias is the same in both arms.
+  - Never pool across `clArm` values or across the holdout's arms.
+  - A person enrolled in tournament arm B/D is never in scope (their
+    `pathUi` reshapes these screens). If one shows up with a `clArm`, it is
+    a bug to report, not a row to count.
+
+## `return_next_7d`
+
+The `second_session_7d` question asked one session later, for the clarity
+A/B. Of people with `clarity_assigned` at least 7 days before the read: the
+share with another `app_opened` on a later UTC day, at most 7 days after the
+`clarity_assigned` day. Split by `clArm`, 2×2 with `fqArm`; the same filter
+as `return_first_run`. The baseline is the same population read the same way
+over 2026-11-14 → 12-05 (laptop).
+
+- **Guardrails for the same A/B:**
+  - `practice_next_day` (solver-days, registered) is not lower in `clarity`;
+  - `modal_click_rate` and `pro_checkout_clicked` per in-scope person are
+    not lower in `clarity`, because the fold must not hide the ways to Pro;
+  - `clarity_fold_opened` days / `clarity_next_shown` days in `clarity`:
+    above 50% means the fold hides something people need, and under 10% at
+    6 weeks means the next change can remove the least-opened block.
+
+## `tutoring_door`
+
+The 1:1 session door (defined 2026-12-13, in the PR that adds its events,
+before the flag flips — rule 6b; flag `tutoringDoor`, ledger "the 1:1
+session door"). A funnel of **people**, by `surface` (`stuck`,
+`mock_result`, `coach`) and in total:
+
+1. **shown**: a `tutoring_door_shown` row (written once per browser session
+   per surface while the card renders);
+2. **clicked**: a `tutoring_door_clicked` after their first shown;
+3. **request**: for a click with `hasLink = false`, a `feedback` row with
+   `topic = 'tutoring'` from the same username within 30 minutes of the
+   click; for `hasLink = true` the click itself is the last step the app can
+   see (the booking happens on the founder's calendar and is counted by
+   hand).
+
+Beside the funnel, never in it: `tutoring_door_dismissed` people.
+
+A person is `((metadata #>> '{}')::jsonb)->>'aid'`; rows with no aid are
+dropped. Shared filters and the fleet's bot filters apply; internal accounts
+out. Every row carries `surface`, `hasLink`, `solves`, `pro`.
+
+```sql
+-- :d = the flip date; window d .. d + 28 days
+WITH ev AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid'     AS aid,
+         ((metadata #>> '{}')::jsonb)->>'surface' AS surface,
+         event, created_at
+  FROM pro_events
+  WHERE event IN ('tutoring_door_shown', 'tutoring_door_clicked', 'tutoring_door_dismissed')
+    AND created_at >= :d AND created_at < :d + interval '28 days'
+    AND <shared filters>
+    AND coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+)
+SELECT surface,
+       count(DISTINCT aid) FILTER (WHERE event = 'tutoring_door_shown')     AS shown,
+       count(DISTINCT aid) FILTER (WHERE event = 'tutoring_door_clicked')   AS clicked,
+       count(DISTINCT aid) FILTER (WHERE event = 'tutoring_door_dismissed') AS dismissed
+FROM ev WHERE aid IS NOT NULL
+GROUP BY ROLLUP (surface);
+```
+
+Requests are read from `feedback` (`topic = 'tutoring'`) as verbatims, not
+aggregated: n will be small.

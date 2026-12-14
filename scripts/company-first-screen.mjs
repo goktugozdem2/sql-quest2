@@ -390,6 +390,73 @@ export const FIRST_SCREENS = {
     bugText: cfg => `Line ${cfg.bugLine}: 100 and both counts are whole numbers, and in SQLite, as in PostgreSQL and SQL Server, a whole number divided by a whole number is a whole number. 4,100 / 76 is cut to 53 before ROUND sees it. The ledger has 76 chargebacks and 41 of them were filed as fraud, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Make one side a decimal:`,
   },
 
+  // Revolut (C5, 2026-12-13; SEO roadmap of 2026-12-13, queue row 1). A signed
+  // set (neobank-analyst, 300-311 + the Pro mock) and the fourth company page
+  // by Google clicks, with no first screen. An older, hand-written page whose
+  // sources live in its own "How the interview runs (sourced)" section
+  // (#screen), not in a `sources` map, so the frame points there and its one
+  // claim is pinned by its own test (tests/revolut-first-screen.test.js).
+  // Under the gate "Question 1" is the app's first free question, the hero's
+  // #300. The debug item is the window the page's sourced card reports from
+  // one candidate's live round, "a spend total inside each user's first
+  // week", closed with BETWEEN on a timestamp. It is on `signup_date`, which
+  // no Revolut mock question reads, and none of the mock's eight questions
+  // has that bug (the test checks the queries and the option values). It is
+  // not a Revolut-set challenge either: 303 and 311 use a 30-day window.
+  revolut: {
+    name: 'Revolut',
+    ownTest: 'tests/revolut-first-screen.test.js',
+    src: 'company-revolut',
+    dataset: 'finans_neobank',
+    // The gate off: the same question, without the free-three sentence.
+    firstId: 300,
+    firstMeasures: 'completed card payments in one month, totalled per merchant category, on the neobank ledger the Revolut set was written on.',
+    signed: {
+      firstId: 300,
+      firstMeasures: free => `completed card payments in one month, totalled per merchant category, on the neobank ledger the Revolut set was written on. It is question 1 of that set in the app, where ${free === 1 ? 'the first one is' : `the first ${free} are`} free to try.`,
+    },
+    setLink: true,
+    // The app's Debug item on the same BETWEEN-on-a-timestamp bug, on logins.
+    debugId: 331,
+    debugSameBug: 'the same BETWEEN on a timestamp, on a week of logins',
+    trapSlug: 'sql-between-timestamp',
+    dataLabel: 'our synthetic neobank ledger',
+    ask: 'How much did users spend by card in their first week (completed card payments from the signup date through the six days after it), in GBP?',
+    broken: [
+      'SELECT ROUND(SUM(t.amount_gbp), 2) AS first_week_spend_gbp',
+      'FROM users u',
+      'JOIN transactions t ON t.user_id = u.user_id',
+      "WHERE t.type = 'card_payment'",
+      "  AND t.status = 'completed'",
+      "  AND t.ts BETWEEN u.signup_date AND date(u.signup_date, '+6 days');",
+    ].join('\n'),
+    bugLine: 6,
+    fix: [
+      'SELECT ROUND(SUM(t.amount_gbp), 2) AS first_week_spend_gbp',
+      'FROM users u',
+      'JOIN transactions t ON t.user_id = u.user_id',
+      "WHERE t.type = 'card_payment'",
+      "  AND t.status = 'completed'",
+      '  AND t.ts >= u.signup_date',
+      "  AND t.ts < date(u.signup_date, '+7 days');",
+    ].join('\n'),
+    brokenAnswer: 1146.62,
+    fixAnswer: 1843.53,
+    facts: [
+      { text: '29 completed card payments', sql: "SELECT COUNT(*) || ' completed card payments' FROM users u JOIN transactions t ON t.user_id = u.user_id WHERE t.type = 'card_payment' AND t.status = 'completed' AND t.ts >= u.signup_date AND t.ts < date(u.signup_date, '+7 days')", expect: '29 completed card payments' },
+      { text: '10 of them were made on its seventh day', sql: "SELECT COUNT(*) || ' of them were made on its seventh day' FROM users u JOIN transactions t ON t.user_id = u.user_id WHERE t.type = 'card_payment' AND t.status = 'completed' AND t.ts >= date(u.signup_date, '+6 days') AND t.ts < date(u.signup_date, '+7 days')", expect: '10 of them were made on its seventh day' },
+    ],
+    // The mock line says what the page's own mock box says, no more: the
+    // length and the shape follow the reports, the questions are ours.
+    mock: {
+      id: 'revolut-analytics-screen',
+      label: 'the 60-minute HackerRank-style SQL mock',
+      note: 'timed, on a synthetic multi-currency neobank ledger: six multiple-choice questions read off real query output, then two written SQL tasks. The length and the mix follow the candidate reports cited below; the questions are ours, not Revolut\'s.',
+    },
+    frame: () => 'One candidate\'s account of the four-question live round (interview February 2026) names a spend total inside each user\'s first week as one of the two questions with a single answer (<a href="#screen" style="color:#94a3b8;">sourced below</a>). One account is not a format. But a window that starts on each user\'s own date has a weak spot a calendar month hides: the day it ends on.',
+    bugText: cfg => `Line ${cfg.bugLine}: BETWEEN with a bare end date. ts holds a full timestamp, so the window closes at midnight at the start of the seventh day, and every payment made later that day drops out. 29 completed card payments fall inside a first week and 10 of them were made on its seventh day, so the answer is ${cfg.fixAnswer}, not ${cfg.brokenAnswer}. Close the window with a half-open range:`,
+  },
+
   // Shopify (C5/C1, 2026-12-12). An older page made sourced by
   // SOURCED_FORMATS.shopify (docs/reads/companies/shopify.md). Page 2 edge in
   // Google (avg position 11.4, 28 days to 2026-12-11). The frame cites S6, the
