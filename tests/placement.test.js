@@ -249,3 +249,21 @@ describe('a first-run placement is a placement', () => {
     expect(block).not.toMatch(/setWeaknessTracking/);
   });
 });
+
+// Seen live 2026-12-14 (founder, account test5): "Today's path" ticked
+// "Answer 4 quick questions" beside a quiz that read 0/4. The tick read
+// `quizResult.complete || firstRunLevel`, and firstRunLevel is a per-BROWSER
+// localStorage value (a level picked earlier, by anyone on this browser, or
+// the 'brand-new' fallback a half-done foundation lesson writes). The step
+// names the quiz, so only the quiz's own answers can complete it.
+describe("Today's path — step 1 is the quiz, nothing else", () => {
+  it('ticks "Answer 4 quick questions" only when the quiz is complete', () => {
+    const start = app.indexOf('{FIRST_RUN_CHECKLIST.map((item, index) => {');
+    expect(start, 'checklist render in app.jsx').toBeGreaterThan(-1);
+    const block = app.slice(start, start + 600);
+    const done = block.match(/const done = ([^;]+);/);
+    expect(done, 'the done expression').not.toBeNull();
+    expect(done[1]).toMatch(/index === 0 && quizResult\.complete\b/);
+    expect(done[1]).not.toMatch(/firstRunLevel/);
+  });
+});
