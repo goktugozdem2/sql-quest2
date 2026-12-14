@@ -812,11 +812,12 @@ window.FEATURE_FLAGS = {
     // 20261201100000_pilot_codes.sql); codes are rows the founder inserts
     // (docs/plans/pilot-codes.md). Not a money flag: no price changes; it
     // grants free Pro by a founder-approved decision (orchestrator, founder-
-    // delegated, 2026-11-30: "(a) P1 pilots as drafted"). DARK until the
-    // migration is applied and the function deployed — flag-queue row 24.
+    // delegated, 2026-11-30: "(a) P1 pilots as drafted"). ON 2026-12-14: the
+    // founder applied the migration, deployed redeem-pilot-code and ai-tutor
+    // (pilot tier) and inserted the codes the same day — flag-queue row 24.
     // src/utils/pilot-code.js; ledger "pilot seat codes"; metric
     // pilot_activation.
-    pilotCodes: false,
+    pilotCodes: true,
 
     // ── The first step after checkout (2026-12-01) ────────────────────────
     // A registered person back from Stripe Checkout (?payment=success, or the
