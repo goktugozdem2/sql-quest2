@@ -36263,7 +36263,10 @@ RULES:
                 <div className="space-y-3">
                   {FIRST_RUN_CHECKLIST.map((item, index) => {
                     const quizResult = getFirstRunQuizResult();
-                    const done = (index === 0 && (quizResult.complete || firstRunLevel)) || (index === 1 && showZeroSqlLesson);
+                    // Step 1 names the quiz, so only the quiz completes it.
+                    // firstRunLevel is per-browser localStorage and ticked it
+                    // beside a 0/4 quiz (test5, 2026-12-14).
+                    const done = (index === 0 && quizResult.complete) || (index === 1 && showZeroSqlLesson);
                     return (
                       <div key={item} className="flex items-center gap-3">
                         <div className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold ${
