@@ -103,6 +103,12 @@ export const SNIPPET_PAGES = [
   // 24.6 for "sql interview prep guide", 41 for "… resources" (GSC, 90 days).
   // Its words are pinned in tests/interview-hub-plan.test.js.
   { src: 'src/sql-interview-prep.html', built: 'public/sql-interview-prep/index.html' },
+  // 2026-12-14 (C5, docs/reads/company-pages-off-page-one-2026-12-13.md §2):
+  // third on "stripe sql interview questions" for eight weeks, page CTR 6.3%
+  // (11 / 176) against Shopify's 9.8% with a year-and-count title; the 77-char
+  // title and the "Free." description predated the 12-04 sourced rewrite.
+  // Its words are pinned in tests/stripe-snippet.test.js.
+  { src: 'src/stripe-sql-interview.html', built: 'public/stripe-sql-interview/index.html' },
 ];
 
 // "228 free", "300+ free", "(18 Free)", "first 10 solves", "10 free challenge
@@ -428,7 +434,6 @@ export const TITLE_OVER_CAP_2026_11_23 = new Set([
   'shopify-sql-interview.html',
   'snowflake-sql-interview.html',
   'spotify-sql-interview.html',
-  'stripe-sql-interview.html',
   'tiktok-sql-interview.html',
   'uber-sql-interview.html',
   'walmart-sql-interview.html',
