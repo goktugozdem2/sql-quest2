@@ -72,6 +72,16 @@
       "statusCode": 301
     },
     {
+      "source": "/affiliate/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/affiliate",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/coach/",
       "destination": "/app",
       "permanent": true
