@@ -290,6 +290,13 @@ export function earlyWallCurriculum(curriculum, { mockDoor = false, proMockId = 
 export const FREE_SOLVE_QUOTA = 10;
 
 /**
+ * The 30-Day Challenge's free days: day N > this is Pro (app.jsx
+ * isContentLocked('30day')). Moved here from app.jsx on 2026-12-12 so the
+ * Terms of Service (scripts/build-terms.mjs) states the number the gate reads.
+ */
+export const THIRTY_DAY_FREE_LIMIT = 10;
+
+/**
  * Ten free solves, then Pro. The gate is on opening an UNSOLVED challenge
  * once the person's solve count has reached the quota; anything already
  * solved stays open (a solved problem is theirs), lessons, warm-ups, the

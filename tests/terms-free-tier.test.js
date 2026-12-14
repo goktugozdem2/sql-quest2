@@ -15,15 +15,15 @@ const limit = plan => Number(new RegExp(`\\b${plan}:\\s*(\\d+)`).exec(fn.slice(f
 
 describe('Terms of Service, section 4', () => {
   it('states the free solve quota and the company-set free count the gates use', () => {
-    expect(terms).toContain(`includes ${FREE_SOLVE_QUOTA} challenge solves`);
-    expect(terms).toContain(`the first ${COMPANY_SET_FREE_COUNT} questions are free to try`);
+    expect(terms).toContain(`includes ${FREE_SOLVE_QUOTA} free challenge solves`);
+    expect(terms).toContain(`the first ${COMPANY_SET_FREE_COUNT} challenges are free to try`);
     expect(terms).not.toMatch(/Provides access to Easy and Medium challenges/);
   });
 
   it('states the tutor limits the ai-tutor function enforces', () => {
-    expect(terms).toContain(`limited to ${limit('free')} calls a day on a free account and ${limit('guest')} a day without an account`);
-    expect(terms).toContain(`${limit('monthly')} calls a day on the Monthly plan and ${limit('annual')} a day on the Annual plan`);
-    expect(terms).toContain(`(${limit('lifetime')} tutor calls a day)`);
+    expect(terms).toContain(`${limit('guest')} calls a day without an account, ${limit('free')} a day on a free account`);
+    expect(terms).toContain(`${limit('monthly')} a day on Pro Monthly and ${limit('annual')} a day on Pro Annual`);
+    expect(terms).toContain(`(Lifetime plans: ${limit('lifetime')} a day)`);
   });
 
   it('never promises an unlimited tutor, here or on the homepage', () => {

@@ -170,6 +170,53 @@ describe('vercel-live-sha.sh', () => {
     expect(runWith({ deployments: [{ meta: { deployCommitSha: A, githubCommitSha: B } }] }).out).toBe(A);
     expect(runWith({ deployments: [{ meta: { githubCommitSha: B } }] }).out).toBe(B);
   });
+  // --week (2026-12-12, review of #690): the week /weekly/ was RENDERED for
+  // (meta.weeklyWeek, stamped by the deploy step), and only while production
+  // points at the newest READY deployment — after an instant rollback it does
+  // not, and a scheduled redeploy of HEAD would undo the rollback.
+  const runWeek = (deployments, project, { projectOk = true } = {}) => {
+    const bin = fs.mkdtempSync(path.join(os.tmpdir(), 'deploy-prod-bin-'));
+    fs.writeFileSync(path.join(bin, 'd.json'), JSON.stringify({ deployments }));
+    fs.writeFileSync(path.join(bin, 'p.json'), JSON.stringify(project));
+    fs.writeFileSync(path.join(bin, 'curl'), `#!/usr/bin/env bash
+for a in "$@"; do case "$a" in *v9/projects/*) ${projectOk ? `cat "${bin}/p.json"; exit 0` : 'exit 22'} ;; *v6/deployments*) cat "${bin}/d.json"; exit 0 ;; esac; done
+exit 22
+`, { mode: 0o755 });
+    const r = spawnSync('bash', [LIVE, '--week'], { encoding: 'utf8', env: { ...globalThis.process.env, PATH: `${bin}:${globalThis.process.env.PATH}`, VERCEL_TOKEN: 't', VERCEL_PROJECT_ID: 'prj_x', VERCEL_ORG_ID: 'team_x' } });
+    expect(r.status).toBe(0);
+    return r.stdout.trim();
+  };
+  it('--week prints meta.weeklyWeek of the live deployment while production points at it', () => {
+    const dep = { uid: 'dpl_new', created: Date.UTC(2026, 11, 7), meta: { deployCommitSha: A, weeklyWeek: '2026-W49' } };
+    expect(runWeek([dep], { targets: { production: { id: 'dpl_new' } } })).toBe('2026-W49');
+  });
+  it('--week prints nothing after a rollback (production alias is not the newest READY deployment)', () => {
+    const dep = { uid: 'dpl_broken', meta: { deployCommitSha: A, weeklyWeek: '2026-W49' } };
+    expect(runWeek([dep], { targets: { production: { id: 'dpl_older' } } })).toBe('');
+  });
+  it('--week prints nothing without a stamp, with a junk stamp, or when the projects API fails — never the created time', () => {
+    const prod = { targets: { production: { id: 'dpl_new' } } };
+    expect(runWeek([{ uid: 'dpl_new', created: Date.UTC(2026, 11, 7), meta: { deployCommitSha: A } }], prod)).toBe('');
+    expect(runWeek([{ uid: 'dpl_new', meta: { weeklyWeek: '2026-W49; rm -rf /' } }], prod)).toBe('');
+    expect(runWeek([], prod)).toBe('');
+    expect(runWeek([{ uid: 'dpl_new', meta: { weeklyWeek: '2026-W49' } }], prod, { projectOk: false })).toBe('');
+    expect(runWeek([{ uid: 'dpl_new', meta: { weeklyWeek: '2026-W49' } }], {})).toBe('');
+  });
+  it('--week asks for the project with the team id', () => {
+    expect(liveSrc).toMatch(/purl="https:\/\/api\.vercel\.com\/v9\/projects\/\$\{VERCEL_PROJECT_ID\}"/);
+    expect(liveSrc).toMatch(/purl="\$\{purl\}\?teamId=\$\{VERCEL_ORG_ID\}"/);
+    expect(liveSrc).toMatch(/\.targets\.production\.id/);
+    expect(liveSrc).not.toMatch(/\.created/);
+  });
+  it('weekly-rendered-week.sh reads the built page\'s own label, first readable page wins', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'weekly-week-'));
+    const page = path.join(dir, 'index.html');
+    fs.writeFileSync(page, "<script>\n  const weekLabel = '2026-W51';\n</script>");
+    const run = (...a) => spawnSync('bash', [path.join(ROOT, 'scripts/weekly-rendered-week.sh'), ...a], { encoding: 'utf8' }).stdout.trim();
+    expect(run(path.join(dir, 'missing.html'), page)).toBe('2026-W51');
+    fs.writeFileSync(page, "const weekLabel = '{{WEEK_LABEL}}';");
+    expect(run(page)).toBe('');
+  });
   it('prints nothing (= unknown, so the decision deploys) on no deployment, no commit, junk, or an HTTP error', () => {
     expect(runWith({ deployments: [] }).out).toBe('');
     expect(runWith({ deployments: [{ meta: {} }] }).out).toBe('');
@@ -198,10 +245,12 @@ describe('deploy-decide.sh compares against the LIVE deployment, never HEAD^', (
     fs.writeFileSync(path.join(repo, 'vercel.json'), JSON.stringify({ git: { deploymentEnabled: on ? { 'docs/**': false } : { main: false, 'docs/**': false } } }));
     commitTouching([]);
   };
-  const decide = ({ live, force = 'false', event = 'push' }) => {
+  const decide = ({ live, force = 'false', event = 'push', week = '', now = '' }) => {
     const out = path.join(repo, '.gh-output');
     fs.writeFileSync(out, '');
-    const r = spawnSync('bash', [DECIDE], { cwd: repo, encoding: 'utf8', env: { ...globalThis.process.env, LIVE_SHA: live ?? '', FORCE: force, EVENT: event, GITHUB_OUTPUT: out } });
+    const env = { ...globalThis.process.env, LIVE_SHA: live ?? '', LIVE_WEEK: week, FORCE: force, EVENT: event, GITHUB_OUTPUT: out };
+    if (now) env.NOW_WEEK = now; else delete env.NOW_WEEK;
+    const r = spawnSync('bash', [DECIDE], { cwd: repo, encoding: 'utf8', env });
     expect(r.status).toBe(0);
     const m = fs.readFileSync(out, 'utf8').match(/^deploy=(true|false)$/m);
     return m ? m[1] === 'true' : null;
@@ -261,6 +310,41 @@ describe('deploy-decide.sh compares against the LIVE deployment, never HEAD^', (
     setGitMain(false);
     expect(decide({ live, event: 'push' })).toBe(true);
   }, GIT_TIMEOUT);
+  // 2026-12-12: /weekly/ is rendered by the deploy build, so a deployment
+  // built in an earlier ISO week serves last week's challenge. It sat on W47
+  // from 11-22 to 12-12 (awelist/awesome-sql#48: "does not demonstrate the
+  // stated ongoing weekly publication cadence").
+  it('the weekly rotation: a live build from an earlier ISO week redeploys even with nothing changed', () => {
+    commitTouching(['src/a.js']);
+    const live = sha();
+    expect(decide({ live, week: '2026-W49', now: '2026-W50' })).toBe(true);
+    expect(decide({ live, week: '2026-W52', now: '2027-W01' })).toBe(true);
+    expect(decide({ live, week: '2026-W50', now: '2026-W50' })).toBe(false);
+    expect(decide({ live, week: '', now: '2026-W50' }), 'unknown week: the rule says nothing').toBe(false);
+    expect(decide({ live, week: 'junk; rm -rf /', now: '2026-W50' })).toBe(false);
+    expect(decide({ live, week: '2026-W49' }), 'the real clock is past W49').toBe(true);
+  }, GIT_TIMEOUT);
+  it('rule 4b sits after the behind-live check: an older HEAD is never redeployed for the week', () => {
+    commitTouching(['src/b.js']);
+    const older = sha();
+    commitTouching(['src/c.js']);
+    const live = sha();
+    git('checkout', '-q', older);
+    try {
+      expect(decide({ live, week: '2026-W49', now: '2026-W50' })).toBe(false);
+    } finally {
+      git('checkout', '-q', '-');
+    }
+  }, GIT_TIMEOUT);
+  it('the deploy step stamps the rendered week as meta.weeklyWeek', () => {
+    expect(code).toMatch(/weekly_week="\$\(bash scripts\/weekly-rendered-week\.sh \.vercel\/output\/static\/weekly\/index\.html public\/weekly\/index\.html\)"/);
+    expect(code).toMatch(/weekly_meta=\(--meta weeklyWeek="\$weekly_week"\)/);
+    expect(code).toMatch(/--meta deployCommitSha="\$head_sha" \$\{weekly_meta\[@\]\+"\$\{weekly_meta\[@\]\}"\}/);
+  });
+  it('the workflow hands the live week to the decision', () => {
+    expect(code).toMatch(/live_week="\$\(bash scripts\/vercel-live-sha\.sh --week\)"/);
+    expect(code).toMatch(/LIVE_WEEK: \$\{\{ steps\.live\.outputs\.week \}\}/);
+  });
   it('source guard: no parent-commit or push-before diff anywhere in the decision', () => {
     for (const [name, s] of [['deploy-decide.sh', decideSrc], ['deploy-prod.yml', code]]) {
       expect(s, name).not.toMatch(/HEAD\^|HEAD~|github\.event\.before|\bBEFORE\b|VERCEL_GIT_PREVIOUS_SHA/);

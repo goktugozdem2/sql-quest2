@@ -167,7 +167,7 @@ export const RM_INTERVIEW_STEPS = [
     links: [['/sql-interview-prep/', 'Every company interview page, by sector'], ['/capital-one-sql-interview/', 'Capital One'], ['/revolut-sql-interview/', 'Revolut'], ['/meta-sql-interview/', 'Meta']] },
   { h: 'Set a date', p: 'Write down the day of the screen and count back from it. Two weeks or less: follow the 2-week plan, day by day. More than that: finish stage 2 first, then start the plan two weeks out.',
     links: [['/sql-interview-prep-plan/', 'The 2-week SQL interview prep plan']] },
-  { h: 'Take the readiness test', p: '{Readiness} questions, no signup: a Skillmap across the nine SQL skills and the one to fix first. Retake it a few days before the date.',
+  { h: 'Take the readiness test', p: '{Readiness} questions, no signup: a score on each of the {readinessSkills} SQL skills it covers and the one to fix first. Retake it a few days before the date.',
     links: [['/sql-interview-readiness-test/', 'Take the readiness test', 'cta_roadmap_readiness']] },
   { h: 'Work the company set', p: 'From the company page, open the questions tagged to that company in the browser editor, weakest skill first.',
     links: [['/app/', 'Or open the practice app', 'cta_roadmap_app']] },
@@ -202,5 +202,5 @@ export const RM_FAQ = [
   ['Do data analysts need Python?', 'It depends on the role, so read the postings you are applying to. Where a posting names Python, learn pandas after your SQL passes the analysis stage. Where none does, a spreadsheet and a BI tool come first.'],
   ['Should I learn Excel, Tableau or Power BI first?', 'A spreadsheet first: it is where you check a total and share a quick answer. Then one BI tool, the one named in the postings you want. Our recommendation is to learn that one well rather than start a second before the interview, and to keep the SQL warm: the SQL round is the one this roadmap ends at.'],
   ['Do I need dbt as a data analyst?', 'Not to start. An analyst should know what a dbt model is and where the table they query came from. Writing and testing models is the analytics engineer\'s job, and that branch of the roadmap covers it.'],
-  ['How do I know I am ready for the SQL interview?', 'Take the readiness test: {readiness} questions, no signup, a Skillmap across the nine SQL skills and the one to fix first. Then sit a timed mock. Ready means your weakest skill has moved on the retake and you have reviewed a mock.'],
+  ['How do I know I am ready for the SQL interview?', 'Take the readiness test: {readiness} questions, no signup, a score on each of the {readinessSkills} SQL skills it covers and the one to fix first. Then sit a timed mock. Ready means your weakest skill has moved on the retake and you have reviewed a mock.'],
 ];

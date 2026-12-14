@@ -17,6 +17,14 @@
 # deploying — and only a manual run deploys. That is how the first deploy is
 # checked before anything is switched.
 #
+# The weekly rotation (2026-12-12): /weekly/ is rendered by the deploy build
+# (vercel.json buildCommand → npm run build:deploy), never committed, so the
+# live page shows the ISO week its deployment was built in, stamped on it as
+# meta.weeklyWeek. A deployment from an earlier week is redeployed by the next
+# run (the 6-hourly schedule at the latest), even with no site change —
+# deploy-decide.sh rule 3b — unless production was rolled back to an older
+# deployment (vercel-live-sha.sh --week then prints nothing).
+#
 # Batching: one run at a time (group deploy-prod, never cancelled); GitHub
 # keeps only the newest pending run, so a burst of merges becomes one deploy
 # of main's HEAD. The 6-hourly schedule is the safety net for a run that
@@ -97,12 +105,16 @@ jobs:
           live_sha="$(bash scripts/vercel-live-sha.sh)"
           echo "sha=$live_sha" >> "$GITHUB_OUTPUT"
           echo "live production deployment: ${live_sha:-unknown commit}"
+          live_week="$(bash scripts/vercel-live-sha.sh --week)"
+          echo "week=$live_week" >> "$GITHUB_OUTPUT"
+          echo "live deployment built in: ${live_week:-unknown week}"
 
       - name: Decide whether the site changed since then
         id: decide
         if: steps.cfg.outputs.on == 'true'
         env:
           LIVE_SHA: ${{ steps.live.outputs.sha }}
+          LIVE_WEEK: ${{ steps.live.outputs.week }}
           FORCE: ${{ inputs.force == true }}
           EVENT: ${{ github.event_name }}
         run: bash scripts/deploy-decide.sh
@@ -128,7 +140,8 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: npx --yes "$VERCEL_CLI" build --prod --token="$VERCEL_TOKEN"
 
-      # deployCommitSha is what scripts/vercel-live-sha.sh reads back next time.
+      # deployCommitSha (and weeklyWeek, the week /weekly/ was rendered for) are
+      # what scripts/vercel-live-sha.sh reads back next time.
       - name: vercel deploy --prebuilt --prod
         id: deploy
         if: steps.decide.outputs.deploy == 'true'
@@ -138,7 +151,11 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
           head_sha="$(git rev-parse HEAD)"
-          url="$(npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --meta deployCommitSha="$head_sha" --token="$VERCEL_TOKEN")"
+          # The week /weekly/ was rendered for at build time (empty if the page is missing).
+          weekly_week="$(bash scripts/weekly-rendered-week.sh .vercel/output/static/weekly/index.html public/weekly/index.html)"
+          weekly_meta=()
+          [ -n "$weekly_week" ] && weekly_meta=(--meta weeklyWeek="$weekly_week")
+          url="$(npx --yes "$VERCEL_CLI" deploy --prebuilt --prod --meta deployCommitSha="$head_sha" ${weekly_meta[@]+"${weekly_meta[@]}"} --token="$VERCEL_TOKEN")"
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "deployed $head_sha → $url"
           echo "Deployed \`$head_sha\` to production: $url" >> "$GITHUB_STEP_SUMMARY"

@@ -33,7 +33,7 @@ export const CLOCK_POINTS = [
 
 /** How to rehearse, in order. `link` keys are resolved by the generator. */
 export const REHEARSE_STEPS = [
-  { h: 'Find your weakest skill.', p: 'The readiness test shows a Skillmap across the nine skills and the one to fix first, with no signup.', link: 'readiness' },
+  { h: 'Find your weakest skill.', p: 'The readiness test scores each of the {readinessSkills} skills it covers and names the one to fix first, with no signup.', link: 'readiness' },
   { h: 'Practise it untimed first.', p: 'Solve that skill\'s Medium questions until you can write them without a hint. The 2-week prep plan lays the nine skills out one a day.', link: 'plan' },
   { h: 'Sit the free mock as if it were the screen.', p: 'One sitting, no other tabs, no hints. Read every table before you write a line.', link: 'free' },
   { h: 'Read each miss, then retry only the misses.', p: 'Every wrong answer gets one sentence saying what went wrong. A retry gives you only the questions you missed, on a clock scaled to how many they are.' },
