@@ -347,8 +347,8 @@ describe('the migration', () => {
 // ── the app ──────────────────────────────────────────────────────────────────
 
 describe('app.jsx', () => {
-  it('ships dark, and reads the flag only with === true', () => {
-    expect(flags).toMatch(/\n {4}pilotCodes: false,\n/);
+  it('is on (2026-12-14), and reads the flag only with === true', () => {
+    expect(flags).toMatch(/\n {4}pilotCodes: true,\n/);
     const reads = [...app.matchAll(/['"]pilotCodes['"]/g)].map(m => app.slice(m.index - 22, m.index + 22));
     expect(reads.length).toBeGreaterThanOrEqual(2);
     for (const r of reads) expect(r, r).toMatch(/window\.FF\?\.feature\?\.\('pilotCodes'\) === true/);
