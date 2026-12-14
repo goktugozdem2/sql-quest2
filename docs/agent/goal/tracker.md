@@ -8,24 +8,21 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-13, scheduled run). Day 33.
+### Today (G0, 2026-12-14, scheduled run). Day 34.
 
-**A customer told "cancelled" on 12-07 was charged $29 on 12-11.** Refund
-and cancel are the founder's, today.
-
-Both 12-12 trials were cancelled by the people themselves, with 0 charges.
-One of them was engaged (48 solves). The trial emails are live. The
-one-click cancel is not: the Stripe key lacks a permission.
-
-The honest count of people who chose to pay this month is 3.
+**No new money read since 12-12.** The Snowflake refund (charged after a
+written "cancelled") is still the first line. The clarity build started
+(#703 to #705), aimed at returning users reaching six solves. Two
+activation flags slipped 3 days with no decision row. That row leaves the
+daily plan as a finding.
 
 | | Value | As of | Source |
 |---|---|---|---|
 | Payers / 30 d | **4** (3 kept + 1 at risk) | 2026-12-10 | B2 day-30 #673 |
 | Six-solvers / 30 d | **90 of 283** | 2026-12-10 | B2 day-30 #673 |
 | Active paying subscribers | 7 (one charged after asking to cancel) | 2026-12-10 / 12-12 | B2, E1 |
-| Trials in flight | 1: monthly to 12-17 20:54 (inactive since 12-11) | 2026-12-12 | E1 |
-| Days left | **57** (day 33 of 90) | | |
+| Trials in flight | 1: monthly to 12-17 20:54 | 2026-12-12 | E1 |
+| Days left | **56** (day 34 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -219,6 +216,11 @@ a read date. G0 closes a bet only on its read.
   confirmed cancel, one unused $99 annual. Both are founder fixes in
   Stripe. The engaged trial that cancelled is the first case worth an
   answer on why trials do not convert.
+- **2026-12-14.** Finding: the activation calendar is not real.
+  `firstRunBannerRun` (due 12-11) and the tournament (due 12-12) are both
+  still off, with no decision row, three days on. The builders keep
+  shipping; the flips that would put the work in front of people do not
+  happen.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -249,6 +251,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-11 | 3 kept + 1 at risk | 86 (12-06) | money: refund offer, deploy before the 12-12 charges | 4 | 0 of 4 (B2 row missing; 3 unreadable) | `2026-12-12.md` |
 | 2026-12-12 | 4 (3 kept + 1 at risk) | 90 (12-10) | money: refund offers to two inactive annuals; deploys | 5 | 1 of 4 (B2 row done) | `2026-12-13.md` |
 | 2026-12-13 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: refund the charged cancel; Stripe key permission | 6 | 2.5 of 4 (Snowflake read, webhook live, 12-12 annual moot) | `2026-12-14.md` |
+| 2026-12-14 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: the Snowflake refund; volume: clarity build started | 4 | 0 of 3 readable (no E1/A3 since 12-12) | `2026-12-15.md` |
 
 ## Weekly
 
