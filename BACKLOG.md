@@ -1366,6 +1366,65 @@ touch them.
   first. Also asked: how often a live mock would help — weekly for a
   beginner, two or three in four days mid-level, one or two a week when
   strong. Paid live mock stays parked until volume (founder, 12-09).
+- **FB-2026-12-09-1. A trial user knew the answer and froze on the clock;
+  the screen also asked a concept question the app does not practise.**
+  Reply to the founder (Microsoft door, 48 solves in the trial week; trial
+  not kept; never ask this person for a review). A third-party timed
+  assessment: movies never tagged with one genre that carry more than two
+  genres, i.e. an anti-join (`NOT EXISTS`) on a many-to-many bridge, then
+  `GROUP BY … HAVING COUNT(*) > 2`. He wrote the correct query the next day.
+  Second question: what an index speeds up and what it slows down. His
+  next employer's recruiter list (a Snowflake shop) asked for the same
+  shapes: join row counts on duplicate keys, unmatched records three ways,
+  one row per key, and query performance. Candidate report, n=1: evidence
+  for content, never a company claim on a page. Start: (a) content lane, one
+  Medium on an existing bridge table that needs anti-join + HAVING in one
+  query; (b) the concept set gets "index: faster reads, slower writes" and
+  one pruning/filter-early item; (c) B6: a short timed warm-up (three solved
+  shapes, no hints, a clock) is what he was missing, the founder wrote it
+  by hand. Metric: `interview_outcome`, `second_session_7d`.
+- **FB-2026-12-11-1. "Build me a plan from the job description, with the
+  questions to do first."** A long-time Pro user (anonymous by request) got
+  a three-day notice for a BI engineer screen and asked for a preparation
+  plan from the posting plus her mock notes, naming specific SQL Quest
+  questions. The founder wrote it by hand: three kinds of question read
+  from the posting, 15 titles in three blocks, a clarifying-question habit,
+  a no-Run rehearsal. The app's plan knows a company and a date, never a
+  role or a posting. Start (get-hired design doc, dark flag): on the
+  interview plan, an optional "paste the job description" field that maps
+  its phrases to the nine canonical skills and reorders the plan's
+  challenges; no claim about the employer's interview. Second ask this
+  month for a hand-built plan (see FB-2026-11-29-1). Metric:
+  `interview_prep_funnel`, `interview_outcome`.
+- **FB-2026-12-12-1. "Several independently navigable tracks are mingled
+  together": a refunded payer could not see how challenges and lessons
+  connect, or where he was.** Reply to the founder's one question (monthly
+  subscriber in September, 37 solves, refunded in October; never ask for a
+  review). No single view of progress or roadmap across challenges,
+  lessons, the Coach and the mocks. Third voice on this theme in ten days,
+  and the first from a person who paid and left: fold with
+  `FB-2026-12-04-1`, `FB-2026-12-08-1` and `-2` into one change (A4 / B5):
+  one screen that says where you are, what comes next and why. The
+  founder's reply calls it the top of his list; when it ships, E1 drafts
+  the "you asked, it's live" note to the three who asked. Metric:
+  `second_session_7d`, `payer_churn`.
+- **FB-2026-12-13-1. A checkout-abandoner asked whether SQL Quest covers R
+  and Python, and data-scientist interviews.** Reply to the founder (Wise
+  door, opened the monthly checkout before solving anything, raised
+  affordability; never ask for a review). The answer was no: SQL only, the
+  SQL round of a data-science loop and nothing else. Nothing on the Pro
+  modal or the company page says the scope, so a person can reach checkout
+  without knowing it. Start: one scope line where the plans are shown
+  ("SQL only: the SQL round of analyst and data-science interviews"), dark
+  flag, read on `modal_click_rate`. Not a request to build R or Python
+  (n=1).
+- **Exit reasons, 2026-12-07 → 12-13 (`feedback` rows 32–36, internal
+  accounts excluded): 2 `too_expensive`, 2 `more_free`, 1 `not_ready`.**
+  Five answers, none with a contact or free text. Read with the price
+  work, not as a request; the founder wrote by hand to the 12-07
+  `too_expensive` person on 12-09, no reply yet. Also this week, a reason
+  that is not a problem: an early payer cancelled in September because he
+  got the job he was preparing for.
 
 ## E1, 2026-11-30 — an outward-email cap that does not hold
 
