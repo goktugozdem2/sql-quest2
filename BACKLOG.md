@@ -1897,6 +1897,23 @@ S2, S3, S4, S6, S7 done; S1, S5 open; S9 waits on S1 (§7 of the read).
 - **S16 · C1 (check only) — Monzo's own blog ranks** on the Monzo query; our
   page already cites it. Confirm our page is indexed.
 
+## Competitor watch — B6 run 7, 2026-12-14 (docs/reads/competitors-2026-12-14.md)
+
+S1/S12 done (#684); S11 done before routing (boot.dev contacted 11-23, no
+reply); S5 partly (#711 `tutoringDoor`, dark); S9, S10, S13–S16 open (§7).
+
+- **S17 · orchestrator / C8 — practice inside the assistant.** PracHub sells
+  graded practice in Claude Code and Codex through an MCP server on every
+  paid plan; Aced exposes a public MCP endpoint. Decide whether a read-only
+  free-tier endpoint earns a plan; C8 reads `ai:*` arrivals first.
+- **S18 · B4 / E1 — counted outcomes, third site.** Merged into S14.
+- **S19 · B4 — price context.** LDS Pro $14.99/mo, 126 graded SQL free;
+  PracHub $89.99/yr with a new-account timer and no trial. No price change.
+- **S20 · C5 — Walmart and DoorDash cite "Exponent" at tryexponent.com.**
+  Rename to "Aced (formerly Exponent)", aced.io URLs, rebuild.
+- **S21 · C1 / C5 — Wise vs WiseTech.** Check GSC for `/wise-sql-interview/`
+  on the "data analyst" wording; disambiguate the title if it sits in 4–20.
+
 ## Career path — First 90 Days and Moving up (plans 2026-11-25)
 
 Founder's request 2026-11-25 ("ilk iş ilk 90 gün" / "yükselme ve güncel
