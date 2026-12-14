@@ -9008,3 +9008,42 @@ that needs its own path — the current rule is written down in the handler.
   stuck-ask condition removed from the helper → "never stacks on the
   unanswered stuck ask" failed; `doorOn !== true` loosened to a truthy read →
   "hides every surface while off, and for a non-boolean truthy value" failed.
+
+### the Stripe page's search snippet says what the sourced page is: a year, the set's count, the round as candidates report it (C5 2026-12-14)
+
+- **Claimed** 2026-12-14 · **Live** on merge (static page) · **Read**
+  2027-01-15 (28 days) and 2027-02-12 (56 days, `content_funnel`).
+- **Falsification, written first** (C1's own rule,
+  `docs/reads/company-pages-off-page-one-2026-12-13.md` §2): over the 28
+  days after the merge, on at least 150 impressions of
+  `https://sqlquest.app/stripe-sql-interview/` (`[date, page]` slice),
+  page CTR is not above 6.3% while the median daily position stays within 2
+  of 6.0 → FLAT: the snippet was not the lever; content and position are
+  what is left, and no third title is tried. A median position that moves by
+  more than 2 → VOID, not a pass (a ranking move, not a CTR one). Fewer than
+  150 impressions by the read → UNREADABLE; read again at 56 days.
+- **Change.** `src/stripe-sql-interview.html` head only: title
+  "Stripe SQL Interview Questions (2026): 48 Problems | SQLQuest.app"
+  (65 characters, was 77 — off the over-cap ratchet in
+  `tests/snippet-length.test.js`); description, og and twitter: "Stripe's
+  SQL rounds as candidates report them, each source dated: SQL inside metric
+  and case questions. 48 runnable practice problems on payments data, no
+  setup." (161). The old description sold "AI tutoring. Free." and predated
+  the 12-04 sourced rewrite. 48 is the live Stripe-tagged count (the page
+  body's own number), bound by `tests/stripe-snippet.test.js` and
+  `tests/technical-seo.test.js`; the shape ("SQL inside metric and case
+  questions") is the page's sourced case-round line, citing [3] and [5],
+  read 3 Dec 2026. No new claim about Stripe's interview; no web read.
+- **Metric:** `gsc_page_clicks` (page CTR = clicks / impressions, the same
+  slice) on the Stripe page. Second read, by the brief: `content_funnel` for
+  `stripe-sql-interview` at 28 and 56 days (the laptop's mail; no per-page
+  number is written here).
+- **Baseline (28 days 2026-11-13 → 12-10, Google, C1's read):** 176
+  impressions, 11 clicks, CTR 6.3%, median daily position 6.0; head query
+  "stripe sql interview questions" 13 / 2 / 2.8.
+- **Target:** page CTR at 8% or better at an unchanged median position
+  (Shopify's year-and-count title reads 9.8% at a similar median).
+- **Confound, stated:** the window holds the year-end weeks; the 11-26,
+  11-27 and 12-03 deep-impression days show how one burst moves the mean, so
+  the read uses the median daily position. Honest size: a pass is a handful
+  of clicks a month.
