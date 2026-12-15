@@ -81,6 +81,16 @@ Carried, not re-read today: Blind BIE L5 2025 thread (2025-09-14, replies to
 us by email on 2026-10-21 (`docs/reads/amazon-bie-candidate-report-2026-10-21.md`;
 name withheld; cited on the page as "reported to us").
 
+**Added 2026-12-15: R1**, a BIE technical screen reported to us by email on
+2026-12-15 by the same person as R0
+(`docs/reads/amazon-bie-candidate-report-2026-12-15.md`; name withheld). In
+it: conditional aggregation that pivots an order event log long to wide
+(each event's date into its own column), ROW_NUMBER vs RANK vs DENSE_RANK,
+UNION vs UNION ALL, a Python list clean-up without pandas, and a
+late-deliveries dashboard design. One report. *Bank:* the shape is now card
+380 "One Row per Order From an Event Log" (tagged Amazon). Before it, the
+bank had only the counting pivot (14).
+
 Refused today: Medium BIE experience post — 403; igotanoffer BIE guide — 403;
 LeetCode Discuss — 403 (site-wide this run). Interview Query not attempted
 (429 on every other company this run). Glassdoor not attempted.

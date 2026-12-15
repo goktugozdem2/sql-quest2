@@ -4427,6 +4427,24 @@ ORDER BY total_orders DESC;`,
     hint_tr: "Bir tarihte geçerli olan satırın valid_from'u o tarihte ya da öncesindedir, valid_to'su ise sonrasındadır ya da yoktur. valid_to hariçtir, o yüzden uçları dahil eden bir BETWEEN tam o gün yapılan değişikliği iki kez sayar. O tarihteki satırları ve güncel satırları (valid_to IS NULL) iki CTE olarak kur, sonra LEFT JOIN et ki ayrılan biri NULL'ı korusun.",
     example_tr: { input: "18 kişi için 30 geçmiş satırı", output: "16 satır — birinin salary_now'ı NULL" },
     dataset: "hr_projects"
+  },
+  {
+    id: 380,
+    slug: "one-row-per-order-from-an-event-log",
+    title: "One Row per Order From an Event Log",
+    difficulty: "Medium",
+    category: "Pivot / Conditional Aggregation",
+    skills: ["CASE", "GROUP BY", "MIN", "LOWER", "Aggregation"],
+    xpReward: 55,
+    description: "The fulfilment team keeps **order_events** as a log: one row each time something happens to an order (`payment`, `shipped` or `delivered`), with the time in `event_at`. The weekly report needs it the other way round: **one row per order**, with each event's time in its own column.\n\nShow **exactly these 4 columns**: `order_id`, `paid_at`, `shipped_at` and `delivered_at`, one row for every order that appears in the log. Order by `order_id`.\n\nThe log does three things the report has to survive. The warehouse writes event names in lower case, but the carrier's feed capitalises them (`Shipped`, `Delivered`). The carrier sometimes sends the same scan twice, hours apart: use the **first** time each event was logged. And some orders have not shipped, or not arrived, yet: they stay in the report, with the missing time left empty.",
+    tables: ["order_events"],
+    example: {"input": "27 events for 10 orders", "output": "10 rows — three of them with an empty time"},
+    hint: "Group the log by order_id. Each output column is an aggregate over that order's rows: a CASE that gives event_at when the row is that event and nothing otherwise, wrapped in MIN so the first time wins and the empty rows are ignored. Compare the event name in one letter case, so 'Shipped' and 'shipped' are the same event. Check each column at the end: does it hold a time, and the event its name says?",
+    solution: "SELECT order_id, MIN(CASE WHEN LOWER(event) = 'payment' THEN event_at END) AS paid_at, MIN(CASE WHEN LOWER(event) = 'shipped' THEN event_at END) AS shipped_at, MIN(CASE WHEN LOWER(event) = 'delivered' THEN event_at END) AS delivered_at FROM order_events GROUP BY order_id ORDER BY order_id",
+    title_tr: "Olay Kaydından Sipariş Başına Tek Satır",
+    description_tr: "Sevkiyat ekibi **order_events**'i bir kayıt olarak tutuyor: bir siparişe her şey olduğunda bir satır (`payment`, `shipped` ya da `delivered`), zamanı `event_at`'te. Haftalık rapor bunun tersini istiyor: **sipariş başına tek satır**, her olayın zamanı kendi kolonunda.\n\n**Tam olarak şu 4 kolonu** göster: `order_id`, `paid_at`, `shipped_at` ve `delivered_at`; kayıtta geçen her sipariş için bir satır. `order_id`'ye göre sırala.\n\nKayıt, raporun atlatması gereken üç şey yapıyor. Depo olay adlarını küçük harfle yazıyor, kargonun akışı ise büyük harfle başlatıyor (`Shipped`, `Delivered`). Kargo bazen aynı taramayı saatler arayla iki kez gönderiyor: her olayın **ilk** kaydedildiği zamanı kullan. Ve bazı siparişler henüz kargoya verilmedi ya da ulaşmadı: raporda kalıyorlar, eksik zaman boş bırakılarak.",
+    hint_tr: "Kaydı order_id'ye göre grupla. Her çıktı kolonu o siparişin satırları üzerinde bir aggregate: satır o olaysa event_at'i, değilse hiçbir şey vermeyen bir CASE; ilk zaman kazansın ve boş satırlar yok sayılsın diye MIN içine sarılmış. Olay adını tek bir harf büyüklüğünde karşılaştır ki 'Shipped' ve 'shipped' aynı olay sayılsın. Sonunda her kolonu kontrol et: bir zaman mı tutuyor, ve adının söylediği olayın zamanını mı?",
+    example_tr: {"input": "10 sipariş için 27 olay", "output": "10 satır — üçünde boş bir zaman var"},
+    dataset: "ecommerce"
   }
 ];
-

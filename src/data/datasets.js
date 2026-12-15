@@ -1310,6 +1310,44 @@ window.publicDatasetsData = {
           ["T-1022",34.99,"2024-02-10"],
           ["T-1024",199.98,"2024-02-11"]
         ]
+      },
+      // 2026-12-15: an event log for challenge 380 (one row per order from a
+      // long log). Orders 29-38. Planted on purpose: the carrier's rows are
+      // capitalised (Shipped / Delivered), two orders carry a repeated scan
+      // hours later (33, 35; the first time is the answer), three orders have
+      // not shipped or not arrived (29 pending, 34 in transit, 37 cancelled),
+      // and 38's delivered row has a lower event_id than its shipped row.
+      order_events: {
+        columns: ["event_id", "order_id", "event", "event_at"],
+        data: [
+          [1,30,"payment","2024-02-14 10:02:00"],
+          [2,30,"shipped","2024-02-15 16:40:00"],
+          [3,31,"payment","2024-02-15 09:15:00"],
+          [4,30,"delivered","2024-02-17 11:05:00"],
+          [5,31,"shipped","2024-02-16 14:20:00"],
+          [6,29,"payment","2024-02-13 20:31:00"],
+          [7,32,"payment","2024-02-16 08:47:00"],
+          [8,31,"Delivered","2024-02-19 13:02:00"],
+          [9,32,"Shipped","2024-02-17 18:10:00"],
+          [10,33,"payment","2024-02-17 12:00:00"],
+          [11,33,"shipped","2024-02-18 09:30:00"],
+          [12,32,"Delivered","2024-02-20 10:44:00"],
+          [13,33,"shipped","2024-02-18 15:12:00"],
+          [14,34,"payment","2024-02-18 19:25:00"],
+          [15,33,"delivered","2024-02-21 09:58:00"],
+          [16,34,"shipped","2024-02-19 17:03:00"],
+          [17,35,"payment","2024-02-19 07:41:00"],
+          [18,35,"Shipped","2024-02-20 11:16:00"],
+          [19,35,"Shipped","2024-02-20 19:48:00"],
+          [20,36,"payment","2024-02-20 13:33:00"],
+          [21,37,"payment","2024-02-21 15:09:00"],
+          [22,35,"Delivered","2024-02-23 16:27:00"],
+          [23,36,"shipped","2024-02-21 10:12:00"],
+          [24,38,"payment","2024-02-22 21:50:00"],
+          [25,36,"delivered","2024-02-24 12:36:00"],
+          [26,38,"delivered","2024-02-26 14:18:00"],
+          [27,38,"shipped","2024-02-23 08:05:00"]
+        ]
       }
     },
     sampleQueries: [
