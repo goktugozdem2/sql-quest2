@@ -42,6 +42,8 @@
 // Trials get no grace: nothing renews a trial, so a trial past its expiry is
 // simply over. Nor does a pilot seat (proType 'pilot', 2026-12-01): its end is
 // the term the institution was given, not a payment in flight.
+// An educator grant (proType 'educator', 2026-12-15) is the same: six months
+// given to an invited teacher, never renewed by a payment.
 
 export const GRACE_DAYS = 3;
 
@@ -94,7 +96,7 @@ export function resolveProAccess(data, now = Date.now()) {
   // Past the stored expiry. A paid plan gets the webhook-lag window; a trial
   // does not, because nothing renews a trial. `quarterly` DOES renew (it
   // bills every three months), so it gets the window like monthly and annual.
-  const NON_RENEWING = ['trial', 'pilot'];
+  const NON_RENEWING = ['trial', 'pilot', 'educator'];
   const isPaidPlan = proType && !NON_RENEWING.includes(proType);
   if (isPaidPlan && now - expiry <= GRACE_DAYS * MS_PER_DAY) {
     return { isPro: true, proType, proExpiry, inGrace: true, expired: true, reason: 'grace' };
@@ -154,6 +156,7 @@ export function planLabel(data, now = Date.now()) {
     if (a.proType === 'quarterly') return { label: 'Pro · Quarterly', tone: 'pro', detail: left, canUpgrade: false };
     if (a.proType === 'trial') return { label: 'Pro trial', tone: 'pro', detail: left, canUpgrade: true };
     if (a.proType === 'pilot') return { label: 'Pro · Pilot', tone: 'pro', detail: left, canUpgrade: false };
+    if (a.proType === 'educator') return { label: 'Pro · Educator', tone: 'pro', detail: left, canUpgrade: false };
     return { label: 'Pro', tone: 'pro', detail: left, canUpgrade: false };
   }
   // Expired says so. An expired trial and someone who never started one look

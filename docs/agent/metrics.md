@@ -6859,6 +6859,44 @@ SELECT count(*) AS new_pro,
 FROM starts s;
 ```
 
+## `educator_invite_funnel`
+
+**Do the teachers we invite by hand take the Pro we promised, look at what
+we asked, and send students?** Defined 2026-12-15 in the PR that adds
+educator invites (`educatorInvites`), before any data. Founder's go in chat
+the same day ("evet kur, 6 ay olsun"); the educator model is
+`docs/agent/objectives.md` (mission) and the memory note "educators: paid
+platform + student discount".
+
+- **Unit.** One invited teacher (`public.educator_invites`, one row per
+  email). Never summed with pilot seats: a pilot is an institution, an
+  invite is one person we wrote to.
+- **Primary: claimed.** Invites with `claimed_at` within 14 days of their
+  own `created_at` ÷ invites created. `educator_invites` is the truth,
+  service role only. `pro_events.educator_pro_granted` is written by the
+  same function (reason `educator`) and should match it row for row; a gap
+  means the client's copy failed, not the grant.
+- **Secondary: looked.** Of the claimed, the share with
+  `educator_welcome_clicked {choice: 'next'}` or any `challenge_solved` in
+  the 7 days after their own `claimed_at`.
+- **The point: students.** People whose `arrivalSrc` is the teacher's
+  `src` (`scripts/educator-read.sql`), registered, solved 1+ / 10+, and
+  trials and purchases from `stripe_webhook` only. MRR is the rule; a
+  teacher who claims and sends nobody is a cost, not a channel.
+- **Funnel, for the "why".** `educator_welcome_shown` → `educator_welcome_clicked
+  {choice: next | set_order | later | close}` → `educator_link_copied` →
+  `feedback` rows with `context.topic = 'course_set'` (the course order,
+  read by hand).
+- **No baseline:** the grant was manual before this, and nobody had
+  claimed. The first read is the baseline.
+
+```sql
+-- claimed per invite (service role)
+SELECT name, src, focus, created_at::date AS invited, claimed_at::date AS claimed,
+       claimed_at < created_at + interval '14 days' AS claimed_14d
+FROM educator_invites ORDER BY created_at;
+```
+
 ## `pilot_activation`
 
 **Do the people an institution hands a pilot code to take the seat and
