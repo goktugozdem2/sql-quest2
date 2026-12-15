@@ -8,21 +8,21 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-14, scheduled run). Day 34.
+### Today (G0, 2026-12-15, scheduled run). Day 35.
 
-**No new money read since 12-12.** The Snowflake refund (charged after a
-written "cancelled") is still the first line. The clarity build started
-(#703 to #705), aimed at returning users reaching six solves. Two
-activation flags slipped 3 days with no decision row. That row leaves the
-daily plan as a finding.
+**The first reason on record for an engaged trial not converting:** he
+froze on a timed assessment, and was asked a concept item we do not
+practise (`FB-2026-12-09-1`). E1 and A3 have been silent three days, so the
+Snowflake refund is unread on day 4. The last trial charges 12-17 20:54
+UTC.
 
 | | Value | As of | Source |
 |---|---|---|---|
 | Payers / 30 d | **4** (3 kept + 1 at risk) | 2026-12-10 | B2 day-30 #673 |
 | Six-solvers / 30 d | **90 of 283** | 2026-12-10 | B2 day-30 #673 |
 | Active paying subscribers | 7 (one charged after asking to cancel) | 2026-12-10 / 12-12 | B2, E1 |
-| Trials in flight | 1: monthly to 12-17 20:54 | 2026-12-12 | E1 |
-| Days left | **56** (day 34 of 90) | | |
+| Trials in flight | 1: monthly to 12-17 20:54 (inactive since 12-11) | 2026-12-12 | E1 |
+| Days left | **55** (day 35 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -221,6 +221,10 @@ a read date. G0 closes a bet only on its read.
   still off, with no decision row, three days on. The builders keep
   shipping; the flips that would put the work in front of people do not
   happen.
+- **2026-12-15.** The reading lanes stopped (E1, A3 silent since 12-12)
+  while the building lanes kept going. A money harm sits unread for four
+  days because nobody reads `stripe_webhook`. That is a fleet gap, not a
+  founder gap.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -252,6 +256,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-12 | 4 (3 kept + 1 at risk) | 90 (12-10) | money: refund offers to two inactive annuals; deploys | 5 | 1 of 4 (B2 row done) | `2026-12-13.md` |
 | 2026-12-13 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: refund the charged cancel; Stripe key permission | 6 | 2.5 of 4 (Snowflake read, webhook live, 12-12 annual moot) | `2026-12-14.md` |
 | 2026-12-14 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: the Snowflake refund; volume: clarity build started | 4 | 0 of 3 readable (no E1/A3 since 12-12) | `2026-12-15.md` |
+| 2026-12-15 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: the Snowflake refund; the reading lanes restarted | 5 | 0 of 3 readable | `2026-12-16.md` |
 
 ## Weekly
 
