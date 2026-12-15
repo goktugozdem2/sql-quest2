@@ -27,6 +27,49 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### a long-to-wide pivot card for the Amazon set (challenge 380, 2026-12-15)
+
+- **Claimed** 2026-12-15 · **Shipped** on merge (no flag; to revert, drop id
+  380 from `src/data/challenges.js` and `src/data/challenge-companies.js`,
+  drop `order_events` from `src/data/datasets.js`, then `npm run build`) ·
+  **Read** 2027-01-12 (28 d).
+- **Change** One Medium card, 380 "One Row per Order From an Event Log", on
+  a new synthetic table `ecommerce.order_events` (27 events for orders
+  29-38), tagged Amazon. The shape comes from a BIE screen reported to us on
+  2026-12-15 (`docs/reads/amazon-bie-candidate-report-2026-12-15.md`, one
+  report, name withheld). Until now the bank had only the counting pivot
+  (14). The pinned answer (10 rows, three with an empty time) rejects four
+  answers:
+  - the event name returned instead of its time;
+  - a case-sensitive comparison (the carrier's rows are capitalised);
+  - MAX, which keeps the repeated scan instead of the first;
+  - three inner self-joins, which drop the orders that have not shipped or
+    arrived.
+
+  See `tests/challenge-380.test.js`. The Amazon set goes from 39 to 40, and
+  the card is on Day 2 of the page's two-week plan.
+- **Metric** `challenge_solve_through` (docs/agent/metrics.md) for id 380,
+  read within the Medium band.
+- **Baseline** Not readable from this session without a production read.
+  The read takes it in the same window: the median solve-through of every
+  Medium card with 10+ openers, 2026-12-16 to 2027-01-12, same shared
+  filters. A new card has no before.
+- **Target** 380 with 10+ openers, within 5 points of the Medium median or
+  above, and at least one opener arriving from the Amazon page (`src` /
+  `linkSrc` = `amazon-sql-interview`).
+- **Falsification** (written before the data) Solve-through more than 15
+  points under the Medium median with 10+ openers means the prompt is
+  unclear or the traps are unfair. Read the wrong submits
+  (`challenge_error_pattern`) before writing another card from one report.
+  Known before the read: the diagnosis engine's NULL hint on this card says
+  "use COALESCE(column, 0)", which is wrong for a case-mismatch miss. If
+  wrong submits cluster there, the hint is the cause, not the card. Under 10
+  openers is `UNREADABLE`.
+- **Confound** The card also joins the CASE WHEN and GROUP BY topic pages,
+  so openers arrive from more doors than Amazon's. Read the door beside the
+  rate. Verification traffic on 2026-12-15 (one guest solve from localhost)
+  sits before the window.
+
 ### clarity: one next step and a progress line (`clarityFirstScreen`, builder 2026-12-12)
 
 - **Claimed** 2026-12-12 · **Shipped** dark; the flip is its own PR (flag-queue row, A0's call; it is not a money flag) · **Read** harm at 14 days after the flip, verdict at 6 weeks after the flip (the flip PR writes both dates here).
