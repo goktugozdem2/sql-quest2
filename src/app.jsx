@@ -61,6 +61,7 @@ import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
 import { requestPortalUrl, launchPortal, readBillingReturn, stripBillingParam, PORTAL_REENTRY_MS } from './utils/billing-portal.js';
 import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, clearPendingPilot, pilotAction, redeemPilotCode, isFinalPilotResult, pilotResultLine } from './utils/pilot-code.js';
 import { createSubmitGate } from './utils/submit-gate.js';
+import { shouldClaimEducatorInvite, claimEducatorInvite, grantsPro, shouldShowEducatorWelcome, educatorWelcomeSeen, educatorWelcomeRecord, educatorEventMeta, EDUCATOR_FOCUS_TARGET, EDUCATOR_WELCOME_SRC, EDUCATOR_WELCOME_GLOBAL } from './utils/educator-invite.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
 import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, THIRTY_DAY_FREE_LIMIT, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
 import { expandStageChallenges, placementStartIndex as roadmapPlacementStartIndex } from './utils/roadmap.js';
@@ -1409,6 +1410,9 @@ const loadConceptSet = followUpsLoader({ src: '/concept-set.js', name: 'SQLQuest
 const loadPhoneLoop = followUpsLoader({ src: PHONE_LOOP_SRC, name: PHONE_LOOP_GLOBAL });
 // LinkedIn profile fit review (public/profile-review.js; flag profileFitReview, dark).
 const loadProfileReview = followUpsLoader({ src: PROFILE_REVIEW_SRC, name: PROFILE_REVIEW_GLOBAL });
+// The educator welcome (public/educator-welcome.js, flag educatorInvites):
+// injected only when an invited teacher's welcome is about to show.
+const loadEducatorWelcome = followUpsLoader({ src: EDUCATOR_WELCOME_SRC, name: EDUCATOR_WELCOME_GLOBAL });
 
 const getFoundationPracticeExercises = (lessonId) => FOUNDATION_PRACTICE_BY_LESSON[String(lessonId)] || [];
 
@@ -4804,6 +4808,9 @@ const FEEDBACK_TOPICS = [
   // `tutoring` is hidden the same way: preset only by the 1:1 session door
   // (src/utils/tutoring-door.js) while no booking page is configured.
   { id: 'tutoring', label: 'topicOther', placeholder: 'placeholderTutoring', hidden: true },
+  // `course_set` is hidden the same way: preset only by the educator welcome's
+  // "Write the order" door (src/utils/educator-invite.js, 2026-12-15).
+  { id: 'course_set', label: 'topicOther', placeholder: 'placeholderCourseSet', hidden: true },
 ];
 
 /**
@@ -6605,6 +6612,11 @@ function SQLQuest() {
   // null | { phase: 'switching' } | { phase: 'ready', account, step, signal }.
   const [proWelcomeRecordState, setProWelcomeRecordState] = useState(null);
   const [proWelcome, setProWelcome] = useState(null);
+  // Educator invites (2026-12-15, src/utils/educator-invite.js): the record is
+  // `userData.educatorWelcome` — once shown, never again (rides the autosave);
+  // `educatorWelcome` is the screen itself, the server's answer, or null.
+  const [educatorRecordState, setEducatorRecordState] = useState(null);
+  const [educatorWelcome, setEducatorWelcome] = useState(null);
   const [showProModal, setShowProModal] = useState(false);
   // Collision catcher (2026-09-06, paywall-surfaces T2 / plan D-2). Replaces
   // the locked-Hard soft toast: null = closed, { challengeId } = open for the
@@ -9908,6 +9920,8 @@ function SQLQuest() {
           ...((prepTarget.company || prepTarget.date) ? { prepTarget } : {}),
           // The first step after checkout: shown once per account (pro-welcome.js).
           ...(proWelcomeRecordState ? { proWelcome: proWelcomeRecordState } : {}),
+          // The educator welcome: shown once per account (educator-invite.js).
+          ...(educatorRecordState ? { educatorWelcome: educatorRecordState } : {}),
           goalsPromptDismissedAt,   // one-time dismiss timestamp for opt-in pop-up
           dismissedNotifs: [...dismissedNotifs], // persisted so dismissals stick across sessions
           loginCalendar,
@@ -9962,7 +9976,7 @@ function SQLQuest() {
         saveUserData(currentUser, userData);
       })();
     }
-  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, speedRunHistory, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, proWelcomeRecordState, dailyRewardClaimedDate, pathState, segmentRecord]);
+  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, speedRunHistory, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, proWelcomeRecordState, educatorRecordState, dailyRewardClaimedDate, pathState, segmentRecord]);
 
 
   // True when the URL signals explicit content intent — user clicked a
@@ -18699,6 +18713,7 @@ CRITICAL RULES:
       // can leave proStatus false while the invoice is still payable.
       setBillingIssueRecord(userData.billingIssue && typeof userData.billingIssue === 'object' ? userData.billingIssue : null);
       setProWelcomeRecordState(proWelcomeSeen(userData.proWelcome) ? userData.proWelcome : null);
+      setEducatorRecordState(educatorWelcomeSeen(userData.educatorWelcome) ? userData.educatorWelcome : null);
       if (userData.proStatus === true) {
         const access = resolveProAccess(userData);
         setUserProStatus(access.isPro);
@@ -20446,6 +20461,8 @@ CRITICAL RULES:
     setBillingIssueRecord(null);
     setProWelcomeRecordState(null);
     setProWelcome(null);
+    setEducatorRecordState(null);
+    setEducatorWelcome(null);
     setShowAuth(false);
     suppressSoundsRef.current = false;
     if (preserveFoundationResume && resumeLessonId) {
@@ -21276,6 +21293,8 @@ CRITICAL RULES:
     setBillingIssueRecord(null);
     setProWelcomeRecordState(null);
     setProWelcome(null);
+    setEducatorRecordState(null);
+    setEducatorWelcome(null);
     // Reset performance tracking
     setChallengeAttempts([]);
     setDailyChallengeHistory([]);
@@ -26713,6 +26732,60 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       }
     })();
   }, [pilotCodesOn, pilotPending, isSessionLoading, currentUser, isGuest]);
+  // Educator invites (2026-12-15, flag `educatorInvites`). A teacher who was
+  // written to by hand and answered with the email they would sign up with
+  // gets Pro the moment the account exists: once per page load, a registered
+  // account with a session token asks rpc/sq_claim_educator_invite, which
+  // reads the account's OWN email from the row and grants once
+  // (supabase/migrations/20261215120000_educator_invites.sql). The client
+  // shows what the server answered and one welcome screen, once per account.
+  // Pure half src/utils/educator-invite.js; guards tests/educator-invite.test.js.
+  // Above the early returns, like every hook.
+  const educatorInvitesOn = window.FF?.feature?.('educatorInvites') === true;
+  const educatorAskedRef = useRef(null);
+  // Who is signed in now, read when the answer lands: a sign-out (or a switch)
+  // during the call must not put this account's Pro on the next one.
+  const educatorUserRef = useRef(currentUser);
+  educatorUserRef.current = currentUser;
+  const [educatorLinkCopied, setEducatorLinkCopied] = useState(false);
+  // The screen's words and view are a lazy bundle; it loads only once the
+  // server has granted and the welcome is due. Until it lands, nothing shows.
+  const [, setEducatorBundleTick] = useState(0);
+  useEffect(() => {
+    if (educatorWelcome) loadEducatorWelcome().then(() => setEducatorBundleTick(n => n + 1), () => {});
+  }, [!!educatorWelcome]);
+  useEffect(() => {
+    const token = currentUser ? sessionTokenFor(currentUser) : null;
+    if (!shouldClaimEducatorInvite({
+      flagOn: educatorInvitesOn, currentUser, isGuest, isSessionLoading,
+      hasToken: !!token, asked: educatorAskedRef.current === currentUser, record: educatorRecordState,
+    })) return;
+    educatorAskedRef.current = currentUser;
+    const username = currentUser;
+    (async () => {
+      const result = await claimEducatorInvite({
+        fetchImpl: window.fetch.bind(window),
+        baseUrl: window.SUPABASE_URL,
+        anonKey: window.SUPABASE_ANON_KEY,
+        username,
+        token,
+      });
+      if (username !== educatorUserRef.current) return;
+      if (grantsPro(result)) {
+        // What the server wrote, shown now; the next load reads it back.
+        setUserProStatus(true);
+        setProType('educator');
+        setProExpiry(result.proExpiry);
+        setProAutoRenew(false);
+      }
+      if (result.status === 'ok') trackActivationEvent('educator_pro_granted', educatorEventMeta(result));
+      if (shouldShowEducatorWelcome(result, educatorRecordState)) {
+        setEducatorWelcome(result);
+        setEducatorRecordState(educatorWelcomeRecord({ src: result.src, focus: result.focus, now: Date.now() }));
+        trackActivationEvent('educator_welcome_shown', educatorEventMeta(result));
+      }
+    })();
+  }, [educatorInvitesOn, currentUser, isGuest, isSessionLoading]);
   // ?interview=<id> deep-link resolver (parked by the mount effect, same
   // pattern as ?challenge=). Lands on the Interview tab and hands the mock to
   // startInterview, which applies the Pro gate exactly as the card's Start
@@ -27389,6 +27462,69 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       </div>
     </div>
   ) : null;
+
+  // The educator welcome (2026-12-15, src/utils/educator-invite.js): one
+  // screen, once per account, after the server granted an invited teacher
+  // Pro. Never over the Pro welcome. The view is the lazy bundle
+  // (src/educator-welcome/entry.jsx); the handlers stay here.
+  const educatorWelcomeClose = (choice = 'later') => {
+    if (educatorWelcome) trackActivationEvent('educator_welcome_clicked', { ...educatorEventMeta(educatorWelcome), choice });
+    setEducatorWelcome(null);
+    setEducatorLinkCopied(false);
+  };
+  const educatorWelcomeGo = () => {
+    const target = EDUCATOR_FOCUS_TARGET[educatorWelcome?.focus] || EDUCATOR_FOCUS_TARGET.general;
+    educatorWelcomeClose('next');
+    if (target.kind === 'mock') {
+      const mock = mockInterviews.find(m => m.id === target.mockId);
+      if (mock) {
+        setCurrentChallenge(null);
+        setActiveTab('trials');
+        setTimeout(() => startInterview(mock), 50);
+        return;
+      }
+    }
+    if (target.kind === 'challenge') {
+      const ch = (window.challengesData || challenges || []).find(c => c.id === target.challengeId);
+      if (ch) {
+        setActiveTab('quests');
+        setPracticeSubTab('challenges');
+        setTimeout(() => openChallenge(ch), 50);
+        return;
+      }
+    }
+    if (target.kind === 'company') {
+      setCurrentChallenge(null);
+      setCompanyFilter(target.company);
+      setChallengePathFilter('all');
+      setPracticeSubTab('challenges');
+      setActiveTab('quests');
+      return;
+    }
+    setCurrentChallenge(null);
+    setActiveTab('guide');
+  };
+  const educatorWelcomeSetOrder = () => {
+    educatorWelcomeClose('set_order');
+    setReviewFeedbackTopic('course_set');
+    setShowFeedback(true);
+    trackActivationEvent('feedback_opened', { screen: 'educator_welcome' });
+  };
+  const educatorWelcomeCopyLink = async (link) => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setEducatorLinkCopied(true);
+      trackActivationEvent('educator_link_copied', educatorEventMeta(educatorWelcome));
+    } catch (_) { /* the link is on screen to copy by hand */ }
+  };
+  const educatorWelcomeApi = educatorWelcome ? (window[EDUCATOR_WELCOME_GLOBAL] || null) : null;
+  const educatorWelcomeModal = (educatorWelcome && !proWelcome && educatorWelcomeApi)
+    ? educatorWelcomeApi.view(React.createElement, {
+        result: educatorWelcome, lang, copied: educatorLinkCopied,
+        onGo: educatorWelcomeGo, onSetOrder: educatorWelcomeSetOrder,
+        onCopy: educatorWelcomeCopyLink, onClose: educatorWelcomeClose,
+      })
+    : null;
 
   // The first step after checkout (`proWelcomeStep`): one skippable screen,
   // never a wall. Rendered beside paymentSuccessModal on both the auth-screen
@@ -30219,6 +30355,7 @@ RULES:
           auth-screen early return (guest buyers land there). */}
       {paymentSuccessModal}
       {proWelcomeModal}
+      {educatorWelcomeModal}
 
       {/* Guest Signup Prompt Modal */}
       {/* The overlay scrolls and the card centres with my-auto (A2 live QA
@@ -34409,7 +34546,7 @@ RULES:
                   <div className="flex items-center justify-between mb-3">
                     <span style={{ color: '#8A8E99' }}>Plan</span>
                     <span style={{ color: '#FFE34D' }}>
-                      {proType === 'lifetime' ? 'Lifetime' : proType === 'annual' ? 'Annual' : proType === 'pilot' ? 'Pilot' : 'Monthly'}
+                      {proType === 'lifetime' ? 'Lifetime' : proType === 'annual' ? 'Annual' : proType === 'pilot' ? 'Pilot' : proType === 'educator' ? 'Educator' : 'Monthly'}
                     </span>
                   </div>
                   {proExpiry && (
@@ -34457,7 +34594,7 @@ RULES:
                 )}
 
                 {/* Cancel/Downgrade Info */}
-                {proType !== 'lifetime' && proType !== 'pilot' && !proAutoRenew && (
+                {proType !== 'lifetime' && proType !== 'pilot' && proType !== 'educator' && !proAutoRenew && (
                   <div className="p-4 mb-6" style={{ background: 'rgba(255,176,32,0.08)', border: '1px solid rgba(255,176,32,0.3)', borderRadius: '6px' }}>
                     <p className="text-sm" style={{ color: '#FFB020' }}>
                       Your subscription will not renew. You'll have Pro access until {new Date(proExpiry).toLocaleDateString()}.
@@ -35034,7 +35171,7 @@ RULES:
                           <>
                             <span className="text-lg font-bold" style={{ color: '#FFE34D' }}>⭐ {i18n_t('common', 'pro')}</span>
                             <span className="px-2 py-0.5 rounded text-xs" style={{ background: 'rgba(255,227,77,0.15)', color: '#FFE34D' }}>
-                              {proType === 'lifetime' ? i18n_t('profile', 'planLifetime') : proType === 'annual' ? i18n_t('profile', 'planAnnual') : proType === 'pilot' ? i18n_t('profile', 'planPilot') : i18n_t('profile', 'planMonthly')}
+                              {proType === 'lifetime' ? i18n_t('profile', 'planLifetime') : proType === 'annual' ? i18n_t('profile', 'planAnnual') : proType === 'pilot' ? i18n_t('profile', 'planPilot') : proType === 'educator' ? i18n_t('profile', 'planEducator') : i18n_t('profile', 'planMonthly')}
                             </span>
                           </>
                         ) : (
@@ -35057,7 +35194,7 @@ RULES:
                           ) : ''}
                         </div>
                       )}
-                      {userProStatus && proType !== 'lifetime' && proType !== 'pilot' && (
+                      {userProStatus && proType !== 'lifetime' && proType !== 'pilot' && proType !== 'educator' && (
                         <div className="flex items-center gap-2 mt-2">
                           <span className="text-xs text-gray-500">{i18n_t('profile', 'autoRenewLabel')}</span>
                           <span className={`px-2 py-0.5 rounded text-xs ${proAutoRenew ? 'bg-green-500/20 text-green-400' : 'bg-gray-600 text-gray-400'}`}>

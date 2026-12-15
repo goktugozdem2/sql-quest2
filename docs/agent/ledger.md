@@ -27,6 +27,41 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### educator invites: Pro the moment an invited teacher signs up (2026-12-15)
+
+- **Claimed** 2026-12-15 · **Shipped** on merge, flag `educatorInvites`
+  on; inert until the founder applies
+  `supabase/migrations/20261215120000_educator_invites.sql` and inserts the
+  rows (the call answers 404 until then, and nothing shows) · **Read**
+  2027-01-12 (28 d).
+- **Change** Teachers written to by hand on LinkedIn (2026-12-13/14) were
+  told "sign up with that email and I'll turn Pro on the same day", which
+  meant SQL by hand, hours later. Now an account whose own email is on
+  `educator_invites` gets Pro for six months at its first load with a
+  session token (`sq_claim_educator_invite`, once per invite), and one
+  welcome screen: Pro is on, the one thing we asked them to judge with a
+  button to it, their students' link (`?src=edu_<name>`), and "write the
+  order you teach" into the feedback box. No price, no discount, no card.
+- **Metric** `educator_invite_funnel` (docs/agent/metrics.md).
+- **Baseline** None: 0 of the 5 teachers who gave an email had registered
+  by 2026-12-15 18:00 TRT, and the grant was manual.
+- **Target** By 2027-01-12: at least 3 of the first 5 invites claimed, at
+  least 2 of those looked (clicked through or solved), and at least one
+  teacher's `src` with 5+ registered people.
+- **Falsification** (written before the data) Fewer than 2 of the first 5
+  claimed by the read means the slow manual grant was not the obstacle;
+  the teachers are not signing up at all, so the next teacher work is the
+  first message, not the product. Claimed but no `src` with a registered
+  person means the link is not being shared; ask once, then stop adding
+  teacher features.
+- **Confound** The same teachers got hand-written replies on 2026-12-15;
+  a claim cannot be told apart from those replies. Read it as the whole
+  approach, not the screen alone.
+- **Risk accepted** The grant does not require a confirmed email (9 of 54
+  Supabase Auth sign-ups since 2026-11-01 ever confirmed). Someone who saw
+  a teacher's address in the LinkedIn thread could register with it first:
+  six months of Pro once, and the teacher meets "already registered".
+
 ### a long-to-wide pivot card for the Amazon set (challenge 380, 2026-12-15)
 
 - **Claimed** 2026-12-15 · **Shipped** on merge (no flag; to revert, drop id

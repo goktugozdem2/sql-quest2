@@ -819,6 +819,18 @@ window.FEATURE_FLAGS = {
     // pilot_activation.
     pilotCodes: true,
 
+    // ── Educator invites (2026-12-15) ─────────────────────────────────────
+    // A teacher written to by hand who answered with the email they would
+    // sign up with gets Pro (six months) the moment the account exists, and
+    // one welcome screen: what we asked them to judge, their students' link,
+    // a way to ask for a set in their course order. The server grants
+    // (supabase/migrations/20261215120000_educator_invites.sql); until the
+    // founder applies the migration the call answers 404 and nothing shows.
+    // Founder's go in chat, 2026-12-15: "evet kur, 6 ay olsun".
+    // src/utils/educator-invite.js; ledger "educator invites"; metric
+    // educator_invite_funnel.
+    educatorInvites: true,
+
     // ── The first step after checkout (2026-12-01) ────────────────────────
     // A registered person back from Stripe Checkout (?payment=success, or the
     // plan-click breadcrumb / a trial started in the last 24 h, and the

@@ -413,7 +413,7 @@ describe('a pilot plan elsewhere', () => {
   });
 
   it('is never offered a renewal it does not have', () => {
-    expect(app).toMatch(/\{proType !== 'lifetime' && proType !== 'pilot' && !proAutoRenew && \(/);
-    expect(app).toMatch(/\{userProStatus && proType !== 'lifetime' && proType !== 'pilot' && \(/);
+    expect(app).toMatch(/\{proType !== 'lifetime' && proType !== 'pilot' && proType !== 'educator' && !proAutoRenew && \(/);
+    expect(app).toMatch(/\{userProStatus && proType !== 'lifetime' && proType !== 'pilot' && proType !== 'educator' && \(/);
   });
 });
