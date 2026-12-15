@@ -61,7 +61,7 @@ import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
 import { requestPortalUrl, launchPortal, readBillingReturn, stripBillingParam, PORTAL_REENTRY_MS } from './utils/billing-portal.js';
 import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, clearPendingPilot, pilotAction, redeemPilotCode, isFinalPilotResult, pilotResultLine } from './utils/pilot-code.js';
 import { createSubmitGate } from './utils/submit-gate.js';
-import { shouldClaimEducatorInvite, claimEducatorInvite, grantsPro, shouldShowEducatorWelcome, educatorWelcomeSeen, educatorWelcomeRecord, educatorWelcomeCopy, educatorEventMeta, EDUCATOR_FOCUS_TARGET } from './utils/educator-invite.js';
+import { shouldClaimEducatorInvite, claimEducatorInvite, grantsPro, shouldShowEducatorWelcome, educatorWelcomeSeen, educatorWelcomeRecord, educatorEventMeta, EDUCATOR_FOCUS_TARGET, EDUCATOR_WELCOME_SRC, EDUCATOR_WELCOME_GLOBAL } from './utils/educator-invite.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
 import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, THIRTY_DAY_FREE_LIMIT, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
 import { expandStageChallenges, placementStartIndex as roadmapPlacementStartIndex } from './utils/roadmap.js';
@@ -1410,6 +1410,9 @@ const loadConceptSet = followUpsLoader({ src: '/concept-set.js', name: 'SQLQuest
 const loadPhoneLoop = followUpsLoader({ src: PHONE_LOOP_SRC, name: PHONE_LOOP_GLOBAL });
 // LinkedIn profile fit review (public/profile-review.js; flag profileFitReview, dark).
 const loadProfileReview = followUpsLoader({ src: PROFILE_REVIEW_SRC, name: PROFILE_REVIEW_GLOBAL });
+// The educator welcome (public/educator-welcome.js, flag educatorInvites):
+// injected only when an invited teacher's welcome is about to show.
+const loadEducatorWelcome = followUpsLoader({ src: EDUCATOR_WELCOME_SRC, name: EDUCATOR_WELCOME_GLOBAL });
 
 const getFoundationPracticeExercises = (lessonId) => FOUNDATION_PRACTICE_BY_LESSON[String(lessonId)] || [];
 
@@ -26745,6 +26748,12 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const educatorUserRef = useRef(currentUser);
   educatorUserRef.current = currentUser;
   const [educatorLinkCopied, setEducatorLinkCopied] = useState(false);
+  // The screen's words and view are a lazy bundle; it loads only once the
+  // server has granted and the welcome is due. Until it lands, nothing shows.
+  const [, setEducatorBundleTick] = useState(0);
+  useEffect(() => {
+    if (educatorWelcome) loadEducatorWelcome().then(() => setEducatorBundleTick(n => n + 1), () => {});
+  }, [!!educatorWelcome]);
   useEffect(() => {
     const token = currentUser ? sessionTokenFor(currentUser) : null;
     if (!shouldClaimEducatorInvite({
@@ -27456,8 +27465,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
 
   // The educator welcome (2026-12-15, src/utils/educator-invite.js): one
   // screen, once per account, after the server granted an invited teacher
-  // Pro. Never over the Pro welcome. The accent is on the primary CTA only
-  // (DESIGN.md); everything else is surface, text and muted text.
+  // Pro. Never over the Pro welcome. The view is the lazy bundle
+  // (src/educator-welcome/entry.jsx); the handlers stay here.
   const educatorWelcomeClose = (choice = 'later') => {
     if (educatorWelcome) trackActivationEvent('educator_welcome_clicked', { ...educatorEventMeta(educatorWelcome), choice });
     setEducatorWelcome(null);
@@ -27508,46 +27517,14 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       trackActivationEvent('educator_link_copied', educatorEventMeta(educatorWelcome));
     } catch (_) { /* the link is on screen to copy by hand */ }
   };
-  const educatorWelcomeModal = (educatorWelcome && !proWelcome) ? (() => {
-    const copy = educatorWelcomeCopy({ name: educatorWelcome.name, src: educatorWelcome.src, focus: educatorWelcome.focus, termDays: educatorWelcome.termDays, lang });
-    return (
-      <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-testid="educator-welcome">
-        <div className="relative w-full max-w-md rounded-xl p-6" style={{ background: '#16181F', border: '1px solid #2A2E38' }} role="dialog" aria-modal="true" aria-labelledby="educator-welcome-title">
-          <button type="button" aria-label="Close" data-testid="educator-welcome-close" onClick={() => educatorWelcomeClose('close')} className="absolute top-3 right-3 text-sm" style={{ color: '#8A8E99' }}>✕</button>
-          <h2 id="educator-welcome-title" className="text-2xl font-bold mb-2 pr-6" style={{ color: '#F2F0EA' }}>{copy.headline}</h2>
-          <p className="text-sm mb-4" style={{ color: '#8A8E99' }}>{copy.have}</p>
-          <div className="rounded-lg p-4 mb-3" style={{ background: '#1F222B', border: '1px solid #2A2E38' }}>
-            <p className="text-sm mb-3" style={{ color: '#F2F0EA' }} data-testid="educator-welcome-ask">{copy.ask}</p>
-            <button type="button" data-testid="educator-welcome-next" onClick={educatorWelcomeGo} className="w-full py-3 rounded-lg font-bold" style={{ background: '#FFE34D', color: '#0E0F13' }}>
-              {copy.cta}
-            </button>
-          </div>
-          {copy.link && (
-            <div className="rounded-lg p-4 mb-3" style={{ background: '#1F222B', border: '1px solid #2A2E38' }}>
-              <p className="text-xs uppercase tracking-wide mb-2" style={{ color: '#8A8E99' }}>{copy.linkLabel}</p>
-              <div className="flex items-center gap-2">
-                <code className="flex-1 min-w-0 truncate text-sm font-mono" style={{ color: '#F2F0EA' }} data-testid="educator-welcome-link">{copy.link}</code>
-                <button type="button" data-testid="educator-welcome-copy" onClick={() => educatorWelcomeCopyLink(copy.link)} className="shrink-0 min-h-[36px] px-3 rounded-md text-sm" style={{ background: 'transparent', color: '#F2F0EA', border: '1px solid #2A2E38' }}>
-                  {educatorLinkCopied ? copy.copied : copy.copy}
-                </button>
-              </div>
-              <p className="text-xs mt-2" style={{ color: '#8A8E99' }}>{copy.linkNote}</p>
-            </div>
-          )}
-          <div className="rounded-lg p-4 mb-4" style={{ background: '#1F222B', border: '1px solid #2A2E38' }}>
-            <p className="text-sm mb-3" style={{ color: '#F2F0EA' }}>{copy.setAsk}</p>
-            <button type="button" data-testid="educator-welcome-set-order" onClick={educatorWelcomeSetOrder} className="w-full py-2 rounded-lg text-sm font-medium" style={{ background: 'transparent', color: '#F2F0EA', border: '1px solid #2A2E38' }}>
-              {copy.setCta}
-            </button>
-          </div>
-          <p className="text-xs mb-3" style={{ color: '#8A8E99' }}>{copy.sign}</p>
-          <button type="button" data-testid="educator-welcome-later" onClick={() => educatorWelcomeClose('later')} className="w-full py-2 text-sm" style={{ color: '#8A8E99' }}>
-            {copy.close}
-          </button>
-        </div>
-      </div>
-    );
-  })() : null;
+  const educatorWelcomeApi = educatorWelcome ? (window[EDUCATOR_WELCOME_GLOBAL] || null) : null;
+  const educatorWelcomeModal = (educatorWelcome && !proWelcome && educatorWelcomeApi)
+    ? educatorWelcomeApi.view(React.createElement, {
+        result: educatorWelcome, lang, copied: educatorLinkCopied,
+        onGo: educatorWelcomeGo, onSetOrder: educatorWelcomeSetOrder,
+        onCopy: educatorWelcomeCopyLink, onClose: educatorWelcomeClose,
+      })
+    : null;
 
   // The first step after checkout (`proWelcomeStep`): one skippable screen,
   // never a wall. Rendered beside paymentSuccessModal on both the auth-screen

@@ -386,7 +386,7 @@ const TRANSLATIONS = {
       placeholderReview: 'What worked, what did not, what would you tell someone considering it?',
       // The 1:1 session door's request (hidden `tutoring` topic).
       placeholderTutoring: 'What would you like to work on in a 1:1 session, and is there an interview date? Leave an email so I can reply.',
-      placeholderCourseSet: 'The order your course teaches SQL, topic by topic (for example: SELECT, WHERE, GROUP BY, JOINs, CTEs, window functions). I will build a set in that order and send it to you.',
+      placeholderCourseSet: 'Your course\'s SQL order, topic by topic. I will build a set in that order.',
       emailPlaceholder: 'Email (optional — only so we can reply)',
       // Quote consent. A DISTINCT checkbox, default off, because sending
       // feedback is not consent to be quoted. Nothing is offered in return
@@ -1625,7 +1625,7 @@ const TRANSLATIONS = {
       placeholderOther: 'Aklında ne var?',
       placeholderReview: 'Ne işe yaradı, ne yaramadı, kullanmayı düşünen birine ne söylerdin?',
       placeholderTutoring: 'Birebir seansta ne üzerinde çalışmak istersin, mülakat tarihin var mı? Cevap yazabilmem için e-posta bırak.',
-      placeholderCourseSet: 'Dersinin SQL sırası, konu konu (örneğin: SELECT, WHERE, GROUP BY, JOIN, CTE, window fonksiyonları). Bu sırayla bir set kurup sana gönderirim.',
+      placeholderCourseSet: 'Dersinin SQL sırası, konu konu. O sırayla bir set kurarım.',
       emailPlaceholder: 'E-posta (isteğe bağlı — sadece cevap yazabilelim diye)',
       quoteConsent: 'Bunu sitede alıntılayabilirsin',
       quoteConsentHelp: 'Varsayılan olarak kapalı. İşaretlesen de işaretlemesen de hesabında hiçbir şey değişmez.',

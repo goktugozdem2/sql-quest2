@@ -28,9 +28,10 @@ import vm from 'node:vm';
 import {
   EDUCATOR_CLAIM_STATUSES, EDUCATOR_FOCUS, EDUCATOR_FOCUS_TARGET, EDUCATOR_RPC,
   shouldClaimEducatorInvite, educatorWelcomeSeen, educatorWelcomeRecord, claimResultFrom,
-  grantsPro, shouldShowEducatorWelcome, claimEducatorInvite, studentLink, educatorWelcomeCopy,
-  educatorEventMeta,
+  grantsPro, shouldShowEducatorWelcome, claimEducatorInvite, educatorEventMeta,
+  EDUCATOR_WELCOME_SRC, EDUCATOR_WELCOME_GLOBAL,
 } from '../src/utils/educator-invite.js';
+import { studentLink, educatorWelcomeCopy } from '../src/utils/educator-welcome-copy.js';
 import { resolveProAccess, planLabel } from '../src/utils/pro-access.js';
 import { loadBank } from '../scripts/build-company-pages.mjs';
 
@@ -40,6 +41,8 @@ const migration = read('supabase/migrations/20261215120000_educator_invites.sql'
 const template = read('supabase/manual/educator-invites-insert.sql');
 const app = read('src/app.jsx');
 const flags = read('src/data/feature-flags.js');
+const entry = read('src/educator-welcome/entry.jsx');
+const pkg = JSON.parse(read('package.json'));
 const fnBody = migration.slice(migration.indexOf('create or replace function public.sq_claim_educator_invite'), migration.indexOf('$function$;'));
 
 const base = { flagOn: true, currentUser: 'teach', isGuest: false, isSessionLoading: false, hasToken: true, asked: false, record: null };
@@ -153,7 +156,7 @@ describe('client and server agree', () => {
   });
   it('the src rule is the same in the table and the link', () => {
     expect(migration).toContain("check (src ~ '^edu_[a-z0-9_]{2,40}$')");
-    expect(read('src/utils/educator-invite.js')).toContain('/^edu_[a-z0-9_]{2,40}$/');
+    expect(read('src/utils/educator-welcome-copy.js')).toContain('/^edu_[a-z0-9_]{2,40}$/');
   });
 });
 
@@ -242,14 +245,27 @@ describe('app.jsx', () => {
     expect(app).toContain('if (username !== educatorUserRef.current) return;');
   });
   it('the accent is on the primary button only', () => {
-    const start = app.indexOf('const educatorWelcomeModal =');
-    const block = app.slice(start, app.indexOf('})() : null;', start));
-    expect((block.match(/#FFE34D/g) || []).length).toBe(1);
-    expect(block).toContain('data-testid="educator-welcome-next"');
+    const code = entry.split('\n').filter(l => !/^\s*\/\//.test(l)).join('\n');
+    expect((code.match(/#FFE34D/g) || []).length).toBe(1);
+    const accentUses = entry.split('\n').filter(l => /C\.accent/.test(l));
+    expect(accentUses.length).toBe(1);
+    expect(accentUses[0]).toContain("'data-testid': 'educator-welcome-next'");
   });
-  it('the modal renders in the main app, never over the Pro welcome', () => {
+  it('the modal renders in the main app, never over the Pro welcome, only once its bundle is in', () => {
     expect(app).toContain('{proWelcomeModal}\n      {educatorWelcomeModal}');
-    expect(app).toContain('const educatorWelcomeModal = (educatorWelcome && !proWelcome)');
+    expect(app).toContain('const educatorWelcomeModal = (educatorWelcome && !proWelcome && educatorWelcomeApi)');
+    expect(app).toContain('if (educatorWelcome) loadEducatorWelcome().then(');
+  });
+  it('the words and the view stay out of app.js: a lazy bundle, built and committed', () => {
+    expect(app).not.toMatch(/educator-welcome-copy/);
+    expect(app).not.toMatch(/Where I would most like your eye/);
+    expect(app).toContain('const loadEducatorWelcome = followUpsLoader({ src: EDUCATOR_WELCOME_SRC, name: EDUCATOR_WELCOME_GLOBAL });');
+    expect(EDUCATOR_WELCOME_SRC).toBe('/educator-welcome.js');
+    expect(entry).toContain(`window.${EDUCATOR_WELCOME_GLOBAL} = api;`);
+    expect(pkg.scripts['build:jsx']).toContain('vite build --config vite.educator-welcome.config.js');
+    const built = read('public/educator-welcome.js');
+    expect(built).toContain('Where I would most like your eye');
+    expect(built).toContain(EDUCATOR_WELCOME_GLOBAL);
   });
   it('"Write the order" opens the feedback box on its own hidden topic', () => {
     expect(app).toContain("{ id: 'course_set', label: 'topicOther', placeholder: 'placeholderCourseSet', hidden: true }");
