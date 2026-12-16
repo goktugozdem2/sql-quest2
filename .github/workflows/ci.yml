@@ -28,6 +28,10 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # issues: write is for the build-drift notice (push to main only).
+    permissions:
+      contents: read
+      issues: write
 
     steps:
       - name: Checkout
@@ -74,11 +78,22 @@ jobs:
         run: npm run build
 
       # public/ is committed build output and the build is deterministic, so
-      # a rebuild must leave it as committed. Fails a PR that changes a build
-      # input without committing the rebuild (main lagged 12-13 → 12-16, #740).
+      # a rebuild of main must leave it as committed (main lagged 12-13 →
+      # 12-16, #740). Push to main only, never a PR gate: the 2026-11-24 rule
+      # (bundles don't gate a merge) stands (orchestrator 2026-12-16). Drift
+      # opens or comments on a `build-drift` issue; the job stays green.
       - name: Build output is committed
-        if: steps.scope.outputs.docs_only != 'true'
+        id: drift
+        if: github.event_name == 'push'
+        continue-on-error: true
         run: bash scripts/ci/build-output-clean.sh
+
+      - name: Report build drift
+        if: steps.drift.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash scripts/ci/notify-build-drift.sh "$RUN_URL"
 
       - name: Validate build artifacts
         if: steps.scope.outputs.docs_only != 'true'

@@ -28,6 +28,7 @@ describe('ci.yml: one job, every check, superseded runs cancel', () => {
   const steps = wf.jobs?.verify?.steps ?? [];
   const step = (name) => steps.find(s => s.name === name);
   const GATE = "steps.scope.outputs.docs_only != 'true'";
+  const DRIFT_STEPS = ['Build output is committed', 'Report build drift'];
 
   it('runs on every PR to main and every push to main, with no path filter', () => {
     expect(on.push).toEqual({ branches: ['main'] });
@@ -62,9 +63,23 @@ describe('ci.yml: one job, every check, superseded runs cancel', () => {
   });
 
   it('a docs-only PR skips exactly lint, the build, its checks and Python — on one gate, nothing else', () => {
-    const gated = steps.filter(s => s.if).map(s => s.name);
-    expect(gated).toEqual(['Lint', 'Build', 'Build output is committed', 'Validate build artifacts', 'Bundle size budget', 'Setup Python', 'Install gbstats', 'Test the A/B reader']);
-    for (const s of steps.filter(x => x.if)) expect(s.if, s.name).toBe(GATE);
+    const gated = steps.filter(s => s.if && !DRIFT_STEPS.includes(s.name)).map(s => s.name);
+    expect(gated).toEqual(['Lint', 'Build', 'Validate build artifacts', 'Bundle size budget', 'Setup Python', 'Install gbstats', 'Test the A/B reader']);
+    for (const s of steps.filter(x => x.if && !DRIFT_STEPS.includes(x.name))) expect(s.if, s.name).toBe(GATE);
+  });
+
+  // Orchestrator 2026-12-16: public/ drift is caught after merge on main, not
+  // at the PR gate (the 2026-11-24 rule, bundles don't gate a merge, stands).
+  it('the build-output check runs on push to main only, never fails the job, and reports drift as an issue', () => {
+    const check = step('Build output is committed');
+    expect(check.if).toBe("github.event_name == 'push'");
+    expect(check['continue-on-error']).toBe(true);
+    const report = step('Report build drift');
+    expect(report.if).toBe(`steps.${check.id}.outcome == 'failure'`);
+    expect(report.run).toContain('scripts/ci/notify-build-drift.sh');
+    expect(report.env.GH_TOKEN).toBe('${{ secrets.GITHUB_TOKEN }}');
+    expect(wf.jobs.verify.permissions).toEqual({ contents: 'read', issues: 'write' });
+    expect(fs.readFileSync(path.join(ROOT, 'scripts/ci/notify-build-drift.sh'), 'utf8')).toContain('--label build-drift');
   });
 
   it('only a pull_request can be docs-only; a push to main always runs everything', () => {
