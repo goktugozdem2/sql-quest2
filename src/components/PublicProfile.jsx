@@ -217,7 +217,7 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
               </div>
               <div className="bg-black/30 border border-gray-700 rounded-xl p-4">
                 <p className="text-xs text-gray-500 font-bold uppercase tracking-widest">Streak</p>
-                <p className="text-2xl font-bold text-white">{profile.streak}<span className="text-base text-orange-400 ml-1">🔥</span></p>
+                <p className="text-2xl font-bold text-white">{profile.streak}<span className="text-base text-yellow-400 ml-1">🔥</span></p>
               </div>
             </div>
           </div>

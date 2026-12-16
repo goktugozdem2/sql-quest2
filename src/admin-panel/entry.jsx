@@ -208,7 +208,7 @@ function main(R, a) {
                             ) : user.isLocked ? (
                               <span className="text-yellow-400 text-xs">⏳ Temp Lock</span>
                             ) : user.lockoutCount > 0 ? (
-                              <span className="text-orange-400 text-xs">⚠️ {user.lockoutCount}/3</span>
+                              <span className="text-yellow-400 text-xs">⚠️ {user.lockoutCount}/3</span>
                             ) : (
                               <span className="text-green-400 text-xs">✓ OK</span>
                             )}

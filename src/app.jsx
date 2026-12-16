@@ -4789,7 +4789,7 @@ function renderChallengeText(text) {
         );
       }
       return bold
-        ? <strong key={key} className="text-orange-400">{part}</strong>
+        ? <strong key={key} className="text-[#F2F0EA]">{part}</strong>
         : <span key={key}>{part}</span>;
     });
   });
@@ -16409,7 +16409,7 @@ CRITICAL RULES:
 
   const foundationFeedbackClass = (status) => {
     if (status === 'correct') return 'border-green-500/40 bg-green-500/10 text-green-200';
-    if (status === 'incorrect') return 'border-orange-500/40 bg-orange-500/10 text-orange-200';
+    if (status === 'incorrect') return 'border-red-500/40 bg-red-500/10 text-red-200';
     return 'border-purple-500/30 bg-purple-500/10 text-purple-200';
   };
 
@@ -16456,12 +16456,12 @@ CRITICAL RULES:
         </button>
         <button
           onClick={() => showFoundationAnswer(lesson.id, exercise)}
-          className="rounded-lg border border-gray-600 bg-gray-800 px-3 py-2 text-xs font-bold text-gray-200 transition-all hover:border-orange-400 hover:bg-gray-700"
+          className="rounded-lg border border-gray-600 bg-gray-800 px-3 py-2 text-xs font-bold text-gray-200 transition-all hover:border-purple-400 hover:bg-gray-700"
         >
           {answerShown ? 'Answer shown' : 'Show answer'}
         </button>
         {answerShown && (
-          <span className="text-xs font-semibold text-orange-200">No XP for this exercise</span>
+          <span className="text-xs font-semibold text-gray-400">No XP for this exercise</span>
         )}
       </div>
     );
@@ -16493,7 +16493,7 @@ CRITICAL RULES:
                   isSelected && isCorrect
                     ? 'border-green-400 bg-green-500/15 text-green-100'
                     : isSelected
-                    ? 'border-orange-400 bg-orange-500/15 text-orange-100'
+                    ? 'border-purple-400 bg-purple-500/15 text-purple-100'
                     : 'border-gray-700 bg-gray-900/70 text-gray-200 hover:border-purple-400/70 hover:bg-gray-800'
                 }`}
               >
@@ -16536,7 +16536,7 @@ CRITICAL RULES:
                     <span className={`rounded-full border px-2 py-0.5 text-xs font-bold ${
                       isCorrect
                         ? 'border-green-400/50 bg-green-500/15 text-green-100'
-                        : 'border-orange-400/50 bg-orange-500/15 text-orange-100'
+                        : 'border-red-400/50 bg-red-500/15 text-red-100'
                     }`}>
                       {selectedCategory.label}
                     </span>
@@ -16633,7 +16633,7 @@ CRITICAL RULES:
                     key={blockId}
                     aria-label={`Remove SQL block ${blockById[blockId]?.label || blockId} from position ${index + 1}`}
                     onClick={() => removeFoundationOrderBlock(lesson.id, exercise, blockId)}
-                    className="flex w-full items-center justify-between rounded-lg border border-green-500/30 bg-gray-950/70 px-3 py-2 text-left font-mono text-xs text-green-100 transition-all hover:border-orange-400/70"
+                    className="flex w-full items-center justify-between rounded-lg border border-green-500/30 bg-gray-950/70 px-3 py-2 text-left font-mono text-xs text-green-100 transition-all hover:border-red-400/70"
                     title="Click to remove this block"
                   >
                     <span>{index + 1}. {blockById[blockId]?.label || blockId}</span>
@@ -17029,16 +17029,16 @@ CRITICAL RULES:
           )}
 
           {weaknessReview && (
-            <div data-foundation-weakness-review="true" className="mt-4 rounded-lg border border-amber-500/35 bg-amber-500/10 p-4">
+            <div data-foundation-weakness-review="true" className="mt-4 rounded-lg border border-purple-500/35 bg-purple-500/10 p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-amber-300">Review before Lesson 2</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Review before Lesson 2</p>
                   <h4 className="mt-1 text-base font-bold text-[#F2F0EA]">{weaknessReview.title}</h4>
-                  <p className="mt-1 text-sm leading-relaxed text-amber-50">{weaknessReview.body}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-purple-50">{weaknessReview.body}</p>
                 </div>
                 <button
                   onClick={() => startFoundationWeaknessReview(lesson.id, weaknessReview.exerciseId)}
-                  className="shrink-0 rounded-lg border border-amber-400/45 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-100 transition-all hover:border-amber-300 hover:bg-amber-500/25"
+                  className="shrink-0 rounded-lg border border-purple-400/45 bg-purple-500/15 px-3 py-2 text-xs font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/25"
                 >
                   Redo weak step
                 </button>
@@ -17048,8 +17048,8 @@ CRITICAL RULES:
 
           {allComplete && Number(lesson.id) === 1 && (
             <div data-foundation-repeat-review-actions="true" className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className={`rounded-lg border p-3 ${weaknessReview ? 'border-amber-500/35 bg-amber-500/10' : 'border-gray-700 bg-gray-900/60'}`}>
-                <p className={`text-xs font-bold uppercase tracking-wider ${weaknessReview ? 'text-amber-300' : 'text-gray-500'}`}>Optional review</p>
+              <div className={`rounded-lg border p-3 ${weaknessReview ? 'border-purple-500/35 bg-purple-500/10' : 'border-gray-700 bg-gray-900/60'}`}>
+                <p className={`text-xs font-bold uppercase tracking-wider ${weaknessReview ? 'text-purple-300' : 'text-gray-500'}`}>Optional review</p>
                 <p className="mt-1 text-sm font-bold text-[#F2F0EA]">{weaknessReview ? 'Review weak step' : 'No weak step waiting'}</p>
                 <p className="mt-1 text-xs leading-relaxed text-gray-300">
                   {weaknessReview ? 'Redo only the concept you missed earlier.' : 'You already cleared the weak-step review for this lesson.'}
@@ -17058,7 +17058,7 @@ CRITICAL RULES:
                   type="button"
                   onClick={() => weaknessReview && startFoundationWeaknessReview(lesson.id, weaknessReview.exerciseId)}
                   disabled={!weaknessReview}
-                  className="mt-3 rounded-lg border border-amber-400/45 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-100 transition-all hover:border-amber-300 hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:border-gray-700 disabled:bg-gray-800 disabled:text-gray-500"
+                  className="mt-3 rounded-lg border border-purple-400/45 bg-purple-500/15 px-3 py-2 text-xs font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/25 disabled:cursor-not-allowed disabled:border-gray-700 disabled:bg-gray-800 disabled:text-gray-500"
                 >
                   Review weak step
                 </button>
@@ -29105,7 +29105,7 @@ RULES:
                   </button>
                   <button
                     onClick={() => addGoal('daily_streak', 5)}
-                    className="p-3 bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/30 rounded-lg text-sm"
+                    className="p-3 bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/30 rounded-lg text-sm"
                   >
                     🔥 {i18n_t('goals', 'streak5')}
                   </button>
@@ -29451,7 +29451,7 @@ RULES:
                     <div className="text-xs text-gray-500">Skill Modules</div>
                   </div>
                   <div className="bg-black/30 rounded-lg p-4 text-center">
-                    <div className="text-2xl font-bold text-orange-400">1000+</div>
+                    <div className="text-2xl font-bold text-yellow-400">1000+</div>
                     <div className="text-xs text-gray-500">XP to Earn</div>
                   </div>
                   <div className="bg-black/30 rounded-lg p-4 text-center">
@@ -30118,7 +30118,7 @@ RULES:
                     </button>
                     <button
                       onClick={() => restartDay(currentChallengeDay.day)}
-                      className="px-6 py-3 bg-orange-600 hover:bg-orange-700 rounded-xl font-bold"
+                      className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
                     >
                       🔄 Restart Day
                     </button>
@@ -30595,11 +30595,11 @@ RULES:
               </div>
               <div className="flex items-center gap-3">
                 {dailyStreak > 0 && (
-                  <div className="flex items-center gap-2 px-3 py-1 bg-orange-500/20 rounded-full">
+                  <div className="flex items-center gap-2 px-3 py-1 bg-yellow-500/20 rounded-full">
                     <span className="text-base leading-none">🔥</span>
-                    <span className="text-orange-400 font-bold">{i18n_t('daily', 'streakLabel', { n: dailyStreak })}</span>
+                    <span className="text-yellow-400 font-bold">{i18n_t('daily', 'streakLabel', { n: dailyStreak })}</span>
                     {maxDailyStreak > dailyStreak && (
-                      <span className="text-orange-400/60 text-xs font-medium">· best {maxDailyStreak}</span>
+                      <span className="text-yellow-400/60 text-xs font-medium">· best {maxDailyStreak}</span>
                     )}
                   </div>
                 )}
@@ -30762,11 +30762,11 @@ RULES:
             
             {/* Struggling Alert */}
             {showStrugglingAlert && dailyStep === 0 && !isDailyCompleted && (
-              <div className="mb-4 p-4 bg-orange-500/10 rounded-xl border border-orange-500/30">
+              <div className="mb-4 p-4 bg-yellow-500/10 rounded-xl border border-yellow-500/30">
                 <div className="flex items-start gap-3">
                   <div className="text-2xl">💪</div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-orange-400 mb-1">{i18n_t('daily', 'strugglingTitle')}</h3>
+                    <h3 className="font-bold text-yellow-400 mb-1">{i18n_t('daily', 'strugglingTitle')}</h3>
                     <p className="text-sm text-gray-400 mb-3">
                       {i18n_t('daily', 'strugglingMsg')}
                     </p>
@@ -30993,11 +30993,11 @@ RULES:
                     </div>
                     
                     {/* Streak & Next Challenge */}
-                    <div className="flex items-center justify-between p-4 bg-orange-500/10 border border-orange-500/30 rounded-xl mb-4">
+                    <div className="flex items-center justify-between p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl mb-4">
                       <div className="flex items-center gap-3">
-                        <Flame size={24} className="text-orange-400" />
+                        <Flame size={24} className="text-yellow-400" />
                         <div>
-                          <p className="font-bold text-orange-400">{dailyStreak} day streak!</p>
+                          <p className="font-bold text-yellow-400">{dailyStreak} day streak!</p>
                           <p className="text-xs text-gray-400">Keep it going!</p>
                         </div>
                       </div>
@@ -31526,9 +31526,9 @@ RULES:
                 )}
                 
                 {dailyStreak > 0 && (
-                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-orange-500/20 rounded-full mb-4">
-                    <Flame size={20} className="text-orange-400" />
-                    <span className="text-orange-400 font-bold">{dailyStreak} day streak! 🔥</span>
+                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-yellow-500/20 rounded-full mb-4">
+                    <Flame size={20} className="text-yellow-400" />
+                    <span className="text-yellow-400 font-bold">{dailyStreak} day streak! 🔥</span>
                   </div>
                 )}
 
@@ -31608,8 +31608,8 @@ RULES:
                     <div className={`text-lg font-bold ${selectedChallengeReview.xpEarned > 0 ? 'text-yellow-400' : 'text-gray-500'}`}>+{selectedChallengeReview.xpEarned || 0}</div>
                     <div className="text-xs text-gray-400">XP Earned</div>
                   </div>
-                  <div className={`rounded-lg p-3 text-center ${selectedChallengeReview.hintUsed ? 'bg-orange-500/20' : 'bg-green-500/20'}`}>
-                    <div className={`text-lg font-bold ${selectedChallengeReview.hintUsed ? 'text-orange-400' : 'text-green-400'}`}>{selectedChallengeReview.hintUsed ? 'Yes' : 'No'}</div>
+                  <div className={`rounded-lg p-3 text-center ${selectedChallengeReview.hintUsed ? 'bg-yellow-500/20' : 'bg-green-500/20'}`}>
+                    <div className={`text-lg font-bold ${selectedChallengeReview.hintUsed ? 'text-yellow-400' : 'text-green-400'}`}>{selectedChallengeReview.hintUsed ? 'Yes' : 'No'}</div>
                     <div className="text-xs text-gray-400">Hint Used</div>
                   </div>
                   <div className={`rounded-lg p-3 text-center ${selectedChallengeReview.answerShown ? 'bg-red-500/20' : 'bg-green-500/20'}`}>
@@ -31958,8 +31958,8 @@ RULES:
                       
                       {/* Weak Topics - with AI Tutor links */}
                       {weakTopics.length > 0 && (
-                        <div className="bg-orange-500/10 rounded-xl p-4 border border-orange-500/30">
-                          <h3 className="font-bold text-orange-400 mb-3 flex items-center gap-2">
+                        <div className="bg-yellow-500/10 rounded-xl p-4 border border-yellow-500/30">
+                          <h3 className="font-bold text-yellow-400 mb-3 flex items-center gap-2">
                             <Target size={18} /> Topics to Practice
                           </h3>
                           <div className="space-y-3">
@@ -31969,9 +31969,9 @@ RULES:
                                   <span className="text-gray-300">{t.topic}</span>
                                   <div className="flex items-center gap-2 mt-1">
                                     <div className="w-32 h-2 bg-gray-700 rounded-full overflow-hidden">
-                                      <div className="h-full bg-orange-500 rounded-full" style={{ width: `${t.rate}%` }} />
+                                      <div className="h-full bg-yellow-500 rounded-full" style={{ width: `${t.rate}%` }} />
                                     </div>
-                                    <span className="text-orange-400 text-sm w-12">{t.rate}%</span>
+                                    <span className="text-yellow-400 text-sm w-12">{t.rate}%</span>
                                   </div>
                                 </div>
                                 <button
@@ -31979,7 +31979,7 @@ RULES:
                                     studyTopicWithAI(t.topic);
                                     setShowWeeklyReport(false);
                                   }}
-                                  className="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 rounded-lg text-sm font-medium flex items-center gap-1"
+                                  className="px-3 py-1.5 bg-purple-500 hover:bg-purple-600 rounded-lg text-sm font-medium flex items-center gap-1"
                                 >
                                   <BookOpen size={14} /> Practice
                                 </button>
@@ -32134,7 +32134,7 @@ RULES:
                         <div className="bg-purple-500/10 rounded-xl p-4 border border-purple-500/30">
                           <h3 className="font-bold text-purple-400 mb-2">💡 Recommendation</h3>
                           <p className="text-gray-300 text-sm">
-                            Focus on <span className="text-orange-400 font-medium">{weakTopics[0]?.topic}</span> this week. 
+                            Focus on <span className="text-purple-400 font-medium">{weakTopics[0]?.topic}</span> this week. 
                             The AI Tutor has a personalized lesson ready for you!
                           </p>
                           <button
@@ -32167,7 +32167,7 @@ RULES:
                               </span>
                             )}
                             {dailyStreak >= 3 && (
-                              <span className="px-3 py-1.5 bg-orange-500/20 text-orange-400 rounded-full text-sm">
+                              <span className="px-3 py-1.5 bg-yellow-500/20 text-yellow-400 rounded-full text-sm">
                                 🔥 {dailyStreak} day streak!
                               </span>
                             )}
@@ -33098,7 +33098,7 @@ RULES:
                         if (!dx) return null;
                         return (
                           <div className="mt-2 text-xs leading-relaxed" data-testid="interview-mistake-diagnosis">
-                            <p className={mistake.questionType === 'mcq' ? 'text-gray-400' : 'text-orange-200'}>{dx.sentence}</p>
+                            <p className={mistake.questionType === 'mcq' ? 'text-gray-400' : 'text-red-200'}>{dx.sentence}</p>
                             {dx.hint && <p className="text-gray-400 mt-1">💡 {dx.hint}</p>}
                           </div>
                         );
@@ -33893,7 +33893,7 @@ RULES:
               className={`flex items-center gap-3 p-3 rounded-lg shadow-xl border ${
                 isLastDay
                   ? 'bg-red-500/15 border-red-500/40 text-red-100'
-                  : 'bg-orange-500/15 border-orange-500/40 text-orange-100'
+                  : 'bg-yellow-500/15 border-yellow-500/40 text-yellow-100'
               }`}
               style={{ backdropFilter: 'blur(8px)' }}
             >
@@ -33913,7 +33913,7 @@ RULES:
                 className={`px-3 py-1.5 rounded text-xs font-bold whitespace-nowrap flex-shrink-0 ${
                   isLastDay
                     ? 'bg-red-500/30 hover:bg-red-500/50 text-[#F2F0EA]'
-                    : 'bg-orange-500/30 hover:bg-orange-500/50 text-[#F2F0EA]'
+                    : 'bg-yellow-500/30 hover:bg-yellow-500/50 text-[#F2F0EA]'
                 }`}
               >
                 Lock in Pro
@@ -35490,7 +35490,7 @@ RULES:
               )}
               {dailyStreak > 0 && lastStreakDay !== todayString ? (
                 <span title={`${dailyStreak}-day streak at risk — solve one question today to keep it${streakFreezes > 0 ? ` · ${streakFreezes} freeze${streakFreezes > 1 ? 's' : ''} left` : ''}`} className="flex items-center gap-0.5">
-                  <span className="text-sm leading-none">⏳</span><span className="font-bold text-orange-400">{dailyStreak}</span>
+                  <span className="text-sm leading-none">⏳</span><span className="font-bold text-yellow-400">{dailyStreak}</span>
                 </span>
               ) : (
                 <span title={`Daily streak${streakFreezes > 0 ? ` · ${streakFreezes} freeze${streakFreezes > 1 ? 's' : ''} left this month` : ''}`} className="flex items-center gap-0.5">
@@ -36448,7 +36448,7 @@ RULES:
               }`}
             >
               {isDailyCompleted ? '✅ ' + i18n_t('nav', 'dailyDone') : '☀️ ' + i18n_t('nav', 'daily')}
-              {dailyStreak > 0 && <span className="text-orange-400 font-bold">{dailyStreak}🔥</span>}
+              {dailyStreak > 0 && <span className="text-yellow-400 font-bold">{dailyStreak}🔥</span>}
             </button>
           )}
 
@@ -36994,10 +36994,10 @@ RULES:
                 // Don't show if the "weakest" skill is already strong
                 if (weak.score >= 65) return null;
                 return (
-                  <div className="bg-amber-500/10 rounded-xl border border-amber-500/30 p-4 mb-4 flex items-center justify-between gap-3">
+                  <div className="bg-purple-500/10 rounded-xl border border-purple-500/30 p-4 mb-4 flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs uppercase tracking-wider text-amber-300 mb-0.5">{i18n_t('coach', 'quickDrill')} · {i18n_t('coach', 'yourWeakestSkill')}</p>
-                      <p className="font-bold text-[#F2F0EA] truncate">{weak.skill} <span className="text-amber-300 font-normal text-sm ml-2">{Math.round(weak.score)}/100</span></p>
+                      <p className="text-xs uppercase tracking-wider text-purple-300 mb-0.5">{i18n_t('coach', 'quickDrill')} · {i18n_t('coach', 'yourWeakestSkill')}</p>
+                      <p className="font-bold text-[#F2F0EA] truncate">{weak.skill} <span className="text-purple-300 font-normal text-sm ml-2">{Math.round(weak.score)}/100</span></p>
                       <p className="text-xs text-gray-400 mt-0.5">{i18n_t('coach', 'drillSubtitle', { mult: '1.3' })}</p>
                     </div>
                     <button
@@ -37950,7 +37950,7 @@ RULES:
                         </>
                       )}
                       {lessonAttempts > 0 && (
-                        <div className="flex items-center justify-between text-orange-400 mt-2">
+                        <div className="flex items-center justify-between text-purple-400 mt-2">
                           <span>{i18n_t('aiTutor', 'attempts')}</span>
                           <span>{lessonAttempts + 1}</span>
                         </div>
@@ -38336,7 +38336,7 @@ RULES:
                               ? 'border-purple-500/30' // No expected to compare
                               : JSON.stringify(aiUserResult.rows) === JSON.stringify(aiExpectedResult.rows)
                                 ? 'border-green-500/30'
-                                : 'border-orange-500/30'
+                                : 'border-red-500/30'
                         }`}>
                           <h3 className={`font-bold mb-3 text-sm flex items-center gap-2 ${
                             aiUserResult.error 
@@ -38345,7 +38345,7 @@ RULES:
                                 ? 'text-purple-300'
                                 : JSON.stringify(aiUserResult.rows) === JSON.stringify(aiExpectedResult.rows)
                                   ? 'text-green-300'
-                                  : 'text-orange-300'
+                                  : 'text-red-300'
                           }`}>
                             {aiUserResult.error ? (
                               <>❌ Error</>
@@ -38370,7 +38370,7 @@ RULES:
                                     ? 'bg-purple-500/20'
                                     : JSON.stringify(aiUserResult.rows) === JSON.stringify(aiExpectedResult.rows)
                                       ? 'bg-green-500/20'
-                                      : 'bg-orange-500/20'
+                                      : 'bg-red-500/20'
                                 }`}>
                                   <tr>
                                     {aiUserResult.columns.map((col, i) => (
@@ -38799,7 +38799,7 @@ RULES:
                 <div className="flex flex-wrap gap-3 justify-center mb-8 text-xs text-gray-400">
                   <span className="px-2 py-1 bg-purple-500/10 border border-purple-500/30 rounded-lg text-purple-400">{i18n_t('speedRun', 'bonusSpeed')}</span>
                   <span className="px-2 py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-yellow-400">{i18n_t('speedRun', 'bonusCombo3')}</span>
-                  <span className="px-2 py-1 bg-orange-500/10 border border-orange-500/30 rounded-lg text-orange-400">{i18n_t('speedRun', 'bonusCombo5')}</span>
+                  <span className="px-2 py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-yellow-400">{i18n_t('speedRun', 'bonusCombo5')}</span>
                   <span className="px-2 py-1 bg-purple-500/10 border border-purple-500/30 rounded-lg text-purple-400">{i18n_t('speedRun', 'keyboardHint')}</span>
                 </div>
 
@@ -38875,7 +38875,7 @@ RULES:
                       <span className="text-purple-400">Solved: {speedRunSolved}</span>
                       {speedRunCombo >= 2 && <>
                         <span className="text-gray-400">|</span>
-                        <span className={`font-bold ${speedRunCombo >= 5 ? 'text-orange-400 animate-pulse' : 'text-yellow-400'}`}>
+                        <span className={`font-bold ${speedRunCombo >= 5 ? 'text-yellow-400 animate-pulse' : 'text-yellow-400'}`}>
                           {speedRunCombo >= 5 ? '2x' : speedRunCombo >= 3 ? '1.5x' : ''} Combo {speedRunCombo}
                         </span>
                       </>}
@@ -39359,8 +39359,8 @@ RULES:
                               expectedResult.length > 0 ? expectedResult[0].columns : []
                             )
                               ? 'bg-green-500/10 border-green-500/30'
-                              : 'bg-orange-500/10 border-orange-500/30';
-                          } catch { return 'bg-orange-500/10 border-orange-500/30'; }
+                              : 'bg-red-500/10 border-red-500/30';
+                          } catch { return 'bg-red-500/10 border-red-500/30'; }
                         })()
                   }`}>
                     {exerciseResult.error ? (
@@ -39378,7 +39378,7 @@ RULES:
                         
                         return (
                           <>
-                            <p className={`text-sm font-bold mb-3 ${isCorrect ? 'text-green-400' : 'text-orange-400'}`}>
+                            <p className={`text-sm font-bold mb-3 ${isCorrect ? 'text-green-400' : 'text-red-400'}`}>
                               {isCorrect ? i18n_t('drills', 'correctXP', { n: 10 }) : i18n_t('drills', 'notQuiteRight')}
                             </p>
                             <p className="text-xs text-gray-400 mb-2">{i18n_t('drills', 'yourOutput', { n: exerciseResult.rows.length })}</p>
@@ -39500,8 +39500,8 @@ RULES:
                 </div>
 
                 {sessionRecap.struggledWith && sessionRecap.struggledWith.length > 0 && (
-                  <div className="mb-3 p-3 bg-orange-500/10 border border-orange-500/30 rounded-lg">
-                    <p className="text-xs font-bold text-orange-300 mb-1">🔍 You got stuck on:</p>
+                  <div className="mb-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                    <p className="text-xs font-bold text-yellow-300 mb-1">🔍 You got stuck on:</p>
                     {sessionRecap.struggledWith.slice(0, 2).map(s => (
                       <p key={s.challengeId} className="text-sm text-gray-300">
                         <span className="font-medium">{s.title}</span>
@@ -39668,10 +39668,10 @@ RULES:
                   )}
                   
                   {/* Header & Filters */}
-                  <div className="bg-black/30 rounded-xl border border-orange-500/30 p-4 mb-4">
+                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4 mb-4">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
-                        <h2 className="text-2xl font-bold text-orange-400">⚔️ {i18n_t('challenges', 'title')}</h2>
+                        <h2 className="text-2xl font-bold text-purple-400">⚔️ {i18n_t('challenges', 'title')}</h2>
                         <p className="text-gray-400 text-sm">{i18n_t('challenges', 'subtitle')}</p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -39727,8 +39727,8 @@ RULES:
                               onClick={() => setChallengePathFilter('all')}
                               className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-bold transition-all ${
                                 challengePathFilter === 'all'
-                                  ? 'border-orange-400 bg-orange-500/20 text-orange-100'
-                                  : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-orange-400/70 hover:text-[#F2F0EA]'
+                                  ? 'border-purple-400 bg-purple-500/20 text-purple-100'
+                                  : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-400/70 hover:text-[#F2F0EA]'
                               }`}
                             >
                               All challenges
@@ -39790,7 +39790,7 @@ RULES:
                         onChange={(e) => setChallengeSearch(e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Escape') { setChallengeSearch(''); e.currentTarget.blur(); } }}
                         placeholder={tPractice('search')}
-                        className="w-full pl-9 pr-24 py-2 bg-gray-900/60 border border-gray-700 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 rounded-lg text-sm text-gray-200 placeholder-gray-500 outline-none transition-colors"
+                        className="w-full pl-9 pr-24 py-2 bg-gray-900/60 border border-gray-700 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 rounded-lg text-sm text-gray-200 placeholder-gray-500 outline-none transition-colors"
                       />
                       {challengeSearch ? (
                         <button
@@ -39831,7 +39831,7 @@ RULES:
                             <button
                               key={f.id}
                               onClick={() => setDifficultyFilter(f.id)}
-                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${difficultyFilter === f.id ? 'bg-orange-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${difficultyFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                             >
                               {f.emoji && <span>{f.emoji} </span>}{f.label}
                             </button>
@@ -39849,7 +39849,7 @@ RULES:
                             <button
                               key={f.id}
                               onClick={() => setStatusFilter(f.id)}
-                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${statusFilter === f.id ? 'bg-orange-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${statusFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                             >
                               {f.emoji && <span>{f.emoji} </span>}{f.label}
                             </button>
@@ -39870,7 +39870,7 @@ RULES:
                                 setDebugFilter(next);
                                 if (next) trackActivationEvent('debug_filter_on', {});
                               }}
-                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${debugFilter ? 'bg-orange-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${debugFilter ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                             >
                               {i18n_t('practice', 'debugFilter')}
                             </button>
@@ -39886,7 +39886,7 @@ RULES:
                             <span>{moreFiltersOpen ? '▼' : '▶'}</span>
                             <span>{moreFiltersOpen ? tPractice('moreFiltersHide') : tPractice('moreFilters')}</span>
                             {!moreFiltersOpen && (companyFilter || sectorFilter || skillFilter) && (
-                              <span className="bg-orange-500/20 text-orange-300 px-1.5 py-0.5 rounded-full text-xs ml-1">
+                              <span className="bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded-full text-xs ml-1">
                                 {[companyFilter, sectorFilter, skillFilter].filter(Boolean).length}
                               </span>
                             )}
@@ -40039,19 +40039,19 @@ RULES:
                             {difficultyFilter !== 'all' && (
                               <button
                                 onClick={() => setDifficultyFilter('all')}
-                                className="px-2 py-1 rounded-md bg-orange-500/20 border border-orange-500/40 text-orange-200 text-xs font-medium hover:bg-orange-500/30 transition-all flex items-center gap-1.5"
+                                className="px-2 py-1 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-medium hover:bg-purple-500/30 transition-all flex items-center gap-1.5"
                               >
                                 {tPractice('difficulty')}: {tPractice(difficultyFilter)}
-                                <span className="text-orange-400">✕</span>
+                                <span className="text-purple-400">✕</span>
                               </button>
                             )}
                             {statusFilter !== 'all' && (
                               <button
                                 onClick={() => setStatusFilter('all')}
-                                className="px-2 py-1 rounded-md bg-orange-500/20 border border-orange-500/40 text-orange-200 text-xs font-medium hover:bg-orange-500/30 transition-all flex items-center gap-1.5"
+                                className="px-2 py-1 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-medium hover:bg-purple-500/30 transition-all flex items-center gap-1.5"
                               >
                                 {tPractice('status')}: {tPractice(statusFilter)}
-                                <span className="text-orange-400">✕</span>
+                                <span className="text-purple-400">✕</span>
                               </button>
                             )}
                             {companyFilter && (
@@ -40163,7 +40163,7 @@ RULES:
                           {isSearching && (
                             <button
                               onClick={() => setChallengeSearch('')}
-                              className="px-4 py-1.5 bg-orange-500 hover:bg-orange-400 rounded-lg text-sm font-medium text-[#F2F0EA] transition-colors"
+                              className="px-4 py-1.5 bg-purple-500 hover:bg-purple-400 rounded-lg text-sm font-medium text-[#F2F0EA] transition-colors"
                             >
                               {tPractice('searchClear')}
                             </button>
@@ -40306,7 +40306,7 @@ RULES:
                           // lock badge — the one element that says why the
                           // row is dim — and the red difficulty chip keep full
                           // contrast (2026-09-06 review, AA on a live control).
-                          className={`p-4 rounded-xl border text-left transition-all hover:scale-[1.02] relative ${(isLocked || isQuotaLocked) ? 'bg-gray-800/30 border-gray-700/50' : isPreview ? `border-[#C084FC] hover:border-[#C084FC] ${isSolved ? 'bg-green-500/10' : isStarted ? 'bg-orange-500/5' : 'bg-gray-800/50'}` : isSolved ? 'bg-green-500/10 border-green-500/50' : isStarted ? 'bg-orange-500/5 border-orange-500/40' : 'bg-gray-800/50 border-gray-700 hover:border-orange-500/50'}`}
+                          className={`p-4 rounded-xl border text-left transition-all hover:scale-[1.02] relative ${(isLocked || isQuotaLocked) ? 'bg-gray-800/30 border-gray-700/50' : isPreview ? `border-[#C084FC] hover:border-[#C084FC] ${isSolved ? 'bg-green-500/10' : isStarted ? 'bg-yellow-500/5' : 'bg-gray-800/50'}` : isSolved ? 'bg-green-500/10 border-green-500/50' : isStarted ? 'bg-yellow-500/5 border-yellow-500/40' : 'bg-gray-800/50 border-gray-700 hover:border-yellow-500/50'}`}
                         >
                           {(isLocked || isQuotaLocked) && (
                             <div className="absolute top-2 right-2 flex items-center gap-1 bg-purple-500/20 border border-purple-500/30 text-purple-400 px-2 py-0.5 rounded-full text-xs font-bold">
@@ -40331,7 +40331,7 @@ RULES:
                                 </span>
                               )}
                               {isStarted && (
-                                <span className="text-xs font-bold text-orange-400 bg-orange-500/15 px-2 py-0.5 rounded" title="You started this but haven't finished yet">
+                                <span className="text-xs font-bold text-yellow-400 bg-yellow-500/15 px-2 py-0.5 rounded" title="You started this but haven't finished yet">
                                   {i18n_t('practice', 'startedTag')}
                                 </span>
                               )}
@@ -40418,11 +40418,11 @@ RULES:
                   )}
                   {/* Navigation Buttons */}
                   {!showFirstRunSimpleShell && (
-                  <div className="bg-black/30 rounded-xl border border-orange-500/30 p-4">
+                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
                     <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
                       <button
                         onClick={() => { if (drillSkill) exitDrill(); setCurrentChallenge(null); }}
-                        className="px-4 py-2 bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/50 rounded-lg text-orange-400 hover:text-orange-300 font-medium flex items-center gap-2 transition-all"
+                        className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 transition-all"
                       >
                         <ChevronLeft size={20} /> {drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
                       </button>
@@ -40823,7 +40823,7 @@ RULES:
                           </div>
                           {sqlEngine === 'postgres' && pgMode && (
                             <span data-testid="pg-status" data-phase={pgMode.phase}
-                              className={pgMode.phase === 'ready' ? 'text-green-400' : pgMode.phase === 'error' ? 'text-amber-400' : 'text-gray-400'}>
+                              className={pgMode.phase === 'ready' ? 'text-green-400' : pgMode.phase === 'error' ? 'text-yellow-400' : 'text-gray-400'}>
                               {pgMode.phase === 'loading' && 'Loading PostgreSQL (about 5 MB, once)…'}
                               {pgMode.phase === 'ready' && `PostgreSQL 18 ready · ${pgMode.loadMs} ms`}
                               {pgMode.phase === 'unavailable' && 'PostgreSQL mode not available for this one yet'}
@@ -40833,7 +40833,7 @@ RULES:
                         </div>
                         {pgActive && pgMode.verdict && (
                           <p data-testid="pg-verdict" data-verdict={pgMode.verdict}
-                            className={`mt-2 text-sm ${pgMode.verdict === 'correct' ? 'text-green-400' : pgMode.verdict === 'wrong' ? 'text-red-400' : 'text-amber-400'}`}>
+                            className={`mt-2 text-sm ${pgMode.verdict === 'correct' ? 'text-green-400' : pgMode.verdict === 'wrong' ? 'text-red-400' : 'text-yellow-400'}`}>
                             {pgMode.verdict === 'correct' && 'Correct on PostgreSQL. Practice mode: not recorded as a solve.'}
                             {pgMode.verdict === 'wrong' && 'Not the expected rows on PostgreSQL.'}
                             {pgMode.verdict === 'error' && `PostgreSQL error: ${pgMode.error}`}
@@ -40976,7 +40976,7 @@ RULES:
                   })()}
                   {/* Result Status */}
                   {challengeStatus && (
-                    <div className={`p-4 rounded-xl border ${challengeStatus === 'success' ? 'bg-green-500/10 border-green-500/50' : challengeStatus === 'error' ? 'bg-amber-500/10 border-amber-500/50' : 'bg-red-500/10 border-red-500/50'}`}>
+                    <div className={`p-4 rounded-xl border ${challengeStatus === 'success' ? 'bg-green-500/10 border-green-500/50' : challengeStatus === 'error' ? 'bg-yellow-500/10 border-yellow-500/50' : 'bg-red-500/10 border-red-500/50'}`}>
                       {challengeStatus === 'success' ? (
                         <div>
                           <div className="flex items-center gap-3 mb-3">
@@ -41207,9 +41207,9 @@ RULES:
                            colour, and the streak line is stated out loud because
                            losing it silently is what made this hurt. */
                         <div className="flex items-center gap-3">
-                          <AlertTriangle className="text-amber-500" size={24} />
+                          <AlertTriangle className="text-yellow-500" size={24} />
                           <div>
-                            <p className="font-bold text-amber-400">{i18n_t('practice', 'errorTitle')}</p>
+                            <p className="font-bold text-yellow-400">{i18n_t('practice', 'errorTitle')}</p>
                             <p className="text-sm text-gray-400">{i18n_t('practice', 'errorDesc')}</p>
                           </div>
                         </div>
@@ -41314,7 +41314,7 @@ RULES:
                        Click the header to collapse/expand (Murat feedback — saves
                        vertical space when the user already understands the issue). */}
                   {(challengeStatus === 'wrong' || challengeStatus === 'error') && challengeDiagnosis && (
-                    <div className={`rounded-xl border border-orange-500/40 bg-orange-500/10 ${diagnosisCollapsed ? 'p-3' : 'p-4'}`}>
+                    <div className={`rounded-xl border border-red-500/40 bg-red-500/10 ${diagnosisCollapsed ? 'p-3' : 'p-4'}`}>
                       <button
                         type="button"
                         onClick={() => setDiagnosisCollapsed(v => !v)}
@@ -41323,12 +41323,12 @@ RULES:
                       >
                         <span className="text-xl flex-shrink-0">🔍</span>
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-orange-300 text-sm">{challengeDiagnosis.headline}</p>
+                          <p className="font-bold text-red-300 text-sm">{challengeDiagnosis.headline}</p>
                           {!diagnosisCollapsed && (
                             <p className="text-xs text-gray-300 mt-1 leading-relaxed">{challengeDiagnosis.details}</p>
                           )}
                         </div>
-                        <span className="text-orange-400 text-xs flex-shrink-0 ml-2 mt-1" aria-hidden="true">
+                        <span className="text-red-400 text-xs flex-shrink-0 ml-2 mt-1" aria-hidden="true">
                           {diagnosisCollapsed ? '▼' : '▲'}
                         </span>
                       </button>
@@ -41338,8 +41338,8 @@ RULES:
                       {!diagnosisCollapsed && ftbFlag('diagnosisHints') && (() => {
                         const one = primaryHint(challengeDiagnosis, { query: challengeQuery, description: currentChallenge?.description, topics: [...(currentChallenge?.skills || []), currentChallenge?.category].filter(Boolean) });
                         return one ? (
-                          <p className="mt-3 pl-8 text-xs text-orange-200 flex items-start gap-2" data-testid="primary-hint">
-                            <span className="text-orange-400 mt-0.5">💡</span>
+                          <p className="mt-3 pl-8 text-xs text-red-200 flex items-start gap-2" data-testid="primary-hint">
+                            <span className="text-red-400 mt-0.5">💡</span>
                             <span>{one}</span>
                           </p>
                         ) : null;
@@ -41347,8 +41347,8 @@ RULES:
                       {!diagnosisCollapsed && !ftbFlag('diagnosisHints') && challengeDiagnosis.hints && challengeDiagnosis.hints.length > 0 && (
                         <ul className="mt-3 space-y-1 pl-8">
                           {challengeDiagnosis.hints.map((hint, idx) => (
-                            <li key={idx} className="text-xs text-orange-200 flex items-start gap-2">
-                              <span className="text-orange-400 mt-0.5">•</span>
+                            <li key={idx} className="text-xs text-red-200 flex items-start gap-2">
+                              <span className="text-red-400 mt-0.5">•</span>
                               <span>{hint}</span>
                             </li>
                           ))}
@@ -41370,7 +41370,7 @@ RULES:
                           {/* cell_values: all differing rows, wrong cells highlighted */}
                           {challengeDiagnosis.preview.rowDiffs && (
                             <div>
-                              <p className="text-xs text-orange-300 font-medium mb-1.5">
+                              <p className="text-xs text-red-300 font-medium mb-1.5">
                                 {challengeDiagnosis.preview.totalDiffRows === 1
                                   ? 'Differing row (compare your value vs expected):'
                                   : `Differing rows (${challengeDiagnosis.preview.totalDiffRows} total — wrong cells highlighted):`}
@@ -41381,7 +41381,7 @@ RULES:
                                     <tr className="border-b border-gray-700">
                                       <th className="px-2 py-1 text-left text-gray-500 w-10">row</th>
                                       <th className="px-2 py-1 text-left text-gray-500">column</th>
-                                      <th className="px-2 py-1 text-left text-orange-300">your value</th>
+                                      <th className="px-2 py-1 text-left text-red-300">your value</th>
                                       <th className="px-2 py-1 text-left text-green-300">expected</th>
                                     </tr>
                                   </thead>
@@ -41409,7 +41409,7 @@ RULES:
                                               {k === 0 ? <>#{diff.rowIndex + 1}{label !== null && label !== undefined && <span className="font-normal text-gray-500"> · {String(label)}</span>}</> : ''}
                                             </td>
                                             <td className="px-2 py-1">{col}</td>
-                                            <td className="px-2 py-1 text-orange-200 font-bold">{u === null ? <span className="text-gray-500 italic">NULL</span> : String(u)}</td>
+                                            <td className="px-2 py-1 text-red-200 font-bold">{u === null ? <span className="text-gray-500 italic">NULL</span> : String(u)}</td>
                                             <td className="px-2 py-1 text-green-200">{e === null ? <span className="text-gray-500 italic">NULL</span> : String(e)}</td>
                                           </tr>
                                         );
@@ -41431,7 +41431,7 @@ RULES:
                           {/* row_count: extra rows in user output (rows you shouldn't have returned) */}
                           {challengeDiagnosis.preview.extraTotal > 0 && (
                             <div>
-                              <p className="text-xs text-orange-300 font-medium mb-1.5">
+                              <p className="text-xs text-red-300 font-medium mb-1.5">
                                 Extra row{challengeDiagnosis.preview.extraTotal === 1 ? '' : 's'} in your output ({challengeDiagnosis.preview.extraTotal}):
                               </p>
                               <div className="bg-black/40 rounded-lg p-2 overflow-x-auto">
@@ -41447,7 +41447,7 @@ RULES:
                                     {challengeDiagnosis.preview.extraRows.map((er, ri) => (
                                       <tr key={ri} className="bg-red-500/15 border-l-2 border-red-500/60">
                                         {er.row.map((cell, ci) => (
-                                          <td key={ci} className="px-2 py-1 text-orange-200">
+                                          <td key={ci} className="px-2 py-1 text-red-200">
                                             {cell === null ? <span className="text-gray-500 italic">NULL</span> : String(cell)}
                                           </td>
                                         ))}
@@ -41507,7 +41507,7 @@ RULES:
                           {/* sort_order: position shifts — "your row N should be at row M" */}
                           {challengeDiagnosis.preview.positionDiffs && challengeDiagnosis.preview.positionDiffs.length > 0 && (
                             <div>
-                              <p className="text-xs text-orange-300 font-medium mb-1.5">Rows in wrong positions:</p>
+                              <p className="text-xs text-red-300 font-medium mb-1.5">Rows in wrong positions:</p>
                               <div className="bg-black/40 rounded-lg p-2 overflow-x-auto">
                                 <table className="text-xs font-mono w-full">
                                   <thead>
@@ -41520,7 +41520,7 @@ RULES:
                                   <tbody>
                                     {challengeDiagnosis.preview.positionDiffs.map((p, i) => (
                                       <tr key={i}>
-                                        <td className="px-2 py-1 font-bold text-orange-200">#{p.userRowIndex + 1}</td>
+                                        <td className="px-2 py-1 font-bold text-red-200">#{p.userRowIndex + 1}</td>
                                         <td className="px-2 py-1 font-bold text-green-200">→ #{p.expectedRowIndex + 1}</td>
                                         <td className="px-2 py-1 text-gray-400">
                                           {p.row.map(c => c === null ? 'NULL' : String(c)).join(' · ')}
@@ -42339,7 +42339,7 @@ RULES:
             {/* Interview Difficulty Filter */}
             <div className="flex flex-wrap gap-2">
               {[
-                { id: 'all', label: i18n_t('interviewList', 'filterAll'), color: 'bg-orange-500' },
+                { id: 'all', label: i18n_t('interviewList', 'filterAll'), color: 'bg-purple-500' },
                 { id: 'easy', label: i18n_t('interviewList', 'filterEasy'), color: 'bg-green-500' },
                 { id: 'medium', label: i18n_t('interviewList', 'filterMedium'), color: 'bg-yellow-500' },
                 { id: 'hard', label: i18n_t('interviewList', 'filterHard'), color: 'bg-red-500' },
@@ -42351,7 +42351,7 @@ RULES:
                   onClick={() => setInterviewFilter(f.id)}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
                     interviewFilter === f.id 
-                      ? 'bg-orange-500 text-[#F2F0EA]' 
+                      ? 'bg-purple-500 text-[#F2F0EA]' 
                       : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
                   }`}
                 >
@@ -42652,13 +42652,13 @@ RULES:
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center"><div className="flex items-center justify-center gap-2"><PixelCoin size={24} /><p className="text-3xl font-bold text-purple-400">{xp}</p></div><p className="text-sm text-gray-400">Total XP</p></div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-green-400">{queryCount}</p><p className="text-sm text-gray-400">Queries</p></div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-purple-400">{completedAiLessons.size}/{aiLessons.length}</p><p className="text-sm text-gray-400">AI Lessons</p></div>
-                <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-orange-400">{solvedChallenges.size}/{challenges.length}</p><p className="text-sm text-gray-400">Challenges</p></div>
+                <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-yellow-400">{solvedChallenges.size}/{challenges.length}</p><p className="text-sm text-gray-400">Challenges</p></div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-yellow-400">{unlockedAchievements.size}/{achievements.length}</p><p className="text-sm text-gray-400">Achievements</p></div>
               </div>
             </div>
             
             {/* Challenge Progress */}
-            <div className="bg-black/30 rounded-xl border border-orange-500/30 p-6">
+            <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
               <h2 className="text-xl font-bold mb-4">⚔️ Challenge Progress</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 <div className="bg-green-500/10 p-4 rounded-lg border border-green-500/30">
@@ -43041,7 +43041,7 @@ RULES:
                             <p className="text-xs text-gray-400">Avg Solve</p>
                           </div>
                           <div className="bg-gray-900/50 p-3 rounded-lg text-center">
-                            <p className="text-xl font-bold text-orange-400">{s.noHelpChallenges || 0}</p>
+                            <p className="text-xl font-bold text-yellow-400">{s.noHelpChallenges || 0}</p>
                             <p className="text-xs text-gray-400">No-Help Solves</p>
                           </div>
                         </div>
@@ -43139,7 +43139,7 @@ RULES:
                         <div className="space-y-2">
                           {recentErrors.slice(0, 8).map((err, i) => (
                             <div key={i} className="flex items-center gap-3 p-3 bg-gray-800/50 rounded-xl border border-gray-700">
-                              <div className={`w-2 h-2 rounded-full flex-shrink-0 ${err.type === 'daily' ? 'bg-orange-400' : 'bg-red-400'}`} />
+                              <div className={`w-2 h-2 rounded-full flex-shrink-0 ${err.type === 'daily' ? 'bg-yellow-400' : 'bg-red-400'}`} />
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm text-[#F2F0EA] truncate">{err.title}</p>
                                 <p className="text-xs text-gray-500">{err.topic} • {err.difficulty}{err.hint ? ` • ${err.hint}` : ''}</p>
@@ -43186,7 +43186,7 @@ RULES:
                   <p className="text-sm text-gray-400">{i18n_t('practice', 'queriesRun')}</p>
                 </div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center">
-                  <p className="text-3xl font-bold text-orange-400">{dailyStreak}</p>
+                  <p className="text-3xl font-bold text-yellow-400">{dailyStreak}</p>
                   <p className="text-sm text-gray-400">{i18n_t('practice', 'dayStreak')}</p>
                 </div>
               </div>
