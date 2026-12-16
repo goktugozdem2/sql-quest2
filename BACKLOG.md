@@ -215,7 +215,7 @@ batch 2: `plaid.md`, `ramp.md`, `morgan-stanley.md`; batch 3:
   in 180 days (article 4407377197847). This also answers the Bing query
   "does capital one codesignal allow sql?": any tool for the CSV questions;
   the coding question is done in the platform.
-- **C1 — Capital One page: say which role it is for.** Data scientists get a
+- **C1 — Capital One page: say which role it is for.** *Done on the page 2026-12-16 (C5; ledger "the Capital One page says what follows the screen and which role it is for").* Data scientists get a
   different CodeSignal: 4 Python/pandas tasks in 90 minutes (PracHub, interview
   Aug 2026, plus one aced.io report; medium). Capital One's own business
   analyst page describes cases, not a test (first-party). One line on the
