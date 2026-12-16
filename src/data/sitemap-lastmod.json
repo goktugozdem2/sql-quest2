@@ -1,10 +1,10 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "pages": {
     "/": {
-      "hash": "a4eb5ed5fa201885",
-      "lastmod": "2026-12-15"
+      "hash": "2e11a1149480f26e",
+      "lastmod": "2026-12-16"
     },
     "/turkce-sql-ogren/": {
       "hash": "d3e28616371c4a50",
