@@ -9125,3 +9125,59 @@ that needs its own path — the current rule is written down in the handler.
   11-27 and 12-03 deep-impression days show how one burst moves the mean, so
   the read uses the median daily position. Honest size: a pass is a handful
   of clicks a month.
+
+### the Capital One page says what follows the screen and which role it is for (C5)
+
+- **Claimed** 2026-12-16 · **Shipped** on merge (static page; one block in
+  the sourced section; no flag, no app change; title, description and H1
+  untouched) · **Read** 2027-01-13 (28 d) and 2027-02-10 (56 d).
+- **Change** `/capital-one-sql-interview/` described only the screen. Under
+  the "Not every item is SQL" line it now carries two short paragraphs:
+  *After the screen* (three first-hand data analyst reports, ~Oct 2024 and
+  two reported Jul 2026: a data challenge with a presentation, then a Power
+  Day of cases and job fit; round counts vary; Capital One's careers page
+  describes a Power Day and names neither SQL nor CodeSignal) and *Which role
+  this page is for* (data scientists report a different, Python CodeSignal
+  test; business analysts report maths with no SQL), linking to the blog's
+  `#roles` table. Every line is from the dossier read 2026-12-02
+  (`docs/reads/companies/capital-one.md`: P4, P5, A1, C1, P7, P8, P9, A2, A3)
+  and says the same as the blog.
+- **Why this one:** pick order. (1) `customer-voice-2026-12-06.md` holds no
+  Capital One request. (2) `competitors-2026-12-14.md` routes no open
+  Capital One item to C5 (S20 is Walmart/DoorDash, S21 Wise). (3)
+  `company-pages-off-page-one-2026-12-13.md` §3 holds the title until the
+  12-22 read of #505, so the title is not touched; the same read shows the
+  page's one visible Capital One query with a click is "capital one data
+  challenge", which the page never mentioned. (4) BACKLOG's R1 item "C1 —
+  Capital One page: say which role it is for" was open; the blog has it, the
+  page did not.
+- **Metric** `content_funnel`, page `capital-one-sql-interview`,
+  `trial_or_purchase` per 1,000 `landing_people` at 28 and 56 days (laptop
+  mail; no per-page number is written here). Side read: `gsc_page_clicks` on
+  the page.
+- **Baseline** the page's 28-day `content_funnel` row and `gsc_daily` page
+  row to 2026-12-16, read by the laptop; this cloud run has no production
+  data.
+- **Target** `trial_or_purchase` per 1,000 landers not below baseline at 56 d;
+  the step it should move is page → app open for analyst landers, since DS
+  and BA searchers are told before the CTA that this screen is not theirs.
+  Clicks ≥ 0.8× baseline at 28 d.
+- **Falsification, written now:** at 56 d, `trial_or_purchase` per 1,000
+  below baseline on ≥ 100 landers, or app opens per lander down by a third →
+  the role line is turning away buyers; cut it to the link alone. Under 100
+  landers → noise, say so.
+- **Confound, stated:** #505's title read (`gsc_position`, 2026-12-22) sits
+  inside this window; this change adds body text only, and the 12-13 read
+  already lists three body changes in that window. Read #505 by median daily
+  position as planned and name this change as a fourth. The open → first-run
+  A/Bs, the free-quota holdout and the tournament meet the same people;
+  split by arms. The window holds the year-end weeks.
+- **Guard** `tests/capital-one-after-screen.test.js` (10 tests): the block
+  sits inside `#codesignal` after the stats line, src and public; each claim
+  carries its report count and dates; the only Capital One statement is the
+  careers page with "names neither SQL nor CodeSignal"; no frequency words;
+  the link resolves to the blog's `#roles`; the dossier rows are on file.
+  Breaks caught: "Data scientist candidates report a different CodeSignal
+  test" → "Capital One uses a different CodeSignal test for data scientists"
+  failed the Capital One-statement test by name; deleting the analyst
+  reports' dates failed the report-count test by name.
