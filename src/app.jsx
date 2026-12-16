@@ -1,3 +1,4 @@
+import { Icon } from './components/Icon.js';
 import { roundDownCount, bankCountLabel, companySetCount } from './utils/display-count.js';
 import { challengeTablePlan, challengeTableData } from './utils/challenge-datasets.js';
 import { SOURCED_COMPANY_NAMES, SQL_PATTERN_LINKS as SQL_PATTERNS, PATTERN_FOR_MOCK_QUESTION } from './data/app-data-slices.js';
@@ -817,22 +818,22 @@ const CHALLENGES_ENTRY_ONBOARDING_STEPS = [
 const CHALLENGE_ONBOARDING_STEPS = [
   {
     selector: '[data-onboarding="problem"]',
-    title: '📝 Read the problem',
+    title: 'Read the problem',
     body: 'This is what the challenge is asking for. Bold words are the columns your answer should have. Read it slowly — most wrong answers start here.',
   },
   {
     selector: '[data-onboarding="schema"]',
-    title: '📋 Know your data',
+    title: 'Know your data',
     body: 'These are the tables and columns available. Think of it as the menu — you can only query what\'s listed here.',
   },
   {
     selector: '[data-onboarding="expected"]',
-    title: '🎯 See the target',
+    title: 'See the target',
     body: 'This is what your query must return. Match these rows exactly (same columns, same order, same values) and you\'re correct.',
   },
   {
     selector: '[data-onboarding="editor"]',
-    title: '💻 Write your SQL',
+    title: 'Write your SQL',
     body: 'Type your query here. Start with SELECT. The editor colors keywords for you (blue = keyword, orange = number, green = string).',
   },
   {
@@ -842,7 +843,7 @@ const CHALLENGE_ONBOARDING_STEPS = [
   },
   {
     selector: '[data-onboarding="submit"]',
-    title: '✅ Submit to check',
+    title: 'Submit to check',
     body: 'When your results look like the Expected Output, click Submit. If they match, you earn XP. If not, you\'ll see where they differ and can try again.',
   },
 ];
@@ -4273,7 +4274,7 @@ const checkIfStruggling = (dailyHistory) => {
 
 // Generate Google Calendar link for daily reminder at 11:00 GMT+3
 const getGoogleCalendarLink = () => {
-  const title = encodeURIComponent("☀️ SQL Quest Daily Challenge");
+  const title = encodeURIComponent("SQL Quest Daily Challenge");
   const details = encodeURIComponent("Your daily SQL challenge is live! Practice SQL and maintain your streak.\n\nOpen: " + window.location.href);
   // Recurring daily at 11:00 GMT+3 (08:00 UTC)
   const recur = encodeURIComponent("RRULE:FREQ=DAILY");
@@ -4304,7 +4305,7 @@ const requestNotificationPermission = async () => {
 // Show browser notification
 const showDailyNotification = () => {
   if (Notification.permission === "granted") {
-    new Notification("☀️ SQL Quest Daily Challenge", {
+    new Notification("SQL Quest Daily Challenge", {
       body: "Today's challenge is live! Keep your streak going.",
       icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>",
       tag: "daily-challenge"
@@ -4556,7 +4557,7 @@ function generateShareCard(content, username, stats) {
     const statY = 420;
     ctx.font = '24px system-ui, -apple-system, sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    const statLine = `⚡ ${stats.xp} XP  •  ✅ ${stats.solved} solved  •  🔥 ${stats.streak} streak`;
+    const statLine = `⚡ ${stats.xp} XP  •  ${stats.solved} solved  •  ${stats.streak} streak`;
     ctx.fillText(statLine, 600, statY);
     
     // Username
@@ -4636,7 +4637,7 @@ function LevelUpBanner({ levelName, onComplete }) {
         transition: 'all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)',
       }}>
         <div style={{ imageRendering: 'pixelated' }}>
-          <p className="text-sm font-bold text-yellow-400 tracking-widest uppercase mb-1" style={{ textShadow: '0 0 10px rgba(250,204,21,0.5)' }}>⚔️ Level Up! ⚔️</p>
+          <p className="text-sm font-bold text-yellow-400 tracking-widest uppercase mb-1" style={{ textShadow: '0 0 10px rgba(250,204,21,0.5)' }}>Level Up!</p>
           <p className="text-5xl mb-2">{levelIcon}</p>
           <p className="text-4xl font-black text-[#F2F0EA] mb-1" style={{ textShadow: '0 0 20px rgba(168,85,247,0.8), 0 4px 8px rgba(0,0,0,0.5)' }}>{levelName}</p>
           <div className="flex items-center justify-center gap-2 mt-2">
@@ -4927,7 +4928,7 @@ function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, 
         className="sq-feedback-fab fixed bottom-4 right-4 z-40 w-11 h-11 rounded-full flex items-center justify-center text-lg shadow-lg transition hover:scale-105"
         style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}
       >
-        💬
+        <Icon name="MessageCircle" />
       </button>
     );
   }
@@ -4978,7 +4979,7 @@ function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, 
 
         {state === 'sent' ? (
           <div className="py-6 text-center">
-            <div className="text-3xl mb-2">✅</div>
+            <div className="text-3xl mb-2"><Icon name="CircleCheck" /></div>
             <p className="text-sm font-semibold" style={{ color: '#F2F0EA' }}>{i18n_t('feedback', 'thanks')}</p>
             <p className="text-xs mt-1" style={{ color: '#8A8E99' }}>{i18n_t('feedback', 'thanksBody')}</p>
           </div>
@@ -5209,7 +5210,7 @@ function ReviewAskCard({ solves, platform, onShown, onReview, onPrivateNote, onC
             className="px-3 py-2 rounded-lg font-medium text-xs transition"
             style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#8A8E99' }}
           >
-            🔗 {i18n_t('review', 'copyLink')}
+            <Icon name="Link" /> {i18n_t('review', 'copyLink')}
           </button>
         )}
       </div>
@@ -5300,7 +5301,7 @@ function InterviewPrepCard({
       style={{ background: '#16181F', border: '1px solid #2A2E38' }}
     >
       <p className="text-base font-bold" style={{ color: '#F2F0EA' }}>
-        🎯 {i18n_t('interviewPrep', 'title')}
+        <Icon name="Target" /> {i18n_t('interviewPrep', 'title')}
       </p>
       <p className="text-xs mt-1" style={{ color: '#8A8E99' }}>
         {i18n_t('interviewPrep', 'subtitle')}
@@ -5726,7 +5727,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
                 className="px-3 py-2 bg-gray-800/60 hover:bg-gray-700 text-gray-200 font-semibold text-sm rounded-lg transition border border-gray-700"
                 title="View your public profile page (opens in new tab)"
               >
-                🔗 {i18n_t('profile', 'profileBtn')}
+                <Icon name="Link" /> {i18n_t('profile', 'profileBtn')}
               </a>
             )}
             {/* Copy link is the accent CTA, not the image copy. A pasted PNG
@@ -5739,7 +5740,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
                 className="px-4 py-2 bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-bold text-sm rounded-lg transition shadow-lg shadow-yellow-400/20"
                 title="Copy your profile link — unfurls as your radar card"
               >
-                🔗 {i18n_t('profile', 'copyLinkBtn')}
+                <Icon name="Link" /> {i18n_t('profile', 'copyLinkBtn')}
               </button>
             )}
             {onShare && (
@@ -5748,7 +5749,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
                 className="px-3 py-2 bg-gray-800/60 hover:bg-gray-700 text-gray-200 font-semibold text-sm rounded-lg transition border border-gray-700"
                 title="Copy a shareable PNG of your radar to the clipboard"
               >
-                📋 {i18n_t('profile', 'shareBtn')}
+                <Icon name="ClipboardList" /> {i18n_t('profile', 'shareBtn')}
               </button>
             )}
           </div>
@@ -5856,7 +5857,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
                           className="opacity-0 group-hover:opacity-100 text-xs px-2 py-1 bg-purple-500/30 hover:bg-purple-500/50 text-purple-300 rounded-md transition-all font-medium"
                           title={i18n_t('practice', 'studyWithTutor')}
                         >
-                          🤖
+                          <Icon name="Bot" />
                         </button>
                       )}
                     </div>
@@ -5899,7 +5900,7 @@ function TutorText({ content, codeClassName = 'bg-gray-900 text-green-400 p-2 ro
     p.t === 'code' ? <code key={k} className="font-mono text-[0.95em] px-1 rounded bg-black/40" style={noLig}>{p.v}</code>
       : p.t === 'bold' ? <strong key={k} className="font-bold text-[#F2F0EA]">{p.v}</strong>
       : p.t === 'em' ? <em key={k} className="italic">{p.v}</em>
-      : p.t === 'question' ? <span key={k} className="block mt-4 mb-2 text-yellow-400 font-bold text-base">📝 QUESTION:</span>
+      : p.t === 'question' ? <span key={k} className="block mt-4 mb-2 text-yellow-400 font-bold text-base">QUESTION:</span>
       : <span key={k}>{p.v}</span>
   ));
   return (
@@ -5918,7 +5919,7 @@ function ResultsTable({ columns, rows, error, smartError, onTryFix, query }) {
     return (
       <div className="p-4 bg-red-500/20 border border-red-500/50 rounded-lg">
         <div className="flex items-start gap-2 mb-3">
-          <span className="text-red-400 text-lg">❌</span>
+          <span className="text-red-400 text-lg"><Icon name="CircleX" /></span>
           <div>
             <p className="text-red-400 font-medium">{i18n_t('practice', 'resultErrorLabel')}</p>
             <p className="text-red-300 text-sm">{error}</p>
@@ -5927,7 +5928,7 @@ function ResultsTable({ columns, rows, error, smartError, onTryFix, query }) {
         
         {smartError && smartError.suggestions && smartError.suggestions.length > 0 && (
           <div className="mt-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-            <p className="text-yellow-400 font-medium text-sm mb-2">💡 Suggestions:</p>
+            <p className="text-yellow-400 font-medium text-sm mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Suggestions:</p>
             <ul className="space-y-1">
               {smartError.suggestions.map((suggestion, i) => (
                 <li key={i} className="text-yellow-300 text-sm flex items-start gap-2">
@@ -5942,7 +5943,7 @@ function ResultsTable({ columns, rows, error, smartError, onTryFix, query }) {
                 onClick={() => onTryFix(smartError.fixedQuery)}
                 className="mt-3 px-4 py-2 bg-green-500/20 border border-green-500/50 rounded-lg text-green-400 text-sm hover:bg-green-500/30 transition-all flex items-center gap-2"
               >
-                <span>✨</span>
+                <span><Icon name="Sparkles" /></span>
                 Try suggested fix
               </button>
             )}
@@ -9673,7 +9674,7 @@ function SQLQuest() {
         });
       }
       
-      alert('✅ Email verified successfully! You can now log in.');
+      alert('Email verified successfully! You can now log in.');
       window.history.replaceState({}, document.title, window.location.pathname);
     }
     
@@ -10359,7 +10360,7 @@ function SQLQuest() {
       // All of today's questions answered - show completion message
       setWarmUpQuestion({ 
         id: 'done', 
-        q: "🎉 You've completed all 10 questions for today! Come back tomorrow for new questions.", 
+        q: "You've completed all 10 questions for today! Come back tomorrow for new questions.", 
         options: [], 
         correct: -1, 
         topic: 'Complete' 
@@ -10396,7 +10397,7 @@ function SQLQuest() {
       // All of today's questions answered
       setWarmUpQuestion({ 
         id: 'done', 
-        q: "🎉 You've completed all 10 questions for today! Come back tomorrow for new questions.", 
+        q: "You've completed all 10 questions for today! Come back tomorrow for new questions.", 
         options: [], 
         correct: -1, 
         topic: 'Complete' 
@@ -11849,7 +11850,7 @@ ${buildMistakeContextBlock(mctx)}
 
 Be specific to their query. Short sentences. No generic concept lecture.`;
       const response = await callAI([{ role: 'user', content: mistakeOpeningPrompt(mctx) }], systemPrompt, 'study');
-      setAiMessages([{ role: 'assistant', content: response || `❌ **AI Tutor Unavailable**\n\nCouldn't connect. Check your internet and try again.` }]);
+      setAiMessages([{ role: 'assistant', content: response || `**AI Tutor Unavailable**\n\nCouldn't connect. Check your internet and try again.` }]);
       setAiLoading(false);
       if (currentUser) {
         const updatedHistory = interviewHistory.map(result => (
@@ -11916,7 +11917,7 @@ Use SQLite syntax (strftime for dates, || for concatenation).`;
     } else {
       setAiMessages([{
         role: 'assistant',
-        content: `❌ **AI Tutor Unavailable**\n\nCouldn't connect. Check your internet and try again.`
+        content: `**AI Tutor Unavailable**\n\nCouldn't connect. Check your internet and try again.`
       }]);
     }
 
@@ -12000,7 +12001,7 @@ ${studyMistake && studyMistakeTablesLine() ? `\n${buildMistakeContextBlock(study
 STEP 3 OF 3: Give ONE mini-challenge for the student to try.
 
 FORMAT:
-**Your turn! 🎯**
+**Your turn!**
 
 [1-2 sentence challenge description — be SPECIFIC about which table(s) to use and exactly what columns/result to return]
 
@@ -19501,7 +19502,7 @@ CRITICAL RULES:
         return {
           title: `Day ${data?.day || '?'} Complete!`,
           emoji: '✅',
-          text: `✅ Just completed Day ${data?.day || '?'} of the SQL Quest 30-Day Challenge!\n\nTopic: ${data?.title || 'SQL'}\n⚡ ${xp} XP earned\n\nStart your SQL journey free: ${url}\n\n#SQLQuest #LearnSQL #30DayChallenge`,
+          text: `Just completed Day ${data?.day || '?'} of the SQL Quest 30-Day Challenge!\n\nTopic: ${data?.title || 'SQL'}\n⚡ ${xp} XP earned\n\nStart your SQL journey free: ${url}\n\n#SQLQuest #LearnSQL #30DayChallenge`,
           stat: `Day ${data?.day}/30`
         };
       case 'streak':
@@ -19517,7 +19518,7 @@ CRITICAL RULES:
           titleKey: 'achievementUnlocked',
           titleVars: { name: data?.name || '' },
           emoji: '🏆',
-          text: `🏆 Achievement Unlocked: "${data?.name}" on SQL Quest!\n\n⚡ ${xp} XP | 🏅 ${unlockedAchievements.size} achievements\n\nLearn SQL free: ${url}\n\n#SQLQuest #Achievement`,
+          text: `Achievement Unlocked: "${data?.name}" on SQL Quest!\n\n${xp} XP | ${unlockedAchievements.size} achievements\n\nLearn SQL free: ${url}\n\n#SQLQuest #Achievement`,
           stat: data?.name
         };
       case 'levelup':
@@ -19527,7 +19528,7 @@ CRITICAL RULES:
           titleKey: 'levelUp',
           titleVars: { name: data?.levelName || '' },
           emoji: lvlIcon,
-          text: `${lvlIcon} Level Up! I just reached "${data?.levelName}" on SQL Quest!\n\n⚡ ${xp.toLocaleString()} XP earned\n\nStart learning SQL: ${url}\n\n#SQLQuest #LevelUp`,
+          text: `${lvlIcon} Level Up! I just reached "${data?.levelName}" on SQL Quest!\n\n${xp.toLocaleString()} XP earned\n\nStart learning SQL: ${url}\n\n#SQLQuest #LevelUp`,
           stat: data?.levelName
         };
       case 'certificate':
@@ -19535,7 +19536,7 @@ CRITICAL RULES:
           title: '30-Day Master Certificate!',
           titleKey: 'certificate',
           emoji: '🎓',
-          text: `🎓 I earned my SQL Quest 30-Day Master Certificate!\n\n30 days of SQL mastery complete.\n\nStart your journey: ${url}\n\n#SQLQuest #SQLMaster #30DayChallenge`,
+          text: `I earned my SQL Quest 30-Day Master Certificate!\n\n30 days of SQL mastery complete.\n\nStart your journey: ${url}\n\n#SQLQuest #SQLMaster #30DayChallenge`,
           stat: '30/30'
         };
       default:
@@ -19543,7 +19544,7 @@ CRITICAL RULES:
           title: 'Learning SQL!',
           titleKey: 'learningSql',
           emoji: '🎯',
-          text: `🎯 I'm learning SQL on SQL Quest!\n\n⚡ ${xp} XP | ✅ ${solvedChallenges.size} challenges solved | 🔥 ${streak} streak\n${completedDays > 0 ? `📅 ${completedDays}/30 day challenge\n` : ''}\nLearn SQL free: ${url}\n\n#SQLQuest #LearnSQL`,
+          text: `I'm learning SQL on SQL Quest!\n\n${xp} XP | ${solvedChallenges.size} challenges solved | ${streak} streak\n${completedDays > 0 ? `📅 ${completedDays}/30 day challenge\n` : ''}\nLearn SQL free: ${url}\n\n#SQLQuest #LearnSQL`,
           stat: `${xp} XP`
         };
     }
@@ -19840,7 +19841,7 @@ CRITICAL RULES:
     }
     
     if (firstIncompleteDay > 30) {
-      return { status: 'complete', day: 30, message: '🎉 Challenge Complete!' };
+      return { status: 'complete', day: 30, message: 'Challenge Complete!' };
     }
     
     const currentCalendarDay = getCurrentDayNumber();
@@ -20808,7 +20809,7 @@ CRITICAL RULES:
     if (data.lockedUntil && Date.now() < data.lockedUntil) {
       const remainingMs = data.lockedUntil - Date.now();
       const remainingMins = Math.ceil(remainingMs / 60000);
-      return { locked: true, permanent: false, message: `🔒 Account temporarily locked. Try again in ${remainingMins} minute${remainingMins > 1 ? 's' : ''}.`, remainingMins };
+      return { locked: true, permanent: false, message: `Account temporarily locked. Try again in ${remainingMins} minute${remainingMins > 1 ? 's' : ''}.`, remainingMins };
     }
 
     // If lockout period has passed, reset
@@ -20874,7 +20875,7 @@ CRITICAL RULES:
         serverSignedIn = true;
       } else if (res.status === 'locked') {
         const mins = Math.max(1, Math.ceil((res.retryAfterSeconds || 900) / 60));
-        setAuthError(`🔒 Too many failed attempts. Try again in ${mins} minute${mins > 1 ? 's' : ''}.`);
+        setAuthError(`Too many failed attempts. Try again in ${mins} minute${mins > 1 ? 's' : ''}.`);
         return;
       } else if (res.status === 'invalid') {
         setAuthError('Invalid username/email or password.');
@@ -20954,7 +20955,7 @@ CRITICAL RULES:
       if (!userData) {
         const attemptData = recordFailedAttempt(username);
         if (attemptData.lockedUntil) {
-          setAuthError('🔒 Too many failed attempts. Account locked for 5 minutes.');
+          setAuthError('Too many failed attempts. Account locked for 5 minutes.');
         } else {
           const remaining = 5 - attemptData.attempts;
           setAuthError(`Invalid username/email or password. ${remaining} attempt${remaining > 1 ? 's' : ''} remaining.`);
@@ -20966,7 +20967,7 @@ CRITICAL RULES:
       if (!isValid) {
         const attemptData = recordFailedAttempt(username);
         if (attemptData.lockedUntil) {
-          setAuthError('🔒 Too many failed attempts. Account locked for 5 minutes.');
+          setAuthError('Too many failed attempts. Account locked for 5 minutes.');
         } else {
           const remaining = 5 - attemptData.attempts;
           setAuthError(`Invalid username/email or password. ${remaining} attempt${remaining > 1 ? 's' : ''} remaining.`);
@@ -22298,7 +22299,7 @@ If correct: confirm the key insight in 1 sentence. If wrong: explain the core id
     if (!response) {
       if (currentUser) {
         // Logged in but API call failed
-        response = `❌ **AI Tutor Unavailable**\n\nThe AI tutor couldn't connect. Please check your internet connection and try again.`;
+        response = `**AI Tutor Unavailable**\n\nThe AI tutor couldn't connect. Please check your internet connection and try again.`;
       } else {
         // No API key configured - this shouldn't happen since we check useAI
         response = getStaticResponse(lesson.id, 'hook');
@@ -22379,7 +22380,7 @@ If correct: confirm the key insight in 1 sentence. If wrong: explain the core id
     // If API failed, show error instead of silent fallback
     if (!response) {
       if (currentUser) {
-        response = `❌ **AI Tutor Unavailable**\n\nCouldn't connect to the AI tutor. Please check your internet and try again.`;
+        response = `**AI Tutor Unavailable**\n\nCouldn't connect to the AI tutor. Please check your internet and try again.`;
       } else {
         const questionIdx = targetPhase === 'practice' ? aiQuestionCount % 3 : comprehensionCount % 3;
         response = getStaticResponse(lesson.id, targetPhase, questionIdx);
@@ -22481,7 +22482,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     }
     
     // API failed - show error message instead of static content
-    return `❌ **AI Tutor Unavailable**\n\nThe AI tutor couldn't connect. Please check your internet connection and try again.`;
+    return `**AI Tutor Unavailable**\n\nThe AI tutor couldn't connect. Please check your internet connection and try again.`;
   };
 
   const sendAiMessage = async () => {
@@ -22651,7 +22652,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // If API failed, show error
     if (!response) {
       if (currentUser) {
-        response = `❌ **AI Tutor Unavailable**\n\nCouldn't connect to the AI tutor. Please check your internet and try again.`;
+        response = `**AI Tutor Unavailable**\n\nCouldn't connect to the AI tutor. Please check your internet and try again.`;
       } else {
         // Not logged in - prompt to sign in
         response = "Please sign in to use the AI Tutor.";
@@ -24456,7 +24457,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // Gated tightly to handle 'test2' so it never fires for real students.
     if (currentUser === 'test2' && challenge?.solution) {
       console.log(
-        `%c🔑 #${challenge.id} ${challenge.title}`,
+        `%c#${challenge.id} ${challenge.title}`,
         'color:#f43f5e;font-weight:bold;font-size:13px;'
       );
       console.log(
@@ -27400,7 +27401,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const paymentSuccessModal = paymentSuccessState ? (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
       <div className="w-full max-w-md rounded-2xl p-8 text-center" style={{ background: '#16181F', border: '1px solid #2A2E38' }}>
-        <div className="text-6xl mb-4">👑</div>
+        <div className="text-6xl mb-4"><Icon name="Crown" /></div>
         <h2 className="text-3xl font-bold mb-3" style={{ color: '#FFE34D' }}>
           {paymentSuccessState === 'activated' ? i18n_t('pro', 'paySuccessTitle') : i18n_t('pro', 'payPendingTitle')}
         </h2>
@@ -28182,7 +28183,7 @@ RULES:
             {/* Forgot Password Modal */}
             {showForgotPassword && (
               <div className="p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg">
-                <p className="text-purple-400 text-sm font-medium mb-2">🔑 Password Reset</p>
+                <p className="text-purple-400 text-sm font-medium mb-2">Password Reset</p>
                 
                 {!resetSent ? (
                   <>
@@ -28237,7 +28238,7 @@ RULES:
                 ) : (
                   <>
                     <div className="text-center py-4">
-                      <div className="text-4xl mb-3">📧</div>
+                      <div className="text-4xl mb-3"><Icon name="Mail" /></div>
                       <p className="text-green-400 font-medium mb-2">Reset Link Sent!</p>
                       <p className="text-gray-300 text-sm mb-4">
                         We've sent a password reset link to <span className="text-purple-400">{resetEmail}</span>
@@ -28356,7 +28357,7 @@ RULES:
             <div className="bg-gray-900 rounded-2xl border border-purple-500/50 p-8 w-full max-w-md">
               <div className="text-center mb-6">
                 <div className="w-16 h-16 bg-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
-                  🔐
+                  <Icon name="Lock" />
                 </div>
                 <h2 className="text-2xl font-bold">Reset Your Password</h2>
                 <p className="text-gray-400 mt-2">Enter your new password below</p>
@@ -28521,7 +28522,7 @@ RULES:
   if (!dbReady) return (
     <div className="min-h-screen bg-gray-900 flex items-center justify-center">
       <div className="text-center max-w-xs">
-        <div className="text-5xl mb-4 animate-pulse">🗄️</div>
+        <div className="text-5xl mb-4 animate-pulse"><Icon name="Database" /></div>
         <p className="text-[#F2F0EA] text-xl mb-4">{i18n_t('practice', 'bootSettingUp')}</p>
         <div className="space-y-2 text-left">
           <div className="flex items-center gap-2 text-sm">
@@ -28720,7 +28721,7 @@ RULES:
         >
           <div className="flex items-start justify-between gap-3">
             <p className="leading-tight" style={{ fontFamily: 'Fraunces, Georgia, serif', fontWeight: 600, fontSize: '20px', color: '#F2F0EA' }}>
-              <span aria-hidden="true" className="mr-1.5">🔥</span>{streakCardNow.headline}
+              <span aria-hidden="true" className="mr-1.5"><Icon name="Flame" /></span>{streakCardNow.headline}
             </p>
             <button
               type="button"
@@ -28794,7 +28795,7 @@ RULES:
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setShowWarmUp(false)}>
           <div className="bg-gray-900 rounded-2xl border border-yellow-500/30 w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-1">
-              <h2 className="text-lg font-bold flex items-center gap-2">{warmUpMode === 'concepts' && conceptApi ? conceptApi.text(lang, 'title') : '🧠 Quick Warm Up'}</h2>
+              <h2 className="text-lg font-bold flex items-center gap-2">{warmUpMode === 'concepts' && conceptApi ? conceptApi.text(lang, 'title') : 'Quick Warm Up'}</h2>
               <button onClick={() => setShowWarmUp(false)} className="text-gray-400 hover:text-[#F2F0EA]">✕</button>
             </div>
             <p className="text-xs text-gray-500 mb-4">
@@ -28811,7 +28812,7 @@ RULES:
             ) : warmUpQuestion.id === 'done' ? (
               <>
                 <div className="text-center py-8">
-                  <p className="text-4xl mb-4">🎉</p>
+                  <p className="text-4xl mb-4"><Icon name="PartyPopper" /></p>
                   <p className="text-[#F2F0EA] font-medium mb-2">{i18n_t('practice', 'allDoneToday')}</p>
                   <p className="text-gray-400 text-sm">You've completed all 10 questions. Come back tomorrow for new questions!</p>
                 </div>
@@ -28851,12 +28852,12 @@ RULES:
                   <div className={`mt-4 p-3 rounded-xl ${warmUpCorrect ? 'bg-green-500/20 border border-green-500/30' : 'bg-red-500/20 border border-red-500/30'}`}>
                     <div className={`text-center font-bold ${warmUpCorrect ? 'text-green-400' : 'text-red-400'}`}>
                       {warmUpCorrect 
-                        ? (warmUpXPAwarded ? '✅ Correct! +5 XP' : '✅ Correct! (already mastered)')
-                        : `❌ The answer was: ${warmUpQuestion.options[warmUpQuestion.correct]}`}
+                        ? (warmUpXPAwarded ? 'Correct! +5 XP' : 'Correct! (already mastered)')
+                        : `The answer was: ${warmUpQuestion.options[warmUpQuestion.correct]}`}
                     </div>
                     {warmUpQuestion.explain && (
                       <div className="mt-2 pt-2 border-t border-gray-700 text-sm text-gray-300">
-                        💡 {warmUpQuestion.explain}
+                        <Icon name="Lightbulb" /> {warmUpQuestion.explain}
                       </div>
                     )}
                   </div>
@@ -29034,7 +29035,7 @@ RULES:
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => setShowGoalsModal(false)}>
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-lg p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold flex items-center gap-2">🎯 {i18n_t('goals', 'title')}</h2>
+              <h2 className="text-2xl font-bold flex items-center gap-2"><Icon name="Target" /> {i18n_t('goals', 'title')}</h2>
               <button onClick={() => setShowGoalsModal(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
             </div>
 
@@ -29073,7 +29074,7 @@ RULES:
                       </span>
                     </div>
                     {goal.completed && (
-                      <p className="text-xs text-green-400 mt-2">🎉 +{goal.target * 5} XP bonus earned!</p>
+                      <p className="text-xs text-green-400 mt-2">+{goal.target * 5} XP bonus earned!</p>
                     )}
                   </div>
                 ))
@@ -29089,25 +29090,25 @@ RULES:
                     onClick={() => addGoal('interviews_pass', 2)}
                     className="p-3 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 rounded-lg text-sm"
                   >
-                    💼 {i18n_t('goals', 'passInterviews')}
+                    <Icon name="Briefcase" /> {i18n_t('goals', 'passInterviews')}
                   </button>
                   <button
                     onClick={() => addGoal('challenges_solve', 5)}
                     className="p-3 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 rounded-lg text-sm"
                   >
-                    🎯 {i18n_t('goals', 'solveChallenges')}
+                    <Icon name="Target" /> {i18n_t('goals', 'solveChallenges')}
                   </button>
                   <button
                     onClick={() => addGoal('xp_earn', 500)}
                     className="p-3 bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/30 rounded-lg text-sm"
                   >
-                    ⭐ {i18n_t('goals', 'earnXP')}
+                    <Icon name="Star" /> {i18n_t('goals', 'earnXP')}
                   </button>
                   <button
                     onClick={() => addGoal('daily_streak', 5)}
                     className="p-3 bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/30 rounded-lg text-sm"
                   >
-                    🔥 {i18n_t('goals', 'streak5')}
+                    <Icon name="Flame" /> {i18n_t('goals', 'streak5')}
                   </button>
                 </div>
               </div>
@@ -29130,7 +29131,7 @@ RULES:
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-modal-over-results="1" onClick={() => setShowShareModal(false)}>
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold flex items-center gap-2">📤 Share</h2>
+              <h2 className="text-xl font-bold flex items-center gap-2">Share</h2>
               <button onClick={() => setShowShareModal(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
             </div>
             
@@ -29149,16 +29150,16 @@ RULES:
                 𝕏 Twitter
               </button>
               <button onClick={() => shareToplatform('linkedin', shareType, shareData)} className="py-3 bg-[#0A66C2] hover:bg-[#094d92] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                💼 LinkedIn
+                LinkedIn
               </button>
               <button onClick={() => shareToplatform('reddit', shareType, shareData)} className="py-3 bg-[#FF4500] hover:bg-[#e03d00] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
                 ↗ Reddit
               </button>
               <button onClick={() => shareToplatform('whatsapp', shareType, shareData)} className="py-3 bg-[#25D366] hover:bg-[#1da851] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                💬 WhatsApp
+                WhatsApp
               </button>
               <button onClick={() => shareToplatform('copy', shareType, shareData)} className="py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                📋 Copy
+                Copy
               </button>
               <button onClick={async () => {
                 try {
@@ -29170,14 +29171,14 @@ RULES:
                   playSound('success');
                 } catch(e) { console.error('Card gen failed:', e); }
               }} className="py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                🖼️ Card
+                Card
               </button>
             </div>
             
             {/* Referral Link Section */}
             {referralCode && (
               <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-3">
-                <p className="text-xs text-yellow-400 font-bold mb-1">🎁 Your Referral Link (both get +250 XP!)</p>
+                <p className="text-xs text-yellow-400 font-bold mb-1">Your Referral Link (both get +250 XP!)</p>
                 <div className="flex items-center gap-2">
                   <input 
                     readOnly 
@@ -29191,7 +29192,7 @@ RULES:
                     Copy
                   </button>
                 </div>
-                {referralCount > 0 && <p className="text-xs text-gray-400 mt-1">👥 {referralCount} friend{referralCount > 1 ? 's' : ''} joined!</p>}
+                {referralCount > 0 && <p className="text-xs text-gray-400 mt-1"><Icon name="Users" /> {referralCount} friend{referralCount > 1 ? 's' : ''} joined!</p>}
               </div>
             )}
             
@@ -29208,12 +29209,12 @@ RULES:
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => setShowReferralModal(false)}>
           <div className="bg-gray-900 rounded-2xl border border-yellow-500/30 w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold flex items-center gap-2">🎁 Invite Friends</h2>
+              <h2 className="text-xl font-bold flex items-center gap-2">Invite Friends</h2>
               <button onClick={() => setShowReferralModal(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
             </div>
             
             <div className="text-center mb-5">
-              <div className="text-5xl mb-3">👥</div>
+              <div className="text-5xl mb-3"><Icon name="Users" /></div>
               <p className="text-gray-300 text-sm">Invite friends to SQL Quest. Each friend that joins earns you <span className="text-yellow-400 font-bold">Pro days</span> + <span className="text-yellow-400 font-bold">250 XP</span> for both of you.</p>
             </div>
 
@@ -29243,7 +29244,7 @@ RULES:
                     onClick={() => { trackActivationEvent('referral_link_copied', { hasCode: !!referralCode }); navigator.clipboard.writeText(getAppUrl()); playSound('coin'); alert('Link copied!'); }}
                     className="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-black font-bold rounded-lg whitespace-nowrap"
                   >
-                    📋 Copy
+                    Copy
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">Code: {referralCode}</p>
@@ -29255,9 +29256,9 @@ RULES:
             {/* Share Buttons */}
             <div className="grid grid-cols-4 gap-2 mb-4">
               <button onClick={() => shareToplatform('twitter', 'general')} className="py-2.5 bg-[#1DA1F2] hover:bg-[#1a8cd8] rounded-xl font-bold text-sm">𝕏</button>
-              <button onClick={() => shareToplatform('linkedin', 'general')} className="py-2.5 bg-[#0A66C2] hover:bg-[#094d92] rounded-xl font-bold text-sm">💼</button>
+              <button onClick={() => shareToplatform('linkedin', 'general')} className="py-2.5 bg-[#0A66C2] hover:bg-[#094d92] rounded-xl font-bold text-sm"><Icon name="Briefcase" /></button>
               <button onClick={() => shareToplatform('reddit', 'general')} className="py-2.5 bg-[#FF4500] hover:bg-[#e03d00] rounded-xl font-bold text-sm">↗</button>
-              <button onClick={() => shareToplatform('whatsapp', 'general')} className="py-2.5 bg-[#25D366] hover:bg-[#1da851] rounded-xl font-bold text-sm">💬</button>
+              <button onClick={() => shareToplatform('whatsapp', 'general')} className="py-2.5 bg-[#25D366] hover:bg-[#1da851] rounded-xl font-bold text-sm"><Icon name="MessageCircle" /></button>
             </div>
             
             {/* Milestone Rewards — tier-based + per-conversion bonus.
@@ -29265,7 +29266,7 @@ RULES:
                 and the SQL function get_my_referral_stats; if you change
                 rewards, update all three. */}
             <div className="border-t border-gray-700 pt-3">
-              <p className="text-xs text-gray-400 mb-2 font-bold">🏅 Referral Milestones — Pro Days</p>
+              <p className="text-xs text-gray-400 mb-2 font-bold">Referral Milestones — Pro Days</p>
               <div className="space-y-1">
                 {REFERRAL_TIERS.map(t => {
                   const reached = Math.max(referralCount, myReferralStats.signups) >= t.signups;
@@ -29342,7 +29343,7 @@ RULES:
                         disabled={claimingReferralReward}
                         className="w-full py-2.5 bg-yellow-500 hover:bg-yellow-400 disabled:opacity-50 disabled:cursor-not-allowed text-black font-bold rounded-lg text-sm transition-all"
                       >
-                        {claimingReferralReward ? 'Claiming…' : `🎁 Claim ${myReferralStats.pro_days_unclaimed} Pro Day${myReferralStats.pro_days_unclaimed > 1 ? 's' : ''}`}
+                        {claimingReferralReward ? 'Claiming…' : `Claim ${myReferralStats.pro_days_unclaimed} Pro Day${myReferralStats.pro_days_unclaimed > 1 ? 's' : ''}`}
                       </button>
                     </>
                   ) : (
@@ -29367,13 +29368,13 @@ RULES:
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-modal-over-results="1" onClick={() => setShowCertificateModal(false)}>
           <div className="bg-gray-900 rounded-2xl border border-yellow-500/30 w-full max-w-2xl p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold flex items-center gap-2">🎓 Your Certificate</h2>
+              <h2 className="text-2xl font-bold flex items-center gap-2">Your Certificate</h2>
               <button onClick={() => setShowCertificateModal(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
             </div>
             
             {/* Certificate Preview */}
             <div className="bg-amber-100 rounded-xl p-8 mb-6 text-center border-4 border-yellow-600">
-              <div className="text-purple-600 font-bold mb-2">🎓 SQL Quest Academy</div>
+              <div className="text-purple-600 font-bold mb-2">SQL Quest Academy</div>
               <h3 className="text-3xl font-serif font-bold text-gray-800 mb-4">Certificate of Achievement</h3>
               <p className="text-gray-600 mb-2">This is to certify that</p>
               <p className="text-2xl font-serif font-bold text-purple-700 mb-2">{currentUser}</p>
@@ -29394,13 +29395,13 @@ RULES:
                 onClick={() => downloadCertificate(certificateData)}
                 className="py-3 bg-green-600 hover:bg-green-700 rounded-xl font-bold flex items-center justify-center gap-2"
               >
-                💾 Download HTML
+                Download HTML
               </button>
               <button
                 onClick={() => printCertificate(certificateData)}
                 className="py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold flex items-center justify-center gap-2"
               >
-                🖨️ Print Certificate
+                Print Certificate
               </button>
             </div>
             
@@ -29422,7 +29423,7 @@ RULES:
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-3xl font-bold text-[#F2F0EA]">
-                  🗓️ Master SQL 30-Day Challenge
+                  Master SQL 30-Day Challenge
                 </h2>
                 <p className="text-gray-400 mt-1">Transform from SQL beginner to expert in 30 days</p>
               </div>
@@ -29435,7 +29436,7 @@ RULES:
             {/* Start/Status Section */}
             {!(challengeStartDate || get30DayStartDate()) ? (
               <div className="bg-purple-500/20 border border-purple-500/30 rounded-xl p-8 mb-6 text-center">
-                <div className="text-6xl mb-4">🚀</div>
+                <div className="text-6xl mb-4"><Icon name="Rocket" /></div>
                 <h3 className="text-2xl font-bold mb-3">Ready to Master SQL?</h3>
                 <p className="text-gray-400 mb-6 max-w-xl mx-auto">
                   Join thousands of learners in our structured 30-day program. Each day unlocks new lessons 
@@ -29455,7 +29456,7 @@ RULES:
                     <div className="text-xs text-gray-500">XP to Earn</div>
                   </div>
                   <div className="bg-black/30 rounded-lg p-4 text-center">
-                    <div className="text-2xl font-bold text-green-400">🎓</div>
+                    <div className="text-2xl font-bold text-green-400"><Icon name="GraduationCap" /></div>
                     <div className="text-xs text-gray-500">Certificate</div>
                   </div>
                 </div>
@@ -29463,7 +29464,7 @@ RULES:
                   onClick={start30DayChallenge}
                   className="px-8 py-4 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold text-lg"
                 >
-                  Start Your 30-Day Journey! 🎯
+                  Start Your 30-Day Journey!
                 </button>
               </div>
             ) : (
@@ -29527,7 +29528,7 @@ RULES:
             {/* Days Grid */}
             <div className="mb-6">
               <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-                <h3 className="font-bold text-lg">📅 Your Journey</h3>
+                <h3 className="font-bold text-lg">Your Journey</h3>
                 {(challengeStartDate || get30DayStartDate()) && (() => {
                   const unlockInfo = getNextUnlockInfo();
                   return (
@@ -29582,11 +29583,11 @@ RULES:
                                 ? 'bg-gray-800/50 text-gray-500 opacity-70 hover:opacity-100 border border-purple-500/30 cursor-pointer'
                                 : 'bg-gray-800/50 text-gray-600 cursor-not-allowed opacity-50'
                       }`}
-                      title={isUnlocked ? `Day ${day.day}: ${day.title}${isCompleted ? ' ✓ Completed' : isNextToDo ? ' ⭐ Do this next!' : ''}` : lockReason}
+                      title={isUnlocked ? `Day ${day.day}: ${day.title}${isCompleted ? ' ✓ Completed' : isNextToDo ? ' Do this next!' : ''}` : lockReason}
                     >
                       <span>{day.day}</span>
-                      {isCompleted && <span className="absolute -top-1 -right-1 text-sm">✅</span>}
-                      {isNextToDo && <span className="absolute -top-1 -right-1 text-sm">⭐</span>}
+                      {isCompleted && <span className="absolute -top-1 -right-1 text-sm"><Icon name="CircleCheck" /></span>}
+                      {isNextToDo && <span className="absolute -top-1 -right-1 text-sm"><Icon name="Star" /></span>}
                       {!isUnlocked && !isProLocked && <Lock size={10} className="absolute bottom-1 opacity-50" />}
                       {isProLocked && <span className="absolute bottom-0.5 text-xs text-purple-400 font-bold">PRO</span>}
                     </button>
@@ -29716,7 +29717,7 @@ RULES:
                   {/* Tips */}
                   {currentChallengeDay.lesson?.tips && (
                     <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 mt-6">
-                      <h3 className="font-bold text-yellow-400 mb-2">💡 Pro Tips</h3>
+                      <h3 className="font-bold text-yellow-400 mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Pro Tips</h3>
                       <ul className="space-y-2">
                         {currentChallengeDay.lesson.tips.map((tip, i) => (
                           <li key={i} className="text-gray-300 text-sm flex items-start gap-2">
@@ -29776,7 +29777,7 @@ RULES:
                           <div className="bg-gray-800/50 rounded-xl p-4">
                             <div className="flex items-center justify-between mb-2">
                               <h3 className="font-bold text-lg text-purple-400">
-                                🎯 {currentQuestion.title}
+                                <Icon name="Target" /> {currentQuestion.title}
                               </h3>
                               <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                                 currentQuestion.difficulty === 'easy' ? 'bg-green-500/20 text-green-400' :
@@ -29792,8 +29793,8 @@ RULES:
                               __html: (currentQuestion.description || '').replace(/\*\*(.*?)\*\*/g, '<strong class="text-yellow-300">$1</strong>')
                             }} />
                             <div className="flex items-center gap-3 mt-3 text-sm text-gray-500">
-                              <span>📊 Dataset: {currentQuestion.dataset || currentChallengeDay?.dataset || 'titanic'}</span>
-                              <span>🎖️ {currentQuestion.points || 10} points</span>
+                              <span>Dataset: {currentQuestion.dataset || currentChallengeDay?.dataset || 'titanic'}</span>
+                              <span> {currentQuestion.points || 10} points</span>
                             </div>
                           </div>
                           
@@ -29806,7 +29807,7 @@ RULES:
                               }}
                               className={`px-3 py-1.5 border rounded-lg text-sm ${dayHintUsed ? 'bg-yellow-500/30 border-yellow-500/50 text-yellow-300' : 'bg-yellow-500/20 hover:bg-yellow-500/30 border-yellow-500/30 text-yellow-400'}`}
                             >
-                              💡 {showDayHint ? 'Hide Hint' : 'Show Hint'} {dayHintUsed && '(-20% XP)'}
+                              <Icon name="Lightbulb" /> {showDayHint ? 'Hide Hint' : 'Show Hint'} {dayHintUsed && '(-20% XP)'}
                             </button>
                             <button
                               onClick={() => {
@@ -29815,7 +29816,7 @@ RULES:
                               }}
                               className={`px-3 py-1.5 border rounded-lg text-sm ${daySolutionUsed ? 'bg-red-500/30 border-red-500/50 text-red-300' : 'bg-red-500/20 hover:bg-red-500/30 border-red-500/30 text-red-400'}`}
                             >
-                              🔓 {showDaySolution ? 'Hide Solution' : 'Show Solution'} {daySolutionUsed && '(0 XP)'}
+                               {showDaySolution ? 'Hide Solution' : 'Show Solution'} {daySolutionUsed && '(0 XP)'}
                             </button>
                             <span className="text-xs text-gray-500">Concepts: {currentChallengeDay.concepts?.join(', ')}</span>
                           </div>
@@ -29823,7 +29824,7 @@ RULES:
                           {showDayHint && (
                             <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
                               <p className="text-yellow-300 text-sm">
-                                💡 {currentQuestion.hint || currentQuestion.hints?.[0] || 'Think about what the question is asking for.'}
+                                <Icon name="Lightbulb" /> {currentQuestion.hint || currentQuestion.hints?.[0] || 'Think about what the question is asking for.'}
                               </p>
                             </div>
                           )}
@@ -29833,7 +29834,7 @@ RULES:
                               <p className="text-red-300 text-sm font-mono">
                                 {currentQuestion.solution}
                               </p>
-                              <p className="text-red-400/70 text-xs mt-2">⚠️ Solution viewed - no XP will be awarded for this question</p>
+                              <p className="text-red-400/70 text-xs mt-2"><Icon name="TriangleAlert" className="inline-block mr-1 align-[-0.125em]" />Solution viewed - no XP will be awarded for this question</p>
                             </div>
                           )}
                           
@@ -29841,7 +29842,7 @@ RULES:
                           <div className="bg-gray-800/30 rounded-lg p-3 border border-gray-700">
                             <div className="flex flex-wrap gap-4 text-xs">
                               <div className="flex-1 min-w-[200px]">
-                                <span className="text-gray-500">📋 Table:</span>
+                                <span className="text-gray-500">Table:</span>
                                 <span className="text-purple-400 font-mono ml-1 font-bold">
                                   {(() => {
                                     // Get tables from day-level tablesUsed (array) or tableUsed (string)
@@ -29853,7 +29854,7 @@ RULES:
                                 </span>
                               </div>
                               <div className="flex-1 min-w-[200px]">
-                                <span className="text-gray-500">🎯 Output:</span>
+                                <span className="text-gray-500">Output:</span>
                                 {(() => {
                                   const solution = currentQuestion.solution;
                                   const er = currentQuestion.expectedResult;
@@ -30033,7 +30034,7 @@ RULES:
               
               {dayLessonStep === 'complete' && (
                 <div className="text-center py-8">
-                  <div className="text-6xl mb-4">🎉</div>
+                  <div className="text-6xl mb-4"><Icon name="PartyPopper" /></div>
                   <h2 className="text-3xl font-bold text-green-400 mb-2">Day {currentChallengeDay.day} Complete!</h2>
                   <p className="text-gray-400 mb-6">You've mastered {currentChallengeDay.title}</p>
                   
@@ -30042,7 +30043,7 @@ RULES:
                       +{challengeProgress[`day${currentChallengeDay.day}`]?.score || 0} XP
                     </div>
                     <p className="text-gray-400 text-sm mt-2">
-                      {daySolutionUsed ? '🔓 Solution used (0 XP earned)' : dayHintUsed ? '💡 Hint used (-20%)' : '🎯 No hints used - Full points!'}
+                      {daySolutionUsed ? 'Solution used (0 XP earned)' : dayHintUsed ? 'Hint used (-20%)' : 'No hints used - Full points!'}
                     </p>
                   </div>
                   
@@ -30052,7 +30053,7 @@ RULES:
                       onClick={() => { setShareType('challenge'); setShareData({ day: currentChallengeDay.day, title: currentChallengeDay.concepts?.join(', ') || currentChallengeDay.title }); setShowShareModal(true); }}
                       className="px-6 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium text-sm"
                     >
-                      📤 Share This Achievement
+                      Share This Achievement
                     </button>
                   </div>
                   
@@ -30060,16 +30061,16 @@ RULES:
                   {currentChallengeDay.day < 30 && (
                     <div className="mb-6 text-sm">
                       {isDayUnlocked(currentChallengeDay.day + 1) ? (
-                        <p className="text-purple-400">✨ Day {currentChallengeDay.day + 1} is unlocked and waiting!</p>
+                        <p className="text-purple-400">Day {currentChallengeDay.day + 1} is unlocked and waiting!</p>
                       ) : (
-                        <p className="text-gray-500">🔒 Day {currentChallengeDay.day + 1} unlocks tomorrow at midnight</p>
+                        <p className="text-gray-500"><Icon name="Lock" className="inline-block mr-1 align-[-0.125em]" />Day {currentChallengeDay.day + 1} unlocks tomorrow at midnight</p>
                       )}
                     </div>
                   )}
                   
                   {currentChallengeDay.day === 30 && (
                     <div className="mb-6">
-                      <p className="text-2xl text-yellow-400 font-bold">🏆 You've completed the 30-Day Challenge!</p>
+                      <p className="text-2xl text-yellow-400 font-bold"><Icon name="Trophy" className="inline-block mr-1 align-[-0.125em]" />You've completed the 30-Day Challenge!</p>
                     </div>
                   )}
                   
@@ -30097,7 +30098,7 @@ RULES:
               
               {dayLessonStep === 'review' && (
                 <div className="text-center py-8">
-                  <div className="text-6xl mb-4">✅</div>
+                  <div className="text-6xl mb-4"><Icon name="CircleCheck" /></div>
                   <h2 className="text-2xl font-bold text-green-400 mb-2">Day {currentChallengeDay.day} Completed!</h2>
                   <p className="text-gray-400 mb-2">You completed this day on {new Date(challengeProgress[`day${currentChallengeDay.day}`]?.completedAt).toLocaleDateString()}</p>
                   
@@ -30114,13 +30115,13 @@ RULES:
                       onClick={() => setDayLessonStep('lesson')}
                       className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
                     >
-                      📚 Review Lesson
+                      Review Lesson
                     </button>
                     <button
                       onClick={() => restartDay(currentChallengeDay.day)}
                       className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
                     >
-                      🔄 Restart Day
+                      Restart Day
                     </button>
                     <button
                       onClick={() => setShowDayLesson(false)}
@@ -30140,7 +30141,7 @@ RULES:
       {show30DayCertificate && (
         <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-2xl p-6 text-center">
-            <div className="text-6xl mb-4">🏆</div>
+            <div className="text-6xl mb-4"><Icon name="Trophy" /></div>
             <h2 className="text-3xl font-bold text-yellow-400 mb-2">
               Congratulations!
             </h2>
@@ -30159,7 +30160,7 @@ RULES:
                   <div className="text-sm text-gray-500">Total XP</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-yellow-400">🎓</div>
+                  <div className="text-3xl font-bold text-yellow-400"><Icon name="GraduationCap" /></div>
                   <div className="text-sm text-gray-500">SQL Master</div>
                 </div>
               </div>
@@ -30170,13 +30171,13 @@ RULES:
                 onClick={download30DayCertificate}
                 className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
               >
-                💾 Download Certificate
+                Download Certificate
               </button>
               <button
                 onClick={() => { setShowShareModal(true); setShareType('certificate'); }}
                 className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
               >
-                📤 Share Achievement
+                Share Achievement
               </button>
               <button
                 onClick={() => setShow30DayCertificate(false)}
@@ -30280,7 +30281,7 @@ RULES:
           <div className="bg-gray-900 rounded-2xl border border-purple-500/50 p-5 sm:p-6 w-full max-w-md overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="text-center mb-5">
               <div className="w-14 h-14 sm:w-16 sm:h-16 bg-green-500 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl sm:text-3xl">
-                🎉
+                <Icon name="PartyPopper" />
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-[#F2F0EA] mb-2">Nice — first solve!</h2>
               <p className="text-gray-300 text-sm break-words">
@@ -30540,7 +30541,7 @@ RULES:
               <Shield size={28} className="text-[#F2F0EA]" />
             </div>
             <div className="flex-1">
-              <p className="font-bold text-[#F2F0EA] text-lg">Streak saved! 🛡️</p>
+              <p className="font-bold text-[#F2F0EA] text-lg">Streak saved!</p>
               <p className="text-[#F2F0EA]/90 text-sm mt-0.5">
                 {streakFreezeToast.daysFrozen === 1
                   ? `You missed a day, but a streak freeze kicked in. Your ${streakFreezeToast.streak}-day streak is safe.`
@@ -30567,7 +30568,7 @@ RULES:
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 bg-yellow-500 rounded-xl flex items-center justify-center text-2xl leading-none">
-                  ☀️
+                  <Icon name="Sun" />
                 </div>
                 <div>
                   <h2 className="text-2xl font-bold text-yellow-400">{i18n_t('daily', 'title')}</h2>
@@ -30596,7 +30597,7 @@ RULES:
               <div className="flex items-center gap-3">
                 {dailyStreak > 0 && (
                   <div className="flex items-center gap-2 px-3 py-1 bg-yellow-500/20 rounded-full">
-                    <span className="text-base leading-none">🔥</span>
+                    <span className="text-base leading-none"><Icon name="Flame" /></span>
                     <span className="text-yellow-400 font-bold">{i18n_t('daily', 'streakLabel', { n: dailyStreak })}</span>
                     {maxDailyStreak > dailyStreak && (
                       <span className="text-yellow-400/60 text-xs font-medium">· best {maxDailyStreak}</span>
@@ -30608,7 +30609,7 @@ RULES:
                     className="flex items-center gap-1.5 px-2.5 py-1 bg-purple-500/20 rounded-full"
                     title={`${streakFreezes} streak freeze${streakFreezes > 1 ? 's' : ''} available this month. Miss a day and your streak is automatically protected.`}
                   >
-                    <span className="text-sm leading-none">🛡️</span>
+                    <span className="text-sm leading-none"><Icon name="Shield" /></span>
                     <span className="text-purple-400 font-bold text-sm">{streakFreezes}</span>
                   </div>
                 )}
@@ -30617,7 +30618,7 @@ RULES:
                   className={`w-9 h-9 rounded-lg flex items-center justify-center text-lg leading-none transition-all ${showReminderSetup ? 'bg-yellow-500/30 text-yellow-400' : 'bg-gray-700/50 text-gray-400 hover:bg-gray-700 hover:text-[#F2F0EA]'}`}
                   title={i18n_t('daily', 'reminderSettings')}
                 >
-                  ⚙️
+                  <Icon name="Settings" />
                 </button>
                 <button onClick={() => setShowDailyChallenge(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl leading-none">×</button>
               </div>
@@ -30764,7 +30765,7 @@ RULES:
             {showStrugglingAlert && dailyStep === 0 && !isDailyCompleted && (
               <div className="mb-4 p-4 bg-yellow-500/10 rounded-xl border border-yellow-500/30">
                 <div className="flex items-start gap-3">
-                  <div className="text-2xl">💪</div>
+                  <div className="text-2xl"><Icon name="Dumbbell" /></div>
                   <div className="flex-1">
                     <h3 className="font-bold text-yellow-400 mb-1">{i18n_t('daily', 'strugglingTitle')}</h3>
                     <p className="text-sm text-gray-400 mb-3">
@@ -30903,7 +30904,7 @@ RULES:
                   <div className="py-4">
                     {/* Header with celebration */}
                     <div className="text-center mb-6">
-                      <div className="text-5xl mb-3">🎉</div>
+                      <div className="text-5xl mb-3"><Icon name="PartyPopper" /></div>
                       <h3 className="text-2xl font-bold text-green-400 mb-1">Challenge Completed!</h3>
                       <p className="text-gray-400">Here's your performance breakdown</p>
                     </div>
@@ -30918,7 +30919,7 @@ RULES:
                         <div className="text-right">
                           <p className="text-gray-400 text-sm">Solve Time</p>
                           <p className="text-2xl font-mono text-yellow-400">{solveTimeFormatted}</p>
-                          {wasFast && <p className="text-xs text-green-400">⚡ Faster than average!</p>}
+                          {wasFast && <p className="text-xs text-green-400">Faster than average!</p>}
                         </div>
                       </div>
                       
@@ -30979,7 +30980,7 @@ RULES:
                     
                     {/* Challenge Summary */}
                     <div className="bg-gray-800/50 rounded-xl p-4 mb-4">
-                      <h4 className="font-bold text-gray-300 mb-2">📝 Challenge Summary</h4>
+                      <h4 className="font-bold text-gray-300 mb-2">Challenge Summary</h4>
                       <p className="text-sm text-gray-400 mb-2"><strong>Title:</strong> {todaysChallenge.core?.title}</p>
                       <p className="text-sm text-gray-400 mb-2" dangerouslySetInnerHTML={{
                         __html: `<strong>Task:</strong> ${(todaysChallenge.core?.description || '').replace(/\*\*(.*?)\*\*/g, '<span class="text-yellow-400">$1</span>')}`
@@ -31029,13 +31030,13 @@ RULES:
                         }}
                         className="flex-1 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold flex items-center justify-center gap-2"
                       >
-                        🔄 Practice Again
+                        Practice Again
                       </button>
                       <button
                         onClick={() => { setShareType('progress'); setShowShareModal(true); }}
                         className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold flex items-center justify-center gap-2"
                       >
-                        📤 Share Progress
+                        Share Progress
                       </button>
                     </div>
                   </div>
@@ -31147,14 +31148,14 @@ RULES:
                   <h3 className="font-bold text-lg mb-2 text-yellow-400">{todaysChallenge.core.title}</h3>
                   <p className="text-gray-300 mb-3" dangerouslySetInnerHTML={{ __html: todaysChallenge.core.description.replace(/\*\*(.*?)\*\*/g, '<strong class="text-yellow-300">$1</strong>') }} />
                   <div className="flex items-center gap-3 text-sm">
-                    <span className="px-2 py-1 bg-purple-500/30 rounded text-purple-300">📊 {todaysChallenge.core.dataset}</span>
-                    <span className="px-2 py-1 bg-purple-500/30 rounded text-purple-300">💡 {todaysChallenge.core.concept}</span>
+                    <span className="px-2 py-1 bg-purple-500/30 rounded text-purple-300"><Icon name="ChartColumn" /> {todaysChallenge.core.dataset}</span>
+                    <span className="px-2 py-1 bg-purple-500/30 rounded text-purple-300"><Icon name="Lightbulb" /> {todaysChallenge.core.concept}</span>
                   </div>
                 </div>
                 
                 {/* Table Schema Info - Only relevant tables */}
                 <div className="bg-gray-800/30 rounded-xl p-4 mb-4 border border-gray-700">
-                  <h4 className="text-sm font-medium text-gray-400 mb-2">📋 Table & Columns</h4>
+                  <h4 className="text-sm font-medium text-gray-400 mb-2">Table & Columns</h4>
                   {(() => {
                     const datasetInfo = window.publicDatasetsData?.[todaysChallenge.core.dataset];
                     if (!datasetInfo) return <p className="text-gray-500 text-sm">Loading table info...</p>;
@@ -31180,7 +31181,7 @@ RULES:
                 
                 {/* Expected Output Preview */}
                 <div className="bg-green-500/10 rounded-xl p-4 mb-4 border border-green-500/30">
-                  <h4 className="text-sm font-medium text-green-400 mb-2">🎯 Expected Output (preview)</h4>
+                  <h4 className="text-sm font-medium text-green-400 mb-2">Expected Output (preview)</h4>
                   {(() => {
                     if (!db || !todaysChallenge.core.solution) return <p className="text-gray-500 text-sm">Loading...</p>;
                     try {
@@ -31233,7 +31234,7 @@ RULES:
                           className="text-xs text-yellow-400 hover:text-yellow-300"
                           disabled={dailyAnswerShown}
                         >
-                          💡 Hint (-20%)
+                          <Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Hint (-20%)
                         </button>
                       )}
                       
@@ -31241,7 +31242,7 @@ RULES:
                       
                       {/* Show Answer button or status */}
                       {dailyAnswerShown ? (
-                        <span className="text-xs text-red-400">👁️ Answer shown (0 XP)</span>
+                        <span className="text-xs text-red-400">Answer shown (0 XP)</span>
                       ) : (
                         <button 
                           onClick={() => { 
@@ -31251,7 +31252,7 @@ RULES:
                           }} 
                           className="text-xs text-red-400 hover:text-red-300"
                         >
-                          👁️ Show Answer (0 XP)
+                          Show Answer (0 XP)
                         </button>
                       )}
                     </div>
@@ -31260,7 +31261,7 @@ RULES:
                   {/* Hint Box - shown permanently when hint used */}
                   {dailyHintUsed && !dailyAnswerShown && (
                     <div className="mb-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                      <p className="text-xs text-yellow-400 mb-1">💡 Hint:</p>
+                      <p className="text-xs text-yellow-400 mb-1"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Hint:</p>
                       <p className="text-sm text-yellow-200">{todaysChallenge.core.hint}</p>
                     </div>
                   )}
@@ -31268,7 +31269,7 @@ RULES:
                   {/* Show Answer Box */}
                   {dailyAnswerShown && (
                     <div className="mb-3 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
-                      <p className="text-xs text-red-400 mb-2">📖 Solution (0 XP for this challenge):</p>
+                      <p className="text-xs text-red-400 mb-2">Solution (0 XP for this challenge):</p>
                       <pre className="text-sm font-mono bg-gray-900 p-2 rounded overflow-x-auto"><code className="language-sql" dangerouslySetInnerHTML={{ __html: highlightSQL(todaysChallenge.core.solution) }} /></pre>
                     </div>
                   )}
@@ -31300,7 +31301,7 @@ RULES:
                 {dailyChallengeStatus === 'success' && (
                   <div className="bg-green-500/20 border border-green-500/50 rounded-xl p-4 mb-4">
                     <p className="text-green-400 font-bold text-lg mb-2">✓ Correct!</p>
-                    <p className="text-purple-400 text-sm mb-2">⏱️ Solved in {formatTime(dailySolveTime || dailyTimer)}</p>
+                    <p className="text-purple-400 text-sm mb-2"><Icon name="Timer" className="inline-block mr-1 align-[-0.125em]" />Solved in {formatTime(dailySolveTime || dailyTimer)}</p>
                     <button onClick={() => {
                         // Always go directly to complete screen
                         setDailyStep(3);
@@ -31368,7 +31369,7 @@ RULES:
                           setCompletedDailyChallenges(prev => ({ ...prev, [todayString]: true }));
                         }
                     }} className="text-yellow-400 hover:text-yellow-300 font-medium">
-                      Complete Challenge! 🎉
+                      Complete Challenge!
                     </button>
                   </div>
                 )}
@@ -31382,13 +31383,13 @@ RULES:
                 {dailyChallengeResult.error && (
                   <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-4 mb-4">
                     <div className="flex items-start gap-2 mb-2">
-                      <span className="text-red-400">❌</span>
+                      <span className="text-red-400"><Icon name="CircleX" /></span>
                       <p className="text-red-400 font-mono text-sm">{dailyChallengeResult.error}</p>
                     </div>
                     
                     {dailyChallengeResult.smartError && dailyChallengeResult.smartError.suggestions && (
                       <div className="mt-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                        <p className="text-yellow-400 font-medium text-sm mb-2">💡 Suggestions:</p>
+                        <p className="text-yellow-400 font-medium text-sm mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Suggestions:</p>
                         <ul className="space-y-1">
                           {dailyChallengeResult.smartError.suggestions.map((suggestion, i) => (
                             <li key={i} className="text-yellow-300 text-sm flex items-start gap-2">
@@ -31403,7 +31404,7 @@ RULES:
                             onClick={() => setDailyChallengeQuery(dailyChallengeResult.smartError.fixedQuery)}
                             className="mt-3 px-4 py-2 bg-green-500/20 border border-green-500/50 rounded-lg text-green-400 text-sm hover:bg-green-500/30 transition-all flex items-center gap-2"
                           >
-                            <span>✨</span>
+                            <span><Icon name="Sparkles" /></span>
                             Try suggested fix
                           </button>
                         )}
@@ -31442,7 +31443,7 @@ RULES:
             ) : (
               /* Step 4: Completed */
               <div className="text-center py-8">
-                <div className="text-6xl mb-4">🎉</div>
+                <div className="text-6xl mb-4"><Icon name="PartyPopper" /></div>
                 <h3 className="text-2xl font-bold text-green-400 mb-2">Challenge Complete!</h3>
                 
                 {/* Time and XP Summary */}
@@ -31463,11 +31464,11 @@ RULES:
                 </div>
                 
                 <div className="bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
-                  <h4 className="font-bold text-yellow-400 mb-2">💡 Solution</h4>
+                  <h4 className="font-bold text-yellow-400 mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Solution</h4>
                   <pre className="bg-gray-900 p-3 rounded-lg text-sm text-green-300 font-mono overflow-x-auto">{todaysChallenge.core.solution}</pre>
                   {todaysChallenge.core.alternativeSolution && (
                     <>
-                      <h4 className="font-bold text-purple-400 mt-4 mb-2">🔄 Alternative</h4>
+                      <h4 className="font-bold text-purple-400 mt-4 mb-2">Alternative</h4>
                       <pre className="bg-gray-900 p-3 rounded-lg text-sm text-purple-300 font-mono overflow-x-auto">{todaysChallenge.core.alternativeSolution}</pre>
                     </>
                   )}
@@ -31476,7 +31477,7 @@ RULES:
                 {/* Bonus Insight Question - embedded in completion screen */}
                 {todaysChallenge.insight && (
                   <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4 mb-4 text-left">
-                    <p className="text-purple-400 font-bold text-sm mb-3">💡 Bonus Insight</p>
+                    <p className="text-purple-400 font-bold text-sm mb-3"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Bonus Insight</p>
                     <p className="text-sm font-medium mb-3">{todaysChallenge.insight.question}</p>
                     <div className="space-y-1.5">
                       {(todaysChallenge.insight.type === 'truefalse' 
@@ -31528,7 +31529,7 @@ RULES:
                 {dailyStreak > 0 && (
                   <div className="inline-flex items-center gap-2 px-4 py-2 bg-yellow-500/20 rounded-full mb-4">
                     <Flame size={20} className="text-yellow-400" />
-                    <span className="text-yellow-400 font-bold">{dailyStreak} day streak! 🔥</span>
+                    <span className="text-yellow-400 font-bold">{dailyStreak} day streak!</span>
                   </div>
                 )}
 
@@ -31540,7 +31541,7 @@ RULES:
                     <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4 mb-4 text-left">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1">
-                          <p className="text-xs text-purple-400 font-bold uppercase tracking-wide mb-1">🔮 Tomorrow's Challenge</p>
+                          <p className="text-xs text-purple-400 font-bold uppercase tracking-wide mb-1">Tomorrow's Challenge</p>
                           <p className="text-sm font-bold text-[#F2F0EA]">{tomorrow.topic}</p>
                           <p className="text-xs text-gray-400 mt-0.5">{tomorrow.difficulty}{tomorrow.core?.title ? ` • ${tomorrow.core.title}` : ''}</p>
                         </div>
@@ -31621,7 +31622,7 @@ RULES:
                 {/* SQL Concepts Used */}
                 {selectedChallengeReview.concepts && selectedChallengeReview.concepts.length > 0 && (
                   <div className="bg-purple-500/10 rounded-xl p-4 mb-4 border border-purple-500/30">
-                    <h3 className="font-bold text-purple-400 mb-2">🧠 SQL Concepts in this Challenge</h3>
+                    <h3 className="font-bold text-purple-400 mb-2">SQL Concepts in this Challenge</h3>
                     <div className="flex flex-wrap gap-2">
                       {selectedChallengeReview.concepts.map((concept, i) => (
                         <span key={i} className="px-2 py-1 bg-purple-500/30 rounded text-purple-300 text-sm">{concept}</span>
@@ -31633,7 +31634,7 @@ RULES:
                 {/* Your Query vs Solution */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div className="bg-gray-800/50 rounded-xl p-4">
-                    <h3 className="font-bold text-purple-400 mb-2">📝 Your Query</h3>
+                    <h3 className="font-bold text-purple-400 mb-2">Your Query</h3>
                     <pre className="bg-gray-900 p-3 rounded-lg text-sm text-purple-300 font-mono overflow-x-auto whitespace-pre-wrap">{selectedChallengeReview.userQuery || 'Not saved'}</pre>
                   </div>
                   <div className="bg-gray-800/50 rounded-xl p-4">
@@ -31645,7 +31646,7 @@ RULES:
                 {/* Alternative Solution */}
                 {selectedChallengeReview.alternativeSolution && (
                   <div className="bg-gray-800/50 rounded-xl p-4 mb-4">
-                    <h3 className="font-bold text-purple-400 mb-2">🔄 Alternative Solution</h3>
+                    <h3 className="font-bold text-purple-400 mb-2">Alternative Solution</h3>
                     <pre className="bg-gray-900 p-3 rounded-lg text-sm text-purple-300 font-mono overflow-x-auto whitespace-pre-wrap">{selectedChallengeReview.alternativeSolution}</pre>
                   </div>
                 )}
@@ -31653,14 +31654,14 @@ RULES:
                 {/* Hint */}
                 {selectedChallengeReview.hint && (
                   <div className="bg-yellow-500/10 rounded-xl p-4 mb-4 border border-yellow-500/30">
-                    <h3 className="font-bold text-yellow-400 mb-2">💡 Hint</h3>
+                    <h3 className="font-bold text-yellow-400 mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Hint</h3>
                     <p className="text-yellow-200">{selectedChallengeReview.hint}</p>
                   </div>
                 )}
                 
                 {/* 3-Step Results */}
                 <div className="bg-gray-800/50 rounded-xl p-4">
-                  <h3 className="font-bold text-gray-300 mb-3">📊 Challenge Results</h3>
+                  <h3 className="font-bold text-gray-300 mb-3">Challenge Results</h3>
                   <div className="grid grid-cols-3 gap-3">
                     <div className={`rounded-lg p-3 text-center ${selectedChallengeReview.warmupCorrect ? 'bg-green-500/20' : 'bg-red-500/20'}`}>
                       <div className={`font-bold ${selectedChallengeReview.warmupCorrect ? 'text-green-400' : 'text-red-400'}`}>
@@ -31797,7 +31798,7 @@ RULES:
                               className="flex items-center gap-1 px-3 py-1 rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-300 text-xs font-medium hover:bg-purple-500/20 transition-all"
                               title="Download a shareable summary image"
                             >
-                              📸 Share
+                              Share
                             </button>
                           )}
                         </div>
@@ -31871,7 +31872,7 @@ RULES:
                         return (
                           <div className="bg-gray-800/40 rounded-xl p-4 border border-gray-700">
                             <h3 className="font-bold text-gray-300 mb-3 flex items-center gap-2 text-sm">
-                              📈 Trend (last {series.length} {series.length === 1 ? 'week' : 'weeks'})
+                              Trend (last {series.length} {series.length === 1 ? 'week' : 'weeks'})
                             </h3>
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                               <div>
@@ -31916,7 +31917,7 @@ RULES:
                       {conceptStats.length > 0 && (
                         <div className="bg-purple-500/10 rounded-xl p-4 border border-purple-500/30">
                           <h3 className="font-bold text-purple-400 mb-3 flex items-center gap-2">
-                            🧠 SQL Concepts Practiced
+                            SQL Concepts Practiced
                           </h3>
                           <div className="grid grid-cols-2 gap-2">
                             {conceptStats.map(c => (
@@ -32004,7 +32005,7 @@ RULES:
                         return (
                           <div className="bg-purple-500/10 rounded-xl p-4 border border-purple-500/30">
                             <h3 className="font-bold text-purple-400 mb-3 flex items-center gap-2">
-                              🎯 Your Next 3 Moves
+                              Your Next 3 Moves
                             </h3>
                             <p className="text-xs text-gray-400 mb-3">
                               Focused on your weakest skill this week: <span className="text-purple-300 font-medium">{target}</span>
@@ -32015,7 +32016,7 @@ RULES:
                                 className="w-full flex items-center justify-between gap-3 bg-gray-800/50 hover:bg-gray-700/50 rounded-lg p-3 transition-all text-left"
                               >
                                 <span className="flex items-center gap-2">
-                                  <span className="text-lg">🎯</span>
+                                  <span className="text-lg"><Icon name="Target" /></span>
                                   <span className="text-sm text-gray-200">Drill {target} (5 focused challenges)</span>
                                 </span>
                                 <ChevronRight size={16} className="text-gray-500" />
@@ -32025,7 +32026,7 @@ RULES:
                                 className="w-full flex items-center justify-between gap-3 bg-gray-800/50 hover:bg-gray-700/50 rounded-lg p-3 transition-all text-left"
                               >
                                 <span className="flex items-center gap-2">
-                                  <span className="text-lg">🤖</span>
+                                  <span className="text-lg"><Icon name="Bot" /></span>
                                   <span className="text-sm text-gray-200">Study {target} with AI Tutor</span>
                                 </span>
                                 <ChevronRight size={16} className="text-gray-500" />
@@ -32039,7 +32040,7 @@ RULES:
                                 className="w-full flex items-center justify-between gap-3 bg-gray-800/50 hover:bg-gray-700/50 rounded-lg p-3 transition-all text-left"
                               >
                                 <span className="flex items-center gap-2">
-                                  <span className="text-lg">⚔️</span>
+                                  <span className="text-lg"><Icon name="Swords" /></span>
                                   <span className="text-sm text-gray-200">Attempt a challenge tagged {target}</span>
                                 </span>
                                 <ChevronRight size={16} className="text-gray-500" />
@@ -32052,7 +32053,7 @@ RULES:
                       {/* No data message */}
                       {topicStats.length === 0 && (
                         <div className="text-center py-8">
-                          <div className="text-4xl mb-4">📊</div>
+                          <div className="text-4xl mb-4"><Icon name="ChartColumn" /></div>
                           <p className="text-gray-400">Complete some daily challenges to see your progress report!</p>
                         </div>
                       )}
@@ -32096,7 +32097,7 @@ RULES:
                       {interviewHistory.length > 0 && interviewHistory.some(h => h.mistakes && h.mistakes.length > 0) && (
                         <div className="bg-red-500/10 rounded-xl p-4 border border-red-500/30">
                           <h3 className="font-bold text-red-400 mb-3 flex items-center gap-2">
-                            💼 Interview Questions to Review
+                            Interview Questions to Review
                           </h3>
                           <div className="space-y-2">
                             {interviewHistory.slice().reverse()
@@ -32119,7 +32120,7 @@ RULES:
                                         className="text-xs px-2 py-1 bg-red-500/20 text-red-300 rounded hover:bg-red-500/30 hover:scale-105 transition-all flex items-center gap-1"
                                         title={`Click to learn about ${mistake.questionTitle}`}
                                       >
-                                        🤖 {mistake.questionTitle}
+                                        <Icon name="Bot" /> {mistake.questionTitle}
                                       </button>
                                     ))}
                                   </div>
@@ -32132,7 +32133,7 @@ RULES:
                       {/* Recommendation */}
                       {weakTopics.length > 0 && (
                         <div className="bg-purple-500/10 rounded-xl p-4 border border-purple-500/30">
-                          <h3 className="font-bold text-purple-400 mb-2">💡 Recommendation</h3>
+                          <h3 className="font-bold text-purple-400 mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Recommendation</h3>
                           <p className="text-gray-300 text-sm">
                             Focus on <span className="text-purple-400 font-medium">{weakTopics[0]?.topic}</span> this week. 
                             The AI Tutor has a personalized lesson ready for you!
@@ -32158,27 +32159,27 @@ RULES:
                           <div className="flex flex-wrap gap-2">
                             {summary.noHelpChallenges > 0 && (
                               <span className="px-3 py-1.5 bg-green-500/20 text-green-400 rounded-full text-sm">
-                                🎯 {summary.noHelpChallenges} solved without help
+                                <Icon name="Target" /> {summary.noHelpChallenges} solved without help
                               </span>
                             )}
                             {recentDaily.some(d => d.difficulty?.includes('Hard')) && (
                               <span className="px-3 py-1.5 bg-red-500/20 text-red-400 rounded-full text-sm">
-                                🔥 Completed Hard challenge!
+                                <Icon name="Flame" className="inline-block mr-1 align-[-0.125em]" />Completed Hard challenge!
                               </span>
                             )}
                             {dailyStreak >= 3 && (
                               <span className="px-3 py-1.5 bg-yellow-500/20 text-yellow-400 rounded-full text-sm">
-                                🔥 {dailyStreak} day streak!
+                                <Icon name="Flame" /> {dailyStreak} day streak!
                               </span>
                             )}
                             {summary.avgSolveTime > 0 && summary.avgSolveTime < 120 && (
                               <span className="px-3 py-1.5 bg-purple-500/20 text-purple-400 rounded-full text-sm">
-                                ⚡ Avg under 2 min!
+                                Avg under 2 min!
                               </span>
                             )}
                             {conceptStats.length >= 5 && (
                               <span className="px-3 py-1.5 bg-purple-500/20 text-purple-400 rounded-full text-sm">
-                                🧠 {conceptStats.length} concepts practiced
+                                <Icon name="Brain" /> {conceptStats.length} concepts practiced
                               </span>
                             )}
                           </div>
@@ -32196,7 +32197,7 @@ RULES:
       {/* Unsubscribe confirmation toast — shown for 5s after ?unsubscribe=weekly URL fires */}
       {showUnsubscribeToast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-gray-900 border border-purple-500/40 rounded-xl px-4 py-3 shadow-xl flex items-center gap-3">
-          <span className="text-lg">✉️</span>
+          <span className="text-lg"><Icon name="Mail" /></span>
           <div>
             <p className="text-sm font-medium text-gray-200">You're unsubscribed from the weekly digest</p>
             <p className="text-xs text-gray-500">You can re-subscribe anytime from Profile → Reports.</p>
@@ -32283,7 +32284,7 @@ RULES:
                 }}
                 className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm font-medium text-[#F2F0EA]"
               >
-                📋 Copy image
+                Copy image
               </button>
             </div>
           </div>
@@ -32328,8 +32329,8 @@ RULES:
                             ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50'
                             : 'bg-purple-500/20 text-purple-400'
                       }`}>
-                        ⏱️ {formatTime(Math.max(0, activeInterview.questions[interviewQuestion]?.timeLimit - interviewTimer))}
-                        {timerWarning === 'red' && <span className="ml-1">⚠️</span>}
+                        <Icon name="Timer" /> {formatTime(Math.max(0, activeInterview.questions[interviewQuestion]?.timeLimit - interviewTimer))}
+                        {timerWarning === 'red' && <span className="ml-1"><Icon name="TriangleAlert" /></span>}
                       </div>
                       {/* Total Timer */}
                       <div className="px-3 py-1 bg-gray-700 rounded-lg text-gray-300 font-num tabular-nums">
@@ -32486,7 +32487,7 @@ RULES:
                       {!isMcq && (
                       <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
                         <h4 className="text-sm font-bold text-green-400 mb-2 flex items-center gap-2">
-                          🎯 {i18n_t('practice', 'expectedOutputPreview')}
+                          <Icon name="Target" /> {i18n_t('practice', 'expectedOutputPreview')}
                         </h4>
                         {interviewExpectedOutput.rows.length > 0 ? (
                           <div className="overflow-x-auto max-h-32">
@@ -32537,7 +32538,7 @@ RULES:
                           data-testid="interview-hint"
                           className="px-3 py-1.5 bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/30 rounded-lg text-yellow-400 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          💡 {i18n_t('practice', 'hintCounter', { used: hintsTakenHere, total: questionHints.length })}
+                          <Icon name="Lightbulb" /> {i18n_t('practice', 'hintCounter', { used: hintsTakenHere, total: questionHints.length })}
                           {!practiceMode && <span className="text-xs ml-1 text-yellow-500"> {i18n_t('practice', 'hintPenalty')}</span>}
                         </button>
                         )}
@@ -32552,7 +32553,7 @@ RULES:
                                 : 'bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 text-purple-400'
                             }`}
                           >
-                            {showSolution ? '🙈 Hide Solution' : '👀 Show Solution'}
+                            {showSolution ? 'Hide Solution' : 'Show Solution'}
                           </button>
                         )}
                         
@@ -32569,7 +32570,7 @@ RULES:
                             </p>
                           )}
                           <p className="text-yellow-300 text-sm">
-                            💡 {questionHints[Math.min(Math.max(0, hintsTakenHere - 1), questionHints.length - 1)]}
+                            <Icon name="Lightbulb" /> {questionHints[Math.min(Math.max(0, hintsTakenHere - 1), questionHints.length - 1)]}
                           </p>
                         </div>
                       )}
@@ -32577,7 +32578,7 @@ RULES:
                       {/* Practice Mode: Solution Display */}
                       {practiceMode && showSolution && !isMcq && (
                         <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3">
-                          <p className="text-xs text-purple-400 mb-2">✨ Solution:</p>
+                          <p className="text-xs text-purple-400 mb-2">Solution:</p>
                           <pre className="text-sm font-mono bg-black/30 p-2 rounded overflow-x-auto">
                             <code className="language-sql" dangerouslySetInnerHTML={{ __html: highlightSQL(formatSqlForDisplay(currentQ.solution)) }} />
                           </pre>
@@ -32798,13 +32799,13 @@ RULES:
                       {interviewResult.error && (
                         <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4">
                           <div className="flex items-start gap-2 mb-2">
-                            <span className="text-red-400">❌</span>
+                            <span className="text-red-400"><Icon name="CircleX" /></span>
                             <p className="text-red-400 font-mono text-sm">{interviewResult.error}</p>
                           </div>
                           
                           {interviewResult.smartError && interviewResult.smartError.suggestions && (
                             <div className="mt-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                              <p className="text-yellow-400 font-medium text-sm mb-2">💡 Suggestions:</p>
+                              <p className="text-yellow-400 font-medium text-sm mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Suggestions:</p>
                               <ul className="space-y-1">
                                 {interviewResult.smartError.suggestions.map((suggestion, i) => (
                                   <li key={i} className="text-yellow-300 text-sm flex items-start gap-2">
@@ -32819,7 +32820,7 @@ RULES:
                                   onClick={() => setInterviewQuery(interviewResult.smartError.fixedQuery)}
                                   className="mt-3 px-4 py-2 bg-green-500/20 border border-green-500/50 rounded-lg text-green-400 text-sm hover:bg-green-500/30 transition-all flex items-center gap-2"
                                 >
-                                  <span>✨</span>
+                                  <span><Icon name="Sparkles" /></span>
                                   Try suggested fix
                                 </button>
                               )}
@@ -33008,7 +33009,7 @@ RULES:
             {practiceMode && (
               <div className="rounded-xl p-4 mb-6 text-center bg-purple-500/20 border border-purple-500/30">
                 <span className="text-lg text-purple-400">
-                  🧘 Practice Mode - No XP awarded, but great learning!
+                  Practice Mode - No XP awarded, but great learning!
                 </span>
               </div>
             )}
@@ -33027,7 +33028,7 @@ RULES:
             {interviewResults.mistakes && interviewResults.mistakes.length > 0 && (
               <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 mb-6">
                 <h3 className="font-bold text-red-400 mb-3 flex items-center gap-2">
-                  ❌ Questions to Review ({interviewResults.mistakes.length})
+                  <Icon name="CircleX" className="inline-block mr-1 align-[-0.125em]" />Questions to Review ({interviewResults.mistakes.length})
                 </h3>
                 <div className="space-y-3">
                   {interviewResults.mistakes.map((mistake, i) => (
@@ -33039,7 +33040,7 @@ RULES:
                             onClick={() => studyTopicWithAI(mistake.questionTitle, mistake)}
                             title={`Click to learn about ${mistake.questionTitle}`}
                           >
-                            📚 {mistake.questionTitle}
+                            <Icon name="BookOpen" /> {mistake.questionTitle}
                           </h4>
                           <div className="flex flex-wrap gap-1 mt-1">
                             {mistake.concepts?.map((c, j) => (
@@ -33060,7 +33061,7 @@ RULES:
                             data-testid="interview-study-with-ai"
                             className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded-lg text-sm font-medium flex items-center gap-1"
                           >
-                            🤖 Study with AI
+                            Study with AI
                           </button>
                           {mistake.patternSlug && (
                             <a href={`/${mistake.patternSlug}/`} target="_blank" rel="noopener"
@@ -33099,7 +33100,7 @@ RULES:
                         return (
                           <div className="mt-2 text-xs leading-relaxed" data-testid="interview-mistake-diagnosis">
                             <p className={mistake.questionType === 'mcq' ? 'text-gray-400' : 'text-red-200'}>{dx.sentence}</p>
-                            {dx.hint && <p className="text-gray-400 mt-1">💡 {dx.hint}</p>}
+                            {dx.hint && <p className="text-gray-400 mt-1"><Icon name="Lightbulb" /> {dx.hint}</p>}
                           </div>
                         );
                       })()}
@@ -33168,13 +33169,13 @@ RULES:
                     onClick={() => openShareModal(interviewResults)}
                     className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold flex items-center justify-center gap-2"
                   >
-                    📤 Share Result
+                    Share Result
                   </button>
                   <button
                     onClick={() => openCertificateModal(interviewResults)}
                     className="flex-1 py-3 bg-yellow-600 hover:bg-yellow-700 rounded-xl font-bold flex items-center justify-center gap-2 text-black"
                   >
-                    🎓 Get Certificate
+                    Get Certificate
                   </button>
                 </>
               )}
@@ -33185,7 +33186,7 @@ RULES:
                   onClick={() => startRetryMode(interviewResults)}
                   className="flex-1 py-3 bg-yellow-600 hover:bg-yellow-700 rounded-xl font-bold flex items-center justify-center gap-2"
                 >
-                  🎯 Retry {interviewResults.mistakes.length} Failed Question{interviewResults.mistakes.length > 1 ? 's' : ''}
+                  Retry {interviewResults.mistakes.length} Failed Question{interviewResults.mistakes.length > 1 ? 's' : ''}
                 </button>
               )}
               <button
@@ -33196,7 +33197,7 @@ RULES:
                 }}
                 className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold flex items-center justify-center gap-2"
               >
-                🔄 {retryMode ? 'Full Interview' : 'Retry Interview'}
+                <Icon name="RefreshCw" /> {retryMode ? 'Full Interview' : 'Retry Interview'}
               </button>
               <button
                 onClick={leaveInterviewResults}
@@ -33221,14 +33222,14 @@ RULES:
                 <>
                   <div className="flex items-center justify-between mb-6">
                     <h2 className="text-2xl font-bold flex items-center gap-3">
-                      📊 {i18n_t('practice', 'analyticsTitle')}
+                      <Icon name="ChartColumn" /> {i18n_t('practice', 'analyticsTitle')}
                     </h2>
                     <button onClick={() => setShowInterviewAnalytics(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
                   </div>
                   
                   {analytics.totalAttempts === 0 ? (
                     <div className="text-center py-12">
-                      <div className="text-5xl mb-4">📝</div>
+                      <div className="text-5xl mb-4"><Icon name="FileText" /></div>
                       <h3 className="text-xl font-bold text-gray-400 mb-2">{i18n_t('practice', 'noAnalyticsTitle')}</h3>
                       <p className="text-gray-500">{i18n_t('practice', 'noAnalyticsSub')}</p>
                     </div>
@@ -33257,7 +33258,7 @@ RULES:
                       {/* SQL Concept Performance */}
                       <div className="mb-6">
                         <h3 className="font-bold mb-3 flex items-center gap-2">
-                          💡 SQL Concept Performance
+                          <Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />SQL Concept Performance
                         </h3>
                         <div className="bg-gray-800/50 rounded-xl p-4">
                           {Object.keys(analytics.conceptPerformance).length > 0 ? (
@@ -33301,7 +33302,7 @@ RULES:
                       {analytics.improvementTrend.length > 1 && (
                         <div className="mb-6">
                           <h3 className="font-bold mb-3 flex items-center gap-2">
-                            📈 Score Trend (Last {analytics.improvementTrend.length} Attempts)
+                            Score Trend (Last {analytics.improvementTrend.length} Attempts)
                           </h3>
                           <div className="bg-gray-800/50 rounded-xl p-4">
                             <div className="flex items-end gap-2 h-32">
@@ -33325,9 +33326,9 @@ RULES:
                                 {(() => {
                                   const recent = analytics.improvementTrend.slice(-3);
                                   const trend = recent[2].score - recent[0].score;
-                                  if (trend > 10) return <span className="text-green-400">📈 Great improvement! +{trend}% over last 3 attempts</span>;
+                                  if (trend > 10) return <span className="text-green-400">Great improvement! +{trend}% over last 3 attempts</span>;
                                   if (trend > 0) return <span className="text-green-400">↗️ Slight improvement +{trend}%</span>;
-                                  if (trend < -10) return <span className="text-red-400">📉 Scores dropping. Consider reviewing weak areas.</span>;
+                                  if (trend < -10) return <span className="text-red-400">Scores dropping. Consider reviewing weak areas.</span>;
                                   return <span className="text-gray-400">→ Scores are stable</span>;
                                 })()}
                               </div>
@@ -33339,7 +33340,7 @@ RULES:
                       {/* Recent Performance */}
                       <div>
                         <h3 className="font-bold mb-3 flex items-center gap-2">
-                          🕐 Recent Interviews
+                          Recent Interviews
                         </h3>
                         <div className="space-y-2">
                           {analytics.recentPerformance.map((result, i) => (
@@ -33388,7 +33389,7 @@ RULES:
             {onboardingStep === 1 && (
               <>
                 <div className="text-center mb-6 sm:mb-8">
-                  <div className="text-5xl sm:text-6xl mb-3 sm:mb-4">🎯</div>
+                  <div className="text-5xl sm:text-6xl mb-3 sm:mb-4"><Icon name="Target" /></div>
                   <h2 className="text-2xl sm:text-3xl font-bold text-[#F2F0EA] mb-2">Welcome to SQL Quest!</h2>
                   <p className="text-sm sm:text-base text-gray-400">Let's personalize your experience in 30 seconds.</p>
                 </div>
@@ -33438,7 +33439,7 @@ RULES:
             {onboardingStep === 2 && (
               <>
                 <div className="text-center mb-8">
-                  <div className="text-6xl mb-4">🎯</div>
+                  <div className="text-6xl mb-4"><Icon name="Target" /></div>
                   <h2 className="text-2xl font-bold text-[#F2F0EA] mb-2">What's your goal?</h2>
                   <p className="text-gray-400">We'll tailor your experience.</p>
                 </div>
@@ -33484,7 +33485,7 @@ RULES:
             {onboardingStep === 3 && (
               <>
                 <div className="text-center mb-8">
-                  <div className="text-6xl mb-4">🚀</div>
+                  <div className="text-6xl mb-4"><Icon name="Rocket" /></div>
                   <h2 className="text-2xl font-bold text-[#F2F0EA] mb-2">You're all set!</h2>
                   <p className="text-gray-400">Here's your personalized starting point.</p>
                 </div>
@@ -33576,8 +33577,8 @@ RULES:
                   className="w-full py-2.5 bg-gray-800/80 hover:bg-gray-700 border border-purple-500/40 hover:border-purple-500/70 rounded-xl font-medium text-purple-200 hover:text-[#F2F0EA] text-sm transition-all mb-3"
                 >
                   {resolveLang() === 'tr'
-                    ? '✨ Sektörüne göre kişiselleştir →'
-                    : '✨ Personalize for your career →'}
+                    ? 'Sektörüne göre kişiselleştir →'
+                    : 'Personalize for your career →'}
                 </button>
 
                 <button
@@ -33617,7 +33618,7 @@ RULES:
                   }}
                   className="w-full py-3 bg-purple-600 hover:bg-purple-500 rounded-xl font-bold text-[#F2F0EA] transition-all"
                 >
-                  🚀 Start First Challenge
+                  Start First Challenge
                 </button>
                 
                 <button
@@ -33667,7 +33668,7 @@ RULES:
               {/* Header */}
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl">🧠</span>
+                  <span className="text-2xl"><Icon name="Brain" /></span>
                   <div>
                     <div className="font-semibold text-[#F2F0EA] text-sm">SQL Quest Coach</div>
                     <div className="text-xs text-gray-500">
@@ -33897,7 +33898,7 @@ RULES:
               }`}
               style={{ backdropFilter: 'blur(8px)' }}
             >
-              <span className="text-xl flex-shrink-0">⏳</span>
+              <span className="text-xl flex-shrink-0"><Icon name="Hourglass" /></span>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-sm">
                   {isLastDay ? 'Pro trial ends today' : `${daysLeft} days left in your Pro trial`}
@@ -34295,7 +34296,7 @@ RULES:
                     style={{ background: 'rgba(34, 197, 94, 0.08)', border: '1px solid rgba(34, 197, 94, 0.35)', borderRadius: '6px' }}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span aria-hidden="true">🎟️</span>
+                      <span aria-hidden="true"><Icon name="Ticket" /></span>
                       <p className="text-sm truncate" style={{ color: '#86EFAC' }}>
                         Promo code <span className="font-mono font-semibold">{activePromoCode}</span> will apply at checkout
                       </p>
@@ -34856,13 +34857,13 @@ RULES:
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => setShowInterviewReview(null)}>
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-purple-400">📊 Interview History</h2>
+              <h2 className="text-2xl font-bold text-purple-400">Interview History</h2>
               <button onClick={() => setShowInterviewReview(null)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">×</button>
             </div>
             
             {interviewHistory.length === 0 ? (
               <div className="text-center py-12">
-                <div className="text-5xl mb-4">📋</div>
+                <div className="text-5xl mb-4"><Icon name="ClipboardList" /></div>
                 <p className="text-gray-400">No completed interviews yet.</p>
                 <p className="text-gray-500 text-sm mt-2">Complete your first mock interview to see your history here!</p>
               </div>
@@ -35169,7 +35170,7 @@ RULES:
                       <div className="flex items-center gap-2 mb-1">
                         {userProStatus ? (
                           <>
-                            <span className="text-lg font-bold" style={{ color: '#FFE34D' }}>⭐ {i18n_t('common', 'pro')}</span>
+                            <span className="text-lg font-bold" style={{ color: '#FFE34D' }}><Icon name="Star" /> {i18n_t('common', 'pro')}</span>
                             <span className="px-2 py-0.5 rounded text-xs" style={{ background: 'rgba(255,227,77,0.15)', color: '#FFE34D' }}>
                               {proType === 'lifetime' ? i18n_t('profile', 'planLifetime') : proType === 'annual' ? i18n_t('profile', 'planAnnual') : proType === 'pilot' ? i18n_t('profile', 'planPilot') : proType === 'educator' ? i18n_t('profile', 'planEducator') : i18n_t('profile', 'planMonthly')}
                             </span>
@@ -35251,7 +35252,7 @@ RULES:
                 }}
                 className="w-full py-2 bg-gray-700/50 hover:bg-gray-700 border border-gray-600 rounded-lg text-gray-300 font-medium flex items-center justify-center gap-2 text-sm"
               >
-                🔑 {showChangePassword ? 'Cancel' : 'Change Password'}
+                <Icon name="Key" /> {showChangePassword ? 'Cancel' : 'Change Password'}
               </button>
               
               {showChangePassword && (
@@ -35359,7 +35360,7 @@ RULES:
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setShowApiKeyModal(false)}>
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 p-6 w-full max-w-md" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold">🤖 AI Tutor Usage</h2>
+              <h2 className="text-xl font-bold">AI Tutor Usage</h2>
               <button onClick={() => setShowApiKeyModal(false)} className="text-gray-400 hover:text-[#F2F0EA]">✕</button>
             </div>
             
@@ -35402,7 +35403,7 @@ RULES:
                 }}
                 className="w-full py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium"
               >
-                💎 Upgrade for More AI Calls
+                Upgrade for More AI Calls
               </button>
             )}
           </div>
@@ -35490,7 +35491,7 @@ RULES:
               )}
               {dailyStreak > 0 && lastStreakDay !== todayString ? (
                 <span title={`${dailyStreak}-day streak at risk — solve one question today to keep it${streakFreezes > 0 ? ` · ${streakFreezes} freeze${streakFreezes > 1 ? 's' : ''} left` : ''}`} className="flex items-center gap-0.5">
-                  <span className="text-sm leading-none">⏳</span><span className="font-bold text-yellow-400">{dailyStreak}</span>
+                  <span className="text-sm leading-none"><Icon name="Hourglass" /></span><span className="font-bold text-yellow-400">{dailyStreak}</span>
                 </span>
               ) : (
                 <span title={`Daily streak${streakFreezes > 0 ? ` · ${streakFreezes} freeze${streakFreezes > 1 ? 's' : ''} left this month` : ''}`} className="flex items-center gap-0.5">
@@ -35545,7 +35546,7 @@ RULES:
                 className="relative p-1.5 rounded-lg text-gray-400 hover:text-[#F2F0EA] hover:bg-gray-800/50 transition-all"
                 title={i18n_t('notifications', 'title')}
               >
-                🔔
+                
                 {smartNotifications.length > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-red-500 rounded-full text-xs font-bold flex items-center justify-center text-[#F2F0EA] animate-pulse">{smartNotifications.length}</span>
                 )}
@@ -35560,7 +35561,7 @@ RULES:
                   <div className="max-h-80 overflow-y-auto">
                     {smartNotifications.length === 0 ? (
                       <div className="px-4 py-8 text-center text-gray-500 text-sm">
-                        <div className="text-3xl mb-2">✨</div>{i18n_t('notifications', 'allCaughtUp')}
+                        <div className="text-3xl mb-2"><Icon name="Sparkles" /></div>{i18n_t('notifications', 'allCaughtUp')}
                       </div>
                     ) : (
                       smartNotifications.map(n => (
@@ -35662,7 +35663,7 @@ RULES:
                   aria-label={headerPlan.label}
                   className="absolute -top-1 -right-1 text-xs leading-none"
                   style={{ filter: 'drop-shadow(0 0 2px #0E0F13)' }}
-                >👑</span>
+                ><Icon name="Crown" /></span>
               )}
             </div>
             <span className="text-xs font-medium truncate max-w-[10ch]">{isGuest ? 'Guest' : currentUser}</span>
@@ -35972,7 +35973,7 @@ RULES:
           <div className="mb-4 p-3 bg-purple-500/10 border border-purple-500/30 rounded-xl animate-fade-in">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 flex-1 min-w-0">
-                <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center text-xl flex-shrink-0">✉</div>
+                <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center text-xl flex-shrink-0"><Icon name="Mail" /></div>
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-purple-400 text-sm">Add your email</p>
                   <p className="text-xs text-gray-400">For password recovery, streak reminders & skill reports</p>
@@ -36448,7 +36449,7 @@ RULES:
               }`}
             >
               {isDailyCompleted ? '✅ ' + i18n_t('nav', 'dailyDone') : '☀️ ' + i18n_t('nav', 'daily')}
-              {dailyStreak > 0 && <span className="text-yellow-400 font-bold">{dailyStreak}🔥</span>}
+              {dailyStreak > 0 && <span className="text-yellow-400 font-bold">{dailyStreak}<Icon name="Flame" /></span>}
             </button>
           )}
 
@@ -36457,7 +36458,7 @@ RULES:
             onClick={startWarmUp}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-yellow-500/20 bg-yellow-500/10 text-yellow-400 text-xs font-medium whitespace-nowrap hover:bg-yellow-500/20 transition-all"
           >
-            🧠 {i18n_t('nav', 'warmup')}
+            <Icon name="Brain" /> {i18n_t('nav', 'warmup')}
             <span className="text-xs text-gray-500">
               {(() => {
                 const todaysQs = getTodaysWarmUpQuestions();
@@ -36477,7 +36478,7 @@ RULES:
                 className="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-400 text-xs font-medium whitespace-nowrap hover:bg-purple-500/20 transition-all"
                 title={hasUnread ? 'Your last-week report is ready' : 'Weekly progress'}
               >
-                📊 {i18n_t('nav', 'weekly')}
+                <Icon name="ChartColumn" /> {i18n_t('nav', 'weekly')}
                 {hasUnread && (
                   <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-gray-900" />
                 )}
@@ -36495,7 +36496,7 @@ RULES:
               }}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-400 text-xs font-medium whitespace-nowrap hover:bg-purple-500/20 transition-all"
             >
-              🗓️ {i18n_t('nav', 'thirtyDay')}
+              <Icon name="Calendar" /> {i18n_t('nav', 'thirtyDay')}
               {(challengeStartDate || get30DayStartDate()) && (
                 <span className="text-xs text-gray-400">{i18n_t('nav', 'dayN', { n: getCurrentDayNumber() })}</span>
               )}
@@ -36508,7 +36509,7 @@ RULES:
               onClick={() => setShowGoalsModal(true)}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-purple-500/20 bg-purple-500/10 text-purple-400 text-xs font-medium whitespace-nowrap hover:bg-purple-500/20 transition-all"
             >
-              🎯 {i18n_t('nav', 'goals')}
+              <Icon name="Target" /> {i18n_t('nav', 'goals')}
               {weeklyGoals.filter(g => !g.completed).length > 0 && (
                 <span className="bg-purple-500/30 text-purple-300 text-xs px-1 py-0.5 rounded-full font-bold">{weeklyGoals.filter(g => !g.completed).length}</span>
               )}
@@ -36532,6 +36533,7 @@ RULES:
                 key={t.id}
                 onClick={() => setActiveTab(t.id)}
                 data-onboarding={`nav-${t.id}`}
+                data-nav-tab={t.id}
                 className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-1.5 ${activeTab === t.id ? 'bg-purple-600 shadow-lg shadow-purple-500/30 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-[#F2F0EA]'}`}
               >
                 {t.label}
@@ -36628,7 +36630,7 @@ RULES:
         {activeTab === 'guide' && !currentUser && !showFirstRunSimpleShell && (
           <div className="max-w-2xl mx-auto">
             <div className="bg-black/30 rounded-xl border border-purple-500/30 p-8 text-center">
-              <div className="text-6xl mb-4">🧭</div>
+              <div className="text-6xl mb-4"><Icon name="Compass" /></div>
               <h2 className="text-2xl font-bold mb-2">Your SQL Coach</h2>
               <p className="text-gray-400 mb-6">
                 Pick a goal. The Coach reads your Skillmap, skips what you know,
@@ -36636,7 +36638,7 @@ RULES:
               </p>
 
               <div className="bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
-                <h3 className="font-bold text-purple-400 mb-3">✨ What the Coach does for you:</h3>
+                <h3 className="font-bold text-purple-400 mb-3">What the Coach does for you:</h3>
                 <ul className="space-y-2 text-sm text-gray-300">
                   <li className="flex items-start gap-2">
                     <span className="text-green-400">✓</span>
@@ -36658,7 +36660,7 @@ RULES:
               </div>
 
               <div className="bg-gray-800/50 rounded-xl p-4 mb-6">
-                <h3 className="font-bold text-purple-400 mb-2">📊 Daily AI Calls by Plan:</h3>
+                <h3 className="font-bold text-purple-400 mb-2">Daily AI Calls by Plan:</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                   <div className="bg-gray-700/50 rounded-lg p-2 text-center">
                     <p className="text-[#F2F0EA] font-bold">Free</p>
@@ -36727,13 +36729,13 @@ RULES:
                 <p className="text-gray-400 text-sm mb-3">Not ready to sign in? Try these features:</p>
                 <div className="flex flex-wrap justify-center gap-2">
                   <button onClick={() => { setActiveTab('quests'); setPracticeSubTab('exercises'); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm">
-                    📝 Exercises
+                    Exercises
                   </button>
                   <button onClick={() => { setActiveTab('quests'); setPracticeSubTab('challenges'); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm">
-                    ⚔️ Challenges
+                    Challenges
                   </button>
                   <button onClick={() => { interviewEntryRef.current = 'guest_shell'; setActiveTab('trials'); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm">
-                    🎤 Interview
+                    Interview
                   </button>
                 </div>
               </div>
@@ -36953,7 +36955,7 @@ RULES:
                   } catch (_) { /* ignore */ }
                 }} className="bg-purple-500/10 rounded-xl border border-purple-500/30 p-5 mb-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-2xl">🎯</span>
+                    <span className="text-2xl"><Icon name="Target" /></span>
                     <h2 className="text-xl font-bold text-[#F2F0EA]">Pick a goal to get started</h2>
                   </div>
                   <p className="text-sm text-gray-400 mb-4">
@@ -37019,7 +37021,7 @@ RULES:
               {!pathUi.hideGoalPicker && (
               <div className="bg-black/30 rounded-xl border border-gray-700 p-5 mb-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-2xl">🎯</span>
+                  <span className="text-2xl"><Icon name="Target" /></span>
                   <h2 className="text-lg font-bold text-[#F2F0EA]">{i18n_t('coach', 'focusTracks')}</h2>
                 </div>
                 <p className="text-sm text-gray-400 mb-4">
@@ -37184,7 +37186,7 @@ RULES:
                             {sectorName && <span className="font-medium">{sectorName}</span>}
                             {sectorName && roleLabel && <span className="text-purple-400">·</span>}
                             {roleLabel && <span className="capitalize">{roleLabel}</span>}
-                            <span className="text-purple-400 ml-0.5">✎</span>
+                            <span className="text-purple-400 ml-0.5"><Icon name="Pencil" /></span>
                           </button>
                         );
                       })()}
@@ -37199,7 +37201,7 @@ RULES:
                         className="text-xs text-gray-400 hover:text-[#F2F0EA]"
                         title="Run placement to recalibrate your radar"
                       >
-                        🎯 {coachState?.placement ? i18n_t('coach', 'retakePlacement') : i18n_t('coach', 'takePlacement')}
+                        <Icon name="Target" /> {coachState?.placement ? i18n_t('coach', 'retakePlacement') : i18n_t('coach', 'takePlacement')}
                       </button>
                       <button
                         onClick={() => {
@@ -37616,10 +37618,10 @@ RULES:
                 return (
                   <div className="bg-gray-900/60 rounded-xl border border-gray-700 p-4 mb-4" data-testid="coach-radar-panel">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                      <p className="text-xs uppercase tracking-wider text-gray-500">📡 {i18n_t('coach', 'skillRadar')}</p>
+                      <p className="text-xs uppercase tracking-wider text-gray-500"> {i18n_t('coach', 'skillRadar')}</p>
                       <div className="flex items-center gap-3 text-xs text-gray-400">
-                        <span>🔥 {i18n_t('coach', 'streakDays', { n: dailyStreak || 0 })}</span>
-                        <span>✅ {i18n_t('coach', 'solvesCount', { n: solvedChallenges.size })}</span>
+                        <span><Icon name="Flame" /> {i18n_t('coach', 'streakDays', { n: dailyStreak || 0 })}</span>
+                        <span><Icon name="CircleCheck" /> {i18n_t('coach', 'solvesCount', { n: solvedChallenges.size })}</span>
                         {(() => {
                           // The date the intake (or the countdown card) holds, shown back as days.
                           const left = daysUntil(prepTarget.date, Date.now());
@@ -37717,7 +37719,7 @@ RULES:
                       } catch (_) {}
                     }}
                   >
-                    <p className="text-xs uppercase tracking-wider text-gray-500 mb-1">⏳ {i18n_t('coach', 'retrievalDue')}</p>
+                    <p className="text-xs uppercase tracking-wider text-gray-500 mb-1"><Icon name="Hourglass" /> {i18n_t('coach', 'retrievalDue')}</p>
                     <p className="text-xs text-gray-400 mb-3">{i18n_t('coach', 'retrievalDueSub')}</p>
                     <ul className="space-y-2">
                       {items.map(item => (
@@ -37931,7 +37933,7 @@ RULES:
                     <div className="space-y-1 text-sm">
                       <div className="flex items-center justify-between">
                         <span className="text-yellow-400">{i18n_t('aiTutor', 'coding')}</span>
-                        <span>{consecutiveCorrect}/3 🔥</span>
+                        <span>{consecutiveCorrect}/3</span>
                       </div>
                       <div className="flex items-center justify-between text-xs text-gray-500">
                         <span>{i18n_t('aiTutor', 'totalAsked')}</span>
@@ -37941,7 +37943,7 @@ RULES:
                         <>
                           <div className="flex items-center justify-between mt-2">
                             <span className="text-purple-400">{i18n_t('aiTutor', 'concepts')}</span>
-                            <span>{comprehensionConsecutive}/3 🔥</span>
+                            <span>{comprehensionConsecutive}/3</span>
                           </div>
                           <div className="flex items-center justify-between text-xs text-gray-500">
                             <span>{i18n_t('aiTutor', 'totalAsked')}</span>
@@ -38186,7 +38188,7 @@ RULES:
                             {[0, 1, 2].map(i => (
                               <div key={i} className={`w-3 h-3 rounded-full ${i < consecutiveCorrect ? 'bg-green-500' : 'bg-gray-600'}`} />
                             ))}
-                            <span className="text-xs text-gray-400 ml-1">🔥</span>
+                            <span className="text-xs text-gray-400 ml-1"><Icon name="Flame" /></span>
                           </div>
                         )}
                         {(aiLessonPhase === 'comprehension' || aiLessonPhase === 'comprehension_feedback') && (
@@ -38194,7 +38196,7 @@ RULES:
                             {[0, 1, 2].map(i => (
                               <div key={i} className={`w-3 h-3 rounded-full ${i < comprehensionConsecutive ? 'bg-purple-500' : 'bg-gray-600'}`} />
                             ))}
-                            <span className="text-xs text-gray-400 ml-1">🧠</span>
+                            <span className="text-xs text-gray-400 ml-1"><Icon name="Brain" /></span>
                           </div>
                         )}
                         <span className={`px-2 py-1 rounded text-xs font-medium ${
@@ -38247,7 +38249,7 @@ RULES:
                             {/* Show expected output inline for the last question */}
                             {msg.role === 'assistant' && i === aiMessages.length - 1 && (aiLessonPhase === 'practice' || aiLessonPhase === 'feedback') && !aiLoading && aiExpectedResult.rows.length > 0 && expectedResultMessageId === i && (
                               <div className="mt-3 p-3 bg-purple-500/10 rounded-lg border border-purple-500/30">
-                                <p className="text-xs text-purple-300 font-medium mb-2">📋 Expected Output ({nRows(aiExpectedResult.rows.length)})</p>
+                                <p className="text-xs text-purple-300 font-medium mb-2">Expected Output ({nRows(aiExpectedResult.rows.length)})</p>
                                 <div className="overflow-auto max-h-32">
                                   <table className="min-w-full text-xs border border-purple-500/30">
                                     <thead className="bg-purple-500/20">
@@ -38348,13 +38350,13 @@ RULES:
                                   : 'text-red-300'
                           }`}>
                             {aiUserResult.error ? (
-                              <>❌ Error</>
+                              <><Icon name="CircleX" className="inline-block mr-1 align-[-0.125em]" />Error</>
                             ) : aiExpectedResult.rows.length === 0 ? (
-                              <>📊 Your Output ({nRows(aiUserResult.rows.length)})</>
+                              <>Your Output ({nRows(aiUserResult.rows.length)})</>
                             ) : JSON.stringify(aiUserResult.rows) === JSON.stringify(aiExpectedResult.rows) ? (
-                              <>✅ Your Output - Correct! ({nRows(aiUserResult.rows.length)})</>
+                              <><Icon name="CircleCheck" className="inline-block mr-1 align-[-0.125em]" />Your Output - Correct! ({nRows(aiUserResult.rows.length)})</>
                             ) : (
-                              <>⚠️ Your Output ({nRows(aiUserResult.rows.length)}) - Check the differences</>
+                              <><Icon name="TriangleAlert" className="inline-block mr-1 align-[-0.125em]" />Your Output ({nRows(aiUserResult.rows.length)}) - Check the differences</>
                             )}
                           </h3>
                           
@@ -38465,7 +38467,7 @@ RULES:
                       {/* Socratic flow buttons */}
                       {aiLessonPhase === 'attempt' && (
                         <button onClick={() => { setAiInput("I don't know, help me"); }} className="text-xs px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-gray-400">
-                          I don't know 🤷
+                          I don't know
                         </button>
                       )}
                       {aiLessonPhase === 'discover' && (
@@ -38485,7 +38487,7 @@ RULES:
                       )}
                       {aiLessonPhase === 'practice' && (
                         <button onClick={() => { setAiInput("Can you give me a hint?"); }} className="text-xs px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-gray-400">
-                          Get a hint 💡
+                          Get a hint
                         </button>
                       )}
                       {aiLessonPhase === 'feedback' && consecutiveCorrect < 3 && (
@@ -38494,28 +38496,28 @@ RULES:
                             Next question →
                           </button>
                           <button onClick={() => { setAiInput("Can you give me a hint?"); }} className="text-xs px-2 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 rounded text-yellow-400">
-                            Hint 💡 {currentHintLevel > 0 ? `(${currentHintLevel}/4)` : ''}
+                            Hint {currentHintLevel > 0 ? `(${currentHintLevel}/4)` : ''}
                           </button>
                           {consecutiveWrong >= 2 && (
                             <button onClick={() => sendQuickMessage("Walk me through building this step by step", 'guided_build')} className="text-xs px-2 py-1 bg-purple-500/20 hover:bg-purple-500/30 rounded text-purple-400 animate-pulse">
-                              🔨 Build step by step
+                              Build step by step
                             </button>
                           )}
                         </>
                       )}
                       {aiLessonPhase === 'feedback' && consecutiveCorrect >= 3 && (
                         <button onClick={() => sendQuickMessage("I'm ready for the final check!", 'mastery')} className="text-xs px-3 py-1.5 bg-purple-500 hover:bg-purple-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-purple-500/20 animate-pulse">
-                          Start Mastery Check 🏆
+                          Start Mastery Check
                         </button>
                       )}
                       {aiLessonPhase === 'mastery' && (
                         <span className="text-xs text-purple-400">
-                          🏆 Teach it back to prove you own it
+                          <Icon name="Trophy" className="inline-block mr-1 align-[-0.125em]" />Teach it back to prove you own it
                         </span>
                       )}
                       {aiLessonPhase === 'practice' && consecutiveCorrect > 0 && (
                         <span className="text-xs text-gray-500">
-                          Streak: {consecutiveCorrect}/3 🔥
+                          Streak: {consecutiveCorrect}/3
                         </span>
                       )}
                       {/* Legacy phases for backward compat */}
@@ -38527,7 +38529,7 @@ RULES:
                       {aiLessonPhase === 'guided_build' && (
                         <>
                           <span className="text-xs text-purple-400">
-                            🔨 Building step {(guidedBuildStep || 0) + 1}/6
+                            Building step {(guidedBuildStep || 0) + 1}/6
                           </span>
                           <button onClick={() => { setAiLessonPhase('practice'); setGuidedBuildStep(null); setConsecutiveWrong(0); }} className="text-xs px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-gray-400">
                             Exit guided mode
@@ -38536,7 +38538,7 @@ RULES:
                       )}
                       {(aiLessonPhase === 'comprehension' || aiLessonPhase === 'comprehension_feedback') && (
                         <span className="text-xs text-gray-500">
-                          Streak: {comprehensionConsecutive}/3 🔥
+                          Streak: {comprehensionConsecutive}/3
                         </span>
                       )}
                       {completedAiLessons.has(aiLessons[currentAiLesson]?.id) && currentAiLesson < aiLessons.length - 1 && (
@@ -38568,7 +38570,7 @@ RULES:
                           )}
                           {studyStep === 2 && (
                             <span className="text-xs text-green-400 flex items-center gap-1">
-                              ✨ Try writing SQL above or ask for help!
+                              Try writing SQL above or ask for help!
                             </span>
                           )}
                         </>
@@ -38586,7 +38588,7 @@ RULES:
                   {studyChallengeContext && studyStep === 2 && (
                     <div className="bg-black/30 rounded-xl border border-yellow-500/30 p-4 space-y-3">
                       <h3 className="font-bold text-yellow-300 text-sm flex items-center gap-2">
-                        📋 Challenge Reference
+                        Challenge Reference
                       </h3>
 
                       {/* Table Schema */}
@@ -38706,7 +38708,7 @@ RULES:
                       <div className="bg-gray-900/50 rounded-lg p-3 overflow-auto" style={{ maxHeight: '22rem' }}>
                         {sandboxResult.error ? (
                           <div className="text-red-400 text-sm">
-                            <p className="font-medium mb-1">❌ Error:</p>
+                            <p className="font-medium mb-1"><Icon name="CircleX" className="inline-block mr-1 align-[-0.125em]" />Error:</p>
                             <p className="font-mono">{sandboxResult.error}</p>
                           </div>
                         ) : sandboxResult.columns.length > 0 ? (
@@ -38771,7 +38773,7 @@ RULES:
           <div className="max-w-5xl mx-auto px-4">
             {!speedRunActive && !speedRunFinished && (
               <div className="bg-yellow-500/10 rounded-2xl border-2 border-yellow-500/30 p-8 text-center shadow-2xl">
-                <div className="text-7xl mb-6 animate-pulse">⚡</div>
+                <div className="text-7xl mb-6 animate-pulse"><Icon name="Zap" /></div>
                 <h2 className="text-4xl font-bold mb-3 text-[#F2F0EA]">{i18n_t('speedRun', 'title')}</h2>
                 <p className="text-gray-300 text-lg mb-8 max-w-2xl mx-auto">{i18n_t('speedRun', 'subtitle')}</p>
 
@@ -38855,7 +38857,7 @@ RULES:
                 {speedRunPaused && (
                   <div className="absolute inset-0 z-50 bg-black/80 rounded-xl flex items-center justify-center">
                     <div className="text-center">
-                      <div className="text-5xl mb-3">⏸️</div>
+                      <div className="text-5xl mb-3"><Icon name="Pause" /></div>
                       <p className="text-xl font-bold text-yellow-400">{i18n_t('speedRunStats', 'paused')}</p>
                       <p className="text-sm text-gray-400 mt-1">{i18n_t('speedRunStats', 'pausedHint')}</p>
                     </div>
@@ -38952,7 +38954,7 @@ RULES:
                     <div className="mb-4">
                       <button onClick={() => setSpeedRunShowExpected(!speedRunShowExpected)}
                         className="text-xs text-purple-400 hover:text-purple-300 mb-1">
-                        {speedRunShowExpected ? '🙈 Hide Expected Output' : '📋 Show Expected Output'}
+                        {speedRunShowExpected ? 'Hide Expected Output' : 'Show Expected Output'}
                       </button>
                       {speedRunShowExpected && (
                         <div className="overflow-auto max-h-32 rounded border border-purple-500/30">
@@ -38983,7 +38985,7 @@ RULES:
                         onClick={() => setSpeedRunShowHint(!speedRunShowHint)}
                         className={`px-4 py-2 rounded-lg text-sm ${speedRunShowHint ? 'bg-yellow-500/30 text-yellow-400' : 'bg-gray-700 hover:bg-gray-600 text-gray-300'}`}
                       >
-                        💡 Hint
+                        <Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Hint
                       </button>
                     )}
                   </div>
@@ -38991,7 +38993,7 @@ RULES:
                   {/* Hint Display */}
                   {speedRunShowHint && speedRunCurrentChallenge.hint && (
                     <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 mb-3">
-                      <p className="text-yellow-400 text-sm">💡 {speedRunCurrentChallenge.hint}</p>
+                      <p className="text-yellow-400 text-sm"><Icon name="Lightbulb" /> {speedRunCurrentChallenge.hint}</p>
                     </div>
                   )}
 
@@ -39016,7 +39018,7 @@ RULES:
 
             {speedRunFinished && (
               <div className="bg-black/30 rounded-xl border border-yellow-500/30 p-8 text-center">
-                <div className="text-6xl mb-4">🏁</div>
+                <div className="text-6xl mb-4"><Icon name="Flag" /></div>
                 <h2 className="text-3xl font-bold mb-2">Run Complete!</h2>
                 <div className="grid grid-cols-3 gap-4 max-w-sm mx-auto my-6">
                   <div className="bg-yellow-500/10 rounded-xl p-4">
@@ -39054,7 +39056,7 @@ RULES:
             <div className="space-y-4">
               <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
                 <h2 className="font-bold mb-3 flex items-center gap-2 text-purple-400">
-                  📚 {i18n_t('lessons', 'title')}
+                  <Icon name="BookOpen" /> {i18n_t('lessons', 'title')}
                 </h2>
                 <div className="space-y-2">
                   {aiLessons.map((lesson, idx) => {
@@ -39212,7 +39214,7 @@ RULES:
                 {/* Tables to Use (for JOIN exercises) */}
                 {aiLessons[selectedExerciseLesson].joinTables && (
                   <div className="mb-4 p-3 bg-purple-500/10 rounded-lg border border-purple-500/30">
-                    <p className="text-xs text-purple-300 font-medium mb-2">🔗 Tables to JOIN:</p>
+                    <p className="text-xs text-purple-300 font-medium mb-2">Tables to JOIN:</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                       {Object.entries(aiLessons[selectedExerciseLesson].joinTables).map(([tableName, columns], i) => (
                         <div key={i} className="text-xs bg-gray-800/50 rounded p-2">
@@ -39221,7 +39223,7 @@ RULES:
                         </div>
                       ))}
                     </div>
-                    <p className="text-xs text-gray-400 mt-2">💡 Join key: <code className="text-purple-300">customer_id</code></p>
+                    <p className="text-xs text-gray-400 mt-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Join key: <code className="text-purple-300">customer_id</code></p>
                   </div>
                 )}
 
@@ -39427,7 +39429,7 @@ RULES:
                         </div>
                       </div>
                     ))}
-                    <p className="text-xs text-yellow-400 mt-2">💡 Tip: Join tables using customer_id as the key</p>
+                    <p className="text-xs text-yellow-400 mt-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Tip: Join tables using customer_id as the key</p>
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-1">
@@ -39501,7 +39503,7 @@ RULES:
 
                 {sessionRecap.struggledWith && sessionRecap.struggledWith.length > 0 && (
                   <div className="mb-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                    <p className="text-xs font-bold text-yellow-300 mb-1">🔍 You got stuck on:</p>
+                    <p className="text-xs font-bold text-yellow-300 mb-1">You got stuck on:</p>
                     {sessionRecap.struggledWith.slice(0, 2).map(s => (
                       <p key={s.challengeId} className="text-sm text-gray-300">
                         <span className="font-medium">{s.title}</span>
@@ -39577,7 +39579,7 @@ RULES:
                   {companyFilter && (
                     <div className="bg-purple-500/20 rounded-xl border border-purple-500/30 p-5 sm:p-6 mb-4">
                       <div className="flex items-start gap-4">
-                        <div className="text-4xl">🎯</div>
+                        <div className="text-4xl"><Icon name="Target" /></div>
                         <div className="flex-1">
                           <h3 className="text-lg sm:text-xl font-bold text-[#F2F0EA] mb-2">
                             You're practicing {companyFilter} SQL questions.
@@ -39671,7 +39673,7 @@ RULES:
                   <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4 mb-4">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
-                        <h2 className="text-2xl font-bold text-purple-400">⚔️ {i18n_t('challenges', 'title')}</h2>
+                        <h2 className="text-2xl font-bold text-purple-400"><Icon name="Swords" /> {i18n_t('challenges', 'title')}</h2>
                         <p className="text-gray-400 text-sm">{i18n_t('challenges', 'subtitle')}</p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -39782,7 +39784,7 @@ RULES:
                         on." Searches id, title, description, skills, category,
                         company tags. Multi-word AND-matches. Cmd/Ctrl+K focuses. */}
                     <div data-onboarding="challenge-search" className="mt-4 relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">🔎</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"><Icon name="Search" /></span>
                       <input
                         type="text"
                         ref={challengeSearchInputRef}
@@ -39896,7 +39898,7 @@ RULES:
                             <div className="mt-2 pl-4 border-l-2 border-gray-800 space-y-3">
                               {/* Company sub-filter */}
                               <div className="flex flex-wrap gap-2 items-center">
-                                <span className="text-xs text-gray-500 self-center mr-1 w-16">🏢 {tPractice('company')}:</span>
+                                <span className="text-xs text-gray-500 self-center mr-1 w-16"> {tPractice('company')}:</span>
                                 {(() => {
                                   const COMPANIES = ['Amazon','Meta','Google','Netflix','Apple','Uber','Airbnb','Databricks','Shopify','Spotify','JPMorgan','Stripe'];
                                   const counts = {};
@@ -39929,7 +39931,7 @@ RULES:
                                   skills, counts from the live bank through the same
                                   tag mapping the radar uses. */}
                               <div className="flex flex-wrap gap-2 items-center" data-testid="skill-filter">
-                                <span className="text-xs text-gray-500 self-center mr-1 w-16">🎯 {tPractice('skill')}:</span>
+                                <span className="text-xs text-gray-500 self-center mr-1 w-16"><Icon name="Target" /> {tPractice('skill')}:</span>
                                 {(() => {
                                   const counts = {};
                                   for (const s of CANONICAL_SKILLS) counts[s] = challenges.filter(c => challengeMatchesSkill(c, s)).length;
@@ -39958,7 +39960,7 @@ RULES:
 
                               {/* Sector sub-filter */}
                               <div className="flex flex-wrap gap-2 items-center">
-                                <span className="text-xs text-gray-500 self-center mr-1 w-16">🏷 {tPractice('sector')}:</span>
+                                <span className="text-xs text-gray-500 self-center mr-1 w-16"> {tPractice('sector')}:</span>
                                 {(() => {
                                   const SECTORS_LIST = (typeof window !== 'undefined' ? window.CANONICAL_SECTORS : null) || [];
                                   const sectorTags = (typeof window !== 'undefined' ? window.SECTOR_TAGS : null) || {};
@@ -40309,11 +40311,12 @@ RULES:
                           className={`p-4 rounded-xl border text-left transition-all hover:scale-[1.02] relative ${(isLocked || isQuotaLocked) ? 'bg-gray-800/30 border-gray-700/50' : isPreview ? `border-[#C084FC] hover:border-[#C084FC] ${isSolved ? 'bg-green-500/10' : isStarted ? 'bg-yellow-500/5' : 'bg-gray-800/50'}` : isSolved ? 'bg-green-500/10 border-green-500/50' : isStarted ? 'bg-yellow-500/5 border-yellow-500/40' : 'bg-gray-800/50 border-gray-700 hover:border-yellow-500/50'}`}
                         >
                           {(isLocked || isQuotaLocked) && (
-                            <div className="absolute top-2 right-2 flex items-center gap-1 bg-purple-500/20 border border-purple-500/30 text-purple-400 px-2 py-0.5 rounded-full text-xs font-bold">
-                              {i18n_t('practice', 'proLockedBadge')}
+                            <div data-testid="pro-locked-badge" className="absolute top-3 right-3 flex items-center gap-1 bg-purple-500/20 border border-purple-500/30 text-purple-400 px-2 py-0.5 rounded-full text-xs font-bold">
+                              <Icon name="Lock" /> {i18n_t('practice', 'proLockedBadge')}
                             </div>
                           )}
-                          <div className="flex flex-wrap items-start justify-between gap-y-1 mb-2">
+                          {/* A locked card leaves room for its badge, so it never covers the difficulty. */}
+                          <div className={`flex flex-wrap items-start justify-between gap-y-1 mb-2 ${(isLocked || isQuotaLocked) ? 'pr-16' : ''}`}>
                             <span className="text-xs font-mono text-gray-500" title={i18n_t('practice', 'realIdTip')}>
                               {/* 384px: a preview card drops its id meta and
                                   keeps the tag (plan §Responsive). */}
@@ -40383,7 +40386,7 @@ RULES:
                     <div className="bg-yellow-500/10 rounded-xl border border-yellow-500/40 p-4">
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-lg">🎯</span>
+                          <span className="text-lg"><Icon name="Target" /></span>
                           <div>
                             <p className="text-xs text-gray-400 uppercase tracking-wider font-bold">{i18n_t('practice', 'skillDrillHeader')}</p>
                             <p className="text-base font-bold text-yellow-300">{drillSkill}</p>
@@ -40472,7 +40475,7 @@ RULES:
                         }`}
                         title={`Live AI Tutor: ${liveTutorMode}. Click to cycle off → smart → coach.`}
                       >
-                        <span>🎯</span>
+                        <span><Icon name="Target" /></span>
                         <span>{liveTutorMode === 'off' ? i18n_t('practice', 'tutorOff') : liveTutorMode === 'smart' ? i18n_t('practice', 'tutorSmart') : i18n_t('practice', 'tutorCoach')}</span>
                       </button>
                       <div className="flex items-center gap-2">
@@ -40574,7 +40577,7 @@ RULES:
                               story feels handed someone else's homework. */}
                           {companyFilter && (currentChallenge.companies || []).includes(companyFilter) && (
                             <span className="text-xs px-2 py-0.5 rounded bg-purple-500/20 text-purple-300" title={i18n_t('practice', companySetProvenanceKey(companyFilter), { company: companyFilter, bank: bankCountLabel(challenges.length) })}>
-                              🎯 {companyFilter} pattern
+                              <Icon name="Target" /> {companyFilter} pattern
                             </span>
                           )}
                         </div>
@@ -40613,7 +40616,7 @@ RULES:
                         header chip row, because the first-run simple shell hides
                         the header — and blog-quiz guests arrive exactly there. */}
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <h3 className="font-bold text-gray-300">📝 {i18n_t('practice', 'problem')}</h3>
+                      <h3 className="font-bold text-gray-300"><Icon name="FileText" /> {i18n_t('practice', 'problem')}</h3>
                       <span
                         className="text-xs px-2 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700 cursor-help shrink-0"
                         title={i18n_t('practice', 'dialectTip')}
@@ -40689,7 +40692,7 @@ RULES:
                           onClick={() => setShowChallengeSkills(!showChallengeSkills)}
                           className="w-full flex items-center justify-between text-xs text-purple-300 hover:text-purple-200 transition-all"
                         >
-                          <span>🏷️ {showChallengeSkills ? i18n_t('practice', 'skillsPracticedShown') : i18n_t('practice', 'skillsPracticedShow', { n: currentChallenge.skills.length })}</span>
+                          <span> {showChallengeSkills ? i18n_t('practice', 'skillsPracticedShown') : i18n_t('practice', 'skillsPracticedShow', { n: currentChallenge.skills.length })}</span>
                           <span className="text-purple-400">{showChallengeSkills ? `▲ ${i18n_t('practice', 'hideShort')}` : `▼ ${i18n_t('practice', 'reveal')}`}</span>
                         </button>
                         {showChallengeSkills && (
@@ -40722,7 +40725,7 @@ RULES:
                        reference panel below it. */}
                   <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="editor">
                     <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-                      <h3 className="font-bold text-gray-300">💻 {i18n_t('practice', 'yourSolution')}</h3>
+                      <h3 className="font-bold text-gray-300"> {i18n_t('practice', 'yourSolution')}</h3>
                       <div className="flex items-center gap-3">
                         {/* Show Structure = pattern skeleton. Only rendered when
                              detectSkeletons resolves a pattern for this challenge. */}
@@ -40750,7 +40753,7 @@ RULES:
                             <div key={skel.key} className="p-3 bg-purple-500/5 border border-purple-500/30 rounded-lg">
                               <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
                                 <p className="text-sm font-medium text-purple-300">
-                                  🧩 {skel.label}
+                                   {skel.label}
                                   {skels.length > 1 && (
                                     <span className="text-xs text-purple-500 ml-2">
                                       ({idx === 0 ? 'primary pattern' : 'also relevant'})
@@ -40934,7 +40937,7 @@ RULES:
                           }`}
                           title="Get AI help — explanation + chat about this challenge"
                         >
-                          🤖 {showInlineAiHelp ? i18n_t('practice', 'hideAlt') : i18n_t('practice', 'helpShort')}
+                          <Icon name="Bot" /> {showInlineAiHelp ? i18n_t('practice', 'hideAlt') : i18n_t('practice', 'helpShort')}
                         </button>
                       )}
                     </div>
@@ -41094,7 +41097,7 @@ RULES:
                               rest of the app (Coach, Interview, Board, Profile). */}
                           {showAppTourBadge && !pathUi.suppressTour && (
                             <div className="mb-3 p-3 rounded-lg border border-yellow-400/60 bg-yellow-400/10 flex items-center gap-3 animate-pulse">
-                              <span className="text-2xl">💡</span>
+                              <span className="text-2xl"><Icon name="Lightbulb" /></span>
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-bold text-yellow-300">{i18n_t('practice', 'appTourPrompt')}</p>
                                 <p className="text-xs text-gray-400">{i18n_t('practice', 'appTourPromptSub')}</p>
@@ -41321,7 +41324,7 @@ RULES:
                         className="w-full flex items-start gap-3 text-left hover:opacity-90 transition-opacity"
                         title={diagnosisCollapsed ? 'Click to expand diagnosis' : 'Click to collapse diagnosis'}
                       >
-                        <span className="text-xl flex-shrink-0">🔍</span>
+                        <span className="text-xl flex-shrink-0"><Icon name="Search" /></span>
                         <div className="flex-1 min-w-0">
                           <p className="font-bold text-red-300 text-sm">{challengeDiagnosis.headline}</p>
                           {!diagnosisCollapsed && (
@@ -41339,7 +41342,7 @@ RULES:
                         const one = primaryHint(challengeDiagnosis, { query: challengeQuery, description: currentChallenge?.description, topics: [...(currentChallenge?.skills || []), currentChallenge?.category].filter(Boolean) });
                         return one ? (
                           <p className="mt-3 pl-8 text-xs text-red-200 flex items-start gap-2" data-testid="primary-hint">
-                            <span className="text-red-400 mt-0.5">💡</span>
+                            <span className="text-red-400 mt-0.5"><Icon name="Lightbulb" /></span>
                             <span>{one}</span>
                           </p>
                         ) : null;
@@ -41543,7 +41546,7 @@ RULES:
                   {showInlineAiHelp && (
                     <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-testid="inline-ai-help">
                       <div className="flex items-center justify-between mb-3 gap-2">
-                        <h3 className="font-bold text-purple-300 flex items-center gap-2 min-w-0">🤖 Tutor — your query</h3>
+                        <h3 className="font-bold text-purple-300 flex items-center gap-2 min-w-0">Tutor — your query</h3>
                         <div className="flex items-center gap-2 flex-shrink-0">
                           {/* Visible quota at the point of use (DataCamp teardown):
                               makes the free generosity felt AND warms a near-limit
@@ -41641,7 +41644,7 @@ RULES:
                       className="bg-black/30 rounded-xl border border-green-500/30 p-4 animate-runflash"
                     >
                       <div className="flex items-center justify-between mb-3 gap-3">
-                        <h3 className="font-bold text-green-300">📊 Your Output {challengeResult.rows?.length > 0 && `(${nRows(challengeResult.rows.length)})`}</h3>
+                        <h3 className="font-bold text-green-300">Your Output {challengeResult.rows?.length > 0 && `(${nRows(challengeResult.rows.length)})`}</h3>
                         {challengeRunMs !== null && (
                           <span className="text-xs text-gray-400 whitespace-nowrap">✓ Ran in {challengeRunMs}ms</span>
                         )}
@@ -41666,7 +41669,7 @@ RULES:
                       the follow-up's target (flag off: never open). */}
                   {challengeExpected.rows.length > 0 && !isFollowUpOpen() && (
                     <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="expected">
-                      <h3 className="font-bold mb-3 text-purple-300">📋 {i18n_t('practice', 'expectedOutput', { n: challengeExpected.rows.length })}</h3>
+                      <h3 className="font-bold mb-3 text-purple-300"><Icon name="ClipboardList" /> {i18n_t('practice', 'expectedOutput', { n: challengeExpected.rows.length })}</h3>
                       <div className="overflow-auto max-h-48">
                         <table className="min-w-full text-xs border border-purple-500/30">
                           <thead className="bg-purple-500/20">
@@ -41737,7 +41740,7 @@ RULES:
                   )}
                   {tutorAiLoading && !tutorNudge && (
                     <div className="p-2 rounded-lg bg-purple-500/5 border border-purple-500/20 text-xs text-purple-300 flex items-center gap-2">
-                      <span className="animate-pulse">🤖</span>
+                      <span className="animate-pulse"><Icon name="Bot" /></span>
                       <span>Live tutor is reading your query…</span>
                     </div>
                   )}
@@ -41745,7 +41748,7 @@ RULES:
                   {/* AI nudge after 2 wrong attempts */}
                   {showAiNudge && (challengeStatus === 'wrong' || challengeStatus === 'error') && !showInlineAiHelp && challengeAiMessages.length === 0 && (
                     <div className="p-4 rounded-xl border border-purple-500/40 bg-purple-500/10 flex items-start gap-3">
-                      <span className="text-2xl flex-shrink-0">🤖</span>
+                      <span className="text-2xl flex-shrink-0"><Icon name="Bot" /></span>
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-purple-300 text-sm">Looks like you're stuck — want a nudge?</p>
                         <p className="text-xs text-gray-400 mt-1">The AI tutor can explain the concept and guide you to the answer without giving it away.</p>
@@ -41765,7 +41768,7 @@ RULES:
                   {/* Next challenge recommendation after success */}
                   {challengeStatus === 'success' && nextChallengeRec && !pathUi.suppressNextStrip && (
                     <div className="p-4 rounded-xl border border-green-500/30 bg-green-500/8">
-                      <p className="text-xs font-bold text-green-400 uppercase tracking-wider mb-2">⚡ Next quest</p>
+                      <p className="text-xs font-bold text-green-400 uppercase tracking-wider mb-2">Next quest</p>
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="font-bold text-[#F2F0EA] text-sm truncate">{nextChallengeRec.title}</p>
@@ -41808,15 +41811,15 @@ RULES:
                   {/* Share card after Hard solve */}
                   {challengeStatus === 'success' && currentChallenge?.difficulty === 'Hard' && !solvedChallenges.has(currentChallenge.id) && (
                     <div className="p-4 rounded-xl border border-yellow-500/30 bg-yellow-500/8">
-                      <p className="text-xs font-bold text-yellow-400 uppercase tracking-wider mb-2">🏆 Hard challenge solved!</p>
+                      <p className="text-xs font-bold text-yellow-400 uppercase tracking-wider mb-2"><Icon name="Trophy" className="inline-block mr-1 align-[-0.125em]" />Hard challenge solved!</p>
                       <p className="text-sm text-gray-300 mb-3">Share this win — these are the questions companies like {currentChallenge.category?.includes('Window') ? 'Meta and Google' : 'Amazon and Google'} actually ask.</p>
                       <div className="flex gap-2">
                         <button onClick={() => {
-                          const txt = `Just solved a ${currentChallenge.category || 'window function'} SQL challenge on SQL Quest — the kind of question ${currentChallenge.category?.includes('Window') ? 'Meta & Google' : 'Amazon & Google'} ask in data interviews. 🔥\n\nFree SQL interview practice: https://sqlquest.app #SQL #DataEngineering #FAANG`;
+                          const txt = `Just solved a ${currentChallenge.category || 'window function'} SQL challenge on SQL Quest — the kind of question ${currentChallenge.category?.includes('Window') ? 'Meta & Google' : 'Amazon & Google'} ask in data interviews.\n\nFree SQL interview practice: https://sqlquest.app #SQL #DataEngineering #FAANG`;
                           window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://sqlquest.app')}&summary=${encodeURIComponent(txt)}`, '_blank');
                         }} className="flex-1 py-1.5 bg-[#0A66C2] hover:bg-[#094d92] rounded-lg font-bold text-xs text-[#F2F0EA]">LinkedIn</button>
                         <button onClick={() => {
-                          const txt = `Just solved a hard SQL challenge on SQL Quest 🔥\n\nHard ones are where data interviews end.\n\nFree practice: https://sqlquest.app #SQL #dataengineering`;
+                          const txt = `Just solved a hard SQL challenge on SQL Quest\n\nHard ones are where data interviews end.\n\nFree practice: https://sqlquest.app #SQL #dataengineering`;
                           window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}`, '_blank');
                         }} className="flex-1 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs text-[#F2F0EA]">𝕏 Tweet</button>
                         <button onClick={() => navigator.clipboard?.writeText(`Just solved a hard SQL challenge on SQL Quest! Free interview prep: https://sqlquest.app`)} className="flex-1 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs text-[#F2F0EA]">Copy</button>
@@ -41830,7 +41833,7 @@ RULES:
                 {!showFirstRunSimpleShell && (
                 <div className="space-y-4">
                   <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="schema">
-                    <h3 className="font-bold mb-3 text-purple-300">📋 {i18n_t('practice', 'tableSchema')}</h3>
+                    <h3 className="font-bold mb-3 text-purple-300"><Icon name="ClipboardList" /> {i18n_t('practice', 'tableSchema')}</h3>
                     {currentChallenge.tables.map(tableName => {
                       const table = challengeTableData(currentChallenge, tableName, publicDatasets);
                       if (!table) return null;
@@ -41849,7 +41852,7 @@ RULES:
                   
                   {/* Sample Data */}
                   <div className="bg-black/30 rounded-xl border border-gray-700 p-4">
-                    <h3 className="font-bold mb-3 text-gray-300">📝 {i18n_t('practice', 'sampleData')}</h3>
+                    <h3 className="font-bold mb-3 text-gray-300"><Icon name="FileText" /> {i18n_t('practice', 'sampleData')}</h3>
                     {currentChallenge.tables.map(tableName => {
                       const table = challengeTableData(currentChallenge, tableName, publicDatasets);
                       if (!table) return null;
@@ -41888,7 +41891,7 @@ RULES:
             <div className="bg-purple-500/10 rounded-xl border border-purple-500/30 p-6 mb-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold flex items-center gap-3">🔍 Explain This Query</h2>
+                  <h2 className="text-2xl font-bold flex items-center gap-3">Explain This Query</h2>
                   <p className="text-gray-400 mt-1">Read the SQL query and explain what it does in plain English</p>
                 </div>
                 <div className="text-right">
@@ -41902,7 +41905,7 @@ RULES:
 
             {!explainQuery ? (
               <div className="bg-black/30 rounded-xl border border-purple-500/30 p-8 text-center">
-                <div className="text-6xl mb-4">🔍</div>
+                <div className="text-6xl mb-4"><Icon name="Search" /></div>
                 <h3 className="text-2xl font-bold mb-2">Test Your SQL Reading Skills</h3>
                 <p className="text-gray-400 mb-6 max-w-md mx-auto">
                   You'll see a SQL query and need to explain what it does. This tests real understanding — not just syntax memory.
@@ -41938,7 +41941,7 @@ RULES:
                         d === 'Medium' ? 'bg-yellow-600 hover:bg-yellow-700' :
                         'bg-red-600 hover:bg-red-700'
                       }`}>
-                      {d === 'all' ? '🎲 Random' : d}
+                      {d === 'all' ? 'Random' : d}
                     </button>
                   ))}
                 </div>
@@ -42004,7 +42007,7 @@ RULES:
                       </button>
                       <button onClick={evaluateExplainAnswer} disabled={!explainAnswer.trim() || explainLoading}
                         className="px-6 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-sm font-bold flex items-center gap-2">
-                        {explainLoading ? <><span className="animate-spin">⏳</span> Evaluating...</> : '✓ Submit'}
+                        {explainLoading ? <><span className="animate-spin"><Icon name="Hourglass" /></span> Evaluating...</> : '✓ Submit'}
                       </button>
                     </div>
                   </div>
@@ -42046,7 +42049,7 @@ RULES:
                 <div className="flex gap-3 justify-center">
                   <button onClick={() => pickExplainQuery(explainDifficulty)}
                     className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold">
-                    🔍 Next Query
+                    Next Query
                   </button>
                   <button onClick={() => { setExplainQuery(null); setExplainResult(null); }}
                     className="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold">
@@ -42066,7 +42069,7 @@ RULES:
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-2xl font-bold flex items-center gap-3">
-                    💼 {i18n_t('interview', 'title')}
+                    <Icon name="Briefcase" /> {i18n_t('interview', 'title')}
                   </h2>
                   <p className="text-gray-400 mt-1">{i18n_t('interview', 'subtitle')}</p>
                 </div>
@@ -42076,7 +42079,7 @@ RULES:
                       onClick={() => setShowProModal(true)}
                       className="px-4 py-2 bg-yellow-500 rounded-lg font-bold text-black hover:bg-yellow-600 transition-all"
                     >
-                      ⭐ {i18n_t('interview', 'proMember')}
+                      <Icon name="Star" /> {i18n_t('interview', 'proMember')}
                     </button>
                   ) : (
                     <button
@@ -42117,7 +42120,7 @@ RULES:
                   onClick={() => setShowInterviewAnalytics(true)}
                   className="bg-black/30 hover:bg-black/50 rounded-lg p-3 text-center transition-all"
                 >
-                  <div className="text-2xl font-bold text-purple-400">📊</div>
+                  <div className="text-2xl font-bold text-purple-400"><Icon name="ChartColumn" /></div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'analytics')}</div>
                 </button>
               </div>
@@ -42164,7 +42167,7 @@ RULES:
             {!userProStatus && (
               <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4">
                 <div className="flex items-start gap-3">
-                  <div className="text-2xl">🎁</div>
+                  <div className="text-2xl"><Icon name="Gift" /></div>
                   <div>
                     <h3 className="font-bold text-yellow-400">{i18n_t('practice', 'freeTrialAvailable')}</h3>
                     <p className="text-sm text-gray-300">{i18n_t('practice', 'freeTrialSub')}</p>
@@ -42178,7 +42181,7 @@ RULES:
               <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="text-2xl">⏸️</div>
+                    <div className="text-2xl"><Icon name="Pause" /></div>
                     <div>
                       <h3 className="font-bold text-purple-400">Resume Interview</h3>
                       <p className="text-sm text-gray-300">
@@ -42214,7 +42217,7 @@ RULES:
             {interviewHistory.length > 0 && interviewHistory.some(h => h.mistakes && h.mistakes.length > 0) && (
               <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4">
                 <h3 className="font-bold text-red-400 mb-3 flex items-center gap-2">
-                  📚 {i18n_t('interview', 'questionsToReview', { n: interviewHistory.reduce((sum, h) => sum + (h.mistakes?.filter(m => !h.studiedMistakes?.includes(m.questionTitle))?.length || 0), 0) })}
+                  <Icon name="BookOpen" /> {i18n_t('interview', 'questionsToReview', { n: interviewHistory.reduce((sum, h) => sum + (h.mistakes?.filter(m => !h.studiedMistakes?.includes(m.questionTitle))?.length || 0), 0) })}
                 </h3>
                 <div className="space-y-2 max-h-48 overflow-y-auto">
                   {interviewHistory.slice().reverse().filter(h => h.mistakes && h.mistakes.length > 0).slice(0, 3).map((result, ri) => (
@@ -42274,7 +42277,7 @@ RULES:
               return (
                 <div className="bg-purple-500/10 border border-purple-500/40 rounded-xl p-5" data-interview-target={m.id}>
                   <div className="text-xs font-bold uppercase tracking-wide text-purple-300 mb-1">
-                    🎯 {i18n_t('interview', 'targetPinTitle', { company: interviewTarget.company })}
+                    <Icon name="Target" /> {i18n_t('interview', 'targetPinTitle', { company: interviewTarget.company })}
                   </div>
                   <p className="text-xs text-gray-400 mb-3">{mockLine(m, 'pinSub') || i18n_t('interview', moreMocks.length > 0 ? 'targetPinSubMore' : 'targetPinSub')}</p>
                   <div className="flex items-start justify-between gap-4">
@@ -42647,7 +42650,7 @@ RULES:
               );})}
             </div>
             <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
-              <h2 className="text-xl font-bold mb-4">📊 Your Stats</h2>
+              <h2 className="text-xl font-bold mb-4">Your Stats</h2>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center"><div className="flex items-center justify-center gap-2"><PixelCoin size={24} /><p className="text-3xl font-bold text-purple-400">{xp}</p></div><p className="text-sm text-gray-400">Total XP</p></div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-green-400">{queryCount}</p><p className="text-sm text-gray-400">Queries</p></div>
@@ -42659,7 +42662,7 @@ RULES:
             
             {/* Challenge Progress */}
             <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
-              <h2 className="text-xl font-bold mb-4">⚔️ Challenge Progress</h2>
+              <h2 className="text-xl font-bold mb-4">Challenge Progress</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 <div className="bg-green-500/10 p-4 rounded-lg border border-green-500/30">
                   <div className="flex items-center justify-between">
@@ -42693,7 +42696,7 @@ RULES:
             
             {/* AI Tutor Progress */}
             <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
-              <h2 className="text-xl font-bold mb-4">🤖 {i18n_t('practice', 'aiTutorProgress')}</h2>
+              <h2 className="text-xl font-bold mb-4"><Icon name="Bot" /> {i18n_t('practice', 'aiTutorProgress')}</h2>
               <div className="flex items-center justify-between mb-4">
                 <span className="text-gray-400">{i18n_t('practice', 'lessonsCompleted')}</span>
                 <span className="text-purple-400 font-bold">{completedAiLessons.size}/{aiLessons.length}</span>
@@ -42722,7 +42725,7 @@ RULES:
               </div>
             </div>
             <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
-              <h2 className="text-xl font-bold mb-4">📦 Dataset Info</h2>
+              <h2 className="text-xl font-bold mb-4">Dataset Info</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {Object.entries(publicDatasets).map(([k, ds]) => { const Icon = ds.icon; const rows = Object.values(ds.tables).reduce((a,t) => a + t.data.length, 0); return (
                   <div key={k} className="bg-gray-800/50 p-4 rounded-lg">
@@ -42742,7 +42745,7 @@ RULES:
           <div className="space-y-4">
             <div className="bg-black/30 rounded-xl border border-purple-500/30 p-5">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold">📊 {i18n_t('profile', 'skillMapTitle')}</h2>
+                <h2 className="text-xl font-bold"><Icon name="ChartColumn" /> {i18n_t('profile', 'skillMapTitle')}</h2>
               </div>
               <SkillRadarChart
                 skillLevels={calculateSkillLevelsFromPerformance()}
@@ -42789,7 +42792,7 @@ RULES:
               if (active.length === 0) {
                 return (
                   <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
-                    <h3 className="font-bold mb-2 text-purple-300">📈 {i18n_t('practice', 'last30Days')}</h3>
+                    <h3 className="font-bold mb-2 text-purple-300"><Icon name="TrendingUp" /> {i18n_t('practice', 'last30Days')}</h3>
                     <p className="text-xs text-gray-400">{i18n_t('practice', 'last30Empty')}</p>
                   </div>
                 );
@@ -42797,7 +42800,7 @@ RULES:
               return (
                 <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
                   <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-                    <h3 className="font-bold text-purple-300">📈 {i18n_t('practice', 'last30Days')}</h3>
+                    <h3 className="font-bold text-purple-300"><Icon name="TrendingUp" /> {i18n_t('practice', 'last30Days')}</h3>
                     <span className="text-xs text-gray-500">{i18n_t('practice', 'cumulativePerSkill')}</span>
                   </div>
                   <p className="text-xs text-gray-400 mb-3">{i18n_t('practice', 'sparklineHelp')}</p>
@@ -42820,7 +42823,7 @@ RULES:
                 Added 2026-04-22 after Elena asked "what does 50% mean? what
                 does 100% mean?" in her lesson. Transparency beats magic. */}
             <div className="bg-black/30 rounded-xl border border-gray-700 p-4">
-              <h3 className="font-bold mb-3 text-gray-300">📖 {i18n_t('practice', 'whatNumbersMean')}</h3>
+              <h3 className="font-bold mb-3 text-gray-300"><Icon name="BookOpen" /> {i18n_t('practice', 'whatNumbersMean')}</h3>
               <div className="space-y-2 text-sm text-gray-400 leading-relaxed">
                 <p>
                   {i18n_t('practice', 'scoringIntro')}
@@ -42855,7 +42858,7 @@ RULES:
 
             {/* Improvement Tips */}
             <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
-              <h3 className="font-bold mb-3 text-purple-400">💡 {i18n_t('practice', 'improvementTips')}</h3>
+              <h3 className="font-bold mb-3 text-purple-400"><Icon name="Lightbulb" /> {i18n_t('practice', 'improvementTips')}</h3>
               <div className="space-y-2 text-sm">
                 {(() => {
                   const skills = calculateSkillLevelsFromPerformance();
@@ -42891,7 +42894,7 @@ RULES:
             {/* Progress History */}
             {weaknessTracking?.masteryHistory?.length > 1 && (
               <div className="bg-black/30 rounded-xl border border-gray-700 p-4">
-                <h3 className="font-bold mb-3 text-gray-300">📈 Progress Over Time</h3>
+                <h3 className="font-bold mb-3 text-gray-300">Progress Over Time</h3>
                 <div className="flex items-end gap-1 h-32">
                   {weaknessTracking.masteryHistory.slice(-14).map((snapshot, i) => {
                     const avgSkill = Object.values(snapshot.skillLevels || {}).reduce((a, b) => a + b, 0) / 
@@ -42926,7 +42929,7 @@ RULES:
               return (
                 <div className="bg-black/30 rounded-xl border border-gray-700 p-4 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <span className="text-xl">✉️</span>
+                    <span className="text-xl"><Icon name="Mail" /></span>
                     <div>
                       <p className="font-medium text-gray-200 text-sm">Weekly digest email</p>
                       <p className="text-xs text-gray-500 mt-0.5">A summary of your week delivered every Monday.</p>
@@ -43055,7 +43058,7 @@ RULES:
 
                         {weak.length > 0 && (
                           <div>
-                            <p className="text-sm font-medium text-yellow-400 mb-1">⚡ Focus Areas</p>
+                            <p className="text-sm font-medium text-yellow-400 mb-1">Focus Areas</p>
                             <p className="text-sm text-gray-300">{weak.map(x => `${x.skill} (${x.rate}%)`).join(', ')}</p>
                           </div>
                         )}
@@ -43108,7 +43111,7 @@ RULES:
                     {/* Weak Areas Summary */}
                     {weakTopics.length > 0 && (
                       <div className="mb-6">
-                        <p className="text-sm font-bold text-red-400 mb-3">🎯 Areas to Improve</p>
+                        <p className="text-sm font-bold text-red-400 mb-3">Areas to Improve</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {weakTopics.slice(0, 4).map(([topic, level]) => (
                             <button
@@ -43135,7 +43138,7 @@ RULES:
                     {/* Recent Mistakes */}
                     {recentErrors.length > 0 ? (
                       <div>
-                        <p className="text-sm font-bold text-yellow-400 mb-3">📝 Recent Mistakes ({recentErrors.length})</p>
+                        <p className="text-sm font-bold text-yellow-400 mb-3">Recent Mistakes ({recentErrors.length})</p>
                         <div className="space-y-2">
                           {recentErrors.slice(0, 8).map((err, i) => (
                             <div key={i} className="flex items-center gap-3 p-3 bg-gray-800/50 rounded-xl border border-gray-700">
@@ -43151,7 +43154,7 @@ RULES:
                                 }}
                                 className="px-3 py-1.5 bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 rounded-lg text-xs font-medium flex-shrink-0 border border-purple-500/30 transition-all"
                               >
-                                🤖 Learn
+                                Learn
                               </button>
                             </div>
                           ))}
@@ -43159,7 +43162,7 @@ RULES:
                       </div>
                     ) : (
                       <div className="text-center py-8">
-                        <div className="text-4xl mb-3">✨</div>
+                        <div className="text-4xl mb-3"><Icon name="Sparkles" /></div>
                         <p className="text-gray-400">No mistakes recorded yet</p>
                         <p className="text-sm text-gray-500">Your errors will appear here so you can learn from them</p>
                       </div>
@@ -43171,7 +43174,7 @@ RULES:
             
             {/* Quick Stats This Week */}
             <div className="bg-black/30 rounded-xl border border-gray-700 p-6">
-              <h3 className="font-bold mb-4">📊 {i18n_t('practice', 'overallStats')}</h3>
+              <h3 className="font-bold mb-4"><Icon name="ChartColumn" /> {i18n_t('practice', 'overallStats')}</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center">
                   <p className="text-3xl font-bold text-purple-400">{xp}</p>
