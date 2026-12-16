@@ -1,4 +1,3 @@
-import { Icon } from './Icon.js';
 import React, { useState, useEffect } from 'react';
 import SkillRadar, { DEFAULT_SKILLS, DEFAULT_META, normalizeSkills, deriveArchetype } from './SkillRadar.jsx';
 import { copyOrDownloadRadarPng, buildShareUrl } from '../utils/radar-export.js';
@@ -108,7 +107,7 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
     return (
       <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center p-4">
         <div className="max-w-md w-full text-center">
-          <div className="text-6xl mb-4"><Icon name="Compass" /></div>
+          <div className="text-6xl mb-4">🧭</div>
           <h1 className="text-3xl font-bold mb-2">This shape hasn't been claimed yet</h1>
           <p className="text-gray-400 mb-6">
             <code className="text-purple-300">@{normalizedHandle}</code> doesn't have a SQL Quest profile, or hasn't shared it publicly yet.
@@ -176,7 +175,7 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
         {/* Header strip */}
         <div className="flex items-center justify-between mb-6">
           <a href="/" className="flex items-center gap-2 text-sm text-gray-400 hover:text-white transition">
-            <span className="text-xl"><Icon name="Compass" /></span>
+            <span className="text-xl">🧭</span>
             <span className="font-bold text-white">SQL Quest</span>
           </a>
           {isOwnProfile && (
@@ -218,7 +217,7 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
               </div>
               <div className="bg-black/30 border border-gray-700 rounded-xl p-4">
                 <p className="text-xs text-gray-500 font-bold uppercase tracking-widest">Streak</p>
-                <p className="text-2xl font-bold text-white">{profile.streak}<span className="text-base text-yellow-400 ml-1"><Icon name="Flame" /></span></p>
+                <p className="text-2xl font-bold text-white">{profile.streak}<span className="text-base text-yellow-400 ml-1">🔥</span></p>
               </div>
             </div>
           </div>
@@ -269,13 +268,13 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
               disabled={shareStatus === 'copying'}
               className="px-4 py-2.5 bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-bold rounded-lg text-sm transition disabled:opacity-60"
             >
-              {shareStatus === 'copied' ? '✓ PNG copied' : shareStatus === 'copying' ? '…' : 'Copy PNG'}
+              {shareStatus === 'copied' ? '✓ PNG copied' : shareStatus === 'copying' ? '…' : '📋 Copy PNG'}
             </button>
             <button
               onClick={handleCopyLink}
               className="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold rounded-lg text-sm transition border border-gray-700"
             >
-              {shareStatus === 'copied-link' ? '✓ Link copied' : 'Copy link'}
+              {shareStatus === 'copied-link' ? '✓ Link copied' : '🔗 Copy link'}
             </button>
             <a
               href={buildShareUrl('twitter', { skills: normalized, brandUrl: appUrl.replace(/^https?:\/\//, '') })}
@@ -283,7 +282,7 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
               rel="noopener noreferrer"
               className="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold rounded-lg text-sm transition border border-gray-700"
             >
-              Twitter
+              🐦 Twitter
             </a>
             <a
               href={buildShareUrl('linkedin', { skills: normalized, brandUrl: appUrl.replace(/^https?:\/\//, '') })}
@@ -291,7 +290,7 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
               rel="noopener noreferrer"
               className="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold rounded-lg text-sm transition border border-gray-700"
             >
-              LinkedIn
+              💼 LinkedIn
             </a>
           </div>
         </div>
