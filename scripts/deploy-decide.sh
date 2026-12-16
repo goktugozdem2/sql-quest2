@@ -21,7 +21,16 @@
 #      and schedule paths on; reverting that one line turns them off again.
 #   2. FORCE=true                                  → deploy
 #   3. LIVE_SHA unknown / not a commit we can find → deploy
-#   4. LIVE_SHA is HEAD, or HEAD is behind it      → skip
+#   4. HEAD is behind LIVE_SHA                     → skip
+#  4b. LIVE_WEEK (the ISO week the live deployment's /weekly/ was rendered
+#      for: meta.weeklyWeek via vercel-live-sha.sh --week, empty when not
+#      stamped or after a rollback) is earlier than this week → deploy:
+#      /weekly/ is rendered at deploy time, so last week's build serves last
+#      week's challenge (2026-12-12; /weekly/ sat on W47 from 11-22 to 12-12).
+#      Unknown LIVE_WEEK → this rule says nothing. NOW_WEEK overrides the
+#      clock for tests. It sits after rule 4 so an older commit is never
+#      redeployed over a newer live one for the week's sake.
+#  4c. LIVE_SHA is HEAD                            → skip
 #   5. a file outside scripts/site-paths.sh's list changed since LIVE_SHA → deploy
 #   6. otherwise                                   → skip
 set -u
@@ -45,16 +54,27 @@ live="${LIVE_SHA:-}"
 [ -z "$live" ] && decide true "the live deployment's commit is unknown"
 
 head="$(git rev-parse HEAD)"
-[ "$live" = "$head" ] && decide false "the live deployment is already $head"
 
 if ! git cat-file -e "${live}^{commit}" 2>/dev/null; then
   GIT_TERMINAL_PROMPT=0 git fetch --quiet origin "$live" 2>/dev/null || true
 fi
 git cat-file -e "${live}^{commit}" 2>/dev/null || decide true "the live commit $live is not in this clone"
 
-if git merge-base --is-ancestor HEAD "$live" 2>/dev/null; then
+if [ "$live" != "$head" ] && git merge-base --is-ancestor HEAD "$live" 2>/dev/null; then
   decide false "the live deployment ($live) is newer than this commit ($head)"
 fi
+
+# 4b (after rule 4, review of #690).
+now_week="${NOW_WEEK:-$(date -u +%G-W%V)}"
+case "${LIVE_WEEK:-}" in
+  [0-9][0-9][0-9][0-9]-W[0-9][0-9])
+    # Zero-padded labels: a string compare is a date compare.
+    if [[ "$LIVE_WEEK" < "$now_week" ]]; then
+      decide true "the live deployment's /weekly/ was rendered for $LIVE_WEEK and it is now $now_week"
+    fi ;;
+esac
+
+[ "$live" = "$head" ] && decide false "the live deployment is already $head"
 
 changed="$(git diff --name-only "$live" HEAD 2>/dev/null)" || decide true "cannot diff against the live commit $live"
 [ -z "$changed" ] && decide false "no file differs from the live commit $live"

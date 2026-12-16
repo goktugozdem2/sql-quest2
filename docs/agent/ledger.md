@@ -51,6 +51,110 @@ of the verifier and must never be rounded to `FLAT`.
   - `heroHref` never adding `challenge=` failed "the question the hero opens is the 'Start with' question";
   - the "Then:" heading renamed "Next:" failed the next-step test;
   - the list resolver without `!p.has('challenge')` failed "the app's list resolver steps aside when challenge is present".
+### design pass A: three colours, no blue, no gradients, 12px floor (2026-12-16)
+
+- **Claimed** 2026-12-16 · **Shipped** on merge (no flag: a class rewrite;
+  to revert, revert the commit) · **Read** harm at 2026-12-30 (14 d), the
+  guardrails only.
+- **Change** From a recorded design review (`docs/plans/design-review-2026-12-16.md`):
+  across the app, blue/cyan/sky/indigo/pink → purple, teal/emerald → green,
+  every Tailwind gradient → its first colour flat, every text under 12px →
+  12px, the 30-day path's week colours → purple. `DESIGN.md` now says purple
+  brand · yellow action · green success, red errors only, no gradients, a
+  12px floor, icons not emoji, yellow hover. SQL syntax colours unchanged.
+  `tests/design-rules.test.js` guards the mechanical half.
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`
+  (docs/agent/metrics.md). A look-and-feel pass is not expected to move a
+  money metric on its own; it must not cost one.
+- **Baseline** The 14 days before merge, same definitions, read at the
+  harm date.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification** (written before the data) `first_solve_10m` more than 3
+  points down with 30+ first-run people in the window means something the
+  rewrite touched (contrast, a hidden state that was told apart by colour)
+  hurt the first session: walk the first-run screens and revert what reads
+  worse. Under 30 people is `UNREADABLE`.
+- **Confound** Pass A2 (emoji → icons) and the home page changes of #727
+  land near it; read the windows, not one change.
+
+### educator invites: Pro the moment an invited teacher signs up (2026-12-15)
+
+- **Claimed** 2026-12-15 · **Shipped** on merge, flag `educatorInvites`
+  on; inert until the founder applies
+  `supabase/migrations/20261215120000_educator_invites.sql` and inserts the
+  rows (the call answers 404 until then, and nothing shows) · **Read**
+  2027-01-12 (28 d).
+- **Change** Teachers written to by hand on LinkedIn (2026-12-13/14) were
+  told "sign up with that email and I'll turn Pro on the same day", which
+  meant SQL by hand, hours later. Now an account whose own email is on
+  `educator_invites` gets Pro for six months at its first load with a
+  session token (`sq_claim_educator_invite`, once per invite), and one
+  welcome screen: Pro is on, the one thing we asked them to judge with a
+  button to it, their students' link (`?src=edu_<name>`), and "write the
+  order you teach" into the feedback box. No price, no discount, no card.
+- **Metric** `educator_invite_funnel` (docs/agent/metrics.md).
+- **Baseline** None: 0 of the 5 teachers who gave an email had registered
+  by 2026-12-15 18:00 TRT, and the grant was manual.
+- **Target** By 2027-01-12: at least 3 of the first 5 invites claimed, at
+  least 2 of those looked (clicked through or solved), and at least one
+  teacher's `src` with 5+ registered people.
+- **Falsification** (written before the data) Fewer than 2 of the first 5
+  claimed by the read means the slow manual grant was not the obstacle;
+  the teachers are not signing up at all, so the next teacher work is the
+  first message, not the product. Claimed but no `src` with a registered
+  person means the link is not being shared; ask once, then stop adding
+  teacher features.
+- **Confound** The same teachers got hand-written replies on 2026-12-15;
+  a claim cannot be told apart from those replies. Read it as the whole
+  approach, not the screen alone.
+- **Risk accepted** The grant does not require a confirmed email (9 of 54
+  Supabase Auth sign-ups since 2026-11-01 ever confirmed). Someone who saw
+  a teacher's address in the LinkedIn thread could register with it first:
+  six months of Pro once, and the teacher meets "already registered".
+
+### a long-to-wide pivot card for the Amazon set (challenge 380, 2026-12-15)
+
+- **Claimed** 2026-12-15 · **Shipped** on merge (no flag; to revert, drop id
+  380 from `src/data/challenges.js` and `src/data/challenge-companies.js`,
+  drop `order_events` from `src/data/datasets.js`, then `npm run build`) ·
+  **Read** 2027-01-12 (28 d).
+- **Change** One Medium card, 380 "One Row per Order From an Event Log", on
+  a new synthetic table `ecommerce.order_events` (27 events for orders
+  29-38), tagged Amazon. The shape comes from a BIE screen reported to us on
+  2026-12-15 (`docs/reads/amazon-bie-candidate-report-2026-12-15.md`, one
+  report, name withheld). Until now the bank had only the counting pivot
+  (14). The pinned answer (10 rows, three with an empty time) rejects four
+  answers:
+  - the event name returned instead of its time;
+  - a case-sensitive comparison (the carrier's rows are capitalised);
+  - MAX, which keeps the repeated scan instead of the first;
+  - three inner self-joins, which drop the orders that have not shipped or
+    arrived.
+
+  See `tests/challenge-380.test.js`. The Amazon set goes from 39 to 40, and
+  the card is on Day 2 of the page's two-week plan.
+- **Metric** `challenge_solve_through` (docs/agent/metrics.md) for id 380,
+  read within the Medium band.
+- **Baseline** Not readable from this session without a production read.
+  The read takes it in the same window: the median solve-through of every
+  Medium card with 10+ openers, 2026-12-16 to 2027-01-12, same shared
+  filters. A new card has no before.
+- **Target** 380 with 10+ openers, within 5 points of the Medium median or
+  above, and at least one opener arriving from the Amazon page (`src` /
+  `linkSrc` = `amazon-sql-interview`).
+- **Falsification** (written before the data) Solve-through more than 15
+  points under the Medium median with 10+ openers means the prompt is
+  unclear or the traps are unfair. Read the wrong submits
+  (`challenge_error_pattern`) before writing another card from one report.
+  Known before the read: the diagnosis engine's NULL hint on this card says
+  "use COALESCE(column, 0)", which is wrong for a case-mismatch miss. If
+  wrong submits cluster there, the hint is the cause, not the card. Under 10
+  openers is `UNREADABLE`.
+- **Confound** The card also joins the CASE WHEN and GROUP BY topic pages,
+  so openers arrive from more doors than Amazon's. Read the door beside the
+  rate. Verification traffic on 2026-12-15 (one guest solve from localhost)
+  sits before the window.
+
 ### clarity: one next step and a progress line (`clarityFirstScreen`, builder 2026-12-12)
 
 - **Claimed** 2026-12-12 · **Shipped** dark; the flip is its own PR (flag-queue row, A0's call; it is not a money flag) · **Read** harm at 14 days after the flip, verdict at 6 weeks after the flip (the flip PR writes both dates here).
@@ -8956,3 +9060,175 @@ that needs its own path — the current rule is written down in the handler.
   rank numbers, and open the FAQ JSON-LD answer with it. Break caught: the
   `topicsLabel` line removed and the company pages rebuilt → 4 tests failed
   by name (the entry, and src's "most often", list heading and FAQ answer).
+
+### a return code for people who reached Stripe and left: half price on the annual plan, no trial on a discounted session (2026-12-13)
+
+- **Decided by the founder** in the 12-13 office hours (design doc "SQL Quest
+  Pro is the subscription for the whole job search", step 1). The discount,
+  the Stripe coupon and the sends are his; this entry covers the code path.
+- **What shipped (source, not deployed):** `create-checkout-session` resolves
+  a promo code before it shapes the session; a session that carries a
+  discount has no 7-day trial (`trial_skipped_promo`); when Stripe refuses a
+  discount for the chosen price the same session opens without it
+  (`promo_not_applied`) instead of a 502. The Pro modal's cards and the
+  click's `trial` follow the same rule. The link form is
+  `/app/?promo=<CODE>&pro=1&plan=annual&src=return_code`.
+- **Metric:** `checkout_abandonment` (people whose `pro_checkout_expired` is
+  followed by `pro_purchase_completed`), split by `promo: true` on
+  `pro_checkout_started`.
+- **Baseline (2026-09-21 → 12-12, webhook):** 57 people with an expired
+  checkout, 6 paid later; 51 never paid — 26 guests with no address, 25
+  registered, 21 of those already sent the automatic note.
+- **Target:** of the registered people written to with the code, at least 3
+  pay by 2027-01-15.
+- **Falsification, written first:** fewer than 2 pay and the replies are not
+  about price → price is not why they left; no second discount round, and
+  the next read starts from what they said. A paid session with `promo: true`
+  and `trial: true` in the same row → the rule is broken; fix before any
+  further send.
+- **Needs the founder:** the Stripe coupon and promotion code (50% off, once,
+  limited to the annual product); `supabase functions deploy
+  create-checkout-session`; the sends. The live app bundle is behind source,
+  so until a cloud rebuild the modal may still print the trial line next to
+  the code — the server drops the trial either way.
+### the 1:1 session door (`tutoringDoor`) — **OPEN** (dark)
+
+- **Claimed** 2026-12-13 · **Shipped** dark (`tutoringDoor: false`); flips on
+  its own PR on the founder's go (flag-queue row 33: the door offers his
+  hours) · **Read** flip + 28 days.
+- **Change** One neutral card, "Ask for a session", at three moments: on a
+  challenge after the third wrong submit once the stuck ask is answered or
+  dismissed (never two asks stacked); on the results of a mock that was not
+  passed (never the free preview's cut-off); on the Coach of a person with
+  five or more solves, under the Debug door. It says a live 1:1 session with
+  the person who builds SQL Quest exists. No price, no checkout, no gate, no
+  accent. A click opens the founder's booking page when
+  `TUTORING_BOOKING_URL` holds an https URL, and otherwise the feedback box
+  on the hidden `tutoring` topic, so the request lands in `feedback`.
+  "Not now" hides all three surfaces for 30 days. Hidden for a hired person
+  and while a timed mock runs. src/utils/tutoring-door.js.
+- **Why** docs/reads: none yet; the evidence is the founder's own mail,
+  read 2026-12-13 (office-hours design "SQL Quest Coached"): the two
+  subscribers who use the product most got a plan, a critique and a live
+  mock from him by hand; one named a price for a live mock; two asked for
+  practice that behaves like an interviewer. Two people is the whole
+  evidence, which is why this is a door that measures asking and not a
+  booking system.
+- **Metric** `tutoring_door` (`docs/agent/metrics.md`, defined in this PR):
+  people shown → clicked → left a request (a `feedback` row with topic
+  `tutoring`, or a click with `hasLink = true`), by surface.
+- **Baseline** 0: the door did not exist. Context: in the 30 days to
+  2026-12-13, 109 people solved five or more challenges and 47 started a
+  mock.
+- **Target** In 28 days from the flip: at least 150 people shown, at least
+  8 clicked, at least 3 requests with a way to reply.
+- **Falsification, written now:** fewer than 3 clicks at 150 or more people
+  shown → nobody asks at these moments; the door goes off and no booking
+  system is built into the app. Under 150 shown at 28 days → UNREADABLE,
+  read again at 56.
+- **Guardrail** `hint_to_solve` on challenges where the stuck surface showed
+  must not fall against the 28 days before (the card sits under a wrong
+  verdict); dismissals above half of people shown at 14 days → the stuck
+  surface goes first.
+- **Confound, stated:** the free-quota holdout, the open → first-run A/Bs
+  and the tournament meet the same people; the door is not randomised, so
+  this is a count of asks, not an effect on solving or paying.
+- **Guard** `tests/tutoring-door.test.js` (24). Breaks caught: the
+  stuck-ask condition removed from the helper → "never stacks on the
+  unanswered stuck ask" failed; `doorOn !== true` loosened to a truthy read →
+  "hides every surface while off, and for a non-boolean truthy value" failed.
+
+### the Stripe page's search snippet says what the sourced page is: a year, the set's count, the round as candidates report it (C5 2026-12-14)
+
+- **Claimed** 2026-12-14 · **Live** on merge (static page) · **Read**
+  2027-01-15 (28 days) and 2027-02-12 (56 days, `content_funnel`).
+- **Falsification, written first** (C1's own rule,
+  `docs/reads/company-pages-off-page-one-2026-12-13.md` §2): over the 28
+  days after the merge, on at least 150 impressions of
+  `https://sqlquest.app/stripe-sql-interview/` (`[date, page]` slice),
+  page CTR is not above 6.3% while the median daily position stays within 2
+  of 6.0 → FLAT: the snippet was not the lever; content and position are
+  what is left, and no third title is tried. A median position that moves by
+  more than 2 → VOID, not a pass (a ranking move, not a CTR one). Fewer than
+  150 impressions by the read → UNREADABLE; read again at 56 days.
+- **Change.** `src/stripe-sql-interview.html` head only: title
+  "Stripe SQL Interview Questions (2026): 48 Problems | SQLQuest.app"
+  (65 characters, was 77 — off the over-cap ratchet in
+  `tests/snippet-length.test.js`); description, og and twitter: "Stripe's
+  SQL rounds as candidates report them, each source dated: SQL inside metric
+  and case questions. 48 runnable practice problems on payments data, no
+  setup." (161). The old description sold "AI tutoring. Free." and predated
+  the 12-04 sourced rewrite. 48 is the live Stripe-tagged count (the page
+  body's own number), bound by `tests/stripe-snippet.test.js` and
+  `tests/technical-seo.test.js`; the shape ("SQL inside metric and case
+  questions") is the page's sourced case-round line, citing [3] and [5],
+  read 3 Dec 2026. No new claim about Stripe's interview; no web read.
+- **Metric:** `gsc_page_clicks` (page CTR = clicks / impressions, the same
+  slice) on the Stripe page. Second read, by the brief: `content_funnel` for
+  `stripe-sql-interview` at 28 and 56 days (the laptop's mail; no per-page
+  number is written here).
+- **Baseline (28 days 2026-11-13 → 12-10, Google, C1's read):** 176
+  impressions, 11 clicks, CTR 6.3%, median daily position 6.0; head query
+  "stripe sql interview questions" 13 / 2 / 2.8.
+- **Target:** page CTR at 8% or better at an unchanged median position
+  (Shopify's year-and-count title reads 9.8% at a similar median).
+- **Confound, stated:** the window holds the year-end weeks; the 11-26,
+  11-27 and 12-03 deep-impression days show how one burst moves the mean, so
+  the read uses the median daily position. Honest size: a pass is a handful
+  of clicks a month.
+
+### the Capital One page says what follows the screen and which role it is for (C5)
+
+- **Claimed** 2026-12-16 · **Shipped** on merge (static page; one block in
+  the sourced section; no flag, no app change; title, description and H1
+  untouched) · **Read** 2027-01-13 (28 d) and 2027-02-10 (56 d).
+- **Change** `/capital-one-sql-interview/` described only the screen. Under
+  the "Not every item is SQL" line it now carries two short paragraphs:
+  *After the screen* (three first-hand data analyst reports, ~Oct 2024 and
+  two reported Jul 2026: a data challenge with a presentation, then a Power
+  Day of cases and job fit; round counts vary; Capital One's careers page
+  describes a Power Day and names neither SQL nor CodeSignal) and *Which role
+  this page is for* (data scientists report a different, Python CodeSignal
+  test; business analysts report maths with no SQL), linking to the blog's
+  `#roles` table. Every line is from the dossier read 2026-12-02
+  (`docs/reads/companies/capital-one.md`: P4, P5, A1, C1, P7, P8, P9, A2, A3)
+  and says the same as the blog.
+- **Why this one:** pick order. (1) `customer-voice-2026-12-06.md` holds no
+  Capital One request. (2) `competitors-2026-12-14.md` routes no open
+  Capital One item to C5 (S20 is Walmart/DoorDash, S21 Wise). (3)
+  `company-pages-off-page-one-2026-12-13.md` §3 holds the title until the
+  12-22 read of #505, so the title is not touched; the same read shows the
+  page's one visible Capital One query with a click is "capital one data
+  challenge", which the page never mentioned. (4) BACKLOG's R1 item "C1 —
+  Capital One page: say which role it is for" was open; the blog has it, the
+  page did not.
+- **Metric** `content_funnel`, page `capital-one-sql-interview`,
+  `trial_or_purchase` per 1,000 `landing_people` at 28 and 56 days (laptop
+  mail; no per-page number is written here). Side read: `gsc_page_clicks` on
+  the page.
+- **Baseline** the page's 28-day `content_funnel` row and `gsc_daily` page
+  row to 2026-12-16, read by the laptop; this cloud run has no production
+  data.
+- **Target** `trial_or_purchase` per 1,000 landers not below baseline at 56 d;
+  the step it should move is page → app open for analyst landers, since DS
+  and BA searchers are told before the CTA that this screen is not theirs.
+  Clicks ≥ 0.8× baseline at 28 d.
+- **Falsification, written now:** at 56 d, `trial_or_purchase` per 1,000
+  below baseline on ≥ 100 landers, or app opens per lander down by a third →
+  the role line is turning away buyers; cut it to the link alone. Under 100
+  landers → noise, say so.
+- **Confound, stated:** #505's title read (`gsc_position`, 2026-12-22) sits
+  inside this window; this change adds body text only, and the 12-13 read
+  already lists three body changes in that window. Read #505 by median daily
+  position as planned and name this change as a fourth. The open → first-run
+  A/Bs, the free-quota holdout and the tournament meet the same people;
+  split by arms. The window holds the year-end weeks.
+- **Guard** `tests/capital-one-after-screen.test.js` (10 tests): the block
+  sits inside `#codesignal` after the stats line, src and public; each claim
+  carries its report count and dates; the only Capital One statement is the
+  careers page with "names neither SQL nor CodeSignal"; no frequency words;
+  the link resolves to the blog's `#roles`; the dossier rows are on file.
+  Breaks caught: "Data scientist candidates report a different CodeSignal
+  test" → "Capital One uses a different CodeSignal test for data scientists"
+  failed the Capital One-statement test by name; deleting the analyst
+  reports' dates failed the report-count test by name.

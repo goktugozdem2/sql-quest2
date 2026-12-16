@@ -8,7 +8,9 @@
 
 ## Aesthetic Direction
 - **Direction:** Editorial-Arcade hybrid. Dense, crafted, taste-forward, with one unapologetic burst of arcade color for wins/XP/CTAs.
-- **Decoration level:** Intentional. Subtle grain on dark surfaces, hairline 1px dividers, visible-but-quiet grid. No blobs, no button gradients, no 3-icon feature grids, no mascots.
+- **Decoration level:** Intentional. Subtle grain on dark surfaces, hairline 1px dividers, visible-but-quiet grid. No blobs, no gradients anywhere in the UI (flat colour only, 2026-12-16), no 3-icon feature grids, no mascots.
+- **Icons, not emoji (2026-12-16).** UI chrome uses one set of thin line icons. Emoji are content at most (a user's own text), never a button, badge, heading or list marker. Fewer icons is better: an icon earns its place by naming an action.
+- **Room (2026-12-16).** Comfortable, never cramped. When a surface feels tight, remove content or stack it; do not shrink type or gutters to make it fit. Two columns only where both have room at 1024px.
 - **Mood:** A beautifully typeset arcade. Serious about craft, playful about progress. Linear's restraint + Pitchfork's typographic confidence + a single neon win-state that punches.
 - **Differentiation:** The category splits between clean-modern-mint (Duolingo/Mimo/DataCamp, all interchangeable) and heavy-theme (SQL Noir, SQLPD). Nobody owns "crafted adult playful." That's the gap.
 
@@ -21,10 +23,11 @@
   `https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,600;1,9..144,800&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap`
 - **Scale (rem, 16px base):**
   - xs 12 / sm 14 / base 15 / md 17 / lg 20 / xl 28 / 2xl 36 / 3xl 56 / hero clamp(56px, 10vw, 128px)
+- **Floor: 12px.** Nothing in the product is set smaller than 12px (`text-xs`), labels and badges included. Body copy is 14px or more. `tests/design-rules.test.js` fails on `text-[8|9|10|11px]`.
 - **Blacklist:** Inter, Roboto, Poppins, Montserrat, Arial, Helvetica. No cartoon/display fonts.
 
 ## Color
-- **Approach:** Restrained. One accent only. Dark mode primary; light mode exists.
+- **Approach:** Restrained. Three brand colours with fixed jobs (2026-12-16, design review): **purple** is the brand and the default colour of anything interactive or highlighted, **yellow** is action (primary CTAs, hover, scores), **green** is success. Red is for errors only. No blue, cyan or teal in UI chrome. Dark mode primary; light mode exists.
 - **Dark palette (primary):**
   ```
   --bg         #0E0F13   near-black, slight cool
@@ -35,6 +38,8 @@
   --text-muted #8A8E99
   --accent     #FFE34D   arcade yellow — the only accent
   --accent-ink #0E0F13   text on accent
+  --brand      #C084FC   purple (Tailwind purple-400) — links, selection, progress, info
+  --brand-deep #7C3AED   purple (purple-600) — badges and filled brand surfaces
   ```
 - **SQL syntax (part of the brand palette, not a generic IDE theme):**
   ```
@@ -48,8 +53,9 @@
   --success #4ADE80
   --error   #FF6B6B
   --warning #FFB020
-  --info    #7CC4FF
+  --info    #C084FC   purple, not blue (2026-12-16)
   ```
+  Status reads like a traffic light: success green, warning yellow, error red. A neutral "in progress" or "you are here" state is purple.
 - **Light mode:**
   ```
   --bg         #F6F4EE   warm paper
@@ -62,7 +68,8 @@
   --sql-keyword #0B5FB8
   --sql-string  #3F7A2E
   ```
-- **Accent rule:** Yellow appears ONLY on: primary CTAs, score/XP values, leaderboard medal ranks, streak indicators, win-state flashes. Never on borders, backgrounds, icons, or decoration. Scarcity is the point.
+- **Accent rule:** Yellow appears ONLY on: primary CTAs, score/XP values, leaderboard medal ranks, streak indicators, win-state flashes, and **the hover/focus state of a link or text button** (2026-12-16, founder: "tıklanabilir her şeyde hover sarı olsun"). Never on resting borders, backgrounds, icons, or decoration. Scarcity is the point: at rest the page has one yellow thing per view.
+- **Hover rule (2026-12-16):** everything clickable shows it is clickable on hover and on keyboard focus: links and text buttons turn yellow; cards and filled buttons lift their border or background one step. Anything that is NOT clickable must not look clickable (no hover state, no pointer, no selected-row look on a locked step).
 
 ## Spacing
 - **Base unit:** 4px.
@@ -85,10 +92,12 @@
 
 ## Deliberate Risks (do not water these down without re-review)
 1. **Fraunces italic serif for display.** Category uses sans. Commit to no mascot — it would fight the serif.
-2. **One accent color only (yellow).** Duolingo uses a rainbow. You get scarcity; every win feels earned.
+2. **Three colours with fixed jobs (purple brand, yellow action, green success).** Duolingo uses a rainbow, and so had we, by accident ("unicorn kusmuş gibi", design review 2026-12-16). Scarcity is still the point; every yellow means "do this".
 3. **SQL syntax colors are brand colors.** The blue/green/orange in the query editor is a product signature, not a reusable generic IDE theme.
 
 ## Decisions Log
 | Date       | Decision                                | Rationale |
 |------------|-----------------------------------------|-----------|
 | 2026-04-08 | Initial design system created           | /design-consultation — research-backed proposal (gap between Duolingo-clone and niche-theme category). Broad-consumer audience. User approved preview page directly. |
+| 2026-12-16 | Purple · yellow · green; no blue, no gradients; 12px floor; icons not emoji; yellow hover | Design review recorded 2026-12-16 (`docs/plans/design-review-2026-12-16.md`), founder's go. Pass A applied the mechanical rules across the app (blue/cyan/sky/indigo → purple, teal → green, gradients → flat, <12px → 12px). SQL syntax colours unchanged: they are the brand palette for code, not UI chrome. Emoji → line icons is pass A2. |
+| 2026-12-16 | Orange and amber get their jobs (pass A1b) | Read line by line: streak, XP/score numbers and warnings (stuck, started, hint used, query error, trial ending) → yellow; a wrong answer and a mismatched result → red (the review: "eşleşmiyorsa kırmızıya dönsün"); filters, selection, headings, card frames, buttons → purple. Kept as scales: password strength (red→green) and the interview difficulty ladder (medium-hard). `tests/design-rules.test.js` fails on any other orange/amber. |

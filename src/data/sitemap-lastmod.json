@@ -1,10 +1,10 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-13",
+  "updated": "2026-12-16",
   "pages": {
     "/": {
-      "hash": "f001d111162dbdf9",
-      "lastmod": "2026-12-12"
+      "hash": "2e11a1149480f26e",
+      "lastmod": "2026-12-16"
     },
     "/turkce-sql-ogren/": {
       "hash": "d3e28616371c4a50",
@@ -31,16 +31,16 @@
       "lastmod": "2026-12-12"
     },
     "/amazon-sql-interview/": {
-      "hash": "019c6f97d5f8fa73",
-      "lastmod": "2026-12-12"
+      "hash": "0ed00b45446cb479",
+      "lastmod": "2026-12-16"
     },
     "/netflix-sql-interview/": {
       "hash": "31419a318ea34216",
       "lastmod": "2026-12-12"
     },
     "/stripe-sql-interview/": {
-      "hash": "b8d8fa4cbc93b36e",
-      "lastmod": "2026-12-12"
+      "hash": "ac163e9c3f9b1ae5",
+      "lastmod": "2026-12-14"
     },
     "/plaid-sql-interview/": {
       "hash": "4fea310f30316fad",
@@ -55,16 +55,16 @@
       "lastmod": "2026-12-12"
     },
     "/capital-one-sql-interview/": {
-      "hash": "2a65ef6d8eeef266",
-      "lastmod": "2026-12-12"
+      "hash": "32768416c2c1915a",
+      "lastmod": "2026-12-16"
     },
     "/wise-sql-interview/": {
       "hash": "338b542b4601f417",
-      "lastmod": "2026-12-12"
+      "lastmod": "2026-12-16"
     },
     "/apple-sql-interview/": {
       "hash": "e6c1d177720b483a",
-      "lastmod": "2026-12-12"
+      "lastmod": "2026-12-16"
     },
     "/uber-sql-interview/": {
       "hash": "eb1d419381363e64",
@@ -80,7 +80,7 @@
     },
     "/shopify-sql-interview/": {
       "hash": "b2b171ac14e1c35b",
-      "lastmod": "2026-12-12"
+      "lastmod": "2026-12-16"
     },
     "/spotify-sql-interview/": {
       "hash": "c9fb51ea820951f0",
@@ -92,7 +92,7 @@
     },
     "/snowflake-sql-interview/": {
       "hash": "686a8c47db092311",
-      "lastmod": "2026-12-12"
+      "lastmod": "2026-12-16"
     },
     "/practice-sql-no-setup/": {
       "hash": "a462653e610aa9a0",
@@ -103,16 +103,16 @@
       "lastmod": "2026-12-12"
     },
     "/weekly/": {
-      "hash": "b1566f6490c24ab1",
-      "lastmod": "2026-12-12"
+      "hash": "6838b84526b5f4d6",
+      "lastmod": "2026-12-14"
     },
     "/fraud-analytics-sql/": {
       "hash": "ee0fc2abec9997e6",
       "lastmod": "2026-12-12"
     },
     "/vs-datalemur/": {
-      "hash": "ea3255482252ab66",
-      "lastmod": "2026-12-12"
+      "hash": "5e621b82e52ffbcf",
+      "lastmod": "2026-12-13"
     },
     "/datalemur-karsilastirma/": {
       "hash": "adc3b12d0499015b",
@@ -127,8 +127,8 @@
       "lastmod": "2026-12-12"
     },
     "/vs-stratascratch/": {
-      "hash": "cad7d3d019c85373",
-      "lastmod": "2026-12-12"
+      "hash": "4957607cd3b75d56",
+      "lastmod": "2026-12-13"
     },
     "/vs-leetcode-sql/": {
       "hash": "2b9a752d8fc04834",
@@ -139,12 +139,12 @@
       "lastmod": "2026-12-12"
     },
     "/sql-practice-comparison/": {
-      "hash": "b92cecf4b91b4f8d",
-      "lastmod": "2026-12-12"
+      "hash": "e950d7f374011285",
+      "lastmod": "2026-12-13"
     },
     "/best-sql-practice-sites/": {
-      "hash": "1952a53f87f230b6",
-      "lastmod": "2026-12-12"
+      "hash": "82d49f64a30f9aeb",
+      "lastmod": "2026-12-13"
     },
     "/sql-interview-prep/": {
       "hash": "329b9862d1686e50",
@@ -163,8 +163,8 @@
       "lastmod": "2026-12-12"
     },
     "/sql-tutorial/": {
-      "hash": "1b00be78e219b85a",
-      "lastmod": "2026-12-12"
+      "hash": "8bff3a12988cfe7b",
+      "lastmod": "2026-12-14"
     },
     "/learn-sql-for-beginners/": {
       "hash": "e375a0a3f708e228",
@@ -183,32 +183,32 @@
       "lastmod": "2026-12-12"
     },
     "/sql-exercises/": {
-      "hash": "334d56a3d94f4ab4",
-      "lastmod": "2026-12-12"
+      "hash": "9050cc9f80d52c32",
+      "lastmod": "2026-12-15"
     },
     "/after-the-sql-course/": {
       "hash": "51cced81af444bb8",
       "lastmod": "2026-12-12"
     },
     "/after-bootcamp/": {
-      "hash": "77d7488275e232c2",
-      "lastmod": "2026-12-12"
+      "hash": "fce539520ec3fe2b",
+      "lastmod": "2026-12-15"
     },
     "/sql-for-the-ai-era/": {
       "hash": "e84afbb381b63de9",
       "lastmod": "2026-12-12"
     },
     "/challenges/": {
-      "hash": "a3d7e8275e758944",
-      "lastmod": "2026-12-12"
+      "hash": "d000b9e177f1c815",
+      "lastmod": "2026-12-15"
     },
     "/challenges/aggregation/": {
-      "hash": "d52487bc212be9e0",
-      "lastmod": "2026-12-12"
+      "hash": "c3cf0a313aecd0bd",
+      "lastmod": "2026-12-15"
     },
     "/challenges/case-when/": {
-      "hash": "b8ebdca649030713",
-      "lastmod": "2026-12-12"
+      "hash": "4e4c94060dac60db",
+      "lastmod": "2026-12-15"
     },
     "/challenges/cte/": {
       "hash": "1344dd750bc78d2c",
@@ -235,8 +235,8 @@
       "lastmod": "2026-12-12"
     },
     "/challenges/window-functions/": {
-      "hash": "8048a664330f4b56",
-      "lastmod": "2026-12-12"
+      "hash": "6d9a70448e8fa17a",
+      "lastmod": "2026-12-15"
     },
     "/challenges/ranking-functions/": {
       "hash": "6fdf0fe37f6f58aa",
@@ -279,20 +279,20 @@
       "lastmod": "2026-12-12"
     },
     "/blog/sql-case-when-tutorial/": {
-      "hash": "87b7a0ea82aa4453",
-      "lastmod": "2026-12-12"
+      "hash": "7bf26c085f55457d",
+      "lastmod": "2026-12-15"
     },
     "/privacy/": {
       "hash": "835f62e47dacb046",
       "lastmod": "2026-11-22"
     },
     "/terms/": {
-      "hash": "b41781344ff41d02",
-      "lastmod": "2026-12-12"
+      "hash": "e3039248ca41d3e9",
+      "lastmod": "2026-12-14"
     },
     "/refund/": {
-      "hash": "c36464e9b178d109",
-      "lastmod": "2026-11-22"
+      "hash": "744ebc961368ec1b",
+      "lastmod": "2026-12-14"
     },
     "/nvidia-sql-interview/": {
       "hash": "81d5e5a822369e75",
@@ -308,7 +308,7 @@
     },
     "/tesla-sql-interview/": {
       "hash": "d058de569b4981f2",
-      "lastmod": "2026-12-12"
+      "lastmod": "2026-12-16"
     },
     "/morgan-stanley-sql-interview/": {
       "hash": "5805ec4a29cd13c0",
@@ -375,16 +375,16 @@
       "lastmod": "2026-12-12"
     },
     "/blog/banking-sql-interview-questions/": {
-      "hash": "1d01b9299740256f",
-      "lastmod": "2026-12-12"
+      "hash": "9473e1e333edc012",
+      "lastmod": "2026-12-14"
     },
     "/blog/payments-sql-interview-questions/": {
-      "hash": "96af22ca5a807c84",
-      "lastmod": "2026-12-12"
+      "hash": "0f6981f7a9b3699b",
+      "lastmod": "2026-12-14"
     },
     "/blog/ecommerce-sql-interview-questions/": {
-      "hash": "98fedf2a9c5ecedc",
-      "lastmod": "2026-12-12"
+      "hash": "3345a8304511ce33",
+      "lastmod": "2026-12-14"
     },
     "/doordash-sql-interview/": {
       "hash": "5dad4389c69d6d8d",
@@ -431,8 +431,8 @@
       "lastmod": "2026-12-12"
     },
     "/sql-interview-readiness-test/": {
-      "hash": "559ce9dd0a02a61a",
-      "lastmod": "2026-12-12"
+      "hash": "2f13083fae659789",
+      "lastmod": "2026-12-15"
     },
     "/sql-tools/": {
       "hash": "a49af2706fae0cde",
@@ -451,20 +451,20 @@
       "lastmod": "2026-12-12"
     },
     "/datalemur-alternatives/": {
-      "hash": "5e055672d998332a",
-      "lastmod": "2026-12-12"
+      "hash": "94aeb148cee9098e",
+      "lastmod": "2026-12-13"
     },
     "/stratascratch-alternatives/": {
-      "hash": "9971aba052894116",
-      "lastmod": "2026-12-12"
+      "hash": "0c7411dd0f043ae3",
+      "lastmod": "2026-12-13"
     },
     "/vs-chatgpt/": {
-      "hash": "71b74c1866e9faaf",
-      "lastmod": "2026-12-12"
+      "hash": "6c231dcad86038bb",
+      "lastmod": "2026-12-13"
     },
     "/questions/": {
-      "hash": "dec98ba381bd8597",
-      "lastmod": "2026-12-09"
+      "hash": "47c3cc2c215dd111",
+      "lastmod": "2026-12-15"
     },
     "/questions/class-survival-breakdown/": {
       "hash": "fd5bab4a4df8bf6c",
@@ -791,8 +791,8 @@
       "lastmod": "2026-12-12"
     },
     "/questions/order-funnel-conversion/": {
-      "hash": "b0685f0ed4045a5f",
-      "lastmod": "2026-12-12"
+      "hash": "bdee61cf79c71f25",
+      "lastmod": "2026-12-15"
     },
     "/questions/self-join-repeat-orders-within-a-week/": {
       "hash": "0f0beabe3634a02b",
@@ -879,8 +879,8 @@
       "lastmod": "2026-12-12"
     },
     "/questions/calculated-columns/": {
-      "hash": "b0f706d1cdbd0c1c",
-      "lastmod": "2026-12-12"
+      "hash": "46e10cdff9d18c40",
+      "lastmod": "2026-12-15"
     },
     "/questions/your-first-join/": {
       "hash": "f6a3286095f8aa71",
@@ -1635,8 +1635,8 @@
       "lastmod": "2026-12-12"
     },
     "/questions/card-decline-rate-by-plan/": {
-      "hash": "c2172b950a8bc1f2",
-      "lastmod": "2026-12-12"
+      "hash": "d31b2df37cd81587",
+      "lastmod": "2026-12-15"
     },
     "/questions/users-who-never-sent-money/": {
       "hash": "c40bbc998dfa452a",
@@ -1651,16 +1651,16 @@
       "lastmod": "2026-12-12"
     },
     "/questions/days-to-kyc-verification-by-country/": {
-      "hash": "9e23f50f88bfa520",
-      "lastmod": "2026-12-12"
+      "hash": "f2039262b4c27656",
+      "lastmod": "2026-12-15"
     },
     "/questions/top-3-spending-categories-per-country/": {
       "hash": "ec9a8523a6f4bf5c",
       "lastmod": "2026-12-12"
     },
     "/questions/referred-vs-organic-first-month-spend/": {
-      "hash": "e5970fc724a8baa1",
-      "lastmod": "2026-12-12"
+      "hash": "c0e1f59ce54de989",
+      "lastmod": "2026-12-15"
     },
     "/questions/names-that-dont-match-their-email/": {
       "hash": "1ae98748c4230df1",
@@ -1799,8 +1799,8 @@
       "lastmod": "2026-12-12"
     },
     "/questions/dispute-win-rate-by-reason/": {
-      "hash": "9f2bd1fa48572874",
-      "lastmod": "2026-12-12"
+      "hash": "93b81a4efca3f9b6",
+      "lastmod": "2026-12-15"
     },
     "/questions/top-merchant-per-category-november/": {
       "hash": "694a326ed2e52585",
@@ -1838,6 +1838,10 @@
       "hash": "935121c9454678ab",
       "lastmod": "2026-12-12"
     },
+    "/questions/one-row-per-order-from-an-event-log/": {
+      "hash": "26ad3f1ad8c5b016",
+      "lastmod": "2026-12-15"
+    },
     "/sql-not-in-null/": {
       "hash": "5f4ab651f3c323b3",
       "lastmod": "2026-12-12"
@@ -1863,20 +1867,20 @@
       "lastmod": "2026-12-12"
     },
     "/sql-interview-prep-plan/": {
-      "hash": "0b7a094c77f3c56f",
-      "lastmod": "2026-12-12"
+      "hash": "6d980a3c08b9be34",
+      "lastmod": "2026-12-14"
     },
     "/sql-mock-interview/": {
-      "hash": "a81e491cd2d2a456",
-      "lastmod": "2026-12-12"
+      "hash": "c047654a7d005218",
+      "lastmod": "2026-12-14"
     },
     "/sql-join-interview-questions/": {
       "hash": "1532fa9e89a3523e",
       "lastmod": "2026-12-12"
     },
     "/data-analyst-roadmap/": {
-      "hash": "6ae3a189f6ad38c3",
-      "lastmod": "2026-12-12"
+      "hash": "0793c2f3dd6d3fe6",
+      "lastmod": "2026-12-14"
     },
     "/sql-debugging-practice/": {
       "hash": "39c11e5cfa5f9967",

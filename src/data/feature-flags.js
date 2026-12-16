@@ -688,6 +688,16 @@ window.FEATURE_FLAGS = {
     // coach_debug_door; ledger "the Coach's Debug door".
     coachDebugDoor: true,
 
+    // The 1:1 session door (founder, 2026-12-13, dark): one neutral card at
+    // three moments (stuck on a challenge after the stuck ask, a mock not
+    // passed, the Coach at 5+ solves) saying a live session with the founder
+    // exists. No price, no checkout, no gate; a click opens the booking page
+    // when one is set, else the feedback box on the hidden `tutoring` topic.
+    // src/utils/tutoring-door.js; events tutoring_door_shown / _clicked /
+    // _dismissed; metric `tutoring_door`; ledger "the 1:1 session door".
+    // Flag-queue row 33: founder's go (it offers his hours).
+    tutoringDoor: false,
+
     // Run is not Submit (2026-11-23, src/utils/run-submit-nudge.js): an A/B
     // by aid (run_submit_nudge_v1, murmur-finalised hash). A person with ZERO
     // solves whose Run returns rows on an unsolved challenge is assigned once
@@ -802,11 +812,24 @@ window.FEATURE_FLAGS = {
     // 20261201100000_pilot_codes.sql); codes are rows the founder inserts
     // (docs/plans/pilot-codes.md). Not a money flag: no price changes; it
     // grants free Pro by a founder-approved decision (orchestrator, founder-
-    // delegated, 2026-11-30: "(a) P1 pilots as drafted"). DARK until the
-    // migration is applied and the function deployed — flag-queue row 24.
+    // delegated, 2026-11-30: "(a) P1 pilots as drafted"). ON 2026-12-14: the
+    // founder applied the migration, deployed redeem-pilot-code and ai-tutor
+    // (pilot tier) and inserted the codes the same day — flag-queue row 24.
     // src/utils/pilot-code.js; ledger "pilot seat codes"; metric
     // pilot_activation.
-    pilotCodes: false,
+    pilotCodes: true,
+
+    // ── Educator invites (2026-12-15) ─────────────────────────────────────
+    // A teacher written to by hand who answered with the email they would
+    // sign up with gets Pro (six months) the moment the account exists, and
+    // one welcome screen: what we asked them to judge, their students' link,
+    // a way to ask for a set in their course order. The server grants
+    // (supabase/migrations/20261215120000_educator_invites.sql); until the
+    // founder applies the migration the call answers 404 and nothing shows.
+    // Founder's go in chat, 2026-12-15: "evet kur, 6 ay olsun".
+    // src/utils/educator-invite.js; ledger "educator invites"; metric
+    // educator_invite_funnel.
+    educatorInvites: true,
 
     // ── The first step after checkout (2026-12-01) ────────────────────────
     // A registered person back from Stripe Checkout (?payment=success, or the

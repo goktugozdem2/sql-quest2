@@ -5,6 +5,59 @@ claims; this holds what the claims are *for*. One objective at a time.
 
 ---
 
+## Mission — decided by the founder 2026-12-15
+
+**Inside, the mission is to help a person trying to get into data work get
+the job.** Every objective, card and page is judged by whether it moves
+someone toward that offer.
+
+**Outside, the promise stays narrow: get through the SQL part of the data
+interview.** That is what the product does today, and it is where the money
+comes from. No page, email or deck promises "we get you hired" until the
+product covers more of the interview than SQL.
+
+### Why
+
+- Every payer so far has been interview-shaped: 3 of 3 by 2026-09-17
+  (`docs/plans/interview-first-2026-09-17.md`), 2 of the first 3 preparing
+  for the Capital One screen.
+- The product already follows the person past the SQL round. It has the
+  `hired` status and First 90 Days, the outcome question after the
+  interview date, and the company sets.
+- The educator model (2026-12-14) is the same idea: we help teachers get
+  their students hired.
+- A member's Amazon BIE screen (2026-12-15,
+  `docs/reads/amazon-bie-candidate-report-2026-12-15.md`) shows the gap
+  between the two framings. The same round asked SQL, Python list cleaning
+  without pandas, a dashboard design, and pointed the next round at
+  behavioural answers. Earlier the same person said applications were not
+  getting replies, which comes before any interview. "Get hired" covers all
+  of that. The product covers the SQL.
+
+### The rule for widening the promise
+
+1. A new part of the job search (Python screen, dashboard case, behavioural
+   answers, CV / applications) goes in only when dated reports show it in
+   the same rounds our buyers sit. It also needs a ledger claim whose metric
+   is money or the path to it (`visitor_to_payer`, `trial_funnel`, checkout
+   from that surface), not use alone.
+2. One part at a time, built as practice in the product before any page
+   claims it.
+3. **First candidate: Python data cleaning and the dashboard case for BIE /
+   analyst roles.** The Amazon dossier
+   (`docs/reads/companies/amazon.md`) has Python in the process in 4+
+   reports and visualisation beside the SQL in 3. Nothing is built for it
+   yet. The next step is a plan with a falsification, not code.
+4. The outward promise widens only after a part has shipped and its claim
+   has read `HIT` or `MOVED`.
+
+### What this does not change
+
+O2 (below) stays the objective. MRR is still the rule: a part that adds use
+and no money is not a reason to widen the promise.
+
+---
+
 ## O2 — 10 paying customers per 30 days by 2027-02-08
 
 **Set by the founder 2026-11-10**, when O1 was reset (below). Ninety days

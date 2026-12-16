@@ -38,7 +38,7 @@ import { challengeMatchesSkill } from '../src/utils/skill-drill.js';
 import { CANONICAL_SKILLS, SKILL_TO_RADAR, mapTopicToSkill } from '../src/utils/skill-calc.js';
 import { INTERVIEW_ARCHETYPES } from '../src/data/interview-archetypes.js';
 import { SQL_PATTERNS } from '../src/data/sql-patterns.js';
-import { QUESTIONS as READINESS_QUESTIONS } from '../src/data/readiness-questions.js';
+import { QUESTIONS as READINESS_QUESTIONS, READINESS_SKILLS } from '../src/data/readiness-questions.js';
 import { freeTierSentence } from '../src/utils/display-count.js';
 import {
   PLAN_SLUG, PLAN_PUBLISHED, PLAN_TITLE, PLAN_H1, PLAN_DESCRIPTION, PLAN_APP_SRC,
@@ -47,7 +47,7 @@ import {
 
 export const SRC_PAGE = path.join(ROOT, 'src', `${PLAN_SLUG}.html`);
 export const DIFFICULTIES = ['Easy', 'Medium', 'Hard'];
-const NUM_WORD = { 3: 'three', 4: 'four', 5: 'five', 6: 'six', 10: 'ten', 14: 'fourteen' };
+const NUM_WORD = { 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 10: 'ten', 14: 'fourteen' };
 const word = n => NUM_WORD[n] || String(n);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const DML = /^(UPDATE|INSERT|DELETE|DML|DDL|CREATE|ALTER|DROP)\b/i;
@@ -160,7 +160,7 @@ export function renderPrepPlanPage(cx = loadPlanContext()) {
 
   <section class="day" id="day-0" data-plan-day="0" data-plan-kind="readiness">
     <h3 class="fd"><span class="num">Day 0</span>The readiness test</h3>
-    <p>${cap(word(READINESS_QUESTIONS.length))} questions, no signup. You get a Skillmap across the nine skills and the one to fix first. Note your weakest two: on any day whose skill you already pass, solve only the Hard question and give the rest of the hour to them.</p>
+    <p>${cap(word(READINESS_QUESTIONS.length))} questions, no signup. You get a score on each of the ${word(READINESS_SKILLS.length)} skills it covers and the one to fix first. Note your weakest two: on any day whose skill you already pass, solve only the Hard question and give the rest of the hour to them.</p>
     <p><a href="${readinessHref}" data-track="cta_plan_readiness">Take the readiness test</a>.</p>
   </section>
 ${days.map(skillDay).join('\n')}

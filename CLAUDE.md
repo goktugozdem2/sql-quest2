@@ -176,7 +176,8 @@ For any LinkedIn, Twitter, or external-facing copy (build-in-public posts, launc
 Enforcement:
 - Never introduce a new color outside the `DESIGN.md` palette.
 - Never use Inter, Roboto, Poppins, Montserrat, or any blacklisted font.
-- The accent color (`#FFE34D`) appears ONLY on primary CTAs, score/XP values, leaderboard medal ranks, streak indicators, and win-state flashes. Never on borders, backgrounds, icons, or decoration.
+- The accent color (`#FFE34D`) appears ONLY on primary CTAs, score/XP values, leaderboard medal ranks, streak indicators, win-state flashes, and the hover/focus state of links and text buttons (2026-12-16). Never on resting borders, backgrounds, icons, or decoration.
+- Three brand colours with fixed jobs (2026-12-16): purple brand/interactive, yellow action, green success; red errors only. No blue/cyan/teal in UI chrome, no gradients, nothing under 12px, line icons not emoji. `tests/design-rules.test.js` guards the mechanical half.
 - The SQL syntax palette (blue keyword / green string / orange number) is brand, not a generic IDE theme.
 - In QA or review mode, flag any code that doesn't match `DESIGN.md`.
 

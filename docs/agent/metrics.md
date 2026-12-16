@@ -6865,6 +6865,44 @@ SELECT count(*) AS new_pro,
 FROM starts s;
 ```
 
+## `educator_invite_funnel`
+
+**Do the teachers we invite by hand take the Pro we promised, look at what
+we asked, and send students?** Defined 2026-12-15 in the PR that adds
+educator invites (`educatorInvites`), before any data. Founder's go in chat
+the same day ("evet kur, 6 ay olsun"); the educator model is
+`docs/agent/objectives.md` (mission) and the memory note "educators: paid
+platform + student discount".
+
+- **Unit.** One invited teacher (`public.educator_invites`, one row per
+  email). Never summed with pilot seats: a pilot is an institution, an
+  invite is one person we wrote to.
+- **Primary: claimed.** Invites with `claimed_at` within 14 days of their
+  own `created_at` ÷ invites created. `educator_invites` is the truth,
+  service role only. `pro_events.educator_pro_granted` is written by the
+  same function (reason `educator`) and should match it row for row; a gap
+  means the client's copy failed, not the grant.
+- **Secondary: looked.** Of the claimed, the share with
+  `educator_welcome_clicked {choice: 'next'}` or any `challenge_solved` in
+  the 7 days after their own `claimed_at`.
+- **The point: students.** People whose `arrivalSrc` is the teacher's
+  `src` (`scripts/educator-read.sql`), registered, solved 1+ / 10+, and
+  trials and purchases from `stripe_webhook` only. MRR is the rule; a
+  teacher who claims and sends nobody is a cost, not a channel.
+- **Funnel, for the "why".** `educator_welcome_shown` → `educator_welcome_clicked
+  {choice: next | set_order | later | close}` → `educator_link_copied` →
+  `feedback` rows with `context.topic = 'course_set'` (the course order,
+  read by hand).
+- **No baseline:** the grant was manual before this, and nobody had
+  claimed. The first read is the baseline.
+
+```sql
+-- claimed per invite (service role)
+SELECT name, src, focus, created_at::date AS invited, claimed_at::date AS claimed,
+       claimed_at < created_at + interval '14 days' AS claimed_14d
+FROM educator_invites ORDER BY created_at;
+```
+
 ## `pilot_activation`
 
 **Do the people an institution hands a pilot code to take the seat and
@@ -7682,3 +7720,48 @@ over 2026-11-14 → 12-05 (laptop).
   - `clarity_fold_opened` days / `clarity_next_shown` days in `clarity`:
     above 50% means the fold hides something people need, and under 10% at
     6 weeks means the next change can remove the least-opened block.
+
+## `tutoring_door`
+
+The 1:1 session door (defined 2026-12-13, in the PR that adds its events,
+before the flag flips — rule 6b; flag `tutoringDoor`, ledger "the 1:1
+session door"). A funnel of **people**, by `surface` (`stuck`,
+`mock_result`, `coach`) and in total:
+
+1. **shown**: a `tutoring_door_shown` row (written once per browser session
+   per surface while the card renders);
+2. **clicked**: a `tutoring_door_clicked` after their first shown;
+3. **request**: for a click with `hasLink = false`, a `feedback` row with
+   `topic = 'tutoring'` from the same username within 30 minutes of the
+   click; for `hasLink = true` the click itself is the last step the app can
+   see (the booking happens on the founder's calendar and is counted by
+   hand).
+
+Beside the funnel, never in it: `tutoring_door_dismissed` people.
+
+A person is `((metadata #>> '{}')::jsonb)->>'aid'`; rows with no aid are
+dropped. Shared filters and the fleet's bot filters apply; internal accounts
+out. Every row carries `surface`, `hasLink`, `solves`, `pro`.
+
+```sql
+-- :d = the flip date; window d .. d + 28 days
+WITH ev AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid'     AS aid,
+         ((metadata #>> '{}')::jsonb)->>'surface' AS surface,
+         event, created_at
+  FROM pro_events
+  WHERE event IN ('tutoring_door_shown', 'tutoring_door_clicked', 'tutoring_door_dismissed')
+    AND created_at >= :d AND created_at < :d + interval '28 days'
+    AND <shared filters>
+    AND coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+)
+SELECT surface,
+       count(DISTINCT aid) FILTER (WHERE event = 'tutoring_door_shown')     AS shown,
+       count(DISTINCT aid) FILTER (WHERE event = 'tutoring_door_clicked')   AS clicked,
+       count(DISTINCT aid) FILTER (WHERE event = 'tutoring_door_dismissed') AS dismissed
+FROM ev WHERE aid IS NOT NULL
+GROUP BY ROLLUP (surface);
+```
+
+Requests are read from `feedback` (`topic = 'tutoring'`) as verbatims, not
+aggregated: n will be small.

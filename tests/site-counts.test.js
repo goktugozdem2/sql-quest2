@@ -91,6 +91,14 @@ function listPages() {
     // what the AI assistants read back to people, and getting it corrected
     // there is a support ticket at best. So it is bound like a page.
     join('docs', 'marketing', 'listing-pack.md'),
+    // 2026-12-12: the three policy pages. They have no src/ copy (written
+    // straight into public/, served by cleanUrls), so "sources only" skipped
+    // them, and /terms/ kept the pre-quota free tier ("Easy and Medium
+    // challenges … 3 calls/day … one mock interview") for three months — the
+    // finding a list maintainer declined us on (awelist/awesome-sql#48).
+    join('public', 'terms.html'),
+    join('public', 'refund.html'),
+    join('public', 'privacy.html'),
   ];
 }
 

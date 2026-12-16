@@ -24,7 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { esc, inline, shell, breadcrumb, article, faqPage, faqSection, writeSitemapBlock, ROOT, SITE } from './guide-page-shell.mjs';
 import { loadQuestionBank } from './question-slugs.mjs';
-import { QUESTIONS as READINESS_QUESTIONS } from '../src/data/readiness-questions.js';
+import { QUESTIONS as READINESS_QUESTIONS, READINESS_SKILLS } from '../src/data/readiness-questions.js';
 import { bankCountLabel, freeSolvesLabel } from '../src/utils/display-count.js';
 import {
   RM_SLUG, RM_PUBLISHED, RM_TITLE, RM_H1, RM_DESCRIPTION, RM_APP_SRC,
@@ -33,14 +33,19 @@ import {
 
 export const SRC_PAGE = path.join(ROOT, 'src', `${RM_SLUG}.html`);
 
-const NUM_WORD = { 3: 'three', 4: 'four', 5: 'five', 6: 'six', 8: 'eight', 10: 'ten', 12: 'twelve' };
+const NUM_WORD = { 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 10: 'ten', 12: 'twelve' };
 const word = n => NUM_WORD[n] || String(n);
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-/** `{readiness}` / `{Readiness}` → the readiness test's question count, in words. */
+/**
+ * `{readiness}` / `{Readiness}` → the readiness test's question count, in words;
+ * `{readinessSkills}` → how many skills it scores (READINESS_SKILLS, seven of
+ * the nine Skillmap skills — 2026-12-12: the page said "across the nine").
+ */
 export function fill(s) {
   const n = word(READINESS_QUESTIONS.length);
-  return s.replace(/\{readiness\}/g, n).replace(/\{Readiness\}/g, cap(n));
+  return s.replace(/\{readiness\}/g, n).replace(/\{Readiness\}/g, cap(n))
+    .replace(/\{readinessSkills\}/g, word(READINESS_SKILLS.length));
 }
 
 /** The FAQ as rendered (placeholders filled), for the visible section and the JSON-LD alike. */

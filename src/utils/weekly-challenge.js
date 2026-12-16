@@ -40,6 +40,24 @@ export function getISOWeek(date = new Date()) {
   return { year: d.getUTCFullYear(), week: weekNum };
 }
 
+// Weeks in an ISO year: 52, or 53 when the year has a week 53 (28 December
+// always falls in the year's last ISO week).
+export function isoWeeksInYear(year) {
+  return getISOWeek(new Date(Date.UTC(year, 11, 28))).week;
+}
+
+// Step a { year, week } by ±n ISO weeks, across year boundaries, honouring
+// 53-week years. 2026-12-12: build-weekly.js used a fixed 52, so it skipped
+// 2026-W53 (28 Dec 2026 – 3 Jan 2027): W52's "next week" said 2027-W01 and
+// 2027-W01's archive went back to W52, past the week the site was serving.
+export function shiftISOWeek(yw, delta) {
+  let { year, week } = yw;
+  let n = Number(delta) || 0;
+  while (n > 0) { week += 1; if (week > isoWeeksInYear(year)) { week = 1; year += 1; } n -= 1; }
+  while (n < 0) { week -= 1; if (week < 1) { year -= 1; week = isoWeeksInYear(year); } n += 1; }
+  return { year, week };
+}
+
 // Format week as "2026-W19" — the canonical ISO 8601 short form,
 // also matches how GitHub Insights, Linear, and most other tools
 // display week IDs. Used in URLs, share text, and badge labels.
