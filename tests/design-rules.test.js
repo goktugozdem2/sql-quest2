@@ -37,6 +37,15 @@ describe('design rules over the app source', () => {
   it('no blue, cyan, sky, indigo, teal, pink, fuchsia, emerald or lime Tailwind colour in UI chrome', () => {
     expect(hits(/(?<![\w-])(?:[a-z-]+:)*(?:text|bg|border|ring|divide|outline|shadow|accent|fill|stroke|placeholder|decoration)-(?:blue|cyan|sky|indigo|teal|pink|fuchsia|emerald|lime)-\d{2,3}/g).map(h => h.split(" | ")[0])).toEqual([]);
   });
+  it('orange and amber survive only as a scale (password strength, difficulty) or the certificate paper', () => {
+    // Pass A1b (2026-12-16): every other orange/amber was read by hand and
+    // given its job: streak, scores and warnings yellow; a wrong answer red;
+    // filters, selection and headings purple.
+    const SCALE = /color === 'orange'|difficulty === 'medium-hard'|bg-amber-100 rounded-xl p-8/;
+    const left = hits(/(?<![\w-])(?:[a-z-]+:)*(?:text|bg|border|ring|shadow|divide|outline|fill|stroke|placeholder|accent)-(?:orange|amber)-\d{2,3}/g);
+    expect(left.filter(h => !SCALE.test(h.split(' | ')[1])).map(h => h.split(' | ')[0])).toEqual([]);
+    expect(left.length).toBeGreaterThan(0);
+  });
   it('the old UI blue (#7CC4FF) survives only as the SQL keyword colour', () => {
     const blue = hits(/#7CC4FF|#06B6D4|rgba\(124, ?196, ?255/gi);
     for (const h of blue) expect(h).toMatch(/kw: '#7CC4FF'/);

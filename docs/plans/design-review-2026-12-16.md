@@ -120,9 +120,9 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
   atlama ışığı (kazanma anı).
 
 ## E. Sıradakiler (önerilen sıra)
-1. **A1b — turuncu ve amber (165 yer) elle.** Bir kısmı uyarı (→ sarı), bir
-   kısmı süs (→ mor ya da nötr); topluca sarıya çevirmek "sarı = aksiyon"
-   kuralını bozar.
+1. ~~**A1b — turuncu ve amber elle.**~~ Yapıldı (2026-12-16): seri, skor ve
+   uyarılar sarı; yanlış cevap ve eşleşmeyen sonuç kırmızı; filtre, seçim,
+   başlık, buton mor. Ölçek olarak kalanlar: şifre gücü, zorluk merdiveni.
 2. **A2 — emoji → çizgi ikon.** ~500 emoji (app.jsx); önce tek ikon seti.
 3. **A3 — sarı hover uygulamada.** Link ve metin butonları (ana sayfada var).
 4. **B1 — şirket filtresi öne**, sektör görünür, şirket seçimi açılır liste.
