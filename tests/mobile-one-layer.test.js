@@ -222,6 +222,6 @@ describe('app.jsx — the gates, the targets, desktop and the flag', () => {
   it('control keeps today’s class strings byte for byte', () => {
     const radar = fnBody('RadarPopToast');
     expect(radar).toContain(": 'absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-gray-500 hover:text-gray-200 text-base rounded-full hover:bg-white/5'}");
-    expect(fnBody('AchievementPopup')).toContain(": 'fixed top-3 right-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg animate-bounce z-50 flex items-center gap-2 text-sm'}");
+    expect(fnBody('AchievementPopup')).toContain(": 'fixed top-3 right-3 bg-yellow-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg animate-bounce z-50 flex items-center gap-2 text-sm'}");
   });
 });

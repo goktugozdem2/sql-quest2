@@ -47,7 +47,7 @@ function auth(R, a) {
               </div>
               <div className="flex gap-2">
                 <button onClick={loadAllUsers} className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm">🔄 Refresh</button>
-                <button onClick={exportAllUsers} className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm">📥 Export All</button>
+                <button onClick={exportAllUsers} className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-sm">📥 Export All</button>
               </div>
             </div>
 
@@ -70,7 +70,7 @@ function auth(R, a) {
                     <tr key={user.username} className={`border-b border-gray-800 ${idx % 2 === 0 ? 'bg-gray-800/30' : ''}`}>
                       <td className="py-3 px-2">
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xs font-bold">{user.username.charAt(0).toUpperCase()}</div>
+                          <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-xs font-bold">{user.username.charAt(0).toUpperCase()}</div>
                           <span className="font-medium">{user.username}</span>
                           {user.hasPassword && <span className="text-green-400 text-xs">🔒</span>}
                         </div>
@@ -92,7 +92,7 @@ function auth(R, a) {
                           {user.isLocked && (
                             <button onClick={() => unlockUser(user.username)} className="px-2 py-1 bg-green-600/20 hover:bg-green-600/40 text-green-400 rounded text-xs" title="Unlock account">🔓</button>
                           )}
-                          <button onClick={() => exportUserData(user.username)} className="px-2 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 rounded text-xs" title="Export">📥</button>
+                          <button onClick={() => exportUserData(user.username)} className="px-2 py-1 bg-purple-600/20 hover:bg-purple-600/40 text-purple-400 rounded text-xs" title="Export">📥</button>
                           <button onClick={() => deleteUser(user.username)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete">🗑️</button>
                         </div>
                       </td>
@@ -168,7 +168,7 @@ function main(R, a) {
                   </div>
                   <div className="flex gap-2">
                     <button onClick={loadAllUsers} className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm">🔄 Refresh</button>
-                    <button onClick={exportAllUsers} className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm">📥 Export All</button>
+                    <button onClick={exportAllUsers} className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-sm">📥 Export All</button>
                   </div>
                 </div>
 
@@ -190,7 +190,7 @@ function main(R, a) {
                         <tr key={user.username} className={`border-b border-gray-800 ${idx % 2 === 0 ? 'bg-gray-800/30' : ''}`}>
                           <td className="py-3 px-2">
                             <div className="flex items-center gap-2">
-                              <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xs font-bold">
+                              <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-xs font-bold">
                                 {user.username.charAt(0).toUpperCase()}
                               </div>
                               <div>
@@ -208,7 +208,7 @@ function main(R, a) {
                             ) : user.isLocked ? (
                               <span className="text-yellow-400 text-xs">⏳ Temp Lock</span>
                             ) : user.lockoutCount > 0 ? (
-                              <span className="text-orange-400 text-xs">⚠️ {user.lockoutCount}/3</span>
+                              <span className="text-yellow-400 text-xs">⚠️ {user.lockoutCount}/3</span>
                             ) : (
                               <span className="text-green-400 text-xs">✓ OK</span>
                             )}
@@ -219,7 +219,7 @@ function main(R, a) {
                               {user.isLocked && (
                                 <button onClick={() => unlockUser(user.username)} className="px-2 py-1 bg-green-600/20 hover:bg-green-600/40 text-green-400 rounded text-xs" title="Unlock">🔓</button>
                               )}
-                              <button onClick={() => exportUserData(user.username)} className="px-2 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 rounded text-xs" title="Export">📥</button>
+                              <button onClick={() => exportUserData(user.username)} className="px-2 py-1 bg-purple-600/20 hover:bg-purple-600/40 text-purple-400 rounded text-xs" title="Export">📥</button>
                               <button onClick={() => deleteUser(user.username)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete" disabled={user.username === currentUser}>🗑️</button>
                             </div>
                           </td>
@@ -240,7 +240,7 @@ function main(R, a) {
                   </div>
                   <div className="flex gap-2">
                     <button onClick={openNewChallengeForm} className="px-3 py-1.5 bg-green-600 hover:bg-green-700 rounded text-sm font-medium">➕ Add New</button>
-                    <button onClick={exportChallenges} className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm">📥 Export</button>
+                    <button onClick={exportChallenges} className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-sm">📥 Export</button>
                     <label className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-sm cursor-pointer">
                       📤 Import
                       <input type="file" accept=".json" onChange={importChallenges} className="hidden" />
@@ -280,8 +280,8 @@ function main(R, a) {
                     </div>
 
                     {/* Warm-up Section */}
-                    <div className="mb-4 p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
-                      <h5 className="font-medium text-blue-400 mb-2">🔥 Warm-up Question</h5>
+                    <div className="mb-4 p-3 bg-purple-500/10 border border-purple-500/30 rounded-lg">
+                      <h5 className="font-medium text-purple-400 mb-2">🔥 Warm-up Question</h5>
                       <div className="mb-2">
                         <label className="block text-xs text-gray-400 mb-1">Type</label>
                         <select value={challengeForm.warmup.type} onChange={e => setChallengeForm({...challengeForm, warmup: {...challengeForm.warmup, type: e.target.value}})} className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm">
@@ -393,7 +393,7 @@ function main(R, a) {
                           <p className="text-xs text-gray-400 mt-1">{challenge.topic} • {challenge.core?.dataset}</p>
                         </div>
                         <div className="flex gap-1 ml-2">
-                          <button onClick={() => openEditChallengeForm(challenge)} className="px-2 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 rounded text-xs" title="Edit">✏️</button>
+                          <button onClick={() => openEditChallengeForm(challenge)} className="px-2 py-1 bg-purple-600/20 hover:bg-purple-600/40 text-purple-400 rounded text-xs" title="Edit">✏️</button>
                           <button onClick={() => duplicateChallenge(challenge)} className="px-2 py-1 bg-purple-600/20 hover:bg-purple-600/40 text-purple-400 rounded text-xs" title="Duplicate">📋</button>
                           {challenge.isCustom && (
                             <button onClick={() => deleteChallenge(challenge.id)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete">🗑️</button>
@@ -406,7 +406,7 @@ function main(R, a) {
                         <summary className="text-xs text-gray-500 cursor-pointer hover:text-gray-400">View details</summary>
                         <div className="mt-2 p-2 bg-gray-900/50 rounded text-xs space-y-2">
                           <div>
-                            <span className="text-blue-400">Warm-up:</span>
+                            <span className="text-purple-400">Warm-up:</span>
                             <span className="text-gray-300 ml-1">{challenge.warmup?.question}</span>
                           </div>
                           <div>
@@ -500,7 +500,7 @@ function main(R, a) {
                             document.body.appendChild(a); a.click(); document.body.removeChild(a);
                             URL.revokeObjectURL(url);
                           }}
-                          className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm"
+                          className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-sm"
                         >
                           📥 Export JSON
                         </button>
@@ -511,7 +511,7 @@ function main(R, a) {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                       {[
                         { label: 'Clicks',      value: referralsTotals.clicks.toLocaleString(),       color: 'text-gray-200' },
-                        { label: 'Signups',     value: referralsTotals.signups.toLocaleString(),      color: 'text-blue-400' },
+                        { label: 'Signups', value: referralsTotals.signups.toLocaleString(), color: 'text-purple-400' },
                         { label: 'Conversions', value: referralsTotals.conversions.toLocaleString(),  color: 'text-green-400' },
                         { label: 'Revenue',     value: '$' + ((referralsTotals.mrr_cents || 0) / 100).toFixed(2), color: 'text-yellow-400' },
                       ].map(t => (
@@ -559,7 +559,7 @@ function main(R, a) {
                                 </td>
                                 <td className="py-3 px-2 text-gray-400 text-xs">{row.channel || '—'}</td>
                                 <td className="py-3 px-2 text-right">{clicks.toLocaleString()}</td>
-                                <td className="py-3 px-2 text-right text-blue-400">{signups.toLocaleString()}</td>
+                                <td className="py-3 px-2 text-right text-purple-400">{signups.toLocaleString()}</td>
                                 <td className="py-3 px-2 text-right text-green-400 font-medium">{conversions.toLocaleString()}</td>
                                 <td className="py-3 px-2 text-right text-gray-400">{clickToConv}</td>
                                 <td className="py-3 px-2 text-right text-yellow-400 font-medium">${(mrr / 100).toFixed(2)}</td>
