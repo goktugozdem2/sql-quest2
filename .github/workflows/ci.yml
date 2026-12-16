@@ -73,6 +73,13 @@ jobs:
         if: steps.scope.outputs.docs_only != 'true'
         run: npm run build
 
+      # public/ is committed build output and the build is deterministic, so
+      # a rebuild must leave it as committed. Fails a PR that changes a build
+      # input without committing the rebuild (main lagged 12-13 → 12-16, #740).
+      - name: Build output is committed
+        if: steps.scope.outputs.docs_only != 'true'
+        run: bash scripts/ci/build-output-clean.sh
+
       - name: Validate build artifacts
         if: steps.scope.outputs.docs_only != 'true'
         run: npm run build:validate

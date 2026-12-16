@@ -42,11 +42,12 @@ describe('ci.yml: one job, every check, superseded runs cancel', () => {
     expect(wf.concurrency).toEqual({ group: 'ci-${{ github.ref }}', 'cancel-in-progress': true });
   });
 
-  it('keeps every check: lint, tests, build, validation, bundle budget, the Python A/B reader', () => {
+  it('keeps every check: lint, tests, build, committed build output, validation, bundle budget, the Python A/B reader', () => {
     for (const [name, run] of [
       ['Lint', 'npm run lint'],
       ['Test', 'npm test -- --run'],
       ['Build', 'npm run build'],
+      ['Build output is committed', 'bash scripts/ci/build-output-clean.sh'],
       ['Validate build artifacts', 'npm run build:validate'],
       ['Bundle size budget', 'npm run size'],
       ['Install gbstats', 'python -m pip install -r scripts/ab/requirements.txt'],
@@ -62,7 +63,7 @@ describe('ci.yml: one job, every check, superseded runs cancel', () => {
 
   it('a docs-only PR skips exactly lint, the build, its checks and Python — on one gate, nothing else', () => {
     const gated = steps.filter(s => s.if).map(s => s.name);
-    expect(gated).toEqual(['Lint', 'Build', 'Validate build artifacts', 'Bundle size budget', 'Setup Python', 'Install gbstats', 'Test the A/B reader']);
+    expect(gated).toEqual(['Lint', 'Build', 'Build output is committed', 'Validate build artifacts', 'Bundle size budget', 'Setup Python', 'Install gbstats', 'Test the A/B reader']);
     for (const s of steps.filter(x => x.if)) expect(s.if, s.name).toBe(GATE);
   });
 
