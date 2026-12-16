@@ -27,6 +27,32 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### design pass A: three colours, no blue, no gradients, 12px floor (2026-12-16)
+
+- **Claimed** 2026-12-16 · **Shipped** on merge (no flag: a class rewrite;
+  to revert, revert the commit) · **Read** harm at 2026-12-30 (14 d), the
+  guardrails only.
+- **Change** From a recorded design review (`docs/plans/design-review-2026-12-16.md`):
+  across the app, blue/cyan/sky/indigo/pink → purple, teal/emerald → green,
+  every Tailwind gradient → its first colour flat, every text under 12px →
+  12px, the 30-day path's week colours → purple. `DESIGN.md` now says purple
+  brand · yellow action · green success, red errors only, no gradients, a
+  12px floor, icons not emoji, yellow hover. SQL syntax colours unchanged.
+  `tests/design-rules.test.js` guards the mechanical half.
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`
+  (docs/agent/metrics.md). A look-and-feel pass is not expected to move a
+  money metric on its own; it must not cost one.
+- **Baseline** The 14 days before merge, same definitions, read at the
+  harm date.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification** (written before the data) `first_solve_10m` more than 3
+  points down with 30+ first-run people in the window means something the
+  rewrite touched (contrast, a hidden state that was told apart by colour)
+  hurt the first session: walk the first-run screens and revert what reads
+  worse. Under 30 people is `UNREADABLE`.
+- **Confound** Pass A2 (emoji → icons) and the home page changes of #727
+  land near it; read the windows, not one change.
+
 ### educator invites: Pro the moment an invited teacher signs up (2026-12-15)
 
 - **Claimed** 2026-12-15 · **Shipped** on merge, flag `educatorInvites`

@@ -429,7 +429,7 @@ const Shield = getIcon('Shield');
 // Takes a numeric array (any length), produces an area+line chart.
 // Named SkillSparkline to avoid collision with an older single-series
 // Sparkline already defined further down in this file.
-function SkillSparkline({ data, color = '#06b6d4', width = 180, height = 32, fillOpacity = 0.15 }) {
+function SkillSparkline({ data, color = '#C084FC', width = 180, height = 32, fillOpacity = 0.15 }) {
   if (!data || data.length === 0) return null;
   const max = Math.max(...data, 1);
   const range = max || 1;
@@ -4669,8 +4669,8 @@ function AchievementPopup({ achievement, onClose, bigTargets = false }) {
   
   return (
     <div data-layer="achievement" className={bigTargets
-      ? 'fixed top-3 right-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg z-50 flex items-center gap-2 text-sm'
-      : 'fixed top-3 right-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg animate-bounce z-50 flex items-center gap-2 text-sm'}>
+      ? 'fixed top-3 right-3 bg-yellow-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg z-50 flex items-center gap-2 text-sm'
+      : 'fixed top-3 right-3 bg-yellow-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg animate-bounce z-50 flex items-center gap-2 text-sm'}>
       {isEmoji ? (
         <span className="text-2xl">{achievement.icon}</span>
       ) : (
@@ -4783,7 +4783,7 @@ function renderChallengeText(text) {
       if (ci % 2 === 1) {
         return (
           <code key={key} className="px-1 py-0.5 rounded font-mono text-[0.9em]"
-                style={{ background: 'rgba(124,196,255,0.12)', color: '#7CC4FF' }}>
+                style={{ background: 'rgba(192,132,252,0.12)', color: '#C084FC' }}>
             {part}
           </code>
         );
@@ -5076,7 +5076,7 @@ function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, 
               />
               <span className="min-w-0">
                 <span className="block text-xs" style={{ color: '#F2F0EA' }}>{i18n_t('feedback', 'quoteConsent')}</span>
-                <span className="block text-[11px] mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('feedback', 'quoteConsentHelp')}</span>
+                <span className="block text-xs mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('feedback', 'quoteConsentHelp')}</span>
               </span>
             </label>
             {quoteConsent && (
@@ -5171,7 +5171,7 @@ function ReviewAskCard({ solves, platform, onShown, onReview, onPrivateNote, onC
       </p>
       {/* Said plainly, because it is the thing that makes the ask fair: the
           review is not visible to us as theirs, and refusing costs nothing. */}
-      <p className="text-[11px] mt-1.5" style={{ color: '#8A8E99' }}>
+      <p className="text-xs mt-1.5" style={{ color: '#8A8E99' }}>
         {i18n_t('review', 'privacy')}
       </p>
       <div className="flex flex-wrap items-center gap-2 mt-3">
@@ -5309,7 +5309,7 @@ function InterviewPrepCard({
       {/* ── the two inputs ── */}
       <div className="flex flex-wrap items-end gap-3 mt-4">
         <label className="flex flex-col gap-1">
-          <span className="text-[11px]" style={{ color: '#8A8E99' }}>
+          <span className="text-xs" style={{ color: '#8A8E99' }}>
             {i18n_t('interviewPrep', 'targetLabel')}
           </span>
           <select
@@ -5333,7 +5333,7 @@ function InterviewPrepCard({
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px]" style={{ color: '#8A8E99' }}>
+          <span className="text-xs" style={{ color: '#8A8E99' }}>
             {i18n_t('interviewPrep', 'dateLabel')}
           </span>
           <input
@@ -5362,7 +5362,7 @@ function InterviewPrepCard({
       {/* Why the picker is one item long. Stated on the surface rather than in
           a comment, because a user looking for their own employer deserves the
           reason rather than an empty list. */}
-      <p className="text-[11px] mt-2" style={{ color: '#8A8E99' }}>
+      <p className="text-xs mt-2" style={{ color: '#8A8E99' }}>
         {i18n_t('interviewPrep', 'onlyTargets', { n: minTagged })}
       </p>
 
@@ -5372,7 +5372,7 @@ function InterviewPrepCard({
           {isTagged ? (
             // A tagged target: the plan and the note, no score. The note is
             // the same sentence interview-prep.js taggedTargetNote() carries.
-            <p data-testid="interview-prep-tagged-note" className="text-[11px]" style={{ color: '#8A8E99' }}>
+            <p data-testid="interview-prep-tagged-note" className="text-xs" style={{ color: '#8A8E99' }}>
               {i18n_t('interviewPrep', 'taggedNote', { company, n: target.challengeCount })}
             </p>
           ) : readiness ? (
@@ -5390,10 +5390,10 @@ function InterviewPrepCard({
                 </span>
                 <span className="text-xs" style={{ color: '#8A8E99' }}>/ 100</span>
               </div>
-              <p className="text-[11px] mt-1.5" style={{ color: '#8A8E99' }}>
+              <p className="text-xs mt-1.5" style={{ color: '#8A8E99' }}>
                 {i18n_t('interviewPrep', 'whatItIs', { company, n: readiness.parts.coverage.total })}
               </p>
-              <p className="text-[11px] mt-1" style={{ color: '#8A8E99' }}>
+              <p className="text-xs mt-1" style={{ color: '#8A8E99' }}>
                 {formatLine || i18n_t('interviewPrep', 'notAffiliated', { company })}
               </p>
               <div className="mt-3">
@@ -5466,7 +5466,7 @@ function InterviewPrepCard({
                     <span className="text-xs" style={{ color: '#F2F0EA' }}>
                       {item.title || itemLabel(item)}
                     </span>
-                    <span className="text-[11px] flex-shrink-0" style={{ color: '#8A8E99' }}>
+                    <span className="text-xs flex-shrink-0" style={{ color: '#8A8E99' }}>
                       {item.title ? itemLabel(item) : ''} {item.difficulty || ''} ›
                     </span>
                   </button>
@@ -5475,7 +5475,7 @@ function InterviewPrepCard({
 
               {plan.days.length > 1 && (
                 <div className="mt-3">
-                  <p className="text-[11px]" style={{ color: '#8A8E99' }}>
+                  <p className="text-xs" style={{ color: '#8A8E99' }}>
                     {i18n_t('interviewPrep', 'planRest')}
                   </p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -5483,7 +5483,7 @@ function InterviewPrepCard({
                       <span
                         key={d.date}
                         title={d.date}
-                        className="px-2 py-1 rounded text-[11px] tabular-nums"
+                        className="px-2 py-1 rounded text-xs tabular-nums"
                         style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#8A8E99' }}
                       >
                         {i18n_t('interviewPrep', 'planDay', { n: d.dayIndex + 1 })} · {d.items.length}
@@ -5534,7 +5534,7 @@ function InterviewStatusStrip({ model, onCell }) {
       style={{ background: '#16181F' }}
       title={label}
     >
-      <span className="text-[10px] uppercase tracking-wide flex-shrink-0" style={muted}>{label}</span>
+      <span className="text-xs uppercase tracking-wide flex-shrink-0" style={muted}>{label}</span>
       <span className="text-xs truncate" style={text}>{children}</span>
     </button>
   );
@@ -5633,7 +5633,7 @@ function RadarPopToast({ pop, onClose, onShare, bigTargets = false }) {
         <div className="min-w-0">
           <p className="text-sm font-bold text-[#F2F0EA] truncate">{archetype.name}</p>
           {deltaText && (
-            <p className="text-[11px] text-yellow-300 font-bold">{deltaText}</p>
+            <p className="text-xs text-yellow-300 font-bold">{deltaText}</p>
           )}
         </div>
       </div>
@@ -5677,10 +5677,10 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
   const weak = vals.filter(v => v > 0 && v < 40).length;
   const notStarted = vals.filter(v => v === 0).length;
   
-  const tier = overall >= 80 ? { name: 'Master', color: '#a855f7', bg: 'from-purple-500/20 to-pink-500/20' } :
-               overall >= 60 ? { name: 'Advanced', color: '#22c55e', bg: 'from-green-500/20 to-emerald-500/20' } :
-               overall >= 40 ? { name: 'Intermediate', color: '#eab308', bg: 'from-yellow-500/20 to-orange-500/20' } :
-                               { name: 'Beginner', color: '#ef4444', bg: 'from-red-500/20 to-orange-500/20' };
+  const tier = overall >= 80 ? { name: 'Master', color: '#a855f7', bg: 'bg-purple-500/20' } :
+               overall >= 60 ? { name: 'Advanced', color: '#22c55e', bg: 'bg-green-500/20' } :
+               overall >= 40 ? { name: 'Intermediate', color: '#eab308', bg: 'bg-yellow-500/20' } :
+                               { name: 'Beginner', color: '#ef4444', bg: 'bg-red-500/20' };
   
   // Sort by value for the bar list (weakest first to highlight areas to work on)
   const sorted = [...topics].sort((a, b) => (skillLevels[a] || 0) - (skillLevels[b] || 0));
@@ -5697,10 +5697,10 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
           because users should see "I'm The Window Wizard" first, then the
           numbers that back it up. */}
       {derivedArchetype && overall > 0 && (
-        <div className="mb-4 p-4 rounded-xl bg-gradient-to-r from-purple-600/20 via-pink-500/15 to-purple-600/20 border border-yellow-400/30 flex items-center gap-4 flex-wrap">
+        <div className="mb-4 p-4 rounded-xl bg-purple-600/20 border border-yellow-400/30 flex items-center gap-4 flex-wrap">
           <span className="text-4xl flex-shrink-0">{derivedArchetype.emoji}</span>
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] text-yellow-300 font-bold uppercase tracking-widest">{i18n_t('profile', 'yourArchetype')}</p>
+            <p className="text-xs text-yellow-300 font-bold uppercase tracking-widest">{i18n_t('profile', 'yourArchetype')}</p>
             <p className="text-xl font-black text-[#F2F0EA] truncate">
               {derivedArchetype.id ? i18n_t('archetypes', `${derivedArchetype.id}_name`) : derivedArchetype.name}
             </p>
@@ -5756,7 +5756,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
       )}
 
       {/* Header: Overall Ring + Tier + Stats */}
-      <div className={`flex items-center gap-5 mb-5 p-4 rounded-xl bg-gradient-to-r ${tier.bg} border border-white/5`}>
+      <div className={`flex items-center gap-5 mb-5 p-4 rounded-xl ${tier.bg} border border-white/5`}>
         <div className="relative w-[76px] h-[76px] flex-shrink-0">
           <svg viewBox="0 0 80 80" className="w-[76px] h-[76px]">
             <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="7" />
@@ -5767,7 +5767,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-2xl font-black leading-none" style={{ color: tier.color }}>{overall}</span>
-            <span className="text-[9px] text-gray-500 font-medium">/ 100</span>
+            <span className="text-xs text-gray-500 font-medium">/ 100</span>
           </div>
         </div>
         <div className="flex-1 min-w-0">
@@ -5789,19 +5789,19 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
           <div className="grid grid-cols-4 gap-2">
             <div className="text-center px-2 py-1 rounded-lg bg-black/20">
               <p className="text-base font-bold text-green-400">{strong}</p>
-              <p className="text-[9px] text-gray-500 leading-tight">{i18n_t('profile', 'countStrong')}</p>
+              <p className="text-xs text-gray-500 leading-tight">{i18n_t('profile', 'countStrong')}</p>
             </div>
             <div className="text-center px-2 py-1 rounded-lg bg-black/20">
               <p className="text-base font-bold text-yellow-400">{moderate}</p>
-              <p className="text-[9px] text-gray-500 leading-tight">{i18n_t('profile', 'countModerate')}</p>
+              <p className="text-xs text-gray-500 leading-tight">{i18n_t('profile', 'countModerate')}</p>
             </div>
             <div className="text-center px-2 py-1 rounded-lg bg-black/20">
               <p className="text-base font-bold text-red-400">{weak}</p>
-              <p className="text-[9px] text-gray-500 leading-tight">{i18n_t('profile', 'countWeak')}</p>
+              <p className="text-xs text-gray-500 leading-tight">{i18n_t('profile', 'countWeak')}</p>
             </div>
             <div className="text-center px-2 py-1 rounded-lg bg-black/20">
               <p className="text-base font-bold text-gray-500">{notStarted}</p>
-              <p className="text-[9px] text-gray-500 leading-tight">{i18n_t('profile', 'countNew')}</p>
+              <p className="text-xs text-gray-500 leading-tight">{i18n_t('profile', 'countNew')}</p>
             </div>
           </div>
         </div>
@@ -5833,7 +5833,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold text-gray-200 truncate">{topic}</span>
-                      <span className={`text-[10px] font-bold ${getTx(v)}`}>{v > 0 ? `${v}%` : i18n_t('practice', 'newScoreTag')}</span>
+                      <span className={`text-xs font-bold ${getTx(v)}`}>{v > 0 ? `${v}%` : i18n_t('practice', 'newScoreTag')}</span>
                     </div>
                     <div className="h-1 bg-gray-800 rounded-full overflow-hidden mt-0.5">
                       <div className={`h-full rounded-full ${getBg(v)} transition-all duration-700`} style={{ width: `${Math.max(v, 2)}%` }} />
@@ -5844,7 +5844,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
                       {onDrill && (
                         <button
                           onClick={() => onDrill(topic)}
-                          className="text-[10px] px-2 py-1 bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-300 rounded-md transition-all font-bold border border-yellow-500/40"
+                          className="text-xs px-2 py-1 bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-300 rounded-md transition-all font-bold border border-yellow-500/40"
                           title={i18n_t('practice', 'fix5Tooltip', { topic })}
                         >
                           {i18n_t('practice', 'fix5')}
@@ -5853,7 +5853,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
                       {onPractice && (
                         <button
                           onClick={() => onPractice(topic)}
-                          className="opacity-0 group-hover:opacity-100 text-[10px] px-2 py-1 bg-purple-500/30 hover:bg-purple-500/50 text-purple-300 rounded-md transition-all font-medium"
+                          className="opacity-0 group-hover:opacity-100 text-xs px-2 py-1 bg-purple-500/30 hover:bg-purple-500/50 text-purple-300 rounded-md transition-all font-medium"
                           title={i18n_t('practice', 'studyWithTutor')}
                         >
                           🤖
@@ -5872,7 +5872,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
       {onPractice && (skillLevels[weakest] || 0) < 70 && (
         <button
           onClick={() => onPractice(weakest)}
-          className="mt-4 w-full p-3 rounded-xl border border-purple-500/30 bg-gradient-to-r from-purple-500/10 to-pink-500/10 hover:from-purple-500/20 hover:to-pink-500/20 transition-all flex items-center gap-3 group"
+          className="mt-4 w-full p-3 rounded-xl border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 transition-all flex items-center gap-3 group"
         >
           <div className="w-9 h-9 rounded-lg bg-purple-500/20 flex items-center justify-center text-lg flex-shrink-0">
             {meta[weakest].icon}
@@ -14151,7 +14151,7 @@ CRITICAL RULES:
                   <span className="truncate" style={{ color: done ? '#8A8E99' : '#F2F0EA', textDecoration: done ? 'line-through' : 'none' }}>{title}</span>
                   {c && <span className="shrink-0" style={{ color: '#8A8E99' }}>{c.difficulty}</span>}
                   {pathStepProOnly(st) && (
-                    <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold" data-testid="path-step-pro" style={{ border: '1px solid #2A2E38', color: '#8A8E99' }}>
+                    <span className="shrink-0 rounded px-1.5 py-0.5 text-xs font-bold" data-testid="path-step-pro" style={{ border: '1px solid #2A2E38', color: '#8A8E99' }}>
                       {i18n_t('tournamentPath', 'pro')}
                     </span>
                   )}
@@ -15568,10 +15568,10 @@ CRITICAL RULES:
     <div data-foundation-dataset-picker="true" className={`rounded-xl border border-gray-700 bg-gray-950/45 ${compact ? 'p-3' : 'p-4'}`}>
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Dataset</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Dataset</p>
           <p className="text-xs text-gray-400">Default is HR. Switch if another domain feels closer.</p>
         </div>
-        <span className="rounded-full border border-green-500/30 bg-green-500/10 px-2 py-1 text-[11px] font-bold text-green-200">
+        <span className="rounded-full border border-green-500/30 bg-green-500/10 px-2 py-1 text-xs font-bold text-green-200">
           {foundationDatasetId === 'hr' ? 'HR default' : 'Custom'}
         </span>
       </div>
@@ -15587,12 +15587,12 @@ CRITICAL RULES:
               onClick={() => selectFoundationDataset(option.sectorId)}
               className={`rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-all ${
                 selected
-                  ? 'border-cyan-400 bg-cyan-500/20 text-[#F2F0EA] shadow-lg shadow-cyan-500/10'
-                  : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-cyan-500/50 hover:bg-cyan-500/10'
+                  ? 'border-purple-400 bg-purple-500/20 text-[#F2F0EA] shadow-lg shadow-purple-500/10'
+                  : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-500/50 hover:bg-purple-500/10'
               }`}
             >
               <span className="block truncate">{option.emoji} {option.shortName}</span>
-              <span className="mt-1 block truncate font-mono text-[10px] text-gray-400">{option.tableName}</span>
+              <span className="mt-1 block truncate font-mono text-xs text-gray-400">{option.tableName}</span>
             </button>
           );
         })}
@@ -16275,10 +16275,10 @@ CRITICAL RULES:
       ? `${activeStage.completedSteps}/${Math.max(1, totalStageSteps)} steps`
       : 'All done';
     return (
-      <div data-roadmap-target="sql-roadmap" className="bg-gradient-to-br from-cyan-500/10 via-gray-900/80 to-purple-500/10 rounded-xl border border-cyan-500/30 p-5 mb-4">
+      <div data-roadmap-target="sql-roadmap" className="bg-purple-500/10 rounded-xl border border-purple-500/30 p-5 mb-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Your SQL Learning Path</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Your SQL Learning Path</p>
             <h2 className="mt-1 text-xl font-bold text-[#F2F0EA]">Learn one concept, prove it with one real query</h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-300">
               The learning path starts from your placement result and advances through lessons, guided exercises, and real challenges.
@@ -16287,10 +16287,10 @@ CRITICAL RULES:
           <div className="shrink-0 rounded-lg border border-gray-700 bg-black/30 p-3 lg:w-64">
             <div className="mb-2 flex items-center justify-between text-xs">
               <span className="font-semibold text-gray-400">Path progress</span>
-              <span className="font-bold text-cyan-300">{roadmap.progressPct}%</span>
+              <span className="font-bold text-purple-300">{roadmap.progressPct}%</span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-gray-800">
-              <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 transition-all" style={{ width: `${roadmap.progressPct}%` }} />
+              <div className="h-full rounded-full bg-purple-500 transition-all" style={{ width: `${roadmap.progressPct}%` }} />
             </div>
             {activeStage && (
               <p className="mt-2 text-xs text-gray-400">
@@ -16301,10 +16301,10 @@ CRITICAL RULES:
         </div>
 
         {activeStage && (
-          <div className="mt-4 rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-4">
+          <div className="mt-4 rounded-xl border border-purple-500/25 bg-purple-500/10 p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">{roadmap.pathFinished ? 'Learning path complete' : 'Current step'}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-purple-300">{roadmap.pathFinished ? 'Learning path complete' : 'Current step'}</p>
                 <p className="mt-1 font-bold text-[#F2F0EA]">{roadmap.pathFinished ? 'You covered the full path' : activeStage.title}</p>
                 <p className="mt-1 text-xs leading-relaxed text-gray-300">
                   {roadmap.pathFinished ? 'Keep practicing with interviews, drills, and advanced challenges to stay sharp.' : activeStage.summary}
@@ -16313,7 +16313,7 @@ CRITICAL RULES:
               {!roadmap.pathFinished && (
                 <button
                   onClick={() => startSqlRoadmapStage(activeStage)}
-                  className="flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-purple-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:from-cyan-500 hover:to-purple-500"
+                  className="flex items-center justify-center gap-1.5 rounded-lg bg-purple-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-purple-500 "
                 >
                   Start next step <ChevronRight size={16} />
                 </button>
@@ -16339,7 +16339,7 @@ CRITICAL RULES:
                     : stage.skippedByPlacement
                     ? 'border-gray-700 bg-black/20 opacity-75'
                     : isCurrent
-                    ? 'border-cyan-400/70 bg-cyan-500/15'
+                    ? 'border-purple-400/70 bg-purple-500/15'
                     : locked
                     ? 'border-gray-800 bg-gray-950/50 opacity-70'
                     : 'border-gray-700 bg-black/25'
@@ -16347,16 +16347,16 @@ CRITICAL RULES:
               >
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">{stage.level}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-gray-500">{stage.level}</p>
                     <p className="mt-1 font-bold text-[#F2F0EA]">{title}</p>
                   </div>
-                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold ${
+                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-bold ${
                     stage.complete
                       ? 'border-green-400/50 bg-green-500/20 text-green-200'
                       : stage.skippedByPlacement
                       ? 'border-gray-600 bg-gray-800 text-gray-300'
                       : isCurrent
-                      ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-100'
+                      ? 'border-purple-400/60 bg-purple-500/20 text-purple-100'
                       : 'border-gray-700 bg-gray-900 text-gray-400'
                   }`}>
                     {stage.complete ? 'Done' : stage.skippedByPlacement ? 'Placed above' : isCurrent ? 'Now' : locked ? 'Locked' : 'Open'}
@@ -16365,21 +16365,21 @@ CRITICAL RULES:
                 <p className="min-h-[48px] text-xs leading-relaxed text-gray-300">{stage.summary}</p>
                 <div className="mt-3 flex items-center justify-between text-xs">
                   <span className="text-gray-500">Progress</span>
-                  <span className="font-semibold text-cyan-300">{stage.completedSteps}/{Math.max(1, stage.totalSteps)}</span>
+                  <span className="font-semibold text-purple-300">{stage.completedSteps}/{Math.max(1, stage.totalSteps)}</span>
                 </div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-800">
                   <div
-                    className={`h-full rounded-full transition-all ${stage.complete ? 'bg-green-400' : 'bg-cyan-400'}`}
+                    className={`h-full rounded-full transition-all ${stage.complete ? 'bg-green-400' : 'bg-purple-400'}`}
                     style={{ width: `${Math.round((stage.completedSteps / Math.max(1, stage.totalSteps)) * 100)}%` }}
                   />
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1">
                   {stage.outcomes.slice(0, 3).map(outcome => (
-                    <span key={outcome} className="rounded bg-gray-800 px-2 py-1 text-[11px] text-gray-300">{outcome}</span>
+                    <span key={outcome} className="rounded bg-gray-800 px-2 py-1 text-xs text-gray-300">{outcome}</span>
                   ))}
                 </div>
                 {challengeTitle && (
-                  <p className="mt-3 truncate text-[11px] text-gray-500" title={challengeTitle}>
+                  <p className="mt-3 truncate text-xs text-gray-500" title={challengeTitle}>
                     Challenge: {challengeTitle}
                   </p>
                 )}
@@ -16394,7 +16394,7 @@ CRITICAL RULES:
                 {!locked && !stage.complete && (
                   <button
                     onClick={() => startSqlRoadmapStage(stage)}
-                    className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-xs font-bold text-cyan-200 transition-all hover:border-cyan-400 hover:bg-cyan-500/20"
+                    className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg border border-purple-500/30 bg-purple-500/10 px-3 py-2 text-xs font-bold text-purple-200 transition-all hover:border-purple-400 hover:bg-purple-500/20"
                   >
                     Continue <ChevronRight size={14} />
                   </button>
@@ -16410,7 +16410,7 @@ CRITICAL RULES:
   const foundationFeedbackClass = (status) => {
     if (status === 'correct') return 'border-green-500/40 bg-green-500/10 text-green-200';
     if (status === 'incorrect') return 'border-orange-500/40 bg-orange-500/10 text-orange-200';
-    return 'border-cyan-500/30 bg-cyan-500/10 text-cyan-200';
+    return 'border-purple-500/30 bg-purple-500/10 text-purple-200';
   };
 
   const buildFoundationFeedback = (status, message, details = {}) => ({
@@ -16450,7 +16450,7 @@ CRITICAL RULES:
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
           onClick={() => showFoundationHint(lesson.id, exercise)}
-          className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-xs font-bold text-cyan-100 transition-all hover:border-cyan-300 hover:bg-cyan-500/20"
+          className="rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2 text-xs font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/20"
         >
           {hasMoreHints ? `Next hint (${hintCount + 1}/${hints.length})` : hintShown ? 'Show hint again' : 'Take hint'}
         </button>
@@ -16474,7 +16474,7 @@ CRITICAL RULES:
       <div>
         {exercise.consoleQuery && (
           <div className="mb-4 rounded-lg border border-gray-700 bg-black/30 p-3">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">Console preview</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">Console preview</p>
             <pre className="overflow-x-auto rounded bg-gray-950/80 p-3 text-xs leading-relaxed text-green-100"><code>{exercise.consoleQuery}</code></pre>
           </div>
         )}
@@ -16494,7 +16494,7 @@ CRITICAL RULES:
                     ? 'border-green-400 bg-green-500/15 text-green-100'
                     : isSelected
                     ? 'border-orange-400 bg-orange-500/15 text-orange-100'
-                    : 'border-gray-700 bg-gray-900/70 text-gray-200 hover:border-cyan-400/70 hover:bg-gray-800'
+                    : 'border-gray-700 bg-gray-900/70 text-gray-200 hover:border-purple-400/70 hover:bg-gray-800'
                 }`}
               >
                 <span className="block text-sm font-bold">{option.label}</span>
@@ -16518,7 +16518,7 @@ CRITICAL RULES:
       <div>
         {exercise.consoleQuery && (
           <div className="mb-4 rounded-lg border border-gray-700 bg-black/30 p-3">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">Console preview</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">Console preview</p>
             <pre className="overflow-x-auto rounded bg-gray-950/80 p-3 text-xs leading-relaxed text-green-100"><code>{exercise.consoleQuery}</code></pre>
           </div>
         )}
@@ -16531,9 +16531,9 @@ CRITICAL RULES:
             return (
               <div key={item.id} className="rounded-lg border border-gray-700 bg-gray-900/70 p-3">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <code className="rounded border border-cyan-500/25 bg-cyan-500/10 px-2 py-1 text-sm font-bold text-cyan-100">{item.label}</code>
+                  <code className="rounded border border-purple-500/25 bg-purple-500/10 px-2 py-1 text-sm font-bold text-purple-100">{item.label}</code>
                   {selectedCategory && (
-                    <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${
+                    <span className={`rounded-full border px-2 py-0.5 text-xs font-bold ${
                       isCorrect
                         ? 'border-green-400/50 bg-green-500/15 text-green-100'
                         : 'border-orange-400/50 bg-orange-500/15 text-orange-100'
@@ -16555,8 +16555,8 @@ CRITICAL RULES:
                         onClick={() => answerFoundationClassifyItem(lesson.id, exercise, item.id, category.id)}
                         className={`rounded-lg border px-3 py-2 text-xs font-bold transition-all ${
                           selected
-                            ? 'border-cyan-300 bg-cyan-500/20 text-cyan-100'
-                            : 'border-gray-700 bg-gray-950 text-gray-300 hover:border-cyan-400/70 hover:bg-gray-800'
+                            ? 'border-purple-300 bg-purple-500/20 text-purple-100'
+                            : 'border-gray-700 bg-gray-950 text-gray-300 hover:border-purple-400/70 hover:bg-gray-800'
                         }`}
                       >
                         {category.label}
@@ -16572,7 +16572,7 @@ CRITICAL RULES:
           <button
             onClick={() => checkFoundationClassify(lesson.id, exercise)}
             disabled={!allAnswered}
-            className="rounded-lg bg-gradient-to-r from-green-600 to-cyan-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:from-green-500 hover:to-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Check matches
           </button>
@@ -16593,7 +16593,7 @@ CRITICAL RULES:
         <p className="text-sm font-semibold leading-relaxed text-[#F2F0EA]">{exercise.prompt}</p>
         <div className="mt-4 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="rounded-lg border border-gray-700 bg-gray-950/60 p-3">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">Blocks</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">Blocks</p>
             <div className="flex flex-wrap gap-2">
               {remainingBlocks.map(block => (
                 <button
@@ -16603,7 +16603,7 @@ CRITICAL RULES:
                   aria-label={`Add SQL block ${block.label}`}
                   onDragStart={(event) => event.dataTransfer.setData('text/plain', block.id)}
                   onClick={() => addFoundationOrderBlock(lesson.id, exercise, block.id)}
-                  className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 font-mono text-xs font-bold text-cyan-100 transition-all hover:border-cyan-300 hover:bg-cyan-500/20"
+                  className="rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2 font-mono text-xs font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/20"
                 >
                   {block.label}
                 </button>
@@ -16621,7 +16621,7 @@ CRITICAL RULES:
             }}
             className="min-h-[128px] rounded-lg border border-dashed border-green-500/40 bg-green-500/10 p-3"
           >
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-green-300">Answer area</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-green-300">Answer area</p>
             {answerIds.length === 0 ? (
               <div className="flex h-16 items-center justify-center rounded-lg border border-gray-700 bg-black/20 text-center text-xs text-gray-400">
                 Drop blocks here, or tap blocks on the left.
@@ -16637,7 +16637,7 @@ CRITICAL RULES:
                     title="Click to remove this block"
                   >
                     <span>{index + 1}. {blockById[blockId]?.label || blockId}</span>
-                    <span className="text-[11px] font-sans text-gray-500">remove</span>
+                    <span className="text-xs font-sans text-gray-500">remove</span>
                   </button>
                 ))}
               </div>
@@ -16648,7 +16648,7 @@ CRITICAL RULES:
           <button
             onClick={() => checkFoundationOrder(lesson.id, exercise)}
             disabled={answerIds.length !== exercise.correctOrder.length}
-            className="rounded-lg bg-gradient-to-r from-green-600 to-cyan-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:from-green-500 hover:to-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Check order
           </button>
@@ -16676,7 +16676,7 @@ CRITICAL RULES:
         <div className={isCapstone ? 'grid gap-4' : 'grid gap-4 lg:grid-cols-[1fr_260px]'}>
           <div>
             {runtime.stepCount > 1 && (
-              <div className="mb-3 inline-flex rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-200">
+              <div className="mb-3 inline-flex rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-200">
                 {runtime.label}
               </div>
             )}
@@ -16685,7 +16685,7 @@ CRITICAL RULES:
               data-foundation-practice-query={exercise.id}
               value={queryText}
               onChange={(event) => updateFoundationPracticeQuery(lesson.id, exercise.id, event.target.value)}
-              className={`${isCapstone ? 'h-44 border-green-500/40 bg-black/45 focus:border-green-300' : 'h-36 border-gray-700 bg-gray-950 focus:border-cyan-400'} mt-3 w-full resize-none rounded-lg border-2 p-3 font-mono text-sm leading-relaxed text-green-100 outline-none transition-colors`}
+              className={`${isCapstone ? 'h-44 border-green-500/40 bg-black/45 focus:border-green-300' : 'h-36 border-gray-700 bg-gray-950 focus:border-purple-400'} mt-3 w-full resize-none rounded-lg border-2 p-3 font-mono text-sm leading-relaxed text-green-100 outline-none transition-colors`}
               spellCheck={false}
               placeholder={isCapstone ? 'SELECT *\nFROM passengers\nLIMIT 10' : undefined}
             />
@@ -16693,14 +16693,14 @@ CRITICAL RULES:
               {!isCapstone && (
                 <button
                   onClick={() => runFoundationPracticeQuery(lesson.id, exercise, false)}
-                  className="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-sm font-semibold text-gray-200 transition-all hover:border-cyan-400 hover:bg-gray-700"
+                  className="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-sm font-semibold text-gray-200 transition-all hover:border-purple-400 hover:bg-gray-700"
                 >
                   Run query
                 </button>
               )}
               <button
                 onClick={() => runFoundationPracticeQuery(lesson.id, exercise, true)}
-                className="rounded-lg bg-gradient-to-r from-green-600 to-cyan-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:from-green-500 hover:to-cyan-500"
+                className="rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500 "
               >
                 {isCapstone ? 'Submit capstone' : 'Check query'}
               </button>
@@ -16715,8 +16715,8 @@ CRITICAL RULES:
             </div>
             {renderFoundationAssistControls(lesson, exercise, state)}
           </div>
-          <div className={`${isCapstone ? 'border-green-500/25 bg-green-500/10' : 'border-cyan-500/25 bg-cyan-500/10'} rounded-lg border p-3`}>
-            <p className={`mb-2 text-[11px] font-bold uppercase tracking-wider ${isCapstone ? 'text-green-300' : 'text-cyan-300'}`}>
+          <div className={`${isCapstone ? 'border-green-500/25 bg-green-500/10' : 'border-purple-500/25 bg-purple-500/10'} rounded-lg border p-3`}>
+            <p className={`mb-2 text-xs font-bold uppercase tracking-wider ${isCapstone ? 'text-green-300' : 'text-purple-300'}`}>
               {isCapstone ? 'Capstone checklist' : 'Goal'}
             </p>
             <div className={isCapstone ? 'grid gap-2 sm:grid-cols-2 lg:grid-cols-4' : 'space-y-2'}>
@@ -16724,7 +16724,7 @@ CRITICAL RULES:
                 const check = getFoundationChecklistState(item, queryText, result, runtime);
                 return (
                   <div key={check.label} className={`flex gap-2 text-xs ${check.passed ? 'text-green-100' : 'text-gray-300'}`}>
-                    <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] ${
+                    <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-xs ${
                       check.passed
                         ? 'border-green-400 bg-green-500/20 text-green-200'
                         : 'border-gray-600 bg-gray-900 text-gray-500'
@@ -16750,8 +16750,8 @@ CRITICAL RULES:
               <ResultsTable columns={result.columns} rows={result.rows} error={result.error} />
             </div>
             {result.expected && (
-              <div className="rounded-lg border border-blue-500/25 bg-blue-500/10 p-3">
-                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-blue-300">Target output</p>
+              <div className="rounded-lg border border-purple-500/25 bg-purple-500/10 p-3">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-purple-300">Target output</p>
                 <ResultsTable columns={result.expected.columns} rows={result.expected.rows} error={result.expected.error} />
               </div>
             )}
@@ -16797,11 +16797,11 @@ CRITICAL RULES:
     return (
       <div
         data-foundation-practice="true"
-        className={`${focused ? 'mt-4 rounded-xl border border-cyan-500/25 bg-gray-950/70 p-4' : 'mt-5 rounded-xl border border-purple-500/30 bg-purple-500/10 p-4'}`}
+        className={`${focused ? 'mt-4 rounded-xl border border-purple-500/25 bg-gray-950/70 p-4' : 'mt-5 rounded-xl border border-purple-500/30 bg-purple-500/10 p-4'}`}
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className={`text-xs font-bold uppercase tracking-wider ${focused ? 'text-cyan-300' : 'text-purple-300'}`}>
+            <p className={`text-xs font-bold uppercase tracking-wider ${focused ? 'text-purple-300' : 'text-purple-300'}`}>
               Hands-on exercises
             </p>
             <h3 className="mt-1 text-lg font-bold text-[#F2F0EA]">
@@ -16823,7 +16823,7 @@ CRITICAL RULES:
               <span className="font-bold text-[#F2F0EA]">{completedCount}/{exercises.length}</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-gray-800">
-              <div className="h-full rounded-full bg-[#7CC4FF]" style={{ width: `${progressPct}%` }} />
+              <div className="h-full rounded-full bg-[#C084FC]" style={{ width: `${progressPct}%` }} />
             </div>
           </div>
         </div>
@@ -16851,7 +16851,7 @@ CRITICAL RULES:
                       isDone
                         ? 'bg-green-400'
                       : isCurrent
-                        ? 'bg-cyan-300'
+                        ? 'bg-purple-300'
                         : canSelectStep
                         ? 'bg-gray-800 hover:bg-gray-700'
                         : 'cursor-not-allowed bg-gray-900 opacity-60'
@@ -16875,9 +16875,9 @@ CRITICAL RULES:
         <div className="mt-4 rounded-xl border border-gray-700 bg-gray-950/70 p-4">
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">{currentExercise.eyebrow}</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-gray-500">{currentExercise.eyebrow}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
-                <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">{currentExercise.topicId}</span>
+                <span className="rounded border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-xs font-bold text-purple-200">{currentExercise.topicId}</span>
                 <h4 className="text-base font-bold text-[#F2F0EA]">{currentExercise.title}</h4>
               </div>
             </div>
@@ -16891,10 +16891,10 @@ CRITICAL RULES:
           {hasStepBrief && (
             <div
               data-foundation-step-brief="true"
-              className="mb-4 rounded-lg border border-cyan-500/25 bg-cyan-500/10 p-3"
+              className="mb-4 rounded-lg border border-purple-500/25 bg-purple-500/10 p-3"
             >
               {currentRuntime.realWorldPrompt && (
-                <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Real data task</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Real data task</p>
               )}
               {currentRuntime.realWorldPrompt && (
                 <p className="mt-1 text-sm font-semibold leading-relaxed text-[#F2F0EA]">{currentRuntime.realWorldPrompt}</p>
@@ -16922,7 +16922,7 @@ CRITICAL RULES:
             </div>
             {showExerciseWorkspace && (
               <aside className="rounded-lg border border-gray-700 bg-black/25 p-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Exercise workspace</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-500">Exercise workspace</p>
                 <div className="mt-3 space-y-3 text-xs leading-relaxed text-gray-300">
                   <div>
                     <p className="font-bold text-[#F2F0EA]">Current goal</p>
@@ -16931,7 +16931,7 @@ CRITICAL RULES:
                   {workspaceQuery && (
                     <div>
                       <p className="font-bold text-[#F2F0EA]">Reference query</p>
-                      <pre className="mt-1 overflow-x-auto rounded bg-gray-950/80 p-3 font-mono text-[11px] leading-relaxed text-green-100"><code>{workspaceQuery}</code></pre>
+                      <pre className="mt-1 overflow-x-auto rounded bg-gray-950/80 p-3 font-mono text-xs leading-relaxed text-green-100"><code>{workspaceQuery}</code></pre>
                     </div>
                   )}
                   {currentRuntime.workspaceNote && (
@@ -16954,7 +16954,7 @@ CRITICAL RULES:
 
           {currentComplete && currentRuntime.takeaway && (
             <div data-foundation-takeaway="true" className="mt-4 rounded-lg border border-green-500/25 bg-green-500/10 p-3">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-green-300">Takeaway</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-green-300">Takeaway</p>
               <p className="mt-1 text-sm leading-relaxed text-green-50">{currentRuntime.takeaway}</p>
             </div>
           )}
@@ -17020,7 +17020,7 @@ CRITICAL RULES:
                 <button
                   type="button"
                   onClick={() => completeFoundationsRoadmapLesson(lesson.id)}
-                  className="shrink-0 rounded-lg bg-gradient-to-r from-green-600 to-cyan-600 px-4 py-3 text-sm font-bold text-[#F2F0EA] transition-all hover:from-green-500 hover:to-cyan-500"
+                  className="shrink-0 rounded-lg bg-green-600 px-4 py-3 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500 "
                 >
                   Continue to Lesson 2
                 </button>
@@ -17081,8 +17081,8 @@ CRITICAL RULES:
           )}
 
           {spacedReview && (
-            <div data-foundation-spaced-review="true" data-foundation-review-due={spacedReviewStatus.due ? 'true' : 'false'} className={`mt-4 rounded-lg border p-4 ${spacedReviewStatus.due ? 'border-cyan-400/45 bg-cyan-500/15' : 'border-blue-500/30 bg-blue-500/10'}`}>
-              <p className={`text-xs font-bold uppercase tracking-wider ${spacedReviewStatus.due ? 'text-cyan-200' : 'text-blue-300'}`}>
+            <div data-foundation-spaced-review="true" data-foundation-review-due={spacedReviewStatus.due ? 'true' : 'false'} className={`mt-4 rounded-lg border p-4 ${spacedReviewStatus.due ? 'border-purple-400/45 bg-purple-500/15' : 'border-purple-500/30 bg-purple-500/10'}`}>
+              <p className={`text-xs font-bold uppercase tracking-wider ${spacedReviewStatus.due ? 'text-purple-200' : 'text-purple-300'}`}>
                 {spacedReview.completedAt ? 'Review complete' : spacedReviewStatus.due ? 'Review due now' : 'Review scheduled'}
               </p>
               <h4 className="mt-1 text-base font-bold text-[#F2F0EA]">
@@ -17092,7 +17092,7 @@ CRITICAL RULES:
                   ? 'Refresh Lesson 1: SELECT, FROM, LIMIT'
                   : 'Come back tomorrow: SELECT, FROM, LIMIT'}
               </h4>
-              <p className={`mt-1 text-sm leading-relaxed ${spacedReviewStatus.due ? 'text-cyan-50' : 'text-blue-50'}`}>
+              <p className={`mt-1 text-sm leading-relaxed ${spacedReviewStatus.due ? 'text-purple-50' : 'text-purple-50'}`}>
                 {spacedReview.completedAt
                   ? 'You refreshed the first-query pattern. Continue when ready.'
                   : spacedReviewStatus.due
@@ -17100,7 +17100,7 @@ CRITICAL RULES:
                   : 'Lesson 1 is saved. Tomorrow, a short recall check will help make the first-query pattern stick.'}
               </p>
               {!spacedReviewStatus.due && !spacedReview.completedAt && (
-                <p data-foundation-review-countdown="true" className="mt-2 text-xs font-bold text-blue-100">
+                <p data-foundation-review-countdown="true" className="mt-2 text-xs font-bold text-purple-100">
                   {formatFoundationReviewWait(spacedReview)}
                 </p>
               )}
@@ -17108,14 +17108,14 @@ CRITICAL RULES:
                 <button
                   type="button"
                   onClick={openFoundationSpacedReview}
-                  className="mt-3 rounded-lg border border-cyan-300/50 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-50 transition-all hover:border-cyan-200 hover:bg-cyan-500/25"
+                  className="mt-3 rounded-lg border border-purple-300/50 bg-purple-500/15 px-3 py-2 text-xs font-bold text-purple-50 transition-all hover:border-purple-200 hover:bg-purple-500/25"
                 >
                   Open review
                 </button>
               )}
               {spacedReviewStatus.due && !spacedReview.completedAt && (
-                <div data-foundation-due-review-exercise="true" className="mt-4 rounded-lg border border-cyan-300/25 bg-gray-950/60 p-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-cyan-200">1-minute recall check</p>
+                <div data-foundation-due-review-exercise="true" className="mt-4 rounded-lg border border-purple-300/25 bg-gray-950/60 p-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-purple-200">1-minute recall check</p>
                   <p className="mt-1 text-sm font-bold text-[#F2F0EA]">Which query safely previews the lesson table?</p>
                   <div className="mt-3 grid gap-2">
                     {spacedReviewOptions.map(([id, label, detail]) => (
@@ -17123,7 +17123,7 @@ CRITICAL RULES:
                         key={id}
                         type="button"
                         onClick={() => answerFoundationSpacedReview(id)}
-                        className="rounded-lg border border-gray-700 bg-gray-900/75 p-3 text-left transition-all hover:border-cyan-300/70 hover:bg-cyan-500/10"
+                        className="rounded-lg border border-gray-700 bg-gray-900/75 p-3 text-left transition-all hover:border-purple-300/70 hover:bg-purple-500/10"
                       >
                         <code className="text-xs font-bold text-green-100">{label}</code>
                         <span className="mt-1 block text-xs leading-relaxed text-gray-400">{detail}</span>
@@ -17168,7 +17168,7 @@ CRITICAL RULES:
               {allComplete && Number(lesson.id) !== 1 && (
                 <button
                   onClick={() => completeFoundationsRoadmapLesson(lesson.id)}
-                  className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-xs font-bold text-cyan-100 transition-all hover:border-cyan-300 hover:bg-cyan-500/20"
+                  className="rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2 text-xs font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/20"
                 >
                   {Number(lesson.id) === 1 ? 'Continue to Lesson 2' : 'Continue learning path'}
                 </button>
@@ -17189,23 +17189,23 @@ CRITICAL RULES:
     return (
       <aside
         data-foundation-focus-roadmap="true"
-        className="rounded-xl border border-cyan-500/25 bg-gray-950/75 p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto"
+        className="rounded-xl border border-purple-500/25 bg-gray-950/75 p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto"
       >
-        <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Learning Path</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Learning Path</p>
         <h3 className="mt-1 text-lg font-bold text-[#F2F0EA]">SQL path by category</h3>
         <p className="mt-1 text-xs leading-relaxed text-gray-400">
           The next topics unlock as you finish each lesson.
         </p>
 
         {spacedReviewStatus.due && (
-          <div data-foundation-review-entry="true" className="mt-4 rounded-lg border border-cyan-400/45 bg-cyan-500/15 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-200">Review due now</p>
+          <div data-foundation-review-entry="true" className="mt-4 rounded-lg border border-purple-400/45 bg-purple-500/15 p-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-200">Review due now</p>
             <p className="mt-1 text-sm font-bold text-[#F2F0EA]">Lesson 1 recall</p>
-            <p className="mt-1 text-xs leading-relaxed text-cyan-50">Refresh SELECT, FROM, and LIMIT before continuing.</p>
+            <p className="mt-1 text-xs leading-relaxed text-purple-50">Refresh SELECT, FROM, and LIMIT before continuing.</p>
             <button
               type="button"
               onClick={openFoundationSpacedReview}
-              className="mt-3 w-full rounded-lg border border-cyan-300/50 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-50 transition-all hover:border-cyan-200 hover:bg-cyan-500/25"
+              className="mt-3 w-full rounded-lg border border-purple-300/50 bg-purple-500/15 px-3 py-2 text-xs font-bold text-purple-50 transition-all hover:border-purple-200 hover:bg-purple-500/25"
             >
               Open review
             </button>
@@ -17214,7 +17214,7 @@ CRITICAL RULES:
 
         {lessonOneDone && (
           <div data-foundation-unlock-banner="true" className="mt-4 rounded-lg border border-green-500/35 bg-green-500/10 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-green-300">Lesson 1 done</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-green-300">Lesson 1 done</p>
             <p className="mt-1 text-sm font-bold text-[#F2F0EA]">
               {lessonTwoActiveOrUnlocked ? 'Lesson 2 unlocked' : 'Foundations progress saved'}
             </p>
@@ -17248,7 +17248,7 @@ CRITICAL RULES:
                   stage.complete
                     ? 'border-green-500/35 bg-green-500/10'
                     : isCurrent
-                    ? 'border-cyan-400/60 bg-cyan-500/15'
+                    ? 'border-purple-400/60 bg-purple-500/15'
                     : isUnlocked
                     ? 'border-gray-700 bg-gray-900/60'
                     : 'border-gray-800 bg-gray-950/50 opacity-55'
@@ -17256,14 +17256,14 @@ CRITICAL RULES:
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">{stage.level}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-gray-500">{stage.level}</p>
                     <p className="mt-0.5 text-sm font-bold text-[#F2F0EA]">{stage.title}</p>
                   </div>
-                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-bold ${
                     stage.complete
                       ? 'border-green-400/50 bg-green-500/15 text-green-200'
                       : isCurrent
-                      ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-100'
+                      ? 'border-purple-400/60 bg-purple-500/20 text-purple-100'
                       : isUnlocked
                       ? 'border-gray-600 bg-gray-800 text-gray-300'
                       : 'border-gray-700 bg-gray-900 text-gray-500'
@@ -17273,7 +17273,7 @@ CRITICAL RULES:
                 </div>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-800">
                   <div
-                    className={`h-full rounded-full ${stage.complete ? 'bg-green-400' : 'bg-cyan-400'}`}
+                    className={`h-full rounded-full ${stage.complete ? 'bg-green-400' : 'bg-purple-400'}`}
                     style={{ width: `${Math.round((stage.completedSteps / Math.max(1, stage.totalSteps)) * 100)}%` }}
                   />
                 </div>
@@ -17291,17 +17291,17 @@ CRITICAL RULES:
                             lessonComplete
                               ? 'bg-green-500/10 text-green-100'
                               : lessonCurrent
-                              ? 'bg-cyan-500/15 text-cyan-100'
+                              ? 'bg-purple-500/15 text-purple-100'
                               : lessonUnlocked
                               ? 'bg-gray-800/70 text-gray-300'
                               : 'bg-gray-900/60 text-gray-600'
                           }`}
                         >
-                          <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[9px] ${
+                          <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-xs ${
                             lessonComplete
                               ? 'border-green-400 bg-green-500/20 text-green-100'
                               : lessonCurrent
-                              ? 'border-cyan-300 bg-cyan-500/20 text-cyan-100'
+                              ? 'border-purple-300 bg-purple-500/20 text-purple-100'
                               : lessonUnlocked
                               ? 'border-gray-600 bg-gray-800 text-gray-400'
                               : 'border-gray-700 bg-gray-950 text-gray-600'
@@ -17328,10 +17328,10 @@ CRITICAL RULES:
     const completed = state.completed || {};
     const currentExerciseId = currentExercise?.id;
     return (
-      <div data-foundation-concept-map="true" className="mt-4 rounded-xl border border-cyan-500/25 bg-gray-950/55 p-4">
+      <div data-foundation-concept-map="true" className="mt-4 rounded-xl border border-purple-500/25 bg-gray-950/55 p-4">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Concept map</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Concept map</p>
             <p className="mt-1 text-sm font-bold text-[#F2F0EA]">Lesson 1 micro-skills</p>
           </div>
           <p className="text-xs text-gray-400">Finish each small idea once.</p>
@@ -17348,17 +17348,17 @@ CRITICAL RULES:
                   done
                     ? 'border-green-500/35 bg-green-500/10 text-green-100'
                     : current
-                    ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-100'
+                    ? 'border-purple-400/50 bg-purple-500/15 text-purple-100'
                     : 'border-gray-800 bg-gray-900/65 text-gray-400'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold text-gray-500">{item.topicId}</span>
-                  <span className={`rounded-full border px-1.5 py-0.5 text-[9px] font-bold ${
+                  <span className="text-xs font-bold text-gray-500">{item.topicId}</span>
+                  <span className={`rounded-full border px-1.5 py-0.5 text-xs font-bold ${
                     done
                       ? 'border-green-400/40 bg-green-500/15 text-green-100'
                       : current
-                      ? 'border-cyan-400/40 bg-cyan-500/15 text-cyan-100'
+                      ? 'border-purple-400/40 bg-purple-500/15 text-purple-100'
                       : 'border-gray-700 bg-gray-950 text-gray-500'
                   }`}>
                     {done ? 'Done' : current ? 'Now' : 'Next'}
@@ -17409,11 +17409,11 @@ CRITICAL RULES:
       <div
         data-roadmap-target="foundations-lesson"
         data-foundation-focus-mode={focused ? 'true' : 'false'}
-        className={`${focused ? 'rounded-xl border border-cyan-500/30 bg-gradient-to-br from-gray-950 via-gray-900 to-cyan-950/40 p-4 md:p-5' : 'mb-4 rounded-xl border border-green-500/30 bg-gradient-to-br from-green-500/10 via-gray-900/90 to-cyan-500/10 p-5'}`}
+        className={`${focused ? 'rounded-xl border border-purple-500/30 bg-gray-950 p-4 md:p-5' : 'mb-4 rounded-xl border border-green-500/30 bg-green-500/10 p-5'}`}
       >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <p className={`text-xs font-bold uppercase tracking-wider ${focused ? 'text-cyan-300' : 'text-green-300'}`}>
+            <p className={`text-xs font-bold uppercase tracking-wider ${focused ? 'text-purple-300' : 'text-green-300'}`}>
               {focused ? `${lesson.eyebrow} · Focus mode` : lesson.eyebrow}
             </p>
             <h2 className={`${focused ? 'mt-1 text-2xl md:text-3xl' : 'mt-1 text-xl'} font-bold text-[#F2F0EA]`}>{lesson.title}</h2>
@@ -17437,16 +17437,16 @@ CRITICAL RULES:
                 <span className="ml-2 text-purple-200/80">{foundationPracticeStatus.completedCount}/{foundationPracticeStatus.totalCount}</span>
               )}
             </div>
-            <div className={`rounded-lg border px-3 py-2 text-xs ${focused ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-100' : 'border-green-500/30 bg-green-500/10 text-green-200'}`}>
+            <div className={`rounded-lg border px-3 py-2 text-xs ${focused ? 'border-purple-500/30 bg-purple-500/10 text-purple-100' : 'border-green-500/30 bg-green-500/10 text-green-200'}`}>
               Built-in lesson. No AI needed.
             </div>
           </div>
         </div>
 
         {lessonOneFocused && (
-          <div data-foundation-lesson-goal="true" className="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">Why this matters</p>
-            <p className="mt-1 text-sm leading-relaxed text-emerald-50">
+          <div data-foundation-lesson-goal="true" className="mt-4 rounded-xl border border-green-500/25 bg-green-500/10 p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-green-300">Why this matters</p>
+            <p className="mt-1 text-sm leading-relaxed text-green-50">
               {/* Per path (2026-09-12, P2): the sentence follows the intent the
                   person declared, not one default. */}
               {getUserIntent() === 'interview'
@@ -17465,8 +17465,8 @@ CRITICAL RULES:
         )}
 
         {lessonOneFocused && (
-          <div data-foundation-mobile-current-step="true" className="mt-4 rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-3 sm:hidden">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Current step</p>
+          <div data-foundation-mobile-current-step="true" className="mt-4 rounded-xl border border-purple-500/25 bg-purple-500/10 p-3 sm:hidden">
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Current step</p>
             <p className="mt-1 text-sm font-bold text-[#F2F0EA]">{currentExercise?.title || 'Start with the table'}</p>
             <p className="mt-1 text-xs leading-relaxed text-gray-300">
               Finish this exercise first. The next part appears only after you answer.
@@ -17506,8 +17506,8 @@ CRITICAL RULES:
           {(focused ? focusedConcepts : lesson.concepts).map(step => (
             <div key={step.label} className="rounded-lg border border-gray-700 bg-gray-900/70 p-4">
               <div className="mb-2 flex items-center gap-2">
-                <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">{step.topicId}</span>
-                <p className="text-sm font-bold text-cyan-300">{step.label}</p>
+                <span className="rounded border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-xs font-bold text-purple-200">{step.topicId}</span>
+                <p className="text-sm font-bold text-purple-300">{step.label}</p>
               </div>
               <p className="text-xs leading-relaxed text-gray-300">{step.body}</p>
             </div>
@@ -17515,8 +17515,8 @@ CRITICAL RULES:
         </div>
 
         {showVisualIntro && (
-          <div data-foundation-visual-intro="true" className="mt-5 hidden rounded-xl border border-cyan-500/25 bg-gray-950/55 p-4 sm:block">
-            <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Visual model</p>
+          <div data-foundation-visual-intro="true" className="mt-5 hidden rounded-xl border border-purple-500/25 bg-gray-950/55 p-4 sm:block">
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Visual model</p>
             <h3 className="mt-1 text-lg font-bold text-[#F2F0EA]">Table, row, column</h3>
             <p className="mt-1 text-xs leading-relaxed text-gray-400">
               Start here before SQL syntax: a table contains many rows, and each row has values under columns.
@@ -17525,20 +17525,20 @@ CRITICAL RULES:
               <div className="rounded-lg border border-gray-700 bg-gray-900/70 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-bold text-[#F2F0EA]">{foundationContext.tableName} table</p>
-                  <span data-foundation-visual-label="table" className="rounded-full border border-cyan-400/40 bg-cyan-500/15 px-2 py-0.5 text-[11px] font-bold text-cyan-100">
+                  <span data-foundation-visual-label="table" className="rounded-full border border-purple-400/40 bg-purple-500/15 px-2 py-0.5 text-xs font-bold text-purple-100">
                     Table
                   </span>
                 </div>
                 <div className="mt-3 overflow-hidden rounded-lg border border-gray-700">
-                  <div className="grid grid-cols-3 bg-cyan-500/15 text-[11px] font-bold text-cyan-100">
+                  <div className="grid grid-cols-3 bg-purple-500/15 text-xs font-bold text-purple-100">
                     {foundationContext.visualColumns.map((column, index) => (
                       <div
                         key={column}
                         data-foundation-visual-column={index === 0 ? 'true' : undefined}
-                        className={`border-r border-gray-700 px-2 py-2 last:border-r-0 ${index === 0 ? 'bg-cyan-400/20 ring-1 ring-inset ring-cyan-300/50' : ''}`}
+                        className={`border-r border-gray-700 px-2 py-2 last:border-r-0 ${index === 0 ? 'bg-purple-400/20 ring-1 ring-inset ring-purple-300/50' : ''}`}
                       >
                         <span>{column}</span>
-                        {index === 0 && <span className="ml-1 text-[9px] uppercase text-cyan-100">column</span>}
+                        {index === 0 && <span className="ml-1 text-xs uppercase text-purple-100">column</span>}
                       </div>
                     ))}
                   </div>
@@ -17546,12 +17546,12 @@ CRITICAL RULES:
                     <div
                       key={rowIndex}
                       data-foundation-visual-row={rowIndex === 0 ? 'true' : undefined}
-                      className={`grid grid-cols-3 border-t border-gray-800 text-[11px] text-gray-200 ${rowIndex === 0 ? 'bg-emerald-400/10 ring-1 ring-inset ring-emerald-300/40' : ''}`}
+                      className={`grid grid-cols-3 border-t border-gray-800 text-xs text-gray-200 ${rowIndex === 0 ? 'bg-green-400/10 ring-1 ring-inset ring-green-300/40' : ''}`}
                     >
                       {row.map((cell, cellIndex) => (
                         <div key={cellIndex} className="truncate border-r border-gray-800 px-2 py-2 last:border-r-0">
                           {cell}
-                          {rowIndex === 0 && cellIndex === row.length - 1 && <span className="ml-1 text-[9px] uppercase text-emerald-100">row</span>}
+                          {rowIndex === 0 && cellIndex === row.length - 1 && <span className="ml-1 text-xs uppercase text-green-100">row</span>}
                         </div>
                       ))}
                     </div>
@@ -17564,8 +17564,8 @@ CRITICAL RULES:
                     ['Row', `One ${foundationContext.rowSingular} record`],
                   ].map(([label, body]) => (
                     <div key={label} className="rounded-lg border border-gray-800 bg-black/25 p-2">
-                      <p className="text-[11px] font-bold text-[#F2F0EA]">{label}</p>
-                      <p className="mt-1 text-[11px] leading-snug text-gray-400">{body}</p>
+                      <p className="text-xs font-bold text-[#F2F0EA]">{label}</p>
+                      <p className="mt-1 text-xs leading-snug text-gray-400">{body}</p>
                     </div>
                   ))}
                 </div>
@@ -17590,14 +17590,14 @@ CRITICAL RULES:
         )}
 
         {showSchemaPreview && (
-          <div data-foundation-schema-inspection="true" className="mt-5 rounded-xl border border-blue-500/25 bg-blue-500/10 p-4">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-blue-300">Inspect the data first</p>
+          <div data-foundation-schema-inspection="true" className="mt-5 rounded-xl border border-purple-500/25 bg-purple-500/10 p-4">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-purple-300">Inspect the data first</p>
             <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
               <div>
                 <p className="text-sm font-bold text-[#F2F0EA]">{lesson.schemaPreview.table}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {lesson.schemaPreview.columns.map(column => (
-                    <span key={column} className="rounded border border-gray-700 bg-gray-900/80 px-2 py-1 font-mono text-xs text-blue-100">
+                    <span key={column} className="rounded border border-gray-700 bg-gray-900/80 px-2 py-1 font-mono text-xs text-purple-100">
                       {column}
                     </span>
                   ))}
@@ -17628,8 +17628,8 @@ CRITICAL RULES:
         )}
 
         {showStarterQuery && (
-          <div className="mt-5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-4">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-cyan-300">{isLastStageLesson ? 'Tiny SQL action' : 'Starter query'}</p>
+          <div className="mt-5 rounded-xl border border-purple-500/30 bg-purple-500/10 p-4">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-purple-300">{isLastStageLesson ? 'Tiny SQL action' : 'Starter query'}</p>
             <pre className="overflow-x-auto rounded-lg bg-black/40 p-4 text-sm leading-relaxed text-green-100"><code>{lesson.query}</code></pre>
             <p className="mt-3 text-xs leading-relaxed text-gray-300">{lesson.queryNote}</p>
           </div>
@@ -17643,7 +17643,7 @@ CRITICAL RULES:
             disabled={!canContinueLesson}
             className={`flex-1 rounded-lg px-4 py-3 text-sm font-bold text-[#F2F0EA] transition-all ${
               canContinueLesson
-                ? 'bg-gradient-to-r from-green-600 to-cyan-600 hover:from-green-500 hover:to-cyan-500'
+                ?'bg-green-600 hover:bg-green-500 '
                 : focused
                 ? 'hidden'
                 : 'cursor-not-allowed bg-gray-700 text-gray-400'
@@ -17659,7 +17659,7 @@ CRITICAL RULES:
           {lesson.aiLessonId && !focused && (
             <button
               onClick={() => startAiForFoundationsLesson(lesson.id)}
-              className="rounded-lg border border-gray-600 bg-gray-800 px-4 py-3 text-sm font-semibold text-gray-200 transition-all hover:border-cyan-400 hover:bg-gray-700"
+              className="rounded-lg border border-gray-600 bg-gray-800 px-4 py-3 text-sm font-semibold text-gray-200 transition-all hover:border-purple-400 hover:bg-gray-700"
             >
               Ask AI about this
             </button>
@@ -27957,7 +27957,7 @@ RULES:
     return (
       <div className="bg-gray-900/60 rounded-xl border border-gray-700 p-4 mb-4" data-testid="first90-card">
         <div className="flex items-start justify-between gap-3 mb-1">
-          <p className="text-[11px] uppercase tracking-wider text-gray-500">{i18n_t('postHire', 'cardEyebrow')}</p>
+          <p className="text-xs uppercase tracking-wider text-gray-500">{i18n_t('postHire', 'cardEyebrow')}</p>
           {/* The undo sits at the top, where a mis-tap lands (2026-12-06). */}
           <button type="button" onClick={leaveHiredStatus} data-testid="first90-back" className="text-xs underline underline-offset-2 text-gray-400 hover:text-gray-200 text-right">{i18n_t('postHire', 'backToPrep')}</button>
         </div>
@@ -28014,7 +28014,7 @@ RULES:
         <div className="w-full max-w-3xl p-5 my-6" style={{ background: '#16181F', border: '1px solid #2A2E38', borderRadius: '10px' }} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] uppercase tracking-wider text-gray-500">Ticket · {ticket.due}</p>
+              <p className="text-xs uppercase tracking-wider text-gray-500">Ticket · {ticket.due}</p>
               <p className="text-lg font-bold" style={{ color: '#F2F0EA' }}>{ticket.title}</p>
             </div>
             <button type="button" onClick={() => setActiveTicketId(null)} className="text-gray-500 text-sm" aria-label="Close">Close</button>
@@ -28043,7 +28043,7 @@ RULES:
                 <thead><tr>{res.columns.map((c, i) => <th key={i} className="text-left px-2 py-1 text-gray-400 font-medium">{c}</th>)}</tr></thead>
                 <tbody>{res.rows.slice(0, 30).map((r, i) => <tr key={i} className="border-t border-gray-800">{r.map((v, j) => <td key={j} className="px-2 py-1 text-gray-200">{v === null ? 'NULL' : String(v)}</td>)}</tr>)}</tbody>
               </table>
-              {res.rows.length > 30 && <p className="text-[11px] text-gray-500 px-2 py-1">{res.rows.length} rows; first 30 shown.</p>}
+              {res.rows.length > 30 && <p className="text-xs text-gray-500 px-2 py-1">{res.rows.length} rows; first 30 shown.</p>}
             </div>
           )}
           {ticketGrade && (
@@ -28269,7 +28269,7 @@ RULES:
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-bold text-[#F2F0EA] transition-all"
+              className="w-full py-3 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-bold text-[#F2F0EA] transition-all"
             >
               {authLoading ? (authMode === 'login' ? 'Signing In...' : 'Creating Account...') : (authMode === 'login' ? 'Sign In' : 'Sign Up')}
             </button>
@@ -28308,7 +28308,7 @@ RULES:
           <button
             type="button"
             onClick={startGuestMode}
-            className="w-full py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 rounded-lg font-bold text-[#F2F0EA] transition-all flex items-center justify-center gap-2"
+            className="w-full py-3 bg-purple-600 hover:bg-purple-500 rounded-lg font-bold text-[#F2F0EA] transition-all flex items-center justify-center gap-2"
           >
             <Play size={18} />
             Start Practicing Now
@@ -28339,7 +28339,7 @@ RULES:
                       </div>
                     )}
                     <div className="text-center">
-                      <p className="text-lg font-bold text-cyan-300">{i18n_t('practice', 'statCoachValue')}</p>
+                      <p className="text-lg font-bold text-purple-300">{i18n_t('practice', 'statCoachValue')}</p>
                       <p>{i18n_t('practice', 'statCoachLabel')}</p>
                     </div>
                   </>
@@ -28353,9 +28353,9 @@ RULES:
         {/* Password Reset Form - shown when user clicks reset link from email */}
         {showResetPassword && (
           <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-            <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-8 w-full max-w-md">
+            <div className="bg-gray-900 rounded-2xl border border-purple-500/50 p-8 w-full max-w-md">
               <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+                <div className="w-16 h-16 bg-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
                   🔐
                 </div>
                 <h2 className="text-2xl font-bold">Reset Your Password</h2>
@@ -28492,7 +28492,7 @@ RULES:
                       setResetError(err.message || 'Failed to update password. Please try again.');
                     }
                   }}
-                  className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-bold text-[#F2F0EA] transition-all"
+                  className="w-full py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-bold text-[#F2F0EA] transition-all"
                 >
                   Update Password
                 </button>
@@ -28751,7 +28751,7 @@ RULES:
                   }}
                   data-state={d.state}
                 />
-                <span className="text-[10px]" style={{ color: d.day === streakCardNow.today ? '#F2F0EA' : '#8A8E99' }}>{d.letter}</span>
+                <span className="text-xs" style={{ color: d.day === streakCardNow.today ? '#F2F0EA' : '#8A8E99' }}>{d.letter}</span>
               </div>
             ))}
           </div>
@@ -28817,7 +28817,7 @@ RULES:
                 </div>
                 <button 
                   onClick={() => setShowWarmUp(false)}
-                  className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold text-sm transition-all"
+                  className="w-full py-2.5 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold text-sm transition-all"
                 >
                   Close
                 </button>
@@ -28867,7 +28867,7 @@ RULES:
                   <div className="flex gap-2 mt-4">
                     <button 
                       onClick={nextWarmUp}
-                      className="flex-1 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold text-sm transition-all"
+                      className="flex-1 py-2.5 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold text-sm transition-all"
                     >
                       Next Question →
                     </button>
@@ -29093,7 +29093,7 @@ RULES:
                   </button>
                   <button
                     onClick={() => addGoal('challenges_solve', 5)}
-                    className="p-3 bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/30 rounded-lg text-sm"
+                    className="p-3 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 rounded-lg text-sm"
                   >
                     🎯 {i18n_t('goals', 'solveChallenges')}
                   </button>
@@ -29135,7 +29135,7 @@ RULES:
             </div>
             
             {/* Preview Card */}
-            <div className="bg-gradient-to-br from-purple-500/20 to-blue-500/20 rounded-xl p-4 mb-4 border border-purple-500/30">
+            <div className="bg-purple-500/20 rounded-xl p-4 mb-4 border border-purple-500/30">
               <div className="text-center">
                 <div className="text-4xl mb-2">{content.emoji}</div>
                 <h3 className="font-bold text-lg">{content.title}</h3>
@@ -29221,15 +29221,15 @@ RULES:
             <div className="grid grid-cols-3 gap-2 mb-5">
               <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-3 text-center">
                 <div className="text-2xl font-bold text-purple-400">{Math.max(referralCount, myReferralStats.signups)}</div>
-                <div className="text-[10px] text-gray-400 uppercase tracking-wide">Friends Joined</div>
+                <div className="text-xs text-gray-400 uppercase tracking-wide">Friends Joined</div>
               </div>
               <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-3 text-center">
                 <div className="text-2xl font-bold text-yellow-400">{myReferralStats.pro_days_earned}</div>
-                <div className="text-[10px] text-gray-400 uppercase tracking-wide">Pro Days Earned</div>
+                <div className="text-xs text-gray-400 uppercase tracking-wide">Pro Days Earned</div>
               </div>
               <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-3 text-center">
                 <div className="text-2xl font-bold text-green-400">{myReferralStats.conversions}</div>
-                <div className="text-[10px] text-gray-400 uppercase tracking-wide">Friends Pro</div>
+                <div className="text-xs text-gray-400 uppercase tracking-wide">Friends Pro</div>
               </div>
             </div>
             
@@ -29340,18 +29340,18 @@ RULES:
                           }
                         }}
                         disabled={claimingReferralReward}
-                        className="w-full py-2.5 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 disabled:opacity-50 disabled:cursor-not-allowed text-black font-bold rounded-lg text-sm transition-all"
+                        className="w-full py-2.5 bg-yellow-500 hover:bg-yellow-400 disabled:opacity-50 disabled:cursor-not-allowed text-black font-bold rounded-lg text-sm transition-all"
                       >
                         {claimingReferralReward ? 'Claiming…' : `🎁 Claim ${myReferralStats.pro_days_unclaimed} Pro Day${myReferralStats.pro_days_unclaimed > 1 ? 's' : ''}`}
                       </button>
                     </>
                   ) : (
-                    <p className="text-[11px] text-gray-500 leading-relaxed">
+                    <p className="text-xs text-gray-500 leading-relaxed">
                       All <span className="text-yellow-400 font-bold">{myReferralStats.pro_days_earned} Pro days</span> earned have been applied to your account. Refer more friends to earn more.
                     </p>
                   )}
                   {claimResultMessage && (
-                    <p className="text-[11px] text-green-400 mt-2 leading-relaxed">{claimResultMessage}</p>
+                    <p className="text-xs text-green-400 mt-2 leading-relaxed">{claimResultMessage}</p>
                   )}
                 </div>
               )}
@@ -29372,7 +29372,7 @@ RULES:
             </div>
             
             {/* Certificate Preview */}
-            <div className="bg-gradient-to-br from-amber-100 to-amber-50 rounded-xl p-8 mb-6 text-center border-4 border-yellow-600">
+            <div className="bg-amber-100 rounded-xl p-8 mb-6 text-center border-4 border-yellow-600">
               <div className="text-purple-600 font-bold mb-2">🎓 SQL Quest Academy</div>
               <h3 className="text-3xl font-serif font-bold text-gray-800 mb-4">Certificate of Achievement</h3>
               <p className="text-gray-600 mb-2">This is to certify that</p>
@@ -29398,7 +29398,7 @@ RULES:
               </button>
               <button
                 onClick={() => printCertificate(certificateData)}
-                className="py-3 bg-blue-600 hover:bg-blue-700 rounded-xl font-bold flex items-center justify-center gap-2"
+                className="py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold flex items-center justify-center gap-2"
               >
                 🖨️ Print Certificate
               </button>
@@ -29434,7 +29434,7 @@ RULES:
             
             {/* Start/Status Section */}
             {!(challengeStartDate || get30DayStartDate()) ? (
-              <div className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-8 mb-6 text-center">
+              <div className="bg-purple-500/20 border border-purple-500/30 rounded-xl p-8 mb-6 text-center">
                 <div className="text-6xl mb-4">🚀</div>
                 <h3 className="text-2xl font-bold mb-3">Ready to Master SQL?</h3>
                 <p className="text-gray-400 mb-6 max-w-xl mx-auto">
@@ -29447,7 +29447,7 @@ RULES:
                     <div className="text-xs text-gray-500">Daily Lessons</div>
                   </div>
                   <div className="bg-black/30 rounded-lg p-4 text-center">
-                    <div className="text-2xl font-bold text-pink-400">5</div>
+                    <div className="text-2xl font-bold text-purple-400">5</div>
                     <div className="text-xs text-gray-500">Skill Modules</div>
                   </div>
                   <div className="bg-black/30 rounded-lg p-4 text-center">
@@ -29461,7 +29461,7 @@ RULES:
                 </div>
                 <button
                   onClick={start30DayChallenge}
-                  className="px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold text-lg"
+                  className="px-8 py-4 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold text-lg"
                 >
                   Start Your 30-Day Journey! 🎯
                 </button>
@@ -29470,24 +29470,24 @@ RULES:
               <>
                 {/* Progress Overview */}
                 <div className="grid grid-cols-4 gap-4 mb-6">
-                  <div className="bg-gradient-to-br from-purple-500/20 to-purple-600/20 rounded-xl p-4 text-center border border-purple-500/30">
+                  <div className="bg-purple-500/20 rounded-xl p-4 text-center border border-purple-500/30">
                     <div className="text-3xl font-bold text-purple-400">Day {getCurrentDayNumber()}</div>
                     <div className="text-sm text-gray-400">Current Day</div>
                   </div>
-                  <div className="bg-gradient-to-br from-green-500/20 to-green-600/20 rounded-xl p-4 text-center border border-green-500/30">
+                  <div className="bg-green-500/20 rounded-xl p-4 text-center border border-green-500/30">
                     <div className="text-3xl font-bold text-green-400">
                       {Object.values(challengeProgress).filter(p => p?.completed).length}
                     </div>
                     <div className="text-sm text-gray-400">Days Completed</div>
                   </div>
-                  <div className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-xl p-4 text-center border border-yellow-500/30">
+                  <div className="bg-yellow-500/20 rounded-xl p-4 text-center border border-yellow-500/30">
                     <div className="text-3xl font-bold text-yellow-400">
                       {Object.values(challengeProgress).reduce((sum, p) => sum + (p?.score || 0), 0)}
                     </div>
                     <div className="text-sm text-gray-400">XP Earned</div>
                   </div>
-                  <div className="bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-xl p-4 text-center border border-blue-500/30">
-                    <div className="text-3xl font-bold text-blue-400">
+                  <div className="bg-purple-500/20 rounded-xl p-4 text-center border border-purple-500/30">
+                    <div className="text-3xl font-bold text-purple-400">
                       {Math.round((Object.values(challengeProgress).filter(p => p?.completed).length / 30) * 100)}%
                     </div>
                     <div className="text-sm text-gray-400">Complete</div>
@@ -29510,7 +29510,7 @@ RULES:
                             </div>
                             <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
                               <div 
-                                className={`h-full bg-gradient-to-r ${week.color} transition-all`}
+                                className={`h-full ${week.color} transition-all`}
                                 style={{ width: `${progress.percentage}%` }}
                               />
                             </div>
@@ -29548,7 +29548,7 @@ RULES:
                   const isUnlocked = isDayUnlocked(day.day) && !isProLocked;
                   const isCompleted = isDayCompleted(day.day);
                   const isNextToDo = isUnlocked && !isCompleted && (day.day === 1 || isDayCompleted(day.day - 1));
-                  const weekColor = thirtyDayData.weeks?.find(w => w.id === day.week)?.color || 'from-gray-500 to-gray-600';
+                  const weekColor = thirtyDayData.weeks?.find(w => w.id === day.week)?.color || 'bg-gray-500';
                   
                   // Calculate why day is locked
                   let lockReason = '';
@@ -29575,7 +29575,7 @@ RULES:
                         isCompleted 
                           ? 'bg-green-500/30 border-2 border-green-500 text-green-400 hover:bg-green-500/40' 
                           : isNextToDo
-                            ? `bg-gradient-to-br ${weekColor} border-2 border-yellow-400 shadow-lg shadow-yellow-500/30 animate-pulse`
+                            ? `${weekColor} border-2 border-yellow-400 shadow-lg shadow-yellow-500/30 animate-pulse`
                             : isUnlocked
                               ? 'bg-gray-700 hover:bg-gray-600 border border-gray-600 hover:border-purple-500'
                               : isProLocked && ftbFlag('paywallMoments')
@@ -29588,7 +29588,7 @@ RULES:
                       {isCompleted && <span className="absolute -top-1 -right-1 text-sm">✅</span>}
                       {isNextToDo && <span className="absolute -top-1 -right-1 text-sm">⭐</span>}
                       {!isUnlocked && !isProLocked && <Lock size={10} className="absolute bottom-1 opacity-50" />}
-                      {isProLocked && <span className="absolute bottom-0.5 text-[8px] text-purple-400 font-bold">PRO</span>}
+                      {isProLocked && <span className="absolute bottom-0.5 text-xs text-purple-400 font-bold">PRO</span>}
                     </button>
                   );
                 })}
@@ -29610,7 +29610,7 @@ RULES:
                 const progress = getWeekProgress(week.id);
                 
                 return (
-                  <div key={week.id} className={`bg-gradient-to-br ${week.color.replace('from-', 'from-').replace('to-', 'to-')}/10 rounded-xl p-4 border border-gray-700`}>
+                  <div key={week.id} className={` ${week.color.replace('from-', 'from-').replace('to-', 'to-')}/10 rounded-xl p-4 border border-gray-700`}>
                     <div className="flex items-center gap-2 mb-3">
                       <span className="text-2xl">{week.icon}</span>
                       <div>
@@ -29697,7 +29697,7 @@ RULES:
                         content = content.replace(/`([^`\n]+)`/g, '<code class="bg-gray-800 px-2 py-0.5 rounded text-green-400 font-mono text-sm">$1</code>');
                         // Headers
                         content = content.replace(/^# (.*$)/gm, '<h1 class="text-2xl font-bold text-purple-400 mb-4">$1</h1>');
-                        content = content.replace(/^## (.*$)/gm, '<h2 class="text-xl font-bold text-cyan-400 mt-6 mb-3">$1</h2>');
+                        content = content.replace(/^## (.*$)/gm, '<h2 class="text-xl font-bold text-purple-400 mt-6 mb-3">$1</h2>');
                         content = content.replace(/^### (.*$)/gm, '<h3 class="text-lg font-bold text-green-400 mt-4 mb-2">$1</h3>');
                         // Bold
                         content = content.replace(/\*\*(.*?)\*\*/g, '<strong class="text-yellow-300">$1</strong>');
@@ -29729,7 +29729,7 @@ RULES:
                   
                   <button
                     onClick={() => setDayLessonStep('challenge')}
-                    className="w-full mt-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold"
+                    className="w-full mt-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
                   >
                     Start Challenge →
                   </button>
@@ -29780,7 +29780,7 @@ RULES:
                               </h3>
                               <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                                 currentQuestion.difficulty === 'easy' ? 'bg-green-500/20 text-green-400' :
-                                currentQuestion.difficulty === 'easy-medium' ? 'bg-blue-500/20 text-blue-400' :
+                                currentQuestion.difficulty === 'easy-medium' ? 'bg-purple-500/20 text-purple-400' :
                                 currentQuestion.difficulty === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
                                 currentQuestion.difficulty === 'medium-hard' ? 'bg-orange-500/20 text-orange-400' :
                                 'bg-red-500/20 text-red-400'
@@ -29971,7 +29971,7 @@ RULES:
                       <div className="flex gap-2 mt-2">
                         <button
                           onClick={runDayQuery}
-                          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium flex items-center gap-2"
+                          className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium flex items-center gap-2"
                         >
                           <Play size={16} /> Run
                         </button>
@@ -30050,7 +30050,7 @@ RULES:
                   <div className="mb-6">
                     <button
                       onClick={() => { setShareType('challenge'); setShareData({ day: currentChallengeDay.day, title: currentChallengeDay.concepts?.join(', ') || currentChallengeDay.title }); setShowShareModal(true); }}
-                      className="px-6 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 rounded-lg font-medium text-sm"
+                      className="px-6 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium text-sm"
                     >
                       📤 Share This Achievement
                     </button>
@@ -30077,7 +30077,7 @@ RULES:
                     {currentChallengeDay.day < 30 && isDayUnlocked(currentChallengeDay.day + 1) && (
                       <button
                         onClick={() => openDayChallenge(currentChallengeDay.day + 1)}
-                        className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold"
+                        className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
                       >
                         Start Day {currentChallengeDay.day + 1} →
                       </button>
@@ -30112,7 +30112,7 @@ RULES:
                   <div className="flex gap-4 justify-center flex-wrap">
                     <button
                       onClick={() => setDayLessonStep('lesson')}
-                      className="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-xl font-bold"
+                      className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
                     >
                       📚 Review Lesson
                     </button>
@@ -30146,7 +30146,7 @@ RULES:
             </h2>
             <p className="text-xl text-gray-300 mb-6">You've completed the 30-Day SQL Master Challenge!</p>
             
-            <div className="bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-xl p-6 mb-6 border border-purple-500/30">
+            <div className="bg-purple-500/20 rounded-xl p-6 mb-6 border border-purple-500/30">
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <div className="text-3xl font-bold text-purple-400">30</div>
@@ -30168,13 +30168,13 @@ RULES:
             <div className="flex gap-4 justify-center flex-wrap">
               <button
                 onClick={download30DayCertificate}
-                className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold"
+                className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
               >
                 💾 Download Certificate
               </button>
               <button
                 onClick={() => { setShowShareModal(true); setShareType('certificate'); }}
-                className="px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 rounded-xl font-bold"
+                className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
               >
                 📤 Share Achievement
               </button>
@@ -30277,9 +30277,9 @@ RULES:
       )}
       {showSoftEmailCapture && oneLayerOk('soft_email') && (
         <div data-layer="soft_email" className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-3 sm:p-4" onClick={() => { setShowSoftEmailCapture(false); setSoftEmailCaptured(true); }}>
-          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-5 sm:p-6 w-full max-w-md overflow-hidden" onClick={e => e.stopPropagation()}>
+          <div className="bg-gray-900 rounded-2xl border border-purple-500/50 p-5 sm:p-6 w-full max-w-md overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="text-center mb-5">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl sm:text-3xl">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-green-500 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl sm:text-3xl">
                 🎉
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-[#F2F0EA] mb-2">Nice — first solve!</h2>
@@ -30366,9 +30366,9 @@ RULES:
           either end. tests/signup-prompt-scroll.test.js */}
       {showSignupPrompt && pathLayerOk(pathSignupLayer) && (
         <div data-layer={pathSignupLayer} data-testid="signup-prompt-overlay" className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-4 overflow-y-auto" onClick={() => setShowSignupPrompt(false)}>
-          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md my-auto" onClick={e => e.stopPropagation()}>
+          <div className="bg-gray-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md my-auto" onClick={e => e.stopPropagation()}>
             <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+              <div className="w-16 h-16 bg-yellow-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
                 {(signupPromptReason === 'pro_purchase' || signupPromptReason === 'pilot') ? '👑' : signupPromptReason === 'first_challenge' ? '🎉' : '💪'}
               </div>
               <h2 className="text-2xl font-bold text-[#F2F0EA] mb-2">
@@ -30496,7 +30496,7 @@ RULES:
               
               <button
                 type="submit"
-                className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-bold text-[#F2F0EA] transition-all"
+                className="w-full py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-bold text-[#F2F0EA] transition-all"
               >
                 Create Account & Save Progress
               </button>
@@ -30534,7 +30534,7 @@ RULES:
       
       {/* Streak Freeze Toast - auto-applied when user misses a day */}
       {streakFreezeToast && (
-        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[60] bg-gradient-to-r from-blue-500/95 to-cyan-500/95 border border-blue-300/50 rounded-2xl shadow-2xl p-5 max-w-md w-[90vw]">
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[60] bg-purple-500/95 border border-purple-300/50 rounded-2xl shadow-2xl p-5 max-w-md w-[90vw]">
           <div className="flex items-start gap-3">
             <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
               <Shield size={28} className="text-[#F2F0EA]" />
@@ -30566,7 +30566,7 @@ RULES:
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center text-2xl leading-none">
+                <div className="w-12 h-12 bg-yellow-500 rounded-xl flex items-center justify-center text-2xl leading-none">
                   ☀️
                 </div>
                 <div>
@@ -30605,11 +30605,11 @@ RULES:
                 )}
                 {streakFreezes > 0 && (
                   <div
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-500/20 rounded-full"
+                    className="flex items-center gap-1.5 px-2.5 py-1 bg-purple-500/20 rounded-full"
                     title={`${streakFreezes} streak freeze${streakFreezes > 1 ? 's' : ''} available this month. Miss a day and your streak is automatically protected.`}
                   >
                     <span className="text-sm leading-none">🛡️</span>
-                    <span className="text-blue-400 font-bold text-sm">{streakFreezes}</span>
+                    <span className="text-purple-400 font-bold text-sm">{streakFreezes}</span>
                   </div>
                 )}
                 <button
@@ -30625,7 +30625,7 @@ RULES:
             
             {/* Reminder Setup Panel */}
             {showReminderSetup && (
-              <div className="mb-4 p-4 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 rounded-xl border border-yellow-500/30">
+              <div className="mb-4 p-4 bg-yellow-500/10 rounded-xl border border-yellow-500/30">
                 <h3 className="font-bold text-yellow-400 mb-3 flex items-center gap-2">
                   <Bell size={18} /> {i18n_t('daily', 'reminderTitle')}
                 </h3>
@@ -30655,7 +30655,7 @@ RULES:
             
             {/* Difficulty Selector - Show before starting challenge */}
             {showDifficultySelector && dailyStep === 0 && !isDailyCompleted && (
-              <div className="mb-4 p-4 bg-gradient-to-r from-purple-500/10 to-blue-500/10 rounded-xl border border-purple-500/30">
+              <div className="mb-4 p-4 bg-purple-500/10 rounded-xl border border-purple-500/30">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-bold text-purple-400 flex items-center gap-2">
                     <Target size={18} /> {i18n_t('daily', 'recommendedDifficulty')}
@@ -30762,7 +30762,7 @@ RULES:
             
             {/* Struggling Alert */}
             {showStrugglingAlert && dailyStep === 0 && !isDailyCompleted && (
-              <div className="mb-4 p-4 bg-gradient-to-r from-orange-500/10 to-red-500/10 rounded-xl border border-orange-500/30">
+              <div className="mb-4 p-4 bg-orange-500/10 rounded-xl border border-orange-500/30">
                 <div className="flex items-start gap-3">
                   <div className="text-2xl">💪</div>
                   <div className="flex-1">
@@ -30909,7 +30909,7 @@ RULES:
                     </div>
                     
                     {/* Score Overview */}
-                    <div className="bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/30 rounded-xl p-4 mb-4">
+                    <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4 mb-4">
                       <div className="flex items-center justify-between mb-3">
                         <div>
                           <p className="text-gray-400 text-sm">Total XP Earned</p>
@@ -30930,9 +30930,9 @@ RULES:
                             {warmupCorrect ? '✓' : '✗'}
                           </p>
                         </div>
-                        <div className={`p-2 rounded-lg text-center ${wasAnswerShown ? 'bg-yellow-500/20' : wasHintUsed ? 'bg-blue-500/20' : 'bg-green-500/20'}`}>
+                        <div className={`p-2 rounded-lg text-center ${wasAnswerShown ? 'bg-yellow-500/20' : wasHintUsed ? 'bg-purple-500/20' : 'bg-green-500/20'}`}>
                           <p className="text-xs text-gray-400">Challenge</p>
-                          <p className={`font-bold ${wasAnswerShown ? 'text-yellow-400' : wasHintUsed ? 'text-blue-400' : 'text-green-400'}`}>
+                          <p className={`font-bold ${wasAnswerShown ? 'text-yellow-400' : wasHintUsed ? 'text-purple-400' : 'text-green-400'}`}>
                             {wasAnswerShown ? '👁️' : wasHintUsed ? '💡' : '✓'}
                           </p>
                         </div>
@@ -30965,13 +30965,13 @@ RULES:
                     
                     {/* Topics to Study */}
                     <div className="bg-gray-800/50 rounded-xl p-4 mb-4">
-                      <h4 className="font-bold text-blue-400 mb-2 flex items-center gap-2">
+                      <h4 className="font-bold text-purple-400 mb-2 flex items-center gap-2">
                         <BookOpen size={16} /> Related Topics to Explore
                       </h4>
                       <ul className="space-y-1">
                         {topicsToStudy.map((topic, i) => (
                           <li key={i} className="text-gray-300 text-sm flex items-center gap-2">
-                            <span className="text-blue-400">→</span> {topic}
+                            <span className="text-purple-400">→</span> {topic}
                           </li>
                         ))}
                       </ul>
@@ -31033,7 +31033,7 @@ RULES:
                       </button>
                       <button
                         onClick={() => { setShareType('progress'); setShowShareModal(true); }}
-                        className="flex-1 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 rounded-xl font-bold flex items-center justify-center gap-2"
+                        className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold flex items-center justify-center gap-2"
                       >
                         📤 Share Progress
                       </button>
@@ -31045,7 +31045,7 @@ RULES:
               /* Step 1: Warm-up MCQ */
               <div>
                 <div className="mb-4 flex items-center gap-2">
-                  <span className="px-3 py-1 bg-blue-500/30 rounded-full text-blue-300 text-sm font-medium">{i18n_t('daily', 'stepWarmupBadge')}</span>
+                  <span className="px-3 py-1 bg-purple-500/30 rounded-full text-purple-300 text-sm font-medium">{i18n_t('daily', 'stepWarmupBadge')}</span>
                   <span className="text-gray-500 text-sm">{i18n_t('daily', 'stepWarmupTime')}</span>
                 </div>
                 
@@ -31124,7 +31124,7 @@ RULES:
                     }
                   }}
                   disabled={warmupAnswer === null}
-                  className="w-full py-3 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 disabled:opacity-50 rounded-lg font-bold transition-all"
+                  className="w-full py-3 bg-yellow-500 hover:bg-yellow-600 disabled:opacity-50 rounded-lg font-bold transition-all"
                 >
                   {warmupResult ? i18n_t('daily', 'continueToChallenge') : i18n_t('daily', 'checkAnswer')}
                 </button>
@@ -31148,7 +31148,7 @@ RULES:
                   <p className="text-gray-300 mb-3" dangerouslySetInnerHTML={{ __html: todaysChallenge.core.description.replace(/\*\*(.*?)\*\*/g, '<strong class="text-yellow-300">$1</strong>') }} />
                   <div className="flex items-center gap-3 text-sm">
                     <span className="px-2 py-1 bg-purple-500/30 rounded text-purple-300">📊 {todaysChallenge.core.dataset}</span>
-                    <span className="px-2 py-1 bg-blue-500/30 rounded text-blue-300">💡 {todaysChallenge.core.concept}</span>
+                    <span className="px-2 py-1 bg-purple-500/30 rounded text-purple-300">💡 {todaysChallenge.core.concept}</span>
                   </div>
                 </div>
                 
@@ -31291,7 +31291,7 @@ RULES:
                       submitDailyChallenge();
                     }}
                     disabled={!dailyChallengeQuery.trim()}
-                    className="flex-1 py-2 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 disabled:opacity-50 rounded-lg font-bold transition-all"
+                    className="flex-1 py-2 bg-yellow-500 hover:bg-yellow-600 disabled:opacity-50 rounded-lg font-bold transition-all"
                   >
                     Submit
                   </button>
@@ -31300,7 +31300,7 @@ RULES:
                 {dailyChallengeStatus === 'success' && (
                   <div className="bg-green-500/20 border border-green-500/50 rounded-xl p-4 mb-4">
                     <p className="text-green-400 font-bold text-lg mb-2">✓ Correct!</p>
-                    <p className="text-blue-400 text-sm mb-2">⏱️ Solved in {formatTime(dailySolveTime || dailyTimer)}</p>
+                    <p className="text-purple-400 text-sm mb-2">⏱️ Solved in {formatTime(dailySolveTime || dailyTimer)}</p>
                     <button onClick={() => {
                         // Always go directly to complete screen
                         setDailyStep(3);
@@ -31448,9 +31448,9 @@ RULES:
                 {/* Time and XP Summary */}
                 <div className="flex items-center justify-center gap-6 mb-4">
                   {dailySolveTime !== null && (
-                    <div className="flex items-center gap-2 px-4 py-2 bg-blue-500/20 rounded-full">
-                      <Clock size={18} className="text-blue-400" />
-                      <span className="text-blue-400 font-bold">Solved in {formatTime(dailySolveTime)}</span>
+                    <div className="flex items-center gap-2 px-4 py-2 bg-purple-500/20 rounded-full">
+                      <Clock size={18} className="text-purple-400" />
+                      <span className="text-purple-400 font-bold">Solved in {formatTime(dailySolveTime)}</span>
                     </div>
                   )}
                   <div className={`flex items-center gap-2 px-4 py-2 rounded-full ${dailyAnswerShown ? 'bg-red-500/20' : 'bg-yellow-500/20'}`}>
@@ -31467,8 +31467,8 @@ RULES:
                   <pre className="bg-gray-900 p-3 rounded-lg text-sm text-green-300 font-mono overflow-x-auto">{todaysChallenge.core.solution}</pre>
                   {todaysChallenge.core.alternativeSolution && (
                     <>
-                      <h4 className="font-bold text-blue-400 mt-4 mb-2">🔄 Alternative</h4>
-                      <pre className="bg-gray-900 p-3 rounded-lg text-sm text-blue-300 font-mono overflow-x-auto">{todaysChallenge.core.alternativeSolution}</pre>
+                      <h4 className="font-bold text-purple-400 mt-4 mb-2">🔄 Alternative</h4>
+                      <pre className="bg-gray-900 p-3 rounded-lg text-sm text-purple-300 font-mono overflow-x-auto">{todaysChallenge.core.alternativeSolution}</pre>
                     </>
                   )}
                 </div>
@@ -31537,7 +31537,7 @@ RULES:
                   const tomorrow = getTomorrowsChallenge(activeDailyDifficulty);
                   if (!tomorrow?.topic) return null;
                   return (
-                    <div className="bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/30 rounded-xl p-4 mb-4 text-left">
+                    <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4 mb-4 text-left">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1">
                           <p className="text-xs text-purple-400 font-bold uppercase tracking-wide mb-1">🔮 Tomorrow's Challenge</p>
@@ -31572,13 +31572,13 @@ RULES:
       {/* Weekly Report Modal */}
       {showWeeklyReport && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => { setShowWeeklyReport(false); setSelectedChallengeReview(null); }}>
-          <div className="bg-gray-900 rounded-2xl border border-blue-500/30 p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+          <div className="bg-gray-900 rounded-2xl border border-purple-500/30 p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             
             {/* Challenge Detail View */}
             {selectedChallengeReview ? (
               <div>
                 <div className="flex items-center justify-between mb-6">
-                  <button onClick={() => setSelectedChallengeReview(null)} className="flex items-center gap-2 text-blue-400 hover:text-blue-300">
+                  <button onClick={() => setSelectedChallengeReview(null)} className="flex items-center gap-2 text-purple-400 hover:text-purple-300">
                     <ChevronLeft size={20} /> Back to Report
                   </button>
                   <button onClick={() => { setShowWeeklyReport(false); setSelectedChallengeReview(null); }} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">×</button>
@@ -31600,8 +31600,8 @@ RULES:
                 
                 {/* Stats Row */}
                 <div className="grid grid-cols-4 gap-3 mb-4">
-                  <div className="bg-blue-500/20 rounded-lg p-3 text-center">
-                    <div className="text-lg font-bold text-blue-400 font-num tabular-nums">{formatTime(selectedChallengeReview.solveTime || 0)}</div>
+                  <div className="bg-purple-500/20 rounded-lg p-3 text-center">
+                    <div className="text-lg font-bold text-purple-400 font-num tabular-nums">{formatTime(selectedChallengeReview.solveTime || 0)}</div>
                     <div className="text-xs text-gray-400">Solve Time</div>
                   </div>
                   <div className={`rounded-lg p-3 text-center ${selectedChallengeReview.xpEarned > 0 ? 'bg-yellow-500/20' : 'bg-gray-700/50'}`}>
@@ -31633,8 +31633,8 @@ RULES:
                 {/* Your Query vs Solution */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div className="bg-gray-800/50 rounded-xl p-4">
-                    <h3 className="font-bold text-blue-400 mb-2">📝 Your Query</h3>
-                    <pre className="bg-gray-900 p-3 rounded-lg text-sm text-blue-300 font-mono overflow-x-auto whitespace-pre-wrap">{selectedChallengeReview.userQuery || 'Not saved'}</pre>
+                    <h3 className="font-bold text-purple-400 mb-2">📝 Your Query</h3>
+                    <pre className="bg-gray-900 p-3 rounded-lg text-sm text-purple-300 font-mono overflow-x-auto whitespace-pre-wrap">{selectedChallengeReview.userQuery || 'Not saved'}</pre>
                   </div>
                   <div className="bg-gray-800/50 rounded-xl p-4">
                     <h3 className="font-bold text-green-400 mb-2">✓ Solution</h3>
@@ -31645,8 +31645,8 @@ RULES:
                 {/* Alternative Solution */}
                 {selectedChallengeReview.alternativeSolution && (
                   <div className="bg-gray-800/50 rounded-xl p-4 mb-4">
-                    <h3 className="font-bold text-cyan-400 mb-2">🔄 Alternative Solution</h3>
-                    <pre className="bg-gray-900 p-3 rounded-lg text-sm text-cyan-300 font-mono overflow-x-auto whitespace-pre-wrap">{selectedChallengeReview.alternativeSolution}</pre>
+                    <h3 className="font-bold text-purple-400 mb-2">🔄 Alternative Solution</h3>
+                    <pre className="bg-gray-900 p-3 rounded-lg text-sm text-purple-300 font-mono overflow-x-auto whitespace-pre-wrap">{selectedChallengeReview.alternativeSolution}</pre>
                   </div>
                 )}
                 
@@ -31694,11 +31694,11 @@ RULES:
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl flex items-center justify-center">
+                    <div className="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center">
                       <BarChart3 size={24} />
                     </div>
                     <div>
-                      <h2 className="text-2xl font-bold text-blue-400">Weekly Progress Report</h2>
+                      <h2 className="text-2xl font-bold text-purple-400">Weekly Progress Report</h2>
                       <p className="text-sm text-gray-400">Your SQL learning journey</p>
                     </div>
                   </div>
@@ -31781,7 +31781,7 @@ RULES:
                             <select
                               value={selectedReportWeekStart || ''}
                               onChange={(e) => setSelectedReportWeekStart(e.target.value || null)}
-                              className="bg-gray-800 border border-gray-700 text-gray-300 text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-blue-500"
+                              className="bg-gray-800 border border-gray-700 text-gray-300 text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-purple-500"
                             >
                               <option value="">Current week (in progress)</option>
                               {sortedStored.slice().reverse().map(r => (
@@ -31805,7 +31805,7 @@ RULES:
 
                       {/* Milestones — identity-forming moments for this week */}
                       {milestones.length > 0 && (
-                        <div className="bg-gradient-to-r from-yellow-500/10 via-orange-500/10 to-pink-500/10 rounded-xl p-4 border border-yellow-500/30">
+                        <div className="bg-yellow-500/10 rounded-xl p-4 border border-yellow-500/30">
                           <h3 className="font-bold text-yellow-400 mb-3 flex items-center gap-2">
                             <Award size={18} /> Milestones
                           </h3>
@@ -31825,20 +31825,20 @@ RULES:
                         {(() => {
                           const d1 = fmtDelta(deltas?.dailyChallenges ?? 0);
                           return (
-                            <div className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-xl p-4 text-center">
+                            <div className="bg-yellow-500/20 rounded-xl p-4 text-center">
                               <div className="text-3xl font-bold text-yellow-400">{summary.dailyChallenges}</div>
                               <div className="text-xs text-gray-400">Daily Challenges</div>
-                              {d1 && <div className={`text-[11px] mt-1 ${d1.className}`}>{d1.text}</div>}
+                              {d1 && <div className={`text-xs mt-1 ${d1.className}`}>{d1.text}</div>}
                             </div>
                           );
                         })()}
                         {(() => {
                           const d2 = fmtDelta(deltas?.xpEarned ?? 0, ' XP');
                           return (
-                            <div className="bg-gradient-to-br from-green-500/20 to-emerald-500/20 rounded-xl p-4 text-center">
+                            <div className="bg-green-500/20 rounded-xl p-4 text-center">
                               <div className="text-3xl font-bold text-green-400">+{summary.xpEarned}</div>
                               <div className="text-xs text-gray-400">XP Earned</div>
-                              {d2 && <div className={`text-[11px] mt-1 ${d2.className}`}>{d2.text}</div>}
+                              {d2 && <div className={`text-xs mt-1 ${d2.className}`}>{d2.text}</div>}
                             </div>
                           );
                         })()}
@@ -31846,14 +31846,14 @@ RULES:
                           // Smaller is better for solve time — invert sign
                           const d3 = fmtDelta(deltas?.avgSolveTime ?? 0, 's', true);
                           return (
-                            <div className="bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-xl p-4 text-center">
-                              <div className="text-3xl font-bold text-blue-400 font-num tabular-nums">{formatTime(summary.avgSolveTime)}</div>
+                            <div className="bg-purple-500/20 rounded-xl p-4 text-center">
+                              <div className="text-3xl font-bold text-purple-400 font-num tabular-nums">{formatTime(summary.avgSolveTime)}</div>
                               <div className="text-xs text-gray-400">Avg Solve Time</div>
-                              {d3 && <div className={`text-[11px] mt-1 ${d3.className}`}>{d3.text}</div>}
+                              {d3 && <div className={`text-xs mt-1 ${d3.className}`}>{d3.text}</div>}
                             </div>
                           );
                         })()}
-                        <div className="bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-xl p-4 text-center">
+                        <div className="bg-purple-500/20 rounded-xl p-4 text-center">
                           <div className="text-3xl font-bold text-purple-400">{dailyStreak}</div>
                           <div className="text-xs text-gray-400">Day Streak</div>
                         </div>
@@ -31876,19 +31876,19 @@ RULES:
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                               <div>
                                 <Sparkline values={daily} ariaLabel="Daily challenges trend" />
-                                <p className="text-[11px] text-gray-500 mt-1">Daily challenges</p>
+                                <p className="text-xs text-gray-500 mt-1">Daily challenges</p>
                               </div>
                               <div>
                                 <Sparkline values={xp} ariaLabel="XP earned trend" />
-                                <p className="text-[11px] text-gray-500 mt-1">XP earned</p>
+                                <p className="text-xs text-gray-500 mt-1">XP earned</p>
                               </div>
                               <div>
                                 <Sparkline values={solveTime} invertTrend ariaLabel="Avg solve time trend" />
-                                <p className="text-[11px] text-gray-500 mt-1">Avg solve time (lower is better)</p>
+                                <p className="text-xs text-gray-500 mt-1">Avg solve time (lower is better)</p>
                               </div>
                               <div>
                                 <Sparkline values={solved} ariaLabel="Challenges solved trend" />
-                                <p className="text-[11px] text-gray-500 mt-1">Challenges solved</p>
+                                <p className="text-xs text-gray-500 mt-1">Challenges solved</p>
                               </div>
                             </div>
                           </div>
@@ -31897,7 +31897,7 @@ RULES:
 
                       {/* Personal Bests */}
                       {Object.keys(personalBests).length > 0 && (
-                        <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 rounded-xl p-4 border border-yellow-500/30">
+                        <div className="bg-yellow-500/10 rounded-xl p-4 border border-yellow-500/30">
                           <h3 className="font-bold text-yellow-400 mb-3 flex items-center gap-2">
                             <Trophy size={18} /> Personal Bests (This Week)
                           </h3>
@@ -32067,7 +32067,7 @@ RULES:
                               <div 
                                 key={i} 
                                 onClick={() => setSelectedChallengeReview(d)}
-                                className="flex items-center justify-between text-sm py-3 px-3 border border-gray-700 rounded-lg cursor-pointer hover:bg-gray-700/50 hover:border-blue-500/50 transition-all"
+                                className="flex items-center justify-between text-sm py-3 px-3 border border-gray-700 rounded-lg cursor-pointer hover:bg-gray-700/50 hover:border-purple-500/50 transition-all"
                               >
                                 <div className="flex items-center gap-3 flex-1">
                                   <span className="text-gray-500 w-24">{d.date}</span>
@@ -32131,7 +32131,7 @@ RULES:
                       
                       {/* Recommendation */}
                       {weakTopics.length > 0 && (
-                        <div className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 rounded-xl p-4 border border-purple-500/30">
+                        <div className="bg-purple-500/10 rounded-xl p-4 border border-purple-500/30">
                           <h3 className="font-bold text-purple-400 mb-2">💡 Recommendation</h3>
                           <p className="text-gray-300 text-sm">
                             Focus on <span className="text-orange-400 font-medium">{weakTopics[0]?.topic}</span> this week. 
@@ -32172,7 +32172,7 @@ RULES:
                               </span>
                             )}
                             {summary.avgSolveTime > 0 && summary.avgSolveTime < 120 && (
-                              <span className="px-3 py-1.5 bg-blue-500/20 text-blue-400 rounded-full text-sm">
+                              <span className="px-3 py-1.5 bg-purple-500/20 text-purple-400 rounded-full text-sm">
                                 ⚡ Avg under 2 min!
                               </span>
                             )}
@@ -32299,7 +32299,7 @@ RULES:
               on Q5 — and the editor with it. The pane scrolls inside. */}
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-6xl h-[95vh] overflow-hidden flex flex-col" data-testid="interview-window">
             {/* Interview Header */}
-            <div className={`bg-gray-800/50 p-4 border-b border-gray-700 ${!practiceMode && timerWarning === 'red' ? 'animate-pulse bg-red-900/30' : ''} ${practiceMode ? 'bg-gradient-to-r from-cyan-900/30 to-blue-900/30' : ''}`}>
+            <div className={`bg-gray-800/50 p-4 border-b border-gray-700 ${!practiceMode && timerWarning === 'red' ? 'animate-pulse bg-red-900/30' : ''} ${practiceMode ?'bg-purple-900/30' : ''}`}>
               {/* Wraps on a phone (A4 UI/UX audit, 2026-11-22): one
                   unwrapped row put "Quit" 27 px past the window's clipped
                   edge at 375 px — the only way out of a timed mock. */}
@@ -32308,14 +32308,14 @@ RULES:
                   <h2 className="text-lg sm:text-xl font-bold">
                     {activeInterview.title} 
                     {retryMode && <span className="text-yellow-400 text-sm ml-2">{i18n_t('practice', 'retryMode')}</span>}
-                    {practiceMode && <span className="text-cyan-400 text-sm ml-2">{i18n_t('practice', 'practiceModeTag')}</span>}
+                    {practiceMode && <span className="text-purple-400 text-sm ml-2">{i18n_t('practice', 'practiceModeTag')}</span>}
                   </h2>
                   <span className="text-gray-400">Q{interviewQuestion + 1}/{activeInterview.questions.length}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 sm:gap-4 ml-auto">
                   {practiceMode ? (
                     /* Practice Mode - No timer pressure */
-                    <div className="px-3 py-1 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
+                    <div className="px-3 py-1 rounded-lg bg-purple-500/20 text-purple-400 border border-purple-500/30">
                       {i18n_t('practice', 'noTimeLimit')}
                     </div>
                   ) : (
@@ -32326,7 +32326,7 @@ RULES:
                           ? 'bg-red-500/30 text-red-400 border border-red-500 scale-110 animate-pulse' 
                           : timerWarning === 'yellow'
                             ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50'
-                            : 'bg-blue-500/20 text-blue-400'
+                            : 'bg-purple-500/20 text-purple-400'
                       }`}>
                         ⏱️ {formatTime(Math.max(0, activeInterview.questions[interviewQuestion]?.timeLimit - interviewTimer))}
                         {timerWarning === 'red' && <span className="ml-1">⚠️</span>}
@@ -32358,9 +32358,9 @@ RULES:
                     key={i}
                     className={`h-2 flex-1 rounded ${
                       i < interviewQuestion 
-                        ? (interviewAnswers[i]?.correct ? 'bg-green-500' : (practiceMode ? 'bg-cyan-500' : 'bg-red-500'))
+                        ? (interviewAnswers[i]?.correct ? 'bg-green-500' : (practiceMode ? 'bg-purple-500' : 'bg-red-500'))
                         : i === interviewQuestion 
-                          ? (practiceMode ? 'bg-cyan-500' : 'bg-purple-500')
+                          ? (practiceMode ? 'bg-purple-500' : 'bg-purple-500')
                           : 'bg-gray-700'
                     }`}
                   />
@@ -32412,7 +32412,7 @@ RULES:
                         {/* Practice mode only: the warning or the method a real
                             screen would not give (founder QA 2026-09-19, items 8–9). */}
                         {practiceMode && currentQ.practiceNote && (
-                          <p className="mt-2 text-sm text-cyan-300" data-testid="interview-practice-note" dangerouslySetInnerHTML={{ __html: questionHtml(currentQ.practiceNote) }} />
+                          <p className="mt-2 text-sm text-purple-300" data-testid="interview-practice-note" dangerouslySetInnerHTML={{ __html: questionHtml(currentQ.practiceNote) }} />
                         )}
                         {/* Inline SQL the question is ABOUT (e.g. "which of
                             these two queries is right"), as opposed to the
@@ -32434,8 +32434,8 @@ RULES:
                       </div>
 
                       {/* Table Schema Reference */}
-                      <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-4">
-                        <h4 className="text-sm font-bold text-cyan-400 mb-3 flex items-center gap-2">
+                      <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
+                        <h4 className="text-sm font-bold text-purple-400 mb-3 flex items-center gap-2">
                           <Database size={16} /> {i18n_t('practice', 'availableTables')}
                         </h4>
                         {/* Column types and one real row per table (founder QA
@@ -32449,7 +32449,7 @@ RULES:
                               const sample = Array.isArray(tableInfo?.data) && tableInfo.data.length > 0 ? tableInfo.data[0] : null;
                               return (
                                 <div key={tableName} className="bg-gray-800/50 rounded-lg p-2">
-                                  <p className="text-xs text-cyan-300 font-mono font-bold mb-1">{tableName}</p>
+                                  <p className="text-xs text-purple-300 font-mono font-bold mb-1">{tableName}</p>
                                   <div className="flex flex-wrap gap-1">
                                     {tableInfo?.columns?.map((col, i) => (
                                       <span key={i} className="text-xs px-1.5 py-0.5 bg-gray-700 rounded text-gray-300 font-mono">
@@ -32459,7 +32459,7 @@ RULES:
                                   </div>
                                   {sample && (
                                     <div className="mt-2 overflow-x-auto">
-                                      <table className="text-[11px] font-mono" data-testid="interview-schema-sample">
+                                      <table className="text-xs font-mono" data-testid="interview-schema-sample">
                                         <tbody>
                                           <tr>
                                             <td className="pr-2 text-gray-500 whitespace-nowrap align-top">e.g.</td>
@@ -32548,8 +32548,8 @@ RULES:
                             onClick={() => setShowSolution(!showSolution)}
                             className={`px-3 py-1.5 rounded-lg text-sm flex items-center gap-1 ${
                               showSolution 
-                                ? 'bg-cyan-500/30 border border-cyan-500 text-cyan-300' 
-                                : 'bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-cyan-400'
+                                ? 'bg-purple-500/30 border border-purple-500 text-purple-300' 
+                                : 'bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 text-purple-400'
                             }`}
                           >
                             {showSolution ? '🙈 Hide Solution' : '👀 Show Solution'}
@@ -32576,8 +32576,8 @@ RULES:
 
                       {/* Practice Mode: Solution Display */}
                       {practiceMode && showSolution && !isMcq && (
-                        <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-3">
-                          <p className="text-xs text-cyan-400 mb-2">✨ Solution:</p>
+                        <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3">
+                          <p className="text-xs text-purple-400 mb-2">✨ Solution:</p>
                           <pre className="text-sm font-mono bg-black/30 p-2 rounded overflow-x-auto">
                             <code className="language-sql" dangerouslySetInnerHTML={{ __html: highlightSQL(formatSqlForDisplay(currentQ.solution)) }} />
                           </pre>
@@ -32661,7 +32661,7 @@ RULES:
                               disabled={!interviewSelectedOption}
                               data-testid="interview-mcq-submit"
                               className={`px-4 py-2 disabled:bg-gray-700 disabled:text-gray-500 rounded-lg font-medium flex items-center gap-2 ${
-                                practiceMode ? 'bg-cyan-600 hover:bg-cyan-700' : 'bg-green-600 hover:bg-green-700'
+                                practiceMode ? 'bg-purple-600 hover:bg-purple-700' : 'bg-green-600 hover:bg-green-700'
                               }`}
                             >
                               <CheckCircle size={16} /> {practiceMode ? 'Check Answer' : 'Submit Answer'}
@@ -32707,7 +32707,7 @@ RULES:
                               <button
                                 onClick={runInterviewQuery}
                                 data-testid="interview-run-query"
-                                className="mt-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium flex items-center gap-2"
+                                className="mt-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium flex items-center gap-2"
                               >
                                 <Play size={16} /> Run (Ctrl+Enter)
                               </button>
@@ -32728,7 +32728,7 @@ RULES:
                           <button
                             onClick={runInterviewQuery}
                             data-testid="interview-run-query"
-                            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium flex items-center gap-2"
+                            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium flex items-center gap-2"
                           >
                             <Play size={16} /> Run (Ctrl+Enter)
                           </button>
@@ -32738,7 +32738,7 @@ RULES:
                             data-testid="interview-submit-answer"
                             className={`px-4 py-2 disabled:bg-gray-700 disabled:text-gray-500 rounded-lg font-medium flex items-center gap-2 ${
                               practiceMode
-                                ? 'bg-cyan-600 hover:bg-cyan-700'
+                                ? 'bg-purple-600 hover:bg-purple-700'
                                 : 'bg-green-600 hover:bg-green-700'
                             }`}
                           >
@@ -32935,7 +32935,7 @@ RULES:
             )}
             <button
               onClick={advanceInterviewQuestion}
-              className="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-bold text-[#F2F0EA] transition-all"
+              className="w-full px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-bold text-[#F2F0EA] transition-all"
             >
               {interviewFeedback.isLast ? i18n_t('mockFeedback', 'seeResults') : i18n_t('mockFeedback', 'nextQuestion')}
             </button>
@@ -32970,7 +32970,7 @@ RULES:
                 <div className="text-xs text-gray-500">Pass: {interviewResults.passingScore}%</div>
               </div>
               <div className="bg-gray-800/50 rounded-xl p-4 text-center">
-                <div className="text-3xl font-bold text-blue-400 font-num tabular-nums">
+                <div className="text-3xl font-bold text-purple-400 font-num tabular-nums">
                   {formatTime(interviewResults.timeUsed)}
                 </div>
                 <div className="text-xs text-gray-400">Time Used</div>
@@ -33006,8 +33006,8 @@ RULES:
             
             {/* Practice Mode Notice */}
             {practiceMode && (
-              <div className="rounded-xl p-4 mb-6 text-center bg-cyan-500/20 border border-cyan-500/30">
-                <span className="text-lg text-cyan-400">
+              <div className="rounded-xl p-4 mb-6 text-center bg-purple-500/20 border border-purple-500/30">
+                <span className="text-lg text-purple-400">
                   🧘 Practice Mode - No XP awarded, but great learning!
                 </span>
               </div>
@@ -33035,7 +33035,7 @@ RULES:
                       <div className="flex items-start justify-between mb-2">
                         <div>
                           <h4 
-                            className="font-medium text-gray-200 hover:text-blue-400 cursor-pointer transition-colors"
+                            className="font-medium text-gray-200 hover:text-purple-400 cursor-pointer transition-colors"
                             onClick={() => studyTopicWithAI(mistake.questionTitle, mistake)}
                             title={`Click to learn about ${mistake.questionTitle}`}
                           >
@@ -33058,7 +33058,7 @@ RULES:
                           <button
                             onClick={() => studyTopicWithAI(mistake.questionTitle, mistake)}
                             data-testid="interview-study-with-ai"
-                            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium flex items-center gap-1"
+                            className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded-lg text-sm font-medium flex items-center gap-1"
                           >
                             🤖 Study with AI
                           </button>
@@ -33166,13 +33166,13 @@ RULES:
                 <>
                   <button
                     onClick={() => openShareModal(interviewResults)}
-                    className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 rounded-xl font-bold flex items-center justify-center gap-2"
+                    className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold flex items-center justify-center gap-2"
                   >
                     📤 Share Result
                   </button>
                   <button
                     onClick={() => openCertificateModal(interviewResults)}
-                    className="flex-1 py-3 bg-gradient-to-r from-yellow-600 to-amber-600 hover:from-yellow-700 hover:to-amber-700 rounded-xl font-bold flex items-center justify-center gap-2 text-black"
+                    className="flex-1 py-3 bg-yellow-600 hover:bg-yellow-700 rounded-xl font-bold flex items-center justify-center gap-2 text-black"
                   >
                     🎓 Get Certificate
                   </button>
@@ -33236,19 +33236,19 @@ RULES:
                     <>
                       {/* Overview Stats */}
                       <div className="grid grid-cols-4 gap-4 mb-6">
-                        <div className="bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-xl p-4 text-center border border-blue-500/30">
-                          <div className="text-3xl font-bold text-blue-400">{analytics.totalAttempts}</div>
+                        <div className="bg-purple-500/20 rounded-xl p-4 text-center border border-purple-500/30">
+                          <div className="text-3xl font-bold text-purple-400">{analytics.totalAttempts}</div>
                           <div className="text-sm text-gray-400">Total Attempts</div>
                         </div>
-                        <div className="bg-gradient-to-br from-green-500/20 to-cyan-500/20 rounded-xl p-4 text-center border border-green-500/30">
+                        <div className="bg-green-500/20 rounded-xl p-4 text-center border border-green-500/30">
                           <div className="text-3xl font-bold text-green-400">{analytics.passRate}%</div>
                           <div className="text-sm text-gray-400">Pass Rate</div>
                         </div>
-                        <div className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-xl p-4 text-center border border-yellow-500/30">
+                        <div className="bg-yellow-500/20 rounded-xl p-4 text-center border border-yellow-500/30">
                           <div className="text-3xl font-bold text-yellow-400">{analytics.avgScore}%</div>
                           <div className="text-sm text-gray-400">Avg Score</div>
                         </div>
-                        <div className="bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-xl p-4 text-center border border-purple-500/30">
+                        <div className="bg-purple-500/20 rounded-xl p-4 text-center border border-purple-500/30">
                           <div className="text-3xl font-bold text-purple-400">{formatTime(analytics.totalTime)}</div>
                           <div className="text-sm text-gray-400">Total Time</div>
                         </div>
@@ -33615,7 +33615,7 @@ RULES:
                     // We deliberately drop the legacy showTutorial + showUiTour
                     // popups here — they duplicated what the spotlight tour covers.
                   }}
-                  className="w-full py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 rounded-xl font-bold text-[#F2F0EA] transition-all"
+                  className="w-full py-3 bg-purple-600 hover:bg-purple-500 rounded-xl font-bold text-[#F2F0EA] transition-all"
                 >
                   🚀 Start First Challenge
                 </button>
@@ -33736,7 +33736,7 @@ RULES:
                     <button
                       onClick={submitMentorAnswer}
                       disabled={!mentorInput.trim() || mentorBusy}
-                      className="px-4 py-2 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl font-semibold text-[#F2F0EA] text-sm transition-all"
+                      className="px-4 py-2 bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl font-semibold text-[#F2F0EA] text-sm transition-all"
                     >
                       {t.submit}
                     </button>
@@ -33809,7 +33809,7 @@ RULES:
                   {/* Confirm / Edit / Skip */}
                   <button
                     onClick={confirmMentorGoals}
-                    className="w-full py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 rounded-xl font-bold text-[#F2F0EA] transition-all"
+                    className="w-full py-3 bg-purple-600 hover:bg-purple-500 rounded-xl font-bold text-[#F2F0EA] transition-all"
                   >
                     ✓ {t.confirm}
                   </button>
@@ -33834,7 +33834,7 @@ RULES:
       {/* Milestone Popup */}
       {milestonePopup && pathLayerOk('milestone_toast') && (
         <div data-layer="milestone_toast" className={`fixed top-20 left-1/2 -translate-x-1/2 z-50 ${milestonePopup.action ? '' : 'animate-bounce'}`}>
-          <div className="bg-gradient-to-r from-yellow-900/90 to-orange-900/90 rounded-xl border-2 border-yellow-500/50 px-6 py-4 shadow-2xl flex items-center gap-4">
+          <div className="bg-yellow-900/90 rounded-xl border-2 border-yellow-500/50 px-6 py-4 shadow-2xl flex items-center gap-4">
             <span className="text-4xl">{milestonePopup.emoji}</span>
             <div>
               <p className="font-bold text-yellow-400">{milestonePopup.title}</p>
@@ -34736,7 +34736,7 @@ RULES:
                     {i18n_t('paywall', 'coldStartLine')}
                   </p>
                   {starter && (
-                    <div className="mt-4 rounded-md border border-[#7CC4FF] p-3" data-starter-id={starter.id}>
+                    <div className="mt-4 rounded-md border border-[#C084FC] p-3" data-starter-id={starter.id}>
                       <span className="block text-[15px] font-medium leading-snug" style={{ color: '#F2F0EA' }}>
                         {localizeChallenge(starter, lang).title}
                       </span>
@@ -34793,7 +34793,7 @@ RULES:
                         unambiguous. The 1px --info border is the same mark
                         the Hard list puts on a preview row. */}
                     <div
-                      className="rounded-md border border-[#7CC4FF] p-3"
+                      className="rounded-md border border-[#C084FC] p-3"
                       data-preview-id={firstPreview.id}
                     >
                       <div className="flex items-start gap-3">
@@ -35224,7 +35224,7 @@ RULES:
                       className={`px-4 py-2 rounded-lg font-medium text-sm transition-all ${
                         userProStatus
                           ? 'bg-gray-700 hover:bg-gray-600 text-gray-300'
-                          : 'bg-gradient-to-r from-purple-600 to-yellow-600 hover:from-purple-700 hover:to-yellow-700 text-[#F2F0EA]'
+                          :'bg-purple-600 hover:bg-purple-700 text-[#F2F0EA]'
                       }`}
                     >
                       {userProStatus ? i18n_t('profile', 'planManage') : i18n_t('profile', 'planUpgrade')}
@@ -35363,9 +35363,9 @@ RULES:
               <button onClick={() => setShowApiKeyModal(false)} className="text-gray-400 hover:text-[#F2F0EA]">✕</button>
             </div>
             
-            <div className="mb-4 p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+            <div className="mb-4 p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-blue-300 font-medium">Today's Usage</span>
+                <span className="text-sm text-purple-300 font-medium">Today's Usage</span>
                 <span className="text-sm font-bold text-[#F2F0EA]">{aiDailyUsage.used} / {aiDailyUsage.limit}</span>
               </div>
               <div className="h-2 bg-gray-700 rounded-full overflow-hidden mb-2">
@@ -35400,7 +35400,7 @@ RULES:
                   if (ftbFlag('paywallMoments')) { setProModalReason({ type: 'rate_limit', topic: null, solvedCount: solvedChallenges.size }); setShowProModal(true); }
                   else setActiveTab('hero');
                 }}
-                className="w-full py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-medium"
+                className="w-full py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium"
               >
                 💎 Upgrade for More AI Calls
               </button>
@@ -35432,7 +35432,7 @@ RULES:
             <div className="ml-auto flex items-center gap-2">
               {/* Tournament arm B: no step label; the ladder line says where you are. */}
               {!pathUi.active && (
-              <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-200">
+              <span className="rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-200">
                 {showFoundationsFocusShell
                   ? activeFoundationsLessonForShell.eyebrow.replace(/^Foundations\s+/i, '').replace(/^lesson/i, 'Lesson')
                   : activeTab === 'quests' ? 'Challenges'
@@ -35457,7 +35457,7 @@ RULES:
               <span className="text-xs font-bold text-purple-400 truncate">{currentLevel.icon} {currentLevel.name}</span>
             </div>
             <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full transition-all" style={{ width: `${Math.min(100, ((xp - currentLevel.minXP) / (nextLevel.minXP - currentLevel.minXP)) * 100)}%` }} />
+              <div className="h-full bg-purple-500 rounded-full transition-all" style={{ width: `${Math.min(100, ((xp - currentLevel.minXP) / (nextLevel.minXP - currentLevel.minXP)) * 100)}%` }} />
             </div>
           </div>
           
@@ -35547,7 +35547,7 @@ RULES:
               >
                 🔔
                 {smartNotifications.length > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-red-500 rounded-full text-[8px] font-bold flex items-center justify-center text-[#F2F0EA] animate-pulse">{smartNotifications.length}</span>
+                  <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-red-500 rounded-full text-xs font-bold flex items-center justify-center text-[#F2F0EA] animate-pulse">{smartNotifications.length}</span>
                 )}
               </button>
               
@@ -35577,8 +35577,8 @@ RULES:
                                       n.color === 'red' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
                                       n.color === 'yellow' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30' :
                                       n.color === 'green' ? 'bg-green-500/20 text-green-400 border border-green-500/30' :
-                                      n.color === 'cyan' ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30' :
-                                      n.color === 'blue' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' :
+                                      n.color === 'cyan' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
+                                      n.color === 'blue' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
                                       'bg-purple-500/20 text-purple-400 border border-purple-500/30'
                                     }`}>
                                     {n.actionLabel}
@@ -35586,7 +35586,7 @@ RULES:
                                 )}
                                 {n.freezeAvailable && n.onFreeze && (
                                   <button onClick={() => { n.onFreeze(); dismissNotification(n.id); setShowNotifCenter(false); }}
-                                    className="px-3 py-1 rounded-lg text-xs font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center gap-1"
+                                    className="px-3 py-1 rounded-lg text-xs font-bold bg-purple-500/20 text-purple-400 border border-purple-500/30 flex items-center gap-1"
                                     title="Use your weekly streak freeze to protect your streak without completing today's challenge">
                                     {i18n_t('notifications', 'useFreeze')}
                                   </button>
@@ -35654,13 +35654,13 @@ RULES:
             className="flex items-center gap-1.5 px-2.5 py-1.5 bg-purple-500/20 hover:bg-purple-500/30 rounded-lg border border-purple-500/30 transition-all min-w-0"
           >
             <div className="relative flex-shrink-0">
-              <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${isGuest ? 'bg-yellow-500/50' : ''}`} style={isGuest ? undefined : { background: '#7c3aed', color: '#F2F0EA' }}>
+              <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${isGuest ? 'bg-yellow-500/50' : ''}`} style={isGuest ? undefined : { background: '#7c3aed', color: '#F2F0EA' }}>
                 {isGuest ? '👤' : currentUser?.charAt(0).toUpperCase()}
               </div>
               {headerPlan.tone === 'pro' && (
                 <span
                   aria-label={headerPlan.label}
-                  className="absolute -top-1 -right-1 text-[9px] leading-none"
+                  className="absolute -top-1 -right-1 text-xs leading-none"
                   style={{ filter: 'drop-shadow(0 0 2px #0E0F13)' }}
                 >👑</span>
               )}
@@ -35821,7 +35821,7 @@ RULES:
                   />
                   <span className="min-w-0">
                     <span className="block text-xs">{i18n_t('interviewDebrief', 'consent')}</span>
-                    <span className="block text-[11px] mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'consentHelp')}</span>
+                    <span className="block text-xs mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'consentHelp')}</span>
                   </span>
                 </label>
                 {debriefStatus === 'error' && <p className="text-xs mt-2" style={{ color: '#FF6B6B' }}>{i18n_t('interviewDebrief', 'error')}</p>}
@@ -35946,7 +35946,7 @@ RULES:
 
         {/* Resume Where You Left Off Banner */}
         {showResumeBanner && resumeActivity && !isGuest && (
-          <div className="mb-4 p-3 bg-gradient-to-r from-purple-500/10 to-cyan-500/10 border border-purple-500/30 rounded-xl flex items-center justify-between animate-fade-in">
+          <div className="mb-4 p-3 bg-purple-500/10 border border-purple-500/30 rounded-xl flex items-center justify-between animate-fade-in">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center text-xl">▶</div>
               <div>
@@ -35969,12 +35969,12 @@ RULES:
 
         {/* Email Collection Banner — shown for logged-in users without an email */}
         {showEmailBanner && currentUser && !isGuest && (
-          <div className="mb-4 p-3 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border border-blue-500/30 rounded-xl animate-fade-in">
+          <div className="mb-4 p-3 bg-purple-500/10 border border-purple-500/30 rounded-xl animate-fade-in">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 flex-1 min-w-0">
-                <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center text-xl flex-shrink-0">✉</div>
+                <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center text-xl flex-shrink-0">✉</div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-blue-400 text-sm">Add your email</p>
+                  <p className="font-medium text-purple-400 text-sm">Add your email</p>
                   <p className="text-xs text-gray-400">For password recovery, streak reminders & skill reports</p>
                 </div>
               </div>
@@ -35987,7 +35987,7 @@ RULES:
                 onChange={(e) => { setEmailBannerInput(e.target.value); setEmailBannerStatus('idle'); }}
                 onKeyDown={(e) => e.key === 'Enter' && handleEmailBannerSubmit()}
                 placeholder="you@example.com"
-                className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-[#F2F0EA] placeholder-gray-500 focus:border-blue-500 focus:outline-none"
+                className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-[#F2F0EA] placeholder-gray-500 focus:border-purple-500 focus:outline-none"
               />
               <button
                 onClick={handleEmailBannerSubmit}
@@ -35997,7 +35997,7 @@ RULES:
                     ? 'bg-green-600 text-[#F2F0EA]'
                     : emailBannerStatus === 'error'
                     ? 'bg-red-600 hover:bg-red-700 text-[#F2F0EA]'
-                    : 'bg-blue-600 hover:bg-blue-700 text-[#F2F0EA]'
+                    : 'bg-purple-600 hover:bg-purple-700 text-[#F2F0EA]'
                 }`}
               >
                 {emailBannerStatus === 'saving' ? '...' : emailBannerStatus === 'saved' ? 'Saved!' : emailBannerStatus === 'error' ? 'Invalid' : 'Save'}
@@ -36032,11 +36032,11 @@ RULES:
               >
                 <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <span className="text-sm font-bold">Learning Path</span>
-                  <span className="hidden rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-200 sm:inline">
+                  <span className="hidden rounded-full border border-green-500/25 bg-green-500/10 px-2 py-0.5 text-xs font-bold text-green-200 sm:inline">
                     Recommended
                   </span>
                 </span>
-                <span className="mt-0.5 hidden text-[11px] leading-snug text-slate-400 sm:block">Lessons and exercises by category</span>
+                <span className="mt-0.5 hidden text-xs leading-snug text-slate-400 sm:block">Lessons and exercises by category</span>
               </button>
               <button
                 type="button"
@@ -36055,11 +36055,11 @@ RULES:
               >
                 <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <span className="text-sm font-bold">Challenges</span>
-                  <span className="rounded-full border border-slate-600 bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-slate-300">
+                  <span className="rounded-full border border-slate-600 bg-slate-900 px-2 py-0.5 text-xs font-bold text-slate-300">
                     {challenges.length}
                   </span>
                 </span>
-                <span className="mt-0.5 hidden text-[11px] leading-snug text-slate-400 sm:block">Practice freely</span>
+                <span className="mt-0.5 hidden text-xs leading-snug text-slate-400 sm:block">Practice freely</span>
               </button>
               {showInterviewNav && (
                 <button
@@ -36078,11 +36078,11 @@ RULES:
                 >
                   <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <span className="text-sm font-bold">{i18n_t('nav', 'interview')}</span>
-                    <span className="rounded-full border border-slate-600 bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-slate-300">
+                    <span className="rounded-full border border-slate-600 bg-slate-900 px-2 py-0.5 text-xs font-bold text-slate-300">
                       {mockInterviews.length}
                     </span>
                   </span>
-                  <span className="mt-0.5 block text-[11px] leading-snug text-slate-400">{i18n_t('nav', 'interviewSub')}</span>
+                  <span className="mt-0.5 block text-xs leading-snug text-slate-400">{i18n_t('nav', 'interviewSub')}</span>
                 </button>
               )}
             </div>
@@ -36096,7 +36096,7 @@ RULES:
 
         {/* Guest Mode Banner */}
         {isGuest && !showSimpleLearningShell && !pathUi.hideGuestBanner && (
-          <div data-guest-mode-banner="true" className="mb-4 p-3 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-500/30 rounded-xl flex items-center justify-between">
+          <div data-guest-mode-banner="true" className="mb-4 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-xl flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-yellow-500/20 rounded-lg flex items-center justify-center">
                 <AlertCircle size={20} className="text-yellow-400" />
@@ -36111,7 +36111,7 @@ RULES:
                 setSignupPromptReason('banner');
                 setShowSignupPrompt(true);
               }}
-              className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-medium text-[#F2F0EA] text-sm transition-all whitespace-nowrap"
+              className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium text-[#F2F0EA] text-sm transition-all whitespace-nowrap"
             >
               {i18n_t('practice', 'saveProgressBtn')}
             </button>
@@ -36136,14 +36136,14 @@ RULES:
         {/* Tournament arm B: one grey line replaces the first-run banner (B1). */}
         {pathUi.ladderActive && currentChallenge && renderPathLadderLine()}
         {showFirstRunSimpleShell && currentChallenge && !pathUi.active && (
-          <div className="mb-3 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-3">
+          <div className="mb-3 rounded-xl border border-purple-500/30 bg-purple-500/10 px-4 py-3">
             {/* Label and actions, not label + prose + actions. A flex-1
                 paragraph between two fixed-width items gets crushed into a
                 four-line column at 375px — verified in the preview browser.
                 The sticky Run/Submit bar makes "then Submit" self-evident
                 anyway, and the button already says what to do. */}
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Step 2 of 2 · your first challenge</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Step 2 of 2 · your first challenge</p>
               <div className="flex items-center gap-3">
               {/* `firstRunBannerRun`, `run` arm: #91 opens with its query
                   already written and Run below the first screen, so the
@@ -36165,7 +36165,7 @@ RULES:
                   runChallengeQuery();
                   scrollToChallengeEditor();
                 }}
-                className="shrink-0 inline-flex items-center gap-2 rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-4 py-2 text-sm font-bold text-cyan-100 transition-all hover:bg-cyan-500/25"
+                className="shrink-0 inline-flex items-center gap-2 rounded-lg border border-purple-400/50 bg-purple-500/15 px-4 py-2 text-sm font-bold text-purple-100 transition-all hover:bg-purple-500/25"
               >
                 <Play size={14} /> {FIRST_RUN_BANNER_RUN_LABEL}
               </button>
@@ -36177,14 +36177,14 @@ RULES:
                   });
                   scrollToChallengeEditor();
                 }}
-                className="shrink-0 rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-4 py-2 text-sm font-bold text-cyan-100 transition-all hover:bg-cyan-500/25"
+                className="shrink-0 rounded-lg border border-purple-400/50 bg-purple-500/15 px-4 py-2 text-sm font-bold text-purple-100 transition-all hover:bg-purple-500/25"
               >
                 Start writing →
               </button>
               )}
               <button
                 onClick={goToLessonsFromChallenge}
-                className="shrink-0 text-xs text-cyan-300/80 underline underline-offset-2 transition-colors hover:text-cyan-200"
+                className="shrink-0 text-xs text-purple-300/80 underline underline-offset-2 transition-colors hover:text-purple-200"
               >
                 or start with a lesson
               </button>
@@ -36194,7 +36194,7 @@ RULES:
         )}
 
         {showFirstRunStart && (
-          <div className="mb-5 rounded-xl border border-purple-500/30 bg-gradient-to-br from-purple-500/10 via-gray-900/90 to-cyan-500/10 p-4 sm:p-5 md:p-6">
+          <div className="mb-5 rounded-xl border border-purple-500/30 bg-purple-500/10 p-4 sm:p-5 md:p-6">
             <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
               <div className="min-w-0">
                 <p className="mb-2 text-xs font-bold uppercase tracking-wider text-purple-300">Start here</p>
@@ -36210,8 +36210,8 @@ RULES:
                       {firstRunFoundationLesson.concepts.map(step => (
                         <div key={step.label} className="rounded-lg border border-gray-700 bg-gray-900/70 p-4">
                           <div className="mb-2 flex items-center gap-2">
-                            <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">{step.topicId}</span>
-                            <p className="text-sm font-bold text-cyan-300">{step.label}</p>
+                            <span className="rounded border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-xs font-bold text-purple-200">{step.topicId}</span>
+                            <p className="text-sm font-bold text-purple-300">{step.label}</p>
                           </div>
                           <p className="text-xs leading-relaxed text-gray-300">{step.body}</p>
                         </div>
@@ -36230,7 +36230,7 @@ RULES:
                     <div className="mt-5 flex flex-col gap-2 sm:flex-row">
                       <button
                         onClick={startFoundationsLessonsFromOnboarding}
-                        className="flex-1 rounded-lg bg-gradient-to-r from-green-600 to-cyan-600 px-4 py-3 text-sm font-bold text-[#F2F0EA] transition-all hover:from-green-500 hover:to-cyan-500"
+                        className="flex-1 rounded-lg bg-green-600 px-4 py-3 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500 "
                       >
                         Start Lesson 1
                       </button>
@@ -36261,8 +36261,8 @@ RULES:
                                 onClick={() => answerFirstRunQuizQuestion(question.id, option.id)}
                                 className={`min-h-[44px] rounded-lg border px-3 py-2.5 text-left text-xs font-semibold leading-snug transition-all whitespace-normal break-words ${
                                   selected
-                                    ? 'border-cyan-400 bg-cyan-500/20 text-cyan-100'
-                                    : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-cyan-500/60 hover:bg-gray-800'
+                                    ? 'border-purple-400 bg-purple-500/20 text-purple-100'
+                                    : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-500/60 hover:bg-gray-800'
                                 }`}
                               >
                                 {option.label}
@@ -36311,7 +36311,7 @@ RULES:
                               <div className="flex shrink-0 gap-2">
                                 <button
                                   onClick={() => startFirstRunPath('zero', quizResult.levelId)}
-                                  className="rounded-lg bg-gradient-to-r from-green-600 to-cyan-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:from-green-500 hover:to-cyan-500"
+                                  className="rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500 "
                                 >
                                   Start here
                                 </button>
@@ -36336,7 +36336,7 @@ RULES:
                           <button
                             data-onboarding="first-run-level-shortcut"
                             onClick={() => setShowFirstRunManualLevels(prev => !prev)}
-                            className="text-xs font-bold uppercase tracking-wider text-cyan-300 transition-colors hover:text-cyan-100"
+                            className="text-xs font-bold uppercase tracking-wider text-purple-300 transition-colors hover:text-purple-100"
                           >
                             {showFirstRunManualLevels ? 'Hide manual levels' : 'I already know my level'}
                           </button>
@@ -36351,21 +36351,21 @@ RULES:
                                       trackActivationEvent('placement_completed', placementEventPayload({ levelId: level.id }, 'manual'));
                                       startFirstRunPath('zero', level.id);
                                     }}
-                                    className={`group min-w-0 rounded-lg border p-4 text-left transition-all hover:border-cyan-400/70 hover:bg-gray-800 ${
+                                    className={`group min-w-0 rounded-lg border p-4 text-left transition-all hover:border-purple-400/70 hover:bg-gray-800 ${
                                       firstRunLevel === level.id
-                                        ? 'border-cyan-400/80 bg-cyan-500/15'
+                                        ? 'border-purple-400/80 bg-purple-500/15'
                                         : 'border-gray-700 bg-black/30'
                                     }`}
                                   >
                                     <div className="mb-2 flex items-center gap-2">
                                       <span className="text-2xl">{level.icon}</span>
-                                      <span className="font-bold text-[#F2F0EA] group-hover:text-cyan-200">{level.title}</span>
+                                      <span className="font-bold text-[#F2F0EA] group-hover:text-purple-200">{level.title}</span>
                                       {adaptivePlacement && (
-                                        <span className="ml-auto rounded border border-gray-600 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-300">{PLACEMENT_TIERS[level.id]}</span>
+                                        <span className="ml-auto rounded border border-gray-600 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider text-gray-300">{PLACEMENT_TIERS[level.id]}</span>
                                       )}
                                     </div>
                                     <p className="text-xs leading-relaxed text-gray-400">{level.description}</p>
-                                    <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+                                    <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-purple-300">
                                       Next: {track.nextSteps[0]}
                                     </p>
                                   </button>
@@ -36380,7 +36380,7 @@ RULES:
                 )}
               </div>
               <div className="min-w-0 rounded-xl border border-gray-700 bg-black/30 p-4">
-                <p className="mb-3 text-sm font-bold text-cyan-300">Today's path</p>
+                <p className="mb-3 text-sm font-bold text-purple-300">Today's path</p>
                 {(() => {
                   const quizResult = getFirstRunQuizResult();
                   const track = quizResult.complete ? quizResult.track : getFirstRunTrack('zero', firstRunLevel || 'brand-new');
@@ -36420,8 +36420,8 @@ RULES:
                     );
                   })}
                 </div>
-                <div className="mt-5 rounded-lg border border-cyan-500/20 bg-cyan-500/10 p-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Why this matters</p>
+                <div className="mt-5 rounded-lg border border-purple-500/20 bg-purple-500/10 p-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Why this matters</p>
                   <p className="mt-1 text-xs leading-relaxed text-gray-300">
                     {getUserIntent() === 'interview'
                       ? 'Interviewers watch the first query: choose the columns the question names, the right table, and a small result you can explain. That habit is what they score.'
@@ -36458,7 +36458,7 @@ RULES:
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-yellow-500/20 bg-yellow-500/10 text-yellow-400 text-xs font-medium whitespace-nowrap hover:bg-yellow-500/20 transition-all"
           >
             🧠 {i18n_t('nav', 'warmup')}
-            <span className="text-[10px] text-gray-500">
+            <span className="text-xs text-gray-500">
               {(() => {
                 const todaysQs = getTodaysWarmUpQuestions();
                 const answeredToday = todaysQs.filter(q => warmUpAnswered.has(q.id)).length;
@@ -36474,7 +36474,7 @@ RULES:
             return (
               <button
                 onClick={() => setShowWeeklyReport(true)}
-                className="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-blue-500/30 bg-blue-500/10 text-blue-400 text-xs font-medium whitespace-nowrap hover:bg-blue-500/20 transition-all"
+                className="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-400 text-xs font-medium whitespace-nowrap hover:bg-purple-500/20 transition-all"
                 title={hasUnread ? 'Your last-week report is ready' : 'Weekly progress'}
               >
                 📊 {i18n_t('nav', 'weekly')}
@@ -36497,7 +36497,7 @@ RULES:
             >
               🗓️ {i18n_t('nav', 'thirtyDay')}
               {(challengeStartDate || get30DayStartDate()) && (
-                <span className="text-[10px] text-gray-400">{i18n_t('nav', 'dayN', { n: getCurrentDayNumber() })}</span>
+                <span className="text-xs text-gray-400">{i18n_t('nav', 'dayN', { n: getCurrentDayNumber() })}</span>
               )}
             </button>
           )}
@@ -36510,7 +36510,7 @@ RULES:
             >
               🎯 {i18n_t('nav', 'goals')}
               {weeklyGoals.filter(g => !g.completed).length > 0 && (
-                <span className="bg-purple-500/30 text-purple-300 text-[9px] px-1 py-0.5 rounded-full font-bold">{weeklyGoals.filter(g => !g.completed).length}</span>
+                <span className="bg-purple-500/30 text-purple-300 text-xs px-1 py-0.5 rounded-full font-bold">{weeklyGoals.filter(g => !g.completed).length}</span>
               )}
             </button>
           )}
@@ -36563,7 +36563,7 @@ RULES:
                   />
                 </div>
                 <div className="hidden sm:flex flex-col items-start leading-tight">
-                  <span className="text-[10px] text-gray-500 uppercase tracking-wider">{i18n_t('profile', 'yourShape')}</span>
+                  <span className="text-xs text-gray-500 uppercase tracking-wider">{i18n_t('profile', 'yourShape')}</span>
                   <span className="text-sm font-bold text-[#F2F0EA] group-hover:text-yellow-300 transition-colors">
                     {archetype.emoji} {overall}
                   </span>
@@ -36658,7 +36658,7 @@ RULES:
               </div>
 
               <div className="bg-gray-800/50 rounded-xl p-4 mb-6">
-                <h3 className="font-bold text-cyan-400 mb-2">📊 Daily AI Calls by Plan:</h3>
+                <h3 className="font-bold text-purple-400 mb-2">📊 Daily AI Calls by Plan:</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                   <div className="bg-gray-700/50 rounded-lg p-2 text-center">
                     <p className="text-[#F2F0EA] font-bold">Free</p>
@@ -36668,8 +36668,8 @@ RULES:
                     <p className="text-purple-400 font-bold">Monthly</p>
                     <p className="text-gray-400">50/day</p>
                   </div>
-                  <div className="bg-blue-500/20 rounded-lg p-2 text-center border border-blue-500/30">
-                    <p className="text-blue-400 font-bold">Annual</p>
+                  <div className="bg-purple-500/20 rounded-lg p-2 text-center border border-purple-500/30">
+                    <p className="text-purple-400 font-bold">Annual</p>
                     <p className="text-gray-400">75/day</p>
                   </div>
                   <div className="bg-yellow-500/20 rounded-lg p-2 text-center border border-yellow-500/30">
@@ -36681,7 +36681,7 @@ RULES:
               
               <button
                 onClick={() => setShowAuth(true)}
-                className="px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold transition-all text-lg"
+                className="px-8 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold transition-all text-lg"
               >
                 Sign In to Start a Goal
               </button>
@@ -36887,7 +36887,7 @@ RULES:
                       } catch (_) {}
                     }}
                   >
-                    <p lang={getCurrentLang()} className="text-[11px] uppercase tracking-wider mb-1" style={{ color: '#8A8E99' }}>{i18n_t('coach', 'debugDoorEyebrow')}</p>
+                    <p lang={getCurrentLang()} className="text-xs uppercase tracking-wider mb-1" style={{ color: '#8A8E99' }}>{i18n_t('coach', 'debugDoorEyebrow')}</p>
                     <p className="text-base font-bold" style={{ color: '#F2F0EA' }}>{i18n_t('coach', 'debugDoorTitle')}</p>
                     <p className="text-xs mt-1" style={{ color: '#8A8E99' }}>{i18n_t('coach', 'debugDoorWhy')}</p>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -36951,7 +36951,7 @@ RULES:
                     localStorage.setItem(key, '1');
                     trackActivationEvent('goal_picker_shown', { goalsOffered: goals.length });
                   } catch (_) { /* ignore */ }
-                }} className="bg-gradient-to-br from-purple-500/10 to-cyan-500/10 rounded-xl border border-purple-500/30 p-5 mb-4">
+                }} className="bg-purple-500/10 rounded-xl border border-purple-500/30 p-5 mb-4">
                   <div className="flex items-center gap-2 mb-2">
                     <span className="text-2xl">🎯</span>
                     <h2 className="text-xl font-bold text-[#F2F0EA]">Pick a goal to get started</h2>
@@ -36972,9 +36972,9 @@ RULES:
                             <p className="font-bold text-[#F2F0EA]">{g.name}</p>
                             <p className="text-xs text-gray-400 mt-1">{g.tagline}</p>
                             <div className="flex items-center gap-2 mt-2">
-                              <span className="text-[11px] text-purple-300">~{g.estimatedHours}h</span>
-                              <span className="text-[11px] text-gray-500">·</span>
-                              <span className="text-[11px] text-gray-500">{g.curriculum.length} steps</span>
+                              <span className="text-xs text-purple-300">~{g.estimatedHours}h</span>
+                              <span className="text-xs text-gray-500">·</span>
+                              <span className="text-xs text-gray-500">{g.curriculum.length} steps</span>
                             </div>
                           </div>
                         </div>
@@ -36994,9 +36994,9 @@ RULES:
                 // Don't show if the "weakest" skill is already strong
                 if (weak.score >= 65) return null;
                 return (
-                  <div className="bg-gradient-to-br from-amber-500/10 to-orange-500/10 rounded-xl border border-amber-500/30 p-4 mb-4 flex items-center justify-between gap-3">
+                  <div className="bg-amber-500/10 rounded-xl border border-amber-500/30 p-4 mb-4 flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[11px] uppercase tracking-wider text-amber-300 mb-0.5">{i18n_t('coach', 'quickDrill')} · {i18n_t('coach', 'yourWeakestSkill')}</p>
+                      <p className="text-xs uppercase tracking-wider text-amber-300 mb-0.5">{i18n_t('coach', 'quickDrill')} · {i18n_t('coach', 'yourWeakestSkill')}</p>
                       <p className="font-bold text-[#F2F0EA] truncate">{weak.skill} <span className="text-amber-300 font-normal text-sm ml-2">{Math.round(weak.score)}/100</span></p>
                       <p className="text-xs text-gray-400 mt-0.5">{i18n_t('coach', 'drillSubtitle', { mult: '1.3' })}</p>
                     </div>
@@ -37069,12 +37069,12 @@ RULES:
                             <div className="mt-2 flex items-center gap-3 text-xs flex-wrap">
                               <span className="text-green-400">{i18n_t('coach', 'solvedFraction', { n: solvedCount, total: trackChallenges.length })}</span>
                               {!isPro && freePreviewCount > 0 && !freeQuotaSpent() && (
-                                <span className="text-cyan-400">{freePreviewCount} free Hard previews</span>
+                                <span className="text-purple-400">{freePreviewCount} free Hard previews</span>
                               )}
                             </div>
                             <div className="mt-2 w-full h-1.5 bg-gray-700 rounded-full overflow-hidden">
                               <div
-                                className="h-full bg-[#7CC4FF] transition-all"
+                                className="h-full bg-[#C084FC] transition-all"
                                 style={{ width: pct + '%' }}
                               />
                             </div>
@@ -37129,7 +37129,7 @@ RULES:
                                     {c.difficulty}
                                   </span>
                                   {c.freePreview && !isPro && (
-                                    <span className="text-[10px] font-bold text-cyan-400 px-1.5 py-0.5 bg-cyan-500/10 rounded flex-shrink-0">FREE</span>
+                                    <span className="text-xs font-bold text-purple-400 px-1.5 py-0.5 bg-purple-500/10 rounded flex-shrink-0">FREE</span>
                                   )}
                                   <span className="text-sm text-gray-300 flex-1 truncate">{c.title}</span>
                                   <span className="text-xs text-gray-500 flex-shrink-0">+{c.xpReward} XP</span>
@@ -37146,7 +37146,7 @@ RULES:
               )}
 
               {activeGoal && (
-                <div className="bg-gradient-to-br from-purple-500/10 to-cyan-500/10 rounded-xl border border-purple-500/30 p-5 mb-4">
+                <div className="bg-purple-500/10 rounded-xl border border-purple-500/30 p-5 mb-4">
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-xs text-purple-300 mb-0.5">{i18n_t('coach', 'yourGoal')}</p>
@@ -37213,7 +37213,7 @@ RULES:
                   </div>
                   <div className="h-2 bg-gray-800 rounded-full overflow-hidden mb-3">
                     <div
-                      className="h-full bg-[#7CC4FF] transition-all"
+                      className="h-full bg-[#C084FC] transition-all"
                       style={{ width: `${next.progressPct}%` }}
                     />
                   </div>
@@ -37224,7 +37224,7 @@ RULES:
                     const curriculum = Array.isArray(activeGoal.curriculum) ? activeGoal.curriculum : [];
                     const stepPos = next.step ? curriculum.findIndex(st => st && st.id === next.step.id) : -1;
                     return (
-                      <div className="flex items-center justify-between text-[11px] text-gray-500 mb-3">
+                      <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
                         <span data-testid="coach-step-counter">{stepPos >= 0 ? i18n_t('coach', 'stepOf', { n: stepPos + 1, m: curriculum.length }) : ''}</span>
                         <span>{i18n_t('coach', 'pctComplete', { n: next.progressPct })}</span>
                       </div>
@@ -37254,7 +37254,7 @@ RULES:
                       const total = next.step.challengeIds.length;
                       return (
                         <div className="bg-gray-900/60 rounded-lg p-4 border border-gray-700">
-                          <p className="text-[11px] uppercase tracking-wider text-purple-300 mb-1">{i18n_t('coachNext', 'placementBadge')}</p>
+                          <p className="text-xs uppercase tracking-wider text-purple-300 mb-1">{i18n_t('coachNext', 'placementBadge')}</p>
                           <p className="text-sm text-gray-300 mb-3">{next.reason}</p>
                           <div className="bg-gray-800/50 rounded-lg p-3 mb-3 space-y-1.5">
                             {next.step.challengeIds.map((cid, idx) => {
@@ -37265,7 +37265,7 @@ RULES:
                                   <span className={isDone ? 'text-green-400' : 'text-gray-500'}>{isDone ? '✓' : '○'}</span>
                                   <span className={isDone ? 'text-gray-400 line-through' : 'text-gray-200'}>{idx + 1}. {ch?.title || `Challenge #${cid}`}</span>
                                   {ch?.difficulty && (
-                                    <span className={`ml-auto text-[10px] px-2 py-0.5 rounded-full ${ch.difficulty === 'Hard' ? 'bg-red-500/15 text-red-400' : ch.difficulty === 'Medium' ? 'bg-yellow-500/15 text-yellow-400' : 'bg-green-500/15 text-green-400'}`}>{ch.difficulty}</span>
+                                    <span className={`ml-auto text-xs px-2 py-0.5 rounded-full ${ch.difficulty === 'Hard' ? 'bg-red-500/15 text-red-400' : ch.difficulty === 'Medium' ? 'bg-yellow-500/15 text-yellow-400' : 'bg-green-500/15 text-green-400'}`}>{ch.difficulty}</span>
                                   )}
                                 </div>
                               );
@@ -37349,7 +37349,7 @@ RULES:
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0 flex-1">
-                              <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-1">
+                              <p className="text-xs uppercase tracking-wider text-gray-500 mb-1">
                                 {i18n_t('coachNext', 'label')}
                                 {countdown ? ` · ${countdown}` : ''}
                               </p>
@@ -37366,7 +37366,7 @@ RULES:
                                   : i18n_t('interviewPrep', 'coachMockReason', { n: minutes ?? '—' })}
                               </p>
                               {!isCurriculumMock && (
-                                <p className="text-[11px] text-gray-500 mt-1">
+                                <p className="text-xs text-gray-500 mt-1">
                                   {mockLine(mock, 'formatLine') || i18n_t('interviewPrep', 'coachMockWhat', { company: company || '' })}
                                 </p>
                               )}
@@ -37491,7 +37491,7 @@ RULES:
                           <div className="bg-gray-900/60 rounded-lg p-4 border border-purple-500/30">
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0 flex-1">
-                                <p className="text-[11px] uppercase tracking-wider text-purple-300 mb-1">
+                                <p className="text-xs uppercase tracking-wider text-purple-300 mb-1">
                                   {activeGoal?.name || 'Your path'} · Pro
                                 </p>
                                 <p className="font-medium text-[#F2F0EA] mb-1">{stepChallenge.title}</p>
@@ -37541,7 +37541,7 @@ RULES:
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0 flex-1">
-                              <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-1">{i18n_t('coachNext', 'label')}</p>
+                              <p className="text-xs uppercase tracking-wider text-gray-500 mb-1">{i18n_t('coachNext', 'label')}</p>
                               <p className="font-medium text-[#F2F0EA] mb-1">
                                 {/* Named, not typed (2026-09-12, P0-4). The mockup says
                                     'Challenge #100 — "GROUP BY Basics"'; the live card
@@ -37559,7 +37559,7 @@ RULES:
                               <p className="text-xs text-gray-400">{localizedReason}</p>
                               {stepChallenge && (
                                 <div className="flex flex-wrap items-center gap-1.5 mt-2" data-testid="coach-step-chips">
-                                  <span className={`px-2 py-0.5 rounded text-[11px] font-medium ${
+                                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                                     stepChallenge.difficulty === 'Easy' ? 'bg-green-500/20 text-green-400'
                                       : stepChallenge.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400'
                                       : 'bg-red-500/20 text-red-400'
@@ -37567,15 +37567,15 @@ RULES:
                                     {['Easy', 'Medium', 'Hard'].includes(stepChallenge.difficulty) ? i18n_t('practice', stepChallenge.difficulty.toLowerCase()) : stepChallenge.difficulty}
                                   </span>
                                   {(Array.isArray(stepChallenge.skills) ? stepChallenge.skills : []).slice(0, 3).map(sk => (
-                                    <span key={sk} className="px-2 py-0.5 rounded text-[11px] bg-purple-500/20 text-purple-300">{sk}</span>
+                                    <span key={sk} className="px-2 py-0.5 rounded text-xs bg-purple-500/20 text-purple-300">{sk}</span>
                                   ))}
                                   {Number.isFinite(Number(stepChallenge.xpReward)) && (
-                                    <span className="text-[11px] font-bold text-yellow-400">{i18n_t('coach', 'xpChip', { n: stepChallenge.xpReward })}</span>
+                                    <span className="text-xs font-bold text-yellow-400">{i18n_t('coach', 'xpChip', { n: stepChallenge.xpReward })}</span>
                                   )}
                                 </div>
                               )}
                               {upNext && (
-                                <p className="text-[11px] text-gray-500 mt-3" data-testid="coach-up-next">
+                                <p className="text-xs text-gray-500 mt-3" data-testid="coach-up-next">
                                   <span className="uppercase tracking-wider">{i18n_t('coach', 'upNext')}</span>
                                   {' · '}{upNextLabel}
                                 </p>
@@ -37616,7 +37616,7 @@ RULES:
                 return (
                   <div className="bg-gray-900/60 rounded-xl border border-gray-700 p-4 mb-4" data-testid="coach-radar-panel">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                      <p className="text-[11px] uppercase tracking-wider text-gray-500">📡 {i18n_t('coach', 'skillRadar')}</p>
+                      <p className="text-xs uppercase tracking-wider text-gray-500">📡 {i18n_t('coach', 'skillRadar')}</p>
                       <div className="flex items-center gap-3 text-xs text-gray-400">
                         <span>🔥 {i18n_t('coach', 'streakDays', { n: dailyStreak || 0 })}</span>
                         <span>✅ {i18n_t('coach', 'solvesCount', { n: solvedChallenges.size })}</span>
@@ -37655,7 +37655,7 @@ RULES:
                           <>
                             {archetype && <p className="font-bold text-[#F2F0EA]">{archetype.emoji} {archetype.name}</p>}
                             <p className="text-xs text-gray-400 mt-1">{i18n_t('coach', 'radarOverall', { n: overall })}</p>
-                            <p className="text-[11px] uppercase tracking-wider text-gray-500 mt-3">{i18n_t('coach', 'weakestThree')}</p>
+                            <p className="text-xs uppercase tracking-wider text-gray-500 mt-3">{i18n_t('coach', 'weakestThree')}</p>
                             <ul className="mt-1 space-y-1 text-xs text-gray-400">
                               {weakest.map(([sk, v]) => (
                                 <li key={sk} className="flex justify-between gap-3"><span>{sk}</span><span className="text-gray-300">{Math.round(v)}</span></li>
@@ -37717,14 +37717,14 @@ RULES:
                       } catch (_) {}
                     }}
                   >
-                    <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-1">⏳ {i18n_t('coach', 'retrievalDue')}</p>
+                    <p className="text-xs uppercase tracking-wider text-gray-500 mb-1">⏳ {i18n_t('coach', 'retrievalDue')}</p>
                     <p className="text-xs text-gray-400 mb-3">{i18n_t('coach', 'retrievalDueSub')}</p>
                     <ul className="space-y-2">
                       {items.map(item => (
                         <li key={item.skill} className="flex items-center justify-between gap-3">
                           <div className="min-w-0">
                             <p className="text-sm font-medium text-[#F2F0EA] truncate">{item.skill} <span className="text-gray-500 font-normal">· {item.mastery}/100</span></p>
-                            <p className="text-[11px] text-gray-500 truncate">{i18n_t('coach', 'retrievalSince', { n: item.daysSince })} · {localizeChallenge(item.challenge, cardLangR).title}</p>
+                            <p className="text-xs text-gray-500 truncate">{i18n_t('coach', 'retrievalSince', { n: item.daysSince })} · {localizeChallenge(item.challenge, cardLangR).title}</p>
                           </div>
                           <button
                             onClick={() => {
@@ -37862,9 +37862,9 @@ RULES:
               <div className="grid grid-cols-1 lg:grid-cols-4 gap-4" data-roadmap-target="ai-tutor">
                 {/* Lesson List + Chat */}
             <div className="lg:col-span-1">
-              <div className="bg-black/30 rounded-xl border border-cyan-500/30 p-4">
+              <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
                 <h2 className="font-bold mb-3 flex items-center gap-2">
-                  <BookOpen size={18} className="text-cyan-400" /> {i18n_t('aiTutor', 'aiLessonsHeader')}
+                  <BookOpen size={18} className="text-purple-400" /> {i18n_t('aiTutor', 'aiLessonsHeader')}
                 </h2>
                 <div className="text-xs px-2 py-1 rounded mb-2 bg-green-500/20 text-green-400">
                   {i18n_t('aiTutor', 'aiTutorActive')}
@@ -37907,14 +37907,14 @@ RULES:
                         onClick={() => startAiLesson(i)}
                         className={`w-full p-2 rounded-lg text-left transition-all text-sm ${
                           isActive
-                            ? 'bg-cyan-500/30 border border-cyan-500'
+                            ? 'bg-purple-500/30 border border-purple-500'
                             : isCompleted
                               ? 'bg-green-500/10 border border-green-500/30'
                               : 'hover:bg-gray-700/50'
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <span className={`font-mono text-xs ${isCompleted ? 'text-green-400' : 'text-cyan-400'}`}>#{lesson.id}</span>
+                          <span className={`font-mono text-xs ${isCompleted ? 'text-green-400' : 'text-purple-400'}`}>#{lesson.id}</span>
                           <span className="flex-1 truncate">{displayTitle}</span>
                           {isCompleted && <CheckCircle size={14} className="text-green-400" />}
                           {isInProgress && <span className="text-xs text-yellow-400">●</span>}
@@ -38023,8 +38023,8 @@ RULES:
             {/* Chat Area */}
             <div className="lg:col-span-3 space-y-4">
               {aiMessages.length === 0 ? (
-                <div className="bg-black/30 rounded-xl border border-cyan-500/30 p-8 text-center">
-                  <div className="w-20 h-20 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <div className="bg-black/30 rounded-xl border border-purple-500/30 p-8 text-center">
+                  <div className="w-20 h-20 bg-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
                     <Zap size={40} className="text-[#F2F0EA]" />
                   </div>
                   <h2 className="text-2xl font-bold mb-2">{i18n_t('aiTutor', 'hubTitle')}</h2>
@@ -38041,7 +38041,7 @@ RULES:
                       </p>
                       <div className="w-full h-2 bg-gray-700 rounded-full mt-2 overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-green-500 to-emerald-500"
+                          className="h-full bg-green-500 "
                           style={{ width: `${(completedAiLessons.size / aiLessons.length) * 100}%` }}
                         />
                       </div>
@@ -38057,7 +38057,7 @@ RULES:
                             const nextLesson = aiLessons.findIndex(l => !completedAiLessons.has(l.id));
                             startAiLesson(nextLesson >= 0 ? nextLesson : 0);
                           }}
-                          className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl font-bold text-[#F2F0EA] hover:from-cyan-600 hover:to-blue-600 transition-all"
+                          className="px-6 py-3 bg-purple-500 rounded-xl font-bold text-[#F2F0EA] hover:bg-purple-600 transition-all"
                         >
                           {i18n_t('aiTutor', 'continueLearning')}
                         </button>
@@ -38072,7 +38072,7 @@ RULES:
                       <>
                         <button
                           onClick={() => startAiLesson(0)}
-                          className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl font-bold text-[#F2F0EA] hover:from-cyan-600 hover:to-blue-600 transition-all"
+                          className="px-6 py-3 bg-purple-500 rounded-xl font-bold text-[#F2F0EA] hover:bg-purple-600 transition-all"
                         >
                           {i18n_t('aiTutor', 'reviewLessons')}
                         </button>
@@ -38081,7 +38081,7 @@ RULES:
                     ) : (
                       <button
                         onClick={() => startAiLesson(0)}
-                        className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl font-bold text-[#F2F0EA] hover:from-cyan-600 hover:to-blue-600 transition-all"
+                        className="px-6 py-3 bg-purple-500 rounded-xl font-bold text-[#F2F0EA] hover:bg-purple-600 transition-all"
                       >
                         {i18n_t('aiTutor', 'startLearning')}
                       </button>
@@ -38090,7 +38090,7 @@ RULES:
 
                   <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-left max-w-2xl mx-auto">
                     <div className="bg-gray-800/50 p-3 rounded-lg">
-                      <p className="text-cyan-400 font-bold text-lg">10</p>
+                      <p className="text-purple-400 font-bold text-lg">10</p>
                       <p className="text-xs text-gray-400">{i18n_t('aiTutor', 'statLessons')}</p>
                     </div>
                     <div className="bg-gray-800/50 p-3 rounded-lg">
@@ -38113,7 +38113,7 @@ RULES:
                   <div className={`bg-black/30 rounded-xl p-4 ${
                     studyingTopic 
                       ? 'border border-yellow-500/30' 
-                      : 'border border-cyan-500/30'
+                      : 'border border-purple-500/30'
                   }`}>
                     <div className="flex items-center justify-between">
                       <div>
@@ -38144,7 +38144,7 @@ RULES:
                         ) : (
                           /* Regular lesson */
                           <>
-                            <p className="text-xs text-cyan-400 mb-1">{i18n_t('aiTutor', 'lessonPrefix', { n: aiLessons[currentAiLesson].id })}</p>
+                            <p className="text-xs text-purple-400 mb-1">{i18n_t('aiTutor', 'lessonPrefix', { n: aiLessons[currentAiLesson].id })}</p>
                             <h2 className="text-xl font-bold">{(() => {
                               const k = `lesson_${aiLessons[currentAiLesson].id}`;
                               const v = i18n_t('lessons', k);
@@ -38198,13 +38198,13 @@ RULES:
                           </div>
                         )}
                         <span className={`px-2 py-1 rounded text-xs font-medium ${
-                          aiLessonPhase === 'intro' ? 'bg-blue-500/20 text-blue-400' :
-                          aiLessonPhase === 'teaching' ? 'bg-cyan-500/20 text-cyan-400' :
+                          aiLessonPhase === 'intro' ? 'bg-purple-500/20 text-purple-400' :
+                          aiLessonPhase === 'teaching' ? 'bg-purple-500/20 text-purple-400' :
                           aiLessonPhase === 'practice' ? 'bg-yellow-500/20 text-yellow-400' :
                           aiLessonPhase === 'feedback' ? 'bg-green-500/20 text-green-400' :
                           aiLessonPhase === 'comprehension' ? 'bg-purple-500/20 text-purple-400' :
                           aiLessonPhase === 'study' ? 'bg-yellow-500/20 text-yellow-400' :
-                          'bg-pink-500/20 text-pink-400'
+                          'bg-purple-500/20 text-purple-400'
                         }`}>
                           {aiLessonPhase === 'hook' ? i18n_t('aiTutor', 'phaseHook') :
                            aiLessonPhase === 'probe' ? i18n_t('aiTutor', 'phaseProbe') :
@@ -38233,35 +38233,35 @@ RULES:
                           <div className={`max-w-[80%] p-3 rounded-xl ${
                             msg.role === 'user' 
                               ? 'bg-purple-500/20 border border-purple-500/30' 
-                              : 'bg-cyan-500/10 border border-cyan-500/30'
+                              : 'bg-purple-500/10 border border-purple-500/30'
                           }`}>
                             {msg.role === 'assistant' && (
                               <div className="flex items-center gap-2 mb-2">
-                                <div className="w-6 h-6 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-full flex items-center justify-center">
+                                <div className="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center">
                                   <Zap size={12} />
                                 </div>
-                                <span className="text-xs text-cyan-400 font-medium">{i18n_t('aiTutor', 'tutorBadge')}</span>
+                                <span className="text-xs text-purple-400 font-medium">{i18n_t('aiTutor', 'tutorBadge')}</span>
                               </div>
                             )}
                             <TutorText content={msg.content} />
                             {/* Show expected output inline for the last question */}
                             {msg.role === 'assistant' && i === aiMessages.length - 1 && (aiLessonPhase === 'practice' || aiLessonPhase === 'feedback') && !aiLoading && aiExpectedResult.rows.length > 0 && expectedResultMessageId === i && (
-                              <div className="mt-3 p-3 bg-blue-500/10 rounded-lg border border-blue-500/30">
-                                <p className="text-xs text-blue-300 font-medium mb-2">📋 Expected Output ({nRows(aiExpectedResult.rows.length)})</p>
+                              <div className="mt-3 p-3 bg-purple-500/10 rounded-lg border border-purple-500/30">
+                                <p className="text-xs text-purple-300 font-medium mb-2">📋 Expected Output ({nRows(aiExpectedResult.rows.length)})</p>
                                 <div className="overflow-auto max-h-32">
-                                  <table className="min-w-full text-xs border border-blue-500/30">
-                                    <thead className="bg-blue-500/20">
+                                  <table className="min-w-full text-xs border border-purple-500/30">
+                                    <thead className="bg-purple-500/20">
                                       <tr>
                                         {aiExpectedResult.columns.map((col, ci) => (
-                                          <th key={ci} className="px-2 py-1 text-left font-medium text-blue-300 border-b border-blue-500/30">{col}</th>
+                                          <th key={ci} className="px-2 py-1 text-left font-medium text-purple-300 border-b border-purple-500/30">{col}</th>
                                         ))}
                                       </tr>
                                     </thead>
                                     <tbody>
                                       {aiExpectedResult.rows.slice(0, 5).map((row, ri) => (
-                                        <tr key={ri} className="hover:bg-blue-500/10">
+                                        <tr key={ri} className="hover:bg-purple-500/10">
                                           {row.map((cell, ci) => (
-                                            <td key={ci} className="px-2 py-1 border-b border-blue-500/20 text-gray-300">
+                                            <td key={ci} className="px-2 py-1 border-b border-purple-500/20 text-gray-300">
                                               {cell === null ? <span className="text-gray-500 italic">NULL</span> : formatCell(cell)}
                                             </td>
                                           ))}
@@ -38270,7 +38270,7 @@ RULES:
                                     </tbody>
                                   </table>
                                   {aiExpectedResult.rows.length > 5 && (
-                                    <p className="text-xs text-blue-400 mt-1">+{aiExpectedResult.rows.length - 5} more rows</p>
+                                    <p className="text-xs text-purple-400 mt-1">+{aiExpectedResult.rows.length - 5} more rows</p>
                                   )}
                                 </div>
                               </div>
@@ -38280,11 +38280,11 @@ RULES:
                       ))}
                       {aiLoading && (
                         <div className="flex justify-start">
-                          <div className="bg-cyan-500/10 border border-cyan-500/30 p-3 rounded-xl">
+                          <div className="bg-purple-500/10 border border-purple-500/30 p-3 rounded-xl">
                             <div className="flex items-center gap-2">
-                              <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" />
-                              <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
-                              <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
+                              <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" />
+                              <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
+                              <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
                             </div>
                           </div>
                         </div>
@@ -38320,7 +38320,7 @@ RULES:
                           <button
                             onClick={submitAiQuery}
                             disabled={aiLoading || !query.trim()}
-                            className="flex-1 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 rounded-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+                            className="flex-1 px-4 py-2 bg-green-500 hover:bg-green-600 rounded-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50"
                           >
                             <CheckCircle size={16} /> {i18n_t('aiTutor', 'btnSubmit')}
                           </button>
@@ -38333,7 +38333,7 @@ RULES:
                           aiUserResult.error 
                             ? 'border-red-500/30' 
                             : aiExpectedResult.rows.length === 0
-                              ? 'border-blue-500/30'  // No expected to compare
+                              ? 'border-purple-500/30' // No expected to compare
                               : JSON.stringify(aiUserResult.rows) === JSON.stringify(aiExpectedResult.rows)
                                 ? 'border-green-500/30'
                                 : 'border-orange-500/30'
@@ -38342,7 +38342,7 @@ RULES:
                             aiUserResult.error 
                               ? 'text-red-300' 
                               : aiExpectedResult.rows.length === 0
-                                ? 'text-blue-300'
+                                ? 'text-purple-300'
                                 : JSON.stringify(aiUserResult.rows) === JSON.stringify(aiExpectedResult.rows)
                                   ? 'text-green-300'
                                   : 'text-orange-300'
@@ -38367,7 +38367,7 @@ RULES:
                               <table className="min-w-full text-xs border border-gray-600">
                                 <thead className={`${
                                   aiExpectedResult.rows.length === 0
-                                    ? 'bg-blue-500/20'
+                                    ? 'bg-purple-500/20'
                                     : JSON.stringify(aiUserResult.rows) === JSON.stringify(aiExpectedResult.rows)
                                       ? 'bg-green-500/20'
                                       : 'bg-orange-500/20'
@@ -38411,7 +38411,7 @@ RULES:
                             <div className="mt-3 pt-3 border-t border-gray-700 text-xs">
                               <div className="flex gap-4">
                                 <span className="text-gray-400">
-                                  Expected: <span className="text-blue-400">{nRows(aiExpectedResult.rows.length)}</span>
+                                  Expected: <span className="text-purple-400">{nRows(aiExpectedResult.rows.length)}</span>
                                 </span>
                                 <span className="text-gray-400">
                                   Got: <span className={aiUserResult.rows.length === aiExpectedResult.rows.length ? 'text-green-400' : 'text-red-400'}>
@@ -38451,12 +38451,12 @@ RULES:
                           i18n_t('aiTutor', 'continueConvo')
                         }
                         disabled={aiLoading}
-                        className="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-[#F2F0EA] placeholder-gray-500 focus:border-cyan-500 focus:outline-none disabled:opacity-50"
+                        className="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-[#F2F0EA] placeholder-gray-500 focus:border-purple-500 focus:outline-none disabled:opacity-50"
                       />
                       <button
                         onClick={sendAiMessage}
                         disabled={aiLoading || !aiInput.trim()}
-                        className="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-lg font-medium disabled:opacity-50 transition-all"
+                        className="px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg font-medium disabled:opacity-50 transition-all"
                       >
                         {i18n_t('aiTutor', 'send')}
                       </button>
@@ -38479,7 +38479,7 @@ RULES:
                         </>
                       )}
                       {aiLessonPhase === 'reveal' && (
-                        <button onClick={() => sendQuickMessage("I'm ready to practice!", 'practice')} className="text-xs px-3 py-1.5 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-green-500/20 animate-pulse">
+                        <button onClick={() => sendQuickMessage("I'm ready to practice!", 'practice')} className="text-xs px-3 py-1.5 bg-green-500 hover:bg-green-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-green-500/20 animate-pulse">
                           Ready to practice →
                         </button>
                       )}
@@ -38490,21 +38490,21 @@ RULES:
                       )}
                       {aiLessonPhase === 'feedback' && consecutiveCorrect < 3 && (
                         <>
-                          <button onClick={() => sendQuickMessage("Give me another question!", 'practice')} className="text-xs px-3 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg text-[#F2F0EA] font-medium">
+                          <button onClick={() => sendQuickMessage("Give me another question!", 'practice')} className="text-xs px-3 py-1.5 bg-purple-500 hover:bg-purple-600 rounded-lg text-[#F2F0EA] font-medium">
                             Next question →
                           </button>
                           <button onClick={() => { setAiInput("Can you give me a hint?"); }} className="text-xs px-2 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 rounded text-yellow-400">
                             Hint 💡 {currentHintLevel > 0 ? `(${currentHintLevel}/4)` : ''}
                           </button>
                           {consecutiveWrong >= 2 && (
-                            <button onClick={() => sendQuickMessage("Walk me through building this step by step", 'guided_build')} className="text-xs px-2 py-1 bg-cyan-500/20 hover:bg-cyan-500/30 rounded text-cyan-400 animate-pulse">
+                            <button onClick={() => sendQuickMessage("Walk me through building this step by step", 'guided_build')} className="text-xs px-2 py-1 bg-purple-500/20 hover:bg-purple-500/30 rounded text-purple-400 animate-pulse">
                               🔨 Build step by step
                             </button>
                           )}
                         </>
                       )}
                       {aiLessonPhase === 'feedback' && consecutiveCorrect >= 3 && (
-                        <button onClick={() => sendQuickMessage("I'm ready for the final check!", 'mastery')} className="text-xs px-3 py-1.5 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-purple-500/20 animate-pulse">
+                        <button onClick={() => sendQuickMessage("I'm ready for the final check!", 'mastery')} className="text-xs px-3 py-1.5 bg-purple-500 hover:bg-purple-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-purple-500/20 animate-pulse">
                           Start Mastery Check 🏆
                         </button>
                       )}
@@ -38520,13 +38520,13 @@ RULES:
                       )}
                       {/* Legacy phases for backward compat */}
                       {aiLessonPhase === 'intro' && (
-                        <button onClick={() => sendQuickMessage("I'm ready to learn!", 'teaching')} className="text-xs px-3 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-cyan-500/20 animate-pulse">
+                        <button onClick={() => sendQuickMessage("I'm ready to learn!", 'teaching')} className="text-xs px-3 py-1.5 bg-purple-500 hover:bg-purple-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-purple-500/20 animate-pulse">
                           I'm ready! →
                         </button>
                       )}
                       {aiLessonPhase === 'guided_build' && (
                         <>
-                          <span className="text-xs text-cyan-400">
+                          <span className="text-xs text-purple-400">
                             🔨 Building step {(guidedBuildStep || 0) + 1}/6
                           </span>
                           <button onClick={() => { setAiLessonPhase('practice'); setGuidedBuildStep(null); setConsecutiveWrong(0); }} className="text-xs px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-gray-400">
@@ -38542,7 +38542,7 @@ RULES:
                       {completedAiLessons.has(aiLessons[currentAiLesson]?.id) && currentAiLesson < aiLessons.length - 1 && (
                         <button 
                           onClick={() => startAiLesson(currentAiLesson + 1)} 
-                          className="text-xs px-3 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded text-[#F2F0EA] font-medium"
+                          className="text-xs px-3 py-1.5 bg-purple-500 hover:bg-purple-600 rounded text-[#F2F0EA] font-medium"
                         >
                           Next Lesson →
                         </button>
@@ -38553,7 +38553,7 @@ RULES:
                           {studyStep === 0 && aiMessages.length > 0 && (
                             <button
                               onClick={() => advanceStudyStep(1)}
-                              className="text-xs px-3 py-1.5 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-yellow-500/20 animate-pulse"
+                              className="text-xs px-3 py-1.5 bg-yellow-500 hover:bg-yellow-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-yellow-500/20 animate-pulse"
                             >
                               Show me an example →
                             </button>
@@ -38561,7 +38561,7 @@ RULES:
                           {studyStep === 1 && (
                             <button
                               onClick={() => advanceStudyStep(2)}
-                              className="text-xs px-3 py-1.5 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-green-500/20 animate-pulse"
+                              className="text-xs px-3 py-1.5 bg-green-500 hover:bg-green-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-green-500/20 animate-pulse"
                             >
                               I'm ready to try! →
                             </button>
@@ -38591,14 +38591,14 @@ RULES:
 
                       {/* Table Schema */}
                       <div>
-                        <p className="text-xs font-bold text-blue-400 mb-1">Table Schema</p>
+                        <p className="text-xs font-bold text-purple-400 mb-1">Table Schema</p>
                         {studyChallengeContext.tables.map(tableName => {
                           const ds = publicDatasets[studyChallengeContext.dataset];
                           const table = ds?.tables[tableName];
                           if (!table) return null;
                           return (
                             <div key={tableName} className="mb-2">
-                              <p className="text-xs font-mono text-blue-300 font-bold">{tableName}</p>
+                              <p className="text-xs font-mono text-purple-300 font-bold">{tableName}</p>
                               <div className="mt-0.5 text-xs text-gray-400 flex flex-wrap gap-1">
                                 {table.columns.map(col => (
                                   <span key={col} className="px-1.5 py-0.5 bg-gray-800 rounded font-mono">{col}</span>
@@ -38770,7 +38770,7 @@ RULES:
         {activeTab === 'quests' && practiceSubTab === 'speed-run' && (
           <div className="max-w-5xl mx-auto px-4">
             {!speedRunActive && !speedRunFinished && (
-              <div className="bg-gradient-to-br from-yellow-500/10 to-orange-500/10 rounded-2xl border-2 border-yellow-500/30 p-8 text-center shadow-2xl">
+              <div className="bg-yellow-500/10 rounded-2xl border-2 border-yellow-500/30 p-8 text-center shadow-2xl">
                 <div className="text-7xl mb-6 animate-pulse">⚡</div>
                 <h2 className="text-4xl font-bold mb-3 text-[#F2F0EA]">{i18n_t('speedRun', 'title')}</h2>
                 <p className="text-gray-300 text-lg mb-8 max-w-2xl mx-auto">{i18n_t('speedRun', 'subtitle')}</p>
@@ -38797,7 +38797,7 @@ RULES:
                   ))}
                 </div>
                 <div className="flex flex-wrap gap-3 justify-center mb-8 text-xs text-gray-400">
-                  <span className="px-2 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded-lg text-cyan-400">{i18n_t('speedRun', 'bonusSpeed')}</span>
+                  <span className="px-2 py-1 bg-purple-500/10 border border-purple-500/30 rounded-lg text-purple-400">{i18n_t('speedRun', 'bonusSpeed')}</span>
                   <span className="px-2 py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-yellow-400">{i18n_t('speedRun', 'bonusCombo3')}</span>
                   <span className="px-2 py-1 bg-orange-500/10 border border-orange-500/30 rounded-lg text-orange-400">{i18n_t('speedRun', 'bonusCombo5')}</span>
                   <span className="px-2 py-1 bg-purple-500/10 border border-purple-500/30 rounded-lg text-purple-400">{i18n_t('speedRun', 'keyboardHint')}</span>
@@ -38807,7 +38807,7 @@ RULES:
                   {['all', 'Easy', 'Medium', 'Hard'].map(d => (
                     <button key={d} onClick={() => startSpeedRun(d)}
                       className={`px-8 py-4 rounded-xl font-bold text-lg transition-all transform hover:scale-105 hover:shadow-xl ${
-                        d === 'all' ? 'bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-lg shadow-purple-500/50' :
+                        d === 'all' ?'bg-purple-600 hover:bg-purple-700 shadow-lg shadow-purple-500/50' :
                         d === 'Easy' ? 'bg-green-600 hover:bg-green-700 shadow-lg shadow-green-500/50' :
                         d === 'Medium' ? 'bg-yellow-600 hover:bg-yellow-700 shadow-lg shadow-yellow-500/50' :
                         'bg-red-600 hover:bg-red-700 shadow-lg shadow-red-500/50'
@@ -38831,7 +38831,7 @@ RULES:
                         <div key={i} className="flex items-center justify-between bg-black/40 rounded-lg px-4 py-3 hover:bg-black/60 transition-colors">
                           <span className="text-gray-400 text-sm">#{i + 1}</span>
                           <span className="text-gray-300">{new Date(run.date).toLocaleDateString()}</span>
-                          <span className="text-cyan-400 font-medium">{i18n_t('speedRunStats', 'runSolved', { n: run.solved })}</span>
+                          <span className="text-purple-400 font-medium">{i18n_t('speedRunStats', 'runSolved', { n: run.solved })}</span>
                           <span className="font-bold text-yellow-400 text-lg">{i18n_t('speedRunStats', 'runPoints', { n: run.score })}</span>
                         </div>
                       ))}
@@ -38840,8 +38840,8 @@ RULES:
                 )}
 
                 {speedRunHistory.length === 0 && (
-                  <div className="mt-8 p-6 bg-blue-500/10 border border-blue-500/30 rounded-xl">
-                    <p className="text-blue-300 text-sm">
+                  <div className="mt-8 p-6 bg-purple-500/10 border border-purple-500/30 rounded-xl">
+                    <p className="text-purple-300 text-sm">
                       {i18n_t('speedRunStats', 'firstTimeHint')}
                     </p>
                   </div>
@@ -38872,7 +38872,7 @@ RULES:
                       <span className="text-gray-400">|</span>
                       <span className="text-purple-400 font-bold">Score: {speedRunScore}</span>
                       <span className="text-gray-400">|</span>
-                      <span className="text-cyan-400">Solved: {speedRunSolved}</span>
+                      <span className="text-purple-400">Solved: {speedRunSolved}</span>
                       {speedRunCombo >= 2 && <>
                         <span className="text-gray-400">|</span>
                         <span className={`font-bold ${speedRunCombo >= 5 ? 'text-orange-400 animate-pulse' : 'text-yellow-400'}`}>
@@ -38921,7 +38921,7 @@ RULES:
                       </div>
                       <div>
                         <span className="text-gray-500">Dataset:</span>{' '}
-                        <span className="text-cyan-400">{speedRunCurrentChallenge.dataset || 'titanic'}</span>
+                        <span className="text-purple-400">{speedRunCurrentChallenge.dataset || 'titanic'}</span>
                       </div>
                     </div>
                     {/* Show available columns for each table */}
@@ -38938,7 +38938,7 @@ RULES:
                             <div className="text-gray-500 text-xs mb-1">Columns in <span className="text-purple-400 font-mono">{tbl}</span>:</div>
                             <div className="flex flex-wrap gap-1">
                               {tblData.columns.map((col, i) => (
-                                <span key={i} className="text-xs font-mono bg-gray-800 text-cyan-400 px-1.5 py-0.5 rounded">{col}</span>
+                                <span key={i} className="text-xs font-mono bg-gray-800 text-purple-400 px-1.5 py-0.5 rounded">{col}</span>
                               ))}
                             </div>
                           </div>
@@ -38951,16 +38951,16 @@ RULES:
                   {speedRunExpected.rows.length > 0 && (
                     <div className="mb-4">
                       <button onClick={() => setSpeedRunShowExpected(!speedRunShowExpected)}
-                        className="text-xs text-blue-400 hover:text-blue-300 mb-1">
+                        className="text-xs text-purple-400 hover:text-purple-300 mb-1">
                         {speedRunShowExpected ? '🙈 Hide Expected Output' : '📋 Show Expected Output'}
                       </button>
                       {speedRunShowExpected && (
-                        <div className="overflow-auto max-h-32 rounded border border-blue-500/30">
+                        <div className="overflow-auto max-h-32 rounded border border-purple-500/30">
                           <table className="w-full text-xs">
-                            <thead><tr className="bg-blue-500/10">{speedRunExpected.columns.map((c, i) => <th key={i} className="px-2 py-1 text-left text-blue-400">{c}</th>)}</tr></thead>
-                            <tbody>{speedRunExpected.rows.slice(0, 8).map((row, i) => <tr key={i} className="border-t border-blue-500/10">{row.map((v, j) => <td key={j} className="px-2 py-1 text-gray-400">{v === null ? <span className="text-gray-600">NULL</span> : String(v)}</td>)}</tr>)}</tbody>
+                            <thead><tr className="bg-purple-500/10">{speedRunExpected.columns.map((c, i) => <th key={i} className="px-2 py-1 text-left text-purple-400">{c}</th>)}</tr></thead>
+                            <tbody>{speedRunExpected.rows.slice(0, 8).map((row, i) => <tr key={i} className="border-t border-purple-500/10">{row.map((v, j) => <td key={j} className="px-2 py-1 text-gray-400">{v === null ? <span className="text-gray-600">NULL</span> : String(v)}</td>)}</tr>)}</tbody>
                           </table>
-                          {speedRunExpected.rows.length > 8 && <p className="text-xs text-blue-400/60 px-2 py-1">...{speedRunExpected.rows.length - 8} more rows</p>}
+                          {speedRunExpected.rows.length > 8 && <p className="text-xs text-purple-400/60 px-2 py-1">...{speedRunExpected.rows.length - 8} more rows</p>}
                         </div>
                       )}
                     </div>
@@ -39033,7 +39033,7 @@ RULES:
                   </div>
                 </div>
                 <div className="flex gap-3 justify-center">
-                  <button onClick={() => startSpeedRun(speedRunDifficulty)} className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold">
+                  <button onClick={() => startSpeedRun(speedRunDifficulty)} className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold">
                     {i18n_t('speedRunStats', 'playAgain')}
                   </button>
                   <button onClick={() => setSpeedRunFinished(false)} className="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold">
@@ -39052,8 +39052,8 @@ RULES:
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
             {/* Lesson Selection Sidebar */}
             <div className="space-y-4">
-              <div className="bg-black/30 rounded-xl border border-pink-500/30 p-4">
-                <h2 className="font-bold mb-3 flex items-center gap-2 text-pink-400">
+              <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
+                <h2 className="font-bold mb-3 flex items-center gap-2 text-purple-400">
                   📚 {i18n_t('lessons', 'title')}
                 </h2>
                 <div className="space-y-2">
@@ -39081,7 +39081,7 @@ RULES:
                         }}
                         className={`w-full p-3 rounded-lg text-left transition-all ${
                           selectedExerciseLesson === idx 
-                            ? 'bg-pink-500/30 border border-pink-500' 
+                            ? 'bg-purple-500/30 border border-purple-500' 
                             : 'hover:bg-gray-700/50 border border-transparent'
                         }`}
                       >
@@ -39116,14 +39116,14 @@ RULES:
               <div className="bg-black/30 rounded-xl border border-gray-700 p-4">
                 <h3 className="font-bold text-sm mb-2 text-gray-400">{i18n_t('drills', 'overallProgress')}</h3>
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-pink-400">
+                  <p className="text-3xl font-bold text-purple-400">
                     {completedExercises.size}/{aiLessons.length * 5}
                   </p>
                   <p className="text-xs text-gray-500">{i18n_t('drills', 'exercisesCompleted')}</p>
                 </div>
                 <div className="w-full h-2 bg-gray-700 rounded-full mt-3 overflow-hidden">
                   <div 
-                    className="h-full bg-gradient-to-r from-pink-500 to-purple-500 transition-all" 
+                    className="h-full bg-purple-500 transition-all" 
                     style={{ width: `${(completedExercises.size / (aiLessons.length * 5)) * 100}%` }} 
                   />
                 </div>
@@ -39133,9 +39133,9 @@ RULES:
             {/* Exercise Area */}
             <div className="lg:col-span-3 space-y-4">
               {/* Lesson Header */}
-              <div className="bg-black/30 rounded-xl border border-pink-500/30 p-4">
+              <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-xl font-bold text-pink-400">
+                  <h2 className="text-xl font-bold text-purple-400">
                     {(() => {
                       const k = `lesson_${aiLessons[selectedExerciseLesson].id}`;
                       const v = i18n_t('lessons', k);
@@ -39143,7 +39143,7 @@ RULES:
                     })()}
                   </h2>
                   <span className="text-sm text-gray-400">
-                    {i18n_t('drills', 'tableLabel')} <code className="text-pink-300">{aiLessons[selectedExerciseLesson].practiceTable}</code>
+                    {i18n_t('drills', 'tableLabel')} <code className="text-purple-300">{aiLessons[selectedExerciseLesson].practiceTable}</code>
                   </span>
                 </div>
                 <p className="text-gray-400 text-sm">{(() => {
@@ -39170,7 +39170,7 @@ RULES:
                           isCompleted 
                             ? 'bg-green-500/30 text-green-400 border border-green-500' 
                             : isCurrent
-                              ? 'bg-pink-500/30 text-pink-400 border border-pink-500 animate-pulse'
+                              ? 'bg-purple-500/30 text-purple-400 border border-purple-500 animate-pulse'
                               : 'bg-gray-700 text-gray-400 hover:bg-gray-600'
                         }`}
                       >
@@ -39211,17 +39211,17 @@ RULES:
 
                 {/* Tables to Use (for JOIN exercises) */}
                 {aiLessons[selectedExerciseLesson].joinTables && (
-                  <div className="mb-4 p-3 bg-cyan-500/10 rounded-lg border border-cyan-500/30">
-                    <p className="text-xs text-cyan-300 font-medium mb-2">🔗 Tables to JOIN:</p>
+                  <div className="mb-4 p-3 bg-purple-500/10 rounded-lg border border-purple-500/30">
+                    <p className="text-xs text-purple-300 font-medium mb-2">🔗 Tables to JOIN:</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                       {Object.entries(aiLessons[selectedExerciseLesson].joinTables).map(([tableName, columns], i) => (
                         <div key={i} className="text-xs bg-gray-800/50 rounded p-2">
-                          <span className="text-cyan-400 font-bold">{tableName}</span>
+                          <span className="text-purple-400 font-bold">{tableName}</span>
                           <span className="text-gray-400"> ({columns.join(', ')})</span>
                         </div>
                       ))}
                     </div>
-                    <p className="text-xs text-gray-400 mt-2">💡 Join key: <code className="text-cyan-300">customer_id</code></p>
+                    <p className="text-xs text-gray-400 mt-2">💡 Join key: <code className="text-purple-300">customer_id</code></p>
                   </div>
                 )}
 
@@ -39231,22 +39231,22 @@ RULES:
                     const result = db.exec(aiLessons[selectedExerciseLesson].exercises[currentExerciseIndex].sql);
                     if (result.length > 0) {
                       return (
-                        <div className="mb-4 p-3 bg-blue-500/10 rounded-lg border border-blue-500/30">
-                          <p className="text-xs text-blue-300 font-medium mb-2">{i18n_t('drills', 'expectedOutput', { n: result[0].values.length })}</p>
+                        <div className="mb-4 p-3 bg-purple-500/10 rounded-lg border border-purple-500/30">
+                          <p className="text-xs text-purple-300 font-medium mb-2">{i18n_t('drills', 'expectedOutput', { n: result[0].values.length })}</p>
                           <div className="overflow-auto max-h-40">
-                            <table className="min-w-full text-xs border border-blue-500/30">
-                              <thead className="bg-blue-500/20">
+                            <table className="min-w-full text-xs border border-purple-500/30">
+                              <thead className="bg-purple-500/20">
                                 <tr>
                                   {result[0].columns.map((col, ci) => (
-                                    <th key={ci} className="px-2 py-1 text-left font-medium text-blue-300 border-b border-blue-500/30">{col}</th>
+                                    <th key={ci} className="px-2 py-1 text-left font-medium text-purple-300 border-b border-purple-500/30">{col}</th>
                                   ))}
                                 </tr>
                               </thead>
                               <tbody>
                                 {result[0].values.slice(0, 5).map((row, ri) => (
-                                  <tr key={ri} className="hover:bg-blue-500/10">
+                                  <tr key={ri} className="hover:bg-purple-500/10">
                                     {row.map((cell, ci) => (
-                                      <td key={ci} className="px-2 py-1 border-b border-blue-500/20 text-gray-300">
+                                      <td key={ci} className="px-2 py-1 border-b border-purple-500/20 text-gray-300">
                                         {cell === null ? <span className="text-gray-500 italic">NULL</span> : formatCell(cell, 30)}
                                       </td>
                                     ))}
@@ -39255,7 +39255,7 @@ RULES:
                               </tbody>
                             </table>
                             {result[0].values.length > 5 && (
-                              <p className="text-xs text-blue-400 mt-1">+{result[0].values.length - 5} more rows</p>
+                              <p className="text-xs text-purple-400 mt-1">+{result[0].values.length - 5} more rows</p>
                             )}
                           </div>
                         </div>
@@ -39270,7 +39270,7 @@ RULES:
                   value={exerciseQuery}
                   onChange={(e) => setExerciseQuery(e.target.value)}
                   placeholder={i18n_t('drills', 'queryPlaceholder')}
-                  className="w-full h-28 p-3 font-mono text-sm bg-gray-900 text-green-400 rounded-lg border-2 border-gray-600 focus:border-pink-500 focus:outline-none resize-none"
+                  className="w-full h-28 p-3 font-mono text-sm bg-gray-900 text-green-400 rounded-lg border-2 border-gray-600 focus:border-purple-500 focus:outline-none resize-none"
                   spellCheck={false}
                 />
 
@@ -39337,7 +39337,7 @@ RULES:
                       }
                     }}
                     disabled={!exerciseQuery.trim()}
-                    className="flex-1 px-4 py-2 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 rounded-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="flex-1 px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     <CheckCircle size={16} /> {i18n_t('drills', 'btnSubmit')}
                   </button>
@@ -39419,7 +39419,7 @@ RULES:
                   <div className="space-y-3">
                     {Object.entries(aiLessons[selectedExerciseLesson].joinTables).map(([tableName, columns], i) => (
                       <div key={i} className="p-2 bg-gray-800/50 rounded-lg">
-                        <p className="text-xs text-cyan-400 font-mono mb-1">{tableName}</p>
+                        <p className="text-xs text-purple-400 font-mono mb-1">{tableName}</p>
                         <div className="flex flex-wrap gap-1">
                           {columns.map((col, j) => (
                             <span key={j} className="text-xs px-1.5 py-0.5 bg-gray-700 rounded text-gray-300 font-mono">{col}</span>
@@ -39456,7 +39456,7 @@ RULES:
                  the challenges view when the user has returned after >2h.
                  Dismissed for the rest of this session (re-shows next return). */}
             {!currentChallenge && sessionRecap && !sessionRecapDismissed && (
-              <div className="lg:col-span-3 mb-2 p-5 rounded-xl border border-teal-500/40 bg-gradient-to-r from-teal-500/10 to-purple-500/10">
+              <div className="lg:col-span-3 mb-2 p-5 rounded-xl border border-green-500/40 bg-green-500/10 ">
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div>
                     <p className="text-xl font-bold text-[#F2F0EA] mb-1">{i18n_t('welcome', 'title')}</p>
@@ -39484,7 +39484,7 @@ RULES:
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
                   <div className="bg-black/30 rounded-lg p-3">
                     <p className="text-xs text-gray-400 uppercase tracking-wider">{i18n_t('welcome', 'attempted')}</p>
-                    <p className="text-2xl font-bold text-teal-300">{sessionRecap.attempted}</p>
+                    <p className="text-2xl font-bold text-green-300">{sessionRecap.attempted}</p>
                   </div>
                   <div className="bg-black/30 rounded-lg p-3">
                     <p className="text-xs text-gray-400 uppercase tracking-wider">{i18n_t('welcome', 'solved')}</p>
@@ -39526,7 +39526,7 @@ RULES:
                           openChallenge(c);
                           setSessionRecapDismissed(true);
                         }}
-                        className="px-4 py-2 bg-teal-600 hover:bg-teal-500 rounded-lg text-sm font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
+                        className="px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg text-sm font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
                       >
                         {i18n_t('welcome', 'jumpBackIn')} →
                       </button>
@@ -39542,21 +39542,21 @@ RULES:
                 {showLessonAdjacentChallengesShell && (
                   <aside
                     data-lesson-challenge-roadmap="true"
-                    className="rounded-xl border border-cyan-500/25 bg-gray-950/75 p-4 lg:sticky lg:top-4 lg:col-span-1 lg:self-start"
+                    className="rounded-xl border border-purple-500/25 bg-gray-950/75 p-4 lg:sticky lg:top-4 lg:col-span-1 lg:self-start"
                   >
-                    <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Learning Path</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Learning Path</p>
                     <h3 className="mt-1 text-lg font-bold text-[#F2F0EA]">You are practicing beside Lesson 1</h3>
                     <p className="mt-1 text-xs leading-relaxed text-gray-400">
                       Challenges are optional practice. Your lesson progress stays saved.
                     </p>
-                    <div className="mt-4 rounded-lg border border-cyan-400/50 bg-cyan-500/15 p-3">
+                    <div className="mt-4 rounded-lg border border-purple-400/50 bg-purple-500/15 p-3">
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-sm font-bold text-[#F2F0EA]">Foundations</p>
-                        <span className="rounded-full border border-cyan-400/60 bg-cyan-500/20 px-2 py-0.5 text-[10px] font-bold text-cyan-100">
+                        <span className="rounded-full border border-purple-400/60 bg-purple-500/20 px-2 py-0.5 text-xs font-bold text-purple-100">
                           Now
                         </span>
                       </div>
-                      <p className="mt-2 text-xs leading-relaxed text-cyan-50">
+                      <p className="mt-2 text-xs leading-relaxed text-purple-50">
                         Read a table with SELECT, FROM, and LIMIT.
                       </p>
                     </div>
@@ -39567,7 +39567,7 @@ RULES:
                         setCurrentChallenge(null);
                         scrollToFoundationsRoadmapLesson();
                       }}
-                      className="mt-4 w-full rounded-lg border border-cyan-400/45 bg-cyan-500/10 px-3 py-2 text-xs font-bold text-cyan-100 transition-all hover:border-cyan-300 hover:bg-cyan-500/20"
+                      className="mt-4 w-full rounded-lg border border-purple-400/45 bg-purple-500/10 px-3 py-2 text-xs font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/20"
                     >
                       Back to Learning Path
                     </button>
@@ -39575,7 +39575,7 @@ RULES:
                 )}
                 <div className={showLessonAdjacentChallengesShell ? 'lg:col-span-2' : 'lg:col-span-3'}>
                   {companyFilter && (
-                    <div className="bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-xl border border-blue-500/30 p-5 sm:p-6 mb-4">
+                    <div className="bg-purple-500/20 rounded-xl border border-purple-500/30 p-5 sm:p-6 mb-4">
                       <div className="flex items-start gap-4">
                         <div className="text-4xl">🎯</div>
                         <div className="flex-1">
@@ -39696,7 +39696,7 @@ RULES:
                                 ) : null}
                               </span>
                               <div className="w-32 h-2 bg-gray-700 rounded-full overflow-hidden">
-                                <div className="h-full bg-gradient-to-r from-green-500 to-emerald-500" style={{ width: `${pct}%` }} />
+                                <div className="h-full bg-green-500" style={{ width: `${pct}%` }} />
                               </div>
                             </>
                           );
@@ -39713,10 +39713,10 @@ RULES:
                         ? activePathStage?.id
                         : challengePathFilter;
                       return (
-                        <div data-onboarding="challenge-path-picker" className="mt-4 rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-3">
+                        <div data-onboarding="challenge-path-picker" className="mt-4 rounded-xl border border-purple-500/25 bg-purple-500/10 p-3">
                           <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                              <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Practice by Learning Path</p>
+                              <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Practice by Learning Path</p>
                               <p className="mt-0.5 text-xs leading-relaxed text-gray-300">
                                 Start with the recommended category, or jump to any topic. Everything is unlocked for practice.
                               </p>
@@ -39749,24 +39749,24 @@ RULES:
                                   onClick={() => setChallengePathFilter(stage.id)}
                                   className={`rounded-lg border p-3 text-left transition-all ${
                                     stageSelected
-                                      ? 'border-cyan-300 bg-cyan-500/20 text-[#F2F0EA]'
-                                      : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-cyan-400/70 hover:bg-cyan-500/10 hover:text-[#F2F0EA]'
+                                      ? 'border-purple-300 bg-purple-500/20 text-[#F2F0EA]'
+                                      : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-400/70 hover:bg-purple-500/10 hover:text-[#F2F0EA]'
                                   }`}
                                 >
                                   <div className="mb-1 flex items-start justify-between gap-2">
                                     <div className="min-w-0">
-                                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">{stage.level}</p>
+                                      <p className="text-xs font-bold uppercase tracking-wider text-gray-500">{stage.level}</p>
                                       <p className="mt-0.5 text-sm font-bold">{stage.title}</p>
                                     </div>
                                     {isRecommended && (
-                                      <span className="shrink-0 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-100">
+                                      <span className="shrink-0 rounded-full border border-green-400/40 bg-green-500/15 px-2 py-0.5 text-xs font-bold text-green-100">
                                         Next
                                       </span>
                                     )}
                                   </div>
                                   <p className="line-clamp-2 text-xs leading-relaxed text-gray-400">{stage.summary}</p>
-                                  <div className="mt-2 flex items-center justify-between text-[11px]">
-                                    <span className="font-semibold text-cyan-200">{stageChallenges.length} exercises</span>
+                                  <div className="mt-2 flex items-center justify-between text-xs">
+                                    <span className="font-semibold text-purple-200">{stageChallenges.length} exercises</span>
                                     <span className="text-gray-500">{solvedCount}/{stageChallenges.length} solved</span>
                                   </div>
                                 </button>
@@ -39802,7 +39802,7 @@ RULES:
                           ✕
                         </button>
                       ) : (
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-gray-600 hidden sm:block pointer-events-none">⌘K</span>
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-gray-600 hidden sm:block pointer-events-none">⌘K</span>
                       )}
                     </div>
                     {(challengeSearch || '').trim() && (
@@ -39886,7 +39886,7 @@ RULES:
                             <span>{moreFiltersOpen ? '▼' : '▶'}</span>
                             <span>{moreFiltersOpen ? tPractice('moreFiltersHide') : tPractice('moreFilters')}</span>
                             {!moreFiltersOpen && (companyFilter || sectorFilter || skillFilter) && (
-                              <span className="bg-orange-500/20 text-orange-300 px-1.5 py-0.5 rounded-full text-[10px] ml-1">
+                              <span className="bg-orange-500/20 text-orange-300 px-1.5 py-0.5 rounded-full text-xs ml-1">
                                 {[companyFilter, sectorFilter, skillFilter].filter(Boolean).length}
                               </span>
                             )}
@@ -39907,7 +39907,7 @@ RULES:
                                     <>
                                       <button
                                         onClick={() => setCompanyFilter(null)}
-                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${!companyFilter ? 'bg-blue-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${!companyFilter ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                                       >
                                         {tPractice('all')}
                                       </button>
@@ -39915,7 +39915,7 @@ RULES:
                                         <button
                                           key={co}
                                           onClick={() => setCompanyFilter(co)}
-                                          className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${companyFilter === co ? 'bg-blue-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                                          className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${companyFilter === co ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                                         >
                                           {co} <span className="opacity-60">({counts[co] || 0})</span>
                                         </button>
@@ -39937,7 +39937,7 @@ RULES:
                                     <>
                                       <button
                                         onClick={() => setSkillFilter(null)}
-                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${!skillFilter ? 'bg-blue-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${!skillFilter ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                                       >
                                         {tPractice('all')}
                                       </button>
@@ -39946,7 +39946,7 @@ RULES:
                                           key={s}
                                           onClick={() => setSkillFilter(skillFilter === s ? null : s)}
                                           title={skillMastery?.[s] ? `Mastery ${skillMastery[s].mastery}/100 · ${skillMastery[s].totalAttempts} attempts` : undefined}
-                                          className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${skillFilter === s ? 'bg-blue-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                                          className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${skillFilter === s ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                                         >
                                           {s} <span className="opacity-60">({counts[s] || 0})</span>
                                         </button>
@@ -40029,10 +40029,10 @@ RULES:
                               return (
                                 <button
                                   onClick={() => setChallengePathFilter('all')}
-                                  className="px-2 py-1 rounded-md bg-cyan-500/20 border border-cyan-500/40 text-cyan-100 text-xs font-medium hover:bg-cyan-500/30 transition-all flex items-center gap-1.5"
+                                  className="px-2 py-1 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-100 text-xs font-medium hover:bg-purple-500/30 transition-all flex items-center gap-1.5"
                                 >
                                   Path: {stage?.title || challengePathFilter}
-                                  <span className="text-cyan-300">✕</span>
+                                  <span className="text-purple-300">✕</span>
                                 </button>
                               );
                             })()}
@@ -40057,19 +40057,19 @@ RULES:
                             {companyFilter && (
                               <button
                                 onClick={() => setCompanyFilter(null)}
-                                className="px-2 py-1 rounded-md bg-blue-500/20 border border-blue-500/40 text-blue-200 text-xs font-medium hover:bg-blue-500/30 transition-all flex items-center gap-1.5"
+                                className="px-2 py-1 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-medium hover:bg-purple-500/30 transition-all flex items-center gap-1.5"
                               >
                                 {tPractice('company')}: {companyFilter}
-                                <span className="text-blue-400">✕</span>
+                                <span className="text-purple-400">✕</span>
                               </button>
                             )}
                             {skillFilter && (
                               <button
                                 onClick={() => setSkillFilter(null)}
-                                className="px-2 py-1 rounded-md bg-teal-500/20 border border-teal-500/40 text-teal-200 text-xs font-medium hover:bg-teal-500/30 transition-all flex items-center gap-1"
+                                className="px-2 py-1 rounded-md bg-green-500/20 border border-green-500/40 text-green-200 text-xs font-medium hover:bg-green-500/30 transition-all flex items-center gap-1"
                               >
                                 {tPractice('skill')}: {skillFilter}
-                                <span className="text-teal-400">✕</span>
+                                <span className="text-green-400">✕</span>
                               </button>
                             )}
                             {sectorFilter && (() => {
@@ -40127,11 +40127,11 @@ RULES:
                           const filtered = getFilteredChallenges().length;
                           if (filtered >= total) return null;
                           return (
-                            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-2">
-                              <span className="text-xs text-cyan-100">{tPractice('recommendedFilterOn')}</span>
+                            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-purple-500/30 bg-purple-500/10 px-3 py-2">
+                              <span className="text-xs text-purple-100">{tPractice('recommendedFilterOn')}</span>
                               <button
                                 onClick={() => setChallengePathFilter('all')}
-                                className="text-xs font-bold text-cyan-200 underline hover:text-cyan-100 transition-colors"
+                                className="text-xs font-bold text-purple-200 underline hover:text-purple-100 transition-colors"
                               >
                                 {/* i18n_t, not tPractice — the back-compat wrapper
                                     at line ~4949 takes only a key and silently
@@ -40227,12 +40227,12 @@ RULES:
                       role="status"
                       data-testid="hard-preview-banner"
                       data-state={previewCounts.previewUnsolved === 0 ? 'complete' : 'partial'}
-                      className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border border-[#7CC4FF] bg-[#16181F] px-4 py-3 text-sm text-[#F2F0EA]"
+                      className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border border-[#C084FC] bg-[#16181F] px-4 py-3 text-sm text-[#F2F0EA]"
                     >
                       {previewCounts.previewUnsolved === 0 ? (
                         <>
                           <span className="min-w-0">
-                            <span className="font-semibold text-[#7CC4FF]">
+                            <span className="font-semibold text-[#C084FC]">
                               {i18n_t('paywall', previewCounts.previewTotal === 1 ? 'beatenLeadOne' : 'beatenLeadMany', { n: previewCounts.previewTotal })}
                             </span>
                             {' '}{i18n_t('paywall', 'beatenTail', { locked: previewCounts.lockedHardCount })}
@@ -40254,7 +40254,7 @@ RULES:
                               filter "these" would be the visible subset and
                               the bank number would read as a lie. */}
                           <span className="min-w-0">
-                            <span className="font-semibold text-[#7CC4FF]">
+                            <span className="font-semibold text-[#C084FC]">
                               {i18n_t('paywall', previewCounts.previewTotal === 1 ? 'bannerLeadOne' : 'bannerLeadMany', { n: previewCounts.previewTotal, hard: previewCounts.hardTotal })}
                             </span>
                             {i18n_t('paywall', 'bannerTail')}
@@ -40306,7 +40306,7 @@ RULES:
                           // lock badge — the one element that says why the
                           // row is dim — and the red difficulty chip keep full
                           // contrast (2026-09-06 review, AA on a live control).
-                          className={`p-4 rounded-xl border text-left transition-all hover:scale-[1.02] relative ${(isLocked || isQuotaLocked) ? 'bg-gray-800/30 border-gray-700/50' : isPreview ? `border-[#7CC4FF] hover:border-[#7CC4FF] ${isSolved ? 'bg-green-500/10' : isStarted ? 'bg-orange-500/5' : 'bg-gray-800/50'}` : isSolved ? 'bg-green-500/10 border-green-500/50' : isStarted ? 'bg-orange-500/5 border-orange-500/40' : 'bg-gray-800/50 border-gray-700 hover:border-orange-500/50'}`}
+                          className={`p-4 rounded-xl border text-left transition-all hover:scale-[1.02] relative ${(isLocked || isQuotaLocked) ? 'bg-gray-800/30 border-gray-700/50' : isPreview ? `border-[#C084FC] hover:border-[#C084FC] ${isSolved ? 'bg-green-500/10' : isStarted ? 'bg-orange-500/5' : 'bg-gray-800/50'}` : isSolved ? 'bg-green-500/10 border-green-500/50' : isStarted ? 'bg-orange-500/5 border-orange-500/40' : 'bg-gray-800/50 border-gray-700 hover:border-orange-500/50'}`}
                         >
                           {(isLocked || isQuotaLocked) && (
                             <div className="absolute top-2 right-2 flex items-center gap-1 bg-purple-500/20 border border-purple-500/30 text-purple-400 px-2 py-0.5 rounded-full text-xs font-bold">
@@ -40321,7 +40321,7 @@ RULES:
                             </span>
                             <div className="flex flex-wrap items-center gap-2">
                               {isPreview && (
-                                <span className="text-[11px] font-medium leading-none text-[#7CC4FF] border border-[#7CC4FF] rounded-full px-2 py-1 whitespace-nowrap">
+                                <span className="text-xs font-medium leading-none text-[#C084FC] border border-[#C084FC] rounded-full px-2 py-1 whitespace-nowrap">
                                   {i18n_t('paywall', 'previewPill')}
                                 </span>
                               )}
@@ -40380,7 +40380,7 @@ RULES:
                 <div className={`${showFirstRunSimpleShell ? 'lg:col-span-3' : 'lg:col-span-2'} space-y-4`}>
                   {/* Drill progress header (only shown during a skill drill) */}
                   {drillSkill && (
-                    <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 rounded-xl border border-yellow-500/40 p-4">
+                    <div className="bg-yellow-500/10 rounded-xl border border-yellow-500/40 p-4">
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
                           <span className="text-lg">🎯</span>
@@ -40405,13 +40405,13 @@ RULES:
                         <span className="text-xs font-mono text-yellow-400 w-10">{drillStartScore}%</span>
                         <div className="flex-1 h-2 bg-gray-800 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-yellow-400 to-orange-400 transition-all duration-500"
+                            className="h-full bg-yellow-400 transition-all duration-500"
                             style={{ width: `${Math.round((drillIndex / drillQueue.length) * 100)}%` }}
                           />
                         </div>
                         <span className="text-xs font-mono text-gray-400 w-16 text-right">→ {DRILL_TARGET}%</span>
                       </div>
-                      <p className="text-[11px] text-gray-500 mt-1.5">
+                      <p className="text-xs text-gray-500 mt-1.5">
                         Complete all {drillQueue.length} for +{DRILL_BONUS_XP} XP and a fresh skill score.
                       </p>
                     </div>
@@ -40429,7 +40429,7 @@ RULES:
                       {!drillSkill && (
                         <button
                           onClick={goToLessonsFromChallenge}
-                          className="px-4 py-2 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 rounded-lg text-cyan-200 hover:text-cyan-100 font-medium flex items-center gap-2 transition-all"
+                          className="px-4 py-2 bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 rounded-lg text-purple-200 hover:text-purple-100 font-medium flex items-center gap-2 transition-all"
                         >
                           <BookOpen size={18} /> Lessons
                         </button>
@@ -40573,7 +40573,7 @@ RULES:
                               "Databricks" visitor reading an Amazon-flavored
                               story feels handed someone else's homework. */}
                           {companyFilter && (currentChallenge.companies || []).includes(companyFilter) && (
-                            <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300" title={i18n_t('practice', companySetProvenanceKey(companyFilter), { company: companyFilter, bank: bankCountLabel(challenges.length) })}>
+                            <span className="text-xs px-2 py-0.5 rounded bg-purple-500/20 text-purple-300" title={i18n_t('practice', companySetProvenanceKey(companyFilter), { company: companyFilter, bank: bankCountLabel(challenges.length) })}>
                               🎯 {companyFilter} pattern
                             </span>
                           )}
@@ -40633,7 +40633,7 @@ RULES:
                       <summary className="cursor-pointer text-gray-400 hover:text-gray-200">Interview on PostgreSQL, MySQL or Snowflake? What changes</summary>
                       <p className="mt-2 text-gray-400">Joins, GROUP BY, CTEs and window functions are written the same way everywhere. These are the spellings that differ:</p>
                       <div className="mt-2 overflow-x-auto">
-                        <table className="text-[11px] w-full">
+                        <table className="text-xs w-full">
                           <thead><tr><th className="text-left pr-3 py-1 text-gray-500 font-medium"></th>{DIALECTS.map(d => <th key={d} className="text-left pr-3 py-1 text-gray-500 font-medium whitespace-nowrap">{d}</th>)}</tr></thead>
                           <tbody>{DIALECT_ROWS.map(r => (
                             <tr key={r.what} className="border-t border-gray-800">
@@ -40664,7 +40664,7 @@ RULES:
                           const tableColumns = challengeTableData(currentChallenge, t, publicDatasets)?.columns;
                           return (
                             <div key={t}>
-                              <span className="text-sm font-mono text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded">{t}</span>
+                              <span className="text-sm font-mono text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded">{t}</span>
                               {tableColumns && tableColumns.length > 0 && (
                                 <div className="flex flex-wrap gap-1 mt-1.5">
                                   {tableColumns.map(col => (
@@ -40705,8 +40705,8 @@ RULES:
                     )}
                     
                     {/* Example */}
-                    <div className="mt-4 p-3 bg-blue-900/20 rounded-lg border border-blue-500/20">
-                      <p className="text-xs text-blue-300 font-medium mb-2">{i18n_t('practice', 'example')}</p>
+                    <div className="mt-4 p-3 bg-purple-900/20 rounded-lg border border-purple-500/20">
+                      <p className="text-xs text-purple-300 font-medium mb-2">{i18n_t('practice', 'example')}</p>
                       <p className="text-sm text-gray-300"><strong>{i18n_t('practice', 'exampleInput')}</strong> {displayChallenge.example.input}</p>
                       <p className="text-sm text-gray-300 mt-1"><strong>{i18n_t('practice', 'exampleOutput')}</strong> {displayChallenge.example.output}</p>
                     </div>
@@ -40727,7 +40727,7 @@ RULES:
                         {/* Show Structure = pattern skeleton. Only rendered when
                              detectSkeletons resolves a pattern for this challenge. */}
                         {getPrimarySkeleton(currentChallenge) && (
-                          <button onClick={() => setShowChallengeStructure(!showChallengeStructure)} className="text-sm text-cyan-400 hover:text-cyan-300">
+                          <button onClick={() => setShowChallengeStructure(!showChallengeStructure)} className="text-sm text-purple-400 hover:text-purple-300">
                             {showChallengeStructure ? `🙈 ${i18n_t('practice', 'hideStructure')}` : `🧩 ${i18n_t('practice', 'showStructure')}`}
                           </button>
                         )}
@@ -40747,12 +40747,12 @@ RULES:
                       return (
                         <div className="mb-3 space-y-2">
                           {skels.map((skel, idx) => (
-                            <div key={skel.key} className="p-3 bg-cyan-500/5 border border-cyan-500/30 rounded-lg">
+                            <div key={skel.key} className="p-3 bg-purple-500/5 border border-purple-500/30 rounded-lg">
                               <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
-                                <p className="text-sm font-medium text-cyan-300">
+                                <p className="text-sm font-medium text-purple-300">
                                   🧩 {skel.label}
                                   {skels.length > 1 && (
-                                    <span className="text-xs text-cyan-500 ml-2">
+                                    <span className="text-xs text-purple-500 ml-2">
                                       ({idx === 0 ? 'primary pattern' : 'also relevant'})
                                     </span>
                                   )}
@@ -40994,7 +40994,7 @@ RULES:
                                 return showChallengeStructure ? (
                                   <p className="text-sm text-gray-400">
                                     {i18n_t('practice', 'acceptedDescXP', { n: actual })}
-                                    <span className="text-xs text-cyan-400 ml-1">{i18n_t('practice', 'showStructurePenalty')}</span>
+                                    <span className="text-xs text-purple-400 ml-1">{i18n_t('practice', 'showStructurePenalty')}</span>
                                   </p>
                                 ) : (
                                   <p className="text-sm text-gray-400">{i18n_t('practice', 'acceptedDescXP', { n: currentChallenge.xpReward })}</p>
@@ -41665,22 +41665,22 @@ RULES:
                       the ORIGINAL question's — hidden, so they are not read as
                       the follow-up's target (flag off: never open). */}
                   {challengeExpected.rows.length > 0 && !isFollowUpOpen() && (
-                    <div className="bg-black/30 rounded-xl border border-blue-500/30 p-4" data-onboarding="expected">
-                      <h3 className="font-bold mb-3 text-blue-300">📋 {i18n_t('practice', 'expectedOutput', { n: challengeExpected.rows.length })}</h3>
+                    <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="expected">
+                      <h3 className="font-bold mb-3 text-purple-300">📋 {i18n_t('practice', 'expectedOutput', { n: challengeExpected.rows.length })}</h3>
                       <div className="overflow-auto max-h-48">
-                        <table className="min-w-full text-xs border border-blue-500/30">
-                          <thead className="bg-blue-500/20">
-                            <tr>{challengeExpected.columns.map((c, i) => <th key={i} className="px-2 py-1 text-left font-medium text-blue-300 border-b border-blue-500/30">{c}</th>)}</tr>
+                        <table className="min-w-full text-xs border border-purple-500/30">
+                          <thead className="bg-purple-500/20">
+                            <tr>{challengeExpected.columns.map((c, i) => <th key={i} className="px-2 py-1 text-left font-medium text-purple-300 border-b border-purple-500/30">{c}</th>)}</tr>
                           </thead>
                           <tbody>
                             {challengeExpected.rows.slice(0, 15).map((row, i) => (
-                              <tr key={i} className="hover:bg-blue-500/10">
-                                {row.map((cell, j) => <td key={j} className="px-2 py-1 border-b border-blue-500/20 text-gray-300">{cell === null ? <span className="text-gray-500">NULL</span> : formatCell(cell)}</td>)}
+                              <tr key={i} className="hover:bg-purple-500/10">
+                                {row.map((cell, j) => <td key={j} className="px-2 py-1 border-b border-purple-500/20 text-gray-300">{cell === null ? <span className="text-gray-500">NULL</span> : formatCell(cell)}</td>)}
                               </tr>
                             ))}
                           </tbody>
                         </table>
-                        {challengeExpected.rows.length > 15 && <p className="text-xs text-blue-400 mt-1">Showing 15 of {nRows(challengeExpected.rows.length)}</p>}
+                        {challengeExpected.rows.length > 15 && <p className="text-xs text-purple-400 mt-1">Showing 15 of {nRows(challengeExpected.rows.length)}</p>}
                       </div>
                     </div>
                   )}
@@ -41696,7 +41696,7 @@ RULES:
                       tutorNudge.source === 'ai'
                         ? 'bg-purple-500/10 border-purple-500/40'
                         : tutorNudge.severity === 'info'
-                          ? 'bg-blue-500/10 border-blue-500/30'
+                          ? 'bg-purple-500/10 border-purple-500/30'
                           : 'bg-yellow-500/10 border-yellow-500/40'
                     }`}>
                       <span className="text-xl flex-shrink-0">
@@ -41764,18 +41764,18 @@ RULES:
 
                   {/* Next challenge recommendation after success */}
                   {challengeStatus === 'success' && nextChallengeRec && !pathUi.suppressNextStrip && (
-                    <div className="p-4 rounded-xl border border-teal-500/30 bg-teal-500/8">
-                      <p className="text-xs font-bold text-teal-400 uppercase tracking-wider mb-2">⚡ Next quest</p>
+                    <div className="p-4 rounded-xl border border-green-500/30 bg-green-500/8">
+                      <p className="text-xs font-bold text-green-400 uppercase tracking-wider mb-2">⚡ Next quest</p>
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="font-bold text-[#F2F0EA] text-sm truncate">{nextChallengeRec.title}</p>
                           {/* Why this one (P1 picker, `weakSkillNext`): the weakest skill, one step up. */}
                           {nextChallengeRecMeta?.source === 'weak_skill' ? (
-                            <p className="text-[11px] text-teal-300/80 mt-0.5" data-testid="next-rec-why">
+                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
                               Weakest skill · {nextChallengeRecMeta.skill} ({nextChallengeRecMeta.mastery}/100) · {nextChallengeRecMeta.reason === 'one_up' ? 'one step up' : 'at your level'}
                             </p>
                           ) : (
-                            <p className="text-[11px] text-teal-300/80 mt-0.5" data-testid="next-rec-why">
+                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
                               {nextChallengeRec.difficulty === currentChallenge?.difficulty
                                 ? `Next on your path · same level, ${String(nextChallengeRec.category || 'a new pattern').toLowerCase()}`
                                 : `Next on your path · steps up to ${nextChallengeRec.difficulty}`}
@@ -41797,7 +41797,7 @@ RULES:
                             openChallenge(nextChallengeRec);
                             setNextChallengeRec(null);
                           }}
-                          className="flex-shrink-0 px-4 py-2 bg-teal-600 hover:bg-teal-500 rounded-lg text-xs font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
+                          className="flex-shrink-0 px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg text-xs font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
                         >
                           Start →
                         </button>
@@ -41829,14 +41829,14 @@ RULES:
                 {/* Sidebar - Schema */}
                 {!showFirstRunSimpleShell && (
                 <div className="space-y-4">
-                  <div className="bg-black/30 rounded-xl border border-blue-500/30 p-4" data-onboarding="schema">
-                    <h3 className="font-bold mb-3 text-blue-300">📋 {i18n_t('practice', 'tableSchema')}</h3>
+                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="schema">
+                    <h3 className="font-bold mb-3 text-purple-300">📋 {i18n_t('practice', 'tableSchema')}</h3>
                     {currentChallenge.tables.map(tableName => {
                       const table = challengeTableData(currentChallenge, tableName, publicDatasets);
                       if (!table) return null;
                       return (
                         <div key={tableName} className="mb-4">
-                          <p className="text-sm font-mono text-blue-400 font-bold">{tableName}</p>
+                          <p className="text-sm font-mono text-purple-400 font-bold">{tableName}</p>
                           <div className="mt-1 text-xs text-gray-400">
                             {table.columns.map((col, i) => (
                               <span key={col} className="inline-block mr-2 mb-1 px-1.5 py-0.5 bg-gray-800 rounded">{col}</span>
@@ -41885,7 +41885,7 @@ RULES:
         {activeTab === 'quests' && practiceSubTab === 'explain' && (
           <div className="max-w-4xl mx-auto">
             {/* Header */}
-            <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl border border-blue-500/30 p-6 mb-6">
+            <div className="bg-purple-500/10 rounded-xl border border-purple-500/30 p-6 mb-6">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-2xl font-bold flex items-center gap-3">🔍 Explain This Query</h2>
@@ -41901,7 +41901,7 @@ RULES:
             </div>
 
             {!explainQuery ? (
-              <div className="bg-black/30 rounded-xl border border-blue-500/30 p-8 text-center">
+              <div className="bg-black/30 rounded-xl border border-purple-500/30 p-8 text-center">
                 <div className="text-6xl mb-4">🔍</div>
                 <h3 className="text-2xl font-bold mb-2">Test Your SQL Reading Skills</h3>
                 <p className="text-gray-400 mb-6 max-w-md mx-auto">
@@ -41933,7 +41933,7 @@ RULES:
                   {['all', 'Easy', 'Medium', 'Hard'].map(d => (
                     <button key={d} onClick={() => { setExplainDifficulty(d); pickExplainQuery(d); }}
                       className={`px-6 py-3 rounded-xl font-bold transition-all ${
-                        d === 'all' ? 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700' :
+                        d === 'all' ?'bg-purple-600 hover:bg-purple-700' :
                         d === 'Easy' ? 'bg-green-600 hover:bg-green-700' :
                         d === 'Medium' ? 'bg-yellow-600 hover:bg-yellow-700' :
                         'bg-red-600 hover:bg-red-700'
@@ -41945,7 +41945,7 @@ RULES:
                 
                 {explainHistory.length > 0 && (
                   <div className="mt-6 bg-gray-800/50 rounded-xl p-4">
-                    <h3 className="font-bold text-sm mb-3 text-blue-400">Recent Attempts</h3>
+                    <h3 className="font-bold text-sm mb-3 text-purple-400">Recent Attempts</h3>
                     <div className="space-y-2">
                       {explainHistory.slice(0, 5).map((h, i) => (
                         <div key={i} className="flex items-center justify-between text-sm bg-black/30 rounded-lg px-3 py-2">
@@ -41966,7 +41966,7 @@ RULES:
             ) : !explainResult ? (
               <div className="space-y-4">
                 {/* Query Display */}
-                <div className="bg-black/30 rounded-xl border border-blue-500/30 p-6">
+                <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
                   <div className="flex items-center justify-between mb-4">
                     <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                       explainQuery.difficulty === 'Hard' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
@@ -41980,7 +41980,7 @@ RULES:
                   </div>
                   
                   <p className="text-sm text-gray-400 mb-3">What does this query do?</p>
-                  <pre className="bg-gray-900 rounded-xl p-4 text-sm font-mono overflow-x-auto whitespace-pre-wrap text-blue-300 border border-gray-700 leading-relaxed">
+                  <pre className="bg-gray-900 rounded-xl p-4 text-sm font-mono overflow-x-auto whitespace-pre-wrap text-purple-300 border border-gray-700 leading-relaxed">
                     {explainQuery.query}
                   </pre>
                 </div>
@@ -41992,7 +41992,7 @@ RULES:
                     value={explainAnswer}
                     onChange={e => setExplainAnswer(e.target.value)}
                     placeholder="This query retrieves... It filters by... It groups the results by... The output shows..."
-                    className="w-full h-32 px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl focus:border-blue-500 focus:outline-none text-sm resize-none"
+                    className="w-full h-32 px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl focus:border-purple-500 focus:outline-none text-sm resize-none"
                     onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) evaluateExplainAnswer(); }}
                   />
                   <div className="flex items-center justify-between mt-3">
@@ -42003,7 +42003,7 @@ RULES:
                         Skip
                       </button>
                       <button onClick={evaluateExplainAnswer} disabled={!explainAnswer.trim() || explainLoading}
-                        className="px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-sm font-bold flex items-center gap-2">
+                        className="px-6 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-sm font-bold flex items-center gap-2">
                         {explainLoading ? <><span className="animate-spin">⏳</span> Evaluating...</> : '✓ Submit'}
                       </button>
                     </div>
@@ -42035,7 +42035,7 @@ RULES:
                 {/* Correct Explanation */}
                 <div className="bg-black/30 rounded-xl border border-gray-700 p-6">
                   <p className="text-xs text-gray-400 mb-2 font-medium uppercase tracking-wide">The Query</p>
-                  <pre className="bg-gray-900 rounded-lg p-3 text-xs font-mono text-blue-300 mb-4 overflow-x-auto whitespace-pre-wrap">
+                  <pre className="bg-gray-900 rounded-lg p-3 text-xs font-mono text-purple-300 mb-4 overflow-x-auto whitespace-pre-wrap">
                     {explainQuery.query}
                   </pre>
                   <p className="text-xs text-gray-400 mb-2 font-medium uppercase tracking-wide">Model Explanation</p>
@@ -42045,7 +42045,7 @@ RULES:
                 {/* Actions */}
                 <div className="flex gap-3 justify-center">
                   <button onClick={() => pickExplainQuery(explainDifficulty)}
-                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-xl font-bold">
+                    className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold">
                     🔍 Next Query
                   </button>
                   <button onClick={() => { setExplainQuery(null); setExplainResult(null); }}
@@ -42062,7 +42062,7 @@ RULES:
         {activeTab === 'trials' && (
           <div className="space-y-6">
             {/* Header */}
-            <div className="bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-xl border border-purple-500/30 p-6">
+            <div className="bg-purple-500/20 rounded-xl border border-purple-500/30 p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-2xl font-bold flex items-center gap-3">
@@ -42074,7 +42074,7 @@ RULES:
                   {userProStatus ? (
                     <button
                       onClick={() => setShowProModal(true)}
-                      className="px-4 py-2 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg font-bold text-black hover:from-yellow-600 hover:to-orange-600 transition-all"
+                      className="px-4 py-2 bg-yellow-500 rounded-lg font-bold text-black hover:bg-yellow-600 transition-all"
                     >
                       ⭐ {i18n_t('interview', 'proMember')}
                     </button>
@@ -42085,7 +42085,7 @@ RULES:
                         if (ftbFlag('paywallMoments')) setProModalReason({ type: 'interview_tab', topic: null, solvedCount: solvedChallenges.size });
                         setShowProModal(true);
                       }}
-                      className="px-4 py-2 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-lg font-bold flex items-center gap-2"
+                      className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-bold flex items-center gap-2"
                     >
                       <Zap size={18} /> Upgrade to Pro
                     </button>
@@ -42096,7 +42096,7 @@ RULES:
               {/* Stats */}
               <div className="grid grid-cols-4 gap-4 mt-4">
                 <div className="bg-black/30 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-blue-400">{interviewHistory.length}</div>
+                  <div className="text-2xl font-bold text-purple-400">{interviewHistory.length}</div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'interviewsCompleted')}</div>
                 </div>
                 <div className="bg-black/30 rounded-lg p-3 text-center">
@@ -42128,7 +42128,7 @@ RULES:
               const recommendation = getInterviewRecommendation();
               if (!recommendation) return null;
               return (
-                <div className="bg-gradient-to-r from-green-500/10 to-cyan-500/10 border border-green-500/30 rounded-xl p-4">
+                <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="text-2xl">
@@ -42175,12 +42175,12 @@ RULES:
             
             {/* Saved Progress Banner — only for a sitting startInterview would resume */}
             {resumableProgress(savedInterviewProgress, mockInterviews, userProStatus) && (
-              <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
+              <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="text-2xl">⏸️</div>
                     <div>
-                      <h3 className="font-bold text-blue-400">Resume Interview</h3>
+                      <h3 className="font-bold text-purple-400">Resume Interview</h3>
                       <p className="text-sm text-gray-300">
                         {savedInterviewProgress.interviewTitle} • Question {savedInterviewProgress.questionIndex + 1} • {formatTime(savedInterviewProgress.totalTimer)} elapsed
                       </p>
@@ -42192,7 +42192,7 @@ RULES:
                         const interview = mockInterviews.find(i => i.id === savedInterviewProgress.interviewId);
                         if (interview) startInterview(interview);
                       }}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium"
+                      className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium"
                     >
                       Resume
                     </button>
@@ -42250,7 +42250,7 @@ RULES:
                 {interviewHistory.filter(h => h.mistakes && h.mistakes.length > 0).length > 3 && (
                   <button
                     onClick={() => setShowInterviewReview('history')}
-                    className="text-sm text-blue-400 hover:text-blue-300 mt-2"
+                    className="text-sm text-purple-400 hover:text-purple-300 mt-2"
                   >
                     {i18n_t('interview', 'viewAllPast')}
                   </button>
@@ -42514,7 +42514,7 @@ RULES:
                                 {i18n_t('interviewList', 'btnRetry')}
                               </button>
                               <button
-                                className="px-3 py-1.5 rounded-lg text-sm bg-cyan-600/50 hover:bg-cyan-600 text-cyan-300"
+                                className="px-3 py-1.5 rounded-lg text-sm bg-purple-600/50 hover:bg-purple-600 text-purple-300"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   startPracticeMode(interview);
@@ -42546,7 +42546,7 @@ RULES:
                             </button>
                             {canAccess && (
                               <button
-                                className="px-4 py-2 rounded-lg text-sm bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-400 border border-cyan-500/30"
+                                className="px-4 py-2 rounded-lg text-sm bg-purple-600/30 hover:bg-purple-600/50 text-purple-400 border border-purple-500/30"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   startPracticeMode(interview);
@@ -42651,7 +42651,7 @@ RULES:
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center"><div className="flex items-center justify-center gap-2"><PixelCoin size={24} /><p className="text-3xl font-bold text-purple-400">{xp}</p></div><p className="text-sm text-gray-400">Total XP</p></div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-green-400">{queryCount}</p><p className="text-sm text-gray-400">Queries</p></div>
-                <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-cyan-400">{completedAiLessons.size}/{aiLessons.length}</p><p className="text-sm text-gray-400">AI Lessons</p></div>
+                <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-purple-400">{completedAiLessons.size}/{aiLessons.length}</p><p className="text-sm text-gray-400">AI Lessons</p></div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-orange-400">{solvedChallenges.size}/{challenges.length}</p><p className="text-sm text-gray-400">Challenges</p></div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-yellow-400">{unlockedAchievements.size}/{achievements.length}</p><p className="text-sm text-gray-400">Achievements</p></div>
               </div>
@@ -42692,15 +42692,15 @@ RULES:
             </div>
             
             {/* AI Tutor Progress */}
-            <div className="bg-black/30 rounded-xl border border-cyan-500/30 p-6">
+            <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
               <h2 className="text-xl font-bold mb-4">🤖 {i18n_t('practice', 'aiTutorProgress')}</h2>
               <div className="flex items-center justify-between mb-4">
                 <span className="text-gray-400">{i18n_t('practice', 'lessonsCompleted')}</span>
-                <span className="text-cyan-400 font-bold">{completedAiLessons.size}/{aiLessons.length}</span>
+                <span className="text-purple-400 font-bold">{completedAiLessons.size}/{aiLessons.length}</span>
               </div>
               <div className="h-3 bg-gray-700 rounded-full overflow-hidden mb-4">
                 <div 
-                  className="h-full bg-gradient-to-r from-cyan-500 to-blue-500" 
+                  className="h-full bg-purple-500" 
                   style={{ width: `${(completedAiLessons.size / aiLessons.length) * 100}%` }} 
                 />
               </div>
@@ -42721,7 +42721,7 @@ RULES:
                 ))}
               </div>
             </div>
-            <div className="bg-black/30 rounded-xl border border-blue-500/30 p-6">
+            <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
               <h2 className="text-xl font-bold mb-4">📦 Dataset Info</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {Object.entries(publicDatasets).map(([k, ds]) => { const Icon = ds.icon; const rows = Object.values(ds.tables).reduce((a,t) => a + t.data.length, 0); return (
@@ -42788,16 +42788,16 @@ RULES:
               const active = topActiveSkills(trajectory, 9);
               if (active.length === 0) {
                 return (
-                  <div className="bg-black/30 rounded-xl border border-cyan-500/30 p-4">
-                    <h3 className="font-bold mb-2 text-cyan-300">📈 {i18n_t('practice', 'last30Days')}</h3>
+                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
+                    <h3 className="font-bold mb-2 text-purple-300">📈 {i18n_t('practice', 'last30Days')}</h3>
                     <p className="text-xs text-gray-400">{i18n_t('practice', 'last30Empty')}</p>
                   </div>
                 );
               }
               return (
-                <div className="bg-black/30 rounded-xl border border-cyan-500/30 p-4">
+                <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
                   <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-                    <h3 className="font-bold text-cyan-300">📈 {i18n_t('practice', 'last30Days')}</h3>
+                    <h3 className="font-bold text-purple-300">📈 {i18n_t('practice', 'last30Days')}</h3>
                     <span className="text-xs text-gray-500">{i18n_t('practice', 'cumulativePerSkill')}</span>
                   </div>
                   <p className="text-xs text-gray-400 mb-3">{i18n_t('practice', 'sparklineHelp')}</p>
@@ -42808,7 +42808,7 @@ RULES:
                         <div className="flex-1 min-w-0">
                           <SkillSparkline data={trajectory.cumulative[skill]} width={180} height={28} />
                         </div>
-                        <span className="text-xs text-cyan-400 font-medium min-w-[42px] text-right">{count === 1 ? i18n_t('practice', 'cumulativeSolveCountOne') : i18n_t('practice', 'cumulativeSolveCount', { n: count })}</span>
+                        <span className="text-xs text-purple-400 font-medium min-w-[42px] text-right">{count === 1 ? i18n_t('practice', 'cumulativeSolveCountOne') : i18n_t('practice', 'cumulativeSolveCount', { n: count })}</span>
                       </div>
                     ))}
                   </div>
@@ -42854,8 +42854,8 @@ RULES:
             </div>
 
             {/* Improvement Tips */}
-            <div className="bg-black/30 rounded-xl border border-blue-500/30 p-4">
-              <h3 className="font-bold mb-3 text-blue-400">💡 {i18n_t('practice', 'improvementTips')}</h3>
+            <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
+              <h3 className="font-bold mb-3 text-purple-400">💡 {i18n_t('practice', 'improvementTips')}</h3>
               <div className="space-y-2 text-sm">
                 {(() => {
                   const skills = calculateSkillLevelsFromPerformance();
@@ -42965,7 +42965,7 @@ RULES:
                       <span className="text-2xl flex-shrink-0">{m.emoji || '🏆'}</span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-gray-200">{m.description}</p>
-                        <p className="text-[11px] text-gray-500 mt-0.5">
+                        <p className="text-xs text-gray-500 mt-0.5">
                           {m.earnedAt ? new Date(m.earnedAt).toLocaleDateString() : (m.weekStart || 'unknown')}
                           {m.weekStart && m.earnedAt && ` · week of ${m.weekStart}`}
                         </p>
@@ -43033,7 +43033,7 @@ RULES:
                             <p className="text-xs text-gray-400">Challenges</p>
                           </div>
                           <div className="bg-gray-900/50 p-3 rounded-lg text-center">
-                            <p className="text-xl font-bold text-blue-400">{s.dailyChallenges || 0}</p>
+                            <p className="text-xl font-bold text-purple-400">{s.dailyChallenges || 0}</p>
                             <p className="text-xs text-gray-400">Daily</p>
                           </div>
                           <div className="bg-gray-900/50 p-3 rounded-lg text-center">
@@ -43182,7 +43182,7 @@ RULES:
                   <p className="text-sm text-gray-400">{i18n_t('practice', 'challengesSolvedLabel')}</p>
                 </div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center">
-                  <p className="text-3xl font-bold text-blue-400">{queryCount}</p>
+                  <p className="text-3xl font-bold text-purple-400">{queryCount}</p>
                   <p className="text-sm text-gray-400">{i18n_t('practice', 'queriesRun')}</p>
                 </div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center">

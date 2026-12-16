@@ -105,14 +105,14 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
   // ── Profile-not-found state ─────────────────────────────────────
   if (!profile) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 text-white flex items-center justify-center p-4">
+      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center p-4">
         <div className="max-w-md w-full text-center">
           <div className="text-6xl mb-4">🧭</div>
           <h1 className="text-3xl font-bold mb-2">This shape hasn't been claimed yet</h1>
           <p className="text-gray-400 mb-6">
             <code className="text-purple-300">@{normalizedHandle}</code> doesn't have a SQL Quest profile, or hasn't shared it publicly yet.
           </p>
-          <div className="bg-gradient-to-r from-yellow-400/10 to-purple-500/10 border border-yellow-400/30 rounded-xl p-5 mb-6">
+          <div className="bg-yellow-400/10 border border-yellow-400/30 rounded-xl p-5 mb-6">
             <p className="text-yellow-300 font-bold text-lg mb-1">Claim your own SQL shape</p>
             <p className="text-sm text-gray-400 mb-4">Take the placement, start solving, and your radar becomes your shareable identity.</p>
             <button
@@ -170,7 +170,7 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 text-white">
+    <div className="min-h-screen bg-gray-900 text-white">
       <div className="max-w-4xl mx-auto p-4 md:p-8">
         {/* Header strip */}
         <div className="flex items-center justify-between mb-6">
@@ -206,17 +206,17 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
             </div>
           </div>
           <div className="space-y-4">
-            <div className="bg-gradient-to-r from-yellow-400/10 to-purple-500/10 border border-yellow-400/30 rounded-xl p-5">
-              <p className="text-[10px] text-yellow-300 font-bold uppercase tracking-widest">Overall</p>
+            <div className="bg-yellow-400/10 border border-yellow-400/30 rounded-xl p-5">
+              <p className="text-xs text-yellow-300 font-bold uppercase tracking-widest">Overall</p>
               <p className="text-5xl font-black text-white">{overall}<span className="text-xl text-gray-500">/100</span></p>
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="bg-black/30 border border-gray-700 rounded-xl p-4">
-                <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Solved</p>
+                <p className="text-xs text-gray-500 font-bold uppercase tracking-widest">Solved</p>
                 <p className="text-2xl font-bold text-white">{profile.totalSolves}</p>
               </div>
               <div className="bg-black/30 border border-gray-700 rounded-xl p-4">
-                <p className="text-[10px] text-gray-500 font-bold uppercase tracking-widest">Streak</p>
+                <p className="text-xs text-gray-500 font-bold uppercase tracking-widest">Streak</p>
                 <p className="text-2xl font-bold text-white">{profile.streak}<span className="text-base text-orange-400 ml-1">🔥</span></p>
               </div>
             </div>

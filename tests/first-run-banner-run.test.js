@@ -217,7 +217,7 @@ describe('the app wires it the way the test reads', () => {
   // Item 1: the decision reads the banner's OWN render condition, on the
   // render after the open (fresh values, not openChallenge's closure).
   it('assignment reads the banner\'s own render condition (item 1)', () => {
-    const cond = app.match(/\{(showFirstRunSimpleShell) && currentChallenge && (!pathUi\.active) && \(\s*<div className="mb-3 rounded-xl border border-cyan-500\/30/);
+    const cond = app.match(/\{(showFirstRunSimpleShell) && currentChallenge && (!pathUi\.active) && \(\s*<div className="mb-3 rounded-xl border border-purple-500\/30/);
     expect(cond, 'the banner render condition').toBeTruthy();
     expect(effect).toContain(`bannerShown: ${cond[1]} && ${cond[2]},`);
     expect(effect).toMatch(/const decision = firstRunBannerRunOpen\(currentChallenge, \{\s*savedQuery: candidate\.savedQuery,/);
@@ -260,7 +260,7 @@ describe('the app wires it the way the test reads', () => {
   });
   it('flag off, the banner is today\'s: the old button is the else branch, byte for byte', () => {
     expect(banner).toMatch(/showBannerRun\(\{\s*offered: bannerRunOffered && currentChallenge\.id === 91,/);
-    expect(banner).toMatch(/\) : \(\s*<button\s*onClick=\{\(\) => \{\s*trackActivationEvent\('first_run_start_writing', \{\s*challengeId: currentChallenge\?\.id \?\? null,\s*\}\);\s*scrollToChallengeEditor\(\);\s*\}\}\s*className="shrink-0 rounded-lg border border-cyan-400\/50 bg-cyan-500\/15 px-4 py-2 text-sm font-bold text-cyan-100 transition-all hover:bg-cyan-500\/25"\s*>\s*Start writing →\s*<\/button>\s*\)\}/);
+    expect(banner).toMatch(/\) : \(\s*<button\s*onClick=\{\(\) => \{\s*trackActivationEvent\('first_run_start_writing', \{\s*challengeId: currentChallenge\?\.id \?\? null,\s*\}\);\s*scrollToChallengeEditor\(\);\s*\}\}\s*className="shrink-0 rounded-lg border border-purple-400\/50 bg-purple-500\/15 px-4 py-2 text-sm font-bold text-purple-100 transition-all hover:bg-purple-500\/25"\s*>\s*Start writing →\s*<\/button>\s*\)\}/);
   });
   it('the run arm runs the same handler as Run, then shows the editor and output; no accent', () => {
     const m = banner.match(/data-testid="first-run-banner-run"[\s\S]*?<\/button>/);
