@@ -52,7 +52,7 @@ describe('Coach page — what the mockup promises is on the live tab', () => {
 
   it('renders the 9-axis radar from state the solves already computed — never the expensive recompute', () => {
     expect(coach).toMatch(/data-testid="coach-radar-panel"/);
-    expect(coach).toMatch(/<SkillRadar skills=\{normalized\} size=\{240\}/);
+    expect(coach).toMatch(/<SkillRadar skills=\{normalized\} size=\{320\}/);
     expect(coach).toMatch(/radarNormalizeSkills\(weaknessTracking\?\.skillLevels \|\| \{\}\)/);
     // the panel itself never calls the recompute (the countdown block below it does, behind its flag)
     const panel = coach.slice(coach.indexOf('── Skill radar on the Coach'));
