@@ -333,16 +333,6 @@ function setMeta(key, value) {
   el.setAttribute('content', value || '');
 }
 
-/**
- * Parses /u/:handle out of the current URL path. Returns handle string or null.
- * Handles /u/foo, /u/foo/, and decoded URI components.
- */
-export function parsePublicProfileHandle(pathname = '') {
-  const match = /^\/u\/([^/?#]+)\/?$/.exec(pathname);
-  if (!match) return null;
-  try {
-    return decodeURIComponent(match[1]).toLowerCase().trim();
-  } catch (_) {
-    return null;
-  }
-}
+// The URL helper moved to src/utils/radar-share-gate.js (2026-12-17); re-exported
+// here so existing imports keep working.
+export { parsePublicProfileHandle } from '../utils/radar-share-gate.js';
