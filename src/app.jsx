@@ -124,6 +124,7 @@ import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResume
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
 import { FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS, followUpsLoader, openFollowUpWhenLoaded } from './utils/challenge-follow-ups.js';
 import { companyFilterGroups } from './utils/company-filter.js';
+import { observeStickyNav, stickyNavHeight } from './utils/sticky-nav.js';
 import { CHALLENGE_LEFT_EVENT, startOpen, noteTyped, noteFlag, leaveHowForView, shouldSendLeft, markSent, challengeLeftPayload } from './utils/challenge-left.js';
 
 // 2026-09-12 (founder's cleanup item 12): the sector deep-link parameter is
@@ -11824,7 +11825,7 @@ Reply in 2–3 sentences, plain text, no headings: first whether the approach wo
         const el = document.querySelector('[data-roadmap-target="ai-tutor"]');
         // Instant scrollTo: smooth scrolling is a silent no-op in some
         // webviews (see scrollToChallengeEditor).
-        if (el) { try { window.scrollTo(0, Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - 16))); } catch (_) {} return; }
+        if (el) { try { window.scrollTo(0, Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - 16 - stickyNavHeight()))); } catch (_) {} return; }
         if (++tries < 20) setTimeout(seek, 100);
       };
       setTimeout(seek, 100);
@@ -14793,10 +14794,12 @@ CRITICAL RULES:
       const wrap = document.querySelector('[data-scroll-target="challenge-editor"]');
       if (!wrap) return false;
       const rect = wrap.getBoundingClientRect();
-      // Centre it, but never scroll past the end of the document.
+      // Centre it in the part of the screen below the sticky menu (B4), but
+      // never scroll past the end of the document.
+      const nav = stickyNavHeight();
       const target = Math.max(
         0,
-        Math.round(rect.top + window.scrollY - Math.max(0, (window.innerHeight - rect.height) / 2)),
+        Math.round(rect.top + window.scrollY - nav - Math.max(0, (window.innerHeight - nav - rect.height) / 2)),
       );
       // Instant, two-argument scrollTo. Deliberately not smooth.
       //
@@ -25420,7 +25423,7 @@ HINT PROGRESSION (based on conversation length):
     setTimeout(() => {
       try {
         const el = document.querySelector('[data-testid="inline-ai-help"]');
-        if (el) { const r = el.getBoundingClientRect(); if (r.top > window.innerHeight - 120 || r.top < 0) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + r.top - 80))); }
+        if (el) { const r = el.getBoundingClientRect(); const nav = stickyNavHeight(); if (r.top > window.innerHeight - 120 || r.top < nav) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + r.top - 16 - nav))); }
       } catch (_) {}
     }, 60);
     if (dx && q) {
@@ -25449,7 +25452,7 @@ HINT PROGRESSION (based on conversation length):
       setTimeout(() => {
         try {
           const el = document.querySelector('[data-testid="inline-ai-help"]');
-          if (el) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + el.getBoundingClientRect().top - 80)));
+          if (el) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + el.getBoundingClientRect().top - 16 - stickyNavHeight())));
         } catch (_) {}
       }, 60);
       return;
@@ -33035,7 +33038,8 @@ RULES:
             >
               {interviewFeedback.isLast ? i18n_t('mockFeedback', 'seeResults') : i18n_t('mockFeedback', 'nextQuestion')}
             </button>
-            <p className="text-xs text-gray-500 mt-3">{i18n_t('mockFeedback', 'continueHint')}</p>
+            {/* The "click the button or anywhere outside to continue" line is
+                gone (design review B4): the button says it. */}
           </div>
         </div>
       )}
@@ -35509,7 +35513,9 @@ RULES:
           rather than `userProStatus`, which is already resolved — feeding it
           back would flatten an expired plan to "Free" and lose the fact that
           this person HAD one. */}
-      <header className="bg-black/30 border-b border-purple-500/30">
+      {/* Sticky (design review B4, 2026-12-17: "a fixed top menu"). Opaque —
+          bg-black/30 over --bg, made solid so content does not show through. */}
+      <header ref={observeStickyNav} data-sticky-nav="header" className="sticky top-0 z-40 bg-[#0A0B0E] border-b border-purple-500/30">
         {/* Row 1: Identity + Stats + Profile */}
         <div data-testid="header-row" className="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 sm:gap-3">
           {/* Logo — the one brand mark (2026-09-14): solid #7c3aed square with
@@ -35524,6 +35530,22 @@ RULES:
             </div>
             <span className="font-bold text-sm text-[#F2F0EA] hidden sm:block">SQL Quest</span>
           </div>
+          {/* A way back from inside a challenge on a phone (B4: "a back path on
+              every screen"). From sm up the sticky tab row is the way back; on a
+              phone only the header sticks, so it carries the back button. */}
+          {currentChallenge && activeTab === 'quests' && !showFirstRunSimpleShell && (
+            <button
+              type="button"
+              data-testid="header-back"
+              onClick={() => { trackActivationEvent('header_back_clicked', { challengeId: currentChallenge?.id ?? null, drill: !!drillSkill }); if (drillSkill) exitDrill(); setCurrentChallenge(null); }}
+              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-purple-500/40 bg-purple-500/10 text-purple-200 transition-all hover:text-[#FFE34D] sm:hidden"
+              aria-label={drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
+              title={drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
+            >
+              {/* Icon only: the label made the header 16 px wider than a 375 phone. */}
+              <ChevronLeft size={18} />
+            </button>
+          )}
           {showSimpleLearningShell && (
             <div className="ml-auto flex items-center gap-2">
               {/* Tournament arm B: no step label; the ladder line says where you are. */}
@@ -36108,6 +36130,15 @@ RULES:
         {pathUi.sprintSetup && renderPathSprintSetup()}
         {showPrimaryLearningTabs && (
           <>
+            {/* The tab row sticks under the header from sm up (B4); on a phone
+                only the header sticks, so the screen is not a third menu. */}
+            <div
+              ref={observeStickyNav}
+              data-sticky-nav="tabs"
+              data-testid="primary-nav-sticky"
+              className="-mx-4 bg-[#0E0F13] px-4 pt-1 sm:sticky sm:z-30"
+              style={{ top: 'var(--app-header-h, 52px)' }}
+            >
             <div
               data-primary-learning-tabs="true"
               data-primary-learning-shell={showFoundationsFocusShell || showLessonAdjacentChallengesShell ? 'lesson-one' : 'default'}
@@ -36181,6 +36212,7 @@ RULES:
                   <span className="mt-0.5 block text-xs leading-snug text-slate-400">{i18n_t('nav', 'interviewSub')}</span>
                 </button>
               )}
+            </div>
             </div>
             {activeTab === 'quests' && (
               <p className="-mt-2 mb-4 text-xs font-medium text-slate-300">

@@ -12,7 +12,7 @@ import { headerProCta, HEADER_PRO_MIN_SOLVES, HEADER_PRO_REASON } from '../src/u
 const ROOT = path.resolve(import.meta.dirname, '..');
 const app = fs.readFileSync(path.join(ROOT, 'src/app.jsx'), 'utf8');
 const flags = fs.readFileSync(path.join(ROOT, 'src/data/feature-flags.js'), 'utf8');
-const header = app.slice(app.indexOf('<header className="bg-black/30'), app.indexOf('</header>'));
+const header = app.slice(app.indexOf('<header ref={observeStickyNav} data-sticky-nav="header"'), app.indexOf('</header>'));
 
 const base = { flagOn: true, isPro: false, solves: 3, trialOn: true, firstRunShell: false };
 

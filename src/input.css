@@ -40,6 +40,9 @@ body {
 .animate-runflash {
   animation: runflash 0.45s ease-out;
 }
+/* The sticky top menu (design review B4): scrollIntoView and anchor jumps stop
+   below it. --app-nav-h is measured by src/utils/sticky-nav.js. */
+html { scroll-padding-top: calc(var(--app-nav-h, 0px) + 8px); }
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: #0E0F13; }   /* DESIGN.md --bg */
 ::-webkit-scrollbar-thumb { background: #2A2E38; border-radius: 4px; }  /* DESIGN.md --border */

@@ -9389,3 +9389,32 @@ that needs its own path — the current rule is written down in the handler.
 - **Read** 2027-01-14 (28 days).
 - **Guard** `tests/skillmap-lesson-b3.test.js` (13); `tests/coach-page.test.js`
   pins the new radar size.
+
+### the top menu stays on screen, and a phone has a way back from a challenge (design review B4, laptop 2026-12-17)
+
+- **Change** The app header is sticky and opaque on every screen; the primary
+  tab row (Learning Path / Challenges / Interview) sticks under it from the sm
+  breakpoint (on a phone only the header sticks). `src/utils/sticky-nav.js`
+  measures what is stuck: `html { scroll-padding-top }` and the four
+  hand-rolled `window.scrollTo` sites (editor, verdict, tutor) now stop below
+  the menu instead of under it. Inside a challenge on a phone the header
+  carries a back button (`header_back_clicked`). The mock feedback's "Click
+  the button or anywhere outside to continue" line is gone. Every full-screen
+  overlay was checked for an exit (41; all have one). Founder's go in chat
+  ("evet gezinmeyle devam et").
+- **Metric** `challenge_second_open` (metrics.md): people with
+  `challenge_opened` who open another challenge within 1 day of their first;
+  guardrail `first_solve_10m`; side read `header_back_clicked` people.
+- **Baseline** the 28 days to 2026-12-17, read by the laptop with the query in
+  `challenge_second_open` (no shared filters; the number is not written in
+  this public repo).
+- **Target** not below baseline at 28 days.
+- **Falsification, written now:** second-open rate falls by a tenth on ≥ 500
+  openers → the menu costs screen space people needed; make the tab row
+  non-sticky and keep the header. `first_solve_10m` below its last weekly
+  read → same.
+- **Confound, stated:** #745, #748 and #753 shipped the same week and touch
+  the same first sessions; the year-end weeks.
+- **Read** 2027-01-14 (28 days).
+- **Guard** `tests/navigation-b4.test.js` (10); three header tests re-anchored
+  on the new `<header>` tag.
