@@ -23,9 +23,8 @@ import {
   MOCK_OFFER_GOAL_ID as COACH_MOCK_GOAL_ID,
 } from './utils/coach.js';
 import SkillRadar, { DEFAULT_SKILLS as RADAR_DEFAULT_SKILLS, DEFAULT_META as RADAR_DEFAULT_META, normalizeSkills as radarNormalizeSkills, deriveArchetype } from './components/SkillRadar.jsx';
-import PublicProfile, { parsePublicProfileHandle } from './components/PublicProfile.jsx';
+import { parsePublicProfileHandle, RADAR_SHARE_SRC, RADAR_SHARE_GLOBAL } from './utils/radar-share-gate.js';
 import { calculateSkillLevels as coreCalculateSkillLevels, CANONICAL_SKILLS } from './utils/skill-calc.js';
-import { copyOrDownloadRadarPng, buildShareUrl } from './utils/radar-export.js';
 import { publishProfile } from './utils/profile-publish.js';
 import { backfillLegacyAttempts } from './utils/challenge-helpers.js';
 import { resolveProAccess, planLabel, lastLoginDay, planRenews } from './utils/pro-access.js';
@@ -1417,6 +1416,16 @@ const loadConceptSet = followUpsLoader({ src: '/concept-set.js', name: 'SQLQuest
 const loadPhoneLoop = followUpsLoader({ src: PHONE_LOOP_SRC, name: PHONE_LOOP_GLOBAL });
 // LinkedIn profile fit review (public/profile-review.js; flag profileFitReview, dark).
 const loadProfileReview = followUpsLoader({ src: PROFILE_REVIEW_SRC, name: PROFILE_REVIEW_GLOBAL });
+// The /u/:handle page and the Skillmap PNG share (public/radar-share.js,
+// src/utils/radar-share-gate.js): out of app.js for size, loaded on use.
+const loadRadarShare = followUpsLoader({ src: RADAR_SHARE_SRC, name: RADAR_SHARE_GLOBAL });
+// The PNG goes to the clipboard after the click; preloading when the share
+// button appears keeps the await short enough for the browser's gesture.
+const preloadRadarShare = () => { loadRadarShare().catch(() => {}); };
+async function copyOrDownloadRadarPng(skills, opts) {
+  const api = await loadRadarShare();
+  return api.copyOrDownloadRadarPng(skills, opts);
+}
 // The educator welcome (public/educator-welcome.js, flag educatorInvites):
 // injected only when an invited teacher's welcome is about to show.
 const loadEducatorWelcome = followUpsLoader({ src: EDUCATOR_WELCOME_SRC, name: EDUCATOR_WELCOME_GLOBAL });
@@ -9053,6 +9062,11 @@ function SQLQuest() {
   // the skill axes that went up. See RadarPopToast. Auto-dismisses on a timer
   // or on user click. Null when nothing to show.
   const [radarPop, setRadarPop] = useState(null); // { skills, deltas, shownAt }
+  // The two Skillmap share buttons (the radar toast, Profile → Skill map)
+  // need public/radar-share.js: fetch it when either can be pressed.
+  useEffect(() => {
+    if (radarPop || (activeTab === 'hero' && progressSubTab === 'skills')) preloadRadarShare();
+  }, [radarPop, activeTab, progressSubTab]);
   const [showFeedback, setShowFeedback] = useState(false);
 
   const [completedAiLessons, setCompletedAiLessons] = useState(new Set());
@@ -43377,6 +43391,27 @@ RULES:
 // The query-param form is the workaround for any environment where the
 // Vercel rewrite isn't resolving (apex↔www domain redirect weirdness,
 // stale deploys, etc). Either form feeds the same PublicProfile component.
+// The public profile page waits for public/radar-share.js (2026-12-17): a
+// short dark screen while it loads, and a plain way into the app if it fails.
+function LazyPublicProfile(props) {
+  const [api, setApi] = useState(() => (typeof window !== 'undefined' && window[RADAR_SHARE_GLOBAL]) || null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (api) return undefined;
+    let live = true;
+    loadRadarShare().then(a => { if (live) setApi(a); }, () => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [api]);
+  if (api) return <api.PublicProfile {...props} />;
+  return (
+    <div data-testid="public-profile-loading" className="min-h-screen bg-[#0E0F13] text-gray-400 flex items-center justify-center p-6 text-center">
+      {failed
+        ? <a href="/" className="underline hover:text-accent">This profile did not load. Open SQL Quest</a>
+        : <span>Loading profile…</span>}
+    </div>
+  );
+}
+
 function SQLQuestRouter() {
   let publicHandle = null;
   if (typeof window !== 'undefined') {
@@ -43397,7 +43432,7 @@ function SQLQuestRouter() {
       currentUsername = localStorage.getItem('sqlquest_current_user') || null;
     } catch (_) { /* noop */ }
     return (
-      <PublicProfile
+      <LazyPublicProfile
         handle={publicHandle}
         currentUsername={currentUsername}
         appUrl={typeof window !== 'undefined' ? window.location.host : 'sqlquest.app'}
