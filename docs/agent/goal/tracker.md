@@ -8,22 +8,24 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-16, scheduled run). Day 36.
+### Today (G0, 2026-12-17, scheduled run). Day 37.
 
-**The founder set the mission (#724).** O2 is unchanged, and the outward
-promise stays the SQL round.
+**The reading lanes ran on 12-16.** No money moved 12-12 → 12-16. G0
+corrected three of its own errors:
+- The 12-10 refund offer was already sent.
+- The founder's rule is no unprompted refund offers.
+- The last trial is active (17 solves) and charges today 20:54 UTC.
 
-No money read since 12-12. E1 and A3 have been silent four days, and the
-orchestrator rows go undone. The Snowflake refund is unread on day 5. The
-last trial charges today at 20:54 UTC.
+The wrongful $29 renewal is still unrefunded. The next charge on it is
+12-23 16:37 UTC. B2's O2 row is due today.
 
 | | Value | As of | Source |
 |---|---|---|---|
 | Payers / 30 d | **4** (3 kept + 1 at risk) | 2026-12-10 | B2 day-30 #673 |
 | Six-solvers / 30 d | **90 of 283** | 2026-12-10 | B2 day-30 #673 |
-| Active paying subscribers | 7 (one charged after asking to cancel) | 2026-12-10 / 12-12 | B2, E1 |
-| Trials in flight | 1: monthly, charges 12-17 20:54 | 2026-12-12 | E1 |
-| Days left | **54** (day 36 of 90) | | |
+| Active paying subscribers | 7 (one wrongly renewed, unrefunded) | 2026-12-10 / 12-16 | B2, E1 |
+| Trials in flight | 1: monthly, active, charges 12-17 20:54 | 2026-12-16 | E1 |
+| Days left | **53** (day 37 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -230,6 +232,11 @@ a read date. G0 closes a bet only on its read.
   building ships daily. G0 cannot route reading work to the cloud (it needs
   production data). So it goes to the founder as "run the laptop loop
   once".
+- **2026-12-17.** G0 planned from stale state for three days. It said the
+  12-10 refund offer was unsent and the last trial was inactive, and both
+  were wrong once E1 read again. A plan is only as good as the last read;
+  when the reading lanes stop, G0 says "unreadable", never carries the old
+  fact forward as current.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -263,6 +270,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-14 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: the Snowflake refund; volume: clarity build started | 4 | 0 of 3 readable (no E1/A3 since 12-12) | `2026-12-15.md` |
 | 2026-12-15 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: the Snowflake refund; the reading lanes restarted | 5 | 0 of 3 readable | `2026-12-16.md` |
 | 2026-12-16 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: the Snowflake refund; run the laptop loop | 4 | 0 of 4 (2 not done, 2 unreadable) | `2026-12-17.md` |
+| 2026-12-17 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: refund the wrongful renewal before 12-23; Stripe trial_will_end | 4 | 1.5 of 3 (loop ran; offer had been sent) | `2026-12-18.md` |
 
 ## Weekly
 
