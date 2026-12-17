@@ -7830,3 +7830,25 @@ SELECT (SELECT count(*) FROM v) AS viewers,
        (SELECT count(DISTINCT aid) FROM e WHERE event='skillmap_next_clicked') AS next_clickers,
        (SELECT count(DISTINCT aid) FROM e WHERE event='skillmap_start_clicked') AS start_clickers;
 ```
+
+## `challenge_second_open`
+
+Does a person who opens one challenge go on to another (design review B4,
+2026-12-17: a menu that stays on screen and a way back from a challenge).
+
+- Denominator: people (aid in metadata) with `challenge_opened` in the window,
+  at their first open.
+- Numerator: of those, people with another `challenge_opened` more than 5 s
+  and at most 1 day after the first.
+- Side read: people with `header_back_clicked` {challengeId, drill} (phone
+  only).
+
+```sql
+WITH e AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid' AS aid, created_at FROM pro_events
+  WHERE created_at >= :since AND event = 'challenge_opened' AND <shared filters>
+), f AS (SELECT aid, min(created_at) t FROM e WHERE aid IS NOT NULL GROUP BY aid)
+SELECT (SELECT count(*) FROM f) AS openers,
+       (SELECT count(DISTINCT f.aid) FROM f JOIN e ON e.aid = f.aid
+          AND e.created_at > f.t + interval '5 seconds' AND e.created_at <= f.t + interval '1 day') AS second_open_1d;
+```

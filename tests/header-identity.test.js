@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const src = fs.readFileSync(path.resolve(import.meta.dirname, '../src/app.jsx'), 'utf8');
-const header = src.slice(src.indexOf('<header className="bg-black/30'), src.indexOf('</header>'));
+const header = src.slice(src.indexOf('<header ref={observeStickyNav} data-sticky-nav="header"'), src.indexOf('</header>'));
 
 // `title={...}` can span lines and nest braces, so a regex cannot take it out
 // cleanly — the first attempt stopped at the first newline and reported the
