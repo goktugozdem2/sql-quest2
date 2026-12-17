@@ -6884,6 +6884,15 @@ platform + student discount".
   `src` (`scripts/educator-read.sql`), registered, solved 1+ / 10+, and
   trials and purchases from `stripe_webhook` only. MRR is the rule; a
   teacher who claims and sends nobody is a cost, not a channel.
+- **Per-teacher verdict (written 2026-12-17, before any student had
+  arrived).** `scripts/educator-read.sql` gives one row per teacher, an
+  invite with no students included, and a `verdict`: **invest** at 1+ paid
+  student (custom sets and the founder's time go there first);
+  **low_touch** at 30+ days since the invite with under 10 people through
+  the link (no further asks, no custom builds); **reading** otherwise. The
+  teacher's own account (`educator_invites.claimed_by`) is never counted as
+  a student. `tests/educator-read.test.js` binds the thresholds here to the
+  script.
 - **Funnel, for the "why".** `educator_welcome_shown` → `educator_welcome_clicked
   {choice: next | set_order | later | close}` → `educator_link_copied` →
   `feedback` rows with `context.topic = 'course_set'` (the course order,
