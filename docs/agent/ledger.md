@@ -9269,6 +9269,60 @@ that needs its own path — the current rule is written down in the handler.
   group map failed three tests by name; main's app.jsx (twelve buttons under
   More filters) failed four.
 
+### the Revolut page links each reported round shape to the set challenge that practises it (C5 2026-12-17)
+
+- **Claimed** 2026-12-17 · **Live** on merge (static page) · **Read**
+  28 and 56 days after merge (2027-01-14 and 2027-02-11 for a 12-17 merge).
+- **Why Revolut, not Monzo** (the orchestrator's order of rules): (1) the
+  newest E1 read (`customer-voice-2026-12-06.md`) has no request about
+  either page; (2) the newest B6 read (`competitors-2026-12-14.md`) routes
+  C5 only S20 (Walmart, DoorDash) and S21 (Wise), neither eligible; (3) the
+  SEO roadmap of 2026-12-13 names Revolut in its work queue (top company
+  pages by Google clicks, queue row 1) and Monzo nowhere. Row 1 itself, the
+  first screen, shipped in #702; the first screen's file is held by #688,
+  so this run works below it.
+- **Change.** Under the sourced rounds section's Sources line, before the
+  mock box: "Practise each reported shape", one row per shape the four
+  sourced cards already state (monthly active users on completed
+  transactions, cohort and conversion, the top 10% by volume, WHERE where
+  HAVING belongs, NULL treated as a value, a first-week spend total), each
+  linked to the authored Revolut-set challenge that practises it (301, 303,
+  302, 304, 309; the last row points at the page's own "Debug this query").
+  Links open inside the company view
+  (`/app/?company=Revolut&goal=interview&challenge=<id>&src=company-revolut`),
+  so the company-set gate decides what is free; the rows say "free to try"
+  for the set's free three (301, 303) and "Pro" for the rest, the way the
+  gate decides it. `data-track="cta_shape_practice"` with `data-challenge`.
+  No new claim about Revolut's interview; no web read in this run.
+- **Metric:** `content_funnel` for `revolut-sql-interview` (trials and
+  purchases per 1,000 landing people; the laptop's mail, no per-page number
+  written here). Step it should move: page → app open, read as
+  `cta_shape_practice` clicks with `src=company-revolut`.
+- **Baseline:** the page's 28-day `content_funnel` row on the merge day
+  (laptop read).
+- **Target:** at 28 days, ≥ 5 `cta_shape_practice` clicks from ≥ 30 landing
+  people, and the page's trials + purchases per 1,000 landing people not
+  below its baseline; at 56 days, above it.
+- **Falsification, written first:** 0 `cta_shape_practice` clicks at ≥ 30
+  landing people in 28 days → the reader does not use a shape-to-question
+  map below the sources; remove the block in the next C5 run on this page.
+  Clicks, but none of those people reach a Pro modal with reason
+  `company_set` or start a trial in 56 days → the map is a door to the free
+  three only; it earned nothing as a money step.
+- **Confound, stated:** the #702 first-screen read on `gsc_page_clicks`
+  (2027-01-09) runs over this change; the block adds content, not a title or
+  a description, so read #702's verdict knowing the page also changed on
+  12-17. #745 (the Practice company filter, 12-17) changes the app side of
+  the same set. The year-end weeks.
+- **Guard** `tests/revolut-shape-practice.test.js` (12 tests, source and
+  built page): the block sits after the sources and before the mock; every
+  shape it names is stated in the sourced cards; every link opens inside the
+  Revolut company view with the door and its data-track; every challenge is
+  in the authored set with the stated title and difficulty; "free to try"
+  exactly for the gate's free three; no frequency claim, emoji or accent.
+  Breaks caught: labelling 304 "free to try" failed "says free exactly for
+  the set's free three" by name; dropping the door from 303's link failed
+  "links each challenge inside the Revolut company view" by name.
 ### the placement quiz on two pages, answers that can be taken back (design review B2, laptop 2026-12-17)
 
 - **Change** The first-run placement quiz is two one-column pages instead of
