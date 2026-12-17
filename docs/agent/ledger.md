@@ -9207,3 +9207,64 @@ that needs its own path — the current rule is written down in the handler.
   test" → "Capital One uses a different CodeSignal test for data scientists"
   failed the Capital One-statement test by name; deleting the analyst
   reports' dates failed the report-count test by name.
+
+### the two Capital One pages fit Bing's snippet window (laptop 2026-12-17)
+
+- **Change** Bing's URL Inspection (2026-12-17, founder's session) flagged
+  "Title too long" and "Meta Description too long or too short" on
+  `/capital-one-sql-interview/` and `/blog/capital-one-codesignal-data-analyst-assessment/`.
+  The blog title loses ": Format" (69 → 61 characters, H1 untouched; the
+  blog index card and BlogPosting headline follow); its description loses
+  "70 minutes," (167 → 154). The company page's description loses "interview"
+  and the "(6 MCQ, 1 SQL, 8 MCQ)" tail (163 → 131). **The company title is not
+  touched:** `company-pages-off-page-one-2026-12-13.md` §3 holds it until the
+  12-22 read of #505; shorten it after that read.
+- **Metric** `bing_page_ctr` for the two pages; side read `gsc_page_clicks`.
+- **Baseline** each page's `bing_stats` page rows for the four weekly buckets
+  to 2026-12-11, read on the read date (no per-page number is written here).
+- **Target** Bing clicks per impression on the two pages not below baseline
+  over the four buckets after the next crawl; Google clicks ≥ 0.8× baseline.
+- **Falsification, written now:** Google clicks on the blog post down by a
+  third over 28 days on ≥ 300 impressions → the shorter title cost the query
+  family; put ": Format" back. Fewer than 100 Bing impressions → noise.
+- **Confound, stated:** #505's title read (12-22) — this change does not touch
+  that title, only the company page's description, which sits in its window;
+  name it in that read. The by-hand Request Indexing of the same day.
+- **Read** 2027-01-14 (28 days).
+- **Guard** `tests/snippet-length.test.js` "the two Capital One pages fit
+  Bing's snippet window": title ≤ 65 (company title held, named), description
+  120–160. Breaks caught: restoring main's company page failed it by name on
+  the 163-character description; restoring main's blog post failed it on the
+  69-character title.
+
+### the company filter comes first (design review B1, laptop 2026-12-17)
+
+- **Change** The Practice tab's filters open on the company: one dropdown
+  above difficulty, every company the bank tags, grouped by its company
+  page's sector (fintech & banking first), each with its count
+  (`src/utils/company-filter.js`). Before, it was twelve hard-coded buttons
+  under "More filters" that left out Capital One and Revolut, the two signed
+  sets. The sector row (finance, real estate, manufacturing data) is visible
+  under it, without emoji. "More filters" keeps the skill row only. Founder's
+  go in chat ("evet şirket filtresiyle başla"), from the designer's read:
+  "the company filter is the main selling point, and it is buried".
+- **Metric** `practice_company_filter` (defined in this PR); side read the
+  `company_set` Pro modal reason.
+- **Baseline** none exists (the old buttons wrote no event): days 1–14 after
+  merge are the baseline, read against days 15–28.
+- **Target** at 28 days, ≥ 10 people picked a company, and ≥ half of them
+  opened a challenge tagged with it within 30 minutes.
+- **Falsification, written now:** fewer than 5 people pick a company in 28
+  days → the filter is still not where people look; move it into the list
+  header or the first-screen ask. Pickers who open nothing tagged ≥ 70% →
+  the dropdown is found but the set it shows does not look worth starting.
+- **Confound, stated:** #688 (company pages' first question, date-gated to
+  12-20) and the year-end weeks.
+- **Read** 2027-01-14 (28 days).
+- **Guard** `tests/company-filter.test.js` (14 tests): groups agree with the
+  company pages' registry and with the app's `?company=` list; counts are the
+  bank's; Capital One and Revolut listed; the dropdown sits before sector and
+  difficulty and neither is under More filters; the event is sent; both
+  languages carry "All companies". Breaks caught: dropping Revolut from the
+  group map failed three tests by name; main's app.jsx (twelve buttons under
+  More filters) failed four.

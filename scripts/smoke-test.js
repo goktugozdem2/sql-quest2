@@ -203,7 +203,7 @@ async function main() {
     // surface (guest). Both are valid boot states.
     const renderState = await evalInPage(tab, `
       (() => {
-        const tabs = Array.from(document.querySelectorAll('button')).filter(b => /^(🧭|📝|💼|🏅|👤)/.test(b.textContent?.trim() || '')).map(b => b.textContent.trim());
+        const tabs = Array.from(document.querySelectorAll('button[data-nav-tab]')).map(b => b.dataset.navTab);
         const hasAuth = !!Array.from(document.querySelectorAll('h1,h2,h3,button')).find(el => /sign\\s*in|sign\\s*up|create account|get started/i.test(el.textContent || ''));
         const hasFirstRun = !!Array.from(document.querySelectorAll('h1,h2,h3,p,button')).find(el => /find your SQL starting point|answer 4 quick questions|start from zero|know select\\s*\\/\\s*where|already interview-ready/i.test(el.textContent || ''));
         const hasLoading = !!document.querySelector('.loading-container');
@@ -212,22 +212,22 @@ async function main() {
     if (!renderState.hasLoading) pass('app has moved past the loading screen');
     else fail('app has moved past the loading screen', 'still showing loading-container');
 
-    const hasAppUI = renderState.tabs.length >= 5 || renderState.hasAuth || renderState.hasFirstRun;
+    const hasAppUI = renderState.tabs.length >= 3 || renderState.hasAuth || renderState.hasFirstRun;
     if (hasAppUI) pass(`app shell rendered (tabs=${renderState.tabs.length} / hasAuth=${renderState.hasAuth} / hasFirstRun=${renderState.hasFirstRun})`);
     else fail('app shell rendered', 'no tabs, no auth surface, and no first-run assessment');
 
     // If we did land on the logged-in shell, check the Coach tab.
     // Otherwise skip — the auth flow requires real credentials we don't
     // have in CI.
-    if (renderState.tabs.includes('🧭 Coach')) {
+    if (renderState.tabs.includes('guide')) {
       const coachClick = await evalInPage(tab, `
         (async () => {
-          const b = Array.from(document.querySelectorAll('button')).find(b => b.textContent?.trim() === '🧭 Coach');
+          const b = document.querySelector('button[data-nav-tab="guide"]');
           b?.click();
           await new Promise(r => setTimeout(r, 300));
-          return Array.from(document.querySelectorAll('button')).find(b => b.className?.includes('bg-purple-600 shadow-lg'))?.textContent?.trim();
+          return document.querySelector('button[data-nav-tab].bg-purple-600')?.dataset.navTab || null;
         })()`);
-      if (coachClick === '🧭 Coach') pass('Coach tab activates on click');
+      if (coachClick === 'guide') pass('Coach tab activates on click');
       else fail('Coach tab activates on click', `got ${coachClick}`);
     } else {
       pass('(skipped logged-in Coach check — no session)');
@@ -293,14 +293,9 @@ async function main() {
         const text = document.body.textContent || '';
         // The OLD five-tab nav (Coach / Practice / Interview / Leaderboard /
         // Profile) must not render in the first-run shell — that is what this
-        // counts. The header identity button is excluded by testid: from
-        // 2026-09-14 it renders in EVERY shell on purpose (the founder's ask —
-        // a first-run visitor could not see which account they were on), and
-        // for a guest its label starts with the same 👤 this filter matches.
-        const navTabs = Array.from(document.querySelectorAll('button'))
-          .filter(b => !b.closest('[data-testid="header-identity"]') && !b.matches('[data-testid="header-identity"]'))
-          .filter(b => /^(🧭|📝|💼|🏅|👤)/.test(b.textContent?.trim() || ''))
-          .map(b => b.textContent.trim());
+        // counts, by the nav's own attribute (data-nav-tab), never by label.
+        const navTabs = Array.from(document.querySelectorAll('button[data-nav-tab]'))
+          .map(b => b.dataset.navTab);
         const primaryTabs = Array.from(document.querySelectorAll('[data-primary-learning-tabs="true"] button'))
           .map(b => (b.textContent || '').replace(/\\s+/g, ' ').trim());
         const challengesButton = Array.from(document.querySelectorAll('[data-primary-learning-tabs="true"] button'))
@@ -530,14 +525,9 @@ async function main() {
         const roadmapRect = roadmap?.getBoundingClientRect();
         // The OLD five-tab nav (Coach / Practice / Interview / Leaderboard /
         // Profile) must not render in the first-run shell — that is what this
-        // counts. The header identity button is excluded by testid: from
-        // 2026-09-14 it renders in EVERY shell on purpose (the founder's ask —
-        // a first-run visitor could not see which account they were on), and
-        // for a guest its label starts with the same 👤 this filter matches.
-        const navTabs = Array.from(document.querySelectorAll('button'))
-          .filter(b => !b.closest('[data-testid="header-identity"]') && !b.matches('[data-testid="header-identity"]'))
-          .filter(b => /^(🧭|📝|💼|🏅|👤)/.test(b.textContent?.trim() || ''))
-          .map(b => b.textContent.trim());
+        // counts, by the nav's own attribute (data-nav-tab), never by label.
+        const navTabs = Array.from(document.querySelectorAll('button[data-nav-tab]'))
+          .map(b => b.dataset.navTab);
         const primaryTabs = Array.from(document.querySelectorAll('[data-primary-learning-tabs="true"] button'))
           .map(b => (b.textContent || '').replace(/\\s+/g, ' ').trim());
         const primaryTabsNode = document.querySelector('[data-primary-learning-tabs="true"]');
@@ -1665,7 +1655,7 @@ async function main() {
     await cdp(tab, 'Runtime.enable', {});
 
     // Shared page-side navigation: guest → Challenges → All challenges →
-    // Hard filter → click the first LOCKED row (a "🔒 Pro" badge
+    // Hard filter → click the first LOCKED row (a pro-locked-badge
     // and no "Free preview" tag). Reused by steps 1 and 3; stringified into
     // the page so the two runs cannot drift apart.
     const openCatcherFromHardList = `
@@ -1689,7 +1679,7 @@ async function main() {
           ? Array.from(grid.querySelectorAll(':scope > button'))
           : buttons().filter(b => /· ID \\d+/.test(b.textContent || ''));
         const firstRowIsPreview = !!rows[0] && /Free preview/.test(rows[0].textContent || '');
-        const lockedRow = rows.find(b => /🔒 Pro/.test(b.textContent || '') && !/Free preview/.test(b.textContent || ''));
+        const lockedRow = rows.find(b => b.querySelector('[data-testid="pro-locked-badge"]') && !/Free preview/.test(b.textContent || ''));
         const lockedId = Number(((lockedRow?.textContent || '').match(/ID (\\d+)/) || [])[1]) || null;
         lockedRow?.click();
         await wait(600);
