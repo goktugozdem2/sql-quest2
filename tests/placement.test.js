@@ -258,10 +258,12 @@ describe('a first-run placement is a placement', () => {
 // names the quiz, so only the quiz's own answers can complete it.
 describe("Today's path — step 1 is the quiz, nothing else", () => {
   it('ticks "Answer 4 quick questions" only when the quiz is complete', () => {
-    const start = app.indexOf('{FIRST_RUN_CHECKLIST.map((item, index) => {');
+    // 2026-12-17 (B2): the checklist became an <ol> with locked steps; its
+    // "done" rule moved into one doneAt(index) helper above the map.
+    const start = app.indexOf('return FIRST_RUN_CHECKLIST.map((item, index) => {');
     expect(start, 'checklist render in app.jsx').toBeGreaterThan(-1);
-    const block = app.slice(start, start + 600);
-    const done = block.match(/const done = ([^;]+);/);
+    const block = app.slice(start - 900, start);
+    const done = block.match(/const doneAt = index => ([^;]+);/);
     expect(done, 'the done expression').not.toBeNull();
     expect(done[1]).toMatch(/index === 0 && quizResult\.complete\b/);
     expect(done[1]).not.toMatch(/firstRunLevel/);
