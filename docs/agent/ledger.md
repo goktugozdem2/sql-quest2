@@ -9207,3 +9207,32 @@ that needs its own path — the current rule is written down in the handler.
   test" → "Capital One uses a different CodeSignal test for data scientists"
   failed the Capital One-statement test by name; deleting the analyst
   reports' dates failed the report-count test by name.
+
+### the two Capital One pages fit Bing's snippet window (laptop 2026-12-17)
+
+- **Change** Bing's URL Inspection (2026-12-17, founder's session) flagged
+  "Title too long" and "Meta Description too long or too short" on
+  `/capital-one-sql-interview/` and `/blog/capital-one-codesignal-data-analyst-assessment/`.
+  The blog title loses ": Format" (69 → 61 characters, H1 untouched; the
+  blog index card and BlogPosting headline follow); its description loses
+  "70 minutes," (167 → 154). The company page's description loses "interview"
+  and the "(6 MCQ, 1 SQL, 8 MCQ)" tail (163 → 131). **The company title is not
+  touched:** `company-pages-off-page-one-2026-12-13.md` §3 holds it until the
+  12-22 read of #505; shorten it after that read.
+- **Metric** `bing_page_ctr` for the two pages; side read `gsc_page_clicks`.
+- **Baseline** each page's `bing_stats` page rows for the four weekly buckets
+  to 2026-12-11, read on the read date (no per-page number is written here).
+- **Target** Bing clicks per impression on the two pages not below baseline
+  over the four buckets after the next crawl; Google clicks ≥ 0.8× baseline.
+- **Falsification, written now:** Google clicks on the blog post down by a
+  third over 28 days on ≥ 300 impressions → the shorter title cost the query
+  family; put ": Format" back. Fewer than 100 Bing impressions → noise.
+- **Confound, stated:** #505's title read (12-22) — this change does not touch
+  that title, only the company page's description, which sits in its window;
+  name it in that read. The by-hand Request Indexing of the same day.
+- **Read** 2027-01-14 (28 days).
+- **Guard** `tests/snippet-length.test.js` "the two Capital One pages fit
+  Bing's snippet window": title ≤ 65 (company title held, named), description
+  120–160. Breaks caught: restoring main's company page failed it by name on
+  the 163-character description; restoring main's blog post failed it on the
+  69-character title.

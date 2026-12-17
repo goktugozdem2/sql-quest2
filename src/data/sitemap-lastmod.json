@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-16",
+  "updated": "2026-12-17",
   "pages": {
     "/": {
       "hash": "2e11a1149480f26e",
@@ -55,8 +55,8 @@
       "lastmod": "2026-12-12"
     },
     "/capital-one-sql-interview/": {
-      "hash": "32768416c2c1915a",
-      "lastmod": "2026-12-16"
+      "hash": "110176d272f871d0",
+      "lastmod": "2026-12-17"
     },
     "/wise-sql-interview/": {
       "hash": "b80d7f04f4e43a4b",
@@ -247,8 +247,8 @@
       "lastmod": "2026-12-12"
     },
     "/blog/": {
-      "hash": "31bac321f650808d",
-      "lastmod": "2026-12-12"
+      "hash": "a6ba40c7383e1d77",
+      "lastmod": "2026-12-17"
     },
     "/blog/faang-sql-interview-guide/": {
       "hash": "736598d2f0968d81",
@@ -363,8 +363,8 @@
       "lastmod": "2026-12-12"
     },
     "/blog/capital-one-codesignal-data-analyst-assessment/": {
-      "hash": "ff6552e264229cf8",
-      "lastmod": "2026-12-12"
+      "hash": "422d37c65bfe15ce",
+      "lastmod": "2026-12-17"
     },
     "/blog/revolut-data-analyst-sql-screen/": {
       "hash": "7ee2d6d178492e55",

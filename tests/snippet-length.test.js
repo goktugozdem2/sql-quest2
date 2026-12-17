@@ -383,6 +383,28 @@ describe('the Capital One title states the tagged set it opens', () => {
   });
 });
 
+// 2026-12-17: Bing's URL Inspection flagged "Title too long" and "Meta
+// Description too long or too short" on both Capital One pages. Bing does not
+// publish its numbers; the figures third-party tools agree on are a title of
+// at most 65 characters and a description of at most 160, so the two pages
+// Bing flagged are held to that, inside this file's own 120 floor. The
+// company page's title is the one exception, and only until the 12-22 read of
+// #505 (company-pages-off-page-one-2026-12-13.md §3 holds it until then): its
+// 67 characters fit TITLE_MAX; shorten it after that read and drop the entry.
+export const BING_TITLE_MAX = 65;
+export const BING_DESC_MAX = 160;
+const BING_TITLE_HELD = new Set(['src/capital-one-sql-interview.html']);
+describe('the two Capital One pages fit Bing\'s snippet window', () => {
+  for (const src of ['src/capital-one-sql-interview.html', 'src/blog/capital-one-codesignal-data-analyst-assessment.html']) {
+    it(src, () => {
+      const { title, description } = snippetFields(fs.readFileSync(path.join(ROOT, src), 'utf8'));
+      if (!BING_TITLE_HELD.has(src)) expect(title.length, title).toBeLessThanOrEqual(BING_TITLE_MAX);
+      expect(description.length, description).toBeLessThanOrEqual(BING_DESC_MAX);
+      expect(description.length, description).toBeGreaterThanOrEqual(DESC_MIN);
+    });
+  }
+});
+
 // B6 S2 (competitors-2026-11-30 §8): the page was invisible on "Capital One
 // SQL interview" while guides naming the data-analyst CodeSignal screen
 // ranked. Title and H1 name the role and the platform; the platform only as
