@@ -68,7 +68,7 @@
   --sql-keyword #0B5FB8
   --sql-string  #3F7A2E
   ```
-- **Accent rule:** Yellow appears ONLY on: primary CTAs, score/XP values, leaderboard medal ranks, streak indicators, win-state flashes, and **the hover/focus state of a link or text button** (2026-12-16, founder: "tıklanabilir her şeyde hover sarı olsun"), and **the dataset name in a lesson title** (2026-12-17, design review B3: "Read **HR** table…", one word per title). Never on resting borders, backgrounds, icons, or decoration. Scarcity is the point: at rest the page has one yellow thing per view.
+- **Accent rule:** Yellow appears ONLY on: primary CTAs, score/XP values, leaderboard medal ranks, streak indicators, win-state flashes, and **the hover/focus state of a link or text button** (2026-12-16, founder: "tıklanabilir her şeyde hover sarı olsun") — in the app that is `hover:text-accent` (focus-visible follows in src/input.css), or `sq-hover-accent` on a text button coloured by an inline style; filled buttons keep their own hover and red delete links stay red, and **the dataset name in a lesson title** (2026-12-17, design review B3: "Read **HR** table…", one word per title). Never on resting borders, backgrounds, icons, or decoration. Scarcity is the point: at rest the page has one yellow thing per view.
 - **Hover rule (2026-12-16):** everything clickable shows it is clickable on hover and on keyboard focus: links and text buttons turn yellow; cards and filled buttons lift their border or background one step. Anything that is NOT clickable must not look clickable (no hover state, no pointer, no selected-row look on a locked step).
 
 ## Spacing

@@ -9418,3 +9418,31 @@ that needs its own path — the current rule is written down in the handler.
 - **Read** 2027-01-14 (28 days).
 - **Guard** `tests/navigation-b4.test.js` (10); three header tests re-anchored
   on the new `<header>` tag.
+
+### yellow hover on every link and text button in the app (design review A3, laptop 2026-12-17)
+
+- **Claimed** 2026-12-17 · **Shipped** on merge (no flag: a class rewrite; to
+  revert, revert the commit) · **Read** harm at 2026-12-31 (14 d), the
+  guardrails only.
+- **Change** Every `hover:text-<colour>` in `src/app.jsx` (101, red delete
+  links excepted) is `hover:text-accent`; 8 text links with no hover got it;
+  57 text buttons coloured by an inline `style={{ color }}` (which no class
+  can override) carry `sq-hover-accent`, a `src/input.css` rule that wins on
+  hover and keyboard focus only. `.hover\:text-accent:focus-visible` gives
+  keyboard focus the same yellow. Filled buttons keep their own hover; no
+  yellow-filled element carries the yellow hover (test-bound). DESIGN.md
+  names the two mechanisms. Founder's go in chat ("evet sarı hover ile devam
+  et"); the designer: "on hover, everything clickable turns yellow".
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`. A
+  hover colour is not expected to move either; it must not cost one.
+- **Baseline** The 14 days before merge, same definitions, read at the harm
+  date.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** `first_solve_10m` more than 3 points down
+  with 30+ first-run people → look first at the inline-coloured text buttons
+  (the `sq-hover-accent` set), revert the commit if the cause is not found in
+  a day.
+- **Confound, stated:** B1–B4 shipped the same week to the same screens.
+- **Guard** `tests/yellow-hover-a3.test.js` (6); feedback-context,
+  feedback-prompts and mobile-one-layer updated (their no-accent checks now
+  ignore the hover tokens; two pinned class strings carry the new token).

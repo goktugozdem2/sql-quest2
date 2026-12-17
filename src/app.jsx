@@ -714,7 +714,7 @@ const OnboardingTour = ({ steps, onComplete, onSkip }) => {
           </span>
           <button
             onClick={onSkip}
-            className="text-xs text-gray-500 hover:text-gray-300"
+            className="text-xs text-gray-500 hover:text-accent"
             aria-label={i18n_t('tour', 'skipTour')}
           >
             {i18n_t('tour', 'skipTour')}
@@ -4494,7 +4494,7 @@ function MilestoneShareBar({ content, onShare, onDismiss, referralUrl, bigTarget
               <p className="text-xs text-gray-400">{i18n_t('shareToast', 'shareYourProgress')}</p>
             </div>
           </div>
-          <button onClick={() => { setDismissed(true); onDismiss(); }} aria-label="Dismiss" className={`text-gray-500 hover:text-gray-300 text-lg${bigTargets ? ' min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center' : ''}`}>✕</button>
+          <button onClick={() => { setDismissed(true); onDismiss(); }} aria-label="Dismiss" className={`text-gray-500 hover:text-accent text-lg${bigTargets ? ' min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center' : ''}`}>✕</button>
         </div>
         <div className="flex gap-2">
           <button onClick={() => onShare('twitter')} className={`flex-1 py-2 bg-[#1DA1F2] hover:bg-[#1a8cd8] rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
@@ -4856,7 +4856,7 @@ function FeedbackPromptCard({ kind, onSend, onSkip, compact = false, answered = 
       <div className="flex items-start justify-between gap-2 mb-2">
         <p className="text-sm font-semibold" style={{ color: '#F2F0EA' }}>{question}</p>
         {!compact && (
-          <button onClick={onSkip} className="min-h-[44px] min-w-[44px] -mt-3 -mr-2 text-sm shrink-0" style={{ color: '#8A8E99' }} data-testid="feedback-prompt-skip">{tt('promptSkip')}</button>
+          <button onClick={onSkip} className="min-h-[44px] min-w-[44px] -mt-3 -mr-2 text-sm shrink-0 sq-hover-accent" style={{ color: '#8A8E99' }} data-testid="feedback-prompt-skip">{tt('promptSkip')}</button>
         )}
       </div>
       {kind === 'exit_reason' && (
@@ -5005,7 +5005,7 @@ function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, 
                       try { onTopicPick && onTopicPick(t.id); } catch (_) {}
                       try { taRef.current?.focus(); } catch (_) {}
                     }}
-                    className="px-3 py-1.5 rounded-lg text-xs transition"
+                    className="px-3 py-1.5 rounded-lg text-xs transition sq-hover-accent"
                     style={{
                       background: active ? '#1F222B' : '#0E0F13',
                       border: `1px solid ${active ? '#8A8E99' : '#2A2E38'}`,
@@ -5027,7 +5027,7 @@ function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, 
                 <button
                   type="button"
                   onClick={onTutor}
-                  className="underline font-semibold"
+                  className="underline font-semibold sq-hover-accent"
                   style={{ color: '#F2F0EA' }}
                   data-testid="feedback-tutor-link"
                 >{i18n_t('feedback', 'tutorLineLink')}</button>
@@ -5167,7 +5167,7 @@ function ReviewAskCard({ solves, platform, onShown, onReview, onPrivateNote, onC
           onClick={onDismiss}
           aria-label={i18n_t('review', 'dismissAria')}
           title={i18n_t('review', 'dismissAria')}
-          className="flex-shrink-0 text-xs leading-none px-1 py-0.5"
+          className="flex-shrink-0 text-xs leading-none px-1 py-0.5 sq-hover-accent"
           style={{ color: '#8A8E99' }}
         >✕</button>
       </div>
@@ -5631,8 +5631,8 @@ function RadarPopToast({ pop, onClose, onShare, bigTargets = false }) {
       <button
         onClick={onClose}
         className={bigTargets
-          ? 'absolute top-0 right-0 w-11 h-11 flex items-center justify-center text-gray-500 hover:text-gray-200 text-base rounded-full hover:bg-white/5'
-          : 'absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-gray-500 hover:text-gray-200 text-base rounded-full hover:bg-white/5'}
+          ? 'absolute top-0 right-0 w-11 h-11 flex items-center justify-center text-gray-500 hover:text-accent text-base rounded-full hover:bg-white/5'
+          : 'absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-gray-500 hover:text-accent text-base rounded-full hover:bg-white/5'}
         aria-label="Dismiss"
       >×</button>
       <div className={bigTargets ? 'flex items-center gap-3 mb-2 pr-10' : 'flex items-center gap-3 mb-2 pr-6'}>
@@ -5947,7 +5947,7 @@ function ResultsTable({ columns, rows, error, smartError, onTryFix, query }) {
             {smartError.fixedQuery && onTryFix && (
               <button
                 onClick={() => onTryFix(smartError.fixedQuery)}
-                className="mt-3 px-4 py-2 bg-purple-500/15 border border-purple-500/50 rounded-lg text-purple-200 text-sm hover:bg-purple-500/25 hover:text-[#FFE34D] transition-all flex items-center gap-2"
+                className="mt-3 px-4 py-2 bg-purple-500/15 border border-purple-500/50 rounded-lg text-purple-200 text-sm hover:bg-purple-500/25 hover:text-accent transition-all flex items-center gap-2"
               >
                 <span><Icon name="Sparkles" /></span>
                 Try suggested fix
@@ -12370,7 +12370,7 @@ CRITICAL RULES:
           <button
             type="button"
             data-testid={`tutoring-door-${surface}-dismiss`}
-            className="text-xs underline"
+            className="text-xs underline sq-hover-accent"
             style={{ color: '#8A8E99', minHeight: 44 }}
             onClick={() => {
               try { localStorage.setItem(TUTORING_DISMISS_KEY, String(Date.now())); } catch (_) {}
@@ -13415,7 +13415,7 @@ CRITICAL RULES:
                 type="button"
                 data-goal-measure-option={k}
                 onClick={() => answerGoalMeasure(k)}
-                className="w-full p-3 text-left font-mono text-xs leading-relaxed transition-colors"
+                className="w-full p-3 text-left font-mono text-xs leading-relaxed transition-colors hover:text-accent"
                 style={{ ...optionStyle, borderColor: border }}
               >
                 {o}
@@ -13441,7 +13441,7 @@ CRITICAL RULES:
           type="button"
           data-goal-measure-skip="true"
           onClick={skipGoalMeasure}
-          className="mt-4 block text-xs underline underline-offset-2 transition-colors"
+          className="mt-4 block text-xs underline underline-offset-2 transition-colors sq-hover-accent"
           style={{ color: '#8A8E99' }}
         >
           {i18n_t('goalMeasure', 'skip')}
@@ -13773,7 +13773,7 @@ CRITICAL RULES:
             {GOAL_GATE_GOALS.map(g => (
               <button key={g} type="button" data-goal-gate-goal={g} aria-pressed={d.goal === g}
                 onClick={() => set({ goal: g, ...(g !== 'interview' ? { company: null } : {}) })}
-                className="p-3 text-left" style={d.goal === g ? picked : card}>
+                className="p-3 text-left sq-hover-accent" style={d.goal === g ? picked : card}>
                 <span className="block text-sm font-semibold">{i18n_t('intake', goalKey[g])}</span>
                 <span className="mt-0.5 block text-xs" style={{ color: '#8A8E99' }}>{i18n_t('intake', `${goalKey[g]}Sub`)}</span>
               </button>
@@ -13799,14 +13799,14 @@ CRITICAL RULES:
               return (
                 <button key={n} type="button" data-goal-gate-deadline={n} aria-pressed={on}
                   onClick={() => { setGoalGateCustomDate(false); set({ deadline: iso }); }}
-                  className="px-3 py-2 text-sm font-semibold" style={on ? picked : card}>
+                  className="px-3 py-2 text-sm font-semibold sq-hover-accent" style={on ? picked : card}>
                   {i18n_t('goalGate', `in${n}`)}
                 </button>
               );
             })}
             <button type="button" data-goal-gate-deadline="custom" aria-pressed={goalGateCustomDate}
               onClick={() => setGoalGateCustomDate(true)}
-              className="px-3 py-2 text-sm font-semibold" style={goalGateCustomDate ? picked : card}>
+              className="px-3 py-2 text-sm font-semibold sq-hover-accent" style={goalGateCustomDate ? picked : card}>
               {i18n_t('goalGate', 'pickDate')}
             </button>
           </div>
@@ -13824,7 +13824,7 @@ CRITICAL RULES:
             {TARGET_LEVELS.map(l => (
               <button key={l} type="button" data-goal-gate-level={l} aria-pressed={d.targetLevel === l}
                 onClick={() => set({ targetLevel: l })}
-                className="p-3 text-left" style={d.targetLevel === l ? picked : card}>
+                className="p-3 text-left sq-hover-accent" style={d.targetLevel === l ? picked : card}>
                 <span className="block text-sm font-semibold">{i18n_t('goalGate', `level_${l}`)}</span>
                 <span className="mt-0.5 block text-xs" style={{ color: '#8A8E99' }}>{i18n_t('goalGate', `level_${l}Sub`)}</span>
               </button>
@@ -13836,7 +13836,7 @@ CRITICAL RULES:
             {INDUSTRIES.map(ind => (
               <button key={ind.id} type="button" data-goal-gate-industry={ind.id} aria-pressed={d.industry === ind.id}
                 onClick={() => set({ industry: ind.id })}
-                className="px-3 py-2 text-left text-sm" style={d.industry === ind.id ? picked : card}>
+                className="px-3 py-2 text-left text-sm sq-hover-accent" style={d.industry === ind.id ? picked : card}>
                 {i18n_t('goalGate', `ind_${ind.id}`)}
               </button>
             ))}
@@ -13854,7 +13854,7 @@ CRITICAL RULES:
             )}
           </div>
           {isGuest && (
-            <a href="/app/?signin=1" className="mt-5 inline-block text-xs underline" style={{ color: '#8A8E99' }} data-goal-gate-login="true">
+            <a href="/app/?signin=1" className="mt-5 inline-block text-xs underline sq-hover-accent" style={{ color: '#8A8E99' }} data-goal-gate-login="true">
               {i18n_t('goalGate', 'login')}
             </a>
           )}
@@ -13963,7 +13963,7 @@ CRITICAL RULES:
     const trigger = wrongAttemptCount >= 3 ? 'wrongs' : 'timer';
     return (
       <button type="button" data-testid="path-step-down" data-tick={pathTick} onClick={() => pathStepDown(trigger)}
-        className="text-sm underline underline-offset-2 text-left" style={{ color: '#8A8E99' }}>
+        className="text-sm underline underline-offset-2 text-left sq-hover-accent" style={{ color: '#8A8E99' }}>
         {i18n_t('tournamentPath', 'stepDown')}
       </button>
     );
@@ -14001,7 +14001,7 @@ CRITICAL RULES:
               </div>
               <span className="font-bold text-sm">SQL Quest</span>
             </div>
-            {isGuest && <a href="/app/?signin=1" className="px-3 py-1.5 rounded-lg text-xs font-bold" style={chip}>{i18n_t('practice', 'logIn')}</a>}
+            {isGuest && <a href="/app/?signin=1" className="px-3 py-1.5 rounded-lg text-xs font-bold sq-hover-accent" style={chip}>{i18n_t('practice', 'logIn')}</a>}
           </div>
           <p className="text-xs font-bold uppercase tracking-wider" style={muted}>{i18n_t('tournamentPath', 'sprintEyebrow')}</p>
           <p className="text-sm mt-1 mb-6" style={muted}>{i18n_t('tournamentPath', 'sprintSub')}</p>
@@ -14015,30 +14015,30 @@ CRITICAL RULES:
               {pathSprintQuery.trim() && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {matches.length ? matches.map(c => (
-                    <button key={c} type="button" data-sprint-company={c} onClick={() => choose(c, 'tap', 'interview')} className="px-3 py-1.5 text-sm font-semibold" style={chip}>{c}</button>
+                    <button key={c} type="button" data-sprint-company={c} onClick={() => choose(c, 'tap', 'interview')} className="px-3 py-1.5 text-sm font-semibold sq-hover-accent" style={chip}>{c}</button>
                   )) : <span className="text-xs" style={muted}>{i18n_t('companyAsk', 'noMatch')}</span>}
                 </div>
               )}
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <button type="button" data-testid="path-sprint-undecided" onClick={() => choose(null, 'undecided', notSureGoal)} className="px-3 py-2 text-sm font-semibold" style={chip}>{i18n_t('companyAsk', 'undecided')}</button>
-                <button type="button" data-testid="path-sprint-learning" onClick={() => choose(null, 'learning', 'learning')} className="px-3 py-2 text-sm font-semibold" style={chip}>{i18n_t('tournamentPath', 'sprintLearning')}</button>
-                <button type="button" data-testid="path-sprint-skip-company" onClick={() => choose(null, 'skipped', notSureGoal)} className="px-2 py-2 text-xs underline" style={muted}>{i18n_t('tournamentPath', 'sprintSkip')}</button>
+                <button type="button" data-testid="path-sprint-undecided" onClick={() => choose(null, 'undecided', notSureGoal)} className="px-3 py-2 text-sm font-semibold sq-hover-accent" style={chip}>{i18n_t('companyAsk', 'undecided')}</button>
+                <button type="button" data-testid="path-sprint-learning" onClick={() => choose(null, 'learning', 'learning')} className="px-3 py-2 text-sm font-semibold sq-hover-accent" style={chip}>{i18n_t('tournamentPath', 'sprintLearning')}</button>
+                <button type="button" data-testid="path-sprint-skip-company" onClick={() => choose(null, 'skipped', notSureGoal)} className="px-2 py-2 text-xs underline sq-hover-accent" style={muted}>{i18n_t('tournamentPath', 'sprintSkip')}</button>
               </div>
             </div>
           ) : (
             <div data-testid="path-sprint-length">
               <p className="text-lg font-bold">{pick.company ? i18n_t('tournamentPath', 'sprintLengthQCompany', { company: pick.company }) : i18n_t('tournamentPath', 'sprintLengthQ')}</p>
               {pick.company && (
-                <button type="button" data-testid="path-sprint-change" onClick={() => { setPathSprintPick(null); setPathSprintAsk(true); }} className="mt-1 text-xs underline" style={muted}>
+                <button type="button" data-testid="path-sprint-change" onClick={() => { setPathSprintPick(null); setPathSprintAsk(true); }} className="mt-1 text-xs underline sq-hover-accent" style={muted}>
                   {i18n_t('tournamentPath', 'sprintChange')}
                 </button>
               )}
               <div className="mt-4 grid grid-cols-3 gap-2">
-                <button type="button" data-testid="path-sprint-7" onClick={() => finish(7, 'tap')} className="px-3 py-3 text-sm font-semibold" style={chip}>{i18n_t('tournamentPath', 'sprint7')}</button>
-                <button type="button" data-testid="path-sprint-14" onClick={() => finish(14, 'tap')} className="px-3 py-3 text-sm font-semibold" style={chip}>{i18n_t('tournamentPath', 'sprint14')}</button>
-                <button type="button" data-testid="path-sprint-nodate" onClick={() => finish(null, 'no_date')} className="px-3 py-3 text-sm font-semibold" style={chip}>{i18n_t('tournamentPath', 'sprintNoDate')}</button>
+                <button type="button" data-testid="path-sprint-7" onClick={() => finish(7, 'tap')} className="px-3 py-3 text-sm font-semibold sq-hover-accent" style={chip}>{i18n_t('tournamentPath', 'sprint7')}</button>
+                <button type="button" data-testid="path-sprint-14" onClick={() => finish(14, 'tap')} className="px-3 py-3 text-sm font-semibold sq-hover-accent" style={chip}>{i18n_t('tournamentPath', 'sprint14')}</button>
+                <button type="button" data-testid="path-sprint-nodate" onClick={() => finish(null, 'no_date')} className="px-3 py-3 text-sm font-semibold sq-hover-accent" style={chip}>{i18n_t('tournamentPath', 'sprintNoDate')}</button>
               </div>
-              <button type="button" data-testid="path-sprint-skip-length" onClick={() => finish(null, 'skipped')} className="mt-3 px-2 py-2 text-xs underline" style={muted}>{i18n_t('tournamentPath', 'sprintSkip')}</button>
+              <button type="button" data-testid="path-sprint-skip-length" onClick={() => finish(null, 'skipped')} className="mt-3 px-2 py-2 text-xs underline sq-hover-accent" style={muted}>{i18n_t('tournamentPath', 'sprintSkip')}</button>
             </div>
           )}
         </div>
@@ -14124,15 +14124,15 @@ CRITICAL RULES:
           <span className="text-sm font-medium sm:hidden">{i18n_t('tournamentPath', 'planLineShort', { n, k })}</span>
           </>)}
           {!ended && k < n && (
-            <button type="button" data-testid="path-plan-next" onClick={() => pathOpenNext('line')} className="px-3 py-1.5 text-xs font-semibold" style={chip}>
+            <button type="button" data-testid="path-plan-next" onClick={() => pathOpenNext('line')} className="px-3 py-1.5 text-xs font-semibold sq-hover-accent" style={chip}>
               {i18n_t('tournamentPath', 'next')}
             </button>
           )}
           <span className="ml-auto flex items-center gap-3">
-            <button type="button" data-testid="path-why-toggle" onClick={() => setPathWhyOpen(v => !v)} className="text-xs underline underline-offset-2" style={{ color: '#8A8E99' }}>
+            <button type="button" data-testid="path-why-toggle" onClick={() => setPathWhyOpen(v => !v)} className="text-xs underline underline-offset-2 sq-hover-accent" style={{ color: '#8A8E99' }}>
               {i18n_t('tournamentPath', 'whyToggle')}
             </button>
-            <button type="button" data-testid="path-steps-toggle" onClick={() => { setPathStepsOpen(v => !v); if (!pathUi.sprint) pathRevealTabs('all_steps'); }} className="text-xs underline underline-offset-2" style={{ color: '#8A8E99' }}>
+            <button type="button" data-testid="path-steps-toggle" onClick={() => { setPathStepsOpen(v => !v); if (!pathUi.sprint) pathRevealTabs('all_steps'); }} className="text-xs underline underline-offset-2 sq-hover-accent" style={{ color: '#8A8E99' }}>
               {i18n_t('tournamentPath', 'stepsToggle')}
             </button>
           </span>
@@ -14196,11 +14196,11 @@ CRITICAL RULES:
         <div className="border-t border-green-500/20 pt-3 mb-3" data-company-ask="done" data-company-ask-answer={company}>
           <p className="text-sm text-[#F2F0EA]">{i18n_t('companyAsk', 'done', { company })}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" data-company-ask-go="plan" className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}
+            <button type="button" data-company-ask-go="plan" className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0 sq-hover-accent" style={chip}
               onClick={() => { trackActivationEvent('company_ask_payoff_clicked', { to: 'plan', company }); setCurrentChallenge(null); setActiveTab('guide'); try { window.scrollTo({ top: 0 }); } catch (_) {} }}>
               {i18n_t('companyAsk', 'seePlan', { company })}
             </button>
-            <button type="button" data-company-ask-go="interview" className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}
+            <button type="button" data-company-ask-go="interview" className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0 sq-hover-accent" style={chip}
               onClick={() => { trackActivationEvent('company_ask_payoff_clicked', { to: 'interview', company }); setCurrentChallenge(null); setActiveTab('trials'); try { window.scrollTo({ top: 0 }); } catch (_) {} }}>
               {i18n_t('companyAsk', 'seeInterview', { company })}
             </button>
@@ -14219,15 +14219,15 @@ CRITICAL RULES:
             onKeyDown={e => { if (e.key === 'Enter' && companyAskQuery.trim() && matches[0]) { e.preventDefault(); answerCompanyAsk(matches[0]); } }}
             className="min-w-0 flex-1 px-3 py-2 text-base sm:text-sm min-h-[44px] sm:min-h-0" style={{ ...chip, minWidth: '12rem' }} />
           <button type="button" data-company-ask-undecided="true" onClick={() => answerCompanyAsk(COMPANY_ASK_UNDECIDED)}
-            className="px-3 py-2 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}>{i18n_t('companyAsk', 'undecided')}</button>
+            className="px-3 py-2 text-xs font-semibold min-h-[44px] sm:min-h-0 sq-hover-accent" style={chip}>{i18n_t('companyAsk', 'undecided')}</button>
           <button type="button" data-company-ask-skip="true" onClick={skipCompanyAsk}
-            className="px-2 py-2 text-xs underline min-h-[44px] sm:min-h-0" style={muted}>{i18n_t('companyAsk', 'skip')}</button>
+            className="px-2 py-2 text-xs underline min-h-[44px] sm:min-h-0 sq-hover-accent" style={muted}>{i18n_t('companyAsk', 'skip')}</button>
         </div>
         {companyAskQuery.trim() && (
           <div className="mt-2 flex flex-wrap gap-2" data-company-ask-matches="true">
             {matches.length ? matches.map(c => (
               <button key={c} type="button" data-company-ask-option={c} onClick={() => answerCompanyAsk(c)}
-                className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}>{c}</button>
+                className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0 sq-hover-accent" style={chip}>{c}</button>
             )) : <span className="text-xs" style={muted}>{i18n_t('companyAsk', 'noMatch')}</span>}
           </div>
         )}
@@ -14374,7 +14374,7 @@ CRITICAL RULES:
         type="button"
         data-intake-goal={g.id}
         onClick={() => onPick(g.id)}
-        className="w-full p-3 text-left transition-colors"
+        className="w-full p-3 text-left transition-colors sq-hover-accent"
         style={optionStyle}
         onMouseEnter={e => { e.currentTarget.style.borderColor = '#8A8E99'; }}
         onMouseLeave={e => { e.currentTarget.style.borderColor = '#2A2E38'; }}
@@ -14452,7 +14452,7 @@ CRITICAL RULES:
                   type="button"
                   data-intake-level={l}
                   onClick={() => answerIntake('level', l)}
-                  className="min-h-[44px] px-3 py-2.5 text-left text-sm font-semibold transition-colors"
+                  className="min-h-[44px] px-3 py-2.5 text-left text-sm font-semibold transition-colors sq-hover-accent"
                   style={optionStyle}
                   onMouseEnter={hoverOn}
                   onMouseLeave={hoverOff}
@@ -14504,7 +14504,7 @@ CRITICAL RULES:
                   type="button"
                   data-intake-role={r}
                   onClick={() => answerIntake('role', r)}
-                  className="min-h-[44px] px-3 py-2.5 text-left text-sm font-semibold transition-colors"
+                  className="min-h-[44px] px-3 py-2.5 text-left text-sm font-semibold transition-colors sq-hover-accent"
                   style={optionStyle}
                   onMouseEnter={hoverOn}
                   onMouseLeave={hoverOff}
@@ -14521,7 +14521,7 @@ CRITICAL RULES:
             type="button"
             data-intake-skip="true"
             onClick={() => answerIntake(intakeStep, null)}
-            className="mt-4 text-xs underline underline-offset-2 transition-colors"
+            className="mt-4 text-xs underline underline-offset-2 transition-colors sq-hover-accent"
             style={{ color: '#8A8E99' }}
           >
             {intakeStep === 'date' ? i18n_t('intake', 'dateNone') : intakeStep === 'company' ? i18n_t('intake', 'companyNone') : i18n_t('intake', 'skip')}
@@ -17539,7 +17539,7 @@ CRITICAL RULES:
             <details key={step.label} className="group">
               <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 transition-colors hover:bg-gray-800/60 [&::-webkit-details-marker]:hidden">
                 <span className="rounded border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-xs font-bold text-purple-200">{step.topicId}</span>
-                <span className="flex-1 text-sm font-bold text-purple-200 group-hover:text-[#FFE34D]">{step.label}</span>
+                <span className="flex-1 text-sm font-bold text-purple-200 group-hover:text-accent">{step.label}</span>
                 <span className="text-gray-500 transition-transform group-open:rotate-90"><Icon name="ChevronRight" /></span>
               </summary>
               <p className="px-4 pb-4 text-sm leading-relaxed text-gray-300">{step.body}</p>
@@ -27647,7 +27647,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     return (
       <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-testid="pro-welcome">
         <div className="relative w-full max-w-md rounded-xl p-6" style={{ background: '#16181F', border: '1px solid #2A2E38' }} role="dialog" aria-modal="true" aria-labelledby="pro-welcome-title">
-          <button type="button" aria-label="Close" data-testid="pro-welcome-close" onClick={proWelcomeClose} className="absolute top-3 right-3 text-sm" style={{ color: '#8A8E99' }}>✕</button>
+          <button type="button" aria-label="Close" data-testid="pro-welcome-close" onClick={proWelcomeClose} className="absolute top-3 right-3 text-sm sq-hover-accent" style={{ color: '#8A8E99' }}>✕</button>
           <h2 id="pro-welcome-title" className="text-2xl font-bold mb-2 pr-6" style={{ color: '#F2F0EA' }}>{copy.headline}</h2>
           <p className="text-sm mb-3" style={{ color: '#F2F0EA' }}>{copy.have}</p>
           {copy.trialLine && (
@@ -27665,7 +27665,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
               {copy.plan}
             </button>
           )}
-          <button type="button" data-testid="pro-welcome-later" onClick={proWelcomeClose} className="w-full py-2 text-sm" style={{ color: '#8A8E99' }}>
+          <button type="button" data-testid="pro-welcome-later" onClick={proWelcomeClose} className="w-full py-2 text-sm sq-hover-accent" style={{ color: '#8A8E99' }}>
             {copy.close}
           </button>
         </div>
@@ -28058,7 +28058,7 @@ RULES:
         <div className="flex items-start justify-between gap-3 mb-1">
           <p className="text-xs uppercase tracking-wider text-gray-500">{i18n_t('postHire', 'cardEyebrow')}</p>
           {/* The undo sits at the top, where a mis-tap lands (2026-12-06). */}
-          <button type="button" onClick={leaveHiredStatus} data-testid="first90-back" className="text-xs underline underline-offset-2 text-gray-400 hover:text-gray-200 text-right">{i18n_t('postHire', 'backToPrep')}</button>
+          <button type="button" onClick={leaveHiredStatus} data-testid="first90-back" className="text-xs underline underline-offset-2 text-gray-400 hover:text-accent text-right">{i18n_t('postHire', 'backToPrep')}</button>
         </div>
         <p className="text-base font-bold text-gray-100">{i18n_t('postHire', 'cardTitle')}</p>
         <p className="text-xs text-gray-400 mt-1 mb-3">{i18n_t('postHire', 'cardBody', { done: solvedN, total: TICKETS.length })}</p>
@@ -28098,7 +28098,7 @@ RULES:
     );
     return (
       <p className="text-xs text-gray-500 mb-4" data-testid="got-the-job">
-        {i18n_t('postHire', 'gotOffer')} <button type="button" onClick={() => answerHiredConfirm('open')} className="underline underline-offset-2 text-gray-300">{i18n_t('postHire', 'switchLink')}</button>
+        {i18n_t('postHire', 'gotOffer')} <button type="button" onClick={() => answerHiredConfirm('open')} className="underline underline-offset-2 text-gray-300 hover:text-accent">{i18n_t('postHire', 'switchLink')}</button>
       </p>
     );
   };
@@ -28116,7 +28116,7 @@ RULES:
               <p className="text-xs uppercase tracking-wider text-gray-500">Ticket · {ticket.due}</p>
               <p className="text-lg font-bold" style={{ color: '#F2F0EA' }}>{ticket.title}</p>
             </div>
-            <button type="button" onClick={() => setActiveTicketId(null)} className="text-gray-500 text-sm" aria-label="Close">Close</button>
+            <button type="button" onClick={() => setActiveTicketId(null)} className="text-gray-500 text-sm hover:text-accent" aria-label="Close">Close</button>
           </div>
           <div className="mt-3 rounded-lg border border-gray-700 p-3">
             <p className="text-xs text-gray-500 mb-1">From {ticket.from}</p>
@@ -28132,7 +28132,7 @@ RULES:
             <SQLEditor value={ticketQuery} onChange={setTicketQuery} placeholder="Write the query that answers the request" height="9rem" />
           </div>
           <div className="flex gap-2 mt-2">
-            <button type="button" onClick={() => runTicket(false)} className="px-4 py-2 rounded-lg text-sm border border-gray-700 text-gray-200">Run</button>
+            <button type="button" onClick={() => runTicket(false)} className="px-4 py-2 rounded-lg text-sm border border-gray-700 text-gray-200 hover:text-accent">Run</button>
             <button type="button" onClick={() => runTicket(true)} data-testid="ticket-submit" className="px-4 py-2 rounded-lg text-sm font-bold" style={{ background: '#FFE34D', color: '#0E0F13' }}>Check my answer</button>
           </div>
           {res && res.error && <p className="mt-3 text-sm" style={{ color: '#F87171' }}>{res.error}</p>}
@@ -28153,7 +28153,7 @@ RULES:
               <p className="text-sm font-medium text-gray-200">{ticket.reply}</p>
               <textarea value={ticketReply} onChange={e => setTicketReply(e.target.value)} rows={2} maxLength={600}
                 className="w-full mt-2 rounded-lg bg-transparent border border-gray-700 p-2 text-sm text-gray-100" placeholder="Write it the way you would in Slack" />
-              <button type="button" onClick={reviewTicketReply} disabled={ticketReplyLoading || !ticketReply.trim()} className="mt-2 px-4 py-2 rounded-lg text-sm border border-gray-700 text-gray-200 disabled:opacity-50">
+              <button type="button" onClick={reviewTicketReply} disabled={ticketReplyLoading || !ticketReply.trim()} className="mt-2 px-4 py-2 rounded-lg text-sm border border-gray-700 text-gray-200 disabled:opacity-50 hover:text-accent">
                 {ticketReplyLoading ? 'Reading…' : 'Get feedback on my reply'}
               </button>
               {ticketReplyFeedback && <p className="mt-2 text-sm text-gray-300 leading-relaxed">{ticketReplyFeedback}</p>}
@@ -28271,7 +28271,7 @@ RULES:
                 <button
                   type="button"
                   onClick={() => setShowForgotPassword(true)}
-                  className="text-xs text-purple-400 hover:text-purple-300 mt-2"
+                  className="text-xs text-purple-400 hover:text-accent mt-2"
                 >
                   Forgot password?
                 </button>
@@ -28351,7 +28351,7 @@ RULES:
                           setResetSent(false);
                           setResetEmail('');
                         }}
-                        className="text-sm text-purple-400 hover:text-purple-300"
+                        className="text-sm text-purple-400 hover:text-accent"
                       >
                         ← Back to login
                       </button>
@@ -28386,7 +28386,7 @@ RULES:
                   setAuthEmail('');
                   setShowForgotPassword(false);
                 }}
-                className="text-purple-400 hover:text-purple-300 font-medium"
+                className="text-purple-400 hover:text-accent font-medium"
               >
                 {authMode === 'login' ? 'Sign up' : 'Sign in'}
               </button>
@@ -28604,7 +28604,7 @@ RULES:
                     setResetError('');
                     window.history.replaceState({}, document.title, window.location.pathname);
                   }}
-                  className="w-full py-2 text-gray-400 hover:text-[#F2F0EA] text-sm"
+                  className="w-full py-2 text-gray-400 hover:text-accent text-sm"
                 >
                   Cancel
                 </button>
@@ -28825,7 +28825,7 @@ RULES:
               type="button"
               onClick={() => setStreakCardOpen(null)}
               aria-label={i18n_t('streakCard', 'close')}
-              className={`text-sm leading-none px-1${oneLayerOn ? ' min-w-[44px] min-h-[44px] flex items-center justify-center' : ''}`}
+              className={`text-sm leading-none px-1${oneLayerOn ? ' min-w-[44px] min-h-[44px] flex items-center justify-center' : ''} sq-hover-accent`}
               style={{ color: '#8A8E99' }}
             >✕</button>
           </div>
@@ -28894,7 +28894,7 @@ RULES:
           <div className="bg-gray-900 rounded-2xl border border-yellow-500/30 w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-1">
               <h2 className="text-lg font-bold flex items-center gap-2">{warmUpMode === 'concepts' && conceptApi ? conceptApi.text(lang, 'title') : 'Quick Warm Up'}</h2>
-              <button onClick={() => setShowWarmUp(false)} className="text-gray-400 hover:text-[#F2F0EA]">✕</button>
+              <button onClick={() => setShowWarmUp(false)} className="text-gray-400 hover:text-accent">✕</button>
             </div>
             <p className="text-xs text-gray-500 mb-4">
               {(() => {
@@ -29134,7 +29134,7 @@ RULES:
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-lg p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold flex items-center gap-2"><Icon name="Target" /> {i18n_t('goals', 'title')}</h2>
-              <button onClick={() => setShowGoalsModal(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
+              <button onClick={() => setShowGoalsModal(false)} className="text-gray-400 hover:text-accent text-2xl">✕</button>
             </div>
 
             {/* Current Goals */}
@@ -29230,7 +29230,7 @@ RULES:
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold flex items-center gap-2">Share</h2>
-              <button onClick={() => setShowShareModal(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
+              <button onClick={() => setShowShareModal(false)} className="text-gray-400 hover:text-accent text-2xl">✕</button>
             </div>
             
             {/* Preview Card */}
@@ -29294,7 +29294,7 @@ RULES:
               </div>
             )}
             
-            <button onClick={() => setShowShareModal(false)} className="w-full mt-3 py-2 text-gray-500 hover:text-gray-300 text-sm">
+            <button onClick={() => setShowShareModal(false)} className="w-full mt-3 py-2 text-gray-500 hover:text-accent text-sm">
               Close
             </button>
           </div>
@@ -29308,7 +29308,7 @@ RULES:
           <div className="bg-gray-900 rounded-2xl border border-yellow-500/30 w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold flex items-center gap-2">Invite Friends</h2>
-              <button onClick={() => setShowReferralModal(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
+              <button onClick={() => setShowReferralModal(false)} className="text-gray-400 hover:text-accent text-2xl">✕</button>
             </div>
             
             <div className="text-center mb-5">
@@ -29456,7 +29456,7 @@ RULES:
               )}
             </div>
             
-            <button onClick={() => setShowReferralModal(false)} className="w-full mt-3 py-2 text-gray-500 hover:text-gray-300 text-sm">Close</button>
+            <button onClick={() => setShowReferralModal(false)} className="w-full mt-3 py-2 text-gray-500 hover:text-accent text-sm">Close</button>
           </div>
         </div>
       )}
@@ -29467,7 +29467,7 @@ RULES:
           <div className="bg-gray-900 rounded-2xl border border-yellow-500/30 w-full max-w-2xl p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold flex items-center gap-2">Your Certificate</h2>
-              <button onClick={() => setShowCertificateModal(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
+              <button onClick={() => setShowCertificateModal(false)} className="text-gray-400 hover:text-accent text-2xl">✕</button>
             </div>
             
             {/* Certificate Preview */}
@@ -29505,7 +29505,7 @@ RULES:
             
             <button
               onClick={() => setShowCertificateModal(false)}
-              className="w-full mt-4 py-2 text-gray-400 hover:text-[#F2F0EA]"
+              className="w-full mt-4 py-2 text-gray-400 hover:text-accent"
             >
               Close
             </button>
@@ -29527,7 +29527,7 @@ RULES:
               </div>
               <button 
                 onClick={() => setShow30DayChallenge(false)} 
-                className="text-gray-400 hover:text-[#F2F0EA] text-2xl"
+                className="text-gray-400 hover:text-accent text-2xl"
               >✕</button>
             </div>
             
@@ -29761,7 +29761,7 @@ RULES:
                 </div>
                 <button 
                   onClick={() => setShowDayLesson(false)} 
-                  className="text-gray-400 hover:text-[#F2F0EA]"
+                  className="text-gray-400 hover:text-accent"
                 >✕</button>
               </div>
               
@@ -30315,7 +30315,7 @@ RULES:
               </button>
               <button
                 onClick={() => setQuizLanding(null)}
-                className="text-xs underline"
+                className="text-xs underline sq-hover-accent"
                 style={{ color: '#8A8E99' }}
               >
                 Later
@@ -30366,7 +30366,7 @@ RULES:
                 trackActivationEvent('intent_captured', { intent: 'exploring', source: 'ask' });
                 setShowIntentAsk(false);
               }}
-              className={`w-full text-center text-xs mt-3 underline${oneLayerOn ? ' min-h-[44px]' : ''}`}
+              className={`w-full text-center text-xs mt-3 underline${oneLayerOn ? ' min-h-[44px]' : ''} sq-hover-accent`}
               style={{ color: '#8A8E99' }}
             >
               Just exploring
@@ -30441,7 +30441,7 @@ RULES:
 
             <button
               onClick={() => { setShowSoftEmailCapture(false); setSoftEmailCaptured(true); }}
-              className={`w-full mt-3 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm transition-all${oneLayerOn ? ' min-h-[44px]' : ''}`}
+              className={`w-full mt-3 py-2 text-gray-400 hover:text-accent text-sm transition-all${oneLayerOn ? ' min-h-[44px]' : ''}`}
             >
               Not now — keep playing
             </button>
@@ -30608,7 +30608,7 @@ RULES:
                 type="button"
                 data-testid="pilot-signup-sign-in"
                 onClick={() => { setShowSignupPrompt(false); setAuthMode('login'); setShowAuth(true); }}
-                className="w-full mt-3 py-2 text-gray-300 hover:text-[#F2F0EA] text-sm underline underline-offset-2 transition-all"
+                className="w-full mt-3 py-2 text-gray-300 hover:text-accent text-sm underline underline-offset-2 transition-all"
               >
                 {i18n_t('pilot', 'haveAccount')}
               </button>
@@ -30617,7 +30617,7 @@ RULES:
               type="button"
               data-testid="signup-prompt-continue-guest"
               onClick={() => setShowSignupPrompt(false)}
-              className="w-full mt-3 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm transition-all"
+              className="w-full mt-3 py-2 text-gray-400 hover:text-accent text-sm transition-all"
             >
               Continue as guest (progress may be lost)
             </button>
@@ -30651,7 +30651,7 @@ RULES:
             </div>
             <button
               onClick={() => setStreakFreezeToast(null)}
-              className="text-[#F2F0EA]/70 hover:text-[#F2F0EA] text-xl leading-none"
+              className="text-[#F2F0EA]/70 hover:text-accent text-xl leading-none"
               aria-label="Dismiss"
             >×</button>
           </div>
@@ -30713,12 +30713,12 @@ RULES:
                 )}
                 <button
                   onClick={() => setShowReminderSetup(!showReminderSetup)}
-                  className={`w-9 h-9 rounded-lg flex items-center justify-center text-lg leading-none transition-all ${showReminderSetup ? 'bg-yellow-500/30 text-yellow-400' : 'bg-gray-700/50 text-gray-400 hover:bg-gray-700 hover:text-[#F2F0EA]'}`}
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center text-lg leading-none transition-all ${showReminderSetup ? 'bg-yellow-500/30 text-yellow-400' : 'bg-gray-700/50 text-gray-400 hover:bg-gray-700 hover:text-accent'}`}
                   title={i18n_t('daily', 'reminderSettings')}
                 >
                   <Icon name="Settings" />
                 </button>
-                <button onClick={() => setShowDailyChallenge(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl leading-none">×</button>
+                <button onClick={() => setShowDailyChallenge(false)} className="text-gray-400 hover:text-accent text-2xl leading-none">×</button>
               </div>
             </div>
             
@@ -31329,7 +31329,7 @@ RULES:
                       ) : (
                         <button 
                           onClick={() => setDailyHintUsed(true)} 
-                          className="text-xs text-yellow-400 hover:text-yellow-300"
+                          className="text-xs text-yellow-400 hover:text-accent"
                           disabled={dailyAnswerShown}
                         >
                           <Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Hint (-20%)
@@ -31466,7 +31466,7 @@ RULES:
                         } else if (isDailyPracticeMode) {
                           setCompletedDailyChallenges(prev => ({ ...prev, [todayString]: true }));
                         }
-                    }} className="text-yellow-400 hover:text-yellow-300 font-medium">
+                    }} className="text-yellow-400 hover:text-accent font-medium">
                       Complete Challenge!
                     </button>
                   </div>
@@ -31677,10 +31677,10 @@ RULES:
             {selectedChallengeReview ? (
               <div>
                 <div className="flex items-center justify-between mb-6">
-                  <button onClick={() => setSelectedChallengeReview(null)} className="flex items-center gap-2 text-purple-400 hover:text-purple-300">
+                  <button onClick={() => setSelectedChallengeReview(null)} className="flex items-center gap-2 text-purple-400 hover:text-accent">
                     <ChevronLeft size={20} /> Back to Report
                   </button>
-                  <button onClick={() => { setShowWeeklyReport(false); setSelectedChallengeReview(null); }} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">×</button>
+                  <button onClick={() => { setShowWeeklyReport(false); setSelectedChallengeReview(null); }} className="text-gray-400 hover:text-accent text-2xl">×</button>
                 </div>
                 
                 {/* Challenge Header */}
@@ -31801,7 +31801,7 @@ RULES:
                       <p className="text-sm text-gray-400">Your SQL learning journey</p>
                     </div>
                   </div>
-                  <button onClick={() => setShowWeeklyReport(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">×</button>
+                  <button onClick={() => setShowWeeklyReport(false)} className="text-gray-400 hover:text-accent text-2xl">×</button>
                 </div>
                 
                 {(() => {
@@ -32302,7 +32302,7 @@ RULES:
           </div>
           <button
             onClick={() => setShowUnsubscribeToast(false)}
-            className="text-gray-500 hover:text-gray-300 text-lg ml-2"
+            className="text-gray-500 hover:text-accent text-lg ml-2"
           >×</button>
         </div>
       )}
@@ -32326,7 +32326,7 @@ RULES:
               </div>
               <button
                 onClick={() => setShareCardModalReport(null)}
-                className="text-gray-400 hover:text-[#F2F0EA] text-2xl"
+                className="text-gray-400 hover:text-accent text-2xl"
               >×</button>
             </div>
             <canvas
@@ -33029,7 +33029,7 @@ RULES:
                 <a href={`/${interviewFeedback.patternSlug}/`} target="_blank" rel="noopener"
                   data-testid="interview-pattern-link"
                   onClick={() => trackActivationEvent('pattern_link_clicked', { surface: 'mock_feedback', slug: interviewFeedback.patternSlug, interviewId: activeInterview?.id || null })}
-                  className="text-purple-300 underline">{i18n_t('mockFeedback', 'readTrap')}</a>
+                  className="text-purple-300 underline hover:text-accent">{i18n_t('mockFeedback', 'readTrap')}</a>
               </p>
             )}
             <button
@@ -33135,7 +33135,7 @@ RULES:
                       <div className="flex items-start justify-between mb-2">
                         <div>
                           <h4 
-                            className="font-medium text-gray-200 hover:text-purple-400 cursor-pointer transition-colors"
+                            className="font-medium text-gray-200 hover:text-accent cursor-pointer transition-colors"
                             onClick={() => studyTopicWithAI(mistake.questionTitle, mistake)}
                             title={`Click to learn about ${mistake.questionTitle}`}
                           >
@@ -33166,7 +33166,7 @@ RULES:
                             <a href={`/${mistake.patternSlug}/`} target="_blank" rel="noopener"
                               data-testid="interview-results-pattern-link"
                               onClick={() => trackActivationEvent('pattern_link_clicked', { surface: 'mock_results', slug: mistake.patternSlug })}
-                              className="text-xs text-purple-300 underline">{i18n_t('mockFeedback', 'readTrap')}</a>
+                              className="text-xs text-purple-300 underline hover:text-accent">{i18n_t('mockFeedback', 'readTrap')}</a>
                           )}
                         </div>
                       </div>
@@ -33323,7 +33323,7 @@ RULES:
                     <h2 className="text-2xl font-bold flex items-center gap-3">
                       <Icon name="ChartColumn" /> {i18n_t('practice', 'analyticsTitle')}
                     </h2>
-                    <button onClick={() => setShowInterviewAnalytics(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
+                    <button onClick={() => setShowInterviewAnalytics(false)} className="text-gray-400 hover:text-accent text-2xl">✕</button>
                   </div>
                   
                   {analytics.totalAttempts === 0 ? (
@@ -33528,7 +33528,7 @@ RULES:
                     localStorage.setItem('sqlquest_onboarding_completed', 'true');
                     setShowOnboarding(false);
                   }}
-                  className="w-full text-center text-gray-500 hover:text-gray-300 text-sm"
+                  className="w-full text-center text-gray-500 hover:text-accent text-sm"
                 >
                   Skip for now
                 </button>
@@ -33574,7 +33574,7 @@ RULES:
                 
                 <button
                   onClick={() => setOnboardingStep(1)}
-                  className="w-full text-center text-gray-500 hover:text-gray-300 text-sm"
+                  className="w-full text-center text-gray-500 hover:text-accent text-sm"
                 >
                   ← Back
                 </button>
@@ -33673,7 +33673,7 @@ RULES:
                     setShowOnboarding(false);
                     setTimeout(() => openGoalsMentor(), 350);
                   }}
-                  className="w-full py-2.5 bg-gray-800/80 hover:bg-gray-700 border border-purple-500/40 hover:border-purple-500/70 rounded-xl font-medium text-purple-200 hover:text-[#F2F0EA] text-sm transition-all mb-3"
+                  className="w-full py-2.5 bg-gray-800/80 hover:bg-gray-700 border border-purple-500/40 hover:border-purple-500/70 rounded-xl font-medium text-purple-200 hover:text-accent text-sm transition-all mb-3"
                 >
                   {resolveLang() === 'tr'
                     ? 'Sektörüne göre kişiselleştir →'
@@ -33722,7 +33722,7 @@ RULES:
                 
                 <button
                   onClick={() => setOnboardingStep(2)}
-                  className="w-full text-center text-gray-500 hover:text-gray-300 text-sm mt-3"
+                  className="w-full text-center text-gray-500 hover:text-accent text-sm mt-3"
                 >
                   ← Back
                 </button>
@@ -33777,7 +33777,7 @@ RULES:
                 </div>
                 <button
                   onClick={() => dismissGoalsMentor(true)}
-                  className="text-gray-500 hover:text-gray-300 text-xs"
+                  className="text-gray-500 hover:text-accent text-xs"
                   aria-label="Close"
                 >
                   ✕
@@ -33843,7 +33843,7 @@ RULES:
                   </div>
                   <button
                     onClick={() => dismissGoalsMentor(true)}
-                    className="w-full text-center text-gray-500 hover:text-gray-300 text-xs py-1"
+                    className="w-full text-center text-gray-500 hover:text-accent text-xs py-1"
                   >
                     {t.skip}
                   </button>
@@ -33915,7 +33915,7 @@ RULES:
                   </button>
                   <button
                     onClick={() => dismissGoalsMentor(false)}
-                    className="w-full text-center text-gray-500 hover:text-gray-300 text-xs"
+                    className="w-full text-center text-gray-500 hover:text-accent text-xs"
                   >
                     {t.skip}
                   </button>
@@ -33955,7 +33955,7 @@ RULES:
                 </button>
               )}
             </div>
-            <button onClick={() => setMilestonePopup(null)} className="text-gray-500 hover:text-[#F2F0EA] ml-2">✕</button>
+            <button onClick={() => setMilestonePopup(null)} className="text-gray-500 hover:text-accent ml-2">✕</button>
           </div>
         </div>
       )}
@@ -34406,7 +34406,7 @@ RULES:
                         try { sessionStorage.removeItem('sqlquest_promo'); } catch (_) {}
                         setActivePromoCode('');
                       }}
-                      className="text-xs underline flex-shrink-0"
+                      className="text-xs underline flex-shrink-0 sq-hover-accent"
                       style={{ color: '#86EFAC', opacity: 0.7 }}
                     >
                       clear
@@ -34467,7 +34467,7 @@ RULES:
                         setCheckoutPendingPlan(null);
                         launchCheckout(plan, '');
                       }}
-                      className="text-xs mt-2 underline"
+                      className="text-xs mt-2 underline sq-hover-accent"
                       style={{ color: '#8A8E99' }}
                     >
                       Skip — continue without receipt email
@@ -34819,7 +34819,7 @@ RULES:
                 type="button"
                 onClick={closePreviewCatcher}
                 aria-label={i18n_t('common', 'close')}
-                className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-md text-[#8A8E99] hover:text-[#F2F0EA] hover:bg-[#1F222B]"
+                className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-md text-[#8A8E99] hover:text-accent hover:bg-[#1F222B]"
               >
                 ✕
               </button>
@@ -34940,7 +34940,7 @@ RULES:
                   <button
                     type="button"
                     onClick={openProFromPreviewCatcher}
-                    className="mt-2 flex w-full min-h-[44px] items-center justify-center rounded-md px-4 text-sm text-[#8A8E99] hover:text-[#F2F0EA]"
+                    className="mt-2 flex w-full min-h-[44px] items-center justify-center rounded-md px-4 text-sm text-[#8A8E99] hover:text-accent"
                   >
                     {i18n_t('paywall', 'unlockAllPro', { locked: counts.lockedHardCount })}
                   </button>
@@ -34957,7 +34957,7 @@ RULES:
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold text-purple-400">Interview History</h2>
-              <button onClick={() => setShowInterviewReview(null)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">×</button>
+              <button onClick={() => setShowInterviewReview(null)} className="text-gray-400 hover:text-accent text-2xl">×</button>
             </div>
             
             {interviewHistory.length === 0 ? (
@@ -35050,7 +35050,7 @@ RULES:
             `}</style>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold">{i18n_t('profile', 'modalTitle')}</h2>
-              <button onClick={() => setShowProfile(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
+              <button onClick={() => setShowProfile(false)} className="text-gray-400 hover:text-accent text-2xl">✕</button>
             </div>
 
             {/* User Info */}
@@ -35170,7 +35170,7 @@ RULES:
                       key={opt.code}
                       onClick={() => i18n_setLang(opt.code)}
                       title={opt.label}
-                      className="text-xs px-2 py-1 rounded-md transition-colors"
+                      className="text-xs px-2 py-1 rounded-md transition-colors sq-hover-accent"
                       style={lang === opt.code
                         ? { background: '#1F222B', border: '1px solid #7c3aed', color: '#F2F0EA' }
                         : { background: 'transparent', border: '1px solid #2A2E38', color: '#8A8E99' }}
@@ -35252,7 +35252,7 @@ RULES:
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-gray-500">{referralCount === 1 ? i18n_t('profile', 'friendJoined') : i18n_t('profile', 'friendsJoined', { n: referralCount })}</span>
-                  <button onClick={() => { setShowProfile(false); setShowReferralModal(true); }} className="text-xs font-medium" style={{ color: '#c084fc' }}>
+                  <button onClick={() => { setShowProfile(false); setShowReferralModal(true); }} className="text-xs font-medium sq-hover-accent" style={{ color: '#c084fc' }}>
                     {i18n_t('profile', 'viewReferralHub')}
                   </button>
                 </div>
@@ -35305,7 +35305,7 @@ RULES:
                               e.stopPropagation();
                               openManageSubscription(proAutoRenew ? 'manage' : 'reactivate');
                             }}
-                            className="text-xs underline text-gray-400 hover:text-gray-200 transition-colors"
+                            className="text-xs underline text-gray-400 hover:text-accent transition-colors"
                           >
                             {i18n_t('profile', 'manageSubscription')}
                           </button>
@@ -35460,7 +35460,7 @@ RULES:
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 p-6 w-full max-w-md" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold">AI Tutor Usage</h2>
-              <button onClick={() => setShowApiKeyModal(false)} className="text-gray-400 hover:text-[#F2F0EA]">✕</button>
+              <button onClick={() => setShowApiKeyModal(false)} className="text-gray-400 hover:text-accent">✕</button>
             </div>
             
             <div className="mb-4 p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg">
@@ -35538,7 +35538,7 @@ RULES:
               type="button"
               data-testid="header-back"
               onClick={() => { trackActivationEvent('header_back_clicked', { challengeId: currentChallenge?.id ?? null, drill: !!drillSkill }); if (drillSkill) exitDrill(); setCurrentChallenge(null); }}
-              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-purple-500/40 bg-purple-500/10 text-purple-200 transition-all hover:text-[#FFE34D] sm:hidden"
+              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-purple-500/40 bg-purple-500/10 text-purple-200 transition-all hover:text-accent sm:hidden"
               aria-label={drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
               title={drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
             >
@@ -35660,7 +35660,7 @@ RULES:
             <div className="relative">
               <button
                 onClick={() => setShowNotifCenter(prev => !prev)}
-                className="relative p-1.5 rounded-lg text-gray-400 hover:text-[#F2F0EA] hover:bg-gray-800/50 transition-all"
+                className="relative p-1.5 rounded-lg text-gray-400 hover:text-accent hover:bg-gray-800/50 transition-all"
                 title={i18n_t('notifications', 'title')}
               >
                 
@@ -35673,7 +35673,7 @@ RULES:
                 <div className="absolute right-0 top-full mt-2 w-80 bg-gray-900 border border-gray-700 rounded-xl shadow-2xl z-50 overflow-hidden">
                   <div className="flex items-center justify-between px-4 py-3 border-b border-gray-700 bg-gray-800">
                     <h3 className="font-bold text-sm">{i18n_t('notifications', 'title')}</h3>
-                    <button onClick={() => setShowNotifCenter(false)} className="text-gray-400 hover:text-[#F2F0EA] text-xs">✕</button>
+                    <button onClick={() => setShowNotifCenter(false)} className="text-gray-400 hover:text-accent text-xs">✕</button>
                   </div>
                   <div className="max-h-80 overflow-y-auto">
                     {smartNotifications.length === 0 ? (
@@ -35709,7 +35709,7 @@ RULES:
                                     {i18n_t('notifications', 'useFreeze')}
                                   </button>
                                 )}
-                                <button onClick={() => dismissNotification(n.id)} className="text-xs text-gray-500 hover:text-gray-300">{i18n_t('notifications', 'dismiss')}</button>
+                                <button onClick={() => dismissNotification(n.id)} className="text-xs text-gray-500 hover:text-accent">{i18n_t('notifications', 'dismiss')}</button>
                               </div>
                             </div>
                           </div>
@@ -35805,7 +35805,7 @@ RULES:
               rel="noopener noreferrer"
               data-testid="billing-issue-link"
               onClick={() => trackActivationEvent('billing_issue_clicked', { days: billingIssueDays({ billingIssue: billingIssueRecord }), isPro: !!userProStatus, plan: proType || null })}
-              className="font-medium underline underline-offset-2"
+              className="font-medium underline underline-offset-2 sq-hover-accent"
               style={{ color: '#F2F0EA' }}
             >
               {billingIssue.text}
@@ -35822,8 +35822,8 @@ RULES:
             <span>{pilotNotice.text}</span>
             {pilotNotice.reason === 'account_required' && isGuest && (
               <>
-                <button type="button" data-testid="pilot-create-account" onClick={() => { setSignupPromptReason('pilot'); setShowSignupPrompt(true); }} className="font-medium underline underline-offset-2" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'createAccount')}</button>
-                <button type="button" data-testid="pilot-sign-in" onClick={() => { setAuthMode('login'); setShowAuth(true); }} className="font-medium underline underline-offset-2" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'signIn')}</button>
+                <button type="button" data-testid="pilot-create-account" onClick={() => { setSignupPromptReason('pilot'); setShowSignupPrompt(true); }} className="font-medium underline underline-offset-2 sq-hover-accent" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'createAccount')}</button>
+                <button type="button" data-testid="pilot-sign-in" onClick={() => { setAuthMode('login'); setShowAuth(true); }} className="font-medium underline underline-offset-2 sq-hover-accent" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'signIn')}</button>
               </>
             )}
             <button type="button" aria-label="Dismiss" onClick={() => setPilotNotice(null)} className="ml-auto" style={{ color: '#8A8E99' }}>×</button>
@@ -35869,7 +35869,7 @@ RULES:
                   data-testid="goal-note-date-save"
                   disabled={!dateOk}
                   onClick={saveGoalNoteDate}
-                  className="px-3 py-2 text-sm font-semibold"
+                  className="px-3 py-2 text-sm font-semibold sq-hover-accent"
                   style={{ background: '#1F222B', border: `1px solid ${dateOk ? '#8A8E99' : '#2A2E38'}`, color: dateOk ? '#F2F0EA' : '#8A8E99', borderRadius: '6px' }}
                 >
                   {i18n_t('intake', 'noteDateSave')}
@@ -35878,7 +35878,7 @@ RULES:
                   type="button"
                   data-testid="goal-note-date-skip"
                   onClick={skipGoalNoteDate}
-                  className="px-2 py-2 text-xs underline underline-offset-2"
+                  className="px-2 py-2 text-xs underline underline-offset-2 sq-hover-accent"
                   style={{ color: '#8A8E99' }}
                 >
                   {i18n_t('intake', 'noteDateSkip')}
@@ -35958,7 +35958,7 @@ RULES:
                     type="button"
                     data-testid="interview-debrief-skip"
                     onClick={() => skipInterviewDebrief('skip')}
-                    className="min-h-[44px] px-2 py-2 text-xs underline underline-offset-2"
+                    className="min-h-[44px] px-2 py-2 text-xs underline underline-offset-2 sq-hover-accent"
                     style={{ color: '#8A8E99' }}
                   >
                     {i18n_t('interviewDebrief', 'skip')}
@@ -36022,7 +36022,7 @@ RULES:
                   aria-label="Close"
                   data-testid="quota-wall-inline-close"
                   onClick={() => { trackActivationEvent('quota_wall_inline_dismissed', { used: quotaInline.used, quota: quotaInline.quota }); setQuotaInline(null); }}
-                  className="text-xs"
+                  className="text-xs sq-hover-accent"
                   style={{ color: '#8A8E99' }}
                 >
                   ✕
@@ -36054,7 +36054,7 @@ RULES:
               rel="noopener noreferrer"
               data-testid="trial-ending-manage"
               onClick={(e) => { trackActivationEvent('trial_day5_manage_clicked', { plan: proType || null, hoursLeft: trialEnding.hoursLeft }); e.preventDefault(); openManageSubscription('manage', 'trial_ending'); }}
-              className="ml-auto text-xs font-bold underline"
+              className="ml-auto text-xs font-bold underline sq-hover-accent"
               style={{ color: '#C4B5FD' }}
             >
               Manage plan
@@ -36080,7 +36080,7 @@ RULES:
               }} className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium text-sm">
                 Resume
               </button>
-              <button onClick={() => setShowResumeBanner(false)} className="px-2 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm">✕</button>
+              <button onClick={() => setShowResumeBanner(false)} className="px-2 py-2 text-gray-400 hover:text-accent text-sm">✕</button>
             </div>
           </div>
         )}
@@ -36096,7 +36096,7 @@ RULES:
                   <p className="text-xs text-gray-400">For password recovery, streak reminders & skill reports</p>
                 </div>
               </div>
-              <button onClick={handleEmailBannerDismiss} className="px-2 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm flex-shrink-0">✕</button>
+              <button onClick={handleEmailBannerDismiss} className="px-2 py-2 text-gray-400 hover:text-accent text-sm flex-shrink-0">✕</button>
             </div>
             <div className="flex gap-2 mt-2">
               <input
@@ -36154,7 +36154,7 @@ RULES:
                 className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                   activeTab !== 'quests' && activeTab !== 'trials'
                     ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
-                    : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-[#F2F0EA]'
+                    : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-accent'
                 }`}
               >
                 <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
@@ -36177,7 +36177,7 @@ RULES:
                 className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                   activeTab === 'quests'
                     ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
-                    : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-[#F2F0EA]'
+                    : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-accent'
                 }`}
               >
                 <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
@@ -36200,7 +36200,7 @@ RULES:
                   className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                     activeTab === 'trials'
                       ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
-                      : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-[#F2F0EA]'
+                      : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-accent'
                   }`}
                 >
                   <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
@@ -36312,7 +36312,7 @@ RULES:
               )}
               <button
                 onClick={goToLessonsFromChallenge}
-                className="shrink-0 text-xs text-purple-300/80 underline underline-offset-2 transition-colors hover:text-purple-200"
+                className="shrink-0 text-xs text-purple-300/80 underline underline-offset-2 transition-colors hover:text-accent"
               >
                 or start with a lesson
               </button>
@@ -36431,7 +36431,7 @@ RULES:
                               </button>
                               <button
                                 onClick={resetFirstRunQuiz}
-                                className="px-2 py-2.5 text-sm text-gray-400 underline underline-offset-2 transition-colors hover:text-[#FFE34D]"
+                                className="px-2 py-2.5 text-sm text-gray-400 underline underline-offset-2 transition-colors hover:text-accent"
                               >
                                 Retake
                               </button>
@@ -36497,7 +36497,7 @@ RULES:
                           <button
                             data-onboarding="first-run-level-shortcut"
                             onClick={() => setShowFirstRunManualLevels(prev => !prev)}
-                            className="text-xs font-bold uppercase tracking-wider text-purple-300 transition-colors hover:text-purple-100"
+                            className="text-xs font-bold uppercase tracking-wider text-purple-300 transition-colors hover:text-accent"
                           >
                             {showFirstRunManualLevels ? 'Hide manual levels' : 'I already know my level'}
                           </button>
@@ -36520,7 +36520,7 @@ RULES:
                                   >
                                     <div className="mb-2 flex items-center gap-2">
                                       <span className="text-2xl">{level.icon}</span>
-                                      <span className="font-bold text-[#F2F0EA] group-hover:text-purple-200">{level.title}</span>
+                                      <span className="font-bold text-[#F2F0EA] group-hover:text-accent">{level.title}</span>
                                       {adaptivePlacement && (
                                         <span className="ml-auto rounded border border-gray-600 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider text-gray-300">{PLACEMENT_TIERS[level.id]}</span>
                                       )}
@@ -36644,7 +36644,7 @@ RULES:
                 onClick={() => setActiveTab(t.id)}
                 data-onboarding={`nav-${t.id}`}
                 data-nav-tab={t.id}
-                className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-1.5 ${activeTab === t.id ? 'bg-purple-600 shadow-lg shadow-purple-500/30 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-[#F2F0EA]'}`}
+                className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-1.5 ${activeTab === t.id ? 'bg-purple-600 shadow-lg shadow-purple-500/30 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-accent'}`}
               >
                 {t.label}
               </button>
@@ -36676,7 +36676,7 @@ RULES:
                 </div>
                 <div className="hidden sm:flex flex-col items-start leading-tight">
                   <span className="text-xs text-gray-500 uppercase tracking-wider">{i18n_t('profile', 'yourShape')}</span>
-                  <span className="text-sm font-bold text-[#F2F0EA] group-hover:text-yellow-300 transition-colors">
+                  <span className="text-sm font-bold text-[#F2F0EA] group-hover:text-accent transition-colors">
                     {archetype.emoji} {overall}
                   </span>
                 </div>
@@ -36707,7 +36707,7 @@ RULES:
                   setCurrentChallenge(null);
                   setPracticeSubTab(t.id);
                 }}
-                className={`flex-1 py-2 rounded-lg font-medium text-sm transition-all flex items-center justify-center gap-1.5 ${practiceSubTab === t.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-700 text-gray-400 hover:bg-gray-600 hover:text-[#F2F0EA]'}`}
+                className={`flex-1 py-2 rounded-lg font-medium text-sm transition-all flex items-center justify-center gap-1.5 ${practiceSubTab === t.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-700 text-gray-400 hover:bg-gray-600 hover:text-accent'}`}
               >
                 {t.label}
                 {t.count && (
@@ -36729,7 +36729,7 @@ RULES:
               <button 
                 key={t.id} 
                 onClick={() => setProgressSubTab(t.id)} 
-                className={`flex-1 py-2 rounded-lg font-medium text-sm transition-all flex items-center justify-center gap-1.5 ${progressSubTab === t.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-700 text-gray-400 hover:bg-gray-600 hover:text-[#F2F0EA]'}`}
+                className={`flex-1 py-2 rounded-lg font-medium text-sm transition-all flex items-center justify-center gap-1.5 ${progressSubTab === t.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-700 text-gray-400 hover:bg-gray-600 hover:text-accent'}`}
               >
                 {t.label}
               </button>
@@ -37018,7 +37018,7 @@ RULES:
                             setActiveTab('quests');
                             setPracticeSubTab('challenges');
                           }}
-                          className="text-xs underline"
+                          className="text-xs underline sq-hover-accent"
                           style={{ color: '#8A8E99' }}
                         >
                           {i18n_t('coach', 'debugDoorSeeAll', { n: door.total })}
@@ -37308,7 +37308,7 @@ RULES:
                         onClick={() => {
                           if (confirm('Take the 5-question placement check? Useful if your skills have grown. Curriculum progress stays intact.')) retakeCoachPlacement();
                         }}
-                        className="text-xs text-gray-400 hover:text-[#F2F0EA]"
+                        className="text-xs text-gray-400 hover:text-accent"
                         title="Run placement to recalibrate your radar"
                       >
                         <Icon name="Target" /> {coachState?.placement ? i18n_t('coach', 'retakePlacement') : i18n_t('coach', 'takePlacement')}
@@ -37317,7 +37317,7 @@ RULES:
                         onClick={() => {
                           if (confirm(i18n_t('coach', 'changeGoalConfirm'))) changeCoachGoal();
                         }}
-                        className="text-xs text-gray-400 hover:text-[#F2F0EA]"
+                        className="text-xs text-gray-400 hover:text-accent"
                       >
                         {i18n_t('coach', 'changeGoal')}
                       </button>
@@ -37388,7 +37388,7 @@ RULES:
                             <div className="flex gap-2">
                               <button
                                 onClick={skipCoachPlacement}
-                                className="px-3 py-2 text-xs text-gray-400 hover:text-[#F2F0EA]"
+                                className="px-3 py-2 text-xs text-gray-400 hover:text-accent"
                               >
                                 {i18n_t('coachNext', 'skipPlacement')}
                               </button>
@@ -37498,7 +37498,7 @@ RULES:
                                   type="button"
                                   data-testid="coach-step-skip"
                                   onClick={() => skipCoachStep(next.step)}
-                                  className="text-xs text-gray-400 hover:text-gray-200 underline whitespace-nowrap"
+                                  className="text-xs text-gray-400 hover:text-accent underline whitespace-nowrap"
                                 >
                                   Set aside for now
                                 </button>
@@ -37635,7 +37635,7 @@ RULES:
                                     type="button"
                                     data-testid="coach-step-skip"
                                     onClick={() => skipCoachStep(next.step)}
-                                    className="text-xs text-gray-400 hover:text-gray-200 underline whitespace-nowrap"
+                                    className="text-xs text-gray-400 hover:text-accent underline whitespace-nowrap"
                                   >
                                     Set aside for now
                                   </button>
@@ -37755,7 +37755,7 @@ RULES:
                         })()}
                         {window.FF?.feature?.('goalGate') === true && (
                           <button type="button" data-testid="coach-edit-goal" onClick={() => setGoalGateEditing(true)}
-                            className="underline" style={{ color: '#8A8E99' }}>{i18n_t('goalGate', 'edit')}</button>
+                            className="underline sq-hover-accent" style={{ color: '#8A8E99' }}>{i18n_t('goalGate', 'edit')}</button>
                         )}
                         <span className="font-bold text-yellow-400">{xp} XP</span>
                       </div>
@@ -37807,7 +37807,7 @@ RULES:
                                   trackActivationEvent('skillmap_next_clicked', { skill: weakest[0][0], surface: 'coach_skillmap' });
                                   startSkillDrill(weakest[0][0]);
                                 }}
-                                className="group mt-4 flex w-full items-center justify-between gap-3 rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2.5 text-left text-sm font-bold text-purple-200 transition-all hover:bg-purple-500/20 hover:text-[#FFE34D]"
+                                className="group mt-4 flex w-full items-center justify-between gap-3 rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2.5 text-left text-sm font-bold text-purple-200 transition-all hover:bg-purple-500/20 hover:text-accent"
                               >
                                 <span>{i18n_t('coach', 'skillmapWeakest', { skill: weakest[0][0] })}</span>
                                 <span className="transition-transform group-hover:translate-x-1">→</span>
@@ -37824,7 +37824,7 @@ RULES:
                               setPracticeSubTab('challenges');
                               setActiveTab('quests');
                             }}
-                            className="group mt-4 flex w-full items-center justify-between gap-3 rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2.5 text-left text-sm font-bold text-purple-200 transition-all hover:bg-purple-500/20 hover:text-[#FFE34D]"
+                            className="group mt-4 flex w-full items-center justify-between gap-3 rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2.5 text-left text-sm font-bold text-purple-200 transition-all hover:bg-purple-500/20 hover:text-accent"
                           >
                             <span>{i18n_t('coach', 'skillmapStart')}</span>
                             <span className="transition-transform group-hover:translate-x-1">→</span>
@@ -38328,7 +38328,7 @@ RULES:
                           <a href={`/${studyMistake.patternSlug}/`} target="_blank" rel="noopener"
                             data-testid="study-pattern-link"
                             onClick={() => trackActivationEvent('pattern_link_clicked', { surface: 'study_with_ai', slug: studyMistake.patternSlug })}
-                            className="text-sm text-purple-300 underline">{i18n_t('mockFeedback', 'readTrap')}</a>
+                            className="text-sm text-purple-300 underline hover:text-accent">{i18n_t('mockFeedback', 'readTrap')}</a>
                         )}
                         {/* Back to lessons button when studying */}
                         {studyingTopic && (
@@ -39070,7 +39070,7 @@ RULES:
                         +{speedRunCurrentChallenge.difficulty === 'Hard' ? 30 : speedRunCurrentChallenge.difficulty === 'Medium' ? 20 : 10} pts
                       </span>
                     </div>
-                    <button onClick={skipSpeedRunChallenge} className="text-sm text-gray-400 hover:text-[#F2F0EA]" title="Press Tab to skip">Skip (Tab) →</button>
+                    <button onClick={skipSpeedRunChallenge} className="text-sm text-gray-400 hover:text-accent" title="Press Tab to skip">Skip (Tab) →</button>
                   </div>
                   <h3 className="font-bold text-lg mb-2">{speedRunCurrentChallenge.title}</h3>
                   <p className="text-gray-400 text-sm mb-4">
@@ -39116,7 +39116,7 @@ RULES:
                   {speedRunExpected.rows.length > 0 && (
                     <div className="mb-4">
                       <button onClick={() => setSpeedRunShowExpected(!speedRunShowExpected)}
-                        className="text-xs text-purple-400 hover:text-purple-300 mb-1">
+                        className="text-xs text-purple-400 hover:text-accent mb-1">
                         {speedRunShowExpected ? 'Hide Expected Output' : 'Show Expected Output'}
                       </button>
                       {speedRunShowExpected && (
@@ -39639,7 +39639,7 @@ RULES:
                   </div>
                   <button
                     onClick={() => setSessionRecapDismissed(true)}
-                    className="text-gray-500 hover:text-gray-300 text-sm px-2"
+                    className="text-gray-500 hover:text-accent text-sm px-2"
                     title="Dismiss"
                   >
                     ✕
@@ -39893,7 +39893,7 @@ RULES:
                               className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-bold transition-all ${
                                 challengePathFilter === 'all'
                                   ? 'border-purple-400 bg-purple-500/20 text-purple-100'
-                                  : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-400/70 hover:text-[#F2F0EA]'
+                                  : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-400/70 hover:text-accent'
                               }`}
                             >
                               All challenges
@@ -39915,7 +39915,7 @@ RULES:
                                   className={`rounded-lg border p-3 text-left transition-all ${
                                     stageSelected
                                       ? 'border-purple-300 bg-purple-500/20 text-[#F2F0EA]'
-                                      : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-400/70 hover:bg-purple-500/10 hover:text-[#F2F0EA]'
+                                      : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-400/70 hover:bg-purple-500/10 hover:text-accent'
                                   }`}
                                 >
                                   <div className="mb-1 flex items-start justify-between gap-2">
@@ -39960,7 +39960,7 @@ RULES:
                       {challengeSearch ? (
                         <button
                           onClick={() => setChallengeSearch('')}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 text-sm"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-accent text-sm"
                           title={tPractice('searchClear') + ' (Esc)'}
                           aria-label={tPractice('searchClear')}
                         >
@@ -40133,7 +40133,7 @@ RULES:
                         <div className="mt-3">
                           <button
                             onClick={() => setMoreFiltersOpen(!moreFiltersOpen)}
-                            className="text-xs font-medium text-gray-400 hover:text-gray-200 transition-colors flex items-center gap-1.5"
+                            className="text-xs font-medium text-gray-400 hover:text-accent transition-colors flex items-center gap-1.5"
                           >
                             <span>{moreFiltersOpen ? '▼' : '▶'}</span>
                             <span>{moreFiltersOpen ? tPractice('moreFiltersHide') : tPractice('moreFilters')}</span>
@@ -40260,7 +40260,7 @@ RULES:
                                 setCompanyFilter(null);
                                 setSectorFilter(null);
                               }}
-                              className="px-2 py-1 text-xs text-gray-400 hover:text-gray-200 underline transition-colors ml-1"
+                              className="px-2 py-1 text-xs text-gray-400 hover:text-accent underline transition-colors ml-1"
                             >
                               {tPractice('clearAll')}
                             </button>
@@ -40296,7 +40296,7 @@ RULES:
                               <span className="text-xs text-purple-100">{tPractice('recommendedFilterOn')}</span>
                               <button
                                 onClick={() => setChallengePathFilter('all')}
-                                className="text-xs font-bold text-purple-200 underline hover:text-purple-100 transition-colors"
+                                className="text-xs font-bold text-purple-200 underline hover:text-accent transition-colors"
                               >
                                 {/* i18n_t, not tPractice — the back-compat wrapper
                                     at line ~4949 takes only a key and silently
@@ -40588,14 +40588,14 @@ RULES:
                     <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
                       <button
                         onClick={() => { if (drillSkill) exitDrill(); setCurrentChallenge(null); }}
-                        className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 transition-all"
+                        className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-accent font-medium flex items-center gap-2 transition-all"
                       >
                         <ChevronLeft size={20} /> {drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
                       </button>
                       {!drillSkill && (
                         <button
                           onClick={goToLessonsFromChallenge}
-                          className="px-4 py-2 bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 rounded-lg text-purple-200 hover:text-purple-100 font-medium flex items-center gap-2 transition-all"
+                          className="px-4 py-2 bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 rounded-lg text-purple-200 hover:text-accent font-medium flex items-center gap-2 transition-all"
                         >
                           <BookOpen size={18} /> Lessons
                         </button>
@@ -40631,7 +40631,7 @@ RULES:
                         }}
                         className={`px-3 py-2 rounded-lg text-sm font-medium border transition-all flex items-center gap-1.5 ${
                           liveTutorMode === 'off'
-                            ? 'bg-gray-800 border-gray-700 text-gray-500 hover:text-gray-300'
+                            ? 'bg-gray-800 border-gray-700 text-gray-500 hover:text-accent'
                             : liveTutorMode === 'smart'
                               ? 'bg-purple-500/15 border-purple-500/40 text-purple-300 hover:bg-purple-500/25'
                               : 'bg-purple-500/25 border-purple-500/60 text-purple-200 hover:bg-purple-500/35'
@@ -40661,7 +40661,7 @@ RULES:
                               const prevChallenge = accessibleList[prevIdx];
                               if (prevChallenge) openChallenge(prevChallenge);
                             }}
-                            className="px-4 py-2 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/40 rounded-lg text-purple-300 hover:text-purple-200 font-medium flex items-center gap-2 transition-all"
+                            className="px-4 py-2 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/40 rounded-lg text-purple-300 hover:text-accent font-medium flex items-center gap-2 transition-all"
                           >
                             <ChevronLeft size={20} /> {i18n_t('practice', 'prevButton')}
                           </button>
@@ -40687,7 +40687,7 @@ RULES:
                               : accessibleList[0];
                             if (nextChallenge) openChallenge(nextChallenge);
                           }}
-                          className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 transition-all"
+                          className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-accent font-medium flex items-center gap-2 transition-all"
                         >
                           {drillSkill
                             ? (drillIndex + 1 >= drillQueue.length ? i18n_t('practice', 'finishDrill') : i18n_t('practice', 'drillNext', { n: drillIndex + 2, total: drillQueue.length }))
@@ -40796,7 +40796,7 @@ RULES:
                         company pages). */}
                     <details className="mt-3 text-xs text-gray-400" data-testid="dialect-notes"
                       onToggle={e => { if (e.currentTarget.open) trackActivationEvent('dialect_notes_opened', { challengeId: displayChallenge.id }); }}>
-                      <summary className="cursor-pointer text-gray-400 hover:text-gray-200">Interview on PostgreSQL, MySQL or Snowflake? What changes</summary>
+                      <summary className="cursor-pointer text-gray-400 hover:text-accent">Interview on PostgreSQL, MySQL or Snowflake? What changes</summary>
                       <p className="mt-2 text-gray-400">Joins, GROUP BY, CTEs and window functions are written the same way everywhere. These are the spellings that differ:</p>
                       <div className="mt-2 overflow-x-auto">
                         <table className="text-xs w-full">
@@ -40853,7 +40853,7 @@ RULES:
                       <div className="mt-3 p-3 bg-purple-900/20 rounded-lg border border-purple-500/20">
                         <button
                           onClick={() => setShowChallengeSkills(!showChallengeSkills)}
-                          className="w-full flex items-center justify-between text-xs text-purple-300 hover:text-purple-200 transition-all"
+                          className="w-full flex items-center justify-between text-xs text-purple-300 hover:text-accent transition-all"
                         >
                           <span> {showChallengeSkills ? i18n_t('practice', 'skillsPracticedShown') : i18n_t('practice', 'skillsPracticedShow', { n: currentChallenge.skills.length })}</span>
                           <span className="text-purple-400">{showChallengeSkills ? `▲ ${i18n_t('practice', 'hideShort')}` : `▼ ${i18n_t('practice', 'reveal')}`}</span>
@@ -40893,11 +40893,11 @@ RULES:
                         {/* Show Structure = pattern skeleton. Only rendered when
                              detectSkeletons resolves a pattern for this challenge. */}
                         {getPrimarySkeleton(currentChallenge) && (
-                          <button onClick={() => setShowChallengeStructure(!showChallengeStructure)} className="text-sm text-purple-400 hover:text-purple-300">
+                          <button onClick={() => setShowChallengeStructure(!showChallengeStructure)} className="text-sm text-purple-400 hover:text-accent">
                             {showChallengeStructure ? `🙈 ${i18n_t('practice', 'hideStructure')}` : `🧩 ${i18n_t('practice', 'showStructure')}`}
                           </button>
                         )}
-                        <button onClick={() => { if (!showChallengeHint) chLeftNote('hintOpened'); if (!showChallengeHint && currentChallenge) trackActivationEvent('challenge_hint_opened', { challengeId: currentChallenge.id, difficulty: currentChallenge.difficulty }); setShowChallengeHint(!showChallengeHint); }} className="text-sm text-yellow-400 hover:text-yellow-300">
+                        <button onClick={() => { if (!showChallengeHint) chLeftNote('hintOpened'); if (!showChallengeHint && currentChallenge) trackActivationEvent('challenge_hint_opened', { challengeId: currentChallenge.id, difficulty: currentChallenge.difficulty }); setShowChallengeHint(!showChallengeHint); }} className="text-sm text-yellow-400 hover:text-accent">
                           {showChallengeHint ? `🙈 ${i18n_t('practice', 'hideHint')}` : `💡 ${i18n_t('practice', 'showHint')}`}
                         </button>
                       </div>
@@ -40968,7 +40968,7 @@ RULES:
                                 updateChallengeQuery(brokenQueryFor(currentChallenge, lang));
                                 trackActivationEvent('debug_reset', { challengeId: currentChallenge.id });
                               }}
-                              className="text-xs font-medium text-purple-300 hover:text-purple-200 underline underline-offset-2"
+                              className="text-xs font-medium text-purple-300 hover:text-accent underline underline-offset-2"
                             >
                               {i18n_t('practice', 'debugReset')}
                             </button>
@@ -40984,7 +40984,7 @@ RULES:
                             {[['sqlite', 'SQLite'], ['postgres', 'PostgreSQL']].map(([k, label]) => (
                               <button key={k} type="button" role="radio" aria-checked={sqlEngine === k} data-engine={k}
                                 onClick={() => pickSqlEngine(k)}
-                                className={`px-3 py-1 ${sqlEngine === k ? 'bg-[#2A2E38] text-white' : 'text-gray-400 hover:text-white'}`}>{label}</button>
+                                className={`px-3 py-1 ${sqlEngine === k ? 'bg-[#2A2E38] text-white' : 'text-gray-400 hover:text-accent'}`}>{label}</button>
                             ))}
                           </div>
                           {sqlEngine === 'postgres' && pgMode && (
@@ -41130,7 +41130,7 @@ RULES:
                           {bug.trapHref && (
                             <>
                               {' '}
-                              <a href={bug.trapHref} target="_blank" rel="noopener" className="text-purple-300 underline underline-offset-2 hover:text-purple-200"
+                              <a href={bug.trapHref} target="_blank" rel="noopener" className="text-purple-300 underline underline-offset-2 hover:text-accent"
                                 onClick={() => trackActivationEvent('debug_trap_clicked', { challengeId: currentChallenge.id, trap: currentChallenge.trap })}>
                                 {i18n_t('practice', 'debugTrapLink')}
                               </a>
@@ -41281,7 +41281,7 @@ RULES:
                                   setShowAppTourBadge(false);
                                   try { localStorage.setItem('sqlquest_app_tour_v1', 'dismissed_' + Date.now()); } catch (_) {}
                                 }}
-                                className="flex-shrink-0 text-xs text-gray-500 hover:text-gray-300"
+                                className="flex-shrink-0 text-xs text-gray-500 hover:text-accent"
                                 aria-label="Dismiss tour offer"
                               >
                                 ✕
@@ -41416,7 +41416,7 @@ RULES:
                           <p className="text-sm" style={{ color: '#8A8E99' }}>{i18n_t('practice', 'stuckThanks')}</p>
                           <button
                             onClick={() => { setShowFeedback(true); trackActivationEvent('feedback_opened', { screen: 'stuck_ask' }); }}
-                            className="text-xs underline shrink-0"
+                            className="text-xs underline shrink-0 sq-hover-accent"
                             style={{ color: '#8A8E99' }}
                           >
                             {i18n_t('practice', 'stuckAddSentence')}
@@ -41720,7 +41720,7 @@ RULES:
                             ) : aiDailyUsage.remaining > 0 ? (
                               <button
                                 onClick={() => { setProModalReason({ type: 'rate_limit', topic: null, solvedCount: solvedChallenges.size }); setShowProModal(true); }}
-                                className="text-xs whitespace-nowrap" style={{ color: '#FFB020' }}
+                                className="text-xs whitespace-nowrap sq-hover-accent" style={{ color: '#FFB020' }}
                                 title="Pro raises the daily AI tutor limit"
                               >
                                 {aiDailyUsage.remaining} left · <span className="underline">go Pro</span>
@@ -41728,13 +41728,13 @@ RULES:
                             ) : (
                               <button
                                 onClick={() => { setProModalReason({ type: 'rate_limit', topic: null, solvedCount: solvedChallenges.size }); setShowProModal(true); }}
-                                className="text-xs whitespace-nowrap underline" style={{ color: '#FF6B6B' }}
+                                className="text-xs whitespace-nowrap underline sq-hover-accent" style={{ color: '#FF6B6B' }}
                               >
                                 Daily limit — go Pro
                               </button>
                             )
                           )}
-                          <button onClick={() => setShowInlineAiHelp(false)} className="text-xs text-gray-500 hover:text-gray-300">Close</button>
+                          <button onClick={() => setShowInlineAiHelp(false)} className="text-xs text-gray-500 hover:text-accent">Close</button>
                         </div>
                       </div>
 
@@ -41884,7 +41884,7 @@ RULES:
                         {tutorNudge.source === 'ai' && (
                           <button
                             onClick={() => { openInlineAiHelp(currentChallenge, challengeQuery); }}
-                            className="mt-2 text-xs text-purple-300 hover:text-purple-200 underline"
+                            className="mt-2 text-xs text-purple-300 hover:text-accent underline"
                           >
                             Talk to AI tutor →
                           </button>
@@ -41899,7 +41899,7 @@ RULES:
                           });
                           setTutorNudge(null);
                         }}
-                        className="text-gray-500 hover:text-gray-300 text-sm flex-shrink-0"
+                        className="text-gray-500 hover:text-accent text-sm flex-shrink-0"
                         title="Dismiss"
                         aria-label="Dismiss tutor nudge"
                       >
@@ -41928,7 +41928,7 @@ RULES:
                           >
                             Get a hint from AI
                           </button>
-                          <button onClick={() => setShowAiNudge(false)} className="px-3 py-1.5 text-xs text-gray-500 hover:text-gray-300">I'll figure it out</button>
+                          <button onClick={() => setShowAiNudge(false)} className="px-3 py-1.5 text-xs text-gray-500 hover:text-accent">I'll figure it out</button>
                         </div>
                       </div>
                     </div>
@@ -42422,7 +42422,7 @@ RULES:
                 {interviewHistory.filter(h => h.mistakes && h.mistakes.length > 0).length > 3 && (
                   <button
                     onClick={() => setShowInterviewReview('history')}
-                    className="text-sm text-purple-400 hover:text-purple-300 mt-2"
+                    className="text-sm text-purple-400 hover:text-accent mt-2"
                   >
                     {i18n_t('interview', 'viewAllPast')}
                   </button>
@@ -43049,7 +43049,7 @@ RULES:
                         <strong className="text-red-300">{skill}</strong> is at {level}%. 
                         <button
                           onClick={() => setActiveTab('guide')}
-                          className="ml-1 text-purple-400 hover:text-purple-300 underline"
+                          className="ml-1 text-purple-400 hover:text-accent underline"
                         >
                           {i18n_t('practice', 'drillInCoach')}
                         </button>

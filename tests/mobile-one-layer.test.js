@@ -215,13 +215,13 @@ describe('app.jsx — the gates, the targets, desktop and the flag', () => {
     expect(share.match(/\$\{bigTargets \? ' min-h-\[44px\]' : ''\}/g)).toHaveLength(4);
     // The asks and the streak card, inline in the component body.
     expect(app).toContain("className={`w-full text-left p-3 transition-colors${oneLayerOn ? ' min-h-[44px]' : ''}`}");
-    expect(app).toContain("className={`w-full text-center text-xs mt-3 underline${oneLayerOn ? ' min-h-[44px]' : ''}`}");
-    expect(app).toContain("className={`w-full mt-3 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm transition-all${oneLayerOn ? ' min-h-[44px]' : ''}`}");
-    expect(app).toContain("className={`text-sm leading-none px-1${oneLayerOn ? ' min-w-[44px] min-h-[44px] flex items-center justify-center' : ''}`}");
+    expect(app).toContain("className={`w-full text-center text-xs mt-3 underline${oneLayerOn ? ' min-h-[44px]' : ''} sq-hover-accent`}");
+    expect(app).toContain("className={`w-full mt-3 py-2 text-gray-400 hover:text-accent text-sm transition-all${oneLayerOn ? ' min-h-[44px]' : ''}`}");
+    expect(app).toContain("className={`text-sm leading-none px-1${oneLayerOn ? ' min-w-[44px] min-h-[44px] flex items-center justify-center' : ''} sq-hover-accent`}");
   });
   it('control keeps today’s class strings byte for byte', () => {
     const radar = fnBody('RadarPopToast');
-    expect(radar).toContain(": 'absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-gray-500 hover:text-gray-200 text-base rounded-full hover:bg-white/5'}");
+    expect(radar).toContain(": 'absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-gray-500 hover:text-accent text-base rounded-full hover:bg-white/5'}");
     expect(fnBody('AchievementPopup')).toContain(": 'fixed top-3 right-3 bg-yellow-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg animate-bounce z-50 flex items-center gap-2 text-sm'}");
   });
 });
