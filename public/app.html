@@ -44,7 +44,7 @@
   <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.wasm" as="fetch" crossorigin>
   
   <!-- Pre-built Tailwind CSS (no runtime compiler!) -->
-  <link rel="stylesheet" href="/styles.css?v=7d96e4f0">
+  <link rel="stylesheet" href="/styles.css?v=8b8ed567">
   
   <style>
     .loading-container {
@@ -133,7 +133,7 @@
     (function() {
       updateStatus('Setting up icons...');
       window.LucideIcons = {};
-      var names = ['ChevronRight','ChevronLeft','Play','CheckCircle','BookOpen','Database','Code','Trophy','Star','Zap','Target','Award','Heart','Flame','Lock','Gift','Upload','Ship','Film','Flower2','ShoppingCart','Users','Table','BarChart3','User','LogOut','Save','History','Crown','Medal','Calendar','Clock','Sun','Bell','Mail','MessageCircle','Link','Copy','Settings','Briefcase','Brain','TrendingUp','Shield','AlertCircle','X','Plus','Minus','Eye','EyeOff','Search','Filter','ArrowUp','ArrowDown','RefreshCw','ExternalLink','Download','Trash','Edit','Check','Info','HelpCircle'];
+      var names = ['ChevronRight','ChevronLeft','Play','CheckCircle','BookOpen','Database','Code','Trophy','Star','Zap','Target','Award','Heart','Flame','Lock','Gift','Upload','Ship','Film','Flower2','ShoppingCart','Users','Table','BarChart3','User','LogOut','Save','History','Crown','Medal','Calendar','Clock','Sun','Bell','Mail','MessageCircle','Link','Copy','Settings','Briefcase','Brain','TrendingUp','Shield','AlertCircle','X','Plus','Minus','Eye','EyeOff','Search','Filter','ArrowUp','ArrowDown','RefreshCw','ExternalLink','Download','Trash','Edit','Check','Info','HelpCircle','Bot','ChartColumn','CircleCheck','CircleX','ClipboardList','Compass','Dumbbell','FileText','Flag','GraduationCap','Hourglass','Lightbulb','PartyPopper','Pause','Pencil','Rocket','Sparkles','Swords','Ticket','Timer','TriangleAlert','Key'];
       names.forEach(function(name) {
         var kebab = name.replace(/([a-z])([A-Z])/g,'$1-$2').toLowerCase();
         window.LucideIcons[name] = function(props) {
@@ -141,9 +141,13 @@
           var className = (props && props.className) || '';
           var ref = React.useRef(null);
           React.useEffect(function() {
-            if(ref.current && window.lucide && window.lucide.icons && window.lucide.icons[kebab]) {
+            // lucide 1.x keys its icons by PascalCase name (Flame), not kebab
+            // (flame): looking up the kebab key alone drew an empty span for
+            // every icon in the app until 2026-12-16.
+            var def = window.lucide && window.lucide.icons && (window.lucide.icons[name] || window.lucide.icons[kebab]);
+            if(ref.current && def) {
               ref.current.innerHTML = '';
-              var icon = window.lucide.createElement(window.lucide.icons[kebab]);
+              var icon = window.lucide.createElement(def);
               icon.setAttribute('width', size);
               icon.setAttribute('height', size);
               if(className) icon.setAttribute('class', className);
@@ -162,7 +166,7 @@
   
   <!-- Pre-compiled app (NO Babel needed!) -->
   <script>updateStatus('Starting app...');</script>
-  <script src="/app.js?v=6bf7baa7"></script>
+  <script src="/app.js?v=9992e94c"></script>
   
   <script>
     (function() {

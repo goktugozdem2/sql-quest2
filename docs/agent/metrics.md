@@ -7759,3 +7759,51 @@ GROUP BY ROLLUP (surface);
 
 Requests are read from `feedback` (`topic = 'tutoring'`) as verbatims, not
 aggregated: n will be small.
+
+## `practice_company_filter`
+
+The Practice tab's company dropdown (defined 2026-12-17, in the PR that adds
+it; design review B1, ledger "the company filter comes first"). A count of
+**people**, by `company`:
+
+1. **picked**: a `practice_company_filter` row with a non-null `company`
+   (`from = 'practice_filter'`; a pick back to "All companies" writes
+   `company = null` and is not counted);
+2. **opened**: of them, a `challenge_opened` whose `challengeId` is tagged
+   with that company (`src/data/challenge-companies.js`) within 30 minutes of
+   the pick;
+3. **solved**: a correct solve of such a challenge within the same day.
+
+There is no baseline row: the twelve buttons this replaced wrote no event.
+The first 14 days after merge are the baseline for themselves; the read
+compares days 15–28 against them, and Capital One + Revolut picks against
+the rest (the two sets the old buttons did not list).
+
+A person is `((metadata #>> '{}')::jsonb)->>'aid'`; rows with no aid are
+dropped. Shared filters and the fleet's bot filters apply; internal accounts
+out. A `?company=` arrival sets the same filter without this event, so this
+metric is the in-app choice only — never sum it with company-page arrivals.
+
+```sql
+-- :d = the merge date
+WITH pick AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid'     AS aid,
+         ((metadata #>> '{}')::jsonb)->>'company' AS company,
+         created_at
+  FROM pro_events
+  WHERE event = 'practice_company_filter'
+    AND created_at >= :d AND created_at < :d + interval '28 days'
+    AND ((metadata #>> '{}')::jsonb)->>'company' IS NOT NULL
+    AND <shared filters>
+    AND coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+)
+SELECT company,
+       count(DISTINCT aid)                                     AS picked,
+       count(DISTINCT aid) FILTER (WHERE created_at < :d + interval '14 days') AS picked_days_1_14,
+       count(DISTINCT aid) FILTER (WHERE created_at >= :d + interval '14 days') AS picked_days_15_28
+FROM pick WHERE aid IS NOT NULL
+GROUP BY ROLLUP (company)
+ORDER BY picked DESC;
+-- opened / solved: join pick to challenge_opened and the solve rows on aid,
+-- 30 minutes / same day, keeping challengeIds tagged with pick.company.
+```

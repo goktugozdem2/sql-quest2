@@ -123,7 +123,17 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
 1. ~~**A1b — turuncu ve amber elle.**~~ Yapıldı (2026-12-16): seri, skor ve
    uyarılar sarı; yanlış cevap ve eşleşmeyen sonuç kırmızı; filtre, seçim,
    başlık, buton mor. Ölçek olarak kalanlar: şifre gücü, zorluk merdiveni.
-2. **A2 — emoji → çizgi ikon.** ~500 emoji (app.jsx); önce tek ikon seti.
+2. ~~**A2 — emoji → çizgi ikon.**~~ Yapıldı (2026-12-16): ikon yükleyicisi
+   düzeltildi (Lucide 1.x ikonları büyük harfle tutuyor; uygulamadaki bütün
+   ikonlar boş çiziliyordu), JSX ve i18n metinlerinde emoji kalmadı.
+   İlk merge (#736) geri alındı (#738): smoke testi kilitli satırı "🔒 Pro"
+   yazısından buluyordu. Testler artık `data-testid` / `data-nav-tab` ile
+   buluyor; kilit rozeti çizgi ikonlu ve zorluk yazısının üstüne binmiyor.
+   **Kural:** arayüz metnini değiştiren her adımda PR'dan önce
+   `npm run smoke` yerelde çalışır.
+   **A2b — kalanlar:** veri dosyalarındaki emoji'ler (seviye rozetleri 🥉,
+   kategori ikonları 🧱 🔢, arketipler 🧭, başarılar) ve tek başına emoji
+   döndüren ~131 ifade. ~500 emoji (app.jsx); önce tek ikon seti.
 3. **A3 — sarı hover uygulamada.** Link ve metin butonları (ana sayfada var).
 4. **B1 — şirket filtresi öne**, sektör görünür, şirket seçimi açılır liste.
 5. **B2 — onboarding iki sayfaya**, seçimi geri alma, kilitli adımlar
