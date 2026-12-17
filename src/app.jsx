@@ -651,7 +651,8 @@ const OnboardingTour = ({ steps, onComplete, onSkip }) => {
       top: '50%',
       left: '50%',
       transform: 'translate(-50%, -50%)',
-      width: 340,
+      width: 400,
+      maxWidth: 'calc(100vw - 32px)',
       zIndex: 9999,
     };
   } else {
@@ -671,14 +672,17 @@ const OnboardingTour = ({ steps, onComplete, onSkip }) => {
         zIndex: 9999,
       };
     } else {
-      const tooltipWidth = 340;
+      // B2 (2026-12-16): 340 px read as cramped, and a box pinned to the
+      // target's left edge looked shifted right. 400 px, centred on the target,
+      // kept inside the viewport.
+      const tooltipWidth = Math.min(400, window.innerWidth - 32);
       const viewportH = window.innerHeight;
       const spaceBelow = viewportH - (rect.top + rect.height);
       const placeAbove = spaceBelow < 200;
       tooltipStyle = {
         position: 'fixed',
         top: placeAbove ? Math.max(16, rect.top - 200) : rect.top + rect.height + 16,
-        left: Math.max(16, Math.min(rect.left, window.innerWidth - tooltipWidth - 16)),
+        left: Math.max(16, Math.min(rect.left + rect.width / 2 - tooltipWidth / 2, window.innerWidth - tooltipWidth - 16)),
         width: tooltipWidth,
         zIndex: 9999,
       };
@@ -6983,6 +6987,11 @@ function SQLQuest() {
     }
   });
   const [firstRunQuizAnswers, setFirstRunQuizAnswers] = useState({});
+  // The placement quiz is two pages (design review 2026-12-16, B2: "one page
+  // is tiring, split it in two"): 'questions', then 'result'. Finishing the
+  // quiz turns the page; "Change my answers" turns it back with the answers
+  // kept, so a mis-tap is never final.
+  const [firstRunQuizView, setFirstRunQuizView] = useState('questions');
   const firstRunQuizAnswersRef = useRef(firstRunQuizAnswers);
   firstRunQuizAnswersRef.current = firstRunQuizAnswers;
   const [showFirstRunManualLevels, setShowFirstRunManualLevels] = useState(false);
@@ -16593,7 +16602,9 @@ CRITICAL RULES:
     return (
       <div>
         <p className="text-sm font-semibold leading-relaxed text-[#F2F0EA]">{exercise.prompt}</p>
-        <div className="mt-4 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+        {/* One column (design review 2026-12-16, B2): the blocks on top, the
+            answer area under them, so the eye moves down, not across. */}
+        <div className="mt-4 grid gap-4" data-testid="foundation-order-exercise">
           <div className="rounded-lg border border-gray-700 bg-gray-950/60 p-3">
             <p className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">Blocks</p>
             <div className="flex flex-wrap gap-2">
@@ -16605,7 +16616,7 @@ CRITICAL RULES:
                   aria-label={`Add SQL block ${block.label}`}
                   onDragStart={(event) => event.dataTransfer.setData('text/plain', block.id)}
                   onClick={() => addFoundationOrderBlock(lesson.id, exercise, block.id)}
-                  className="rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2 font-mono text-xs font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/20"
+                  className="rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2 font-mono text-sm font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/20"
                 >
                   {block.label}
                 </button>
@@ -16626,7 +16637,7 @@ CRITICAL RULES:
             <p className="mb-2 text-xs font-bold uppercase tracking-wider text-green-300">Answer area</p>
             {answerIds.length === 0 ? (
               <div className="flex h-16 items-center justify-center rounded-lg border border-gray-700 bg-black/20 text-center text-xs text-gray-400">
-                Drop blocks here, or tap blocks on the left.
+                Drop blocks here, or tap a block above.
               </div>
             ) : (
               <div className="space-y-2">
@@ -24695,6 +24706,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     if (result.round2Active && !before.round2Active) {
       trackActivationEvent('placement_round2_started', { score1: result.score });
     }
+    if (result.complete && !before.complete) setFirstRunQuizView('result');
     if (result.complete && (!before.complete || before.levelId !== result.levelId)) {
       // Scores and the tier, never the answers (src/utils/placement.js).
       trackActivationEvent('placement_completed', placementEventPayload(result, 'quiz'));
@@ -24720,6 +24732,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   const resetFirstRunQuiz = () => {
     firstRunQuizAnswersRef.current = {};
     setFirstRunQuizAnswers({});
+    setFirstRunQuizView('questions');
     setFirstRunLevel('');
     setFirstRunTrack('');
     setShowFirstRunManualLevels(false);
@@ -24728,6 +24741,70 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
       localStorage.removeItem(FIRST_RUN_TRACK_KEY);
     } catch (_) { /* ignore */ }
   };
+
+  // "Today's path" (the quiz's second page, and the side column of the lesson
+  // and intake screens): the recommended track, the four steps, why it matters.
+  const renderFirstRunPathCard = () => (
+              <div className="min-w-0 rounded-xl border border-gray-700 bg-black/30 p-4">
+                <p className="mb-3 text-sm font-bold text-purple-300">Today's path</p>
+                {(() => {
+                  const quizResult = getFirstRunQuizResult();
+                  const track = quizResult.complete ? quizResult.track : getFirstRunTrack('zero', firstRunLevel || 'brand-new');
+                  return (
+                    <div className="mb-4 border-b border-gray-700 pb-4">
+                      <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                        {quizResult.complete ? 'Recommended path' : 'What happens next'}
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-[#F2F0EA]">{track.trackTitle}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-gray-300">{track.trackSubtitle}</p>
+                      <p className="mt-2 text-xs text-gray-400">
+                        First steps: {track.nextSteps.join(' -> ')}
+                      </p>
+                    </div>
+                  );
+                })()}
+                <ol className="space-y-3">
+                  {(() => {
+                    const quizResult = getFirstRunQuizResult();
+                    // Step 1 names the quiz, so only the quiz completes it.
+                    // firstRunLevel is per-browser localStorage and ticked it
+                    // beside a 0/4 quiz (test5, 2026-12-14).
+                    const doneAt = index => (index === 0 && quizResult.complete) || (index === 1 && showZeroSqlLesson);
+                    const current = FIRST_RUN_CHECKLIST.findIndex((_, i) => !doneAt(i));
+                    // B2: a step that is not open yet is plainly locked: muted, a
+                    // lock, no border or fill that reads as a selectable row.
+                    return FIRST_RUN_CHECKLIST.map((item, index) => {
+                      const done = doneAt(index);
+                      const isCurrent = index === current;
+                      return (
+                        <li key={item} data-step-state={done ? 'done' : isCurrent ? 'current' : 'locked'} className="flex cursor-default items-center gap-3">
+                          <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                            done
+                              ? 'border border-green-400 bg-green-500/20 text-green-200'
+                              : isCurrent
+                              ? 'border border-purple-400 bg-purple-500/20 text-purple-200'
+                              : 'text-gray-600'
+                          }`}>
+                            {done ? <Icon name="Check" /> : isCurrent ? index + 1 : <Icon name="Lock" />}
+                          </span>
+                          <span className={`text-sm ${done || isCurrent ? 'text-gray-200' : 'text-gray-500'}`}>{item}</span>
+                        </li>
+                      );
+                    });
+                  })()}
+                </ol>
+                <div className="mt-5 rounded-lg border border-purple-500/20 bg-purple-500/10 p-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Why this matters</p>
+                  <p className="mt-1 text-xs leading-relaxed text-gray-300">
+                    {getUserIntent() === 'interview'
+                      ? 'Interviewers watch the first query: choose the columns the question names, the right table, and a small result you can explain. That habit is what they score.'
+                      : getUserIntent() === 'job_ready'
+                        ? 'On the job, the first query is never the analysis. It is the check: the right columns, the right table, a small result you can trust before you build on it.'
+                        : 'Start with one pattern: choose columns, choose a table, keep the result small.'}
+                  </p>
+                </div>
+              </div>
+  );
 
   const completeFirstRun = (goalId = firstRunGoal, levelId = firstRunLevel) => {
     const normalizedGoal = goalId || firstRunGoal || 'zero';
@@ -36195,9 +36272,12 @@ RULES:
           </div>
         )}
 
-        {showFirstRunStart && (
+        {showFirstRunStart && (() => {
+          // The quiz pages are one column (B2); the lesson and intake screens keep theirs.
+          const quizPage = !showZeroSqlLesson && !showIntake && !showGoalMeasureOnStart ? firstRunQuizView : null;
+          return (
           <div className="mb-5 rounded-xl border border-purple-500/30 bg-purple-500/10 p-4 sm:p-5 md:p-6">
-            <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+            <div className={quizPage ? 'mx-auto max-w-3xl' : 'grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center'} data-testid="first-run-start" data-quiz-page={quizPage || undefined}>
               <div className="min-w-0">
                 <p className="mb-2 text-xs font-bold uppercase tracking-wider text-purple-300">Start here</p>
                 {showZeroSqlLesson ? (
@@ -36261,7 +36341,8 @@ RULES:
                               <button
                                 key={option.id}
                                 onClick={() => answerFirstRunQuizQuestion(question.id, option.id)}
-                                className={`min-h-[44px] rounded-lg border px-3 py-2.5 text-left text-xs font-semibold leading-snug transition-all whitespace-normal break-words ${
+                                aria-pressed={selected}
+                                className={`min-h-[44px] rounded-lg border px-3 py-2.5 text-left text-sm font-semibold leading-snug transition-all whitespace-normal break-words ${
                                   selected
                                     ? 'border-purple-400 bg-purple-500/20 text-purple-100'
                                     : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-500/60 hover:bg-gray-800'
@@ -36274,6 +36355,43 @@ RULES:
                         </div>
                       </div>
                     );
+                    if (quizPage === 'result' && quizResult.complete) {
+                      return (
+                        <div data-testid="placement-result-page">
+                          <h2 className="mb-2 text-2xl font-bold text-[#F2F0EA] md:text-3xl">Your SQL starting point</h2>
+                          <div className="mt-4 rounded-xl border border-green-500/30 bg-green-500/10 p-4">
+                            <p className="text-xs font-bold uppercase tracking-wider text-green-300">Recommended start</p>
+                            <p className="mt-2 text-lg font-bold text-[#F2F0EA]">{quizResult.tier ? `${quizResult.tier} · ` : ''}{quizResult.level.title}</p>
+                            <p className="mt-1 text-sm leading-relaxed text-gray-300">{quizResult.track.trackSubtitle}</p>
+                            <div className="mt-4 flex flex-wrap items-center gap-2">
+                              <button
+                                onClick={() => startFirstRunPath('zero', quizResult.levelId)}
+                                className="rounded-lg bg-green-600 px-5 py-2.5 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500"
+                              >
+                                Start here
+                              </button>
+                              <button
+                                data-testid="placement-change-answers"
+                                onClick={() => {
+                                  trackActivationEvent('placement_answers_reopened', { score: quizResult.score, levelId: quizResult.levelId });
+                                  setFirstRunQuizView('questions');
+                                }}
+                                className="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2.5 text-sm font-semibold text-gray-200 transition-all hover:border-gray-400 hover:bg-gray-700"
+                              >
+                                Change my answers
+                              </button>
+                              <button
+                                onClick={resetFirstRunQuiz}
+                                className="px-2 py-2.5 text-sm text-gray-400 underline underline-offset-2 transition-colors hover:text-[#FFE34D]"
+                              >
+                                Retake
+                              </button>
+                            </div>
+                          </div>
+                          <div className="mt-4">{renderFirstRunPathCard()}</div>
+                        </div>
+                      );
+                    }
                     return (
                       <>
                         <h2 className="mb-2 text-2xl font-bold text-[#F2F0EA] md:text-3xl">Find your SQL starting point</h2>
@@ -36303,28 +36421,20 @@ RULES:
                         </div>
 
                         {quizResult.complete ? (
-                          <div className="mt-4 rounded-xl border border-green-500/30 bg-green-500/10 p-4">
-                            <p className="text-xs font-bold uppercase tracking-wider text-green-300">Recommended start</p>
-                            <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                              <div>
-                                <p className="text-base font-bold text-[#F2F0EA]">{quizResult.level.icon} {quizResult.tier ? `${quizResult.tier} · ` : ''}{quizResult.level.title}</p>
-                                <p className="mt-1 text-xs leading-relaxed text-gray-300">{quizResult.track.trackSubtitle}</p>
-                              </div>
-                              <div className="flex shrink-0 gap-2">
-                                <button
-                                  onClick={() => startFirstRunPath('zero', quizResult.levelId)}
-                                  className="rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500 "
-                                >
-                                  Start here
-                                </button>
-                                <button
-                                  onClick={resetFirstRunQuiz}
-                                  className="rounded-lg border border-gray-600 bg-gray-800 px-3 py-2 text-sm font-semibold text-gray-200 transition-all hover:border-gray-400 hover:bg-gray-700"
-                                >
-                                  Retake
-                                </button>
-                              </div>
-                            </div>
+                          <div className="mt-4 flex flex-wrap items-center gap-2">
+                            <button
+                              data-testid="placement-see-result"
+                              onClick={() => setFirstRunQuizView('result')}
+                              className="rounded-lg bg-green-600 px-5 py-2.5 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500"
+                            >
+                              See my starting point →
+                            </button>
+                            <button
+                              onClick={resetFirstRunQuiz}
+                              className="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2.5 text-sm font-semibold text-gray-200 transition-all hover:border-gray-400 hover:bg-gray-700"
+                            >
+                              Retake
+                            </button>
                           </div>
                         ) : (
                           <p className="mt-3 text-xs leading-relaxed text-gray-400">
@@ -36381,61 +36491,11 @@ RULES:
                   })()
                 )}
               </div>
-              <div className="min-w-0 rounded-xl border border-gray-700 bg-black/30 p-4">
-                <p className="mb-3 text-sm font-bold text-purple-300">Today's path</p>
-                {(() => {
-                  const quizResult = getFirstRunQuizResult();
-                  const track = quizResult.complete ? quizResult.track : getFirstRunTrack('zero', firstRunLevel || 'brand-new');
-                  return (
-                    <div className="mb-4 border-b border-gray-700 pb-4">
-                      <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                        {quizResult.complete ? 'Recommended path' : 'What happens next'}
-                      </p>
-                      <p className="mt-1 text-sm font-bold text-[#F2F0EA]">{track.trackTitle}</p>
-                      <p className="mt-1 text-xs leading-relaxed text-gray-300">{track.trackSubtitle}</p>
-                      <p className="mt-2 text-xs text-gray-400">
-                        First steps: {track.nextSteps.join(' -> ')}
-                      </p>
-                    </div>
-                  );
-                })()}
-                <div className="space-y-3">
-                  {FIRST_RUN_CHECKLIST.map((item, index) => {
-                    const quizResult = getFirstRunQuizResult();
-                    // Step 1 names the quiz, so only the quiz completes it.
-                    // firstRunLevel is per-browser localStorage and ticked it
-                    // beside a 0/4 quiz (test5, 2026-12-14).
-                    const done = (index === 0 && quizResult.complete) || (index === 1 && showZeroSqlLesson);
-                    return (
-                      <div key={item} className="flex items-center gap-3">
-                        <div className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold ${
-                          done
-                            ? 'border-green-400 bg-green-500/20 text-green-200'
-                            : index === 0
-                            ? 'border-purple-400 bg-purple-500/20 text-purple-200'
-                            : 'border-gray-600 bg-gray-800 text-gray-400'
-                        }`}>
-                          {done ? '✓' : index + 1}
-                        </div>
-                        <span className="text-sm text-gray-200">{item}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="mt-5 rounded-lg border border-purple-500/20 bg-purple-500/10 p-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Why this matters</p>
-                  <p className="mt-1 text-xs leading-relaxed text-gray-300">
-                    {getUserIntent() === 'interview'
-                      ? 'Interviewers watch the first query: choose the columns the question names, the right table, and a small result you can explain. That habit is what they score.'
-                      : getUserIntent() === 'job_ready'
-                        ? 'On the job, the first query is never the analysis. It is the check: the right columns, the right table, a small result you can trust before you build on it.'
-                        : 'Start with one pattern: choose columns, choose a table, keep the result small.'}
-                  </p>
-                </div>
-              </div>
+              {!quizPage && renderFirstRunPathCard()}
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {showLegacyActivityShortcuts && !showSimpleLearningShell && (
         <div className="flex gap-1.5 mb-3 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>

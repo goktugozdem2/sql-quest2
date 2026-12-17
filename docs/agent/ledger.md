@@ -9323,3 +9323,37 @@ that needs its own path — the current rule is written down in the handler.
   Breaks caught: labelling 304 "free to try" failed "says free exactly for
   the set's free three" by name; dropping the door from 303's link failed
   "links each challenge inside the Revolut company view" by name.
+### the placement quiz on two pages, answers that can be taken back (design review B2, laptop 2026-12-17)
+
+- **Change** The first-run placement quiz is two one-column pages instead of
+  one page with a side column: the four questions, then "Your SQL starting
+  point" (the recommendation, Start here, and Today's path under it).
+  Finishing the quiz turns the page; "Change my answers" turns it back with
+  the answers kept (`placement_answers_reopened`), and a finished quiz there
+  offers "See my starting point" again. Options are 14 px and carry
+  `aria-pressed`. Steps that are not open yet are muted with a lock, never a
+  bordered badge that reads as selectable. The lessons' drag-and-drop
+  exercise is one column (blocks on top, answer area below). The tour box is
+  400 px and centred on its target. Founder's go in chat ("evet onboarding
+  ile devam et"); the designer: "one page is tiring, split it in two"; "once
+  chosen there is no way back".
+- **Metric** quiz completers (`placement_completed`, `source='quiz'`, people
+  by aid) who reach `first_challenge_started` within 1 day; guardrail
+  `first_solve_10m`; side read `placement_answers_reopened` people.
+- **Baseline** the 28 days to 2026-12-17, read by the laptop with the query
+  in `placement_mix` plus the 1-day join (the number is not written in this
+  public repo; it is in the run notes).
+- **Target** completer → first challenge within 1 day not below baseline at
+  28 days; `first_solve_10m` not below its last weekly read.
+- **Falsification, written now:** completer → first challenge falls by a
+  fifth on ≥ 40 completers → the extra page costs the next step; put the
+  recommendation back on the questions page and keep the back button.
+  Fewer than 40 completers → noise, say so.
+- **Confound, stated:** the company filter (#745, Practice tab only) and the
+  year-end weeks; the first-screen A/B arms meet the same people, split by
+  arm.
+- **Read** 2027-01-14 (28 days).
+- **Guard** `tests/onboarding-two-pages.test.js` (12) and the updated
+  checklist test in `tests/placement.test.js`. Breaks caught: main's app.jsx
+  failed all 12 by name; "Change my answers" calling `resetFirstRunQuiz()`
+  failed "turns the page back and keeps the answers".

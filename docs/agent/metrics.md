@@ -3629,6 +3629,7 @@ completion.
 |---|---|
 | `placement_completed` | the quiz produced a recommendation (`source='quiz'`) or a level was picked from "I already know my level" (`source='manual'`); carries `levelId`, `tier`, `score1`, `score2` (null without a second round), `round2` |
 | `placement_round2_started` | a 4/4 on round 1 opened the four harder questions; carries `score1` |
+| `placement_answers_reopened` | from 2026-12-17 (B2, the quiz on two pages): "Change my answers" on the result page took the person back to the questions with their answers kept; carries `score`, `levelId`. A later `placement_completed` with a different `levelId` is a changed answer that moved the level |
 
 ```sql
 WITH last AS (
