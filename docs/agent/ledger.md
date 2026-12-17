@@ -9357,3 +9357,35 @@ that needs its own path — the current rule is written down in the handler.
   checklist test in `tests/placement.test.js`. Breaks caught: main's app.jsx
   failed all 12 by name; "Change my answers" calling `resetFirstRunQuiz()`
   failed "turns the page back and keeps the answers".
+
+### the Skillmap in two blocks, the result box red only when wrong (design review B3, laptop 2026-12-17)
+
+- **Change** The Coach's Skillmap panel (what Learning Path shows) is two
+  blocks: the radar grown to its column (up to 360 px, was a fixed 240) and,
+  beside it, what the map is, the four colours, the weakest three as bars and
+  a "Next: improve {skill}" button into the Quick Drill
+  (`skillmap_next_clicked`); before any solve, "Your Skillmap Starts Here"
+  and a button to the Challenges list (`skillmap_start_clicked`). Lesson 1's
+  title is Title Case with the dataset in the accent ("Read an **HR** Table
+  Before Writing SQL"); its concept notes are a closed accordion. The
+  challenge's "Your Output" box is neutral after a Run and a correct Submit
+  and red after a wrong Submit or a failed query; the results table and the
+  run flash are no longer green (green is success only). Founder's go in chat
+  ("evet Skillmap ve soru ekranıyla devam et").
+- **Metric** `skillmap_two_blocks` (metrics.md): Coach viewers
+  (`coach_tab_viewed`, people by aid) who open a challenge within 1 day;
+  guardrail `first_solve_10m`; side reads the two button events.
+- **Baseline** the 28 days to 2026-12-17, read by the laptop with the query in
+  `skillmap_two_blocks` (no shared filters applied; the number is not written
+  in this public repo).
+- **Target** viewer → challenge within 1 day not below baseline at 28 days;
+  `skillmap_next_clicked` reached by ≥ 5% of viewers who have a radar.
+- **Falsification, written now:** viewer → challenge falls by a tenth on
+  ≥ 300 viewers → the bigger panel pushes the next step below the fold; put
+  the radar back to 240 and keep the explanation. `skillmap_next_clicked`
+  under 1% of radar viewers → the button is not read as the next step.
+- **Confound, stated:** #748 (placement on two pages) shipped the same day and
+  meets the same new people; the year-end weeks.
+- **Read** 2027-01-14 (28 days).
+- **Guard** `tests/skillmap-lesson-b3.test.js` (13); `tests/coach-page.test.js`
+  pins the new radar size.

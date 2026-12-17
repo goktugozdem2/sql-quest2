@@ -7808,3 +7808,25 @@ ORDER BY picked DESC;
 -- opened / solved: join pick to challenge_opened and the solve rows on aid,
 -- 30 minutes / same day, keeping challengeIds tagged with pick.company.
 ```
+
+## `skillmap_two_blocks`
+
+Coach viewers who go on to a challenge, and whether the Skillmap's own button
+is the door (design review B3, 2026-12-17).
+
+- Denominator: people (aid in metadata) with `coach_tab_viewed` in the window,
+  at their first view.
+- Numerator: of those, people with `challenge_opened` within 1 day of it.
+- Side reads: people with `skillmap_next_clicked` {skill, surface} and
+  `skillmap_start_clicked` {surface}, `surface='coach_skillmap'`.
+
+```sql
+WITH e AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid' AS aid, event, created_at FROM pro_events
+  WHERE created_at >= :since AND event IN ('coach_tab_viewed','challenge_opened','skillmap_next_clicked','skillmap_start_clicked') AND <shared filters>
+), v AS (SELECT aid, min(created_at) t FROM e WHERE event='coach_tab_viewed' AND aid IS NOT NULL GROUP BY aid)
+SELECT (SELECT count(*) FROM v) AS viewers,
+       (SELECT count(DISTINCT v.aid) FROM v JOIN e ON e.aid=v.aid AND e.event='challenge_opened' AND e.created_at BETWEEN v.t AND v.t + interval '1 day') AS opened_1d,
+       (SELECT count(DISTINCT aid) FROM e WHERE event='skillmap_next_clicked') AS next_clickers,
+       (SELECT count(DISTINCT aid) FROM e WHERE event='skillmap_start_clicked') AS start_clickers;
+```

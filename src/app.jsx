@@ -5946,7 +5946,7 @@ function ResultsTable({ columns, rows, error, smartError, onTryFix, query }) {
             {smartError.fixedQuery && onTryFix && (
               <button
                 onClick={() => onTryFix(smartError.fixedQuery)}
-                className="mt-3 px-4 py-2 bg-green-500/20 border border-green-500/50 rounded-lg text-green-400 text-sm hover:bg-green-500/30 transition-all flex items-center gap-2"
+                className="mt-3 px-4 py-2 bg-purple-500/15 border border-purple-500/50 rounded-lg text-purple-200 text-sm hover:bg-purple-500/25 hover:text-[#FFE34D] transition-all flex items-center gap-2"
               >
                 <span><Icon name="Sparkles" /></span>
                 Try suggested fix
@@ -5965,14 +5965,16 @@ function ResultsTable({ columns, rows, error, smartError, onTryFix, query }) {
   const columnDecimals = columnDecimalsFor(columns, rows);
   return (
     <div className="overflow-auto max-h-72">
-      <table className="min-w-full text-sm border border-green-500/30">
-        <thead className="bg-green-500/20 sticky top-0">
-          <tr>{columns.map((c,i) => <th key={i} className="px-3 py-2 text-left font-medium text-green-300 border-b border-green-500/30">{c}</th>)}</tr>
+      {/* Neutral (design review B3, 2026-12-17): green is success only, and this
+          table also shows wrong results inside a red box. */}
+      <table className="min-w-full text-sm border border-[#2A2E38]">
+        <thead className="bg-[#1F222B] sticky top-0">
+          <tr>{columns.map((c,i) => <th key={i} className="px-3 py-2 text-left font-medium text-gray-200 border-b border-[#2A2E38]">{c}</th>)}</tr>
         </thead>
         <tbody>
           {rows.slice(0,100).map((row,i) => (
-            <tr key={i} className="hover:bg-green-500/10">
-              {row.map((cell,j) => <td key={j} className="px-3 py-2 border-b border-green-500/20 text-gray-300">{cell === null ? <span className="text-gray-500">NULL</span> : formatCell(cell, null, columnDecimals[j])}</td>)}
+            <tr key={i} className="hover:bg-white/5">
+              {row.map((cell,j) => <td key={j} className="px-3 py-2 border-b border-[#2A2E38] text-gray-300">{cell === null ? <span className="text-gray-500">NULL</span> : formatCell(cell, null, columnDecimals[j])}</td>)}
             </tr>
           ))}
         </tbody>
@@ -15280,7 +15282,10 @@ CRITICAL RULES:
     if (!lesson || lesson.id !== 1) return lesson;
     return {
       ...lesson,
-      title: context.sectorId === 'hr' ? 'Read an HR table before writing SQL' : `Read ${context.sectorName} data before writing SQL`,
+      // B3 (design review 2026-12-16): Title Case, and the dataset's name is
+      // the one word in yellow so the eye lands on what this lesson reads.
+      title: context.sectorId === 'hr' ? 'Read an HR Table Before Writing SQL' : `Read ${context.sectorName} Data Before Writing SQL`,
+      titleMark: context.sectorId === 'hr' ? 'HR' : `${context.sectorName} Data`,
       summary: `Start with the smallest mental model: data lives in tables, tables have rows and columns, and SQL asks a question about the ${context.tableName} table.`,
       schemaPreview: context.schemaPreview,
       query: context.query10,
@@ -17429,7 +17434,15 @@ CRITICAL RULES:
             <p className={`text-xs font-bold uppercase tracking-wider ${focused ? 'text-purple-300' : 'text-green-300'}`}>
               {focused ? `${lesson.eyebrow} · Focus mode` : lesson.eyebrow}
             </p>
-            <h2 className={`${focused ? 'mt-1 text-2xl md:text-3xl' : 'mt-1 text-xl'} font-bold text-[#F2F0EA]`}>{lesson.title}</h2>
+            <h2 data-testid="foundation-lesson-title" className={`${focused ? 'mt-1 text-2xl md:text-3xl' : 'mt-1 text-xl'} font-bold text-[#F2F0EA]`}>
+              {lesson.titleMark && lesson.title.includes(lesson.titleMark) ? (
+                <>
+                  {lesson.title.slice(0, lesson.title.indexOf(lesson.titleMark))}
+                  <span data-testid="foundation-lesson-title-mark" className="text-[#FFE34D]">{lesson.titleMark}</span>
+                  {lesson.title.slice(lesson.title.indexOf(lesson.titleMark) + lesson.titleMark.length)}
+                </>
+              ) : lesson.title}
+            </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-300">
               {lessonOneFocused
                 ? 'Goal: learn how to read a table with SELECT, FROM, and LIMIT.'
@@ -17515,15 +17528,19 @@ CRITICAL RULES:
           </div>
         )}
 
-        <div className={`${focused ? 'mt-4 grid gap-3 md:grid-cols-2' : 'mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4'}`}>
+        {/* B3 (design review 2026-12-16): the concept notes are an accordion —
+            "the topics keep being explained; make it open-and-close, open it
+            if you want". Each note is one row; its text opens on a click. */}
+        <div data-testid="foundation-concepts" className={`${focused ? 'mt-4' : 'mt-5'} divide-y divide-gray-800 overflow-hidden rounded-lg border border-gray-700 bg-gray-900/70`}>
           {(focused ? focusedConcepts : lesson.concepts).map(step => (
-            <div key={step.label} className="rounded-lg border border-gray-700 bg-gray-900/70 p-4">
-              <div className="mb-2 flex items-center gap-2">
+            <details key={step.label} className="group">
+              <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 transition-colors hover:bg-gray-800/60 [&::-webkit-details-marker]:hidden">
                 <span className="rounded border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-xs font-bold text-purple-200">{step.topicId}</span>
-                <p className="text-sm font-bold text-purple-300">{step.label}</p>
-              </div>
-              <p className="text-xs leading-relaxed text-gray-300">{step.body}</p>
-            </div>
+                <span className="flex-1 text-sm font-bold text-purple-200 group-hover:text-[#FFE34D]">{step.label}</span>
+                <span className="text-gray-500 transition-transform group-open:rotate-90"><Icon name="ChevronRight" /></span>
+              </summary>
+              <p className="px-4 pb-4 text-sm leading-relaxed text-gray-300">{step.body}</p>
+            </details>
           ))}
         </div>
 
@@ -37711,22 +37728,75 @@ RULES:
                         <span className="font-bold text-yellow-400">{xp} XP</span>
                       </div>
                     </div>
-                    <div className="flex flex-col sm:flex-row items-center gap-4">
-                      <SkillRadar skills={normalized} size={240} showLabels={true} showScores={false} />
-                      <div className="flex-1 min-w-0 text-sm w-full">
+                    {/* Two blocks (design review 2026-12-16, B3: "its layout and size
+                        are poor; on first entry it shows nothing — two blocks, a big
+                        clear radar and the explanation beside it"). Left: the radar,
+                        grown to its column. Right: what the map is and what the
+                        colours mean, always; then the weakest three as bars and the
+                        next step — or, before any solve, the first challenge. */}
+                    <div data-testid="skillmap-two-blocks" className="grid items-center gap-5 md:grid-cols-2">
+                      <div data-testid="skillmap-radar" className="mx-auto w-full max-w-[360px] [&_svg]:h-auto [&_svg]:w-full">
+                        <SkillRadar skills={normalized} size={320} showLabels={true} showScores={false} />
+                      </div>
+                      <div data-testid={hasRadar ? 'skillmap-summary' : 'skillmap-empty'} className="min-w-0 text-sm">
+                        <h3 className="text-lg font-bold text-[#F2F0EA]">
+                          {hasRadar && archetype
+                            ? (archetype.id ? i18n_t('archetypes', `${archetype.id}_name`) : archetype.name)
+                            : i18n_t('coach', 'skillmapEmptyTitle')}
+                        </h3>
+                        {hasRadar && <p className="mt-0.5 text-sm text-gray-300">{i18n_t('coach', 'radarOverall', { n: overall })}</p>}
+                        <p className="mt-2 text-sm leading-relaxed text-gray-400">{i18n_t('coach', 'skillmapEmptyBody')}</p>
+                        <ul data-testid="skillmap-legend" className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-gray-400">
+                          <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500" />{i18n_t('coach', 'skillmapLegendStrong')}</li>
+                          <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-yellow-500" />{i18n_t('coach', 'skillmapLegendMid')}</li>
+                          <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500" />{i18n_t('coach', 'skillmapLegendWeak')}</li>
+                          <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-gray-600" />{i18n_t('coach', 'skillmapLegendNew')}</li>
+                        </ul>
                         {hasRadar ? (
                           <>
-                            {archetype && <p className="font-bold text-[#F2F0EA]">{archetype.emoji} {archetype.name}</p>}
-                            <p className="text-xs text-gray-400 mt-1">{i18n_t('coach', 'radarOverall', { n: overall })}</p>
-                            <p className="text-xs uppercase tracking-wider text-gray-500 mt-3">{i18n_t('coach', 'weakestThree')}</p>
-                            <ul className="mt-1 space-y-1 text-xs text-gray-400">
-                              {weakest.map(([sk, v]) => (
-                                <li key={sk} className="flex justify-between gap-3"><span>{sk}</span><span className="text-gray-300">{Math.round(v)}</span></li>
-                              ))}
+                            <p className="mt-4 text-xs uppercase tracking-wider text-gray-500">{i18n_t('coach', 'weakestThree')}</p>
+                            <ul className="mt-2 space-y-2">
+                              {weakest.map(([sk, v]) => {
+                                const n = Math.round(v);
+                                const bar = n >= 70 ? 'bg-green-500' : n >= 40 ? 'bg-yellow-500' : n > 0 ? 'bg-red-500' : 'bg-gray-600';
+                                return (
+                                  <li key={sk}>
+                                    <div className="flex justify-between gap-3 text-sm"><span className="text-gray-200">{sk}</span><span className="font-bold text-gray-300">{n}</span></div>
+                                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-800"><div className={`h-full rounded-full ${bar}`} style={{ width: `${Math.max(n, 2)}%` }} /></div>
+                                  </li>
+                                );
+                              })}
                             </ul>
+                            {weakest[0] && (
+                              <button
+                                type="button"
+                                data-testid="skillmap-next"
+                                onClick={() => {
+                                  trackActivationEvent('skillmap_next_clicked', { skill: weakest[0][0], surface: 'coach_skillmap' });
+                                  startSkillDrill(weakest[0][0]);
+                                }}
+                                className="group mt-4 flex w-full items-center justify-between gap-3 rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2.5 text-left text-sm font-bold text-purple-200 transition-all hover:bg-purple-500/20 hover:text-[#FFE34D]"
+                              >
+                                <span>{i18n_t('coach', 'skillmapWeakest', { skill: weakest[0][0] })}</span>
+                                <span className="transition-transform group-hover:translate-x-1">→</span>
+                              </button>
+                            )}
                           </>
                         ) : (
-                          <p className="text-xs text-gray-400">{i18n_t('coach', 'radarEmpty')}</p>
+                          <button
+                            type="button"
+                            data-testid="skillmap-start"
+                            onClick={() => {
+                              trackActivationEvent('skillmap_start_clicked', { surface: 'coach_skillmap' });
+                              setCurrentChallenge(null);
+                              setPracticeSubTab('challenges');
+                              setActiveTab('quests');
+                            }}
+                            className="group mt-4 flex w-full items-center justify-between gap-3 rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2.5 text-left text-sm font-bold text-purple-200 transition-all hover:bg-purple-500/20 hover:text-[#FFE34D]"
+                          >
+                            <span>{i18n_t('coach', 'skillmapStart')}</span>
+                            <span className="transition-transform group-hover:translate-x-1">→</span>
+                          </button>
                         )}
                       </div>
                     </div>
@@ -41700,12 +41770,18 @@ RULES:
                        even when the result data is identical to the previous run. Without this,
                        users can't tell if the Run button fired. */}
                   {(challengeResult.columns.length > 0 || challengeResult.error) && (
+                    // B3 (design review 2026-12-16): "when it matches, show nothing;
+                    // when it doesn't, turn red". The box is neutral after a Run and
+                    // after a correct Submit (the verdict above says so), and red
+                    // only when Submit graded it wrong or the query failed.
                     <div
                       key={challengeRunAt}
-                      className="bg-black/30 rounded-xl border border-green-500/30 p-4 animate-runflash"
+                      data-testid="challenge-output"
+                      data-output-state={challengeResult.error || challengeStatus === 'wrong' ? 'mismatch' : 'neutral'}
+                      className={`bg-black/30 rounded-xl border p-4 animate-runflash ${challengeResult.error || challengeStatus === 'wrong' ? 'border-red-500/60' : 'border-gray-700'}`}
                     >
                       <div className="flex items-center justify-between mb-3 gap-3">
-                        <h3 className="font-bold text-green-300">Your Output {challengeResult.rows?.length > 0 && `(${nRows(challengeResult.rows.length)})`}</h3>
+                        <h3 className={`font-bold ${challengeResult.error || challengeStatus === 'wrong' ? 'text-red-300' : 'text-[#F2F0EA]'}`}>Your Output {challengeResult.rows?.length > 0 && `(${nRows(challengeResult.rows.length)})`}</h3>
                         {challengeRunMs !== null && (
                           <span className="text-xs text-gray-400 whitespace-nowrap">✓ Ran in {challengeRunMs}ms</span>
                         )}

@@ -30,10 +30,12 @@ body {
    briefly pulses its border + background to give unmistakable visual feedback
    that the query actually ran. Keyed on challengeRunAt so identical re-runs
    still retrigger the animation. */
+/* Purple, not green (design review B3, 2026-12-17): the flash says "it ran",
+   never "it is right" — green is success only, and a wrong result flashed it. */
 @keyframes runflash {
-  0%   { border-color: rgba(34, 197, 94, 0.95); background-color: rgba(34, 197, 94, 0.08); }
-  60%  { border-color: rgba(34, 197, 94, 0.6);  background-color: rgba(0, 0, 0, 0.3); }
-  100% { border-color: rgba(34, 197, 94, 0.3);  background-color: rgba(0, 0, 0, 0.3); }
+  0%   { border-color: rgba(192, 132, 252, 0.95); background-color: rgba(192, 132, 252, 0.08); }
+  60%  { border-color: rgba(192, 132, 252, 0.6);  background-color: rgba(0, 0, 0, 0.3); }
+  100% { border-color: rgba(192, 132, 252, 0.3);  background-color: rgba(0, 0, 0, 0.3); }
 }
 .animate-runflash {
   animation: runflash 0.45s ease-out;
