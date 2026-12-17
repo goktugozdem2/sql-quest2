@@ -123,6 +123,7 @@ import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOpti
 import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress, resumableProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
 import { FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS, followUpsLoader, openFollowUpWhenLoaded } from './utils/challenge-follow-ups.js';
+import { companyFilterGroups } from './utils/company-filter.js';
 import { CHALLENGE_LEFT_EVENT, startOpen, noteTyped, noteFlag, leaveHowForView, shouldSendLeft, markSent, challengeLeftPayload } from './utils/challenge-left.js';
 
 // 2026-09-12 (founder's cleanup item 12): the sector deep-link parameter is
@@ -39822,7 +39823,93 @@ RULES:
                         are now the only mode choice; this surface stays focused
                         on finding and practicing standalone challenges. */}
                     <>
-                      <div data-onboarding="challenge-filters" className="flex flex-wrap gap-2 mt-3 items-center">
+                        {/* Company first (design review 2026-12-16, B1: "the company
+                            filter is the main selling point, and it is buried"). One
+                            dropdown over every company the bank tags, grouped by sector,
+                            with counts (src/utils/company-filter.js); it used to be
+                            twelve buttons under More filters, without Capital One or
+                            Revolut. */}
+                        <div className="flex flex-wrap gap-2 mt-3 items-center" data-testid="practice-company-filter">
+                          <label htmlFor="practice-company-select" className="text-xs text-gray-500 self-center mr-1 w-16">{tPractice('company')}:</label>
+                          <select
+                            id="practice-company-select"
+                            data-testid="practice-company-select"
+                            value={companyFilter || ''}
+                            onChange={(e) => {
+                              const next = e.target.value || null;
+                              setCompanyFilter(next);
+                              trackActivationEvent('practice_company_filter', { company: next, from: 'practice_filter' });
+                            }}
+                            className={`min-w-[14rem] px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-900/60 border outline-none transition-colors hover:border-gray-500 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 ${companyFilter ? 'border-purple-500 text-[#F2F0EA]' : 'border-gray-700 text-gray-300'}`}
+                          >
+                            <option value="">{tPractice('companyAll')}</option>
+                            {companyFilterGroups(challenges, resolveLang()).map(g => (
+                              <optgroup key={g.id} label={g.label}>
+                                {g.companies.map(co => (
+                                  <option key={co.name} value={co.name}>{co.name} ({co.count})</option>
+                                ))}
+                              </optgroup>
+                            ))}
+                          </select>
+                        </div>
+                        {/* Sector row: visible, no longer under More filters (B1). */}
+                        <div className="flex flex-wrap gap-2 mt-2 items-center" data-testid="practice-sector-filter">
+                          <span className="text-xs text-gray-500 self-center mr-1 w-16"> {tPractice('sector')}:</span>
+                          {(() => {
+                            const SECTORS_LIST = (typeof window !== 'undefined' ? window.CANONICAL_SECTORS : null) || [];
+                            const sectorTags = (typeof window !== 'undefined' ? window.SECTOR_TAGS : null) || {};
+                            const counts = {};
+                            for (const sec of SECTORS_LIST) counts[sec.id] = 0;
+                            for (const c of challenges) {
+                              const inline = Array.isArray(c.sectorTags) ? c.sectorTags : [];
+                              const global = Array.isArray(sectorTags[String(c.id)]) ? sectorTags[String(c.id)] : [];
+                              const seen = new Set([...inline, ...global]);
+                              for (const sid of seen) { if (counts[sid] != null) counts[sid]++; }
+                            }
+                            const lang = resolveLang();
+                            const stampSector = (sid) => {
+                              // Preserve the sector-stamping side effect from the
+                              // pre-redesign filter so Coach + AI Tutor sector
+                              // context light up as before.
+                              let saved = null;
+                              try { saved = JSON.parse(localStorage.getItem('sqlquest_user_goals') || 'null'); } catch (_) {}
+                              const merged = {
+                                sector: sid,
+                                role: saved?.role || null,
+                                motivation: saved?.motivation || null,
+                                experience: saved?.experience || null,
+                                target: saved?.target || null,
+                                raw_text: saved?.raw_text || `Sector picked from Practice filter.`,
+                                inferred_at: new Date().toISOString(),
+                                ai_confidence: saved?.ai_confidence || 0.6,
+                                user_confirmed: true,
+                              };
+                              setUserGoals(merged);
+                              try { localStorage.setItem('sqlquest_user_goals', JSON.stringify(merged)); } catch (_) {}
+                            };
+                            return (
+                              <>
+                                <button
+                                  onClick={() => setSectorFilter(null)}
+                                  className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${!sectorFilter ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                                >
+                                  {tPractice('all')}
+                                </button>
+                                {SECTORS_LIST.map(sec => (
+                                  <button
+                                    key={sec.id}
+                                    onClick={() => { setSectorFilter(sec.id); stampSector(sec.id); }}
+                                    className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${sectorFilter === sec.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                                  >
+                                    {lang === 'tr' ? sec.tr : sec.en} <span className="opacity-60">({counts[sec.id] || 0})</span>
+                                  </button>
+                                ))}
+                              </>
+                            );
+                          })()}
+                        </div>
+
+                      <div data-onboarding="challenge-filters" className="flex flex-wrap gap-2 mt-2 items-center">
                           <span className="text-xs text-gray-500 self-center mr-1 w-16">{tPractice('difficulty')}:</span>
                           {[
                             { id: 'all', label: tPractice('all'), emoji: '' },
@@ -39879,7 +39966,8 @@ RULES:
                           </div>
                         )}
 
-                        {/* Tier 3: More filters expander (Company + Sector) */}
+                        {/* Tier 3: More filters expander (Skill). Company and sector moved to the
+                            top of the filters on 2026-12-17 (design review B1). */}
                         <div className="mt-3">
                           <button
                             onClick={() => setMoreFiltersOpen(!moreFiltersOpen)}
@@ -39887,46 +39975,15 @@ RULES:
                           >
                             <span>{moreFiltersOpen ? '▼' : '▶'}</span>
                             <span>{moreFiltersOpen ? tPractice('moreFiltersHide') : tPractice('moreFilters')}</span>
-                            {!moreFiltersOpen && (companyFilter || sectorFilter || skillFilter) && (
+                            {!moreFiltersOpen && skillFilter && (
                               <span className="bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded-full text-xs ml-1">
-                                {[companyFilter, sectorFilter, skillFilter].filter(Boolean).length}
+                                1
                               </span>
                             )}
                           </button>
 
                           {moreFiltersOpen && (
                             <div className="mt-2 pl-4 border-l-2 border-gray-800 space-y-3">
-                              {/* Company sub-filter */}
-                              <div className="flex flex-wrap gap-2 items-center">
-                                <span className="text-xs text-gray-500 self-center mr-1 w-16"> {tPractice('company')}:</span>
-                                {(() => {
-                                  const COMPANIES = ['Amazon','Meta','Google','Netflix','Apple','Uber','Airbnb','Databricks','Shopify','Spotify','JPMorgan','Stripe'];
-                                  const counts = {};
-                                  for (const c of challenges) {
-                                    for (const co of (c.companies || [])) counts[co] = (counts[co] || 0) + 1;
-                                  }
-                                  return (
-                                    <>
-                                      <button
-                                        onClick={() => setCompanyFilter(null)}
-                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${!companyFilter ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
-                                      >
-                                        {tPractice('all')}
-                                      </button>
-                                      {COMPANIES.map(co => (
-                                        <button
-                                          key={co}
-                                          onClick={() => setCompanyFilter(co)}
-                                          className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${companyFilter === co ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
-                                        >
-                                          {co} <span className="opacity-60">({counts[co] || 0})</span>
-                                        </button>
-                                      ))}
-                                    </>
-                                  );
-                                })()}
-                              </div>
-
                               {/* Skill sub-filter (2026-09-12, P1): the nine canonical
                                   skills, counts from the live bank through the same
                                   tag mapping the radar uses. */}
@@ -39958,62 +40015,6 @@ RULES:
                                 })()}
                               </div>
 
-                              {/* Sector sub-filter */}
-                              <div className="flex flex-wrap gap-2 items-center">
-                                <span className="text-xs text-gray-500 self-center mr-1 w-16"> {tPractice('sector')}:</span>
-                                {(() => {
-                                  const SECTORS_LIST = (typeof window !== 'undefined' ? window.CANONICAL_SECTORS : null) || [];
-                                  const sectorTags = (typeof window !== 'undefined' ? window.SECTOR_TAGS : null) || {};
-                                  const counts = {};
-                                  for (const sec of SECTORS_LIST) counts[sec.id] = 0;
-                                  for (const c of challenges) {
-                                    const inline = Array.isArray(c.sectorTags) ? c.sectorTags : [];
-                                    const global = Array.isArray(sectorTags[String(c.id)]) ? sectorTags[String(c.id)] : [];
-                                    const seen = new Set([...inline, ...global]);
-                                    for (const sid of seen) { if (counts[sid] != null) counts[sid]++; }
-                                  }
-                                  const lang = resolveLang();
-                                  const stampSector = (sid) => {
-                                    // Preserve the sector-stamping side effect from the
-                                    // pre-redesign filter so Coach + AI Tutor sector
-                                    // context light up as before.
-                                    let saved = null;
-                                    try { saved = JSON.parse(localStorage.getItem('sqlquest_user_goals') || 'null'); } catch (_) {}
-                                    const merged = {
-                                      sector: sid,
-                                      role: saved?.role || null,
-                                      motivation: saved?.motivation || null,
-                                      experience: saved?.experience || null,
-                                      target: saved?.target || null,
-                                      raw_text: saved?.raw_text || `Sector picked from Practice filter.`,
-                                      inferred_at: new Date().toISOString(),
-                                      ai_confidence: saved?.ai_confidence || 0.6,
-                                      user_confirmed: true,
-                                    };
-                                    setUserGoals(merged);
-                                    try { localStorage.setItem('sqlquest_user_goals', JSON.stringify(merged)); } catch (_) {}
-                                  };
-                                  return (
-                                    <>
-                                      <button
-                                        onClick={() => setSectorFilter(null)}
-                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${!sectorFilter ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
-                                      >
-                                        {tPractice('all')}
-                                      </button>
-                                      {SECTORS_LIST.map(sec => (
-                                        <button
-                                          key={sec.id}
-                                          onClick={() => { setSectorFilter(sec.id); stampSector(sec.id); }}
-                                          className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${sectorFilter === sec.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
-                                        >
-                                          {sec.emoji} {lang === 'tr' ? sec.tr : sec.en} <span className="opacity-60">({counts[sec.id] || 0})</span>
-                                        </button>
-                                      ))}
-                                    </>
-                                  );
-                                })()}
-                              </div>
                             </div>
                           )}
                         </div>
@@ -40078,7 +40079,7 @@ RULES:
                               const SECTORS_LIST = (typeof window !== 'undefined' ? window.CANONICAL_SECTORS : null) || [];
                               const sec = SECTORS_LIST.find(s => s.id === sectorFilter);
                               const lang = resolveLang();
-                              const label = sec ? `${sec.emoji} ${lang === 'tr' ? sec.tr : sec.en}` : sectorFilter;
+                              const label = sec ? (lang === 'tr' ? sec.tr : sec.en) : sectorFilter;
                               return (
                                 <button
                                   onClick={() => setSectorFilter(null)}
