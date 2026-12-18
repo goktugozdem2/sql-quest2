@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Fails when `npm run build` changed committed build output.
 #
-# Run right after `npm run build` in CI. public/ is committed build output
-# (CLAUDE.md), and the build is deterministic, so a rebuild of a commit must
+# Run right after `npm run build` in CI. On a pull request it is a failing
+# gate (since 2026-12-17). On push to main it is a post-merge check whose
+# failure opens a build-drift issue.
+#
+# public/ is committed build output (CLAUDE.md), and the build is
+# deterministic, so a rebuild of a commit must
 # leave public/ and src/data/sitemap-lastmod.json exactly as committed. A
 # diff means the commit changed a build input without committing the rebuild.
 # That is how main's bundles lagged source from 12-13 to 12-16 (#740).
@@ -25,7 +29,7 @@ if [ -z "$changed" ]; then
   exit 0
 fi
 
-echo "::error title=Build output is stale::npm run build changed committed files. Run npm run build and commit the result."
+echo "::error title=Build output is stale::npm run build changed committed files. Fix: run npm run build, then commit public/ and src/data/sitemap-lastmod.json (explicit paths, never public/weekly/). If main itself is stale (an open build-drift issue), its chore(build) PR merges first."
 echo "$changed"
 git --no-pager diff --stat -- "${paths[@]}" || true
 exit 1

@@ -78,10 +78,16 @@ jobs:
         run: npm run build
 
       # public/ is committed build output and the build is deterministic, so
-      # a rebuild of main must leave it as committed (main lagged 12-13 →
-      # 12-16, #740). Push to main only, never a PR gate: the 2026-11-24 rule
-      # (bundles don't gate a merge) stands (orchestrator 2026-12-16). Drift
-      # opens or comments on a `build-drift` issue; the job stays green.
+      # a rebuild must leave it as committed (main lagged 12-13 → 12-16, #740).
+      # PR gate since 2026-12-17: the reverse rule of 12-16 fired (drift #749
+      # and #754 the same day). A PR that changes a build input without
+      # committing the rebuild goes red here. On push to main the check still
+      # runs and opens or comments on a `build-drift` issue (job stays green):
+      # a direct push to main skips the PR gate.
+      - name: Build output is committed (PR gate)
+        if: github.event_name == 'pull_request' && steps.scope.outputs.docs_only != 'true'
+        run: bash scripts/ci/build-output-clean.sh
+
       - name: Build output is committed
         id: drift
         if: github.event_name == 'push'
