@@ -127,7 +127,7 @@ window.sqlChallenge30Days = {
         { column: "Embarked", type: "TEXT", description: "S/C/Q port code" }
       ],
       
-      lesson: `# Welcome to SQL! 🎉
+      lesson: `# Welcome to SQL!
 
 **SQL** (Structured Query Language) is the standard language for working with databases.
 
@@ -354,7 +354,7 @@ This returns only the Name and Age columns.`,
         { column: "Survived", type: "INTEGER", description: "0 or 1" }
       ],
       
-      lesson: `# Aliases and Unique Values 🏷️
+      lesson: `# Aliases and Unique Values
 
 ## Column Aliases with AS
 
@@ -572,7 +572,7 @@ SELECT DISTINCT Embarked AS port FROM passengers;
         { column: "Parch", type: "INTEGER", description: "Parents/children aboard" }
       ],
       
-      lesson: `# Calculations in SQL 🧮
+      lesson: `# Calculations in SQL
 
 ## Arithmetic in SELECT
 
@@ -789,7 +789,7 @@ The +1 includes the passenger themselves.`,
         { column: "Fare", type: "REAL", description: "Ticket price" }
       ],
       
-      lesson: `# Filtering with WHERE 🔍
+      lesson: `# Filtering with WHERE
 
 ## Basic Filtering
 
@@ -1001,7 +1001,7 @@ SELECT * FROM passengers WHERE Sex = 'female';
         { column: "Fare", type: "REAL", description: "Ticket price" }
       ],
       
-      lesson: `# Combining Conditions 🔗
+      lesson: `# Combining Conditions
 
 ## AND - Both must be true
 
@@ -1209,7 +1209,7 @@ Parentheses ensure the OR is evaluated first.`,
         { column: "Pclass", type: "INTEGER", description: "1, 2, or 3" }
       ],
       
-      lesson: `# Sorting Results 📊
+      lesson: `# Sorting Results
 
 ## Basic Sorting
 
@@ -1415,7 +1415,7 @@ Sort by class first, then by fare within each class.`,
         { column: "fare", type: "REAL", description: "Ticket price" }
       ],
       
-      lesson: `# Limiting Results 📄
+      lesson: `# Limiting Results
 
 ## LIMIT - Restrict row count
 
@@ -1641,7 +1641,7 @@ Skips first 5 rows, returns next 10. Used for pagination.`,
         { column: "Fare", type: "REAL", description: "Ticket price" }
       ],
       
-      lesson: `# Aggregate Functions 📊
+      lesson: `# Aggregate Functions
 
 ## COUNT - Count rows
 
@@ -1825,7 +1825,7 @@ SELECT COUNT(*) AS total_passengers FROM passengers;
         { column: "Survived", type: "INTEGER", description: "0 or 1" }
       ],
       
-      lesson: `# More Aggregate Functions 📈
+      lesson: `# More Aggregate Functions
 
 ## AVG - Calculate average
 
@@ -2014,7 +2014,7 @@ FROM passengers;
         { column: "Fare", type: "REAL", description: "Ticket price" }
       ],
       
-      lesson: `# GROUP BY - Per-Group Statistics 📊
+      lesson: `# GROUP BY - Per-Group Statistics
 
 ## Basic GROUP BY
 
@@ -2217,7 +2217,7 @@ GROUP BY Sex;
         { column: "Fare", type: "REAL", description: "Ticket price" }
       ],
       
-      lesson: `# HAVING - Filter After Grouping 🔍
+      lesson: `# HAVING - Filter After Grouping
 
 ## WHERE vs HAVING
 
@@ -2417,7 +2417,7 @@ HAVING COUNT(*) > 100;
         { column: "Cabin", type: "TEXT", description: "Cabin number" }
       ],
       
-      lesson: `# Pattern Matching with LIKE 🔎
+      lesson: `# Pattern Matching with LIKE
 
 ## Wildcards
 
@@ -2620,7 +2620,7 @@ SELECT * FROM passengers WHERE Name LIKE '%son';
         { column: "Embarked", type: "TEXT", description: "Port (2 NULL values)" }
       ],
       
-      lesson: `# Handling NULL Values ❓
+      lesson: `# Handling NULL Values
 
 NULL means "unknown" or "missing" - NOT zero or empty string.
 
@@ -2631,7 +2631,7 @@ SELECT * FROM passengers WHERE Age IS NULL;
 SELECT * FROM passengers WHERE Age IS NOT NULL;
 \`\`\`
 
-⚠️ **Important**: = NULL doesn't work! Always use IS NULL.
+**Important**: = NULL doesn't work! Always use IS NULL.
 
 ## COALESCE - Replace NULL
 
@@ -2819,7 +2819,7 @@ Returns Age if not null, otherwise 0.`,
         { column: "Survived", type: "INTEGER", description: "0 or 1" }
       ],
       
-      lesson: `# Conditional Logic with CASE 🔀
+      lesson: `# Conditional Logic with CASE
 
 ## Basic CASE
 
@@ -3020,7 +3020,7 @@ FROM passengers;
         { column: "Pclass", type: "INTEGER", description: "1, 2, or 3" }
       ],
       
-      lesson: `# Subqueries - Query Inside Query 🎭
+      lesson: `# Subqueries - Query Inside Query
 
 ## Scalar Subquery
 

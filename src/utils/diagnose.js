@@ -305,7 +305,7 @@ export function diagnoseResult(user, expected, userError = null, ctx = {}) {
       ? WINDOW_HINTS
       : integerDivPattern
       ? [
-          '⚠️ Looks like SQLite integer division. Your values appear to be floor()-ed versions of the expected values — fractional parts dropped. In SQLite, `X / Y` returns an integer when BOTH operands are integers. Fix: add `.0` to one side. Example: `SUM(amount) / 1000000.0` (not `/ 1000000`).',
+          'Looks like SQLite integer division. Your values appear to be floor()-ed versions of the expected values — fractional parts dropped. In SQLite, `X / Y` returns an integer when BOTH operands are integers. Fix: add `.0` to one side. Example: `SUM(amount) / 1000000.0` (not `/ 1000000`).',
           'Same trap with `100` for percentages: write `100.0 * SUM(x) / COUNT(*)` so the multiplication produces a float before division.',
           ...baseHints,
         ]
