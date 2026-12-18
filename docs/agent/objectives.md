@@ -299,6 +299,43 @@ and 01-09**: the three trials in flight converting, plus three more. Of the
 7 trials started in this window that have ended, 3 converted, 3 were
 cancelled and 1 failed at the charge.
 
+### Day 37, the Friday row (B2, read 2026-12-18 by the laptop)
+
+Same definitions as the day-30 row. The window is the 30 days to
+2026-12-17 24:00 UTC. Money is `reason='stripe_webhook'` rows only;
+six-solvers are on the full exclusion block of
+`scripts/scorecard-weekly.sql`, read for the people who solved inside the
+window (the full-table query hits the MCP's statement timeout). That
+narrowed read gives exactly the day-30 row's 90 of 283 when run at
+12-11 00:00Z.
+
+| | **2026-12-17 (day 37)** | 2026-12-10 (day 30) |
+|---|---|---|
+| Payers / 30 d | **5**: 11-21 annual $99, 12-02 monthly $29, 12-10 annual $99, 12-17 monthly $29 (all four a trial's conversion) and 12-04 India monthly $9 (direct) | 4 |
+| of them, with a caveat | **2**, unchanged: the 12-10 annual (still no refund or cancel row) and the 12-04 returning payer. First-ever payers: **4**; kept with no caveat: **3** | 2 |
+| Gross in the window | US$265 | US$236 |
+| Six-solvers / 30 d | **92** (of 285 who solved one, 32.3%) | 90 (of 283) |
+| Payers ÷ six-solvers | 5.4% | 4.4% |
+| Active paying subscribers (scorecard Query 3) | **9** (5 monthly, 4 annual), MRR US$153.83 | 7, US$95.83 |
+| Trials in flight | **0** | 3 |
+
+**The 12-17 trial converted.** Trialing → active at 20:54Z, the US$29
+`pro_purchase_completed` (`after_trial`) at 21:55Z, auto-renew on. It is the
+first purchase inside the day-60 window. It came from a learner who solved
+on 7 separate days before the charge.
+
+**The wrongful renewal is not in the payer count and is still open.** It is
+a `pro_renewal_completed` (12-11), not a purchase, so by the definition it
+never counted. No `pro_refunded` or cancel row exists as of this read. Its
+next charge is 12-23 16:37Z (founder's row 1 of 12-18).
+
+**For the day-60 checkpoint (2027-01-09, target 6): 1 of 6**, 22 days
+left, and no trial in flight. Five more first purchases need new trials
+now: a trial takes seven days to become a purchase, so a trial started
+after 01-02 cannot count. Six-solvers are the short factor, unchanged:
+92 a month against the ~185 that six payers need at 5.4% (5.4% on a count
+of 5 is not a rate to plan on).
+
 ### What 10 decomposes into
 
 The one mechanism we have watched sell is a person reaching their sixth
@@ -320,6 +357,7 @@ solve in a first session and being asked (objectives O1, "Correction,
 | 2026-11-22 (day 12, extra) | **3** (2 from 16:37Z) | six-solvers **64**, active subscribers **5** |
 | 2026-12-03 (day 23, extra) | **2** (2 inside the 12-10 window) | six-solvers **81**, active subscribers **4**; the 12-02 trial charge paid, the $29 renewal retries 12-05 |
 | **2026-12-10** (day 30) | **4** → read 12-11: **4** (3 kept + 1 at risk; 3 first-ever + 1 returning) | six-solvers **90**, active subscribers **7**, quota wall → paid 0 of 44 (3 trials); the reset rule does not fire |
+| 2026-12-17 (day 37, extra) | **5** (4 first-ever; 1 inside the 01-09 window) | six-solvers **92**, active subscribers **9**, MRR US$153.83, trials in flight 0; the 12-11 renewal still unrefunded |
 | **2027-01-09** (day 60) | **6** | same, plus first-month churn |
 | **2027-02-08** (day 90) | **10** | same |
 

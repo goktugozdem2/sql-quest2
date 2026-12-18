@@ -131,9 +131,11 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
    buluyor; kilit rozeti çizgi ikonlu ve zorluk yazısının üstüne binmiyor.
    **Kural:** arayüz metnini değiştiren her adımda PR'dan önce
    `npm run smoke` yerelde çalışır.
-   **A2b — kalanlar:** veri dosyalarındaki emoji'ler (seviye rozetleri 🥉,
-   kategori ikonları 🧱 🔢, arketipler 🧭, başarılar) ve tek başına emoji
-   döndüren ~131 ifade. ~500 emoji (app.jsx); önce tek ikon seti.
+   ~~**A2b — kalanlar.**~~ Yapıldı (2026-12-18): değer olarak tutulan emoji'ler
+   (seviye, rozet, başarı, arketip, sektör, hedef, milestone, menü etiketi)
+   `<Glyph>` ile çizgi ikon olarak çiziliyor (tek eşleme tablosu
+   `EMOJI_ICON`); veri cümlelerindeki emoji'ler silindi. Paylaşım görseli ve
+   sosyal paylaşım metni arayüz değil, bırakıldı.
 3. **A3 — sarı hover uygulamada.** Link ve metin butonları (ana sayfada var).
 4. **B1 — şirket filtresi öne**, sektör görünür, şirket seçimi açılır liste.
 5. **B2 — onboarding iki sayfaya**, seçimi geri alma, kilitli adımlar
