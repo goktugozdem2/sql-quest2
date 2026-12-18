@@ -45,6 +45,17 @@ const SITE = 'https://sqlquest.app';
 
 export const today = (now = new Date()) => now.toISOString().slice(0, 10);
 
+/**
+ * The manifest's `updated` date: the newest page lastmod, so it moves only
+ * when a page's built bytes did. It used to be today(), which made a rebuild
+ * of unchanged source dirty on every new UTC day and would fail the PR gate
+ * (scripts/ci/build-output-clean.sh) for every PR not built that day.
+ */
+export function manifestUpdated(dates) {
+  const ds = Object.values(dates || {}).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  return ds.length ? ds[ds.length - 1] : null;
+}
+
 /** public file that serves this site path, or null. Mirrors Vercel's cleanUrls. */
 export function fileFor(urlPath, exists = p => fs.existsSync(p)) {
   const clean = decodeURIComponent(urlPath.split('#')[0].split('?')[0]);
@@ -170,7 +181,7 @@ function main() {
   }
   fs.writeFileSync(MANIFEST, `${JSON.stringify({
     note: 'Written by scripts/sitemap-lastmod.mjs. A page\'s date moves only when its built bytes change.',
-    updated: today(),
+    updated: manifestUpdated(Object.fromEntries(Object.entries(pages).map(([k, v]) => [k, v.lastmod]))) || today(),
     pages,
   }, null, 2)}\n`);
   console.log(`[sitemap-lastmod] ${seeded ? `first run: ${changed.length} of ${entries.length} dates corrected from git history` : `${changed.length} of ${entries.length} pages changed → ${today()}`}`);
