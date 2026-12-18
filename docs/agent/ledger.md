@@ -9476,3 +9476,59 @@ that needs its own path — the current rule is written down in the handler.
   screens; their reads overlap this one.
 - **Guard** `tests/design-glyph-a2b.test.js`.
 
+
+### the Stripe page links each reported SQL shape to the set challenge that practises it (C5 2026-12-18)
+
+- **Claimed** 2026-12-18 · **Live** on merge (static page) · **Read**
+  28 and 56 days after merge (2027-01-15 and 2027-02-12 for a 12-18 merge).
+- **Why Stripe, not Monzo** (the orchestrator's order of rules): (1) the
+  newest E1 read (`customer-voice-2026-12-06.md`) has no request about
+  either page; (2) the newest B6 read (`competitors-2026-12-14.md`) routes
+  C5 only S20 (Walmart, DoorDash) and S21 (Wise), neither eligible; (3) the
+  SEO roadmap reads of 2026-12-13 name Stripe (`company-pages-off-page-one-2026-12-13.md`
+  §2, roadmap queue row 3) and Monzo nowhere. That read's one change, the
+  title and description, shipped in #716 and is held for its 2027-01-15 CTR
+  read, so this run leaves both alone and works in the body. The first
+  screen and the generator are held by #688.
+- **Change.** A new section after the set-composition cards and before the
+  six question cards (the generator re-inserts the sourced-format section
+  right before the composition cards, so the block sits below both): "Practise each reported shape", four rows, each a
+  SQL shape a dated source names, linked to the authored Stripe-set
+  challenge that practises it: daily approval and decline rates → 361;
+  merchants by chargeback rate over the last 30 days → 362; a metric that
+  looked abnormal, and why → 368; investigating a data discrepancy → 369.
+  Links open inside the company view
+  (`/app/?company=Stripe&goal=interview&challenge=<id>&src=company-stripe`),
+  so the company-set gate decides what is free; the rows say "free to try"
+  for the gate's free three (361, 362) and "Pro" for 368 and 369.
+  `data-track="cta_shape_practice"` with `data-challenge`. Two shapes are
+  new on the page (approval/decline, data discrepancy); both come from S8,
+  re-read today (`docs/reads/companies/stripe-recheck-2026-12-18.md`).
+- **Metric:** `content_funnel` for `stripe-sql-interview` (trials and
+  purchases per 1,000 landing people; the laptop's mail, no per-page number
+  written here). Step it should move: page → app open, read as
+  `cta_shape_practice` clicks with `src=company-stripe`, and, for 368 / 369,
+  Pro modals with reason `company_set`.
+- **Baseline:** the page's 28-day `content_funnel` row on the merge day
+  (laptop read).
+- **Target:** at 28 days, ≥ 5 `cta_shape_practice` clicks from ≥ 30 landing
+  people, and the page's trials + purchases per 1,000 landing people not
+  below its baseline; at 56 days, above it.
+- **Falsification, written first:** 0 `cta_shape_practice` clicks at ≥ 30
+  landing people in 28 days → readers do not use a shape-to-question map
+  below the sources; remove the block in the next C5 run on this page.
+  Clicks, but none reach a `company_set` Pro modal or start a trial in 56
+  days → the map is a door to the free questions only; no money step.
+- **Confound, stated:** #716's title and description change (12-14) reads
+  CTR on 2027-01-15, over this change; this adds body content, not a title,
+  so read #716 knowing the page also changed on 12-18. The Revolut block
+  (#746, 12-17) is the same pattern on another page; read the two apart.
+  The year-end weeks.
+- **Guard** `tests/stripe-shape-practice.test.js` (12 tests, source and
+  built page): the block sits after the format section and the composition
+  cards and before the question cards; every shape is stated in the sourced section or quoted in
+  the 12-18 re-read; every link opens inside the Stripe company view with
+  the door and its data-track; every challenge is in the authored set with
+  the stated title and difficulty; "free to try" exactly for the gate's free
+  three and the intro's count equals `COMPANY_SET_FREE_COUNT`; cited source
+  anchors exist; no "Stripe's format", frequency claim, emoji or accent.
