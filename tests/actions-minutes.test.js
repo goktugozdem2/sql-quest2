@@ -28,7 +28,7 @@ describe('ci.yml: one job, every check, superseded runs cancel', () => {
   const steps = wf.jobs?.verify?.steps ?? [];
   const step = (name) => steps.find(s => s.name === name);
   const GATE = "steps.scope.outputs.docs_only != 'true'";
-  const DRIFT_STEPS = ['Build output is committed', 'Report build drift'];
+  const DRIFT_STEPS = ['Build output is committed (PR gate)', 'Build output is committed', 'Report build drift'];
 
   it('runs on every PR to main and every push to main, with no path filter', () => {
     expect(on.push).toEqual({ branches: ['main'] });
@@ -68,9 +68,19 @@ describe('ci.yml: one job, every check, superseded runs cancel', () => {
     for (const s of steps.filter(x => x.if && !DRIFT_STEPS.includes(x.name))) expect(s.if, s.name).toBe(GATE);
   });
 
-  // Orchestrator 2026-12-16: public/ drift is caught after merge on main, not
-  // at the PR gate (the 2026-11-24 rule, bundles don't gate a merge, stands).
-  it('the build-output check runs on push to main only, never fails the job, and reports drift as an issue', () => {
+  // Orchestrator 2026-12-17: the 12-16 reverse rule fired (drift #749 and #754
+  // the same day), so the check is a failing PR gate. A direct push to main
+  // skips that gate, so the post-merge check and its issue stay.
+  it('the build-output check fails a PR that skipped the rebuild (not a docs-only PR)', () => {
+    const gate = step('Build output is committed (PR gate)');
+    expect(gate.if).toBe(`github.event_name == 'pull_request' && ${GATE}`);
+    expect(gate['continue-on-error']).toBeUndefined();
+    expect(gate.run).toBe('bash scripts/ci/build-output-clean.sh');
+    const names = steps.map(s => s.name);
+    expect(names.indexOf('Build output is committed (PR gate)')).toBe(names.indexOf('Build') + 1);
+  });
+
+  it('on push to main the check never fails the job and reports drift as an issue', () => {
     const check = step('Build output is committed');
     expect(check.if).toBe("github.event_name == 'push'");
     expect(check['continue-on-error']).toBe(true);
