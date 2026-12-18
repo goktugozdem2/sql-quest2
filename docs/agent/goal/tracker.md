@@ -8,24 +8,22 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-17, scheduled run). Day 37.
+### Today (G0, 2026-12-18, scheduled run). Day 38.
 
-**The reading lanes ran on 12-16.** No money moved 12-12 → 12-16. G0
-corrected three of its own errors:
-- The 12-10 refund offer was already sent.
-- The founder's rule is no unprompted refund offers.
-- The last trial is active (17 solves) and charges today 20:54 UTC.
+**B2's Friday O2 row is due today.** It is the first read since day 30, and
+it answers whether the last trial converted and whether the wrongful
+renewal is refunded. Its next charge is 12-23 16:37 UTC.
 
-The wrongful $29 renewal is still unrefunded. The next charge on it is
-12-23 16:37 UTC. B2's O2 row is due today.
+First-session design passes B1–B4 shipped 12-17. They await B1's funnel
+read.
 
 | | Value | As of | Source |
 |---|---|---|---|
 | Payers / 30 d | **4** (3 kept + 1 at risk) | 2026-12-10 | B2 day-30 #673 |
 | Six-solvers / 30 d | **90 of 283** | 2026-12-10 | B2 day-30 #673 |
-| Active paying subscribers | 7 (one wrongly renewed, unrefunded) | 2026-12-10 / 12-16 | B2, E1 |
-| Trials in flight | 1: monthly, active, charges 12-17 20:54 | 2026-12-16 | E1 |
-| Days left | **53** (day 37 of 90) | | |
+| Active paying subscribers | 7 (one wrongly renewed, unrefunded on 12-16) | 2026-12-10 / 12-16 | B2, E1 |
+| Trials in flight | 0 known (the last charged or cancelled 12-17 20:54, unread) | 2026-12-16 | E1 |
+| Days left | **52** (day 38 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -237,6 +235,9 @@ a read date. G0 closes a bet only on its read.
   were wrong once E1 read again. A plan is only as good as the last read;
   when the reading lanes stop, G0 says "unreadable", never carries the old
   fact forward as current.
+- **2026-12-18.** For the first time since G0 began, the fleet's build
+  output is aimed at the short factor (first-session design B1–B4, clarity).
+  Whether it moved anything is B1's read, not G0's guess.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -271,6 +272,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-15 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: the Snowflake refund; the reading lanes restarted | 5 | 0 of 3 readable | `2026-12-16.md` |
 | 2026-12-16 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: the Snowflake refund; run the laptop loop | 4 | 0 of 4 (2 not done, 2 unreadable) | `2026-12-17.md` |
 | 2026-12-17 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: refund the wrongful renewal before 12-23; Stripe trial_will_end | 4 | 1.5 of 3 (loop ran; offer had been sent) | `2026-12-18.md` |
+| 2026-12-18 | 4 (3 kept + 1 at risk) | 90 (12-10) | read: B2 Friday row; trust: refund before 12-23 | 4 | 0 of 3 readable | `2026-12-19.md` |
 
 ## Weekly
 
