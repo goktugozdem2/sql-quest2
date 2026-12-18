@@ -9446,3 +9446,33 @@ that needs its own path — the current rule is written down in the handler.
 - **Guard** `tests/yellow-hover-a3.test.js` (6); feedback-context,
   feedback-prompts and mobile-one-layer updated (their no-accent checks now
   ignore the hover tokens; two pinned class strings carry the new token).
+
+### emoji held as values draw as line icons (design review A2b, laptop 2026-12-18)
+
+- **Claimed** 2026-12-18 · **Shipped** on merge (no flag: a render rewrite;
+  to revert, revert the commit) · **Read** harm at 2027-01-01 (14 d), the
+  guardrails only.
+- **Change** Pass A2 left emoji held as values: level badges, achievements,
+  archetypes, sectors, goals, milestone and toast icons, the legacy nav
+  labels, the star rating. Every place that prints one now goes through
+  `<Glyph value>` (src/components/Icon.js), which draws the Lucide icon
+  `EMOJI_ICON` maps it to (difficulty dots keep their colour) and never the
+  emoji; 64 JSX sites in app.jsx and 3 in the public profile. Emoji inside
+  data sentences (16 lesson headings, two hints, a diagnosis line, two
+  "Continue" prefixes, a tour title) were removed. 44 icon names added to
+  the lucide shim.
+  The share-card canvas and the social share messages keep theirs: they are
+  not the interface. Founder's go in chat ("sıradaki tasarım maddesiyle
+  devam et"); the designer: "emoji bunlar ikon değil".
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`.
+- **Baseline** The 14 days before merge, same definitions, read at the harm
+  date.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** `first_solve_10m` more than 3 points down
+  with 30+ first-run people → look first at an icon that draws nothing where
+  a label used to lead with an emoji (a nav tab, a filter chip), revert the
+  commit if the cause is not found in a day.
+- **Confound, stated:** A3 and B1–B4 shipped the week before to the same
+  screens; their reads overlap this one.
+- **Guard** `tests/design-glyph-a2b.test.js`.
+

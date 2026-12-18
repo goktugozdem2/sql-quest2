@@ -50,7 +50,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <p style="font-size:14px;color:#94a3b8;"><strong style="color:#e2e8f0;">Expected output:</strong> Trust banks vs savings banks vs general</p>
 
   <h2 class="fd">Hint</h2>
-  <div class="box" style="font-size:15px;color:#cbd5e1;">CASE WHEN name LIKE '%Trust%' THEN 'Trust' WHEN name LIKE '%Savings%' THEN 'Savings' ELSE 'Other' END. ⚠️ For the billions conversion use <code>1000000.0</code> (with the decimal), not <code>1000000</code> — SQLite does integer division when both operands are integers and you'll lose the fractional part (e.g. 20517.8 becomes 20517).</div>
+  <div class="box" style="font-size:15px;color:#cbd5e1;">CASE WHEN name LIKE '%Trust%' THEN 'Trust' WHEN name LIKE '%Savings%' THEN 'Savings' ELSE 'Other' END. For the billions conversion use <code>1000000.0</code> (with the decimal), not <code>1000000</code> — SQLite does integer division when both operands are integers and you'll lose the fractional part (e.g. 20517.8 becomes 20517).</div>
 
   <h2 class="fd">Concepts</h2>
   <p style="font-size:15px;color:#94a3b8;"><code>SELECT</code> <code>WHERE</code> <code>LIKE</code> <code>CASE</code> <code>GROUP BY</code> <code>String Functions</code></p>

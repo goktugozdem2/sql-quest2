@@ -1,4 +1,4 @@
-import { Icon } from './Icon.js';
+import { Icon, Glyph } from './Icon.js';
 import React, { useState, useEffect } from 'react';
 import SkillRadar, { DEFAULT_SKILLS, DEFAULT_META, normalizeSkills, deriveArchetype } from './SkillRadar.jsx';
 import { copyOrDownloadRadarPng, buildShareUrl } from '../utils/radar-export.js';
@@ -188,7 +188,7 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
 
         {/* Archetype hero */}
         <div className="text-center mb-8">
-          <div className="text-7xl mb-3">{archetype.emoji}</div>
+          <div className="text-7xl mb-3"><Glyph value={archetype.emoji} /></div>
           <p className="text-xs text-yellow-300 font-bold uppercase tracking-widest mb-2">@{normalizedHandle}'s SQL archetype</p>
           <h1 className="text-4xl md:text-5xl font-black mb-3">{archetype.name}</h1>
           <p className="text-gray-400 max-w-xl mx-auto">{archetype.tagline}</p>
@@ -234,7 +234,7 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
                 const m = DEFAULT_META[skill] || { icon: '·' };
                 return (
                   <div key={skill} className="flex items-center gap-3">
-                    <span className="text-lg w-6 text-center">{m.icon}</span>
+                    <span className="text-lg w-6 text-center"><Glyph value={m.icon} /></span>
                     <span className="flex-1 text-sm text-gray-200 truncate">{skill}</span>
                     <span className="text-sm font-bold text-green-400">{v}%</span>
                   </div>
@@ -250,7 +250,7 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
                 const m = DEFAULT_META[skill] || { icon: '·' };
                 return (
                   <div key={skill} className="flex items-center gap-3">
-                    <span className="text-lg w-6 text-center">{m.icon}</span>
+                    <span className="text-lg w-6 text-center"><Glyph value={m.icon} /></span>
                     <span className="flex-1 text-sm text-gray-200 truncate">{skill}</span>
                     <span className="text-sm font-bold text-yellow-400">{v > 0 ? `${v}%` : 'New'}</span>
                   </div>
