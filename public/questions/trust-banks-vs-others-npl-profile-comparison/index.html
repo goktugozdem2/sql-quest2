@@ -51,7 +51,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <p style="font-size:14px;color:#94a3b8;"><strong style="color:#e2e8f0;">Expected output:</strong> Two-row comparison: Trust vs Other</p>
 
   <h2 class="fd">Hint</h2>
-  <div class="box" style="font-size:15px;color:#cbd5e1;">CASE WHEN i.name LIKE '%Trust%' THEN 'Trust' ELSE 'Other' END AS bank_type, then GROUP BY that. ⚠️ For total_assets_billions divide by <code>1000000.0</code> (with <code>.0</code>), not <code>1000000</code> — SQLite integer division will silently drop the fractional part.</div>
+  <div class="box" style="font-size:15px;color:#cbd5e1;">CASE WHEN i.name LIKE '%Trust%' THEN 'Trust' ELSE 'Other' END AS bank_type, then GROUP BY that. For total_assets_billions divide by <code>1000000.0</code> (with <code>.0</code>), not <code>1000000</code> — SQLite integer division will silently drop the fractional part.</div>
 
   <h2 class="fd">Concepts</h2>
   <p style="font-size:15px;color:#94a3b8;"><code>SELECT</code> <code>JOIN</code> <code>GROUP BY</code> <code>CASE</code> <code>Aggregation</code> <code>GROUP BY + CASE</code></p>

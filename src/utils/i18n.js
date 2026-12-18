@@ -77,7 +77,7 @@ const TRANSLATIONS = {
       pickUpHint: 'Pick up where you left off.',
       jumpBackIn: 'Jump back in',
       continueColon: 'Continue:',
-      continuePrefix: '▶ Continue: {title}',
+      continuePrefix: 'Continue: {title}',
     },
 
     // SQL Challenges section header + meta
@@ -1367,7 +1367,7 @@ const TRANSLATIONS = {
       pickUpHint: 'Kaldığın yerden devam et.',
       jumpBackIn: 'Geri dön',
       continueColon: 'Devam:',
-      continuePrefix: '▶ Devam: {title}',
+      continuePrefix: 'Devam: {title}',
     },
 
     challenges: {

@@ -1,4 +1,4 @@
-import { Icon } from './components/Icon.js';
+import { Icon, Glyph, stripEmoji } from './components/Icon.js';
 import { roundDownCount, bankCountLabel, companySetCount } from './utils/display-count.js';
 import { challengeTablePlan, challengeTableData } from './utils/challenge-datasets.js';
 import { SOURCED_COMPANY_NAMES, SQL_PATTERN_LINKS as SQL_PATTERNS, PATTERN_FOR_MOCK_QUESTION } from './data/app-data-slices.js';
@@ -23,9 +23,8 @@ import {
   MOCK_OFFER_GOAL_ID as COACH_MOCK_GOAL_ID,
 } from './utils/coach.js';
 import SkillRadar, { DEFAULT_SKILLS as RADAR_DEFAULT_SKILLS, DEFAULT_META as RADAR_DEFAULT_META, normalizeSkills as radarNormalizeSkills, deriveArchetype } from './components/SkillRadar.jsx';
-import PublicProfile, { parsePublicProfileHandle } from './components/PublicProfile.jsx';
+import { parsePublicProfileHandle, RADAR_SHARE_SRC, RADAR_SHARE_GLOBAL } from './utils/radar-share-gate.js';
 import { calculateSkillLevels as coreCalculateSkillLevels, CANONICAL_SKILLS } from './utils/skill-calc.js';
-import { copyOrDownloadRadarPng, buildShareUrl } from './utils/radar-export.js';
 import { publishProfile } from './utils/profile-publish.js';
 import { backfillLegacyAttempts } from './utils/challenge-helpers.js';
 import { resolveProAccess, planLabel, lastLoginDay, planRenews } from './utils/pro-access.js';
@@ -844,7 +843,7 @@ const CHALLENGE_ONBOARDING_STEPS = [
   },
   {
     selector: '[data-onboarding="run"]',
-    title: '▶️ Run to preview',
+    title: 'Run to preview',
     body: 'Click Run to execute your query. Results show below the editor. No penalty, no scoring — use it as many times as you want.',
   },
   {
@@ -1417,6 +1416,16 @@ const loadConceptSet = followUpsLoader({ src: '/concept-set.js', name: 'SQLQuest
 const loadPhoneLoop = followUpsLoader({ src: PHONE_LOOP_SRC, name: PHONE_LOOP_GLOBAL });
 // LinkedIn profile fit review (public/profile-review.js; flag profileFitReview, dark).
 const loadProfileReview = followUpsLoader({ src: PROFILE_REVIEW_SRC, name: PROFILE_REVIEW_GLOBAL });
+// The /u/:handle page and the Skillmap PNG share (public/radar-share.js,
+// src/utils/radar-share-gate.js): out of app.js for size, loaded on use.
+const loadRadarShare = followUpsLoader({ src: RADAR_SHARE_SRC, name: RADAR_SHARE_GLOBAL });
+// The PNG goes to the clipboard after the click; preloading when the share
+// button appears keeps the await short enough for the browser's gesture.
+const preloadRadarShare = () => { loadRadarShare().catch(() => {}); };
+async function copyOrDownloadRadarPng(skills, opts) {
+  const api = await loadRadarShare();
+  return api.copyOrDownloadRadarPng(skills, opts);
+}
 // The educator welcome (public/educator-welcome.js, flag educatorInvites):
 // injected only when an invited teacher's welcome is about to show.
 const loadEducatorWelcome = followUpsLoader({ src: EDUCATOR_WELCOME_SRC, name: EDUCATOR_WELCOME_GLOBAL });
@@ -4480,7 +4489,7 @@ function MilestoneShareBar({ content, onShare, onDismiss, referralUrl, bigTarget
       <div className="bg-gray-900/95 backdrop-blur-sm border border-purple-500/40 rounded-2xl p-4 shadow-2xl shadow-purple-500/10">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="text-2xl">{content.emoji}</span>
+            <span className="text-2xl"><Glyph value={content.emoji} /></span>
             <div>
               <p className="font-bold text-sm text-[#F2F0EA]">
                 {/* The title from getShareContent() can be a localized
@@ -4644,7 +4653,7 @@ function LevelUpBanner({ levelName, onComplete }) {
       }}>
         <div style={{ imageRendering: 'pixelated' }}>
           <p className="text-sm font-bold text-yellow-400 tracking-widest uppercase mb-1" style={{ textShadow: '0 0 10px rgba(250,204,21,0.5)' }}>Level Up!</p>
-          <p className="text-5xl mb-2">{levelIcon}</p>
+          <p className="text-5xl mb-2"><Glyph value={levelIcon} /></p>
           <p className="text-4xl font-black text-[#F2F0EA] mb-1" style={{ textShadow: '0 0 20px rgba(168,85,247,0.8), 0 4px 8px rgba(0,0,0,0.5)' }}>{levelName}</p>
           <div className="flex items-center justify-center gap-2 mt-2">
             <PixelCoin size={18} />
@@ -4679,7 +4688,7 @@ function AchievementPopup({ achievement, onClose, bigTargets = false }) {
       ? 'fixed top-3 right-3 bg-yellow-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg z-50 flex items-center gap-2 text-sm'
       : 'fixed top-3 right-3 bg-yellow-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg animate-bounce z-50 flex items-center gap-2 text-sm'}>
       {isEmoji ? (
-        <span className="text-2xl">{achievement.icon}</span>
+        <span className="text-2xl"><Glyph value={achievement.icon} /></span>
       ) : (
         <IconComponent size={18} />
       )}
@@ -5636,7 +5645,7 @@ function RadarPopToast({ pop, onClose, onShare, bigTargets = false }) {
         aria-label="Dismiss"
       >×</button>
       <div className={bigTargets ? 'flex items-center gap-3 mb-2 pr-10' : 'flex items-center gap-3 mb-2 pr-6'}>
-        <span className="text-2xl flex-shrink-0">{archetype.emoji}</span>
+        <span className="text-2xl flex-shrink-0"><Glyph value={archetype.emoji} /></span>
         <div className="min-w-0">
           <p className="text-sm font-bold text-[#F2F0EA] truncate">{archetype.name}</p>
           {deltaText && (
@@ -5705,7 +5714,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
           numbers that back it up. */}
       {derivedArchetype && overall > 0 && (
         <div className="mb-4 p-4 rounded-xl bg-purple-600/20 border border-yellow-400/30 flex items-center gap-4 flex-wrap">
-          <span className="text-4xl flex-shrink-0">{derivedArchetype.emoji}</span>
+          <span className="text-4xl flex-shrink-0"><Glyph value={derivedArchetype.emoji} /></span>
           <div className="flex-1 min-w-0">
             <p className="text-xs text-yellow-300 font-bold uppercase tracking-widest">{i18n_t('profile', 'yourArchetype')}</p>
             <p className="text-xl font-black text-[#F2F0EA] truncate">
@@ -5836,7 +5845,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
               const m = meta[topic];
               return (
                 <div key={topic} className="flex items-center gap-2 p-2 rounded-lg bg-gray-800/30 hover:bg-gray-800/60 transition-all group">
-                  <span className="text-base w-6 text-center">{m.icon}</span>
+                  <span className="text-base w-6 text-center"><Glyph value={m.icon} /></span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold text-gray-200 truncate">{topic}</span>
@@ -5882,7 +5891,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
           className="mt-4 w-full p-3 rounded-xl border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 transition-all flex items-center gap-3 group"
         >
           <div className="w-9 h-9 rounded-lg bg-purple-500/20 flex items-center justify-center text-lg flex-shrink-0">
-            {meta[weakest].icon}
+            <Glyph value={meta[weakest].icon} />
           </div>
           <div className="flex-1 text-left">
             <p className="text-sm font-bold text-purple-300">Recommended: Improve {weakest}</p>
@@ -9053,6 +9062,11 @@ function SQLQuest() {
   // the skill axes that went up. See RadarPopToast. Auto-dismisses on a timer
   // or on user click. Null when nothing to show.
   const [radarPop, setRadarPop] = useState(null); // { skills, deltas, shownAt }
+  // The two Skillmap share buttons (the radar toast, Profile → Skill map)
+  // need public/radar-share.js: fetch it when either can be pressed.
+  useEffect(() => {
+    if (radarPop || (activeTab === 'hero' && progressSubTab === 'skills')) preloadRadarShare();
+  }, [radarPop, activeTab, progressSubTab]);
   const [showFeedback, setShowFeedback] = useState(false);
 
   const [completedAiLessons, setCompletedAiLessons] = useState(new Set());
@@ -14379,7 +14393,7 @@ CRITICAL RULES:
         onMouseEnter={e => { e.currentTarget.style.borderColor = '#8A8E99'; }}
         onMouseLeave={e => { e.currentTarget.style.borderColor = '#2A2E38'; }}
       >
-        <span className="mr-2">{g.emoji}</span>
+        <span className="mr-2"><Glyph value={g.emoji} /></span>
         <span className="text-sm font-semibold">{i18n_t('intake', goalKey[g.id])}</span>
         <span className="mt-0.5 block text-xs" style={{ color: '#8A8E99' }}>{i18n_t('intake', `${goalKey[g.id]}Sub`)}</span>
       </button>
@@ -15610,7 +15624,7 @@ CRITICAL RULES:
                   : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-500/50 hover:bg-purple-500/10'
               }`}
             >
-              <span className="block truncate">{option.emoji} {option.shortName}</span>
+              <span className="block truncate"><Glyph value={option.emoji} /> {option.shortName}</span>
               <span className="mt-1 block truncate font-mono text-xs text-gray-400">{option.tableName}</span>
             </button>
           );
@@ -17014,7 +17028,7 @@ CRITICAL RULES:
             <div data-foundation-milestone="true" className="mt-4 rounded-lg border border-yellow-500/35 bg-yellow-500/10 p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
-                  <span className="text-2xl">{foundationMilestone.emoji || '🏁'}</span>
+                  <span className="text-2xl"><Glyph value={foundationMilestone.emoji || '🏁'} /></span>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-yellow-300">Milestone unlocked</p>
                     <h4 className="mt-1 text-base font-bold text-[#F2F0EA]">{foundationMilestone.title || 'First SQL Query'}</h4>
@@ -29053,7 +29067,7 @@ RULES:
               className="bg-gray-900 rounded-2xl border border-yellow-500/40 w-full max-w-md p-6 text-center"
               onClick={e => e.stopPropagation()}
             >
-              <div className="text-5xl mb-3">{hitTarget ? '🎯' : '💪'}</div>
+              <div className="text-5xl mb-3"><Glyph value={hitTarget ? '🎯' : '💪'} /></div>
               <h2 className="text-2xl font-bold mb-1">
                 {hitTarget ? 'Competent!' : 'Drill Complete'}
               </h2>
@@ -29149,7 +29163,7 @@ RULES:
                   >
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-medium flex items-center gap-2">
-                        {goal.completed && '✅'} {getGoalLabel(goal.type)}
+                        <Glyph value={goal.completed && '✅'} /> {getGoalLabel(goal.type)}
                       </span>
                       {!goal.completed && (
                         <button
@@ -29236,7 +29250,7 @@ RULES:
             {/* Preview Card */}
             <div className="bg-purple-500/20 rounded-xl p-4 mb-4 border border-purple-500/30">
               <div className="text-center">
-                <div className="text-4xl mb-2">{content.emoji}</div>
+                <div className="text-4xl mb-2"><Glyph value={content.emoji} /></div>
                 <h3 className="font-bold text-lg">{content.title}</h3>
                 {content.stat && <div className="text-2xl font-bold text-green-400 mt-1">{content.stat}</div>}
               </div>
@@ -29370,13 +29384,13 @@ RULES:
                   const reached = Math.max(referralCount, myReferralStats.signups) >= t.signups;
                   return (
                     <div key={t.signups} className={`flex items-center justify-between text-xs px-2 py-1.5 rounded ${reached ? 'bg-green-500/10 text-green-400' : 'text-gray-500'}`}>
-                      <span>{reached ? '✅' : '⬜'} {t.signups} friend{t.signups > 1 ? 's' : ''} signed up</span>
+                      <span><Glyph value={reached ? '✅' : '⬜'} /> {t.signups} friend{t.signups > 1 ? 's' : ''} signed up</span>
                       <span className="font-bold">{t.label}</span>
                     </div>
                   );
                 })}
                 <div className={`flex items-center justify-between text-xs px-2 py-1.5 rounded ${myReferralStats.conversions > 0 ? 'bg-green-500/10 text-green-400' : 'text-gray-500'}`}>
-                  <span>{myReferralStats.conversions > 0 ? '✅' : '⬜'} Friend goes Pro {myReferralStats.conversions > 0 ? `(×${myReferralStats.conversions})` : ''}</span>
+                  <span><Glyph value={myReferralStats.conversions > 0 ? '✅' : '⬜'} /> Friend goes Pro {myReferralStats.conversions > 0 ? `(×${myReferralStats.conversions})` : ''}</span>
                   <span className="font-bold">+{REFERRAL_PRO_CONVERSION_BONUS_DAYS} days each</span>
                 </div>
               </div>
@@ -29450,7 +29464,7 @@ RULES:
                     </p>
                   )}
                   {claimResultMessage && (
-                    <p className="text-xs text-green-400 mt-2 leading-relaxed">{claimResultMessage}</p>
+                    <p className="text-xs text-green-400 mt-2 leading-relaxed"><Glyph value={claimResultMessage} /></p>
                   )}
                 </div>
               )}
@@ -29601,7 +29615,7 @@ RULES:
                       const progress = getWeekProgress(week.id);
                       return (
                         <div key={week.id} className="flex items-center gap-3">
-                          <span className="text-2xl">{week.icon}</span>
+                          <span className="text-2xl"><Glyph value={week.icon} /></span>
                           <div className="flex-1">
                             <div className="flex items-center justify-between mb-1">
                               <span className="text-sm font-medium">{week.title}</span>
@@ -29711,7 +29725,7 @@ RULES:
                 return (
                   <div key={week.id} className={` ${week.color.replace('from-', 'from-').replace('to-', 'to-')}/10 rounded-xl p-4 border border-gray-700`}>
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="text-2xl">{week.icon}</span>
+                      <span className="text-2xl"><Glyph value={week.icon} /></span>
                       <div>
                         <h4 className="font-bold">{week.title}</h4>
                         <p className="text-xs text-gray-500">{week.subtitle}</p>
@@ -30301,7 +30315,7 @@ RULES:
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(14,15,19,0.8)' }}>
             <div className="w-full max-w-md p-6 text-center" style={{ background: '#16181F', border: '1px solid #2A2E38', borderRadius: '10px' }}>
-              <div className="text-4xl mb-2">{isRight ? '✅' : '❌'}</div>
+              <div className="text-4xl mb-2"><Glyph value={isRight ? '✅' : '❌'} /></div>
               <h3 className="text-lg font-semibold mb-1" style={{ color: '#F2F0EA' }}>
                 {isRight ? 'Correct!' : `Not quite — it's ${qa.correct}.`}
               </h3>
@@ -30356,7 +30370,7 @@ RULES:
                   onMouseEnter={e => { e.currentTarget.style.borderColor = '#8A8E99'; }}
                   onMouseLeave={e => { e.currentTarget.style.borderColor = '#2A2E38'; }}
                 >
-                  <span className="mr-2">{emoji}</span><span className="text-sm">{label}</span>
+                  <span className="mr-2"><Glyph value={emoji} /></span><span className="text-sm">{label}</span>
                 </button>
               ))}
             </div>
@@ -30468,7 +30482,7 @@ RULES:
           <div className="bg-gray-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md my-auto" onClick={e => e.stopPropagation()}>
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-yellow-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
-                {(signupPromptReason === 'pro_purchase' || signupPromptReason === 'pilot') ? '👑' : signupPromptReason === 'first_challenge' ? '🎉' : '💪'}
+                <Glyph value={(signupPromptReason === 'pro_purchase' || signupPromptReason === 'pilot') ? '👑' : signupPromptReason === 'first_challenge' ? '🎉' : '💪'} />
               </div>
               <h2 className="text-2xl font-bold text-[#F2F0EA] mb-2">
                 {signupPromptReason === 'pro_purchase' ? i18n_t('pro', 'payGuestSignupTitle') : signupPromptReason === 'pilot' ? i18n_t('pilot', 'signupTitle') : signupPromptReason === 'first_challenge' ? 'Great job!' : (signupPromptReason === 'ai_limit' && ftbFlag('aiLimitAskCopy')) ? 'More AI help with a free account' : 'You\'re on fire!'}
@@ -30836,7 +30850,7 @@ RULES:
                             : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
                         }`}
                       >
-                        {isDiffLocked && '🔒 '}{diffLabel}
+                        <Glyph value={isDiffLocked && '🔒 '} />{diffLabel}
                         {isRecommended && (
                           <span className="absolute -top-1 -right-1 w-2 h-2 bg-yellow-400 rounded-full" title={i18n_t('daily', 'recommendedDifficulty')}></span>
                         )}
@@ -31032,7 +31046,7 @@ RULES:
                         <div className={`p-2 rounded-lg text-center ${wasAnswerShown ? 'bg-yellow-500/20' : wasHintUsed ? 'bg-purple-500/20' : 'bg-green-500/20'}`}>
                           <p className="text-xs text-gray-400">Challenge</p>
                           <p className={`font-bold ${wasAnswerShown ? 'text-yellow-400' : wasHintUsed ? 'text-purple-400' : 'text-green-400'}`}>
-                            {wasAnswerShown ? '👁️' : wasHintUsed ? '💡' : '✓'}
+                            <Glyph value={wasAnswerShown ? '👁️' : wasHintUsed ? '💡' : '✓'} />
                           </p>
                         </div>
                         <div className={`p-2 rounded-lg text-center ${insightCorrect === true ? 'bg-green-500/20' : insightCorrect === false ? 'bg-red-500/20' : 'bg-gray-700/50'}`}>
@@ -31911,7 +31925,7 @@ RULES:
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             {milestones.map((m, i) => (
                               <div key={i} className="flex items-center gap-3 bg-gray-900/40 rounded-lg p-3">
-                                <span className="text-2xl flex-shrink-0">{m.emoji}</span>
+                                <span className="text-2xl flex-shrink-0"><Glyph value={m.emoji} /></span>
                                 <span className="text-sm text-gray-200">{m.description}</span>
                               </div>
                             ))}
@@ -32982,7 +32996,7 @@ RULES:
         <div className="fixed inset-0 bg-black/85 flex items-center justify-center z-50 p-4" onClick={advanceInterviewQuestion}>
           <div className={`bg-gray-900 rounded-2xl border w-full ${interviewFeedback.explanation ? 'max-w-lg' : 'max-w-md'} max-h-[88vh] overflow-y-auto p-6 text-center`} style={{ borderColor: interviewFeedback.correct ? 'rgba(34,197,94,0.5)' : 'rgba(239,68,68,0.5)' }} onClick={(e) => e.stopPropagation()}>
             <div className="text-6xl mb-3">
-              {interviewFeedback.skipped ? '→' : interviewFeedback.timedOut ? '⏱️' : interviewFeedback.correct ? '✓' : '✗'}
+              <Glyph value={interviewFeedback.skipped ? '→' : interviewFeedback.timedOut ? '⏱️' : interviewFeedback.correct ? '✓' : '✗'} />
             </div>
             <h3 className={`text-2xl font-bold mb-2 ${interviewFeedback.correct ? 'text-green-400' : 'text-red-400'}`}>
               {interviewFeedback.skipped ? i18n_t('mockFeedback', 'skipped') : interviewFeedback.timedOut ? i18n_t('mockFeedback', 'timedOut') : interviewFeedback.correct ? i18n_t('mockFeedback', 'correct') : i18n_t('mockFeedback', 'wrong')}
@@ -33050,7 +33064,7 @@ RULES:
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6">
             <div className="text-center mb-6">
               <div className="text-6xl mb-4">
-                {interviewResults.passed ? '🎉' : '💪'}
+                <Glyph value={interviewResults.passed ? '🎉' : '💪'} />
               </div>
               <h2 className={`text-3xl font-bold ${interviewResults.passed ? 'text-green-400' : 'text-yellow-400'}`}>
                 {interviewResults.preview
@@ -33445,7 +33459,7 @@ RULES:
                           {analytics.recentPerformance.map((result, i) => (
                             <div key={i} className="bg-gray-800/50 rounded-lg p-3 flex items-center justify-between">
                               <div className="flex items-center gap-3">
-                                <span className={`text-xl ${result.passed ? '✅' : '❌'}`}></span>
+                                <span className={stripEmoji(`text-xl ${result.passed ? '✅' : '❌'}`)}></span>
                                 <div>
                                   <div className="font-medium text-gray-200">{result.title}</div>
                                   <div className="text-xs text-gray-500">
@@ -33512,7 +33526,7 @@ RULES:
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="text-2xl">{opt.emoji}</span>
+                          <span className="text-2xl"><Glyph value={opt.emoji} /></span>
                           <div>
                             <div className="font-semibold text-[#F2F0EA]">{opt.label}</div>
                             <div className="text-sm text-gray-400">{opt.desc}</div>
@@ -33561,7 +33575,7 @@ RULES:
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="text-2xl">{opt.emoji}</span>
+                          <span className="text-2xl"><Glyph value={opt.emoji} /></span>
                           <div>
                             <div className="font-semibold text-[#F2F0EA]">{opt.label}</div>
                             <div className="text-sm text-gray-400">{opt.desc}</div>
@@ -33854,7 +33868,7 @@ RULES:
                 <div className="space-y-3">
                   {/* Extracted summary card */}
                   <div className="bg-gray-800/60 rounded-xl p-4 border border-gray-700">
-                    <div className="text-2xl mb-2">{sectorEmoji}</div>
+                    <div className="text-2xl mb-2"><Glyph value={sectorEmoji} /></div>
                     <div className="space-y-1.5 text-sm">
                       {mentorExtracted?.sector && (
                         <div className="flex justify-between">
@@ -33935,7 +33949,7 @@ RULES:
       {milestonePopup && pathLayerOk('milestone_toast') && (
         <div data-layer="milestone_toast" className={`fixed top-20 left-1/2 -translate-x-1/2 z-50 ${milestonePopup.action ? '' : 'animate-bounce'}`}>
           <div className="bg-yellow-900/90 rounded-xl border-2 border-yellow-500/50 px-6 py-4 shadow-2xl flex items-center gap-4">
-            <span className="text-4xl">{milestonePopup.emoji}</span>
+            <span className="text-4xl"><Glyph value={milestonePopup.emoji} /></span>
             <div>
               <p className="font-bold text-yellow-400">{milestonePopup.title}</p>
               <p className="text-sm text-gray-300">{milestonePopup.message}</p>
@@ -35019,7 +35033,7 @@ RULES:
                                 }`}
                                 title={`Click to learn about ${mistake.questionTitle}`}
                               >
-                                {isStudied ? '✓' : '🤖'} {mistake.questionTitle}
+                                <Glyph value={isStudied ? '✓' : '🤖'} /> {mistake.questionTitle}
                                 <span className="text-xs opacity-60">({mistake.concepts?.join(', ')})</span>
                               </button>
                             );
@@ -35063,12 +35077,12 @@ RULES:
                 values") and it was purple. */}
             <div className="flex items-center gap-4 mb-6 p-4" style={{ background: '#16181F', border: '1px solid #2A2E38', borderRadius: '10px' }}>
               <div className="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold" style={{ background: '#7c3aed', color: '#F2F0EA' }}>
-                {isGuest ? '👤' : currentUser?.charAt(0).toUpperCase()}
+                <Glyph value={isGuest ? '👤' : currentUser?.charAt(0).toUpperCase()} />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="text-xl font-bold truncate" style={{ color: '#F2F0EA' }}>{isGuest ? i18n_t('profile', 'guestUser') : currentUser}</h3>
                 <p className="flex items-center gap-1 text-sm" style={{ color: '#8A8E99' }}>
-                  {currentLevel.icon} {currentLevel.name} • <PixelCoin size={14} />
+                  <Glyph value={currentLevel.icon} /> {currentLevel.name} • <PixelCoin size={14} />
                   <span className="font-bold" style={{ color: '#FFE34D', fontFamily: 'Geist Mono, monospace', fontVariantNumeric: 'tabular-nums' }}>{xp.toLocaleString()}</span> XP
                 </p>
               </div>
@@ -35572,7 +35586,7 @@ RULES:
             title={`${xp.toLocaleString()} / ${nextLevel.minXP.toLocaleString()} XP to ${nextLevel.name}`}
           >
             <div className="flex items-center justify-between mb-0.5">
-              <span className="text-xs font-bold text-purple-400 truncate">{currentLevel.icon} {currentLevel.name}</span>
+              <span className="text-xs font-bold text-purple-400 truncate"><Glyph value={currentLevel.icon} /> {currentLevel.name}</span>
             </div>
             <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
               <div className="h-full bg-purple-500 rounded-full transition-all" style={{ width: `${Math.min(100, ((xp - currentLevel.minXP) / (nextLevel.minXP - currentLevel.minXP)) * 100)}%` }} />
@@ -35684,7 +35698,7 @@ RULES:
                       smartNotifications.map(n => (
                         <div key={n.id} className="px-4 py-3 border-b border-gray-800 hover:bg-gray-800/50 transition-all">
                           <div className="flex items-start gap-3">
-                            <span className="text-xl flex-shrink-0">{n.icon}</span>
+                            <span className="text-xl flex-shrink-0"><Glyph value={n.icon} /></span>
                             <div className="flex-1 min-w-0">
                               <p className="font-medium text-sm text-[#F2F0EA]">{n.title}</p>
                               <p className="text-xs text-gray-400 mt-0.5">{n.message}</p>
@@ -35773,7 +35787,7 @@ RULES:
           >
             <div className="relative flex-shrink-0">
               <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${isGuest ? 'bg-yellow-500/50' : ''}`} style={isGuest ? undefined : { background: '#7c3aed', color: '#F2F0EA' }}>
-                {isGuest ? '👤' : currentUser?.charAt(0).toUpperCase()}
+                <Glyph value={isGuest ? '👤' : currentUser?.charAt(0).toUpperCase()} />
               </div>
               {headerPlan.tone === 'pro' && (
                 <span
@@ -36519,7 +36533,7 @@ RULES:
                                     }`}
                                   >
                                     <div className="mb-2 flex items-center gap-2">
-                                      <span className="text-2xl">{level.icon}</span>
+                                      <span className="text-2xl"><Glyph value={level.icon} /></span>
                                       <span className="font-bold text-[#F2F0EA] group-hover:text-accent">{level.title}</span>
                                       {adaptivePlacement && (
                                         <span className="ml-auto rounded border border-gray-600 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider text-gray-300">{PLACEMENT_TIERS[level.id]}</span>
@@ -36558,7 +36572,7 @@ RULES:
                   : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-400 hover:bg-yellow-500/20'
               }`}
             >
-              {isDailyCompleted ? '✅ ' + i18n_t('nav', 'dailyDone') : '☀️ ' + i18n_t('nav', 'daily')}
+              <Glyph value={isDailyCompleted ? '✅ ' + i18n_t('nav', 'dailyDone') : '☀️ ' + i18n_t('nav', 'daily')} />
               {dailyStreak > 0 && <span className="text-yellow-400 font-bold">{dailyStreak}<Icon name="Flame" /></span>}
             </button>
           )}
@@ -36646,7 +36660,7 @@ RULES:
                 data-nav-tab={t.id}
                 className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-1.5 ${activeTab === t.id ? 'bg-purple-600 shadow-lg shadow-purple-500/30 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-accent'}`}
               >
-                {t.label}
+                <Glyph value={t.label} />
               </button>
             ))}
           </div>
@@ -36677,7 +36691,7 @@ RULES:
                 <div className="hidden sm:flex flex-col items-start leading-tight">
                   <span className="text-xs text-gray-500 uppercase tracking-wider">{i18n_t('profile', 'yourShape')}</span>
                   <span className="text-sm font-bold text-[#F2F0EA] group-hover:text-accent transition-colors">
-                    {archetype.emoji} {overall}
+                    <Glyph value={archetype.emoji} /> {overall}
                   </span>
                 </div>
               </button>
@@ -36709,7 +36723,7 @@ RULES:
                 }}
                 className={`flex-1 py-2 rounded-lg font-medium text-sm transition-all flex items-center justify-center gap-1.5 ${practiceSubTab === t.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-700 text-gray-400 hover:bg-gray-600 hover:text-accent'}`}
               >
-                {t.label}
+                <Glyph value={t.label} />
                 {t.count && (
                   <span className="text-xs text-gray-400">({t.count})</span>
                 )}
@@ -36731,7 +36745,7 @@ RULES:
                 onClick={() => setProgressSubTab(t.id)} 
                 className={`flex-1 py-2 rounded-lg font-medium text-sm transition-all flex items-center justify-center gap-1.5 ${progressSubTab === t.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-700 text-gray-400 hover:bg-gray-600 hover:text-accent'}`}
               >
-                {t.label}
+                <Glyph value={t.label} />
               </button>
             ))}
           </div>
@@ -37079,7 +37093,7 @@ RULES:
                         className="text-left p-4 rounded-xl border border-gray-700 bg-gray-800/50 hover:bg-gray-800 hover:border-purple-500/50 transition-all"
                       >
                         <div className="flex items-start gap-3">
-                          <span className="text-3xl flex-shrink-0">{g.emoji || '🎯'}</span>
+                          <span className="text-3xl flex-shrink-0"><Glyph value={g.emoji || '🎯'} /></span>
                           <div className="min-w-0 flex-1">
                             <p className="font-bold text-[#F2F0EA]">{g.name}</p>
                             <p className="text-xs text-gray-400 mt-1">{g.tagline}</p>
@@ -37174,7 +37188,7 @@ RULES:
                         className="w-full text-left p-4 rounded-xl border border-gray-700 bg-gray-800/50 hover:bg-gray-800 hover:border-purple-500/40 transition-all"
                       >
                         <div className="flex items-start gap-3">
-                          <span className="text-2xl flex-shrink-0">{track.emoji}</span>
+                          <span className="text-2xl flex-shrink-0"><Glyph value={track.emoji} /></span>
                           <div className="flex-1 min-w-0">
                             <p className="font-bold text-[#F2F0EA]">{track.title}</p>
                             <p className="text-xs text-gray-400 mt-1">{track.description}</p>
@@ -37235,7 +37249,7 @@ RULES:
                                   className={`w-full text-left p-2 rounded flex items-center gap-2 hover:bg-gray-800/80 transition-all ${locked ? 'opacity-60' : ''}`}
                                 >
                                   <span className="w-5 flex-shrink-0 text-center">
-                                    {solved ? '✅' : locked ? '🔒' : '○'}
+                                    <Glyph value={solved ? '✅' : locked ? '🔒' : '○'} />
                                   </span>
                                   <span className={`text-xs font-bold w-16 px-1.5 py-0.5 rounded text-center flex-shrink-0 ${c.difficulty === 'Easy' ? 'bg-green-500/20 text-green-400' : c.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400'}`}>
                                     {c.difficulty}
@@ -37263,7 +37277,7 @@ RULES:
                     <div className="min-w-0 flex-1">
                       <p className="text-xs text-purple-300 mb-0.5">{i18n_t('coach', 'yourGoal')}</p>
                       <h2 className="text-lg font-bold text-[#F2F0EA] flex items-center gap-2 truncate">
-                        <span>{activeGoal.emoji || '🎯'}</span> {activeGoal.name}
+                        <span><Glyph value={activeGoal.emoji || '🎯'} /></span> {activeGoal.name}
                       </h2>
                       {/* Sector personalization chip — sector MVP. Shows what
                           the Goals Mentor extracted (sector + role) so the user
@@ -37292,7 +37306,7 @@ RULES:
                             className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-500/40 hover:bg-purple-500/25 hover:border-purple-400/60 text-xs text-purple-100 transition-all"
                           >
                             <span className="text-purple-300">{forYouLabel}:</span>
-                            <span>{sectorEmoji}</span>
+                            <span><Glyph value={sectorEmoji} /></span>
                             {sectorName && <span className="font-medium">{sectorName}</span>}
                             {sectorName && roleLabel && <span className="text-purple-400">·</span>}
                             {roleLabel && <span className="capitalize">{roleLabel}</span>}
@@ -38159,7 +38173,7 @@ RULES:
                             <div key={skill} className="flex items-center justify-between text-xs">
                               <span className="truncate flex-1 text-gray-400">{skill.split(' (')[0]}</span>
                               <div className="flex items-center gap-1 ml-2">
-                                <span className="text-yellow-400">{'⭐'.repeat(stars)}</span>
+                                <span className="text-yellow-400"><Glyph value={'⭐'.repeat(stars)} /></span>
                                 <span className="text-gray-600">{'☆'.repeat(5 - stars)}</span>
                               </div>
                             </div>
@@ -38951,7 +38965,7 @@ RULES:
                       d.color === 'yellow' ? 'bg-yellow-500/20 border-2 border-yellow-500/50' :
                       'bg-red-500/20 border-2 border-red-500/50'
                     }`}>
-                      <div className="text-2xl mb-1">{d.emoji}</div>
+                      <div className="text-2xl mb-1"><Glyph value={d.emoji} /></div>
                       <p className={`font-bold text-lg ${
                         d.color === 'green' ? 'text-green-400' :
                         d.color === 'yellow' ? 'text-yellow-400' :
@@ -38978,10 +38992,10 @@ RULES:
                         'bg-red-600 hover:bg-red-700 shadow-lg shadow-red-500/50'
                       }`}
                     >
-                      {d === 'all' ? '🎲 ' + i18n_t('speedRun', 'modeAll') :
+                      <Glyph value={d === 'all' ? '🎲 ' + i18n_t('speedRun', 'modeAll') :
                        d === 'Easy' ? i18n_t('speedRun', 'modeEasyOnly') :
                        d === 'Medium' ? i18n_t('speedRun', 'modeMediumOnly') :
-                       i18n_t('speedRun', 'modeHardOnly')}
+                       i18n_t('speedRun', 'modeHardOnly')} />
                     </button>
                   ))}
                 </div>
@@ -39162,7 +39176,7 @@ RULES:
 
                   {speedRunFeedback && (
                     <div className={`p-2 rounded-lg text-sm font-bold text-center mb-3 ${speedRunFeedback.correct ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-                      {speedRunFeedback.correct ? '✅' : '❌'} {speedRunFeedback.message}
+                      <Glyph value={speedRunFeedback.correct ? '✅' : '❌'} /> {speedRunFeedback.message}
                     </div>
                   )}
 
@@ -40084,7 +40098,7 @@ RULES:
                               onClick={() => setDifficultyFilter(f.id)}
                               className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${difficultyFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                             >
-                              {f.emoji && <span>{f.emoji} </span>}{f.label}
+                              {f.emoji && <span><Glyph value={f.emoji} /> </span>}{f.label}
                             </button>
                           ))}
                         </div>
@@ -40102,7 +40116,7 @@ RULES:
                               onClick={() => setStatusFilter(f.id)}
                               className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${statusFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                             >
-                              {f.emoji && <span>{f.emoji} </span>}{f.label}
+                              {f.emoji && <span><Glyph value={f.emoji} /> </span>}{f.label}
                             </button>
                           ))}
                         </div>
@@ -40135,7 +40149,7 @@ RULES:
                             onClick={() => setMoreFiltersOpen(!moreFiltersOpen)}
                             className="text-xs font-medium text-gray-400 hover:text-accent transition-colors flex items-center gap-1.5"
                           >
-                            <span>{moreFiltersOpen ? '▼' : '▶'}</span>
+                            <span><Glyph value={moreFiltersOpen ? '▼' : '▶'} /></span>
                             <span>{moreFiltersOpen ? tPractice('moreFiltersHide') : tPractice('moreFilters')}</span>
                             {!moreFiltersOpen && skillFilter && (
                               <span className="bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded-full text-xs ml-1">
@@ -40316,7 +40330,7 @@ RULES:
                       const isSearching = (challengeSearch || '').trim().length > 0;
                       return (
                         <div className="bg-gray-800/30 border border-gray-700/50 rounded-xl p-8 text-center">
-                          <div className="text-3xl mb-3">{isSearching ? '🔍' : '📭'}</div>
+                          <div className="text-3xl mb-3"><Glyph value={isSearching ? '🔍' : '📭'} /></div>
                           <p className="text-gray-300 font-medium mb-2">
                             {isSearching
                               ? `${tPractice('noSearchResults')} "${challengeSearch}"`
@@ -40894,11 +40908,11 @@ RULES:
                              detectSkeletons resolves a pattern for this challenge. */}
                         {getPrimarySkeleton(currentChallenge) && (
                           <button onClick={() => setShowChallengeStructure(!showChallengeStructure)} className="text-sm text-purple-400 hover:text-accent">
-                            {showChallengeStructure ? `🙈 ${i18n_t('practice', 'hideStructure')}` : `🧩 ${i18n_t('practice', 'showStructure')}`}
+                            <Glyph value={showChallengeStructure ? `🙈 ${i18n_t('practice', 'hideStructure')}` : `🧩 ${i18n_t('practice', 'showStructure')}`} />
                           </button>
                         )}
                         <button onClick={() => { if (!showChallengeHint) chLeftNote('hintOpened'); if (!showChallengeHint && currentChallenge) trackActivationEvent('challenge_hint_opened', { challengeId: currentChallenge.id, difficulty: currentChallenge.difficulty }); setShowChallengeHint(!showChallengeHint); }} className="text-sm text-yellow-400 hover:text-accent">
-                          {showChallengeHint ? `🙈 ${i18n_t('practice', 'hideHint')}` : `💡 ${i18n_t('practice', 'showHint')}`}
+                          <Glyph value={showChallengeHint ? `🙈 ${i18n_t('practice', 'hideHint')}` : `💡 ${i18n_t('practice', 'showHint')}`} />
                         </button>
                       </div>
                     </div>
@@ -41233,7 +41247,7 @@ RULES:
                               <div className="mb-3 p-3 rounded-lg" style={{ background: done ? 'rgba(255,227,77,0.10)' : '#1F222B', border: `1px solid ${done ? 'rgba(255,227,77,0.5)' : '#2A2E38'}` }}>
                                 <div className="flex items-center justify-between gap-3 mb-2">
                                   <p className="text-sm font-bold" style={{ color: done ? '#FFE34D' : '#F2F0EA' }}>
-                                    {done ? `🔥 ${WARMUP_GOAL} solved this session — you're warmed up!` : `Warm-up run — ${n} of ${WARMUP_GOAL}`}
+                                    <Glyph value={done ? `🔥 ${WARMUP_GOAL} solved this session — you're warmed up!` : `Warm-up run — ${n} of ${WARMUP_GOAL}`} />
                                   </p>
                                   <div className="flex gap-1 flex-shrink-0">
                                     {Array.from({ length: WARMUP_GOAL }).map((_, i) => (
@@ -41872,7 +41886,7 @@ RULES:
                           : 'bg-yellow-500/10 border-yellow-500/40'
                     }`}>
                       <span className="text-xl flex-shrink-0">
-                        {tutorNudge.source === 'ai' ? '🤖' : '💡'}
+                        <Glyph value={tutorNudge.source === 'ai' ? '🤖' : '💡'} />
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className={`text-xs uppercase tracking-wider font-bold mb-1 ${
@@ -42189,7 +42203,7 @@ RULES:
                   explainResult.passed 
                     ? 'bg-green-500/10 border-green-500/30' 
                     : 'bg-red-500/10 border-red-500/30'}`}>
-                  <div className="text-5xl mb-3">{explainResult.passed ? '✅' : '❌'}</div>
+                  <div className="text-5xl mb-3"><Glyph value={explainResult.passed ? '✅' : '❌'} /></div>
                   <h3 className="text-2xl font-bold mb-1">
                     {explainResult.passed ? 'Great Understanding!' : 'Keep Learning!'}
                   </h3>
@@ -42304,10 +42318,10 @@ RULES:
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="text-2xl">
-                        {recommendation.type === 'new_user' ? '🚀' :
+                        <Glyph value={recommendation.type === 'new_user' ? '🚀' :
                          recommendation.type === 'retry_failed' ? '🔄' :
                          recommendation.type === 'improve_weakness' ? '💪' :
-                         recommendation.type === 'next_level' ? '⬆️' : '✨'}
+                         recommendation.type === 'next_level' ? '⬆️' : '✨'} />
                       </div>
                       <div>
                         <h3 className="font-bold text-green-400">{i18n_t('interview', 'recommendedForYou')}</h3>
@@ -42411,7 +42425,7 @@ RULES:
                               }`}
                               title={`Click to learn about ${mistake.questionTitle}`}
                             >
-                              {isStudied ? '✓' : '🤖'} {mistake.questionTitle}
+                              <Glyph value={isStudied ? '✓' : '🤖'} /> {mistake.questionTitle}
                             </button>
                           );
                         })}
@@ -42804,7 +42818,7 @@ RULES:
                   <div className="flex items-center gap-3">
                     <div className={`w-12 h-12 rounded-full flex items-center justify-center ${unlocked ? 'bg-yellow-500/30' : 'bg-gray-700'}`}>
                       {isEmoji ? (
-                        <span className={`text-2xl ${unlocked ? '' : 'grayscale opacity-50'}`}>{a.icon}</span>
+                        <span className={`text-2xl ${unlocked ? '' : 'grayscale opacity-50'}`}><Glyph value={a.icon} /></span>
                       ) : (
                         <IconComponent size={24} className={unlocked ? 'text-yellow-400' : 'text-gray-500'} />
                       )}
@@ -43134,7 +43148,7 @@ RULES:
                       key={`${m.id}-${i}`}
                       className="flex items-center gap-3 bg-gray-800/60 rounded-lg p-3 border border-gray-700"
                     >
-                      <span className="text-2xl flex-shrink-0">{m.emoji || '🏆'}</span>
+                      <span className="text-2xl flex-shrink-0"><Glyph value={m.emoji || '🏆'} /></span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-gray-200">{m.description}</p>
                         <p className="text-xs text-gray-500 mt-0.5">
@@ -43377,6 +43391,27 @@ RULES:
 // The query-param form is the workaround for any environment where the
 // Vercel rewrite isn't resolving (apex↔www domain redirect weirdness,
 // stale deploys, etc). Either form feeds the same PublicProfile component.
+// The public profile page waits for public/radar-share.js (2026-12-17): a
+// short dark screen while it loads, and a plain way into the app if it fails.
+function LazyPublicProfile(props) {
+  const [api, setApi] = useState(() => (typeof window !== 'undefined' && window[RADAR_SHARE_GLOBAL]) || null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (api) return undefined;
+    let live = true;
+    loadRadarShare().then(a => { if (live) setApi(a); }, () => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [api]);
+  if (api) return <api.PublicProfile {...props} />;
+  return (
+    <div data-testid="public-profile-loading" className="min-h-screen bg-[#0E0F13] text-gray-400 flex items-center justify-center p-6 text-center">
+      {failed
+        ? <a href="/" className="underline hover:text-accent">This profile did not load. Open SQL Quest</a>
+        : <span>Loading profile…</span>}
+    </div>
+  );
+}
+
 function SQLQuestRouter() {
   let publicHandle = null;
   if (typeof window !== 'undefined') {
@@ -43397,7 +43432,7 @@ function SQLQuestRouter() {
       currentUsername = localStorage.getItem('sqlquest_current_user') || null;
     } catch (_) { /* noop */ }
     return (
-      <PublicProfile
+      <LazyPublicProfile
         handle={publicHandle}
         currentUsername={currentUsername}
         appUrl={typeof window !== 'undefined' ? window.location.host : 'sqlquest.app'}
