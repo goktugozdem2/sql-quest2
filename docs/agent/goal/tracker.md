@@ -8,22 +8,21 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-18, scheduled run). Day 38.
+### Today (G0, 2026-12-19, scheduled run). Day 39.
 
-**B2's Friday O2 row is due today.** It is the first read since day 30, and
-it answers whether the last trial converted and whether the wrongful
-renewal is refunded. Its next charge is 12-23 16:37 UTC.
-
-First-session design passes B1–B4 shipped 12-17. They await B1's funnel
-read.
+**B2's day-37 row landed (#763).** The 12-17 trial converted: 1 of 6 for
+the 01-09 checkpoint, 0 trials in flight. Five more purchases need trials
+that start by 01-02. The wrongful renewal had no refund or cancel row on
+12-18; its next charge is 12-23 16:37 UTC.
 
 | | Value | As of | Source |
 |---|---|---|---|
-| Payers / 30 d | **4** (3 kept + 1 at risk) | 2026-12-10 | B2 day-30 #673 |
-| Six-solvers / 30 d | **90 of 283** | 2026-12-10 | B2 day-30 #673 |
-| Active paying subscribers | 7 (one wrongly renewed, unrefunded on 12-16) | 2026-12-10 / 12-16 | B2, E1 |
-| Trials in flight | 0 known (the last charged or cancelled 12-17 20:54, unread) | 2026-12-16 | E1 |
-| Days left | **52** (day 38 of 90) | | |
+| Payers / 30 d | **5** (4 first-ever; 3 kept with no caveat) | 2026-12-17 | B2 day-37 #763 |
+| Six-solvers / 30 d | **92 of 285** | 2026-12-17 | B2 day-37 #763 |
+| Active paying subscribers | **9**, MRR US$153.83 (one wrongly renewed, unrefunded on 12-18) | 2026-12-17 | B2 |
+| Trials in flight | **0** | 2026-12-17 | B2 |
+| Toward 01-09 (target 6) | **1** | 2026-12-17 | B2 |
+| Days left | **51** (day 39 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -238,6 +237,10 @@ a read date. G0 closes a bet only on its read.
 - **2026-12-18.** For the first time since G0 began, the fleet's build
   output is aimed at the short factor (first-session design B1–B4, clarity).
   Whether it moved anything is B1's read, not G0's guess.
+- **2026-12-19.** The first new O2 read in nine days moved the count to 5
+  and the 01-09 window to 1 of 6. The binding date is now 01-02, the last
+  day a trial can start and still count. With 0 in flight, the short lever
+  (six-solvers) has two weeks to show, not seven.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -273,6 +276,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-16 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: the Snowflake refund; run the laptop loop | 4 | 0 of 4 (2 not done, 2 unreadable) | `2026-12-17.md` |
 | 2026-12-17 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: refund the wrongful renewal before 12-23; Stripe trial_will_end | 4 | 1.5 of 3 (loop ran; offer had been sent) | `2026-12-18.md` |
 | 2026-12-18 | 4 (3 kept + 1 at risk) | 90 (12-10) | read: B2 Friday row; trust: refund before 12-23 | 4 | 0 of 3 readable | `2026-12-19.md` |
+| 2026-12-19 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23; runway: trials by 01-02 | 5 | 1 of 1 due (B2 row); refund not done 12-18 | `2026-12-20.md` |
 
 ## Weekly
 
