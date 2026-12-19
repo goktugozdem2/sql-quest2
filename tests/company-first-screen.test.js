@@ -166,7 +166,8 @@ describe('the block on the page', () => {
 
 // Amazon (C5, 2026-11-26): an older, hand-written page given the block by the
 // generator's last step. "Start with" is #131, the first shape in the BIE
-// round reported to us; the hero keeps #19 (its series is pinned).
+// round reported to us. 2026-12-12 (#688 review): question 1 is #19, the
+// hero's, on cold-visitor evidence; #131 heads the round row ("Then").
 describe('the Amazon first screen', () => {
   const f = () => facts(bank, 'Amazon');
   it('sits in the hero, right after the primary CTA row, ahead of the provenance note and the sourced format', () => {
@@ -187,10 +188,11 @@ describe('the Amazon first screen', () => {
   it('every app link carries src=company-amazon; readiness names amazon; the set link declares the goal', () => {
     const html = firstScreenBlock('amazon', f());
     const appLinks = [...html.matchAll(/href="(\/app\/[^"]*)"/g)].map(m => m[1]);
-    // 8 hrefs: #131 is both "Start with" and the reported round's first step.
+    // 8 hrefs: #19 "Start with", then the round (131, 317, 318, 319), set, mock, debug.
     expect(appLinks.length).toBe(8);
     for (const h of appLinks) expect(h, h).toMatch(/[?;]src=company-amazon$/);
     expect(appLinks).toEqual(expect.arrayContaining([
+      '/app/?challenge=19&amp;src=company-amazon',
       '/app/?challenge=131&amp;src=company-amazon',
       '/app/?company=Amazon&amp;goal=interview&amp;src=company-amazon',
       '/app/?interview=faang-sql-interview&amp;src=company-amazon',
@@ -202,13 +204,15 @@ describe('the Amazon first screen', () => {
     expect(html).toContain('/sql-interview-readiness-test/?company=amazon&amp;src=company-amazon');
   });
 
-  it('"Start with" is a free-tier, Amazon-tagged Medium on a shape the reported round names, and says what it measures, not how', () => {
+  it('"Start with" is the hero\'s free-tier, Amazon-tagged Medium (#19) and says what it measures, not how; the round row follows, headed "Then"', () => {
     const c = f().ordered.find(x => x.id === amazon.firstId);
-    expect(c, '#131 is not tagged Amazon').toBeTruthy();
+    expect(amazon.firstId).toBe(19);
+    expect(c, '#19 is not tagged Amazon').toBeTruthy();
     expect(c.difficulty).toBe('Medium');
     const t = text(firstScreenBlock('amazon', f()));
-    expect(t).toContain(`Start with: ${c.title} (Medium): a row compared against its own group's average.`);
-    const line = t.split('Start with:')[1].split('The set:')[0];
+    expect(t).toContain(`Start with: ${c.title} (Medium): the customers who never placed an order`);
+    expect(t.indexOf('Then, the reported round, in order:')).toBeGreaterThan(t.indexOf('Start with:'));
+    const line = t.split('Start with:')[1].split('Then, the reported round')[0];
     expect(line).not.toMatch(/\b(AVG|PARTITION BY|GROUP BY|subquery|correlated|JOIN)\b/i);
     // The shape is the reported round's first problem.
     expect(read('docs/reads/amazon-bie-candidate-report-2026-10-21.md')).toMatch(/salary exceeds their department's average/);
@@ -283,7 +287,7 @@ describe('the Amazon first screen', () => {
     const flat = report.replace(/\s+/g, ' ');
     expect(flat).toMatch(/131 "Above-Department-Average Earners"[\s\S]*317 "Reviewed Twice[\s\S]*318 "Three-Day Login Streaks", 319 "Three Login Days/);
     const t = text(firstScreenBlock('amazon', fx));
-    const line = t.split('The reported round, in order:')[1].split('The set:')[0];
+    const line = t.split('Then, the reported round, in order:')[1].split('The set:')[0];
     const titles = [...ids, followUp].map(id => {
       const c = fx.ordered.find(x => x.id === id);
       expect(c, `#${id} is not tagged Amazon`).toBeTruthy();
