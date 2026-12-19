@@ -35536,7 +35536,10 @@ RULES:
               the line lightning bolt, the same on the homepage, every static
               page, the sign-in card and favicon.svg. Inline SVG because the
               lucide shim didn't render reliably in the UMD build. */}
-          <div className="flex items-center gap-2 flex-shrink-0">
+          {/* Under 375 px inside a challenge the back button takes the logo's
+              slot: logo + back made the row 24 px wider than a 320 phone
+              (#461, 12-17 audit, after #755). From 375 up both show. */}
+          <div className={`${currentChallenge && activeTab === 'quests' && !showFirstRunSimpleShell ? 'hidden min-[375px]:flex' : 'flex'} items-center gap-2 flex-shrink-0`}>
             <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white" style={{ background: '#7c3aed' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
@@ -42249,7 +42252,9 @@ RULES:
           <div className="space-y-6">
             {/* Header */}
             <div className="bg-purple-500/20 rounded-xl border border-purple-500/30 p-6">
-              <div className="flex items-center justify-between">
+              {/* Wraps under 375 px: the title and the Pro button side by side
+                  ran 15 px past a 320 phone (#461, 12-17 audit). */}
+              <div data-testid="interview-tab-head" className="flex flex-wrap gap-3 min-[375px]:flex-nowrap min-[375px]:gap-0 items-center justify-between">
                 <div>
                   <h2 className="text-2xl font-bold flex items-center gap-3">
                     <Icon name="Briefcase" /> {i18n_t('interview', 'title')}
