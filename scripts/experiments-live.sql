@@ -115,6 +115,8 @@ person AS (   -- excl IS NULL = human
          AND NOT any_landing                                   THEN 'utc1280'
     WHEN COALESCE(fo->>'landingSrc', '') = '' AND NOT any_landing
          AND fo->>'tz' IN ('Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Singapore') THEN 'cn_app'
+    WHEN COALESCE(fo->>'landingSrc', '') ~* '^ref:(.+\.)?baidu\.com$'
+         AND NOT any_landing                                   THEN 'baidu_app'
     WHEN utc_landing AND NOT any_open                          THEN 'utc_landing'
     WHEN cn_landing AND NOT any_open                           THEN 'cn_reader'
     WHEN google_ua AND NOT any_open AND notebooklm             THEN 'google_ua:notebooklm'
@@ -267,6 +269,8 @@ person AS (   -- excl IS NULL = human
          AND NOT any_landing                                   THEN 'utc1280'
     WHEN COALESCE(fo->>'landingSrc', '') = '' AND NOT any_landing
          AND fo->>'tz' IN ('Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Singapore') THEN 'cn_app'
+    WHEN COALESCE(fo->>'landingSrc', '') ~* '^ref:(.+\.)?baidu\.com$'
+         AND NOT any_landing                                   THEN 'baidu_app'
     WHEN utc_landing AND NOT any_open                          THEN 'utc_landing'
     WHEN cn_landing AND NOT any_open                           THEN 'cn_reader'
     WHEN google_ua AND NOT any_open AND notebooklm             THEN 'google_ua:notebooklm'
@@ -412,6 +416,8 @@ person AS (   -- excl IS NULL = human
          AND NOT any_landing                                   THEN 'utc1280'
     WHEN COALESCE(fo->>'landingSrc', '') = '' AND NOT any_landing
          AND fo->>'tz' IN ('Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Singapore') THEN 'cn_app'
+    WHEN COALESCE(fo->>'landingSrc', '') ~* '^ref:(.+\.)?baidu\.com$'
+         AND NOT any_landing                                   THEN 'baidu_app'
     WHEN utc_landing AND NOT any_open                          THEN 'utc_landing'
     WHEN cn_landing AND NOT any_open                           THEN 'cn_reader'
     WHEN google_ua AND NOT any_open AND notebooklm             THEN 'google_ua:notebooklm'
@@ -558,6 +564,8 @@ person AS (   -- excl IS NULL = human
          AND NOT any_landing                                   THEN 'utc1280'
     WHEN COALESCE(fo->>'landingSrc', '') = '' AND NOT any_landing
          AND fo->>'tz' IN ('Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Singapore') THEN 'cn_app'
+    WHEN COALESCE(fo->>'landingSrc', '') ~* '^ref:(.+\.)?baidu\.com$'
+         AND NOT any_landing                                   THEN 'baidu_app'
     WHEN utc_landing AND NOT any_open                          THEN 'utc_landing'
     WHEN cn_landing AND NOT any_open                           THEN 'cn_reader'
     WHEN google_ua AND NOT any_open AND notebooklm             THEN 'google_ua:notebooklm'
@@ -705,6 +713,8 @@ person AS (   -- excl IS NULL = human
          AND NOT any_landing                                   THEN 'utc1280'
     WHEN COALESCE(fo->>'landingSrc', '') = '' AND NOT any_landing
          AND fo->>'tz' IN ('Asia/Shanghai', 'Asia/Hong_Kong', 'Asia/Singapore') THEN 'cn_app'
+    WHEN COALESCE(fo->>'landingSrc', '') ~* '^ref:(.+\.)?baidu\.com$'
+         AND NOT any_landing                                   THEN 'baidu_app'
     WHEN utc_landing AND NOT any_open                          THEN 'utc_landing'
     WHEN cn_landing AND NOT any_open                           THEN 'cn_reader'
     WHEN google_ua AND NOT any_open AND notebooklm             THEN 'google_ua:notebooklm'
