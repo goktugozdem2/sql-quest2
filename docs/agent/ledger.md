@@ -9532,3 +9532,71 @@ that needs its own path — the current rule is written down in the handler.
   the stated title and difficulty; "free to try" exactly for the gate's free
   three and the intro's count equals `COMPANY_SET_FREE_COUNT`; cited source
   anchors exist; no "Stripe's format", frequency claim, emoji or accent.
+
+### the Monzo page adds the Analytics Engineering stages and Monzo's AI rule, sources re-read (C5 2026-12-19)
+
+- **Claimed** 2026-12-19 · **Live** on merge (static page; one data entry, no
+  flag, no gate, no price) · **Read** 28 and 56 days after merge (2027-01-16
+  and 2027-02-13 for a 12-19 merge).
+- **Why not a "Practise each reported shape" block** (the orchestrator's first
+  ask): Monzo has no authored set, so its set is topical and the general
+  10-solve quota applies, not the free three. And its sourced shapes are four
+  task descriptions from Monzo's own posts (turn a request into a metric,
+  compute and chart it, defend the submission, model raw data), none naming a
+  SQL pattern. A shape-to-challenge map would rest on our judgment, not on a
+  source, and the page already lists "SQL Quest challenges matched to those
+  patterns" right under the shapes. Too thin; next-best by the pick order.
+- **Pick order:** (1) `customer-voice-2026-12-06.md` has no request about
+  Monzo; (2) `competitors-2026-12-14.md` routes C5 only S20 (Walmart,
+  DoorDash) and S21 (Wise), neither eligible; S16 on Monzo is a C1 index
+  check; (3) the 12-13 SEO roadmap reads name Monzo nowhere; (4) the laptop
+  reads: R1's Monzo dossier (`docs/reads/companies/monzo.md`, 2026-11-30) and
+  its BACKLOG lines ("Money-page refresh, 2026-11-30") hold page-ready
+  first-party items, and #707 (12-13) queued the AE stages row because
+  monzo.com was unreachable that day. Today it was reachable through the
+  fetch tool.
+- **Change.** Two rows in "The Monzo SQL interview, as Monzo describes it"
+  (`src/data/company-interviews.js`, entry `monzo`; the generator renders the
+  table and the FAQ answer, JSON-LD equal):
+  1. **Stages (Analytics Engineering, 2026)**: 30-min recruiter call, 45-min
+     initial call, take-home with one week, 1 h case study, 1 h behavioural;
+     the take-home is judged on structure, modelling trade-offs and how you
+     explain decisions, pragmatic not over-engineered (AE post, 25 May 2026).
+  2. **AI in the take-home and the interview**: AI may refine, not replace,
+     your own work on a take-home or live task; ask the recruiter what applies;
+     notes fine, no AI live in the interview; an AI note-taker goes past the
+     recruiter first (Monzo's AI guide, 30 Jul 2024, a new source on the page).
+  All five cited posts re-read today (HTTP 200), so "Accessed" moves from
+  20 Nov 2026 to 19 Dec 2026. Dated read:
+  `docs/reads/companies/monzo-recheck-2026-12-19.md`. Hero, first screen,
+  CTAs, title and description untouched.
+- **Not shipped, and why:** the Data Science postings' stage list and "2–3
+  weeks" (dossier M7, M8) and the ML Scientist no-SQL line (M5) were not
+  re-read today; they wait for a run that reads them on the day.
+- **Metric:** `content_funnel` for `monzo-sql-interview` (trials and
+  purchases per 1,000 landing people; laptop mail, no per-page number written
+  here). Step it should move: page → app open (`app_opened` with
+  `arrivalSrc` `company-monzo` / `monzo-sql-interview`) per lander. An AE or
+  take-home candidate who sees the process they will meet stated plainly
+  should trust the page enough to open question 1.
+- **Baseline:** the page's 28-day `content_funnel` row on the merge day
+  (laptop read; this cloud run has no production data).
+- **Target:** honesty first. App opens per lander within ±30% of baseline at
+  28 d; trials + purchases per 1,000 landers not below baseline at 56 d.
+- **Falsification, written first:** app opens per lander down ≥ 30% at ≥ 100
+  landers → two more rows pushed the first CTA's context further from the
+  reader; move the AI row into the FAQ. Under 50 landers at 28 d → noise,
+  read at 56 d. A Monzo post that changes the AE loop or the AI rule makes the
+  row stale: R1 flags it on its next Monzo read.
+- **Confound, stated:** #707 (12-13) changed the topic list on this page and
+  reads 2027-01-10. The open → first-run A/Bs, the free-quota holdout and the
+  tournament meet the same people: split by arms. The year-end weeks.
+- **Guard** `tests/monzo-recheck-2026-12-19.test.js` (10 tests, data, source
+  and built page): every cited source has a 200 row in the 12-19 read and
+  `accessed` is that date; the AE row states exactly the five stages the read
+  quotes; each clause of the AI row maps to a quote in the read; both rows sit
+  on both pages with a resolving source anchor and in the FAQ JSON-LD; no
+  frequency word and no tool name in the new rows. Breaks caught: dropping
+  the AI guide's row from the read (1 failed); rewriting the AI row to "AI
+  may not be used at all" (5 failed); the src page's date back to 20 Nov
+  (1 failed).
