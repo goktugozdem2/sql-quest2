@@ -59,10 +59,11 @@ describe('scorecard-weekly.sql — source guards', () => {
     }
     expect(b).toMatch(/aocr/);
     expect(b).toMatch(/m->>'bot'/);
-    for (const rule of ['app1lang', 'topic1lang', 'prestamp_fp', 'utc1280', 'cn_app', 'utc_landing', 'cn_reader', 'langs2', 'google_ua', 'google_ua:notebooklm']) {
+    for (const rule of ['app1lang', 'topic1lang', 'prestamp_fp', 'utc1280', 'cn_app', 'baidu_app', 'utc_landing', 'cn_reader', 'langs2', 'google_ua', 'google_ua:notebooklm']) {
       expect(b).toContain(`'${rule}'`);
     }
     expect(b).toContain("m->>'ua' ~ '(GoogleOther|Google-NotebookLM)'");
+    expect(b).toContain("COALESCE(fo->>'landingSrc', '') ~* '^ref:(.+\\.)?baidu\\.com$'");
     expect(b).toContain("(e.metadata #>> '{}')::jsonb");
     expect(b).toContain("COALESCE(x.m->>'aid', e.username)");
   });
@@ -125,6 +126,9 @@ const ROWS = [
   ev('landing_view', 'landing', null, 4, { aid: 'k1', page: 'home', bot: 'utc1280x720' }),                       // bot stamp
   ev('app_opened', 'activation_funnel', null, 4, { aid: 'u1', tz: 'UTC', viewport: 'desktop:1280x720', landingSrc: 'search:google' }), // utc1280, spoofed source
   ev('app_opened', 'activation_funnel', null, 4, { aid: 'n1', tz: 'Asia/Hong_Kong', viewport: 'desktop:1366x768', arrivalSrc: 'question' }), // cn_app
+  // baidu_app (C8 2026-12-08): cn_app with a spoofed source, so cn_app and app1lang (both need an empty landingSrc) miss it
+  ev('app_opened', 'activation_funnel', null, 4, { aid: 'q1', tz: 'Asia/Shanghai', viewport: 'mobile:390x664', langs: 1, landingSrc: 'ref:m.baidu.com' }),
+  ev('challenge_opened', 'activation_funnel', null, 4.01, { aid: 'q1', challengeId: 91 }),
   // google_ua (C8 2026-11-25): Google's unstamped fetchers — LA zone, no source, no window size
   ev('landing_view', 'landing', null, 4, { aid: 'o1', page: 'questions/y', tz: 'America/Los_Angeles',
     ua: 'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GoogleOther) Chrome/141.0.7390.122 Safari/537.36' }),
@@ -186,9 +190,9 @@ describe('scorecard-weekly.sql — runs on Postgres over a hand-computed fixture
 
   it('query 1: raw vs human visitors on the fixture week', async () => {
     const w = (await run('1'))[6];
-    expect(Number(w.raw_visitors)).toBe(15);
+    expect(Number(w.raw_visitors)).toBe(16); // 15 + the baidu_app opener (q1)
     expect(Number(w.human_visitors)).toBe(3);
-    expect(Number(w.gap_pct)).toBe(80.0);
+    expect(Number(w.gap_pct)).toBe(81.3);
   });
 
   it('query 1: openers, activation, six-solvers and the day-0 return', async () => {
@@ -286,7 +290,7 @@ describe('scorecard-weekly.sql — runs on Postgres over a hand-computed fixture
     const rows = (await run('4')).filter((r) => r.iso_week === wk);
     const by = Object.fromEntries(rows.map((r) => [r.bucket, Number(r.people)]));
     expect(by).toEqual({
-      '(human)': 3, viewport: 1, app1lang: 1, internal: 1, founder: 3, utc_landing: 1, bot_stamp: 1, utc1280: 1, cn_app: 1,
+      '(human)': 3, viewport: 1, app1lang: 1, internal: 1, founder: 3, utc_landing: 1, bot_stamp: 1, utc1280: 1, cn_app: 1, baidu_app: 1,
       google_ua: 1, 'google_ua:notebooklm': 1,
     });
   });

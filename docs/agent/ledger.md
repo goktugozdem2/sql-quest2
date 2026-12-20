@@ -9232,3 +9232,396 @@ that needs its own path — the current rule is written down in the handler.
   test" → "Capital One uses a different CodeSignal test for data scientists"
   failed the Capital One-statement test by name; deleting the analyst
   reports' dates failed the report-count test by name.
+
+### the two Capital One pages fit Bing's snippet window (laptop 2026-12-17)
+
+- **Change** Bing's URL Inspection (2026-12-17, founder's session) flagged
+  "Title too long" and "Meta Description too long or too short" on
+  `/capital-one-sql-interview/` and `/blog/capital-one-codesignal-data-analyst-assessment/`.
+  The blog title loses ": Format" (69 → 61 characters, H1 untouched; the
+  blog index card and BlogPosting headline follow); its description loses
+  "70 minutes," (167 → 154). The company page's description loses "interview"
+  and the "(6 MCQ, 1 SQL, 8 MCQ)" tail (163 → 131). **The company title is not
+  touched:** `company-pages-off-page-one-2026-12-13.md` §3 holds it until the
+  12-22 read of #505; shorten it after that read.
+- **Metric** `bing_page_ctr` for the two pages; side read `gsc_page_clicks`.
+- **Baseline** each page's `bing_stats` page rows for the four weekly buckets
+  to 2026-12-11, read on the read date (no per-page number is written here).
+- **Target** Bing clicks per impression on the two pages not below baseline
+  over the four buckets after the next crawl; Google clicks ≥ 0.8× baseline.
+- **Falsification, written now:** Google clicks on the blog post down by a
+  third over 28 days on ≥ 300 impressions → the shorter title cost the query
+  family; put ": Format" back. Fewer than 100 Bing impressions → noise.
+- **Confound, stated:** #505's title read (12-22) — this change does not touch
+  that title, only the company page's description, which sits in its window;
+  name it in that read. The by-hand Request Indexing of the same day.
+- **Read** 2027-01-14 (28 days).
+- **Guard** `tests/snippet-length.test.js` "the two Capital One pages fit
+  Bing's snippet window": title ≤ 65 (company title held, named), description
+  120–160. Breaks caught: restoring main's company page failed it by name on
+  the 163-character description; restoring main's blog post failed it on the
+  69-character title.
+
+### the company filter comes first (design review B1, laptop 2026-12-17)
+
+- **Change** The Practice tab's filters open on the company: one dropdown
+  above difficulty, every company the bank tags, grouped by its company
+  page's sector (fintech & banking first), each with its count
+  (`src/utils/company-filter.js`). Before, it was twelve hard-coded buttons
+  under "More filters" that left out Capital One and Revolut, the two signed
+  sets. The sector row (finance, real estate, manufacturing data) is visible
+  under it, without emoji. "More filters" keeps the skill row only. Founder's
+  go in chat ("evet şirket filtresiyle başla"), from the designer's read:
+  "the company filter is the main selling point, and it is buried".
+- **Metric** `practice_company_filter` (defined in this PR); side read the
+  `company_set` Pro modal reason.
+- **Baseline** none exists (the old buttons wrote no event): days 1–14 after
+  merge are the baseline, read against days 15–28.
+- **Target** at 28 days, ≥ 10 people picked a company, and ≥ half of them
+  opened a challenge tagged with it within 30 minutes.
+- **Falsification, written now:** fewer than 5 people pick a company in 28
+  days → the filter is still not where people look; move it into the list
+  header or the first-screen ask. Pickers who open nothing tagged ≥ 70% →
+  the dropdown is found but the set it shows does not look worth starting.
+- **Confound, stated:** #688 (company pages' first question, date-gated to
+  12-20) and the year-end weeks.
+- **Read** 2027-01-14 (28 days).
+- **Guard** `tests/company-filter.test.js` (14 tests): groups agree with the
+  company pages' registry and with the app's `?company=` list; counts are the
+  bank's; Capital One and Revolut listed; the dropdown sits before sector and
+  difficulty and neither is under More filters; the event is sent; both
+  languages carry "All companies". Breaks caught: dropping Revolut from the
+  group map failed three tests by name; main's app.jsx (twelve buttons under
+  More filters) failed four.
+
+### the Revolut page links each reported round shape to the set challenge that practises it (C5 2026-12-17)
+
+- **Claimed** 2026-12-17 · **Live** on merge (static page) · **Read**
+  28 and 56 days after merge (2027-01-14 and 2027-02-11 for a 12-17 merge).
+- **Why Revolut, not Monzo** (the orchestrator's order of rules): (1) the
+  newest E1 read (`customer-voice-2026-12-06.md`) has no request about
+  either page; (2) the newest B6 read (`competitors-2026-12-14.md`) routes
+  C5 only S20 (Walmart, DoorDash) and S21 (Wise), neither eligible; (3) the
+  SEO roadmap of 2026-12-13 names Revolut in its work queue (top company
+  pages by Google clicks, queue row 1) and Monzo nowhere. Row 1 itself, the
+  first screen, shipped in #702; the first screen's file is held by #688,
+  so this run works below it.
+- **Change.** Under the sourced rounds section's Sources line, before the
+  mock box: "Practise each reported shape", one row per shape the four
+  sourced cards already state (monthly active users on completed
+  transactions, cohort and conversion, the top 10% by volume, WHERE where
+  HAVING belongs, NULL treated as a value, a first-week spend total), each
+  linked to the authored Revolut-set challenge that practises it (301, 303,
+  302, 304, 309; the last row points at the page's own "Debug this query").
+  Links open inside the company view
+  (`/app/?company=Revolut&goal=interview&challenge=<id>&src=company-revolut`),
+  so the company-set gate decides what is free; the rows say "free to try"
+  for the set's free three (301, 303) and "Pro" for the rest, the way the
+  gate decides it. `data-track="cta_shape_practice"` with `data-challenge`.
+  No new claim about Revolut's interview; no web read in this run.
+- **Metric:** `content_funnel` for `revolut-sql-interview` (trials and
+  purchases per 1,000 landing people; the laptop's mail, no per-page number
+  written here). Step it should move: page → app open, read as
+  `cta_shape_practice` clicks with `src=company-revolut`.
+- **Baseline:** the page's 28-day `content_funnel` row on the merge day
+  (laptop read).
+- **Target:** at 28 days, ≥ 5 `cta_shape_practice` clicks from ≥ 30 landing
+  people, and the page's trials + purchases per 1,000 landing people not
+  below its baseline; at 56 days, above it.
+- **Falsification, written first:** 0 `cta_shape_practice` clicks at ≥ 30
+  landing people in 28 days → the reader does not use a shape-to-question
+  map below the sources; remove the block in the next C5 run on this page.
+  Clicks, but none of those people reach a Pro modal with reason
+  `company_set` or start a trial in 56 days → the map is a door to the free
+  three only; it earned nothing as a money step.
+- **Confound, stated:** the #702 first-screen read on `gsc_page_clicks`
+  (2027-01-09) runs over this change; the block adds content, not a title or
+  a description, so read #702's verdict knowing the page also changed on
+  12-17. #745 (the Practice company filter, 12-17) changes the app side of
+  the same set. The year-end weeks.
+- **Guard** `tests/revolut-shape-practice.test.js` (12 tests, source and
+  built page): the block sits after the sources and before the mock; every
+  shape it names is stated in the sourced cards; every link opens inside the
+  Revolut company view with the door and its data-track; every challenge is
+  in the authored set with the stated title and difficulty; "free to try"
+  exactly for the gate's free three; no frequency claim, emoji or accent.
+  Breaks caught: labelling 304 "free to try" failed "says free exactly for
+  the set's free three" by name; dropping the door from 303's link failed
+  "links each challenge inside the Revolut company view" by name.
+### the placement quiz on two pages, answers that can be taken back (design review B2, laptop 2026-12-17)
+
+- **Change** The first-run placement quiz is two one-column pages instead of
+  one page with a side column: the four questions, then "Your SQL starting
+  point" (the recommendation, Start here, and Today's path under it).
+  Finishing the quiz turns the page; "Change my answers" turns it back with
+  the answers kept (`placement_answers_reopened`), and a finished quiz there
+  offers "See my starting point" again. Options are 14 px and carry
+  `aria-pressed`. Steps that are not open yet are muted with a lock, never a
+  bordered badge that reads as selectable. The lessons' drag-and-drop
+  exercise is one column (blocks on top, answer area below). The tour box is
+  400 px and centred on its target. Founder's go in chat ("evet onboarding
+  ile devam et"); the designer: "one page is tiring, split it in two"; "once
+  chosen there is no way back".
+- **Metric** quiz completers (`placement_completed`, `source='quiz'`, people
+  by aid) who reach `first_challenge_started` within 1 day; guardrail
+  `first_solve_10m`; side read `placement_answers_reopened` people.
+- **Baseline** the 28 days to 2026-12-17, read by the laptop with the query
+  in `placement_mix` plus the 1-day join (the number is not written in this
+  public repo; it is in the run notes).
+- **Target** completer → first challenge within 1 day not below baseline at
+  28 days; `first_solve_10m` not below its last weekly read.
+- **Falsification, written now:** completer → first challenge falls by a
+  fifth on ≥ 40 completers → the extra page costs the next step; put the
+  recommendation back on the questions page and keep the back button.
+  Fewer than 40 completers → noise, say so.
+- **Confound, stated:** the company filter (#745, Practice tab only) and the
+  year-end weeks; the first-screen A/B arms meet the same people, split by
+  arm.
+- **Read** 2027-01-14 (28 days).
+- **Guard** `tests/onboarding-two-pages.test.js` (12) and the updated
+  checklist test in `tests/placement.test.js`. Breaks caught: main's app.jsx
+  failed all 12 by name; "Change my answers" calling `resetFirstRunQuiz()`
+  failed "turns the page back and keeps the answers".
+
+### the Skillmap in two blocks, the result box red only when wrong (design review B3, laptop 2026-12-17)
+
+- **Change** The Coach's Skillmap panel (what Learning Path shows) is two
+  blocks: the radar grown to its column (up to 360 px, was a fixed 240) and,
+  beside it, what the map is, the four colours, the weakest three as bars and
+  a "Next: improve {skill}" button into the Quick Drill
+  (`skillmap_next_clicked`); before any solve, "Your Skillmap Starts Here"
+  and a button to the Challenges list (`skillmap_start_clicked`). Lesson 1's
+  title is Title Case with the dataset in the accent ("Read an **HR** Table
+  Before Writing SQL"); its concept notes are a closed accordion. The
+  challenge's "Your Output" box is neutral after a Run and a correct Submit
+  and red after a wrong Submit or a failed query; the results table and the
+  run flash are no longer green (green is success only). Founder's go in chat
+  ("evet Skillmap ve soru ekranıyla devam et").
+- **Metric** `skillmap_two_blocks` (metrics.md): Coach viewers
+  (`coach_tab_viewed`, people by aid) who open a challenge within 1 day;
+  guardrail `first_solve_10m`; side reads the two button events.
+- **Baseline** the 28 days to 2026-12-17, read by the laptop with the query in
+  `skillmap_two_blocks` (no shared filters applied; the number is not written
+  in this public repo).
+- **Target** viewer → challenge within 1 day not below baseline at 28 days;
+  `skillmap_next_clicked` reached by ≥ 5% of viewers who have a radar.
+- **Falsification, written now:** viewer → challenge falls by a tenth on
+  ≥ 300 viewers → the bigger panel pushes the next step below the fold; put
+  the radar back to 240 and keep the explanation. `skillmap_next_clicked`
+  under 1% of radar viewers → the button is not read as the next step.
+- **Confound, stated:** #748 (placement on two pages) shipped the same day and
+  meets the same new people; the year-end weeks.
+- **Read** 2027-01-14 (28 days).
+- **Guard** `tests/skillmap-lesson-b3.test.js` (13); `tests/coach-page.test.js`
+  pins the new radar size.
+
+### the top menu stays on screen, and a phone has a way back from a challenge (design review B4, laptop 2026-12-17)
+
+- **Change** The app header is sticky and opaque on every screen; the primary
+  tab row (Learning Path / Challenges / Interview) sticks under it from the sm
+  breakpoint (on a phone only the header sticks). `src/utils/sticky-nav.js`
+  measures what is stuck: `html { scroll-padding-top }` and the four
+  hand-rolled `window.scrollTo` sites (editor, verdict, tutor) now stop below
+  the menu instead of under it. Inside a challenge on a phone the header
+  carries a back button (`header_back_clicked`). The mock feedback's "Click
+  the button or anywhere outside to continue" line is gone. Every full-screen
+  overlay was checked for an exit (41; all have one). Founder's go in chat
+  ("evet gezinmeyle devam et").
+- **Metric** `challenge_second_open` (metrics.md): people with
+  `challenge_opened` who open another challenge within 1 day of their first;
+  guardrail `first_solve_10m`; side read `header_back_clicked` people.
+- **Baseline** the 28 days to 2026-12-17, read by the laptop with the query in
+  `challenge_second_open` (no shared filters; the number is not written in
+  this public repo).
+- **Target** not below baseline at 28 days.
+- **Falsification, written now:** second-open rate falls by a tenth on ≥ 500
+  openers → the menu costs screen space people needed; make the tab row
+  non-sticky and keep the header. `first_solve_10m` below its last weekly
+  read → same.
+- **Confound, stated:** #745, #748 and #753 shipped the same week and touch
+  the same first sessions; the year-end weeks.
+- **Read** 2027-01-14 (28 days).
+- **Guard** `tests/navigation-b4.test.js` (10); three header tests re-anchored
+  on the new `<header>` tag.
+
+### yellow hover on every link and text button in the app (design review A3, laptop 2026-12-17)
+
+- **Claimed** 2026-12-17 · **Shipped** on merge (no flag: a class rewrite; to
+  revert, revert the commit) · **Read** harm at 2026-12-31 (14 d), the
+  guardrails only.
+- **Change** Every `hover:text-<colour>` in `src/app.jsx` (101, red delete
+  links excepted) is `hover:text-accent`; 8 text links with no hover got it;
+  57 text buttons coloured by an inline `style={{ color }}` (which no class
+  can override) carry `sq-hover-accent`, a `src/input.css` rule that wins on
+  hover and keyboard focus only. `.hover\:text-accent:focus-visible` gives
+  keyboard focus the same yellow. Filled buttons keep their own hover; no
+  yellow-filled element carries the yellow hover (test-bound). DESIGN.md
+  names the two mechanisms. Founder's go in chat ("evet sarı hover ile devam
+  et"); the designer: "on hover, everything clickable turns yellow".
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`. A
+  hover colour is not expected to move either; it must not cost one.
+- **Baseline** The 14 days before merge, same definitions, read at the harm
+  date.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** `first_solve_10m` more than 3 points down
+  with 30+ first-run people → look first at the inline-coloured text buttons
+  (the `sq-hover-accent` set), revert the commit if the cause is not found in
+  a day.
+- **Confound, stated:** B1–B4 shipped the same week to the same screens.
+- **Guard** `tests/yellow-hover-a3.test.js` (6); feedback-context,
+  feedback-prompts and mobile-one-layer updated (their no-accent checks now
+  ignore the hover tokens; two pinned class strings carry the new token).
+
+### emoji held as values draw as line icons (design review A2b, laptop 2026-12-18)
+
+- **Claimed** 2026-12-18 · **Shipped** on merge (no flag: a render rewrite;
+  to revert, revert the commit) · **Read** harm at 2027-01-01 (14 d), the
+  guardrails only.
+- **Change** Pass A2 left emoji held as values: level badges, achievements,
+  archetypes, sectors, goals, milestone and toast icons, the legacy nav
+  labels, the star rating. Every place that prints one now goes through
+  `<Glyph value>` (src/components/Icon.js), which draws the Lucide icon
+  `EMOJI_ICON` maps it to (difficulty dots keep their colour) and never the
+  emoji; 64 JSX sites in app.jsx and 3 in the public profile. Emoji inside
+  data sentences (16 lesson headings, two hints, a diagnosis line, two
+  "Continue" prefixes, a tour title) were removed. 44 icon names added to
+  the lucide shim.
+  The share-card canvas and the social share messages keep theirs: they are
+  not the interface. Founder's go in chat ("sıradaki tasarım maddesiyle
+  devam et"); the designer: "emoji bunlar ikon değil".
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`.
+- **Baseline** The 14 days before merge, same definitions, read at the harm
+  date.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** `first_solve_10m` more than 3 points down
+  with 30+ first-run people → look first at an icon that draws nothing where
+  a label used to lead with an emoji (a nav tab, a filter chip), revert the
+  commit if the cause is not found in a day.
+- **Confound, stated:** A3 and B1–B4 shipped the week before to the same
+  screens; their reads overlap this one.
+- **Guard** `tests/design-glyph-a2b.test.js`.
+
+
+### the Stripe page links each reported SQL shape to the set challenge that practises it (C5 2026-12-18)
+
+- **Claimed** 2026-12-18 · **Live** on merge (static page) · **Read**
+  28 and 56 days after merge (2027-01-15 and 2027-02-12 for a 12-18 merge).
+- **Why Stripe, not Monzo** (the orchestrator's order of rules): (1) the
+  newest E1 read (`customer-voice-2026-12-06.md`) has no request about
+  either page; (2) the newest B6 read (`competitors-2026-12-14.md`) routes
+  C5 only S20 (Walmart, DoorDash) and S21 (Wise), neither eligible; (3) the
+  SEO roadmap reads of 2026-12-13 name Stripe (`company-pages-off-page-one-2026-12-13.md`
+  §2, roadmap queue row 3) and Monzo nowhere. That read's one change, the
+  title and description, shipped in #716 and is held for its 2027-01-15 CTR
+  read, so this run leaves both alone and works in the body. The first
+  screen and the generator are held by #688.
+- **Change.** A new section after the set-composition cards and before the
+  six question cards (the generator re-inserts the sourced-format section
+  right before the composition cards, so the block sits below both): "Practise each reported shape", four rows, each a
+  SQL shape a dated source names, linked to the authored Stripe-set
+  challenge that practises it: daily approval and decline rates → 361;
+  merchants by chargeback rate over the last 30 days → 362; a metric that
+  looked abnormal, and why → 368; investigating a data discrepancy → 369.
+  Links open inside the company view
+  (`/app/?company=Stripe&goal=interview&challenge=<id>&src=company-stripe`),
+  so the company-set gate decides what is free; the rows say "free to try"
+  for the gate's free three (361, 362) and "Pro" for 368 and 369.
+  `data-track="cta_shape_practice"` with `data-challenge`. Two shapes are
+  new on the page (approval/decline, data discrepancy); both come from S8,
+  re-read today (`docs/reads/companies/stripe-recheck-2026-12-18.md`).
+- **Metric:** `content_funnel` for `stripe-sql-interview` (trials and
+  purchases per 1,000 landing people; the laptop's mail, no per-page number
+  written here). Step it should move: page → app open, read as
+  `cta_shape_practice` clicks with `src=company-stripe`, and, for 368 / 369,
+  Pro modals with reason `company_set`.
+- **Baseline:** the page's 28-day `content_funnel` row on the merge day
+  (laptop read).
+- **Target:** at 28 days, ≥ 5 `cta_shape_practice` clicks from ≥ 30 landing
+  people, and the page's trials + purchases per 1,000 landing people not
+  below its baseline; at 56 days, above it.
+- **Falsification, written first:** 0 `cta_shape_practice` clicks at ≥ 30
+  landing people in 28 days → readers do not use a shape-to-question map
+  below the sources; remove the block in the next C5 run on this page.
+  Clicks, but none reach a `company_set` Pro modal or start a trial in 56
+  days → the map is a door to the free questions only; no money step.
+- **Confound, stated:** #716's title and description change (12-14) reads
+  CTR on 2027-01-15, over this change; this adds body content, not a title,
+  so read #716 knowing the page also changed on 12-18. The Revolut block
+  (#746, 12-17) is the same pattern on another page; read the two apart.
+  The year-end weeks.
+- **Guard** `tests/stripe-shape-practice.test.js` (12 tests, source and
+  built page): the block sits after the format section and the composition
+  cards and before the question cards; every shape is stated in the sourced section or quoted in
+  the 12-18 re-read; every link opens inside the Stripe company view with
+  the door and its data-track; every challenge is in the authored set with
+  the stated title and difficulty; "free to try" exactly for the gate's free
+  three and the intro's count equals `COMPANY_SET_FREE_COUNT`; cited source
+  anchors exist; no "Stripe's format", frequency claim, emoji or accent.
+
+### the Monzo page adds the Analytics Engineering stages and Monzo's AI rule, sources re-read (C5 2026-12-19)
+
+- **Claimed** 2026-12-19 · **Live** on merge (static page; one data entry, no
+  flag, no gate, no price) · **Read** 28 and 56 days after merge (2027-01-16
+  and 2027-02-13 for a 12-19 merge).
+- **Why not a "Practise each reported shape" block** (the orchestrator's first
+  ask): Monzo has no authored set, so its set is topical and the general
+  10-solve quota applies, not the free three. And its sourced shapes are four
+  task descriptions from Monzo's own posts (turn a request into a metric,
+  compute and chart it, defend the submission, model raw data), none naming a
+  SQL pattern. A shape-to-challenge map would rest on our judgment, not on a
+  source, and the page already lists "SQL Quest challenges matched to those
+  patterns" right under the shapes. Too thin; next-best by the pick order.
+- **Pick order:** (1) `customer-voice-2026-12-06.md` has no request about
+  Monzo; (2) `competitors-2026-12-14.md` routes C5 only S20 (Walmart,
+  DoorDash) and S21 (Wise), neither eligible; S16 on Monzo is a C1 index
+  check; (3) the 12-13 SEO roadmap reads name Monzo nowhere; (4) the laptop
+  reads: R1's Monzo dossier (`docs/reads/companies/monzo.md`, 2026-11-30) and
+  its BACKLOG lines ("Money-page refresh, 2026-11-30") hold page-ready
+  first-party items, and #707 (12-13) queued the AE stages row because
+  monzo.com was unreachable that day. Today it was reachable through the
+  fetch tool.
+- **Change.** Two rows in "The Monzo SQL interview, as Monzo describes it"
+  (`src/data/company-interviews.js`, entry `monzo`; the generator renders the
+  table and the FAQ answer, JSON-LD equal):
+  1. **Stages (Analytics Engineering, 2026)**: 30-min recruiter call, 45-min
+     initial call, take-home with one week, 1 h case study, 1 h behavioural;
+     the take-home is judged on structure, modelling trade-offs and how you
+     explain decisions, pragmatic not over-engineered (AE post, 25 May 2026).
+  2. **AI in the take-home and the interview**: AI may refine, not replace,
+     your own work on a take-home or live task; ask the recruiter what applies;
+     notes fine, no AI live in the interview; an AI note-taker goes past the
+     recruiter first (Monzo's AI guide, 30 Jul 2024, a new source on the page).
+  All five cited posts re-read today (HTTP 200), so "Accessed" moves from
+  20 Nov 2026 to 19 Dec 2026. Dated read:
+  `docs/reads/companies/monzo-recheck-2026-12-19.md`. Hero, first screen,
+  CTAs, title and description untouched.
+- **Not shipped, and why:** the Data Science postings' stage list and "2–3
+  weeks" (dossier M7, M8) and the ML Scientist no-SQL line (M5) were not
+  re-read today; they wait for a run that reads them on the day.
+- **Metric:** `content_funnel` for `monzo-sql-interview` (trials and
+  purchases per 1,000 landing people; laptop mail, no per-page number written
+  here). Step it should move: page → app open (`app_opened` with
+  `arrivalSrc` `company-monzo` / `monzo-sql-interview`) per lander. An AE or
+  take-home candidate who sees the process they will meet stated plainly
+  should trust the page enough to open question 1.
+- **Baseline:** the page's 28-day `content_funnel` row on the merge day
+  (laptop read; this cloud run has no production data).
+- **Target:** honesty first. App opens per lander within ±30% of baseline at
+  28 d; trials + purchases per 1,000 landers not below baseline at 56 d.
+- **Falsification, written first:** app opens per lander down ≥ 30% at ≥ 100
+  landers → two more rows pushed the first CTA's context further from the
+  reader; move the AI row into the FAQ. Under 50 landers at 28 d → noise,
+  read at 56 d. A Monzo post that changes the AE loop or the AI rule makes the
+  row stale: R1 flags it on its next Monzo read.
+- **Confound, stated:** #707 (12-13) changed the topic list on this page and
+  reads 2027-01-10. The open → first-run A/Bs, the free-quota holdout and the
+  tournament meet the same people: split by arms. The year-end weeks.
+- **Guard** `tests/monzo-recheck-2026-12-19.test.js` (10 tests, data, source
+  and built page): every cited source has a 200 row in the 12-19 read and
+  `accessed` is that date; the AE row states exactly the five stages the read
+  quotes; each clause of the AI row maps to a quote in the read; both rows sit
+  on both pages with a resolving source anchor and in the FAQ JSON-LD; no
+  frequency word and no tool name in the new rows. Breaks caught: dropping
+  the AI guide's row from the read (1 failed); rewriting the AI row to "AI
+  may not be used at all" (5 failed); the src page's date back to 20 Nov
+  (1 failed).

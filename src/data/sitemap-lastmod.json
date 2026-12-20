@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-16",
+  "updated": "2026-12-19",
   "pages": {
     "/": {
       "hash": "2e11a1149480f26e",
@@ -39,8 +39,8 @@
       "lastmod": "2026-12-12"
     },
     "/stripe-sql-interview/": {
-      "hash": "ac163e9c3f9b1ae5",
-      "lastmod": "2026-12-14"
+      "hash": "684082ae4d5c4d11",
+      "lastmod": "2026-12-18"
     },
     "/plaid-sql-interview/": {
       "hash": "4fea310f30316fad",
@@ -51,12 +51,12 @@
       "lastmod": "2026-12-12"
     },
     "/revolut-sql-interview/": {
-      "hash": "7b824d836a7afa26",
-      "lastmod": "2026-12-12"
+      "hash": "a5907f7efabbdcc8",
+      "lastmod": "2026-12-17"
     },
     "/capital-one-sql-interview/": {
-      "hash": "32768416c2c1915a",
-      "lastmod": "2026-12-16"
+      "hash": "110176d272f871d0",
+      "lastmod": "2026-12-17"
     },
     "/wise-sql-interview/": {
       "hash": "338b542b4601f417",
@@ -247,8 +247,8 @@
       "lastmod": "2026-12-12"
     },
     "/blog/": {
-      "hash": "31bac321f650808d",
-      "lastmod": "2026-12-12"
+      "hash": "a6ba40c7383e1d77",
+      "lastmod": "2026-12-17"
     },
     "/blog/faang-sql-interview-guide/": {
       "hash": "736598d2f0968d81",
@@ -363,8 +363,8 @@
       "lastmod": "2026-12-12"
     },
     "/blog/capital-one-codesignal-data-analyst-assessment/": {
-      "hash": "ff6552e264229cf8",
-      "lastmod": "2026-12-12"
+      "hash": "422d37c65bfe15ce",
+      "lastmod": "2026-12-17"
     },
     "/blog/revolut-data-analyst-sql-screen/": {
       "hash": "7ee2d6d178492e55",
@@ -423,8 +423,8 @@
       "lastmod": "2026-12-12"
     },
     "/monzo-sql-interview/": {
-      "hash": "5a29d737f0a8926b",
-      "lastmod": "2026-12-13"
+      "hash": "2570b7295430dec6",
+      "lastmod": "2026-12-19"
     },
     "/chime-sql-interview/": {
       "hash": "346234d3a63a3483",
@@ -1283,8 +1283,8 @@
       "lastmod": "2026-12-12"
     },
     "/questions/trust-and-savings-banks/": {
-      "hash": "07830b16fe7f42e6",
-      "lastmod": "2026-12-12"
+      "hash": "a299e4faa79c52e1",
+      "lastmod": "2026-12-17"
     },
     "/questions/bank-with-branch-count-and-income/": {
       "hash": "6b64a41502f17543",
@@ -1491,8 +1491,8 @@
       "lastmod": "2026-12-12"
     },
     "/questions/trust-banks-vs-others-npl-profile-comparison/": {
-      "hash": "33e2aa790a3ad8eb",
-      "lastmod": "2026-12-12"
+      "hash": "2d0cc6dddadd6b88",
+      "lastmod": "2026-12-17"
     },
     "/questions/3-sigma-anomaly-transaction-amount-outliers/": {
       "hash": "dbc61c203e8e6c3e",

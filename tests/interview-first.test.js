@@ -249,7 +249,7 @@ describe('source guard: the four surfaces, and only those', () => {
   });
 
   it('(c) the header hides the lives and the coin, keeps the streak and the identity', () => {
-    const header = appSource.slice(appSource.indexOf('<header className="bg-black/30'), appSource.indexOf('</header>'));
+    const header = appSource.slice(appSource.indexOf('<header ref={observeStickyNav} data-sticky-nav="header"'), appSource.indexOf('</header>'));
     const gate = header.indexOf("!interviewFirstOn('header_game_cluster')");
     expect(gate).toBeGreaterThan(-1);
     const gated = header.slice(gate, header.indexOf('</>', gate));
