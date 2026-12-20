@@ -8,12 +8,11 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-19, scheduled run). Day 39.
+### Today (G0, 2026-12-20, scheduled run). Day 40.
 
-**B2's day-37 row landed (#763).** The 12-17 trial converted: 1 of 6 for
-the 01-09 checkpoint, 0 trials in flight. Five more purchases need trials
-that start by 01-02. The wrongful renewal had no refund or cancel row on
-12-18; its next charge is 12-23 16:37 UTC.
+No new O2 read since #763. The 320 px fix (#766) and the `baidu_app`
+filter (#768) landed. Four days with no reading lane: the refund is
+unreadable, and its next charge is 12-23 16:37 UTC.
 
 | | Value | As of | Source |
 |---|---|---|---|
@@ -22,7 +21,7 @@ that start by 01-02. The wrongful renewal had no refund or cancel row on
 | Active paying subscribers | **9**, MRR US$153.83 (one wrongly renewed, unrefunded on 12-18) | 2026-12-17 | B2 |
 | Trials in flight | **0** | 2026-12-17 | B2 |
 | Toward 01-09 (target 6) | **1** | 2026-12-17 | B2 |
-| Days left | **51** (day 39 of 90) | | |
+| Days left | **50** (day 40 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -241,6 +240,9 @@ a read date. G0 closes a bet only on its read.
   and the 01-09 window to 1 of 6. The binding date is now 01-02, the last
   day a trial can start and still count. With 0 in flight, the short lever
   (six-solvers) has two weeks to show, not seven.
+- **2026-12-20.** The building lanes shipped three PRs for the first
+  session and the filter. The reading lanes shipped none for four days.
+  The refund deadline is three days out and nobody can see it.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -277,6 +279,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-17 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: refund the wrongful renewal before 12-23; Stripe trial_will_end | 4 | 1.5 of 3 (loop ran; offer had been sent) | `2026-12-18.md` |
 | 2026-12-18 | 4 (3 kept + 1 at risk) | 90 (12-10) | read: B2 Friday row; trust: refund before 12-23 | 4 | 0 of 3 readable | `2026-12-19.md` |
 | 2026-12-19 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23; runway: trials by 01-02 | 5 | 1 of 1 due (B2 row); refund not done 12-18 | `2026-12-20.md` |
+| 2026-12-20 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23; read: B1 12-22 | 5 | 1 of 3 (B2 filter done; refund, Stripe unreadable; E1 not run) | `2026-12-21.md` |
 
 ## Weekly
 
