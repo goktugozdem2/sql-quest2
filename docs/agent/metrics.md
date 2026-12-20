@@ -7861,3 +7861,54 @@ SELECT (SELECT count(*) FROM f) AS openers,
        (SELECT count(DISTINCT f.aid) FROM f JOIN e ON e.aid = f.aid
           AND e.created_at > f.t + interval '5 seconds' AND e.created_at <= f.t + interval '1 day') AS second_open_1d;
 ```
+
+## `bie_screen_funnel`
+
+The BIE practice screen's funnel (`bie-python-dashboard`, mission part 1,
+2026-12-20; plan `docs/plans/mission-widening-python-dashboard-2026-12-16.md`),
+from the first time a person opens it to money. It follows
+`case_round_funnel`. People by `aid`; internal accounts and the shared bot
+filters out. App only: there is no page door, so every entry is the in-app
+door (the Interview tab).
+
+1. **Entered** — `interview_started` with
+   `interviewId = 'bie-python-dashboard'`. Split by `preview` (true: a free
+   person on the free three; false: Pro, the whole set).
+2. **Finished the free part** — `interview_completed`, same `interviewId`,
+   `questions` = the mock's `freeQuestionCount` (3 on 2026-12-20).
+3. **Saw the ask** — `pro_modal_shown` with `reason = 'bie_screen'`, fired
+   when the free run ends.
+4. **Went to Stripe** — `pro_checkout_clicked` with
+   `modalReason = 'bie_screen'`.
+5. **Money** — `pro_trial_started` or `pro_purchase_completed`
+   (`reason='stripe_webhook'`, distinct payers by the rule in `purchases`,
+   "Distinct payers"),
+   joined by **username** within 24 h of step 4. A trial's money is its
+   `after_trial` row.
+
+```sql
+-- step 1, people, the window :start .. :start + 27
+with e as (
+  select distinct aid, ((metadata #>> '{}')::jsonb)->>'preview' as preview
+  from pro_events
+  where event = 'interview_started'
+    and ((metadata #>> '{}')::jsonb)->>'interviewId' = 'bie-python-dashboard'
+    and created_at >= :start and created_at < :start + 28
+)
+select preview, count(*) from e group by 1;
+-- step 3
+select count(distinct aid) from pro_events
+where event = 'pro_modal_shown'
+  and ((metadata #>> '{}')::jsonb)->>'reason' = 'bie_screen'
+  and created_at >= :start and created_at < :start + 28;
+```
+
+- Born 2026-12-20 (this PR). Before it, no `bie_screen` row exists. The
+  comparison for step 3 → 4 is `case_round` over the same window.
+- A person who meets both the `case_round` and the `bie_screen` modal counts
+  once, under the first modal they met.
+- It is checkout from that surface, the mission's money test: it rolls up
+  into `visitor_to_payer` and `trial_funnel`. It is not use.
+- Small n: read people, never rates, below 20 entries.
+- Split by `fqArm` and, when the tournament is on, `tArm`: n only, never
+  pooled into a rate.

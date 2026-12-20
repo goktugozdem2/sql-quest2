@@ -7860,6 +7860,71 @@ that needs its own path — the current rule is written down in the handler.
   query family and may trade places with the page; read both pages' query
   slices together and report the pair, not the page alone.
 
+### BIE screen: Python cleaning and the dashboard case (mission part 1)
+
+- **Claimed** 2026-12-20 · **Shipped** on merge (A0's gate; no flag, no A/B
+  cell, no price change) · **Read** 2027-01-25 (28 days from the 2026-12-28
+  ship target; if the merge slips, the read is merge + 28 days and the merge
+  commit restates it).
+- **Change** A ten-item practice mock, `bie-python-dashboard` ("BIE Screen:
+  Python Cleaning & Dashboard Case"), on the existing engine: four Python
+  reading items (clean a list without pandas, CSV strings, an order-keeping
+  dedupe, a rate's arithmetic), four dashboard-case items (define the
+  late-delivery KPI, pick the chart, reconcile a number someone says is
+  wrong, warehouse or carrier) and two written SQL items (the per-order
+  hours, the tile). All on `ecommerce.order_events`, the SLA (72 hours from
+  the first shipped scan) stated as a given. Every Python output is run
+  under `python3` and every number is recomputed by a query in
+  `tests/bie-screen.test.js`. First 3 free (one Python, one dashboard, one
+  SQL), then the Pro modal, reason `bie_screen` (`previewReason` on the mock,
+  `src/utils/case-round.js`). App only (`appOnly`): the Interview tab's
+  general section, beside the Metrics & Case Round. No page, email or post
+  mentions it (mission rule: no page promises more than SQL).
+  Plan: `docs/plans/mission-widening-python-dashboard-2026-12-16.md` (#729).
+- **Metric** `bie_screen_funnel` (metrics.md, defined in this PR): entered
+  (`interview_started`, `interviewId = 'bie-python-dashboard'`) → finished
+  the free part → `pro_modal_shown {reason: 'bie_screen'}` →
+  `pro_checkout_clicked {modalReason: 'bie_screen'}` → trial or paid
+  (`stripe_webhook`, by username within 24 h).
+- **Baseline** Laptop read needed, before merge. Three numbers, none in the
+  repo and none estimated here: `case_round_funnel` steps 1 → 5 over the 28
+  days to the ship date; `pro_modal_shown → trial or paid` for
+  `reason = 'interview_locked'` over the same 28 days; people with
+  `prepTarget.company = 'Amazon'` or an Amazon company view per 28 days. The
+  new surface starts at 0.
+- **Target** by the read date: at least 20 people enter, and at least one
+  person pays (`pro_purchase_completed`, `stripe_webhook`) whose checkout
+  click carries `modalReason = 'bie_screen'`.
+- **Verdicts, fixed now.** HIT: 2 or more distinct payers from the
+  `bie_screen` modal. MOVED: 1 payer, or 2 or more trials started, from that
+  modal, and its modal → checkout rate is not below `case_round`'s over the
+  same window. MISS: 20 or more entered, and 0 trials and 0 payers from the
+  modal. UNREADABLE: fewer than 20 entered.
+- **Falsification** (written before the data) 20 or more people sit the free
+  three and none starts a trial or pays from that modal → people preparing
+  for these rounds do not pay for practice on the non-SQL parts. Weakened if
+  `bie_screen`'s modal → checkout rate is below `case_round`'s: the non-SQL
+  half sells no better as BIE content than as general case content.
+- **Kill rule** MISS: no more Python or dashboard items, no page line, the
+  candidate closes for the mission; the mock stays as it is. UNREADABLE:
+  move it once (a Coach step for Amazon targets, the in-app Amazon company
+  view's first screen), re-read 28 days later on the same rules; a second
+  UNREADABLE counts as MISS. Harm stop, any day: a dispute or refund that
+  names this set, or a complaint that it claims to be a company's format →
+  the modal reason goes back to `interview_locked` copy and the founder is
+  told the same day.
+- **Confounds** Amazon traffic is small, so the read reports people, never
+  rates, below 20. The case round's 2026-12-20 read is a laptop read, not on
+  main when this was built: its verdict may change where either mock sits in
+  the Interview tab inside the window; note any change by date. The
+  free-quota holdout does not touch `freeQuestionCount` (both arms meet the
+  same three free items); split by `fqArm`, n only. If
+  `firstSessionTournament` is on by the read, split by `tArm`, n only. A
+  person who meets both the `case_round` and `bie_screen` modals counts once,
+  under the first.
+- **Guard** `tests/bie-screen.test.js`. Breaks it caught are named in the
+  commit.
+
 ---
 
 ## Closed
