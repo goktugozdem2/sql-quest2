@@ -4940,8 +4940,7 @@ function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, 
         onClick={onOpen}
         aria-label={i18n_t('feedback', 'openAria')}
         title={i18n_t('feedback', 'openAria')}
-        className="sq-feedback-fab fixed bottom-4 right-4 z-40 w-11 h-11 rounded-full flex items-center justify-center text-lg shadow-lg transition hover:scale-105"
-        style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}
+        className="sq-feedback-fab fixed bottom-4 right-4 z-40 w-11 h-11 rounded-full flex items-center justify-center text-lg shadow-lg transition bg-[#16181F] border border-[#2A2E38] text-[#F2F0EA] hover:text-accent hover:border-accent/60"
       >
         <Icon name="MessageCircle" />
       </button>
@@ -32236,7 +32235,7 @@ RULES:
                                           studyTopicWithAI(mistake.questionTitle);
                                           setShowWeeklyReport(false);
                                         }}
-                                        className="text-xs px-2 py-1 bg-red-500/20 text-red-300 rounded hover:bg-red-500/30 hover:scale-105 transition-all flex items-center gap-1"
+                                        className="text-xs px-2 py-1 bg-red-500/20 text-red-300 rounded hover:bg-red-500/30 transition-all flex items-center gap-1"
                                         title={`Click to learn about ${mistake.questionTitle}`}
                                       >
                                         <Icon name="Bot" /> {mistake.questionTitle}
@@ -35033,7 +35032,7 @@ RULES:
                               <button
                                 key={mi}
                                 onClick={() => studyTopicWithAI(mistake.questionTitle)}
-                                className={`text-sm px-3 py-1.5 rounded-lg flex items-center gap-2 transition-all cursor-pointer hover:scale-105 ${
+                                className={`text-sm px-3 py-1.5 rounded-lg flex items-center gap-2 transition-all cursor-pointer ${
                                   isStudied 
                                     ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30' 
                                     : 'bg-red-500/20 text-red-300 hover:bg-red-500/30'
@@ -38970,7 +38969,7 @@ RULES:
                     { points: i18n_t('speedRun', 'ptsMedium'), label: i18n_t('speedRun', 'labelMedium'), color: 'yellow', emoji: '🟡' },
                     { points: i18n_t('speedRun', 'ptsHard'), label: i18n_t('speedRun', 'labelHard'), color: 'red', emoji: '🔴' }
                   ].map(d => (
-                    <div key={d.label} className={`rounded-xl p-4 transform transition-transform hover:scale-105 ${
+                    <div key={d.label} className={`rounded-xl p-4 ${
                       d.color === 'green' ? 'bg-green-500/20 border-2 border-green-500/50' :
                       d.color === 'yellow' ? 'bg-yellow-500/20 border-2 border-yellow-500/50' :
                       'bg-red-500/20 border-2 border-red-500/50'
@@ -38995,7 +38994,7 @@ RULES:
                 <div className="flex flex-wrap gap-4 justify-center mb-8">
                   {['all', 'Easy', 'Medium', 'Hard'].map(d => (
                     <button key={d} onClick={() => startSpeedRun(d)}
-                      className={`px-8 py-4 rounded-xl font-bold text-lg transition-all transform hover:scale-105 hover:shadow-xl ${
+                      className={`px-8 py-4 rounded-xl font-bold text-lg transition-all ${
                         d === 'all' ?'bg-purple-600 hover:bg-purple-700 shadow-lg shadow-purple-500/50' :
                         d === 'Easy' ? 'bg-green-600 hover:bg-green-700 shadow-lg shadow-green-500/50' :
                         d === 'Medium' ? 'bg-yellow-600 hover:bg-yellow-700 shadow-lg shadow-yellow-500/50' :
@@ -40495,7 +40494,7 @@ RULES:
                           // lock badge — the one element that says why the
                           // row is dim — and the red difficulty chip keep full
                           // contrast (2026-09-06 review, AA on a live control).
-                          className={`p-4 rounded-xl border text-left transition-all hover:scale-[1.02] relative ${(isLocked || isQuotaLocked) ? 'bg-gray-800/30 border-gray-700/50' : isPreview ? `border-[#C084FC] hover:border-[#C084FC] ${isSolved ? 'bg-green-500/10' : isStarted ? 'bg-yellow-500/5' : 'bg-gray-800/50'}` : isSolved ? 'bg-green-500/10 border-green-500/50' : isStarted ? 'bg-yellow-500/5 border-yellow-500/40' : 'bg-gray-800/50 border-gray-700 hover:border-yellow-500/50'}`}
+                          className={`p-4 rounded-xl border text-left transition-all relative ${(isLocked || isQuotaLocked) ? 'bg-gray-800/30 border-gray-700/50' : isPreview ? `border-[#C084FC] hover:border-[#C084FC] ${isSolved ? 'bg-green-500/10' : isStarted ? 'bg-yellow-500/5' : 'bg-gray-800/50'}` : isSolved ? 'bg-green-500/10 border-green-500/50' : isStarted ? 'bg-yellow-500/5 border-yellow-500/40' : 'bg-gray-800/50 border-gray-700 hover:border-yellow-500/50'}`}
                         >
                           {(isLocked || isQuotaLocked) && (
                             <div data-testid="pro-locked-badge" className="absolute top-3 right-3 flex items-center gap-1 bg-purple-500/20 border border-purple-500/30 text-purple-400 px-2 py-0.5 rounded-full text-xs font-bold">
@@ -42430,7 +42429,7 @@ RULES:
                             <button
                               key={mi}
                               onClick={() => studyTopicWithAI(mistake.questionTitle)}
-                              className={`text-xs px-2 py-1 rounded flex items-center gap-1 transition-all cursor-pointer hover:scale-105 ${
+                              className={`text-xs px-2 py-1 rounded flex items-center gap-1 transition-all cursor-pointer ${
                                 isStudied 
                                   ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30' 
                                   : 'bg-red-500/20 text-red-300 hover:bg-red-500/30'

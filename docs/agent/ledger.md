@@ -9543,6 +9543,28 @@ that needs its own path — the current rule is written down in the handler.
   "not taken" (a sitting shorter than the mock that did not run out the
   clock, which the rule reads as a retry) → fix the rule, not the count.
 - **Guard** `tests/mock-sittings.test.js`.
+### nothing grows on hover or click (design review B, laptop 2026-12-21)
+
+- **Claimed** 2026-12-21 · **Shipped** on merge (no flag: hover styling;
+  to revert, revert the commit) · **Read** harm at 2027-01-04 (14 d), the
+  guardrails only.
+- **Change** The designer: "yıldızlar tıklanınca büyümesin, sadece içi
+  dolsun". No clickable star is left in the app (the emoji stars became line
+  icons in A2/A2b), so the rule went in whole: seven `hover:scale` sites
+  removed (the challenge list cards, the mistake chips in two places, the
+  speed-run cards, which were not even clickable, and buttons, the feedback
+  button); the feedback button turns yellow on hover instead. The mock's
+  red timer pulse keeps its scale: a warning, not an answer to the hand.
+  DESIGN.md "Nothing grows". Founder's go in chat ("yıldızlarla devam et").
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`.
+- **Baseline** The 14 days before merge, same definitions.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** `first_solve_10m` more than 3 points down
+  with 30+ first-run people → look first at the challenge list cards (they
+  no longer move on hover; their border still turns yellow), revert if the
+  cause is not found in a day.
+- **Confound, stated:** A6 and the mock-sittings fix merged the same day.
+- **Guard** `tests/design-no-grow.test.js`.
 
 
 ### the Stripe page links each reported SQL shape to the set challenge that practises it (C5 2026-12-18)
