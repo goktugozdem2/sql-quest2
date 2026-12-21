@@ -41977,15 +41977,21 @@ RULES:
                       <p className="text-xs font-bold text-yellow-400 uppercase tracking-wider mb-2"><Icon name="Trophy" className="inline-block mr-1 align-[-0.125em]" />Hard challenge solved!</p>
                       <p className="text-sm text-gray-300 mb-3">Share this win — these are the questions companies like {currentChallenge.category?.includes('Window') ? 'Meta and Google' : 'Amazon and Google'} actually ask.</p>
                       <div className="flex gap-2">
-                        <button onClick={() => {
+                        {/* share_clicked here too (2026-12-21): the designer wanted Copy
+                            gone as unused; the share bar's Copy was the most used
+                            option (10 of 25 clicks) and this card measured nothing.
+                            shareKind 'hard_solve' keeps it apart from the bar. */}
+                        <button data-testid="hard-share-linkedin" onClick={() => {
+                          try { trackActivationEvent('share_clicked', { platform: 'linkedin', shareKind: 'hard_solve', fromReferralModal: false, hasCode: !!referralCode }); } catch (_) { /* never block a share */ }
                           const txt = `Just solved a ${currentChallenge.category || 'window function'} SQL challenge on SQL Quest — the kind of question ${currentChallenge.category?.includes('Window') ? 'Meta & Google' : 'Amazon & Google'} ask in data interviews.\n\nFree SQL interview practice: https://sqlquest.app #SQL #DataEngineering #FAANG`;
                           window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://sqlquest.app')}&summary=${encodeURIComponent(txt)}`, '_blank');
                         }} className="flex-1 py-1.5 bg-[#0A66C2] hover:bg-[#094d92] rounded-lg font-bold text-xs text-[#F2F0EA]">LinkedIn</button>
-                        <button onClick={() => {
+                        <button data-testid="hard-share-twitter" onClick={() => {
+                          try { trackActivationEvent('share_clicked', { platform: 'twitter', shareKind: 'hard_solve', fromReferralModal: false, hasCode: !!referralCode }); } catch (_) { /* never block a share */ }
                           const txt = `Just solved a hard SQL challenge on SQL Quest\n\nHard ones are where data interviews end.\n\nFree practice: https://sqlquest.app #SQL #dataengineering`;
                           window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}`, '_blank');
                         }} className="flex-1 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs text-[#F2F0EA]">𝕏 Tweet</button>
-                        <button onClick={() => navigator.clipboard?.writeText(`Just solved a hard SQL challenge on SQL Quest! Free interview prep: https://sqlquest.app`)} className="flex-1 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs text-[#F2F0EA]">Copy</button>
+                        <button data-testid="hard-share-copy" onClick={() => { try { trackActivationEvent('share_clicked', { platform: 'copy', shareKind: 'hard_solve', fromReferralModal: false, hasCode: !!referralCode }); } catch (_) { /* never block a share */ } navigator.clipboard?.writeText(`Just solved a hard SQL challenge on SQL Quest! Free interview prep: https://sqlquest.app`); }} className="flex-1 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs text-[#F2F0EA]">Copy</button>
                       </div>
                     </div>
                   )}

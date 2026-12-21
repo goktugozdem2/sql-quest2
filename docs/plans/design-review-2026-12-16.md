@@ -105,6 +105,10 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
   marka kurallarına göre** kullan; X artık bu logo değil. Çalışıp
   çalışmadığından da emin değil.
 - Bir yerdeki "copy" butonunu kaldır — "kullanmıyorlar".
+  **Karar (2026-12-21, kurucu): kalıyor.** Veri tersini söyledi: paylaşım
+  şeridinde Copy en çok kullanılan seçenekti (Eylül'den beri 10 tıklama / 8
+  kişi; LinkedIn 9, Reddit 4, X 2). Hard çözüm kartı hiç ölçülmüyordu; artık
+  `share_clicked {shareKind: 'hard_solve'}` yazıyor. Okuma 2027-01-20.
 - Bir ikon telefondan konmuş gibi duruyor, değiştir.
 - Bir panel kapatıp tekrar açınca hep aynı yere dönüyor (?).
 
