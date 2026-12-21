@@ -65,6 +65,12 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
   geçsin.
 - Kutuları biraz büyüt; alt başlıkları italik yap (başlıktan ayrışsın).
 - Yıldızlar (favori?) tıklanınca büyümesin, sadece içi dolsun.
+  **Yapıldı (2026-12-21):** uygulamada tıklanabilir yıldız yok (⭐'lar A2/A2b'de
+  çizgi ikon oldu); kural genel uygulandı: üzerine gelince ya da tıklanınca
+  hiçbir şey büyümüyor. Yedi `hover:scale` kaldırıldı (challenge kartları,
+  hata çipleri, speed-run kartları ve butonları, geri bildirim butonu);
+  geri bildirim butonu artık sarıya dönüyor. Kural DESIGN.md'de ("Nothing
+  grows").
 - "+" ile direkt içine giriliyor, geri dönüş yok.
 - Can sistemi (3 can) — "ölüyor muyum?" Oyun kalıntısı; kafa karıştırıyor (?).
 
