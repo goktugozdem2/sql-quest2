@@ -9625,3 +9625,64 @@ that needs its own path — the current rule is written down in the handler.
   the AI guide's row from the read (1 failed); rewriting the AI row to "AI
   may not be used at all" (5 failed); the src page's date back to 20 Nov
   (1 failed).
+
+### the Revolut page maps the other three questions of the reported four-question round to practice (C5 2026-12-21)
+
+- **Claimed** 2026-12-21 · **Live** on merge (static page) · **Read**
+  28 and 56 days after merge (2027-01-18 and 2027-02-15 for a 12-21 merge).
+- **Why Revolut, not Capital One** (the orchestrator's order of rules): (1)
+  the newest E1 read (`customer-voice-2026-12-06.md`) has no request about
+  either page; (2) B6 run 8 (`competitors-2026-12-21.md`, open PR #776)
+  routes C5 only S20 and S23, neither on an eligible page, but its SERP note
+  says PracHub's "four-question SQL round" report now shows on the Revolut
+  query beside Glassdoor's "Revolut SQL Analyst" page and Interview Query's
+  guide (×3). PracHub's report is the source our sourced card already cites
+  for the four questions, and the page mapped only one of them (the
+  first-week spend total) to practice. Capital One had no item from (1) or
+  (2), and its title, description and H1 are held for #505's 12-22 read.
+- **Change.** Under the "Practise each reported shape" block, before the
+  mock box: "The other three of the four", one row per question the sourced
+  card "Two of the four: define it, then write it" names besides the
+  first-week total, each linked to the closest practice in the bank: the
+  best click-through rate → 305 Card Decline Rate by Plan (a rate per group
+  by conditional aggregation; Hard, Pro); judging a new subscription plan's
+  launch → 311 Referred vs Organic: First-Month Spend (two groups, one
+  metric, a fixed window, zero-activity users as 0; Medium, Pro); turning
+  "suspicious" into rules → 271 Velocity Rule (fraud set, outside the
+  Revolut set, Hard). The block says the neobank ledger holds no product
+  events or subscription launches, so two rows practise the same SQL on a
+  different table. In-set links open in the Revolut company view; 271 opens
+  without `?company=` (the view would hide it).
+  `data-track="cta_open_question_practice"` with `data-challenge`. No new
+  claim about Revolut's interview; no web read in this run; no competitor
+  fact on the page.
+- **Metric:** `content_funnel` for `revolut-sql-interview` (trials and
+  purchases per 1,000 landing people; the laptop's mail, no per-page number
+  written here). Step it should move: page → app open, read as
+  `cta_open_question_practice` clicks with `src=company-revolut`.
+- **Baseline:** the page's 28-day `content_funnel` row on the merge day
+  (laptop read; a cloud run has no production data).
+- **Target:** at 28 days, ≥ 3 `cta_open_question_practice` clicks from ≥ 30
+  landing people, and the page's trials + purchases per 1,000 landing people
+  not below its baseline; at 56 days, above it.
+- **Falsification, written first:** 0 `cta_open_question_practice` clicks at
+  ≥ 30 landing people in 28 days → a reader does not want practice for the
+  open questions from this page; remove the block in the next C5 run on
+  this page. Clicks on 305 / 311, but none of those people reach a Pro
+  modal or start a trial in 56 days → the rows send people into a wall
+  without selling what is behind it.
+- **Confound, stated:** #746 (12-17, the shape block right above) reads over
+  the same window, and the #702 first-screen read (2027-01-09) too; split
+  clicks by `data-track`, never sum the two blocks. The year-end weeks.
+- **Guard** `tests/revolut-four-questions.test.js` (12 tests, source and
+  built page): the block sits after the shape block and before the mock;
+  it names exactly the card's other three questions in the card's words;
+  it says the ledger has no events or launches; title and difficulty as the
+  bank has them; in-set rows open in the company view with the gate's label,
+  the out-of-set row says "outside the Revolut set" and opens without
+  `?company=`; no frequency claim, emoji or accent. `tests/company-pages.test.js`
+  registers 271 in `OFF_SET_LINKS` with its note. Breaks caught: labelling
+  305 "free to try" and giving 271 a `?company=Revolut` link each failed "in-set
+  opens in the company view with the gate's label; out-of-set says so" by
+  name; cutting the ledger sentence to "no events" failed "says the ledger
+  has no events or launches" by name.

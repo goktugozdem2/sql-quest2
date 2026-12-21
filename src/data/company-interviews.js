@@ -657,10 +657,10 @@ export const SOURCED_FORMATS = {
     name: 'Shopify',
     role: 'Data Scientist',
     accessed: '22 Nov 2026',
-    publishes: 'Shopify publishes the stages of its data-science interview, not the format of its SQL round.',
+    publishes: 'Shopify publishes the stages of its interview process, not the format of its SQL round.',
     format: [
-      ['Stages (Shopify\'s own words)', 'Shopify\'s data-science posting lists a Life Story conversation, then an online assessment followed by a craft assessment, then craft interviews. Depending on the role, a craft interview can include exploring a dataset using SQL, a deep dive on past projects, a design critique, or working a problem with the interviewer. The posting asks for a strong command of SQL.', ['shopify-ds-posting']],
-      ['Timeline (engineering posting)', 'Shopify\'s software-engineering posting, which carries the same process text, says Shopify aims to complete the process within 30 days of an application. The data-science posting gives no timeline.', ['shopify-eng-posting']],
+      ['Stages (Shopify\'s own words)', 'Shopify\'s software-engineering posting, which carried the same process text as its now-closed data-science posting on 22 Nov 2026, lists a Life Story conversation, then an online assessment followed by a craft assessment, then craft interviews. Depending on the role, a craft interview can include exploring a dataset using SQL, a deep dive on past projects, a design critique, or working a problem with the interviewer.', ['shopify-eng-posting']],
+      ['Timeline (engineering posting)', 'The same posting says Shopify\'s goal is to complete the entire interview loop within 30 days.', ['shopify-eng-posting']],
       ['The SQL screen', 'Three data-scientist candidates in 2026 describe a live SQL technical screen. It is announced as SQL and Python: two ran as both, and one ran as SQL only although the candidate had been told to expect both.', ['prachub-shop-jan26', 'prachub-shop-jul26', 'aced-shop-l5']],
       ['What the SQL covers', 'Beyond the joins in the next row, the January 2026 report names a running total built with a window SUM, date ranges with an open end expanded month by month, and a monthly share built from distinct counts. None of the reports names a dialect.', ['prachub-shop-jan26', 'aced-shop-l5']],
       ['Ask before you write', 'Two reports describe joins across several tables, and both stress pinning down what the question means before writing — in one, "over time" turned out to mean a running total, which the candidate learned late.', ['prachub-shop-jan26', 'aced-shop-l5']],
@@ -668,8 +668,7 @@ export const SOURCED_FORMATS = {
       ['Not stated here', 'How long the SQL screen runs, the tool it is written in and the SQL dialect: no source we could read states them reliably, so this page does not.', []],
     ],
     sources: {
-      'shopify-ds-posting': ['Shopify careers — Staff Product Data Scientists posting (first-party; the posting carries no date)', 'https://www.shopify.com/careers/staff-product-data-scientists-multiple-roles_362ecbdc-924e-4b3b-92b1-d57c8eed4263', 'live on 22 Nov 2026'],
-      'shopify-eng-posting': ['Shopify careers — Software Engineers posting (first-party; same process text; the posting carries no date)', 'https://www.shopify.com/careers/software-engineers_ea5811c0-0353-4468-a1a5-0ef776748b31', 'live on 22 Nov 2026'],
+      'shopify-eng-posting': ['Shopify careers — Software Engineers posting (first-party; the posting carries no date)', 'https://www.shopify.com/careers/software-engineers_ea5811c0-0353-4468-a1a5-0ef776748b31', 'live on 22 Nov and 20 Dec 2026'],
       'prachub-shop-jan26': ['PracHub — Shopify Data Scientist: a SQL-only screen on five tables (candidate report, interview Jan 2026)', 'https://prachub.com/interview-experiences/shopify-data-scientist-interview-experience-sql-only-screen-five-tables-and-a-passive-interviewer', '25 Aug 2026'],
       'prachub-shop-jul26': ['PracHub — Shopify Data Scientist: guided SQL and Python screening (candidate report, Jul 2026)', 'https://prachub.com/interview-experiences/shopify-data-scientist-interview-guided-sql-and-python-screening-fad4d661fa', '4 Sep 2026'],
       'aced-shop-l5': ['Aced (formerly Exponent) — Shopify Senior Data Scientist (L5) interview experience (candidate report, interview about Apr 2026)', 'https://www.aced.io/experiences/shopify-senior-data-scientist-interview-82404e', 'shown as "8 months ago" on 22 Nov 2026'],

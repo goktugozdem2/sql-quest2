@@ -219,7 +219,10 @@ describe('Shopify: what the scalar loop does not check', () => {
       for (const k of row[2]) expect(dossier, `${label}: ${k}`).toContain(d.sources[k][1]);
       expect(row[1], label).not.toMatch(/most|often|usually|typically|always/i);
     }
-    for (const rel of PAGES.shopify) expect(read(rel), rel).toContain('within 30 days of an application');
+    for (const rel of PAGES.shopify) expect(read(rel), rel).toContain('complete the entire interview loop within 30 days');
+    // 2026-12-20: the data-science posting answers 410 (lychee, #602). A dead source is never kept.
+    for (const rel of PAGES.shopify) expect(read(rel), rel).not.toContain('staff-product-data-scientists-multiple-roles');
+    expect(Object.values(d.sources).map(s => s[1]).join(' ')).not.toContain('staff-product-data-scientists-multiple-roles');
   });
 });
 

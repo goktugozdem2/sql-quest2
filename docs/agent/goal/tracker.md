@@ -8,11 +8,12 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-20, scheduled run). Day 40.
+### Today (G0, 2026-12-21, scheduled run). Day 41.
 
-No new O2 read since #763. The 320 px fix (#766) and the `baidu_app`
-filter (#768) landed. Four days with no reading lane: the refund is
-unreadable, and its next charge is 12-23 16:37 UTC.
+No new O2 read since #763. The wrongful renewal charges again on 12-23 at
+16:37 UTC. Its last read was 12-18, when it was not refunded. The reading
+lanes have been silent for five days. The E1 refund check leaves the
+plan: the founder's own view in Stripe is now the read.
 
 | | Value | As of | Source |
 |---|---|---|---|
@@ -21,7 +22,7 @@ unreadable, and its next charge is 12-23 16:37 UTC.
 | Active paying subscribers | **9**, MRR US$153.83 (one wrongly renewed, unrefunded on 12-18) | 2026-12-17 | B2 |
 | Trials in flight | **0** | 2026-12-17 | B2 |
 | Toward 01-09 (target 6) | **1** | 2026-12-17 | B2 |
-| Days left | **50** (day 40 of 90) | | |
+| Days left | **49** (day 41 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -243,6 +244,9 @@ a read date. G0 closes a bet only on its read.
 - **2026-12-20.** The building lanes shipped three PRs for the first
   session and the filter. The reading lanes shipped none for four days.
   The refund deadline is three days out and nobody can see it.
+- **2026-12-21.** A row that asks a lane to read and gets no run twice
+  cannot be made smaller. It moves to the person who can see the fact
+  directly. Here that is the founder in Stripe.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -280,6 +284,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-18 | 4 (3 kept + 1 at risk) | 90 (12-10) | read: B2 Friday row; trust: refund before 12-23 | 4 | 0 of 3 readable | `2026-12-19.md` |
 | 2026-12-19 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23; runway: trials by 01-02 | 5 | 1 of 1 due (B2 row); refund not done 12-18 | `2026-12-20.md` |
 | 2026-12-20 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23; read: B1 12-22 | 5 | 1 of 3 (B2 filter done; refund, Stripe unreadable; E1 not run) | `2026-12-21.md` |
+| 2026-12-21 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23 16:37; read: B1 12-22 | 4 | 0 of 3 readable (E1 row out under the stop rule) | `2026-12-22.md` |
 
 ## Weekly
 

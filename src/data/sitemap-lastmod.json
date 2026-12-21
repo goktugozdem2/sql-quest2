@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-19",
+  "updated": "2026-12-21",
   "pages": {
     "/": {
       "hash": "2e11a1149480f26e",
@@ -32,7 +32,7 @@
     },
     "/amazon-sql-interview/": {
       "hash": "0ed00b45446cb479",
-      "lastmod": "2026-12-16"
+      "lastmod": "2026-12-21"
     },
     "/netflix-sql-interview/": {
       "hash": "31419a318ea34216",
@@ -51,8 +51,8 @@
       "lastmod": "2026-12-12"
     },
     "/revolut-sql-interview/": {
-      "hash": "a5907f7efabbdcc8",
-      "lastmod": "2026-12-17"
+      "hash": "a4cd714b66fcb2fe",
+      "lastmod": "2026-12-21"
     },
     "/capital-one-sql-interview/": {
       "hash": "110176d272f871d0",
@@ -60,11 +60,11 @@
     },
     "/wise-sql-interview/": {
       "hash": "338b542b4601f417",
-      "lastmod": "2026-12-16"
+      "lastmod": "2026-12-21"
     },
     "/apple-sql-interview/": {
       "hash": "e6c1d177720b483a",
-      "lastmod": "2026-12-16"
+      "lastmod": "2026-12-21"
     },
     "/uber-sql-interview/": {
       "hash": "eb1d419381363e64",
@@ -79,8 +79,8 @@
       "lastmod": "2026-12-12"
     },
     "/shopify-sql-interview/": {
-      "hash": "b2b171ac14e1c35b",
-      "lastmod": "2026-12-16"
+      "hash": "ec15119c91552822",
+      "lastmod": "2026-12-21"
     },
     "/spotify-sql-interview/": {
       "hash": "c9fb51ea820951f0",
@@ -92,7 +92,7 @@
     },
     "/snowflake-sql-interview/": {
       "hash": "686a8c47db092311",
-      "lastmod": "2026-12-16"
+      "lastmod": "2026-12-21"
     },
     "/practice-sql-no-setup/": {
       "hash": "a462653e610aa9a0",
@@ -308,7 +308,7 @@
     },
     "/tesla-sql-interview/": {
       "hash": "d058de569b4981f2",
-      "lastmod": "2026-12-16"
+      "lastmod": "2026-12-21"
     },
     "/morgan-stanley-sql-interview/": {
       "hash": "5805ec4a29cd13c0",
