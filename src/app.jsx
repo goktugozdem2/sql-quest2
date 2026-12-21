@@ -4399,30 +4399,6 @@ function PixelCoin({ size = 24 }) {
   );
 }
 
-// 8-bit Pixel Heart SVG
-function PixelHeart({ filled = true, size = 16 }) {
-  const c = filled ? '#ef4444' : '#374151';
-  const h = filled ? '#f87171' : '#4b5563';
-  return (
-    React.createElement('svg', { width: size, height: size, viewBox: '0 0 10 9', style: { imageRendering: 'pixelated' } },
-      React.createElement('rect', { x:1, y:0, width:2, height:1, fill:c }),
-      React.createElement('rect', { x:5, y:0, width:2, height:1, fill:c }),
-      React.createElement('rect', { x:0, y:1, width:1, height:1, fill:c }),
-      React.createElement('rect', { x:1, y:1, width:1, height:1, fill:h }),
-      React.createElement('rect', { x:2, y:1, width:2, height:1, fill:c }),
-      React.createElement('rect', { x:4, y:1, width:1, height:1, fill:c }),
-      React.createElement('rect', { x:5, y:1, width:1, height:1, fill:h }),
-      React.createElement('rect', { x:6, y:1, width:2, height:1, fill:c }),
-      React.createElement('rect', { x:0, y:2, width:9, height:1, fill:c }),
-      React.createElement('rect', { x:1, y:2, width:1, height:1, fill:h }),
-      React.createElement('rect', { x:0, y:3, width:9, height:1, fill:c }),
-      React.createElement('rect', { x:1, y:4, width:7, height:1, fill:c }),
-      React.createElement('rect', { x:2, y:5, width:5, height:1, fill:c }),
-      React.createElement('rect', { x:3, y:6, width:3, height:1, fill:c }),
-      React.createElement('rect', { x:4, y:7, width:1, height:1, fill:c })
-    )
-  );
-}
 
 // 8-bit Pixel Flame SVG
 function PixelFlame({ active = true, size = 18 }) {
@@ -8322,7 +8298,6 @@ function SQLQuest() {
   // Silent requests (the automatic first read) the tutor has answered in this
   // panel — they count toward the ladder's request number (ladderRequestNumber).
   const inlineSilentAnsweredRef = useRef(0);
-  const [lives, setLives] = useState(3);
   const [queryCount, setQueryCount] = useState(0);
   const [datasetsUsed, setDatasetsUsed] = useState(new Set(['titanic']));
   const [unlockedAchievements, setUnlockedAchievements] = useState(new Set());
@@ -9905,7 +9880,6 @@ function SQLQuest() {
           username: currentUser,
           xp,
           streak,
-          lives,
           queryCount,
           solvedChallenges: [...solvedChallenges],
           unlockedAchievements: [...unlockedAchievements],
@@ -18548,7 +18522,6 @@ CRITICAL RULES:
       setCurrentUser(username);
       setXP(userData.xp || 0);
       setStreak(userData.streak || 0);
-      setLives(userData.lives || 3);
       setQueryCount(userData.queryCount || 0);
       setSolvedChallenges(new Set(userData.solvedChallenges || []));
       setUnlockedAchievements(new Set(userData.unlockedAchievements || []));
@@ -20487,7 +20460,6 @@ CRITICAL RULES:
 
     setXP(0);
     setStreak(0);
-    setLives(3);
     setQueryCount(0);
     setSolvedChallenges(new Set());
     setUnlockedAchievements(new Set());
@@ -20702,7 +20674,6 @@ CRITICAL RULES:
       emailVerified: !email, // If no email provided, skip verification
       xp,
       streak,
-      lives,
       queryCount,
       solvedChallenges: [...solvedChallenges],
       unlockedAchievements: [...unlockedAchievements],
@@ -21326,7 +21297,6 @@ CRITICAL RULES:
     setShowAuth(true);
     setXP(0);
     setStreak(0);
-    setLives(3);
     setQueryCount(0);
     setSolvedChallenges(new Set());
     setUnlockedAchievements(new Set());
@@ -35646,13 +35616,14 @@ RULES:
                 </span>
               )}
             </button>
-            {/* Interview-first (2026-09-17): the lives and the coin are game
-                surfaces; an interview person does not see them. The streak
-                stays — it is the one game element that is also a plan. */}
+            {/* Interview-first (2026-09-17): the coin is a game surface; an
+                interview person does not see it. The streak stays — it is the
+                one game element that is also a plan. The three hearts (lives)
+                were removed for everyone on 2026-12-21 (design review: "can
+                sistemi — ölüyor muyum?"): nothing ever took a life, so they
+                were always three, a game leftover that only raised a question. */}
             {!interviewFirstOn('header_game_cluster') && (
               <>
-                <span className="text-gray-700 hidden sm:inline">|</span>
-                <span title="Lives" className="flex gap-0.5">{[1,2,3].map(i => <PixelHeart key={i} filled={i <= lives} size={12} />)}</span>
                 <span className="text-gray-700 hidden sm:inline">|</span>
                 <span title="XP" className="hidden sm:flex items-center gap-0.5 text-yellow-400"><PixelCoin size={12} /><span className="font-bold">{xp.toLocaleString()}</span></span>
               </>

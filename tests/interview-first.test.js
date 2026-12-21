@@ -253,9 +253,10 @@ describe('source guard: the four surfaces, and only those', () => {
     const gate = header.indexOf("!interviewFirstOn('header_game_cluster')");
     expect(gate).toBeGreaterThan(-1);
     const gated = header.slice(gate, header.indexOf('</>', gate));
-    expect(gated).toContain('title="Lives"');
+    // the lives (PixelHeart) were removed for everyone on 2026-12-21
+    expect(header).not.toContain('title="Lives"');
+    expect(header).not.toContain('PixelHeart');
     expect(gated).toContain('title="XP"');
-    expect(gated).toContain('PixelHeart');
     expect(gated).toContain('PixelCoin');
     // The streak is drawn OUTSIDE the gate (before it), the identity too.
     expect(header.indexOf('<PixelFlame')).toBeLessThan(gate);
