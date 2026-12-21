@@ -17,8 +17,8 @@ Read with WebFetch on 2026-11-22/23.
 
 | id | source | URL | date shown | type | fetched |
 |---|---|---|---|---|---|
-| S1 | Shopify careers: "Staff Product Data Scientists" posting | https://www.shopify.com/careers/staff-product-data-scientists-multiple-roles_362ecbdc-924e-4b3b-92b1-d57c8eed4263 | none (live on 2026-11-22) | **first-party** | 200 |
-| S2 | Shopify careers: "Software Engineers" posting (same process text) | https://www.shopify.com/careers/software-engineers_ea5811c0-0353-4468-a1a5-0ef776748b31 | none (live on 2026-11-22) | **first-party** | 200 |
+| S1 | Shopify careers: "Staff Product Data Scientists" posting | https://www.shopify.com/careers/staff-product-data-scientists-multiple-roles_362ecbdc-924e-4b3b-92b1-d57c8eed4263 | none (live on 2026-11-22) | **first-party** | 200 on 11-22; **410 Gone on 2026-12-20** ("This role has been filled or is no longer open"). No longer cited. |
+| S2 | Shopify careers: "Software Engineers" posting (same process text) | https://www.shopify.com/careers/software-engineers_ea5811c0-0353-4468-a1a5-0ef776748b31 | none (live on 2026-11-22; re-read 2026-12-20) | **first-party** | 200 (11-22 and 12-20) |
 | S3 | Shopify Engineering: "Shopify's technical interview process: what to expect and how to prepare" | https://shopify.engineering/nail-your-technical-shopify-interview | 2022-07-07 | **first-party** (engineering blog), old | 200 |
 | S4 | PracHub: Shopify DS, "SQL-only screen, five tables, and a passive interviewer" | https://prachub.com/interview-experiences/shopify-data-scientist-interview-experience-sql-only-screen-five-tables-and-a-passive-interviewer | interview Jan 2026; published 2026-08-25 | candidate report | 200 |
 | S5 | PracHub: Shopify DS, "guided SQL and Python screening" (New York) | https://prachub.com/interview-experiences/shopify-data-scientist-interview-guided-sql-and-python-screening-fad4d661fa | reported Jul 2026; published 2026-09-04 | candidate report | 200 |
@@ -135,3 +135,13 @@ duration, no platform, no stage list" can now give way to a sourced section.
   2. a "find the bug in this report query" item (S6).
 - FOUNDER: the three 1point3acres Shopify DS threads (403) are worth a hand
   read; they may give the SQL round's length and platform.
+
+
+## Re-check 2026-12-20 (A0 gate, after lychee's 410)
+
+- **S1 is gone:** 410, title "410 - Posting No Longer Available". The page no longer cites it.
+- **S2 re-read, HTTP 200.** Verbatim, the process text the page now cites:
+  - "1 Life Story … 2 Craft assessment … You'll start with an online assessment, followed by a craft assessment."
+  - "3 Craft interviews … Depending on the role, this may include technical deep dives focusing on projects you've previously worked on, collaborating in a design critique, exploring a dataset using SQL, or taking the lead on solving a problem with your interviewer as your co-pilot."
+  - "Our goal is to complete the entire interview loop within 30 days."
+- Dropped with S1: "The posting asks for a strong command of SQL" (S1's "strong mastery of SQL"; S2 does not say it) and "The data-science posting gives no timeline". The timeline row no longer adds "of an application", which S2 does not say.

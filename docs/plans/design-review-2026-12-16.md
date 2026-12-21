@@ -144,4 +144,9 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
    satırında sarı tablo adı, eşleşmeyen sonuç kırmızı.
 7. **B4 — gezinme**: sabit üst menü, her ekranda geri yolu, "Click … anywhere
    outside" gibi gereksiz cümleler çıkar.
-8. Hizalama turu (2–3 px kaymalar) her B adımında ekran ekran.
+8. ~~Hizalama turu (2–3 px kaymalar) her B adımında ekran ekran.~~ Yapıldı
+   (2026-12-21, A6): önizlemede ölçüldü. Metin içindeki ikonlar 2,3 px
+   yukarıdaydı (0,3 px'e indi); "All" çipinde görünmeyen mor nokta yazıyı
+   sağa itiyordu; çiplerde ikon-yazı aralığı eşitlendi; telefonda üç ana
+   sekme aynı yükseklikte ve başlıklar aynı hizada. "+" butonu uygulamada
+   bulunamadı, hangi ekran olduğu kurucuya soruldu.
