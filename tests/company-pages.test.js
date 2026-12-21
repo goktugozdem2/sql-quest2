@@ -390,7 +390,11 @@ export const OFF_SET_LINKS = {
   // 2026-12-13 (C5): the Revolut first screen's debug item links to Debug 331,
   // the same BETWEEN on a timestamp (src/revolut-sql-interview.html). It is a
   // Debug item, not Revolut-tagged, and the button line says so.
-  'revolut-sql-interview': [331],
+  // 2026-12-21 (C5): the "other three of the four" block links the fraud
+  // set's Velocity Rule 271 for the reported "suspicious into rules" question.
+  // It is PayPal-tagged, not Revolut-tagged, and its row says "outside the
+  // Revolut set" (tests/revolut-four-questions.test.js).
+  'revolut-sql-interview': [331, 271],
   // 2026-11-24 (C5): the first-screen "debug this query" item links to the
   // app's Debug question with the same bug (scripts/company-first-screen.mjs).
   // It is a Debug item, not Monzo-tagged, and the button says so.
@@ -425,7 +429,7 @@ export const OFF_SET_NOTE = {
   'amazon-sql-interview': /from our Debug set, not the Amazon set/,
   'snowflake-sql-interview': /from our Debug set, not the Snowflake set/,
   'capital-one-sql-interview': /from our Debug set, not the Capital One set/,
-  'revolut-sql-interview': /from our Debug set, not the Revolut set/,
+  'revolut-sql-interview': /from our Debug set, not the Revolut set[\s\S]*outside the Revolut set/,
   'shopify-sql-interview': /from our Debug set, not the Shopify set/,
   'databricks-sql-interview': /from our Debug set, not the Databricks set/,
   'apple-sql-interview': /from our Debug set, not the Apple set/,
