@@ -154,7 +154,11 @@
               ref.current.appendChild(icon);
             }
           }, [size, className]);
-          return React.createElement('span', {ref: ref, style: {display: 'inline-flex', alignItems: 'center', justifyContent: 'center'}});
+          // verticalAlign: an icon set inside running text sat on the
+          // baseline, 2-3 px above the words (design review A6, 2026-12-21).
+          // -0.125em centres a 1em icon on the text; flex and grid parents
+          // ignore it, so icons in flex rows are unchanged.
+          return React.createElement('span', {ref: ref, style: {display: 'inline-flex', alignItems: 'center', justifyContent: 'center', verticalAlign: '-0.125em'}});
         };
       });
       updateStatus('Loading data...');
@@ -166,7 +170,7 @@
   
   <!-- Pre-compiled app (NO Babel needed!) -->
   <script>updateStatus('Starting app...');</script>
-  <script src="/app.js?v=27591dcc"></script>
+  <script src="/app.js?v=42be9b84"></script>
   
   <script>
     (function() {
