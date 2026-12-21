@@ -1973,6 +1973,21 @@ reply); S5 partly (#711 `tutoringDoor`, dark); S9, S10, S13–S16 open (§7).
 - **S21 · C1 / C5 — Wise vs WiseTech.** Check GSC for `/wise-sql-interview/`
   on the "data analyst" wording; disambiguate the title if it sits in 4–20.
 
+## Competitor watch — B6 run 8, 2026-12-21 (docs/reads/competitors-2026-12-21.md)
+
+S5 corroborated (Prepfully $169–499 a session); S9, S10, S13–S17, S21 open;
+S20 is four pages, not two (§7).
+
+- **S23 · C5 — Monzo's Credit interview post** (9 Sep 2026) shows on the
+  Monzo query and our page does not cite it. One sourced stages row; it
+  names SQL only as a tool, so no SQL round is implied.
+- **S20+ · C5 — "Exponent" at tryexponent.com on DoorDash, Walmart, LinkedIn
+  and Microsoft.** Rename to "Aced (formerly Exponent)", aced.io URLs, re-read.
+- **S24 · C1 / C3 — Monzo SERP is Prepfully listings and Monzo's own posts.**
+  Read GSC for `/monzo-sql-interview/`; one link if it sits at 11–30.
+- **S25 · B4 — dated, non-renewing packs** (Prepfully $49 / 30 days; PracHub
+  Lifetime). Context only, founder-held.
+
 ## Career path — First 90 Days and Moving up (plans 2026-11-25)
 
 Founder's request 2026-11-25 ("ilk iş ilk 90 gün" / "yükselme ve güncel
