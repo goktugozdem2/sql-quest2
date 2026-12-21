@@ -36168,7 +36168,7 @@ RULES:
                   setActiveTab('guide');
                   setCurrentChallenge(null);
                 }}
-                className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
+                className={`flex min-h-[54px] min-w-0 flex-col justify-start rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                   activeTab !== 'quests' && activeTab !== 'trials'
                     ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
                     : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-accent'
@@ -36191,7 +36191,7 @@ RULES:
                   setPracticeSubTab('challenges');
                   setActiveTab('quests');
                 }}
-                className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
+                className={`flex min-h-[54px] min-w-0 flex-col justify-start rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                   activeTab === 'quests'
                     ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
                     : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-accent'
@@ -36214,7 +36214,7 @@ RULES:
                     setCurrentChallenge(null);
                     setActiveTab('trials');
                   }}
-                  className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
+                  className={`flex min-h-[54px] min-w-0 flex-col justify-start rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                     activeTab === 'trials'
                       ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
                       : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-accent'
@@ -36226,7 +36226,7 @@ RULES:
                       {mockInterviews.length}
                     </span>
                   </span>
-                  <span className="mt-0.5 block text-xs leading-snug text-slate-400">{i18n_t('nav', 'interviewSub')}</span>
+                  <span className="mt-0.5 hidden sm:block text-xs leading-snug text-slate-400">{i18n_t('nav', 'interviewSub')}</span>
                 </button>
               )}
             </div>
@@ -40099,9 +40099,9 @@ RULES:
                             <button
                               key={f.id}
                               onClick={() => setDifficultyFilter(f.id)}
-                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${difficultyFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-sm font-medium transition-all ${difficultyFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                             >
-                              {f.emoji && <span><Glyph value={f.emoji} /> </span>}{f.label}
+                              {f.emoji && <Glyph value={f.emoji} />}{f.label}
                             </button>
                           ))}
                         </div>
@@ -40117,9 +40117,9 @@ RULES:
                             <button
                               key={f.id}
                               onClick={() => setStatusFilter(f.id)}
-                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${statusFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-sm font-medium transition-all ${statusFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                             >
-                              {f.emoji && <span><Glyph value={f.emoji} /> </span>}{f.label}
+                              {f.emoji && <Glyph value={f.emoji} />}{f.label}
                             </button>
                           ))}
                         </div>
@@ -42530,7 +42530,7 @@ RULES:
             {/* Interview Difficulty Filter */}
             <div className="flex flex-wrap gap-2">
               {[
-                { id: 'all', label: i18n_t('interviewList', 'filterAll'), color: 'bg-purple-500' },
+                { id: 'all', label: i18n_t('interviewList', 'filterAll'), color: null },
                 { id: 'easy', label: i18n_t('interviewList', 'filterEasy'), color: 'bg-green-500' },
                 { id: 'medium', label: i18n_t('interviewList', 'filterMedium'), color: 'bg-yellow-500' },
                 { id: 'hard', label: i18n_t('interviewList', 'filterHard'), color: 'bg-red-500' },
@@ -42548,9 +42548,9 @@ RULES:
                 >
                   {f.isCheck ? (
                     <span className={`w-4 h-4 rounded flex items-center justify-center ${f.color} text-[#F2F0EA] text-xs`}>✓</span>
-                  ) : (
+                  ) : f.color ? (
                     <span className={`w-3 h-3 rounded-full ${f.color}`}></span>
-                  )}
+                  ) : null}
                   {f.label}
                 </button>
               ))}

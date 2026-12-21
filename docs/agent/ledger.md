@@ -9476,6 +9476,37 @@ that needs its own path — the current rule is written down in the handler.
   screens; their reads overlap this one.
 - **Guard** `tests/design-glyph-a2b.test.js`.
 
+### text and icons line up in boxes and chips (design review A6, laptop 2026-12-21)
+
+- **Claimed** 2026-12-21 · **Shipped** on merge (no flag: layout only; to
+  revert, revert the commit) · **Read** harm at 2027-01-04 (14 d), the
+  guardrails only.
+- **Change** Measured in the preview, not eyeballed. An icon set inside
+  running text sat on the baseline, 2.3 px above the words ("Problem",
+  "Show Hint", "Expected Output"); the lucide shim's wrapper now carries
+  `vertical-align: -0.125em`, 0.3 px after (flex and grid rows ignore it).
+  The interview filter's "All" chip held a purple dot on the purple
+  selected chip, invisible but pushing the word right; it has no dot now.
+  The challenge filter chips space icon and word with a flex gap instead of
+  a trailing space. On a phone the three primary tabs had three heights and
+  only Interview kept its subtitle; all three are 64 px with titles on one
+  line, subtitles from `sm` up as before. Founder's go in chat ("evet
+  hizalamayla devam et"); the designer: "yazılar ortalı değil (2–3 px
+  sağda)".
+- **Not done, stated:** the "+" buttons the designer named: no "+" icon is
+  drawn anywhere in the app today; asked the founder which screen.
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`.
+- **Baseline** The 14 days before merge, same definitions, read at the harm
+  date.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** `first_solve_10m` more than 3 points down
+  with 30+ first-run people → look first at the phone tab row (a tab that
+  no longer fits its label), revert the commit if the cause is not found in
+  a day.
+- **Confound, stated:** A2b (12-18) touched the same screens; its read
+  window overlaps this one.
+- **Guard** `tests/design-align-a6.test.js`.
+
 
 ### the Stripe page links each reported SQL shape to the set challenge that practises it (C5 2026-12-18)
 
