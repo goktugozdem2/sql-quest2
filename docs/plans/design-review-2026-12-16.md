@@ -85,6 +85,11 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
 - Soru alanı çok daraltılmış; düzen 2-2-2-2 gibi dengeli bloklar.
 - "1 completed" yazıyor ama hangisini bitirdiğim belli değil; bitmemiş olanı
   bitmiş sayıyor olabilir (?) — kontrol edilmeli.
+  **Yapıldı (2026-12-21):** doğruydu. Ücretsiz soruların önizlemesi ve
+  yalnız yanlışların tekrarı (retry) da "tamamlandı" sayılıyordu; 2 soruluk
+  bir retry'ı doğru yapan mock'u geçmiş görünüyordu. Artık yalnız gerçek
+  oturumlar sayılıyor (`mockSittings`); Recent Attempts retry'ı ve
+  önizlemeyi adıyla gösteriyor.
 
 ### Paylaşım / sosyal
 - Sosyal ikonlar (X, LinkedIn, YouTube, Reddit) uydurma: **gerçek logolarını

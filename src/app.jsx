@@ -118,7 +118,7 @@ import { buildFeedbackChallengeContext, feedbackEventContext } from './utils/fee
 import { FEEDBACK_PROMPT_FLAGS, FBP_SESSION_KEY, FBP_EXIT_DAY_KEY, FBP_STUCK_IDS_KEY, FBP_DAY2_KEY, FBP_EXIT_DONE_KEY, STUCK_NO_RUN_MS, PROMPT_THANKS_MS, EXIT_REASONS, promptDoneKey, mayRecordAnswer, markPromptAnswered, nextSessionRecord, markPromptShown, canShowExitReason, stuckTrigger, canShowStuck, canShowDay2, buildPromptSubmission, localDay } from './utils/feedback-prompts.js';
 import { t as i18n_t, getCurrentLang, setLang as i18n_setLang, subscribeLang, SUPPORTED_LANGS, localizeChallenge, localizeInterview, localizeQuestion } from './utils/i18n.js';
 import { buildWeeklyReport, detectMilestones, getIsoWeekStart, formatDate as formatWeekDate, entryTs as weekEntryTs } from './utils/weekly-report.js';
-import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory } from './utils/mock-interview.js';
+import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory, fullSittings, isFullSitting } from './utils/mock-interview.js';
 import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress, resumableProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
 import { FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS, followUpsLoader, openFollowUpWhenLoaded } from './utils/challenge-follow-ups.js';
@@ -8231,6 +8231,10 @@ function SQLQuest() {
     const userData = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || '{}');
     return userData.interviewHistory || [];
   });
+  // Sittings only: no previews, no retries of the wrong answers
+  // (fullSittings in src/utils/mock-interview.js). Every count, score and
+  // "passed" a person reads about their mocks comes from this list.
+  const mockSittings = fullSittings(interviewHistory, mockInterviews);
   
   // Saved interview progress (for resuming) - loaded when user is set
   const [savedInterviewProgress, setSavedInterviewProgress] = useState(null);
@@ -11611,6 +11615,7 @@ function SQLQuest() {
       mistakes, // Store mistakes for study
       studiedMistakes: [], // Track which mistakes user has studied
       preview: activeInterview.previewOf ? { ...activeInterview.previewOf } : undefined,
+      retry: !!retryMode,
     };
     
     setInterviewResults(results);
@@ -12945,7 +12950,7 @@ CRITICAL RULES:
     const goals = (typeof window !== 'undefined' && window.coachGoals) || [];
     const ivGoal = goals.find(g => g.id === COACH_MOCK_GOAL_ID) || null;
     const sittings = target
-      ? interviewHistory.filter(h => h && h.interviewId === target.mockId)
+      ? mockSittings.filter(h => h && h.interviewId === target.mockId)
       : [];
     const lastMockAtMs = sittings.reduce((latest, h) => {
       const ts = h.timestamp ? new Date(h.timestamp).getTime() : (h.date ? new Date(h.date).getTime() : 0);
@@ -18115,8 +18120,8 @@ CRITICAL RULES:
     }
     
     // Analyze completed interviews
-    const completedIds = new Set(interviewHistory.map(h => h.interviewId));
-    const failedInterviews = interviewHistory.filter(h => !h.passed);
+    const completedIds = new Set(mockSittings.map(h => h.interviewId));
+    const failedInterviews = mockSittings.filter(h => !h.passed);
     
     // Focus areas: attempted misses net of correct answers, per concept
     // (src/utils/mock-interview.js, founder QA 2026-09-19 item 13), and only
@@ -18187,7 +18192,7 @@ CRITICAL RULES:
     }
     
     // Priority 3: Try next difficulty level
-    const highestPassedDifficulty = interviewHistory
+    const highestPassedDifficulty = mockSittings
       .filter(h => h.passed)
       .reduce((max, h) => {
         const interview = mockInterviews.find(i => i.id === h.interviewId);
@@ -18221,7 +18226,7 @@ CRITICAL RULES:
     }
     
     // All completed - suggest retry for better score
-    const lowestScoreResult = [...interviewHistory].sort((a, b) => a.scorePercent - b.scorePercent)[0];
+    const lowestScoreResult = [...mockSittings].sort((a, b) => a.scorePercent - b.scorePercent)[0];
     const interview = mockInterviews.find(i => i.id === lowestScoreResult?.interviewId);
     if (interview) {
       return {
@@ -18296,11 +18301,13 @@ CRITICAL RULES:
       };
     }
     
-    const totalAttempts = interviewHistory.length;
-    const passedCount = interviewHistory.filter(h => h.passed).length;
-    const passRate = Math.round((passedCount / totalAttempts) * 100);
-    const avgScore = Math.round(interviewHistory.reduce((sum, h) => sum + (h.scorePercent || 0), 0) / totalAttempts);
-    const totalTime = interviewHistory.reduce((sum, h) => sum + (h.timeUsed || 0), 0);
+    // Attempts, pass rate, score and trend count sittings only; the concept
+    // table below still reads every answer, retries included.
+    const totalAttempts = mockSittings.length;
+    const passedCount = mockSittings.filter(h => h.passed).length;
+    const passRate = totalAttempts ? Math.round((passedCount / totalAttempts) * 100) : 0;
+    const avgScore = totalAttempts ? Math.round(mockSittings.reduce((sum, h) => sum + (h.scorePercent || 0), 0) / totalAttempts) : 0;
+    const totalTime = mockSittings.reduce((sum, h) => sum + (h.timeUsed || 0), 0);
     
     // Concept performance tracking
     const conceptStats = {};
@@ -18330,14 +18337,14 @@ CRITICAL RULES:
     });
     
     // Improvement trend (last 10 attempts)
-    const improvementTrend = interviewHistory.slice(-10).map((h, i) => ({
+    const improvementTrend = mockSittings.slice(-10).map((h, i) => ({
       attempt: i + 1,
       score: h.scorePercent || 0,
       date: h.timestamp
     }));
     
     // Recent performance (last 5)
-    const recentPerformance = interviewHistory.slice(-5).reverse().map(h => ({
+    const recentPerformance = mockSittings.slice(-5).reverse().map(h => ({
       title: h.title || 'Unknown Interview',
       score: h.scorePercent || 0,
       passed: h.passed,
@@ -23239,18 +23246,18 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     if (datasetsUsed.size >= 3 && !unlockedAchievements.has('data_explorer')) unlockAchievement('data_explorer');
     
     // Interview achievements
-    const passedInterviews = interviewHistory.filter(i => i.passed);
+    const passedInterviews = mockSittings.filter(i => i.passed);
     if (passedInterviews.length >= 1 && !unlockedAchievements.has('first_interview')) unlockAchievement('first_interview');
 
     if (passedInterviews.length >= 1 && !unlockedAchievements.has('interview_pass')) unlockAchievement('interview_pass');
     
-    const perfectInterviews = interviewHistory.filter(i => i.score === 100);
+    const perfectInterviews = mockSittings.filter(i => i.score === 100);
     if (perfectInterviews.length >= 1 && !unlockedAchievements.has('perfect_interview')) unlockAchievement('perfect_interview');
     
-    const speedInterviews = interviewHistory.filter(i => i.passed && i.timeUsed && i.totalTime && (i.timeUsed / i.totalTime * 100) < 50);
+    const speedInterviews = mockSittings.filter(i => i.passed && i.timeUsed && i.totalTime && (i.timeUsed / i.totalTime * 100) < 50);
     if (speedInterviews.length >= 1 && !unlockedAchievements.has('speed_demon')) unlockAchievement('speed_demon');
     
-    const noHintInterviews = interviewHistory.filter(i => i.passed && i.questionResults && i.questionResults.every(q => !q.hintsUsed));
+    const noHintInterviews = mockSittings.filter(i => i.passed && i.questionResults && i.questionResults.every(q => !q.hintsUsed));
     if (noHintInterviews.length >= 1 && !unlockedAchievements.has('no_hints')) unlockAchievement('no_hints');
     
     // Check all interviews passed
@@ -27707,7 +27714,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     // analytics aggregation reads; both are written on every new
     // row, and older rows may carry only one — take either.
     const sittings = target
-      ? interviewHistory.filter(h => h.interviewId === target.mockId)
+      ? mockSittings.filter(h => h.interviewId === target.mockId)
       : [];
     const mockResult = sittings.length > 0
       ? {
@@ -42303,19 +42310,19 @@ RULES:
               {/* Stats */}
               <div className="grid grid-cols-4 gap-4 mt-4">
                 <div className="bg-black/30 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-purple-400">{interviewHistory.length}</div>
+                  <div className="text-2xl font-bold text-purple-400">{mockSittings.length}</div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'interviewsCompleted')}</div>
                 </div>
                 <div className="bg-black/30 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-green-400">
-                    {interviewHistory.filter(i => i.passed).length}
+                    {mockSittings.filter(i => i.passed).length}
                   </div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'passed')}</div>
                 </div>
                 <div className="bg-black/30 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-yellow-400">
-                    {interviewHistory.length > 0
-                      ? Math.round(interviewHistory.reduce((s, i) => s + (i.percentage || i.scorePercent || 0), 0) / interviewHistory.length)
+                    {mockSittings.length > 0
+                      ? Math.round(mockSittings.reduce((s, i) => s + (i.percentage || i.scorePercent || 0), 0) / mockSittings.length)
                       : 0}%
                   </div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'avgScore')}</div>
@@ -42580,7 +42587,7 @@ RULES:
                   `sourced: true` on the mock is the only thing that decides. */}
               {(() => { const shownMocks = mockInterviews.filter(interview => {
                 if (interviewTarget.mock && interview.id === interviewTarget.mock.id) return false; // pinned above
-                const hasPassed = interviewHistory.some(h => h.interviewId === interview.id && h.passed);
+                const hasPassed = mockSittings.some(h => h.interviewId === interview.id && h.passed);
                 
                 switch (interviewFilter) {
                   case 'easy':
@@ -42606,8 +42613,8 @@ RULES:
               ];
               return orderedMocks.map((interview, mockIdx) => {
                 const canAccess = canAccessInterview(interview);
-                const completedCount = interviewHistory.filter(h => h.interviewId === interview.id).length;
-                const bestScore = interviewHistory
+                const completedCount = mockSittings.filter(h => h.interviewId === interview.id).length;
+                const bestScore = mockSittings
                   .filter(h => h.interviewId === interview.id)
                   .reduce((best, h) => Math.max(best, h.percentage), 0);
                 // Localized view of the interview's card-level fields.
@@ -42793,23 +42800,30 @@ RULES:
                   <Clock size={18} /> Recent Attempts
                 </h3>
                 <div className="space-y-2 max-h-64 overflow-y-auto">
-                  {interviewHistory.slice().reverse().slice(0, 10).map((result, i) => (
-                    <div key={i} className="flex items-center justify-between py-2 px-3 bg-gray-800/50 rounded-lg">
+                  {interviewHistory.slice().reverse().slice(0, 10).map((result, i) => {
+                    // A retry of the wrong answers or the free questions of a
+                    // Pro mock is not a sitting: say which it was, never
+                    // PASSED / FAILED (isFullSitting, src/utils/mock-interview.js).
+                    const sitting = isFullSitting(result, mockInterviews.find(m => m.id === result.interviewId));
+                    const kind = sitting ? null : (result.preview ? 'FREE QUESTIONS' : 'RETRY');
+                    return (
+                    <div key={i} data-testid="interview-attempt-row" data-attempt-kind={kind ? kind.toLowerCase().replace(' ', '_') : 'sitting'} className="flex items-center justify-between py-2 px-3 bg-gray-800/50 rounded-lg">
                       <div>
                         <span className="font-medium">{result.interviewTitle}</span>
                         <span className="text-gray-500 text-sm ml-3">{result.date}</span>
                       </div>
                       <div className="flex items-center gap-4">
                         <span className="text-gray-400 text-sm">{formatTime(result.timeUsed)}</span>
-                        <span className={`font-bold ${result.passed ? 'text-green-400' : 'text-red-400'}`}>
+                        <span className={`font-bold ${kind ? 'text-gray-300' : result.passed ? 'text-green-400' : 'text-red-400'}`}>
                           {result.percentage}%
                         </span>
-                        <span className={`px-2 py-0.5 rounded text-xs ${result.passed ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-                          {result.passed ? 'PASSED' : 'FAILED'}
+                        <span className={`px-2 py-0.5 rounded text-xs ${kind ? 'bg-gray-700 text-gray-300' : result.passed ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+                          {kind || (result.passed ? 'PASSED' : 'FAILED')}
                         </span>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
