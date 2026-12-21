@@ -9631,6 +9631,30 @@ that needs its own path — the current rule is written down in the handler.
 - **Confound, stated:** A6 and the mock-sittings fix merged the same day.
 - **Guard** `tests/design-no-grow.test.js`.
 
+### the three hearts (lives) are gone from the header (design review B, laptop 2026-12-21)
+
+- **Claimed** 2026-12-21 · **Shipped** on merge (no flag; to revert,
+  revert the commit) · **Read** harm at 2027-01-04 (14 d), the guardrails
+  only.
+- **Change** The designer: "can sistemi (3 can) — ölüyor muyum? Oyun
+  kalıntısı; kafa karıştırıyor". Measured in the code before removing:
+  nothing ever took a life. `lives` was set to 3 on every load, reset and
+  logout and never decremented, so every person not on the interview-first
+  header saw three full hearts that answered to nothing. Removed for
+  everyone: the hearts, the state, the field in the two saves and the
+  PixelHeart drawing. Old saved blobs keep a stale `lives` key; nothing
+  reads it. The streak and the XP coin stay (the coin stays behind the
+  interview-first gate). Three header tests that pinned the hearts now pin
+  their absence. Founder's go in chat ("can sistemiyle devam et").
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`.
+- **Baseline** The 14 days before merge, same definitions.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** a guardrail more than 3 points down with
+  30+ first-run people and no other cause found in a day → revert.
+- **Confound, stated:** A6, the mock-sittings fix and "nothing grows"
+  merged the same day.
+- **Guard** `tests/no-lives.test.js`.
+
 
 ### the Stripe page links each reported SQL shape to the set challenge that practises it (C5 2026-12-18)
 

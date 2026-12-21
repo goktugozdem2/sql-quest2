@@ -217,7 +217,8 @@ describe('the header for an interview person: lives and coin out, identity and s
     const gate = header.indexOf("!interviewFirstOn('header_game_cluster')");
     expect(gate, 'the gate is gone from the header').toBeGreaterThan(-1);
     const gated = header.slice(gate, header.indexOf('</>', gate));
-    expect(gated).toContain('title="Lives"');
+    // the lives were removed for everyone on 2026-12-21; the coin stays gated
+    expect(header).not.toContain('title="Lives"');
     expect(gated).toContain('title="XP"');
     expect(header.split('interviewFirstOn(').length - 1, 'one gate in the header, not two').toBe(1);
   });
