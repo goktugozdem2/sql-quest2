@@ -9507,6 +9507,43 @@ that needs its own path — the current rule is written down in the handler.
   window overlaps this one.
 - **Guard** `tests/design-align-a6.test.js`.
 
+### a mock counts as done only when it was sat (design review, Interview screen, laptop 2026-12-21)
+
+- **Claimed** 2026-12-21 · **Shipped** on merge (no flag: a counting fix;
+  to revert, revert the commit) · **Read** 2027-01-04 (14 d), guardrails
+  and the series break below.
+- **Change** The designer: "1 completed yazıyor ama hangisini bitirdiğim
+  belli değil; bitmemiş olanı bitmiş sayıyor olabilir". Measured in the
+  code, they were right: `interviewHistory` also holds the free questions of
+  a Pro mock (`preview`) and the retry of the wrong answers only
+  (`startRetryMode`), and every count read it raw. A two-question retry
+  answered right scored 100% and `passed`, so the mock read as passed and
+  "Solved", its best score 100%, Interviews Completed and the card's
+  attempts went up per retry, the interview badges fired, and the
+  interview-prep readiness took the retry's 100% as the mock result. Now one
+  list, `mockSittings` (`fullSittings` / `isFullSitting` in
+  src/utils/mock-interview.js), feeds the header stats, the cards, the
+  solved filter, the analytics totals, the recommendation, the badges, the
+  readiness mock result and the last-mock date; the Coach's curriculum mock
+  step completes on a sitting only. New rows carry `retry: true|false`;
+  older retries are told by fewer questions than the mock with time to
+  spare (a retry's clock is scaled down; a sitting cut short by the clock
+  has used it all). Recent Attempts names a retry or the free questions
+  instead of PASSED / FAILED. Concept stats still read every answer.
+  Founder's go in chat ("sıradaki tasarım maddesiyle devam et").
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`.
+- **Series break, stated:** `prep_readiness_shown.mockTaken` and its
+  `bucket` (`interview_prep_funnel`) change meaning on merge for a person
+  whose only rows were a preview or a retry: they read "not taken" from
+  now on. Never read that funnel across the merge date as a change in
+  behaviour.
+- **Baseline** The 14 days before merge, same definitions.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** a person with a real sitting reported as
+  "not taken" (a sitting shorter than the mock that did not run out the
+  clock, which the rule reads as a retry) → fix the rule, not the count.
+- **Guard** `tests/mock-sittings.test.js`.
+
 
 ### the Stripe page links each reported SQL shape to the set challenge that practises it (C5 2026-12-18)
 
