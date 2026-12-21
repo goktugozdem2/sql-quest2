@@ -9678,6 +9678,29 @@ that needs its own path — the current rule is written down in the handler.
   unless it falls under the bar's X.
 - **Guard** `tests/share-copy-measured.test.js`.
 
+### the share buttons carry the platforms' real marks (design review B, laptop 2026-12-21)
+
+- **Claimed** 2026-12-21 · **Shipped** on merge (no flag; to revert,
+  revert the commit) · **Read** with the Copy read, 2027-01-20.
+- **Change** The designer: "sosyal ikonlar uydurma; gerçek logolarını marka
+  kurallarına göre kullan; X artık bu logo değil". Before: an emoji 𝕏 on the
+  old Twitter blue (#1DA1F2), a ↗ arrow for Reddit, a briefcase for
+  LinkedIn, a chat bubble for WhatsApp, "in" as LinkedIn's label, across
+  four surfaces (milestone share bar, share modal, referral modal,
+  Hard-solve card) and the public profile. Now the X, Reddit and WhatsApp
+  marks from simple-icons 16.16.0 (CC0), each in its brand colour (X black);
+  LinkedIn in words (its mark is not in simple-icons, removed at LinkedIn's
+  request; the founder chose words over downloading the asset). The paths
+  ride in data.js (`src/data/brand-marks.js`), so app.js gains none of them.
+- **Metric** `share_clicked` by `platform`, all kinds (metrics.md).
+- **Baseline** 2026-09-08 → 12-21, internal out: Copy 10, LinkedIn 9,
+  Reddit 4, X 2 (all `achievement`).
+- **Target** None claimed: a logo is not expected to move shares at this
+  n. Read only that no platform's share falls to zero after the change.
+- **Falsification, written now:** a platform that had clicks before shows
+  none in the 30 days after → open that button in the live app first.
+- **Guard** `tests/brand-icons.test.js`.
+
 
 ### the Stripe page links each reported SQL shape to the set challenge that practises it (C5 2026-12-18)
 

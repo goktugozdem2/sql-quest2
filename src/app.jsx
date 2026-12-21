@@ -1,4 +1,5 @@
 import { Icon, Glyph, stripEmoji } from './components/Icon.js';
+import { BrandIcon } from './components/BrandIcon.js';
 import { roundDownCount, bankCountLabel, companySetCount } from './utils/display-count.js';
 import { challengeTablePlan, challengeTableData } from './utils/challenge-datasets.js';
 import { SOURCED_COMPANY_NAMES, SQL_PATTERN_LINKS as SQL_PATTERNS, PATTERN_FOR_MOCK_QUESTION } from './data/app-data-slices.js';
@@ -4482,14 +4483,14 @@ function MilestoneShareBar({ content, onShare, onDismiss, referralUrl, bigTarget
           <button onClick={() => { setDismissed(true); onDismiss(); }} aria-label="Dismiss" className={`text-gray-500 hover:text-accent text-lg${bigTargets ? ' min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center' : ''}`}>✕</button>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => onShare('twitter')} className={`flex-1 py-2 bg-[#1DA1F2] hover:bg-[#1a8cd8] rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
-            {i18n_t('shareToast', 'btnTwitter')}
+          <button onClick={() => onShare('twitter')} aria-label="Share on X" className={`flex-1 py-2 bg-black hover:bg-gray-900 border border-gray-700 text-[#F2F0EA] rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
+            <BrandIcon name="x" /> {i18n_t('shareToast', 'btnTwitter')}
           </button>
           <button onClick={() => onShare('linkedin')} className={`flex-1 py-2 bg-[#0A66C2] hover:bg-[#094d92] rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
             {i18n_t('shareToast', 'btnLinkedin')}
           </button>
           <button onClick={() => onShare('reddit')} className={`flex-1 py-2 bg-[#FF4500] hover:bg-[#e03d00] rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
-            {i18n_t('shareToast', 'btnReddit')}
+            <BrandIcon name="reddit" /> {i18n_t('shareToast', 'btnReddit')}
           </button>
           <button onClick={() => onShare('copy')} className={`flex-1 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
             {i18n_t('shareToast', 'btnCopy')}
@@ -29234,17 +29235,17 @@ RULES:
             
             {/* Share Buttons */}
             <div className="grid grid-cols-3 gap-2 mb-4">
-              <button onClick={() => shareToplatform('twitter', shareType, shareData)} className="py-3 bg-[#1DA1F2] hover:bg-[#1a8cd8] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                𝕏 Twitter
+              <button onClick={() => shareToplatform('twitter', shareType, shareData)} aria-label="Share on X" className="py-3 bg-black hover:bg-gray-900 border border-gray-700 text-[#F2F0EA] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
+                <BrandIcon name="x" /> X
               </button>
               <button onClick={() => shareToplatform('linkedin', shareType, shareData)} className="py-3 bg-[#0A66C2] hover:bg-[#094d92] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
                 LinkedIn
               </button>
               <button onClick={() => shareToplatform('reddit', shareType, shareData)} className="py-3 bg-[#FF4500] hover:bg-[#e03d00] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                ↗ Reddit
+                <BrandIcon name="reddit" /> Reddit
               </button>
               <button onClick={() => shareToplatform('whatsapp', shareType, shareData)} className="py-3 bg-[#25D366] hover:bg-[#1da851] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                WhatsApp
+                <BrandIcon name="whatsapp" /> WhatsApp
               </button>
               <button onClick={() => shareToplatform('copy', shareType, shareData)} className="py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
                 Copy
@@ -29343,10 +29344,10 @@ RULES:
             
             {/* Share Buttons */}
             <div className="grid grid-cols-4 gap-2 mb-4">
-              <button onClick={() => shareToplatform('twitter', 'general')} className="py-2.5 bg-[#1DA1F2] hover:bg-[#1a8cd8] rounded-xl font-bold text-sm">𝕏</button>
-              <button onClick={() => shareToplatform('linkedin', 'general')} className="py-2.5 bg-[#0A66C2] hover:bg-[#094d92] rounded-xl font-bold text-sm"><Icon name="Briefcase" /></button>
-              <button onClick={() => shareToplatform('reddit', 'general')} className="py-2.5 bg-[#FF4500] hover:bg-[#e03d00] rounded-xl font-bold text-sm">↗</button>
-              <button onClick={() => shareToplatform('whatsapp', 'general')} className="py-2.5 bg-[#25D366] hover:bg-[#1da851] rounded-xl font-bold text-sm"><Icon name="MessageCircle" /></button>
+              <button onClick={() => shareToplatform('twitter', 'general')} aria-label="Share on X" className="py-2.5 bg-black hover:bg-gray-900 border border-gray-700 text-[#F2F0EA] rounded-xl font-bold text-sm"><BrandIcon name="x" /></button>
+              <button onClick={() => shareToplatform('linkedin', 'general')} className="py-2.5 bg-[#0A66C2] hover:bg-[#094d92] rounded-xl font-bold text-sm">LinkedIn</button>
+              <button onClick={() => shareToplatform('reddit', 'general')} aria-label="Share on Reddit" className="py-2.5 bg-[#FF4500] hover:bg-[#e03d00] rounded-xl font-bold text-sm"><BrandIcon name="reddit" /></button>
+              <button onClick={() => shareToplatform('whatsapp', 'general')} aria-label="Share on WhatsApp" className="py-2.5 bg-[#25D366] hover:bg-[#1da851] rounded-xl font-bold text-sm"><BrandIcon name="whatsapp" /></button>
             </div>
             
             {/* Milestone Rewards — tier-based + per-conversion bonus.
@@ -42006,7 +42007,7 @@ RULES:
                           try { trackActivationEvent('share_clicked', { platform: 'twitter', shareKind: 'hard_solve', fromReferralModal: false, hasCode: !!referralCode }); } catch (_) { /* never block a share */ }
                           const txt = `Just solved a hard SQL challenge on SQL Quest\n\nHard ones are where data interviews end.\n\nFree practice: https://sqlquest.app #SQL #dataengineering`;
                           window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}`, '_blank');
-                        }} className="flex-1 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs text-[#F2F0EA]">𝕏 Tweet</button>
+                        }} aria-label="Share on X" className="flex-1 py-1.5 bg-black hover:bg-gray-900 border border-gray-700 rounded-lg font-bold text-xs text-[#F2F0EA]"><BrandIcon name="x" /> Post</button>
                         <button data-testid="hard-share-copy" onClick={() => { try { trackActivationEvent('share_clicked', { platform: 'copy', shareKind: 'hard_solve', fromReferralModal: false, hasCode: !!referralCode }); } catch (_) { /* never block a share */ } navigator.clipboard?.writeText(`Just solved a hard SQL challenge on SQL Quest! Free interview prep: https://sqlquest.app`); }} className="flex-1 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs text-[#F2F0EA]">Copy</button>
                       </div>
                     </div>
