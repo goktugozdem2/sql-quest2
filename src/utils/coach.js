@@ -50,6 +50,7 @@
 
 import { CANONICAL_SKILLS, SKILL_TO_RADAR, mapTopicToSkill } from './skill-calc.js';
 import { unsolvedFreePreviews } from './challenge-order.js';
+import { isFullSitting } from './mock-interview.js';
 
 const DIFFICULTY_ORDER = { Easy: 1, Medium: 2, Hard: 3 };
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -587,8 +588,12 @@ export function isStepComplete(step, ctx = {}) {
     // interviewHistory, which app.jsx writes only for a finished, non-practice
     // sitting. Starting it is not completing it; a mock is scored, not opened.
     case MOCK_OFFER_STEP_TYPE:
+      // A preview (the free questions) or a retry of the wrong answers is
+      // not a sitting (isFullSitting, 2026-12-21); without the mock's own
+      // record here, a legacy retry row with no flag still counts.
       return (interviewHistory || []).some(h => {
         if (!h || h.interviewId !== step.interviewId) return false;
+        if (!isFullSitting(h, null)) return false;
         const ts = h.timestamp ? new Date(h.timestamp).getTime() : (h.date ? new Date(h.date).getTime() : 0);
         return Number.isFinite(ts) && ts >= startedAtMs;
       });

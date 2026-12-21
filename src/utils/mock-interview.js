@@ -292,3 +292,35 @@ export function buildInterviewProgress(interview, state = {}, savedAt = new Date
     savedAt: savedAt instanceof Date ? savedAt.toISOString() : String(savedAt),
   };
 }
+
+// Which interview-history rows are a SITTING of a mock (design review B,
+// Interview screen, 2026-12-21: "1 completed" counted a mock as done that
+// was not). interviewHistory also holds two kinds of row that are not:
+//   - a preview (the free leading questions of a Pro mock; `preview` set);
+//   - a retry of the wrong answers only (startRetryMode). A retry of two
+//     questions answered right scored 100% and passed, so the mock read as
+//     passed, its best score as 100%, and the Interviews Completed count
+//     went up by one per retry.
+// New rows say `retry: true|false`. Rows saved before that carry nothing;
+// a retry then shows as fewer questions than the mock has, with time to
+// spare: startRetryMode scales the clock down to the questions retried,
+// while a real sitting cut short by the clock has used the whole time.
+export function isFullSitting(h, mock) {
+  if (!h || typeof h !== 'object') return false;
+  if (h.preview) return false;
+  if (h.retry === true) return false;
+  if (h.retry === false) return true;
+  const n = mock && Array.isArray(mock.questions) ? mock.questions.length : 0;
+  const answered = Number(h.questionsTotal);
+  if (n > 0 && Number.isFinite(answered) && answered < n) {
+    const limit = Number(mock.totalTime);
+    return Number.isFinite(limit) && limit > 0 && Number(h.timeUsed) >= limit;
+  }
+  return true;
+}
+
+export function fullSittings(history, mocks) {
+  if (!Array.isArray(history)) return [];
+  const byId = new Map((Array.isArray(mocks) ? mocks : []).map(m => [m && m.id, m]));
+  return history.filter(h => isFullSitting(h, h && byId.get(h.interviewId)));
+}
