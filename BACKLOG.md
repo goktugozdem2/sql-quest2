@@ -1425,6 +1425,72 @@ touch them.
   `too_expensive` person on 12-09, no reply yet. Also this week, a reason
   that is not a problem: an early payer cancelled in September because he
   got the job he was preparing for.
+- **FB-2026-12-15-1. A first-round report: a pivot that returned the
+  wrong column, and concept questions the app does not drill.** Reply to
+  the founder from a long-time Pro user (anonymous by request) straight
+  after a business-intelligence screen. Asked: conditional aggregation as
+  a pivot (`MAX(CASE WHEN … END)` per status, grouped by customer), the
+  difference between ROW_NUMBER, RANK and DENSE_RANK, UNION against UNION
+  ALL, a short Python list clean-up, and a dashboard for late deliveries.
+  Her two mistakes were not typos: every date column returned the status
+  column instead of the date (`THEN operation` for `THEN operation_dt`),
+  and the literal's letter case did not match the data. Candidate report,
+  n=1: evidence for content, never a company claim on a page. Start
+  (content lane): (a) one Medium pivot on an existing event table with
+  three date columns, where the expected output fails a query that
+  returns the wrong column, and a hint that says "does each column hold
+  what its name says?"; (b) the concept set gets the three ranking
+  functions on tied rows and UNION against UNION ALL; (c) the dialect
+  note on string comparison names letter case. Check the bank first:
+  challenge 27 already does UNION ALL. The next round is behavioural, not
+  SQL. Metric: `interview_outcome`.
+- **FB-2026-12-18-1. "You can't just move on to the next question while
+  marking the previous question wrong": the per-question clock in the
+  Capital One mock.** In-app feedback (row 40, screen `trials`, a trial
+  user who started the trial for this mock and sat it a minute after the
+  trial began). The mock is 70 minutes in total, and every question
+  also carries its own `timeLimit` (5 to 12 minutes,
+  `src/data/mock-interviews.js`); when one runs out,
+  `submitInterviewAnswer(timedOut = true)` in `src/app.jsx` records the
+  question as unanswered and moves on. The person says the real screen
+  has no limit per question; that is one candidate's report, and neither
+  dated read in `docs/reads/` settles it, so no page may say it either
+  way. Same person afterwards: six mock sittings in two days (both
+  Capital One mocks, passed and failed), the readiness test at 89, and
+  the trial cancelled on day two. Start (B6, dark flag): on a sourced
+  company mock, keep the one total clock and make the per-question time
+  a guide (a colour change at the limit, never an auto-submit); a
+  dated read on how the assessment is timed before any copy changes.
+  Practice Mode already has no clock, but nothing on the timed mock's
+  start screen says so. Metric: `trial_funnel`, `interview_prep_funnel`.
+  E1's draft says it is "on my list"; when it ships, E1 drafts the "you
+  asked, it's live" note. Never ask this person for a review (cancelled).
+- **FB-2026-12-18-2. A cancellation confirmed by email, and the card was
+  charged four days later.** A monthly payer asked by email to cancel
+  (12-05); the founder's reply of 12-07 said it was cancelled and that
+  the retry of 11 December would not run. `pro_events` shows the opposite:
+  `pro_subscription_status {past_due → active}` on 12-11 (the retry took
+  the money), no `pro_subscription_cancelled` row for the account at any
+  time, `period_end` 12-23, and the record still reads `proAutoRenew:
+  true`. On 12-18 she wrote again, angry, asking for the account to be
+  deleted and the payments to stop; the founder promised a refund this
+  week. Money and deletion are the founder's. Start (E1 / process, no
+  product change needed first): a cancel done by hand is not written to
+  the customer until `pro_subscription_cancelled` exists for that
+  person; E1's weekly read lists every "cancelled" promise in Sent mail
+  against that event. Papercut for A3: the cancel-by-email path has no
+  runbook. Never ask this person for a review. Metric: `payer_churn`,
+  disputes (zero is the target).
+- **Exit reasons, 2026-12-14 → 12-21 (`feedback` rows 38, 39, 41, 42,
+  internal accounts excluded): 2 `not_ready`, 2 `more_free`.** Four
+  answers, none with a contact or free text; all four at exactly 6
+  solves, all four arrived from Google search (two through
+  `/sql-exercises/`). No `too_expensive` this week. Row 37 is an
+  internal test account (`test5`, matched by `isInternalAccount`) and is
+  left out. Also this week: a public-list maintainer accepted the listing
+  after the tutor-allowance fixes, and noted that the Terms still name
+  the grandfathered Lifetime plan's 100 calls a day, which is accurate
+  but should be remembered whenever limits are listed for every plan.
 
 ## E1, 2026-11-30 — an outward-email cap that does not hold
 
