@@ -97,7 +97,7 @@ export const SOURCED_PAGES = {
   // 2026-11-23: docs/reads/companies/apple.md — the data-scientist rows only.
   'apple-sql-interview': 'PracHub DS candidate reports (interviews Oct 2025 - Sep 2026), Aced DS experiences (2025-26) and DA guide (Nov 2026); no count, length, tool or analyst loop sourced and the page says so',
   // 2026-11-23: docs/reads/companies/shopify.md.
-  'shopify-sql-interview': "Shopify's own data-science posting (stages, live 22 Nov 2026), PracHub and Aced DS candidate reports (interviews Jan - Oct 2026); no length, tool or dialect sourced and the page says so",
+  'shopify-sql-interview': "Shopify's own careers posting (stages, re-read 20 Dec 2026), PracHub and Aced DS candidate reports (interviews Jan - Oct 2026); no length, tool or dialect sourced and the page says so",
   // 2026-11-20: three more template pages. Research notes:
   // docs/reads/company-research-2026-11-20.md.
   'paypal-sql-interview': 'PracHub DS reports (interviews Jul + Dec 2025), GeeksforGeeks DA intern report (Mar 2023), PracHub guide (Nov 2026), DataLemur (Jan 2025); the reports disagree and the page says so',
