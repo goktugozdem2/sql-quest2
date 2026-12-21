@@ -73,6 +73,9 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
   grows").
 - "+" ile direkt içine giriliyor, geri dönüş yok.
 - Can sistemi (3 can) — "ölüyor muyum?" Oyun kalıntısı; kafa karıştırıyor (?).
+  **Yapıldı (2026-12-21):** ölçüldü, hiçbir şey can düşürmüyordu; her yüklemede
+  3'e kuruluyor, hiç azalmıyordu. Başlıktaki üç kalp herkes için kaldırıldı
+  (state, kayıt alanı ve çizim de); seri ve XP duruyor.
 
 ### Challenges listesi ve filtreler
 - **Şirket filtresi ürünün asıl satış noktası, gömülmüş.** En üste/öne al.
