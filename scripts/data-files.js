@@ -3,6 +3,7 @@
 export const dataFiles = [
   'feature-flags.js',
   'config.js',
+  'brand-marks.js',
   'datasets.js',
   'challenges.js',
   'challenge-companies.js',
