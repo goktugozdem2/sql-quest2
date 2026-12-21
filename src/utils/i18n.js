@@ -876,9 +876,9 @@ const TRANSLATIONS = {
     // Unlocked: {name}!"); the subtitle + share action labels are static.
     shareToast: {
       shareYourProgress: 'Share your progress!',
-      btnTwitter: '𝕏',
-      btnLinkedin: 'in',
-      btnReddit: '↗ Reddit',
+      btnTwitter: 'X',
+      btnLinkedin: 'LinkedIn',
+      btnReddit: 'Reddit',
       btnCopy: 'Copy',
       // Title prefixes (the dynamic name comes from data files)
       levelUp: 'Level Up: {name}!',
@@ -2055,9 +2055,9 @@ const TRANSLATIONS = {
 
     shareToast: {
       shareYourProgress: 'İlerlemeni paylaş!',
-      btnTwitter: '𝕏',
-      btnLinkedin: 'in',
-      btnReddit: '↗ Reddit',
+      btnTwitter: 'X',
+      btnLinkedin: 'LinkedIn',
+      btnReddit: 'Reddit',
       btnCopy: 'Kopyala',
       levelUp: 'Seviye Atlandı: {name}!',
       achievementUnlocked: 'Başarım Kazanıldı: {name}!',

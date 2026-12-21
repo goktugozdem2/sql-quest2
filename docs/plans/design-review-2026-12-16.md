@@ -104,12 +104,21 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
 - Sosyal ikonlar (X, LinkedIn, YouTube, Reddit) uydurma: **gerçek logolarını
   marka kurallarına göre** kullan; X artık bu logo değil. Çalışıp
   çalışmadığından da emin değil.
+  **Yapıldı (2026-12-21):** X, Reddit ve WhatsApp butonlarında gerçek logolar
+  (simple-icons, CC0; X siyah, eski mavi Twitter rengi gitti); LinkedIn için
+  logo yok (simple-icons'tan LinkedIn'in isteğiyle kaldırılmış), kurucunun
+  kararıyla "LinkedIn" yazısı (çanta ikonu ve "in" yazısı gitti). Uygulamada
+  YouTube paylaşımı yok. Logolar `data.js`'te, `app.js`'e bayt eklemiyor.
+  Butonlar çalışıyor: dördü de `share_clicked` yazıyor (Copy maddesindeki
+  rakamlar).
 - Bir yerdeki "copy" butonunu kaldır — "kullanmıyorlar".
   **Karar (2026-12-21, kurucu): kalıyor.** Veri tersini söyledi: paylaşım
   şeridinde Copy en çok kullanılan seçenekti (Eylül'den beri 10 tıklama / 8
   kişi; LinkedIn 9, Reddit 4, X 2). Hard çözüm kartı hiç ölçülmüyordu; artık
   `share_clicked {shareKind: 'hard_solve'}` yazıyor. Okuma 2027-01-20.
 - Bir ikon telefondan konmuş gibi duruyor, değiştir.
+  Büyük olasılıkla 𝕏 emojisiydi (telefon klavyesinden gelen karakter); artık
+  yok.
 - Bir panel kapatıp tekrar açınca hep aynı yere dönüyor (?).
 
 ## C. Ürün ve büyüme fikirleri (tasarım değil)
