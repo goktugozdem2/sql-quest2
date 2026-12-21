@@ -9655,6 +9655,29 @@ that needs its own path — the current rule is written down in the handler.
   merged the same day.
 - **Guard** `tests/no-lives.test.js`.
 
+### Copy stays; the Hard-solve share card is measured (design review B, laptop 2026-12-21)
+
+- **Claimed** 2026-12-21 · **Shipped** on merge (instrumentation only, no
+  visible change) · **Read** 2027-01-20 (30 d).
+- **Decision, recorded:** the designer said "bir yerdeki copy butonunu
+  kaldır — kullanmıyorlar". Read before acting (`share_clicked`, internal
+  accounts out, 2026-09-08 → 12-21): on the milestone share bar Copy was the
+  most used option, 10 clicks by 8 people, against LinkedIn 9 / 9, Reddit
+  4 / 4, X 2 / 2; every row was `shareKind: 'achievement'`. The Hard-solve
+  share card (LinkedIn, X, Copy) wrote no event at all, so nothing said
+  whether its Copy is used. Founder chose to keep every Copy and measure
+  the card ("Copy kalsın, ölçeyim").
+- **Change** The card's three buttons write `share_clicked` with
+  `shareKind: 'hard_solve'` (metrics.md row updated; no earlier series).
+- **Metric** `share_clicked` by `platform` for `shareKind = 'hard_solve'`.
+- **Baseline** None: the card wrote nothing before.
+- **Decision rule, written now:** at 2027-01-20, if the card's Copy has 0
+  clicks while its LinkedIn or X has 3+, remove the card's Copy; if the
+  card has under 5 clicks in all, the card is the question, not the Copy,
+  and it goes to the next design read. The bar's Copy stays either way
+  unless it falls under the bar's X.
+- **Guard** `tests/share-copy-measured.test.js`.
+
 
 ### the Stripe page links each reported SQL shape to the set challenge that practises it (C5 2026-12-18)
 
