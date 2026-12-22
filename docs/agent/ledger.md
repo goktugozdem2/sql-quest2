@@ -9662,6 +9662,31 @@ that needs its own path — the current rule is written down in the handler.
   went counts as evidence; two such messages in 30 days → bring it back.
 - **Guard** `tests/speed-mode-gone.test.js`.
 
+### the 30-Day Challenge is off sale; removed 2027-01-21 (the cut list, laptop 2026-12-22)
+
+- **Claimed** 2026-12-22 · **Shipped** on merge (no flag; to revert, revert
+  the commit) · **Read** 2027-01-21, the removal day.
+- **Why two steps** 7 accounts ever finished a day of it, none active in the
+  last 90 days, but it was named as part of Pro. The founder chose: off the
+  sales copy first, the feature 30 days later.
+- **Change** Gone from the homepage's structured data, three comparison
+  pages, llms.txt, four lines of the Pro modal and the trial-reminder
+  email's source. The Terms say it is no longer part of any plan and state
+  the removal date (§4 and the "What changed" box). The challenge's own
+  screen states it too. The header button is drawn only for Pro accounts and
+  for whoever has started: a 30-day path begun today would be deleted before
+  it ends. The date is one constant, `THIRTY_DAY_RETIRES`.
+- **Not deployed by this:** `trial-reminder-cron`. It has no sent row in
+  `email_events` and no open card-less trial to write to, so nothing waits
+  on it. Its button still says "$19/mo" (the plan is $29): fix it or retire
+  the job, the founder's call.
+- **Metric** Guardrail: `modal_click_rate`.
+- **Baseline** The 14 days before merge.
+- **Target** Not more than 3 points under the baseline.
+- **On 2027-01-21, the rule written now:** if nobody finished a day of it
+  since the merge, remove it. If a paying subscriber did, ask them first.
+- **Guard** `tests/thirty-day-unsold.test.js`, `tests/terms-consistency.test.js`.
+
 
 ### the Stripe page links each reported SQL shape to the set challenge that practises it (C5 2026-12-18)
 

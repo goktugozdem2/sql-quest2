@@ -23,7 +23,7 @@ import {
   TERMS_FILE, REFUND_FILE, LIFETIME_REFUND_DAYS, LIFETIME_REFUND_MAX_CHALLENGES,
 } from '../scripts/build-terms.mjs';
 import { TRIAL_TERMS, TRIAL_CARD_COPY } from '../src/utils/checkout-session.js';
-import { FREE_SOLVE_QUOTA, THIRTY_DAY_FREE_LIMIT, COMPANY_SET_FREE_COUNT } from '../src/utils/free-tier-boundary.js';
+import { FREE_SOLVE_QUOTA, THIRTY_DAY_RETIRES, COMPANY_SET_FREE_COUNT } from '../src/utils/free-tier-boundary.js';
 import { TUTOR_GUEST_DAILY_LIMIT, TUTOR_FREE_DAILY_LIMIT } from '../src/utils/tutor-limits.js';
 import { READINESS_SKILLS } from '../src/data/readiness-questions.js';
 
@@ -48,7 +48,9 @@ describe('/terms/ §4 is generated from the gates', () => {
     const block = text(renderTierBlock());
     expect(block).toContain(`${FREE_SOLVE_QUOTA} free challenge solves — any Easy or Medium challenge, or a Hard preview`);
     expect(block).toContain(`the first ${COMPANY_SET_FREE_COUNT} challenges are free to try, within your ${FREE_SOLVE_QUOTA} free solves`);
-    expect(block).toContain(`The first ${THIRTY_DAY_FREE_LIMIT} days of the 30-Day Challenge are free`);
+    // retiring since 2026-12-22: the Terms say until when, and offer it to nobody
+    expect(block).toContain(`It stays open to Pro accounts and to accounts that have started it until ${THIRTY_DAY_RETIRES}`);
+    expect(block).not.toMatch(/days of the 30-Day Challenge are free/);
     expect(block).toMatch(/lessons, the warm-ups, the daily challenge at Easy, the Coach and the Skillmap stay free/);
     const mocks = freeMocks();
     expect(mocks.whole.length + mocks.previews.length, 'some mock is free to start').toBeGreaterThan(0);
