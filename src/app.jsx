@@ -64,7 +64,7 @@ import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, cl
 import { createSubmitGate } from './utils/submit-gate.js';
 import { shouldClaimEducatorInvite, claimEducatorInvite, grantsPro, shouldShowEducatorWelcome, educatorWelcomeSeen, educatorWelcomeRecord, educatorEventMeta, EDUCATOR_FOCUS_TARGET, EDUCATOR_WELCOME_SRC, EDUCATOR_WELCOME_GLOBAL } from './utils/educator-invite.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
-import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, THIRTY_DAY_FREE_LIMIT, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
+import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, THIRTY_DAY_FREE_LIMIT, THIRTY_DAY_RETIRES, showThirtyDayDoor, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
 import { expandStageChallenges, placementStartIndex as roadmapPlacementStartIndex } from './utils/roadmap.js';
 import { shouldEmitLockEvent, lockEventKey } from './utils/lock-events.js';
 import { shouldAskForReview, enabledReviewPlatforms, REVIEW_ASK_REASONS } from './utils/review-ask.js';
@@ -27693,7 +27693,6 @@ RULES:
                   <div className="grid grid-cols-2 gap-3">
                     {(freeQuotaOn() ? [`Keep solving past your ${FREE_SOLVE_QUOTA} free — all ${bankCountLabel(challenges.length) || challenges.length} challenges open`] : []).concat(['learning', 'job_ready'].includes(getUserIntent()) ? [
                       'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; a higher daily limit',
-                      'Build the 30-day habit — full streak path, no Pro paywall mid-week',
                       'Train on real sector data — banking (FDIC), real estate (NYC), manufacturing',
                       'Protect the habit — 4 streak freezes a month (free plan: 2)',
                       'Grow into the Hard set — the shape interview screens save for last, ready when you are',
@@ -27705,7 +27704,6 @@ RULES:
                       'Never stall the night before — the tutor reads your wrong query and stays with you; a higher daily limit',
                       'Train on the tables the fintech screens use — card transactions, a neobank ledger, FDIC banking',
                       'Beat the daily streak — all difficulties of Daily Challenge unlocked',
-                      'Build the 30-day habit — full streak path, no Pro paywall mid-week',
                       'Direct support — questions answered by the person who built it',
                     ]).concat(DEBUG_QUESTIONS_ON ? [i18n_t('pro', 'debugFeature')] : []).map(feat => (
                       <div key={feat} className="flex items-start gap-2">
@@ -29205,6 +29203,7 @@ RULES:
                   Master SQL 30-Day Challenge
                 </h2>
                 <p className="text-gray-400 mt-1">Transform from SQL beginner to expert in 30 days</p>
+                <p data-testid="thirty-day-retires" className="text-yellow-400 text-sm mt-2">This challenge is being retired. It stays open to you until {THIRTY_DAY_RETIRES}; challenges you have solved in Practice are not affected.</p>
               </div>
               <button 
                 onClick={() => setShow30DayChallenge(false)} 
@@ -29218,7 +29217,7 @@ RULES:
                 <div className="text-6xl mb-4"><Icon name="Rocket" /></div>
                 <h3 className="text-2xl font-bold mb-3">Ready to Master SQL?</h3>
                 <p className="text-gray-400 mb-6 max-w-xl mx-auto">
-                  Join thousands of learners in our structured 30-day program. Each day unlocks new lessons 
+                  Each day unlocks new lessons 
                   and challenges that build on each other, taking you from basics to advanced analytics.
                 </p>
                 <div className="flex flex-wrap justify-center gap-4 mb-6">
@@ -33888,7 +33887,7 @@ RULES:
                       <p className="font-medium" style={{ color: '#F2F0EA' }} data-testid={proModalReason.companyCopy ? 'milestone-company-copy' : undefined}>{proModalReason.companyCopy ? proModalReason.companyCopy.line : `${proModalReason.solvedCount} challenges solved.`}</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {['learning', 'job_ready'].includes(getUserIntent())
-                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor with a higher daily limit the moment you\'re stuck, and the full 30-day path.'
+                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor with a higher daily limit the moment you\'re stuck, and every challenge open.'
                           : 'You\'re past the curiosity phase — this is the spot where most people quit and the few who don\'t get hired. Pro unlocks Hard challenges, the full mock-interview bank, and the AI tutor beyond the free tier\'s daily limit so you can keep the momentum going.'}
                       </p>
                     </div>
@@ -34068,7 +34067,7 @@ RULES:
                   ) : proModalReason.type === 'rate_limit' ? (
                     <p className="mt-2" style={{ color: '#8A8E99' }}>You've used today's free AI tutor calls. The Coach has more work for you — Pro raises the daily cap so you can keep practicing without waiting until tomorrow.</p>
                   ) : ['learning', 'job_ready'].includes(getUserIntent()) ? (
-                    <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you the moment you're stuck. A 30-day path that builds the habit. Real sector data to practice on — and Hard challenges waiting when you're ready.</p>
+                    <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you the moment you're stuck. Real sector data to practice on — and Hard challenges waiting when you're ready.</p>
                   ) : (
                     <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you at 2am when you're stuck. Hard challenges that mirror real interview questions. Mock interview pressure under a timer. Sector tracks built on real public data.</p>
                   )}
@@ -36298,8 +36297,10 @@ RULES:
           })()}
 
           {/* 30-Day Challenge */}
-          {!isGuest && (
+          {/* Retiring (2026-12-22): Pro and whoever has started it only. */}
+          {showThirtyDayDoor({ isGuest, isPro, startDate: challengeStartDate || get30DayStartDate() }) && (
             <button
+              data-testid="thirty-day-door"
               onClick={() => {
                 setShow30DayChallenge(true);
                 setChallengeProgress(load30DayProgress());
