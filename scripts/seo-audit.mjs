@@ -21,11 +21,12 @@ const PUB = path.join(ROOT, 'public');
 const SITE = 'https://sqlquest.app';
 
 // Pages that are deliberately not for the index. The app shell is noindex by
-// design (every deep link is the same document); the affiliate page is a
-// partner-only landing.
+// design (every deep link is the same document). The affiliate page was taken
+// down 2026-12-14 (stale prices, a free-Pro promise, an unrouted address);
+// /affiliate/ redirects to the homepage in vercel.json.
 // /for-teams/ (2026-09-26) is the seat-interest test page, noindex until the
 // founder publishes it (tests/for-teams.test.js).
-export const NOINDEX_OK = new Set(['/app/', '/affiliate/']);
+export const NOINDEX_OK = new Set(['/app/']);
 // Pages built only as public/<slug>.html and served at /<slug>/ by cleanUrls.
 const FLAT_PAGES = ['privacy', 'terms', 'refund'];
 // Weekly archive permalinks are real pages but deliberately not in the sitemap.

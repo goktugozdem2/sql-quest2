@@ -49,6 +49,11 @@ export const SNIPPET_PAGES = [
   // 2026-10-11: "datalemur" — 381 impressions at 5.2, zero clicks (GSC
   // weekly 09-28 → 10-04); the title ran 81 characters and the description 300.
   { src: 'src/vs-datalemur.html', built: 'public/vs-datalemur/index.html' },
+  // 2026-12-12 (C1): "is stratascratch free" 4.8, 73 impressions, 0 clicks and
+  // "stratascratch pricing" 5.4, 47, 0 (GSC, 90 days); the title ran 83
+  // characters and og:title had drifted from it. Answer pinned in
+  // tests/competitor-answers.test.js.
+  { src: 'src/vs-stratascratch.html', built: 'public/vs-stratascratch/index.html' },
   // 2026-11-19, striking distance (GSC, 28 days to 2026-11-14): "sql join
   // examples" 506 impressions at 27.7; "how to govern ai-generated sql before
   // it reaches production" 158 at 3.4, zero clicks; "sqlbolt" 283 at 14.6 and
@@ -79,6 +84,31 @@ export const SNIPPET_PAGES = [
   // 2026-12-09: the join interview questions page (founder's request; GSC
   // "anti join sql" 29 impressions at 7.8, "join fan out" 9 at 7.3, 0 clicks).
   { src: 'src/sql-join-interview-questions.html', built: 'public/sql-join-interview-questions/index.html' },
+  // 2026-12-10: the data analyst roadmap (founder's go; G1 2026-12-09: "what to
+  // learn after sql" is answered only by course vendors and career blogs).
+  { src: 'src/data-analyst-roadmap.html', built: 'public/data-analyst-roadmap/index.html' },
+  // 2026-12-12 (C5): the Capital One guide owns the assessment query family
+  // (GSC 90 days: "capital one codesignal" 28 impressions at 8.6, "capital one
+  // data analyst assessment" 13 at 6.7, "capital one data science assessment"
+  // 24 at 7.1); its 117-character title was cut before "Assessment".
+  { src: 'src/blog/capital-one-codesignal-data-analyst-assessment.html', built: 'public/blog/capital-one-codesignal-data-analyst-assessment/index.html' },
+  // 2026-12-12 (C5/C1): two company pages on Google's first page below the top
+  // 3 (90 days: "tesla sql interview questions" 5.3, 2 clicks; "apple sql
+  // interview questions" 8.8, 48 impressions, 0 clicks) with titles of 83–84
+  // characters. Their wording is pinned in tests/tesla-apple-first-screen.test.js.
+  { src: 'src/tesla-sql-interview.html', built: 'public/tesla-sql-interview/index.html' },
+  { src: 'src/apple-sql-interview.html', built: 'public/apple-sql-interview/index.html' },
+  // 2026-12-12 (C1/C5): the interview hub, our best-converting door, ranks
+  // 19.6 for "sql interview preparation course" (63 impressions, 0 clicks),
+  // 24.6 for "sql interview prep guide", 41 for "… resources" (GSC, 90 days).
+  // Its words are pinned in tests/interview-hub-plan.test.js.
+  { src: 'src/sql-interview-prep.html', built: 'public/sql-interview-prep/index.html' },
+  // 2026-12-14 (C5, docs/reads/company-pages-off-page-one-2026-12-13.md §2):
+  // third on "stripe sql interview questions" for eight weeks, page CTR 6.3%
+  // (11 / 176) against Shopify's 9.8% with a year-and-count title; the 77-char
+  // title and the "Free." description predated the 12-04 sourced rewrite.
+  // Its words are pinned in tests/stripe-snippet.test.js.
+  { src: 'src/stripe-sql-interview.html', built: 'public/stripe-sql-interview/index.html' },
 ];
 
 // "228 free", "300+ free", "(18 Free)", "first 10 solves", "10 free challenge
@@ -353,6 +383,28 @@ describe('the Capital One title states the tagged set it opens', () => {
   });
 });
 
+// 2026-12-17: Bing's URL Inspection flagged "Title too long" and "Meta
+// Description too long or too short" on both Capital One pages. Bing does not
+// publish its numbers; the figures third-party tools agree on are a title of
+// at most 65 characters and a description of at most 160, so the two pages
+// Bing flagged are held to that, inside this file's own 120 floor. The
+// company page's title is the one exception, and only until the 12-22 read of
+// #505 (company-pages-off-page-one-2026-12-13.md §3 holds it until then): its
+// 67 characters fit TITLE_MAX; shorten it after that read and drop the entry.
+export const BING_TITLE_MAX = 65;
+export const BING_DESC_MAX = 160;
+const BING_TITLE_HELD = new Set(['src/capital-one-sql-interview.html']);
+describe('the two Capital One pages fit Bing\'s snippet window', () => {
+  for (const src of ['src/capital-one-sql-interview.html', 'src/blog/capital-one-codesignal-data-analyst-assessment.html']) {
+    it(src, () => {
+      const { title, description } = snippetFields(fs.readFileSync(path.join(ROOT, src), 'utf8'));
+      if (!BING_TITLE_HELD.has(src)) expect(title.length, title).toBeLessThanOrEqual(BING_TITLE_MAX);
+      expect(description.length, description).toBeLessThanOrEqual(BING_DESC_MAX);
+      expect(description.length, description).toBeGreaterThanOrEqual(DESC_MIN);
+    });
+  }
+});
+
 // B6 S2 (competitors-2026-11-30 §8): the page was invisible on "Capital One
 // SQL interview" while guides naming the data-analyst CodeSignal screen
 // ranked. Title and H1 name the role and the platform; the platform only as
@@ -388,7 +440,6 @@ describe('the Capital One title and H1 name the data-analyst CodeSignal screen',
 export const TITLE_OVER_CAP_2026_11_23 = new Set([
   'airbnb-sql-interview.html',
   'anthropic-sql-interview.html',
-  'apple-sql-interview.html',
   'bloomberg-sql-interview.html',
   'doordash-sql-interview.html',
   'goldman-sachs-sql-interview.html',
@@ -405,13 +456,10 @@ export const TITLE_OVER_CAP_2026_11_23 = new Set([
   'shopify-sql-interview.html',
   'snowflake-sql-interview.html',
   'spotify-sql-interview.html',
-  'stripe-sql-interview.html',
-  'tesla-sql-interview.html',
   'tiktok-sql-interview.html',
   'uber-sql-interview.html',
   'walmart-sql-interview.html',
   'wise-sql-interview.html',
-  'blog/capital-one-codesignal-data-analyst-assessment.html',
   'blog/sql-case-when-tutorial.html',
   'blog/sql-cte-tutorial.html',
   'blog/sql-for-ai-company-interviews.html',

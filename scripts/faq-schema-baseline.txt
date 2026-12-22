@@ -96,5 +96,3 @@ src/blog/where-vs-having.html	Why does WHERE COUNT(*) > 5 give an error?
 src/learn-sql-for-beginners.html	Do I need a programming background to learn SQL?
 src/sql-tutorial.html	How long does this SQL tutorial take to complete?
 src/turkce-sql-ogren.html	Sektör bazlı SQL pratiği var mı? Bankacılık, gayrimenkul, üretim?
-src/vs-datalemur.html	How does pricing compare between SQL Quest and DataLemur?
-src/vs-datalemur.html	Which one should I pick if I'm a complete SQL beginner?

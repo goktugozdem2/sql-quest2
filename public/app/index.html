@@ -133,7 +133,7 @@
     (function() {
       updateStatus('Setting up icons...');
       window.LucideIcons = {};
-      var names = ['ChevronRight','ChevronLeft','Play','CheckCircle','BookOpen','Database','Code','Trophy','Star','Zap','Target','Award','Heart','Flame','Lock','Gift','Upload','Ship','Film','Flower2','ShoppingCart','Users','Table','BarChart3','User','LogOut','Save','History','Crown','Medal','Calendar','Clock','Sun','Bell','Mail','MessageCircle','Link','Copy','Settings','Briefcase','Brain','TrendingUp','Shield','AlertCircle','X','Plus','Minus','Eye','EyeOff','Search','Filter','ArrowUp','ArrowDown','RefreshCw','ExternalLink','Download','Trash','Edit','Check','Info','HelpCircle'];
+      var names = ['ChevronRight','ChevronLeft','Play','CheckCircle','BookOpen','Database','Code','Trophy','Star','Zap','Target','Award','Heart','Flame','Lock','Gift','Upload','Ship','Film','Flower2','ShoppingCart','Users','Table','BarChart3','User','LogOut','Save','History','Crown','Medal','Calendar','Clock','Sun','Bell','Mail','MessageCircle','Link','Copy','Settings','Briefcase','Brain','TrendingUp','Shield','AlertCircle','X','Plus','Minus','Eye','EyeOff','Search','Filter','ArrowUp','ArrowDown','RefreshCw','ExternalLink','Download','Trash','Edit','Check','Info','HelpCircle','Bot','ChartColumn','CircleCheck','CircleX','ClipboardList','Compass','Dumbbell','FileText','Flag','GraduationCap','Hourglass','Lightbulb','PartyPopper','Pause','Pencil','Rocket','Sparkles','Swords','Ticket','Timer','TriangleAlert','Key','AppWindow','ArrowLeft','BadgeCheck','Bandage','Blocks','Brush','Building2','Calculator','CalendarDays','Circle','CircleHelp','Coins','Crosshair','Diamond','Dices','Drama','Drum','Factory','Footprints','Gauge','Gem','Hash','House','Inbox','Landmark','Laptop','Megaphone','Mic','Microscope','Moon','Newspaper','Puzzle','Repeat','Scale','Scissors','Shuffle','Sparkle','Sprout','Sunrise','Sword','Tag','TrendingDown','WandSparkles','Square'];
       names.forEach(function(name) {
         var kebab = name.replace(/([a-z])([A-Z])/g,'$1-$2').toLowerCase();
         window.LucideIcons[name] = function(props) {
@@ -141,16 +141,24 @@
           var className = (props && props.className) || '';
           var ref = React.useRef(null);
           React.useEffect(function() {
-            if(ref.current && window.lucide && window.lucide.icons && window.lucide.icons[kebab]) {
+            // lucide 1.x keys its icons by PascalCase name (Flame), not kebab
+            // (flame): looking up the kebab key alone drew an empty span for
+            // every icon in the app until 2026-12-16.
+            var def = window.lucide && window.lucide.icons && (window.lucide.icons[name] || window.lucide.icons[kebab]);
+            if(ref.current && def) {
               ref.current.innerHTML = '';
-              var icon = window.lucide.createElement(window.lucide.icons[kebab]);
+              var icon = window.lucide.createElement(def);
               icon.setAttribute('width', size);
               icon.setAttribute('height', size);
               if(className) icon.setAttribute('class', className);
               ref.current.appendChild(icon);
             }
           }, [size, className]);
-          return React.createElement('span', {ref: ref, style: {display: 'inline-flex', alignItems: 'center', justifyContent: 'center'}});
+          // verticalAlign: an icon set inside running text sat on the
+          // baseline, 2-3 px above the words (design review A6, 2026-12-21).
+          // -0.125em centres a 1em icon on the text; flex and grid parents
+          // ignore it, so icons in flex rows are unchanged.
+          return React.createElement('span', {ref: ref, style: {display: 'inline-flex', alignItems: 'center', justifyContent: 'center', verticalAlign: '-0.125em'}});
         };
       });
       updateStatus('Loading data...');

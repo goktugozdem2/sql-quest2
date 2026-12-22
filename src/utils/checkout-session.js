@@ -121,9 +121,13 @@ export function payNowRegion({ region, indiaPayNow } = {}) {
   return indiaPayNow === true && PAY_NOW_REGIONS.includes(region);
 }
 
-export function trialOffered({ sessionsOn, trialOn, userData, region, indiaPayNow } = {}) {
+export function trialOffered({ sessionsOn, trialOn, userData, region, indiaPayNow, promo } = {}) {
   if (sessionsOn !== true || trialOn !== true) return false;
   if (payNowRegion({ region, indiaPayNow })) return false;
+  // A session that carries a discount code has no trial (2026-12-13,
+  // supabase/functions/_shared/promo-session.ts): the cards must not promise
+  // "7 days free" to a person the server will charge today at the code's price.
+  if (typeof promo === 'string' && PROMO_RE.test(promo.trim())) return false;
   const d = userData && typeof userData === 'object' ? userData : {};
   if (PAID_PLAN_TYPES.includes(d.proType)) return false;
   return !(d.proTrial === true || !!d.proTrialEnd);
@@ -182,8 +186,10 @@ export function pickRegion(ctx = {}) {
  * Link carries no trial), only for a subscription plan, and never for an
  * India-priced click while `indiaPayNow` is on (payNowRegion above).
  */
-export function wantsTrial({ sessionsOn, trialOn, plan, region, indiaPayNow } = {}) {
+export function wantsTrial({ sessionsOn, trialOn, plan, region, indiaPayNow, promo } = {}) {
   if (payNowRegion({ region, indiaPayNow })) return false;
+  // a session with a discount code has no trial (see trialOffered)
+  if (typeof promo === 'string' && PROMO_RE.test(promo.trim())) return false;
   return sessionsOn === true && trialOn === true && CHECKOUT_PLANS.includes(plan);
 }
 

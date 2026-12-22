@@ -23,7 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const src = fs.readFileSync(path.resolve(import.meta.dirname, '../src/app.jsx'), 'utf8');
-const header = src.slice(src.indexOf('<header className="bg-black/30'), src.indexOf('</header>'));
+const header = src.slice(src.indexOf('<header ref={observeStickyNav} data-sticky-nav="header"'), src.indexOf('</header>'));
 
 // `title={...}` can span lines and nest braces, so a regex cannot take it out
 // cleanly — the first attempt stopped at the first newline and reported the
@@ -217,7 +217,8 @@ describe('the header for an interview person: lives and coin out, identity and s
     const gate = header.indexOf("!interviewFirstOn('header_game_cluster')");
     expect(gate, 'the gate is gone from the header').toBeGreaterThan(-1);
     const gated = header.slice(gate, header.indexOf('</>', gate));
-    expect(gated).toContain('title="Lives"');
+    // the lives were removed for everyone on 2026-12-21; the coin stays gated
+    expect(header).not.toContain('title="Lives"');
     expect(gated).toContain('title="XP"');
     expect(header.split('interviewFirstOn(').length - 1, 'one gate in the header, not two').toBe(1);
   });

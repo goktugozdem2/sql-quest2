@@ -116,6 +116,7 @@ out. The O2 columns are defined in `docs/agent/objectives.md`.
 | 2026-09-23 (the frame) | 15.5% (first opens 30 d) | 0.05% (2 ÷ 3,864) | 88.7% (pairs, any later solve) | 16.2% (first opens 08-17 → 09-16) | 3 (Stripe) | 2 | — |
 | **2026-11-22 — Sunday extra read (B2), not a Friday** | **14.8%** (first opens 11-08 → 11-21, n 379; 11.6% the two weeks before, n 558) | **0.05%** (2 ÷ 3,970, 10-24 → 11-22; a floor — landing views still hold unfingerprinted crawlers) | **80.3%** (367 / 457 wrong submits → that challenge solved within 60 min, 10-24 → 11-22 — the 60-minute form the 11-22 P1 verdicts use, 84.9% for 09-30 → 11-20) | **6.9%** (first opens 11-01 → 11-14, n 390; 7.9% the two weeks before, n 559) | **5** (3 annual, 2 monthly; `users.data` + webhook rows, not Stripe) | **3** at 09:29Z (2 from 16:37Z) | **64** (day 0, 11-10: 72) |
 | **2026-11-27 — Friday, first on the human block (B2)** | **23.8%** (36 / 151 new human openers 11-20 → 26; 15.3%, 23 / 150, the week before; p 0.08) | **0.10%** (2 ÷ 2,090 human visitors, 30 d to 11-26; 6 trials, not added; 0.09%, 2 ÷ 2,110, 30 d to 11-19) | **73.3%** (77 / 105 person-challenges, 49 people, 11-20 → 26, wrong submit → solved ≤ 60 min; 82.3%, 116 / 141, the week before) | **12.0%** (18 / 150, cohort 11-13 → 19; 14.6%, 18 / 123, cohort 11-06 → 12) | **4** (1 monthly, 3 annual; MRR $49.58; 1 in trial; Query 3) | — | — |
+| **2026-12-11 — Friday (B2); the 12-04 Friday was not read, its week is the "before" here** | **22.2%** (45 / 203 new human openers 12-04 → 10; 27.2%, 50 / 184, 11-27 → 12-03; 23.8% the week before that) | **0.18%** (4 ÷ 2,276 human visitors, 30 d to 12-10; 0.09%, 2 ÷ 2,151, 30 d to 12-03; trials never added) | **88.4%** (183 / 207 person-challenges, 60 people, 12-04 → 10; 83.2%, 153 / 184, the week before) | **15.2%** (28 / 184, cohort 11-27 → 12-03; 14.6%, 22 / 151, cohort 11-20 → 26) | **7** (3 monthly, 4 annual; MRR $95.83; 3 in trial; Query 3, 12-11 09:26Z) | **4** (30 d to 12-10; 1 of them pressed "manage subscription" 2 min into the trial, 1 is a returning payer) | **90** of 283 (30 d to 12-10) |
 
 Notes on the 11-22 row:
 
@@ -152,6 +153,27 @@ Notes on the 11-27 row (`docs/reads/scorecard-2026-11-27.md`):
 - No change is beyond noise at n ≈ 150 (largest: first_solve_10m, p 0.08,
   carried by the interview-target segment in the week `companyDirectOpen`
   went live — whose own read does not show `direct` ahead).
+
+Notes on the 12-11 row (`docs/reads/scorecard-2026-12-11.md`):
+
+- **Same series as 11-27.** Same exclusion block, same windows shape
+  (Friday → Thursday, every window ending 12-11 00:00 UTC). The re-read of
+  the 11-27 row's weeks reproduces it: 36 / 151, 77 / 105, 116 / 141 and
+  2,091 visitors (was 2,090); the 11-13 cohort is 151, not 150, one
+  late-linked person.
+- **No Friday read on 12-04.** B2 ran only the O2 day-23 row that week. The
+  week 11-27 → 12-03 is read here for the first time, as the comparison.
+- **No change is beyond noise.** `first_solve_10m` 27.2% → 22.2% at n ≈ 200;
+  6 of this week's 203 new openers are the `baidu_app` crawler (README
+  rule 2, not yet in the scorecard block), so on the pending rule the week
+  is 45 / 197 = 22.8%. `hint_to_solve` 83% → 88%; `second_session_7d` 14.6%
+  → 15.2%.
+- **6+ distinct solves in 7 days:** **12.0%** (22 / 184, cohort 11-27 →
+  12-03) against 8.6% (13 / 151, cohort 11-20 → 26; it read 12 / 151 as a
+  floor on 11-27). The 12-04 → 10 cohort is a floor: 22 / 203.
+- **Money and subscribers moved, on small counts.** Payers / 30 d 2 → 4 and
+  paying subscribers 4 → 7. The caveats on two of the four payers and the
+  day-30 rule are in `docs/agent/objectives.md` ("Day 30").
 
 ## The A01 human scorecard (investor plan, from 2026-11-25)
 
@@ -312,3 +334,81 @@ floors; its runway closes 11-30. The first week to carry the A2 rule is
 W48, in the 12-04 block. The five numbers of this Friday are in the
 Friday table above (`docs/reads/scorecard-2026-11-27.md`).
 
+### 2026-12-11 — A01 human scorecard
+
+Read 2026-12-11 ~09:20 UTC through the read-only MCP, `scripts/scorecard-weekly.sql`
+as committed on main (no exclusion change since the 11-27 block). Weeks W42
+(10-12) → W49 (11-30 → 12-06); W50 is not complete. **There is no 12-04
+block**: that Friday was not read, so W48 and W49 are both new here.
+Queries 1 and 3 were run as written. Query 4 was run for W48 and W49 only
+(the same base block, people by the first rule that removed them). **Query 2
+(source, country, landing page) was not run** in this run (run cap); C8's
+12-10 traffic read carries the source picture for the same days.
+
+**Visitors and the product funnel (people).**
+
+| Week | Raw visitors | Human | Not human | App openers | New openers | Activated ≤ 7 d | Solvers | New six-solvers | Day-0 solvers → back ≤ 7 d | Modal | Checkout click |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| W42 10-12 | 1,703 | 826 | 51.5% | 238 | 183 | 73 (39.9%) | 89 | 30 | 71 → 19 (26.8%) | 44 | 3 |
+| W43 10-19 | 1,425 | 587 | 58.8% | 216 | 171 | 59 (34.5%) | 67 | 13 | 55 → 11 (20.0%) | 35 | 4 |
+| W44 10-26 | 1,531 | 512 | 66.6% | 200 | 150 | 54 (36.0%) | 60 | 11 | 52 → 11 (21.2%) | 24 | 4 |
+| W45 11-02 | 2,050 | 504 | 75.4% | 177 | 131 | 46 (35.1%) | 55 | 15 | 45 → 8 (17.8%) | 31 | 1 |
+| W46 11-09 | 1,003 | 511 | 49.1% | 173 | 139 | 49 (35.3%) | 53 | 18 | 43 → 9 (20.9%) | 32 | 5 |
+| W47 11-16 | 1,199 | 569 | 52.5% | 188 | 148 | 50 (33.8%) | 59 | 14 | 46 → 8 (17.4%) | 29 | 3 |
+| **W48 11-23** | **1,788** | **536** | **70.0%** | **204** | **165** | **60 (36.4%)** | **68** | **20** | **57 → 17 (29.8%)** | **31** | **5** |
+| **W49 11-30** | **1,609** | **606** | **62.3%** | **247** | **203** | **75 (36.9%)\*** | **84** | **27** | **70 → 22 (31.4%)\*** | **38** | **8** |
+
+\* W49's 7-day window is still open (`runway_complete` false, runway ends
+12-13): floors. W46 moved by one person against the 11-27 block (1,002 /
+510 / 172 / 138 there): a browser linked late. W47's return is now final
+at 8.
+
+**Money (`reason = 'stripe_webhook'` only; trials and payments never added).**
+
+| Week | Trials started | Payments (first charge) | Paid | Renewals | Refunds | Failed charges (invoices) |
+|---|---|---|---|---|---|---|
+| W42 | 1 | 0 | — | 0 | 0 | 1 |
+| W43 | 1 | 1 | $29 | 0 | 0 | 1 |
+| W44 | 1 | 0 | — | 0 | 0 | 2 |
+| W45 | 0 | 1 | $29 (a trial's conversion) | 0 | 0 | 1 |
+| W46 | 3 | 0 | — | 0 | 0 | 1 |
+| W47 | 1 | 1 | $99 (a trial's conversion) | 0 | 0 | 1 |
+| **W48** | **2** | **0** | — | 0 | 0 | **3** |
+| **W49** | **3** | **2** | **$38** ($29, a trial's conversion; $9, India monthly, a returning payer) | **1** | 0 | **2** |
+
+`unapplied_payers` is 0 in every week. W50 so far (not a row): 1 payment,
+$99 on 12-10 (a trial's conversion), and 1 trial start.
+
+**MRR snapshot (2026-12-11 09:26 UTC): $95.83** — 7 paying subscribers (3
+monthly, 4 annual) at the price each pays; 3 more inside a free trial; 1
+live lifetime grant outside MRR. It was $49.58 on 4 at the 11-27 block.
+Three additions since: the 12-02 monthly ($29), the 12-04 India monthly
+($9) and the 12-10 annual ($99). The 11-02 monthly stayed in by renewing on
+12-03 (the first `pro_renewal_completed` row since 10-01). Not the Stripe
+dashboard read (A02).
+
+**The raw-vs-human gap, by the first rule that removed each person (W48, W49).**
+
+| Week | Human | bot_stamp | app1lang | cn_reader | utc_landing | google_ua | google_ua:notebooklm | cn_app | langs2 | viewport | founder (A2 walks) | rest |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| W48 | 536 | 349 | 466 | 151 | 106 | 98 | 12 | 10 | 10 | 6 | 42 | 2 |
+| W49 | 606 | 565 | 39 | 181 | 55 | 22 | 0 | 49 | 66 | 1 | 24 | 1 |
+
+**Notes.**
+
+- **Two weeks up, from a low base.** Human visitors 569 → 536 → 606, app
+  openers 188 → 204 → 247, new openers 148 → 165 → 203, new six-solvers
+  14 → 20 → 27. W49 is the best week for openers and six-solvers since
+  W42. Activation of new openers holds at 34–37%.
+- **Day-0 solvers come back more:** 29.8% (W48) and a floor of 31.4% (W49)
+  against 17–21% in W43–W47. Two weeks at n 57 and 70; read it again when
+  W49's runway closes.
+- **The crawler mix moved to stamped bots.** `bot_stamp` 41 (W47) → 349 →
+  565 while `app1lang` fell 466 → 39: the stamps now catch at the source
+  what the fingerprint rules caught after the fact. `google_ua` fell 135 →
+  98 → 22.
+- **`baidu_app` is not in the block yet** (README rule 2, C8 12-08; BACKLOG,
+  B2): 6 such "people" sit inside the human new openers of 12-04 → 12-07.
+  Adding the rule is its own PR before the next read, not this one.
+- **Money is still counts, not rates:** 3 first charges in W49 + W50 so far
+  ($137), 6 trial starts in W48 → W50.

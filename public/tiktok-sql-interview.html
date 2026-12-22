@@ -147,7 +147,7 @@
   <h1 class="fd" style="font-size:clamp(36px,5vw,58px);font-weight:800;line-height:1.08;margin-bottom:18px;">TikTok SQL Interview <span style="color:#FFE34D;">Questions</span></h1>
   <p style="font-size:18px;line-height:1.75;color:#94a3b8;max-width:720px;margin-bottom:28px;">Candidates place SQL in TikTok's data-science process, and two recent reports describe being handed an existing query to read or debug rather than writing one from scratch. Practise joins, window functions and day-level activation questions here.</p>
   <div style="display:flex;gap:12px;flex-wrap:wrap;">
-    <a href="/app/?company=TikTok&amp;src=tiktok-sql-interview&amp;goal=interview" class="btn bp" data-track="cta_hero_primary">Solve TikTok question 1 now: Monthly Order Count — free, no sign-up</a>
+    <a href="/app/?company=TikTok&amp;src=tiktok-sql-interview&amp;goal=interview" rel="nofollow" class="btn bp" data-track="cta_hero_primary">Solve TikTok question 1 now: Monthly Order Count — free, no sign-up</a>
     <a href="/sql-interview-readiness-test/?company=tiktok" class="btn bo" data-track="cta_hero_readiness">Check my readiness</a>
   </div>
   <p style="font-size:13px;color:#8b98ab;margin-top:18px;">16 practice challenges · 4 Easy / 5 Medium / 7 Hard · your first 10 solves free · runs in the browser</p>
@@ -204,7 +204,7 @@
   <p style="font-size:14px;color:#e2e8f0;font-weight:700;margin:26px 0 12px;">Practise now — SQL Quest challenges matched to those patterns</p>
   <p style="font-size:13px;color:#8b98ab;margin-bottom:14px;max-width:760px;line-height:1.6;">Our challenges, chosen because their SQL matches the shapes above; not questions TikTok has asked. Each card opens the challenge in the browser — no signup; a card marked Free can be one of your 10 free challenge solves.</p>
   <div class="qg" id="question-cards"></div>
-  <div style="margin-top:22px;"><a href="/app/?company=TikTok&amp;src=tiktok-sql-interview&amp;goal=interview" class="btn bo" data-track="cta_questions_all">Open all 16 TikTok practice challenges →</a></div>
+  <div style="margin-top:22px;"><a href="/app/?company=TikTok&amp;src=tiktok-sql-interview&amp;goal=interview" rel="nofollow" class="btn bo" data-track="cta_questions_all">Open all 16 TikTok practice challenges →</a></div>
 </div></section>
 
 <!-- company-topics:start -->
@@ -225,7 +225,7 @@
   <p style="font-size:15px;color:#94a3b8;max-width:620px;margin:0 auto 26px;line-height:1.75;">Ten questions, no signup. You get a readiness score weighted to the SQL this page covers, your Skillmap across joins, window functions, aggregation and the rest, and the weakest skill to practise first.</p>
   <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
     <a href="/sql-interview-readiness-test/?company=tiktok" class="btn bp" data-track="cta_readiness_tiktok">Check my TikTok readiness</a>
-    <a href="/app/?company=TikTok&amp;src=tiktok-sql-interview&amp;goal=interview" class="btn bo" data-track="cta_start_set_tiktok">Start the TikTok set</a>
+    <a href="/app/?company=TikTok&amp;src=tiktok-sql-interview&amp;goal=interview" rel="nofollow" class="btn bo" data-track="cta_start_set_tiktok">Start the TikTok set</a>
   </div>
 </div></section>
 <!-- company-readiness:end -->
@@ -279,7 +279,7 @@
 <section class="cs"><div class="sec" style="text-align:center;padding:64px 24px;border-top:1px solid rgba(255,255,255,.04);">
   <h2 class="fd" style="font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.15;margin-bottom:14px;">Ready for the TikTok SQL round?</h2>
   <p style="font-size:16px;color:#94a3b8;max-width:560px;margin:0 auto 26px;">No signup, no card. Your first 10 challenge solves are free; the Skillmap shows what to fix before the interview.</p>
-  <a href="/app/?company=TikTok&amp;src=tiktok-sql-interview&amp;goal=interview" class="btn bp" data-track="cta_closing">Start the TikTok set — free</a>
+  <a href="/app/?company=TikTok&amp;src=tiktok-sql-interview&amp;goal=interview" rel="nofollow" class="btn bp" data-track="cta_closing">Start the TikTok set — free</a>
 </div></section>
 
 <footer class="ft"><p class="fd" style="font-size:16px;font-weight:800;">SQL Quest</p><p style="font-size:13px;color:#7f8da1;margin-top:6px;">Personalized SQL interview practice.</p>
@@ -308,7 +308,7 @@ const FQ=[
   {id:124,q:'Inactive Customers by Tier',d:'Medium',free:true,t:['SELECT','LEFT JOIN','CASE']},
   {id:126,q:'Month-over-Month Customer Growth',d:'Medium',free:true,t:['SELECT','GROUP BY','Aggregation']}
 ];
-document.getElementById('question-cards').innerHTML=FQ.map(f=>`<a class="qc qa" href="/app/?src=tiktok-sql-interview&challenge=${f.id}"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px"><span style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#8b98ab">SQL Quest challenge #${f.id}</span><span style="display:flex;gap:6px"><span class="db ${f.d==='Hard'?'dh':f.d==='Easy'?'de':'dm'}">${f.d}</span><span class="db ${f.free?'de':'dp'}">${f.free?'Free':'Pro'}</span></span></div><p style="font-size:15px;font-weight:700;color:#e2e8f0;line-height:1.5;margin-bottom:10px">${f.q}</p><div style="display:flex;gap:6px;flex-wrap:wrap">${f.t.map(t=>`<span class="tt">${t}</span>`).join('')}</div></a>`).join('');
+document.getElementById('question-cards').innerHTML=FQ.map(f=>`<a class="qc qa" href="/app/?src=tiktok-sql-interview&challenge=${f.id}" rel="nofollow"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px"><span style="font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#8b98ab">SQL Quest challenge #${f.id}</span><span style="display:flex;gap:6px"><span class="db ${f.d==='Hard'?'dh':f.d==='Easy'?'de':'dm'}">${f.d}</span><span class="db ${f.free?'de':'dp'}">${f.free?'Free':'Pro'}</span></span></div><p style="font-size:15px;font-weight:700;color:#e2e8f0;line-height:1.5;margin-bottom:10px">${f.q}</p><div style="display:flex;gap:6px;flex-wrap:wrap">${f.t.map(t=>`<span class="tt">${t}</span>`).join('')}</div></a>`).join('');
 
 // GENERATED — mirrors the FAQPage JSON-LD in <head> exactly.
 const FAQS=[

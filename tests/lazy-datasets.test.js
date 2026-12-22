@@ -264,8 +264,6 @@ describe('app.jsx — every reader waits for a missing sector dataset', () => {
   // runQuery left with #440's dead-code cut; the completeness test below would
   // fail if either came back unguarded.)
   const HANDLERS = [
-    'const runSpeedRunQuery = () => {',
-    'const submitSpeedRunAnswer = () => {',
     'const runInterviewQuery = () => {',
     'const submitInterviewAnswer = (timedOut = false, opts = {}) => {',
     'const runDayQuery = () => {',

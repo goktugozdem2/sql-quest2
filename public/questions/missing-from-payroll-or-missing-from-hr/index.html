@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Missing From Payroll, or Missing From HR — SQL Question | SQLQuest.app</title>
-  <meta name="description" content="Practice Missing From Payroll, or Missing From HR on real sample data. A medium JOIN question: write the query in the browser, graded on the result.">
+  <meta name="description" content="Practice Missing From Payroll, or Missing From HR on real sample data. A medium JOIN question with a worked solution: try it in the browser first.">
   <meta name="robots" content="index, follow">
   <meta name="bingbot" content="noindex, follow">
   <link rel="canonical" href="https://sqlquest.app/questions/missing-from-payroll-or-missing-from-hr/">
@@ -13,7 +13,7 @@
   <meta property="og:url" content="https://sqlquest.app/questions/missing-from-payroll-or-missing-from-hr/">
   <meta property="og:site_name" content="SQLQuest.app">
   <meta property="og:title" content="Missing From Payroll, or Missing From HR — SQL Question | SQLQuest.app">
-  <meta property="og:description" content="Practice Missing From Payroll, or Missing From HR on real sample data. A medium JOIN question: write the query in the browser, graded on the result.">
+  <meta property="og:description" content="Practice Missing From Payroll, or Missing From HR on real sample data. A medium JOIN question with a worked solution: try it in the browser first.">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
   <script defer src="/_vercel/insights/script.js"></script>
@@ -44,7 +44,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="prob"><p>Month-end reconciliation: HR's list is <strong>staff</strong>, the payroll vendor's is <strong>payroll_feed</strong> (November 2024). Find every <code>staff_id</code> that is in <strong>one list but not the other</strong>, in one pass, with a <strong>FULL OUTER JOIN</strong> on <code>staff_id</code>.</p>
 <p>Show <strong>exactly these 3 columns</strong>: <code>staff_id</code>, <code>full_name</code> (from whichever side has the person), and <code>issue</code>: <code>'missing from payroll'</code> when only HR has them, <code>'missing from HR'</code> when only payroll does. Order by <code>staff_id</code>.</p>
 <p>People on both lists are fine and do not appear, even where the vendor sent their row twice.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=377&amp;src=question-missing-from-payroll-or-missing-from-hr" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=377&amp;src=question-missing-from-payroll-or-missing-from-hr" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>
@@ -54,6 +54,20 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
 
   <h2 class="fd">Hint</h2>
   <div class="box" style="font-size:15px;color:#cbd5e1;">A FULL OUTER JOIN keeps the unmatched rows of both sides, with the other side's columns NULL. Keep the rows where one side's staff_id is NULL, and take the id and the name from whichever side is present with COALESCE. A LEFT JOIN in each direction, stacked with UNION ALL, gives the same answer.</div>
+
+  <h2 class="fd">Solution</h2>
+  <details class="box" data-solution="true">
+    <summary style="cursor:pointer;font-size:15px;font-weight:700;color:#e2e8f0;" data-track="question_solution_opened">Show the reference solution</summary>
+    <pre style="overflow-x:auto;margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.65;color:#e2e8f0;white-space:pre;"><code style="color:inherit;font-size:inherit;">SELECT
+  COALESCE(s.staff_id, p.staff_id) AS staff_id,
+  COALESCE(s.full_name, p.full_name) AS full_name,
+  CASE WHEN p.staff_id IS NULL THEN 'missing from payroll' ELSE 'missing from HR' END AS issue
+FROM staff s
+FULL OUTER JOIN payroll_feed p ON p.staff_id = s.staff_id
+WHERE s.staff_id IS NULL OR p.staff_id IS NULL
+ORDER BY staff_id;</code></pre>
+    <p style="font-size:14px;color:#94a3b8;margin-top:12px;">One correct query, written for SQLite. Any query that returns the same result passes. <a href="/app/?challenge=377&amp;src=question-missing-from-payroll-or-missing-from-hr" rel="nofollow" data-track="cta_question_solution_run">Run it, then change it, in the editor →</a></p>
+  </details>
 
   <h2 class="fd">Concepts</h2>
   <p style="font-size:15px;color:#94a3b8;"><code>FULL JOIN</code> <code>COALESCE</code> <code>IS NULL</code> <code>CASE</code> <code>FULL OUTER JOIN</code></p>

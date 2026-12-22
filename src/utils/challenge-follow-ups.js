@@ -51,7 +51,7 @@ export const MAX_FOLLOW_UP_STEPS = 2;
 // The challenges with follow-ups — the keys of FOLLOW_UPS in
 // src/data/challenge-follow-ups.js (a test keeps the two equal). The app
 // reads this to decide whether to load public/follow-ups.js at all.
-export const FOLLOW_UP_ANCHORS = [362];
+export const FOLLOW_UP_ANCHORS = [362, 376];
 
 export const followUpCopy = (copy, lang) => (copy ? (lang === 'tr' && copy.tr) || copy.en : null);
 

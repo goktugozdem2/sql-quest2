@@ -43,7 +43,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="meta"><span class="tag easy">Easy</span><span class="tag">Free</span><span class="tag">Querying Basics</span><span class="tag">Joins</span></div>
   <div class="prob"><p><strong>Risk tier is a merchant attribute.</strong> The transaction row has a <code>merchant_id</code> and nothing else about the merchant, so <code>WHERE risk_tier = 'high'</code> cannot run until you have joined <strong>merchants</strong> in. This is the single most common first mistake on a ledger screen: filtering on a column that is not in the FROM table yet.</p>
 <p>Return the <strong>20 largest</strong> transactions at merchants whose <code>risk_tier</code> is <code>'high'</code>: <strong>txn_id</strong>, <strong>merchant</strong> (the merchant's name), <strong>category</strong>, <strong>amount</strong> and <strong>txn_at</strong>. Order by amount descending, then txn_id ascending.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=286&amp;src=question-transactions-at-high-risk-merchants" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=286&amp;src=question-transactions-at-high-risk-merchants" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect". Free accounts get 10 free challenge solves, and this can be one of them.</p>
 
   <h2 class="fd">Schema</h2>

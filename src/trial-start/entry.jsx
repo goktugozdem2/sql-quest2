@@ -10,7 +10,7 @@
 //   model(ctx) → { copy, pick, meta, ctx } while the card should show, else null
 //   card(h, model) → a React element
 // ctx (app.jsx trialStartCtx): { user, trialEnd, plan, autoRenew, prices, attempts,
-// solved, bank, order, company, companyMap, mocks, manageHref, track, open,
+// solved, bank, order, company, companyMap, mocks, manageHref, onManage?, track, open,
 // refresh }. The app has already read the flag, Pro and the Stripe trial;
 // this checks the trial's end, the solves since its start and the dismissal.
 // `h` is React.createElement from the app (React stays the app's).
@@ -89,7 +89,9 @@ export const trialStartApi = {
         copy.charge && h('span', { className: `text-xs ${MUTED}` }, copy.charge),
         h('a', {
           href: ctx.manageHref, target: '_blank', rel: 'noopener noreferrer', 'data-testid': 'trial-start-manage',
-          onClick: () => track('trial_start_card_clicked', { choice: 'manage', ...meta }),
+          // ctx.onManage (2026-12-10): the app's one-click portal session; the
+          // href stays the login link for a middle-click or an app without it.
+          onClick: (e) => { track('trial_start_card_clicked', { choice: 'manage', ...meta }); if (typeof ctx.onManage === 'function') { if (e && e.preventDefault) e.preventDefault(); ctx.onManage(); } },
           className: 'ml-auto text-xs font-bold underline', style: { color: '#C4B5FD' },
         }, copy.manage)));
   },

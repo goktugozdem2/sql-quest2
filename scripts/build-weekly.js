@@ -35,6 +35,7 @@ import {
   formatWeekLabel,
   selectWeeklyChallenge,
   eligibleWeeklyChallenges,
+  shiftISOWeek,
 } from '../src/utils/weekly-challenge.js';
 
 const __dirname = import.meta.dirname;
@@ -77,26 +78,9 @@ function snippetFromDesc(desc, max = 240) {
   return plain.length > max ? plain.slice(0, max - 1).trim() + '…' : plain;
 }
 
-// Step a year-week tuple by ±1 week, handling year boundaries.
-// ISO years can have 52 or 53 weeks; we use 52 as the rollback floor
-// since edge cases (year boundary near W53) are vanishingly rare and
-// the worst case is one duplicate challenge in the archive — not a bug
-// worth the parsing complexity.
-function shiftWeek(yw, delta) {
-  let { year, week } = yw;
-  while (delta !== 0) {
-    if (delta > 0) {
-      week += 1;
-      if (week > 52) { week = 1; year += 1; }
-      delta -= 1;
-    } else {
-      week -= 1;
-      if (week < 1) { week = 52; year -= 1; }
-      delta += 1;
-    }
-  }
-  return { year, week };
-}
+// Step a year-week tuple by ±n ISO weeks: shiftISOWeek, which honours 53-week
+// years (2026 has a W53; the fixed-52 version here skipped it until 2026-12-12).
+const shiftWeek = shiftISOWeek;
 
 // ─────────────────────────────────────────────
 // Render a single week's page

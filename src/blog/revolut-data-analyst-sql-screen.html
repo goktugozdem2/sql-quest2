@@ -73,8 +73,8 @@
     .sources{font-size:13px;color:#8b98ab;line-height:1.8}.sources li{font-size:13px;color:#8b98ab;margin-bottom:4px}
     .faq details{border-bottom:1px solid rgba(255,255,255,.06);padding:14px 0}.faq summary{font-size:16px;font-weight:700;color:#e2e8f0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}.faq summary::after{content:'+';color:#3b82f6;font-size:22px;flex-shrink:0;margin-left:16px}.faq details[open] summary::after{content:'−'}.faq details p{margin:12px 0 0;font-size:14px}
   
-    /* Phone fit (A4 UI/UX audit, 2026-11-22): a table wider than the screen scrolls inside itself instead of widening the page. */
-    @media(max-width:600px){table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}}
+    /* Table fit (A4 UI/UX audit 2026-11-22; issue #461 2026-12-10): every table sits in .tbl-scroll, so a table wider than the column scrolls inside it at any width (phone, iPad, desktop) and never widens the page. The table keeps width:100% inside it. */
+    .tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.tbl-scroll>table{margin:0}
   </style>
   <!-- Microsoft Clarity behavioral analytics. Project wovalt3jwh.
        Password/email inputs auto-masked. Privacy policy: /privacy.html -->
@@ -127,7 +127,7 @@
 
   <h2 id="format">The two SQL rounds, as reported</h2>
   <p>Everything in this section comes from one source, read in a browser on 12 September 2026: interviewquery's guide, built from candidate reports. Nothing comes from Revolut. Formats change; treat each line as what candidates said in Q3 2026.</p>
-  <table>
+  <div class="tbl-scroll"><table>
     <thead><tr><th>Round</th><th>What the reports say</th></tr></thead>
     <tbody>
       <tr><td>Online screen (HackerRank)</td><td>One report: "60 minutes, with two SQL questions and several" multiple-choice items. Another: "SQL coding with multiple-choice questions". An earlier edition of the same guide gave 30 minutes; the 2026 reports say 60.</td></tr>
@@ -135,14 +135,14 @@
       <tr><td>Topics, second candidate</td><td>"window functions, cohort or funnel questions, and conversion rates".</td></tr>
       <tr><td>Topics, third candidate</td><td>"joins, GROUP BY, WHERE vs HAVING, aggregations, NULL handling/COALESCE, CTEs".</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <div class="callout"><p><strong>What this does not cover.</strong> The source describes these two SQL rounds; this page says nothing about any other stage of Revolut's process, and nothing about how often a topic comes up. We have no dated source for either.</p></div>
   <p>Read the tasks again and one thing stands out: almost every one is a question about <em>people</em> on a table of <em>events</em>. Monthly active users, the top 10% of users, a cohort, a funnel, a conversion rate. The table has one row per transaction; the answer has one row per user, or one number over users. The traps below all live in that gap between the grain of the table and the grain of the question.</p>
   <p>Two of the named tasks, monthly active users with completed transactions and the top 10% of users by volume, are the written questions of our <a href="/app/?interview=revolut-analytics-screen&amp;src=revolut-blog" data-track="cta_blog_mock_inline">60-minute Revolut-style mock</a>, so this page does not solve them. The three traps below are different questions on the same data.</p>
 
   <h2 id="schema">The ledger used below</h2>
   <p>A synthetic multi-currency consumer neobank, the same one SQL Quest's Revolut set and mock run on: 240 users in 12 countries, top-ups, and 3,433 transactions in 12 currencies, June 2025 to August 2026. It is a shape, not Revolut's data. It has users and transactions; it has no separate events or subscriptions table, so plan fees sit in <code>transactions</code> as <code>subscription_fee</code> rows.</p>
-  <table>
+  <div class="tbl-scroll"><table>
     <thead><tr><th>Table</th><th>Columns</th></tr></thead>
     <tbody>
       <tr><td>users</td><td>user_id, signup_date, country, home_currency, plan, plan_since, kyc_verified_at, referred_by, birth_year</td></tr>
@@ -150,7 +150,7 @@
       <tr><td>transactions</td><td>txn_id, user_id, ts, type, amount, currency, amount_gbp, fee_gbp, merchant_category, merchant_country, counterparty_user_id, status, decline_reason</td></tr>
       <tr><td>currencies</td><td>code, name, rate_to_gbp</td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p><code>type</code> is one of card_payment, transfer_out, transfer_in, atm_withdrawal, fx_exchange, bill_payment, subscription_fee. <code>status</code> is completed, declined or reversed. Every query below runs on SQLite, as it does in the browser.</p>
 
   <h2 id="transfers">Trap 1: a transfer is two rows</h2>
@@ -164,7 +164,7 @@
 <span class="kw">FROM</span> transactions
 <span class="kw">WHERE</span> type = <span class="str">'transfer_out'</span>
   <span class="kw">AND</span> status = <span class="str">'completed'</span>;</code></pre></div>
-  <table><thead><tr><th>transfers</th><th>p2p_volume_gbp</th></tr></thead><tbody><tr><td>345</td><td>44469.97</td></tr></tbody></table>
+  <div class="tbl-scroll"><table><thead><tr><th>transfers</th><th>p2p_volume_gbp</th></tr></thead><tbody><tr><td>345</td><td>44469.97</td></tr></tbody></table></div>
   <p>The wrong answer is about double the right one, which is exactly the kind of number that looks plausible on a screen with a clock running. Before you sum, say out loud what one row is. Here one transfer is two rows, and a status other than completed is money that never moved.</p>
 
   <h2 id="coalesce">Trap 2: an average that skips the people with no spend</h2>
@@ -184,12 +184,12 @@
 ) s <span class="kw">ON</span> s.user_id = u.user_id
 <span class="kw">GROUP BY</span> u.plan
 <span class="kw">ORDER BY</span> avg_spend_gbp <span class="kw">DESC</span>;</code></pre></div>
-  <table><thead><tr><th>plan</th><th>users</th><th>avg_spenders_only</th><th>avg_spend_gbp</th></tr></thead><tbody>
+  <div class="tbl-scroll"><table><thead><tr><th>plan</th><th>users</th><th>avg_spenders_only</th><th>avg_spend_gbp</th></tr></thead><tbody>
     <tr><td>premium</td><td>21</td><td>199.17</td><td>104.33</td></tr>
     <tr><td>plus</td><td>24</td><td>260.35</td><td>75.94</td></tr>
     <tr><td>standard</td><td>182</td><td>174.71</td><td>59.52</td></tr>
     <tr><td>metal</td><td>13</td><td>58.41</td><td>13.48</td></tr>
-  </tbody></table>
+  </tbody></table></div>
   <p>Without <code>COALESCE</code>, plus looks like the top plan. With it, premium is. Neither number is wrong in itself; they answer different questions. Ask which one is wanted, then write that one on purpose. Note the date filter too: <code>ts &lt; '2026-09-01'</code> keeps every timestamp on 31 August, which a <code>BETWEEN '2026-08-01' AND '2026-08-31'</code> would drop (see <a href="/sql-between-timestamp/">the BETWEEN trap</a>).</p>
 
   <h2 id="funnel">Trap 3: a funnel with a moving denominator</h2>
@@ -210,7 +210,7 @@
        <span class="kw">SUM</span>(verified <span class="kw">AND</span> topped_up <span class="kw">AND</span> paid) <span class="kw">AS</span> paid_by_card,
        <span class="kw">ROUND</span>(<span class="num">100.0</span> * <span class="kw">SUM</span>(verified <span class="kw">AND</span> topped_up <span class="kw">AND</span> paid) / <span class="kw">COUNT</span>(*), <span class="num">1</span>) <span class="kw">AS</span> signup_to_card_pct
 <span class="kw">FROM</span> steps;</code></pre></div>
-  <table><thead><tr><th>signed_up</th><th>verified</th><th>topped_up</th><th>paid_by_card</th><th>signup_to_card_pct</th></tr></thead><tbody><tr><td>240</td><td>218</td><td>218</td><td>183</td><td>76.3</td></tr></tbody></table>
+  <div class="tbl-scroll"><table><thead><tr><th>signed_up</th><th>verified</th><th>topped_up</th><th>paid_by_card</th><th>signup_to_card_pct</th></tr></thead><tbody><tr><td>240</td><td>218</td><td>218</td><td>183</td><td>76.3</td></tr></tbody></table></div>
   <p><code>EXISTS</code> keeps the grain at one row per user, so a user with forty card payments counts once. The <code>100.0</code> forces decimal division; with <code>100</code> SQLite divides integers and rounds the rate down to a whole number.</p>
 
   <h2 id="plan">A 2-week plan</h2>

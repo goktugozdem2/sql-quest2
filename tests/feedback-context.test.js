@@ -142,7 +142,9 @@ describe('the app wiring (source guards)', () => {
   it('the line never uses the accent', () => {
     const line = widget.slice(widget.indexOf('{tutorLine && onTutor && ('), widget.indexOf('<textarea'));
     expect(line.length).toBeGreaterThan(100);
-    expect(line).not.toMatch(/FFE34D|F5C518|yellow|accent/i);
+    // Hover/focus yellow is DESIGN.md's rule for every text button (A3, 2026-12-17);
+    // the card itself still never paints the accent.
+    expect(line.replace(/hover:text-accent|sq-hover-accent/g, '')).not.toMatch(/FFE34D|F5C518|yellow|accent/i);
   });
 
   it('the link opens the existing inline Help and fires feedback_tutor_redirect', () => {

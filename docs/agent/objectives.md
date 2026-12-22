@@ -5,6 +5,59 @@ claims; this holds what the claims are *for*. One objective at a time.
 
 ---
 
+## Mission — decided by the founder 2026-12-15
+
+**Inside, the mission is to help a person trying to get into data work get
+the job.** Every objective, card and page is judged by whether it moves
+someone toward that offer.
+
+**Outside, the promise stays narrow: get through the SQL part of the data
+interview.** That is what the product does today, and it is where the money
+comes from. No page, email or deck promises "we get you hired" until the
+product covers more of the interview than SQL.
+
+### Why
+
+- Every payer so far has been interview-shaped: 3 of 3 by 2026-09-17
+  (`docs/plans/interview-first-2026-09-17.md`), 2 of the first 3 preparing
+  for the Capital One screen.
+- The product already follows the person past the SQL round. It has the
+  `hired` status and First 90 Days, the outcome question after the
+  interview date, and the company sets.
+- The educator model (2026-12-14) is the same idea: we help teachers get
+  their students hired.
+- A member's Amazon BIE screen (2026-12-15,
+  `docs/reads/amazon-bie-candidate-report-2026-12-15.md`) shows the gap
+  between the two framings. The same round asked SQL, Python list cleaning
+  without pandas, a dashboard design, and pointed the next round at
+  behavioural answers. Earlier the same person said applications were not
+  getting replies, which comes before any interview. "Get hired" covers all
+  of that. The product covers the SQL.
+
+### The rule for widening the promise
+
+1. A new part of the job search (Python screen, dashboard case, behavioural
+   answers, CV / applications) goes in only when dated reports show it in
+   the same rounds our buyers sit. It also needs a ledger claim whose metric
+   is money or the path to it (`visitor_to_payer`, `trial_funnel`, checkout
+   from that surface), not use alone.
+2. One part at a time, built as practice in the product before any page
+   claims it.
+3. **First candidate: Python data cleaning and the dashboard case for BIE /
+   analyst roles.** The Amazon dossier
+   (`docs/reads/companies/amazon.md`) has Python in the process in 4+
+   reports and visualisation beside the SQL in 3. Nothing is built for it
+   yet. The next step is a plan with a falsification, not code.
+4. The outward promise widens only after a part has shipped and its claim
+   has read `HIT` or `MOVED`.
+
+### What this does not change
+
+O2 (below) stays the objective. MRR is still the rule: a part that adds use
+and no money is not a reason to widen the promise.
+
+---
+
 ## O2 — 10 paying customers per 30 days by 2027-02-08
 
 **Set by the founder 2026-11-10**, when O1 was reset (below). Ninety days
@@ -166,6 +219,123 @@ halves true on today's numbers (2; 81). **One more purchase before 12-10
 makes the payer half false**, and then the rule that applies is "payers
 converting, six-solvers flat". Read it as written on 12-10, not before.
 
+### Day 30, the 12-10 checkpoint (B2, read 2026-12-11 09:26 UTC)
+
+One day late: the row was due 12-10 after the 14:32 UTC charge and was not
+written that day. Same definitions as the day-0 and day-23 rows. The window
+is the 30 days to 2026-12-10 24:00 UTC. Money is `reason='stripe_webhook'`
+rows only; six-solvers are on the full exclusion block of
+`scripts/scorecard-weekly.sql` (the day-23 window re-read today gives 81 of
+257, exactly as written then). The agent cannot open Stripe; where a state
+needs Stripe, the row says so.
+
+| | **2026-12-10 (day 30)** | 2026-12-03 (day 23) | 2026-11-10 (day 0) |
+|---|---|---|---|
+| Payers / 30 d | **4**: 11-21 annual $99, 12-02 monthly $29, 12-10 annual $99 (all three a trial's conversion) and 12-04 India monthly $9 (direct, no trial). **Checkpoint: 4.** | 2 | 2 |
+| of them, with a caveat | **2**: the 12-10 annual pressed "manage subscription" 1 min 52 s after the trial began; the 12-04 monthly is a returning payer, not a first-ever one | — | — |
+| Gross in the window | US$236 | US$128 | US$58 |
+| Six-solvers / 30 d | **90** (of 283 who solved one, 31.8%) | 81 (of 257, 31.5%) | 72 (of 279, 26%) |
+| Payers ÷ six-solvers | 4.4% | 2.5% | 2.8% |
+| Quota wall → paid (30 d) | 44 people met the free-quota wall; 6 clicked a plan; **3 started a trial; 0 have paid** | — | — |
+| Active paying subscribers (`users.data`, scorecard Query 3) | **7** (4 annual, 3 monthly), MRR US$95.83 | 4, US$49.58 | 4 |
+| Trials in flight | **3**: annual to 12-12 13:00Z, monthly to 12-12 23:09Z, monthly to 12-17 20:54Z (started 12-10) | 1 | 0 |
+
+**The raw count meets the checkpoint: 4 payers against 4.** Two of the four
+carry a caveat, and this row reports both counts as G0 asked.
+
+- **The 12-10 annual.** The trial began 12-03 14:32:09Z. The same browser
+  fired `manage_subscription_clicked` at 14:34:01Z. It has one `app_opened`
+  ever, on 12-03, and none since. The subscription went `trialing` →
+  `active` at 12-10 14:32:42Z and the US$99 `pro_purchase_completed`
+  (`after_trial`) landed at 15:33:44Z. No cancellation, refund or dispute
+  row exists as of this read. What the click meant cannot be read from
+  events; G0's reading (they tried to cancel and met the portal's emailed-
+  code login, #664 / #665) fits every row there is. Count it as **3 kept +
+  1 at risk** until the person answers the founder's note or 30 days pass
+  without a refund.
+- **The 12-04 India monthly.** US$9, paid at checkout on the second card
+  attempt (the first failed 34 s earlier, `at_checkout`). This person paid
+  monthly before, lost access when a renewal failed, and started a trial on
+  11-17 whose charge failed on 11-24. By the definition (distinct usernames
+  with a purchase in the window) they are a payer; they are a win-back, not
+  a new customer. First-ever payers in the window: 3.
+
+**The day-30 rule, read as written.** "Below 3 payers AND six-solvers / 30 d
+below 200": the payer half is **false** (4, or 3 kept), the six-solver half
+is true (90). **The reset rule does not fire.** The branch that applies is
+"payers converting, six-solvers flat": the constraint is traffic and
+first-session activation. Six-solvers are not flat in the strict sense (72 →
+64 → 81 → 90, two reads up), but they are 45% of the 200 line.
+
+**Which factor is short.** Six-solvers, by about 2.5×: ten payers at
+today's 4.4% needs ~225 a month and there are 90. On the day-23 rate (2.5%)
+it is ~400. The rate after them doubled on a count of 4, which is not a
+rate anyone should plan on.
+
+**The churn rule** (a month that hits the number while every monthly payer
+cancels inside the first month has not hit it): no payer inside the window
+has a cancellation row. It is read again at day 60.
+
+**Open money states, each one look in Stripe (the founder's):**
+
+- **The $29 renewal failing since 11-23.** Attempt 3 failed 12-05 13:39Z.
+  Stripe's next attempt was set for 12-11 10:38:50Z, an hour after this
+  read. No cancellation row exists for this subscription. If the founder
+  cancelled it in Stripe before 10:38Z, the webhook had not said so by
+  09:26Z.
+- **A cancellation on 12-09 19:01Z that no account holds.**
+  `pro_subscription_cancelled` (`ended`, reason `payment_failed`,
+  `revoked`) arrived under the username `unknown`, with a Stripe customer
+  that matches no row in `users`. It is none of the seven paying
+  subscribers and none of the four payers.
+- **The 11-02 monthly, the day-23 row's open question: answered.** It
+  renewed. `pro_renewal_completed` landed 12-03 13:19Z, two hours after the
+  day-23 read, and the account's paid period now runs to 01-02.
+
+**For the day-60 checkpoint (2027-01-09, target 6).** None of today's four
+will be inside the 30 days to 01-09: that window opens 12-10 24:00Z and the
+12-10 charge landed at 15:33Z. **6 needs six first purchases between 12-11
+and 01-09**: the three trials in flight converting, plus three more. Of the
+7 trials started in this window that have ended, 3 converted, 3 were
+cancelled and 1 failed at the charge.
+
+### Day 37, the Friday row (B2, read 2026-12-18 by the laptop)
+
+Same definitions as the day-30 row. The window is the 30 days to
+2026-12-17 24:00 UTC. Money is `reason='stripe_webhook'` rows only;
+six-solvers are on the full exclusion block of
+`scripts/scorecard-weekly.sql`, read for the people who solved inside the
+window (the full-table query hits the MCP's statement timeout). That
+narrowed read gives exactly the day-30 row's 90 of 283 when run at
+12-11 00:00Z.
+
+| | **2026-12-17 (day 37)** | 2026-12-10 (day 30) |
+|---|---|---|
+| Payers / 30 d | **5**: 11-21 annual $99, 12-02 monthly $29, 12-10 annual $99, 12-17 monthly $29 (all four a trial's conversion) and 12-04 India monthly $9 (direct) | 4 |
+| of them, with a caveat | **2**, unchanged: the 12-10 annual (still no refund or cancel row) and the 12-04 returning payer. First-ever payers: **4**; kept with no caveat: **3** | 2 |
+| Gross in the window | US$265 | US$236 |
+| Six-solvers / 30 d | **92** (of 285 who solved one, 32.3%) | 90 (of 283) |
+| Payers ÷ six-solvers | 5.4% | 4.4% |
+| Active paying subscribers (scorecard Query 3) | **9** (5 monthly, 4 annual), MRR US$153.83 | 7, US$95.83 |
+| Trials in flight | **0** | 3 |
+
+**The 12-17 trial converted.** Trialing → active at 20:54Z, the US$29
+`pro_purchase_completed` (`after_trial`) at 21:55Z, auto-renew on. It is the
+first purchase inside the day-60 window. It came from a learner who solved
+on 7 separate days before the charge.
+
+**The wrongful renewal is not in the payer count and is still open.** It is
+a `pro_renewal_completed` (12-11), not a purchase, so by the definition it
+never counted. No `pro_refunded` or cancel row exists as of this read. Its
+next charge is 12-23 16:37Z (founder's row 1 of 12-18).
+
+**For the day-60 checkpoint (2027-01-09, target 6): 1 of 6**, 22 days
+left, and no trial in flight. Five more first purchases need new trials
+now: a trial takes seven days to become a purchase, so a trial started
+after 01-02 cannot count. Six-solvers are the short factor, unchanged:
+92 a month against the ~185 that six payers need at 5.4% (5.4% on a count
+of 5 is not a rate to plan on).
+
 ### What 10 decomposes into
 
 The one mechanism we have watched sell is a person reaching their sixth
@@ -186,7 +356,8 @@ solve in a first session and being asked (objectives O1, "Correction,
 | 2026-11-10 (day 0) | measure → **2** (read 11-22, above) | six-solvers / 30 d **72**, active subscribers **4** |
 | 2026-11-22 (day 12, extra) | **3** (2 from 16:37Z) | six-solvers **64**, active subscribers **5** |
 | 2026-12-03 (day 23, extra) | **2** (2 inside the 12-10 window) | six-solvers **81**, active subscribers **4**; the 12-02 trial charge paid, the $29 renewal retries 12-05 |
-| **2026-12-10** (day 30) | **4** | six-solvers / 30 d, quota wall → paid |
+| **2026-12-10** (day 30) | **4** → read 12-11: **4** (3 kept + 1 at risk; 3 first-ever + 1 returning) | six-solvers **90**, active subscribers **7**, quota wall → paid 0 of 44 (3 trials); the reset rule does not fire |
+| 2026-12-17 (day 37, extra) | **5** (4 first-ever; 1 inside the 01-09 window) | six-solvers **92**, active subscribers **9**, MRR US$153.83, trials in flight 0; the 12-11 renewal still unrefunded |
 | **2027-01-09** (day 60) | **6** | same, plus first-month churn |
 | **2027-02-08** (day 90) | **10** | same |
 

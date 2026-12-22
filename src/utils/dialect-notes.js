@@ -58,3 +58,21 @@ export const DIALECT_ROWS = [
 
 // One sentence for a page that cannot carry the table.
 export const DIALECT_SENTENCE = "Every query here runs on SQLite in your browser. Joins, GROUP BY, CTEs and window functions are written the same way in PostgreSQL, MySQL and Snowflake; dates are where they differ (SQLite's strftime('%Y-%m', ts) is to_char(ts, 'YYYY-MM') in PostgreSQL), and the app lists each difference beside every challenge.";
+
+// Databricks SQL spellings of the same rows (C5, 2026-12-12), for the one page
+// whose search demand is the dialect ("spark sql interview questions",
+// /databricks-sql-interview/). Quoted only in that page's FAQ, never in the
+// app's table above, so DIALECTS and every challenge page stay as they are.
+// Each cell is Databricks' own SQL language reference, read 12 Dec 2026:
+// date_format(expr, fmt) with the Spark datetime pattern 'yyyy-MM';
+// datediff(endDate, startDate); date_sub(startDate, numDays); the / operator,
+// which returns a DOUBLE for two integers ("SELECT 3 / 2; 1.5"); QUALIFY
+// (Databricks SQL, Databricks Runtime 10.4 LTS and above). Keys are row `what`s.
+export const DATABRICKS_SQL = {
+  'Month bucket': "date_format(ts, 'yyyy-MM')",
+  'Days between two dates': 'datediff(b, a)',
+  '14 days before a date': 'date_sub(ts, 14)',
+  'Integer ÷ integer': '7 / 2 = 3.5',
+  'Keep the top row per group': 'SELECT * FROM t QUALIFY ROW_NUMBER() OVER (…) = 1',
+};
+export const DATABRICKS_SQL_READ = '12 Dec 2026';

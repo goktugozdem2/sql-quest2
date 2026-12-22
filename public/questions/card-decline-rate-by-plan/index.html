@@ -43,7 +43,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <div class="meta"><span class="tag hard">Hard</span><span class="tag">Pro</span><span class="tag">Querying Basics</span><span class="tag">Conditional Logic</span><span class="tag">Aggregation &amp; Grouping</span><span class="tag">Joins</span></div>
   <div class="prob"><p><strong>Declines are where a card team looks first, and they are always read as a rate, never a count.</strong> An <strong>attempt</strong> is a <code>card_payment</code> whose status is <code>completed</code> or <code>declined</code> (reversals are not attempts). Join to <code>users</code> and, per <strong>plan</strong>, count attempts, declines, and declines whose <code>decline_reason</code> is <code>insufficient_funds</code>.</p>
 <p>Return <strong>plan</strong>, <strong>attempts</strong>, <strong>declined</strong>, <strong>insufficient_funds</strong> and <strong>decline_rate_pct</strong> (100.0 * declined / attempts, rounded to 1 decimal). Order by decline_rate_pct descending.</p></div>
-  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=305&amp;src=question-card-decline-rate-by-plan" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
+  <p style="margin-top:22px;"><a class="btn bp" href="/app/?challenge=305&amp;src=question-card-decline-rate-by-plan" rel="nofollow" data-track="cta_question_solve">Solve it in the browser editor →</a></p>
   <p style="font-size:13px;color:#8b98ab;margin-top:10px;">Runs on SQLite in your browser, graded against the expected result, no signup. A wrong answer gets a diagnosis, not just "incorrect".</p>
 
   <h2 class="fd">Schema</h2>
@@ -65,7 +65,7 @@ h1{font-size:clamp(28px,4vw,42px);font-weight:800;line-height:1.15;margin-bottom
   <p style="font-size:13px;color:#8b98ab;margin-top:6px;">A SQL Quest challenge matched to patterns reported for these companies — not a question any of them has published.</p>
 
   <h2 class="fd">Related questions</h2>
-  <div class="rel"><a href="/questions/referred-vs-organic-first-month-spend/">Referred vs Organic: First-Month Spend<span>Medium · Free</span></a><a href="/questions/dispute-win-rate-by-reason/">Dispute Win Rate by Reason<span>Medium · Free</span></a><a href="/questions/order-funnel-conversion/">Order Funnel Conversion<span>Hard · Pro</span></a><a href="/questions/calculated-columns/">Calculated Columns<span>Easy · Free</span></a><a href="/questions/comp-tier-labels/">Comp Tier Labels<span>Easy · Free</span></a><a href="/questions/membership-display-labels/">Membership Display Labels<span>Easy · Free</span></a></div>
+  <div class="rel"><a href="/questions/dispute-win-rate-by-reason/">Dispute Win Rate by Reason<span>Medium · Free</span></a><a href="/questions/one-row-per-order-from-an-event-log/">One Row per Order From an Event Log<span>Medium · Free</span></a><a href="/questions/order-funnel-conversion/">Order Funnel Conversion<span>Hard · Pro</span></a><a href="/questions/calculated-columns/">Calculated Columns<span>Easy · Free</span></a><a href="/questions/comp-tier-labels/">Comp Tier Labels<span>Easy · Free</span></a><a href="/questions/membership-display-labels/">Membership Display Labels<span>Easy · Free</span></a></div>
 
   <div class="box" style="margin-top:34px;text-align:center;">
     <p class="fd" style="font-size:19px;font-weight:800;margin-bottom:6px;">Where would this cost you points in an interview?</p>

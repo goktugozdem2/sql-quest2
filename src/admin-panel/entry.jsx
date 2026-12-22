@@ -1,5 +1,6 @@
 /** @jsx R.createElement */
 /** @jsxFrag R.Fragment */
+import { Icon } from '../components/Icon.js';
 // The admin panel — the lazy half (2026-12-09, app.js slim).
 //
 // Built into public/admin-panel.js (vite.admin-panel.config.js), NOT into
@@ -46,8 +47,8 @@ function auth(R, a) {
                 <span className="font-bold text-[#F2F0EA]">{allUsers.length}</span> accounts saved in this browser
               </div>
               <div className="flex gap-2">
-                <button onClick={loadAllUsers} className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm">🔄 Refresh</button>
-                <button onClick={exportAllUsers} className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm">📥 Export All</button>
+                <button onClick={loadAllUsers} className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm">Refresh</button>
+                <button onClick={exportAllUsers} className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-sm">Export All</button>
               </div>
             </div>
 
@@ -70,18 +71,18 @@ function auth(R, a) {
                     <tr key={user.username} className={`border-b border-gray-800 ${idx % 2 === 0 ? 'bg-gray-800/30' : ''}`}>
                       <td className="py-3 px-2">
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xs font-bold">{user.username.charAt(0).toUpperCase()}</div>
+                          <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-xs font-bold">{user.username.charAt(0).toUpperCase()}</div>
                           <span className="font-medium">{user.username}</span>
-                          {user.hasPassword && <span className="text-green-400 text-xs">🔒</span>}
+                          {user.hasPassword && <span className="text-green-400 text-xs"><Icon name="Lock" /></span>}
                         </div>
                       </td>
                       <td className="py-3 px-2 text-yellow-400 font-medium">{user.xp.toLocaleString()}</td>
                       <td className="py-3 px-2">{user.challengesSolved}</td>
                       <td className="py-3 px-2">
                         {user.isPermanentLock ? (
-                          <span className="text-red-400 text-xs font-medium">🚫 LOCKED</span>
+                          <span className="text-red-400 text-xs font-medium">LOCKED</span>
                         ) : user.isLocked ? (
-                          <span className="text-yellow-400 text-xs">⏳ Temp Lock</span>
+                          <span className="text-yellow-400 text-xs"><Icon name="Hourglass" className="inline-block mr-1 align-[-0.125em]" />Temp Lock</span>
                         ) : (
                           <span className="text-green-400 text-xs">✓ OK</span>
                         )}
@@ -90,10 +91,10 @@ function auth(R, a) {
                       <td className="py-3 px-2">
                         <div className="flex gap-1">
                           {user.isLocked && (
-                            <button onClick={() => unlockUser(user.username)} className="px-2 py-1 bg-green-600/20 hover:bg-green-600/40 text-green-400 rounded text-xs" title="Unlock account">🔓</button>
+                            <button onClick={() => unlockUser(user.username)} className="px-2 py-1 bg-green-600/20 hover:bg-green-600/40 text-green-400 rounded text-xs" title="Unlock account"></button>
                           )}
-                          <button onClick={() => exportUserData(user.username)} className="px-2 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 rounded text-xs" title="Export">📥</button>
-                          <button onClick={() => deleteUser(user.username)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete">🗑️</button>
+                          <button onClick={() => exportUserData(user.username)} className="px-2 py-1 bg-purple-600/20 hover:bg-purple-600/40 text-purple-400 rounded text-xs" title="Export"></button>
+                          <button onClick={() => deleteUser(user.username)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete"></button>
                         </div>
                       </td>
                     </tr>
@@ -141,19 +142,19 @@ function main(R, a) {
                 onClick={() => { setAdminTab('users'); loadAllUsers(); }}
                 className={`px-4 py-2 rounded-lg font-medium transition-all ${adminTab === 'users' ? 'bg-red-600 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
               >
-                👥 Users
+                Users
               </button>
               <button
                 onClick={() => { setAdminTab('challenges'); loadAdminChallenges(); }}
                 className={`px-4 py-2 rounded-lg font-medium transition-all ${adminTab === 'challenges' ? 'bg-red-600 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
               >
-                📅 Daily Challenges
+                Daily Challenges
               </button>
               <button
                 onClick={() => { setAdminTab('referrals'); }}
                 className={`px-4 py-2 rounded-lg font-medium transition-all ${adminTab === 'referrals' ? 'bg-red-600 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
               >
-                💸 Referrals
+                Referrals
               </button>
             </div>
 
@@ -167,8 +168,8 @@ function main(R, a) {
                     <span className="font-bold text-[#F2F0EA]">{allUsers.length}</span> accounts saved in this browser
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={loadAllUsers} className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm">🔄 Refresh</button>
-                    <button onClick={exportAllUsers} className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm">📥 Export All</button>
+                    <button onClick={loadAllUsers} className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 rounded text-sm">Refresh</button>
+                    <button onClick={exportAllUsers} className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-sm">Export All</button>
                   </div>
                 </div>
 
@@ -190,12 +191,12 @@ function main(R, a) {
                         <tr key={user.username} className={`border-b border-gray-800 ${idx % 2 === 0 ? 'bg-gray-800/30' : ''}`}>
                           <td className="py-3 px-2">
                             <div className="flex items-center gap-2">
-                              <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-xs font-bold">
+                              <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center text-xs font-bold">
                                 {user.username.charAt(0).toUpperCase()}
                               </div>
                               <div>
                                 <span className="font-medium">{user.username}</span>
-                                {user.hasPassword && <span className="ml-1 text-green-400 text-xs">🔒</span>}
+                                {user.hasPassword && <span className="ml-1 text-green-400 text-xs"><Icon name="Lock" /></span>}
                                 {user.username === currentUser && <span className="ml-1 text-yellow-400 text-xs">(you)</span>}
                               </div>
                             </div>
@@ -204,11 +205,11 @@ function main(R, a) {
                           <td className="py-3 px-2">{user.challengesSolved}</td>
                           <td className="py-3 px-2">
                             {user.isPermanentLock ? (
-                              <span className="text-red-400 text-xs font-medium">🚫 LOCKED</span>
+                              <span className="text-red-400 text-xs font-medium">LOCKED</span>
                             ) : user.isLocked ? (
-                              <span className="text-yellow-400 text-xs">⏳ Temp Lock</span>
+                              <span className="text-yellow-400 text-xs"><Icon name="Hourglass" className="inline-block mr-1 align-[-0.125em]" />Temp Lock</span>
                             ) : user.lockoutCount > 0 ? (
-                              <span className="text-orange-400 text-xs">⚠️ {user.lockoutCount}/3</span>
+                              <span className="text-yellow-400 text-xs"><Icon name="TriangleAlert" /> {user.lockoutCount}/3</span>
                             ) : (
                               <span className="text-green-400 text-xs">✓ OK</span>
                             )}
@@ -217,10 +218,10 @@ function main(R, a) {
                           <td className="py-3 px-2">
                             <div className="flex gap-1">
                               {user.isLocked && (
-                                <button onClick={() => unlockUser(user.username)} className="px-2 py-1 bg-green-600/20 hover:bg-green-600/40 text-green-400 rounded text-xs" title="Unlock">🔓</button>
+                                <button onClick={() => unlockUser(user.username)} className="px-2 py-1 bg-green-600/20 hover:bg-green-600/40 text-green-400 rounded text-xs" title="Unlock"></button>
                               )}
-                              <button onClick={() => exportUserData(user.username)} className="px-2 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 rounded text-xs" title="Export">📥</button>
-                              <button onClick={() => deleteUser(user.username)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete" disabled={user.username === currentUser}>🗑️</button>
+                              <button onClick={() => exportUserData(user.username)} className="px-2 py-1 bg-purple-600/20 hover:bg-purple-600/40 text-purple-400 rounded text-xs" title="Export"></button>
+                              <button onClick={() => deleteUser(user.username)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete" disabled={user.username === currentUser}></button>
                             </div>
                           </td>
                         </tr>
@@ -239,10 +240,10 @@ function main(R, a) {
                     <span className="ml-2 text-yellow-400">({adminChallenges.filter(c => c.isCustom).length} custom)</span>
                   </div>
                   <div className="flex gap-2">
-                    <button onClick={openNewChallengeForm} className="px-3 py-1.5 bg-green-600 hover:bg-green-700 rounded text-sm font-medium">➕ Add New</button>
-                    <button onClick={exportChallenges} className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm">📥 Export</button>
+                    <button onClick={openNewChallengeForm} className="px-3 py-1.5 bg-green-600 hover:bg-green-700 rounded text-sm font-medium">Add New</button>
+                    <button onClick={exportChallenges} className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-sm">Export</button>
                     <label className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-sm cursor-pointer">
-                      📤 Import
+                      Import
                       <input type="file" accept=".json" onChange={importChallenges} className="hidden" />
                     </label>
                   </div>
@@ -251,7 +252,7 @@ function main(R, a) {
                 {/* Challenge Form Modal */}
                 {showChallengeForm && (
                   <div className="mb-4 p-4 bg-gray-800/80 border border-yellow-500/30 rounded-xl">
-                    <h4 className="font-bold text-yellow-400 mb-4">{editingChallenge ? '✏️ Edit Challenge' : '➕ New Challenge'}</h4>
+                    <h4 className="font-bold text-yellow-400 mb-4">{editingChallenge ? 'Edit Challenge' : 'New Challenge'}</h4>
 
                     {/* Basic Info */}
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
@@ -280,8 +281,8 @@ function main(R, a) {
                     </div>
 
                     {/* Warm-up Section */}
-                    <div className="mb-4 p-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
-                      <h5 className="font-medium text-blue-400 mb-2">🔥 Warm-up Question</h5>
+                    <div className="mb-4 p-3 bg-purple-500/10 border border-purple-500/30 rounded-lg">
+                      <h5 className="font-medium text-purple-400 mb-2"><Icon name="Flame" className="inline-block mr-1 align-[-0.125em]" />Warm-up Question</h5>
                       <div className="mb-2">
                         <label className="block text-xs text-gray-400 mb-1">Type</label>
                         <select value={challengeForm.warmup.type} onChange={e => setChallengeForm({...challengeForm, warmup: {...challengeForm.warmup, type: e.target.value}})} className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm">
@@ -318,7 +319,7 @@ function main(R, a) {
 
                     {/* Core Challenge Section */}
                     <div className="mb-4 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                      <h5 className="font-medium text-yellow-400 mb-2">💻 SQL Challenge</h5>
+                      <h5 className="font-medium text-yellow-400 mb-2">SQL Challenge</h5>
                       <div className="grid grid-cols-2 gap-3 mb-2">
                         <div>
                           <label className="block text-xs text-gray-400 mb-1">Title *</label>
@@ -345,7 +346,7 @@ function main(R, a) {
 
                     {/* Insight Check Section */}
                     <div className="mb-4 p-3 bg-purple-500/10 border border-purple-500/30 rounded-lg">
-                      <h5 className="font-medium text-purple-400 mb-2">🧠 Insight Check</h5>
+                      <h5 className="font-medium text-purple-400 mb-2">Insight Check</h5>
                       <div className="mb-2">
                         <label className="block text-xs text-gray-400 mb-1">Question</label>
                         <input value={challengeForm.insight.question} onChange={e => setChallengeForm({...challengeForm, insight: {...challengeForm.insight, question: e.target.value}})} placeholder="Test conceptual understanding" className="w-full px-2 py-1.5 bg-gray-700 border border-gray-600 rounded text-sm" />
@@ -366,7 +367,7 @@ function main(R, a) {
 
                     {/* Form Actions */}
                     <div className="flex gap-2">
-                      <button onClick={saveChallengeForm} className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded font-medium">💾 Save Challenge</button>
+                      <button onClick={saveChallengeForm} className="px-4 py-2 bg-green-600 hover:bg-green-700 rounded font-medium">Save Challenge</button>
                       <button onClick={() => { setShowChallengeForm(false); setEditingChallenge(null); resetChallengeForm(); setAdminError(''); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded">Cancel</button>
                     </div>
                   </div>
@@ -393,10 +394,10 @@ function main(R, a) {
                           <p className="text-xs text-gray-400 mt-1">{challenge.topic} • {challenge.core?.dataset}</p>
                         </div>
                         <div className="flex gap-1 ml-2">
-                          <button onClick={() => openEditChallengeForm(challenge)} className="px-2 py-1 bg-blue-600/20 hover:bg-blue-600/40 text-blue-400 rounded text-xs" title="Edit">✏️</button>
-                          <button onClick={() => duplicateChallenge(challenge)} className="px-2 py-1 bg-purple-600/20 hover:bg-purple-600/40 text-purple-400 rounded text-xs" title="Duplicate">📋</button>
+                          <button onClick={() => openEditChallengeForm(challenge)} className="px-2 py-1 bg-purple-600/20 hover:bg-purple-600/40 text-purple-400 rounded text-xs" title="Edit"></button>
+                          <button onClick={() => duplicateChallenge(challenge)} className="px-2 py-1 bg-purple-600/20 hover:bg-purple-600/40 text-purple-400 rounded text-xs" title="Duplicate"><Icon name="ClipboardList" /></button>
                           {challenge.isCustom && (
-                            <button onClick={() => deleteChallenge(challenge.id)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete">🗑️</button>
+                            <button onClick={() => deleteChallenge(challenge.id)} className="px-2 py-1 bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded text-xs" title="Delete"></button>
                           )}
                         </div>
                       </div>
@@ -406,7 +407,7 @@ function main(R, a) {
                         <summary className="text-xs text-gray-500 cursor-pointer hover:text-gray-400">View details</summary>
                         <div className="mt-2 p-2 bg-gray-900/50 rounded text-xs space-y-2">
                           <div>
-                            <span className="text-blue-400">Warm-up:</span>
+                            <span className="text-purple-400">Warm-up:</span>
                             <span className="text-gray-300 ml-1">{challenge.warmup?.question}</span>
                           </div>
                           <div>
@@ -435,8 +436,8 @@ function main(R, a) {
 
                 {/* Info */}
                 <div className="mt-4 p-3 bg-gray-800/50 rounded-lg text-xs text-gray-500">
-                  <p><strong>💡 Tip:</strong> Custom challenges are stored in your browser. Export them to save a backup!</p>
-                  <p className="mt-1"><strong>📅 Schedule:</strong> Challenges cycle through in order. Add more to extend the rotation.</p>
+                  <p><strong><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Tip:</strong> Custom challenges are stored in your browser. Export them to save a backup!</p>
+                  <p className="mt-1"><strong>Schedule:</strong> Challenges cycle through in order. Add more to extend the rotation.</p>
                 </div>
               </>
             ) : (
@@ -488,7 +489,7 @@ function main(R, a) {
                           disabled={referralsLoading}
                           className="px-3 py-1.5 bg-gray-700 hover:bg-gray-600 disabled:opacity-50 rounded text-sm"
                         >
-                          {referralsLoading ? '…' : '🔄 Refresh'}
+                          {referralsLoading ? '…' : 'Refresh'}
                         </button>
                         <button
                           onClick={() => {
@@ -500,9 +501,9 @@ function main(R, a) {
                             document.body.appendChild(a); a.click(); document.body.removeChild(a);
                             URL.revokeObjectURL(url);
                           }}
-                          className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded text-sm"
+                          className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded text-sm"
                         >
-                          📥 Export JSON
+                          Export JSON
                         </button>
                       </div>
                     </div>
@@ -511,7 +512,7 @@ function main(R, a) {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                       {[
                         { label: 'Clicks',      value: referralsTotals.clicks.toLocaleString(),       color: 'text-gray-200' },
-                        { label: 'Signups',     value: referralsTotals.signups.toLocaleString(),      color: 'text-blue-400' },
+                        { label: 'Signups', value: referralsTotals.signups.toLocaleString(), color: 'text-purple-400' },
                         { label: 'Conversions', value: referralsTotals.conversions.toLocaleString(),  color: 'text-green-400' },
                         { label: 'Revenue',     value: '$' + ((referralsTotals.mrr_cents || 0) / 100).toFixed(2), color: 'text-yellow-400' },
                       ].map(t => (
@@ -555,11 +556,11 @@ function main(R, a) {
                                 <td className="py-3 px-2 font-mono text-xs">{row.ref_code}</td>
                                 <td className="py-3 px-2">
                                   {row.display_name || <span className="text-gray-600 italic">unregistered</span>}
-                                  {row.active === false && <span className="ml-1 text-red-400 text-xs">⏸</span>}
+                                  {row.active === false && <span className="ml-1 text-red-400 text-xs"><Icon name="Pause" /></span>}
                                 </td>
                                 <td className="py-3 px-2 text-gray-400 text-xs">{row.channel || '—'}</td>
                                 <td className="py-3 px-2 text-right">{clicks.toLocaleString()}</td>
-                                <td className="py-3 px-2 text-right text-blue-400">{signups.toLocaleString()}</td>
+                                <td className="py-3 px-2 text-right text-purple-400">{signups.toLocaleString()}</td>
                                 <td className="py-3 px-2 text-right text-green-400 font-medium">{conversions.toLocaleString()}</td>
                                 <td className="py-3 px-2 text-right text-gray-400">{clickToConv}</td>
                                 <td className="py-3 px-2 text-right text-yellow-400 font-medium">${(mrr / 100).toFixed(2)}</td>
@@ -578,8 +579,8 @@ function main(R, a) {
                     </div>
 
                     <div className="mt-4 p-3 bg-gray-800/50 rounded-lg text-xs text-gray-500">
-                      <p><strong>💡 Setup:</strong> Add a partner via SQL — <code>insert into referral_partners (ref_code, display_name, channel, commission_pct) values (...);</code></p>
-                      <p className="mt-1"><strong>🔗 Share link:</strong> <code>sqlquest.app/?ref=&lt;ref_code&gt;</code> — anonymous click + signup + conversion all auto-attributed.</p>
+                      <p><strong><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Setup:</strong> Add a partner via SQL — <code>insert into referral_partners (ref_code, display_name, channel, commission_pct) values (...);</code></p>
+                      <p className="mt-1"><strong>Share link:</strong> <code>sqlquest.app/?ref=&lt;ref_code&gt;</code> — anonymous click + signup + conversion all auto-attributed.</p>
                     </div>
                   </>
                 )}

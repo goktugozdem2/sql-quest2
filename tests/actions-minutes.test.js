@@ -28,6 +28,7 @@ describe('ci.yml: one job, every check, superseded runs cancel', () => {
   const steps = wf.jobs?.verify?.steps ?? [];
   const step = (name) => steps.find(s => s.name === name);
   const GATE = "steps.scope.outputs.docs_only != 'true'";
+  const DRIFT_STEPS = ['Build output is committed (PR gate)', 'Build output is committed', 'Report build drift'];
 
   it('runs on every PR to main and every push to main, with no path filter', () => {
     expect(on.push).toEqual({ branches: ['main'] });
@@ -42,11 +43,12 @@ describe('ci.yml: one job, every check, superseded runs cancel', () => {
     expect(wf.concurrency).toEqual({ group: 'ci-${{ github.ref }}', 'cancel-in-progress': true });
   });
 
-  it('keeps every check: lint, tests, build, validation, bundle budget, the Python A/B reader', () => {
+  it('keeps every check: lint, tests, build, committed build output, validation, bundle budget, the Python A/B reader', () => {
     for (const [name, run] of [
       ['Lint', 'npm run lint'],
       ['Test', 'npm test -- --run'],
       ['Build', 'npm run build'],
+      ['Build output is committed', 'bash scripts/ci/build-output-clean.sh'],
       ['Validate build artifacts', 'npm run build:validate'],
       ['Bundle size budget', 'npm run size'],
       ['Install gbstats', 'python -m pip install -r scripts/ab/requirements.txt'],
@@ -61,9 +63,33 @@ describe('ci.yml: one job, every check, superseded runs cancel', () => {
   });
 
   it('a docs-only PR skips exactly lint, the build, its checks and Python — on one gate, nothing else', () => {
-    const gated = steps.filter(s => s.if).map(s => s.name);
+    const gated = steps.filter(s => s.if && !DRIFT_STEPS.includes(s.name)).map(s => s.name);
     expect(gated).toEqual(['Lint', 'Build', 'Validate build artifacts', 'Bundle size budget', 'Setup Python', 'Install gbstats', 'Test the A/B reader']);
-    for (const s of steps.filter(x => x.if)) expect(s.if, s.name).toBe(GATE);
+    for (const s of steps.filter(x => x.if && !DRIFT_STEPS.includes(x.name))) expect(s.if, s.name).toBe(GATE);
+  });
+
+  // Orchestrator 2026-12-17: the 12-16 reverse rule fired (drift #749 and #754
+  // the same day), so the check is a failing PR gate. A direct push to main
+  // skips that gate, so the post-merge check and its issue stay.
+  it('the build-output check fails a PR that skipped the rebuild (not a docs-only PR)', () => {
+    const gate = step('Build output is committed (PR gate)');
+    expect(gate.if).toBe(`github.event_name == 'pull_request' && ${GATE}`);
+    expect(gate['continue-on-error']).toBeUndefined();
+    expect(gate.run).toBe('bash scripts/ci/build-output-clean.sh');
+    const names = steps.map(s => s.name);
+    expect(names.indexOf('Build output is committed (PR gate)')).toBe(names.indexOf('Build') + 1);
+  });
+
+  it('on push to main the check never fails the job and reports drift as an issue', () => {
+    const check = step('Build output is committed');
+    expect(check.if).toBe("github.event_name == 'push'");
+    expect(check['continue-on-error']).toBe(true);
+    const report = step('Report build drift');
+    expect(report.if).toBe(`steps.${check.id}.outcome == 'failure'`);
+    expect(report.run).toContain('scripts/ci/notify-build-drift.sh');
+    expect(report.env.GH_TOKEN).toBe('${{ secrets.GITHUB_TOKEN }}');
+    expect(wf.jobs.verify.permissions).toEqual({ contents: 'read', issues: 'write' });
+    expect(fs.readFileSync(path.join(ROOT, 'scripts/ci/notify-build-drift.sh'), 'utf8')).toContain('--label build-drift');
   });
 
   it('only a pull_request can be docs-only; a push to main always runs everything', () => {
@@ -133,13 +159,15 @@ describe('smoke.yml: superseded pushes cancel; the rollback guard only got wider
 // take that path out of scripts/ci/docs-only.sh in the same commit.
 const DOCS_NAMED_NOT_READ = {
   // READS: a citation map exported for the tests; the build never opens it.
-  'scripts/build-alternatives-pages.mjs': ['docs/reads/alternatives-facts-2026-09-13.md', 'docs/reads/monetization-competitors-2026-11-22.md'],
+  'scripts/build-alternatives-pages.mjs': ['docs/reads/alternatives-facts-2026-09-13.md', 'docs/reads/monetization-competitors-2026-11-22.md', 'docs/reads/competitors-2026-12-07.md', 'docs/reads/practice-sites-facts-2026-12-12.md'],
+  // The roadmap's one company fact names its dossier for tests/data-analyst-roadmap.test.js; the build never opens it.
+  'src/data/data-analyst-roadmap.js': ['docs/reads/companies/capital-one.md'],
 };
 
 function buildChainFiles() {
   const pkg = JSON.parse(read('package.json')).scripts;
   const seen = new Set();
-  const files = new Set(['vite.config.js', 'vite.pg-mode.config.js', 'vite.follow-ups.config.js', 'vite.trial-start.config.js', 'vite.concept-set.config.js', 'tailwind.config.js']);
+  const files = new Set(['vite.config.js', 'vite.pg-mode.config.js', 'vite.follow-ups.config.js', 'vite.trial-start.config.js', 'vite.concept-set.config.js', 'vite.phone-loop.config.js', 'tailwind.config.js']);
   const expand = (name) => {
     if (seen.has(name) || !pkg[name]) return;
     seen.add(name);

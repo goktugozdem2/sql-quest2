@@ -49,6 +49,8 @@ import { paymentFailedEmail, stripeInvoiceUrl, startsAtTrialEnd, failedChargeSta
 import { expiredSessionMeta } from "../_shared/checkout-recovery.ts";
 import { attributeEvent, subscriptionUsername, cleanUsername, unappliedPaymentRow } from "./attribution.ts";
 import { paymentFailureFields, setupFailureFields, EMPTY_FAILURE_FIELDS } from "./decline.ts";
+import { trialEmail, subscriptionCharge, type TrialEmailTemplate } from "./trial-email.ts";
+import { firstPaymentEmail, firstPaymentGate, toHeader, FIRST_PAYMENT_TEMPLATE, FIRST_PAYMENT_DEDUPE_EVENTS } from "./first-payment-email.ts";
 
 const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY") || "", {
   apiVersion: "2023-10-16",
@@ -73,6 +75,287 @@ async function logProEvent(event: string, username: string | null, reason: strin
   } catch (err) {
     console.warn("[stripe-webhook] pro_events insert failed:", err);
   }
+}
+
+// After the reply (2026-12-10): this endpoint already answers in up to ~7 s
+// on a slow event, and a reply Stripe gives up waiting for is redelivered —
+// on the pending-checkout path that writes its rows twice. Email is never
+// worth that, so the trial emails run after the response through the edge
+// runtime's waitUntil; where it does not exist (a test harness, a local
+// run) they are awaited as before. A failure inside is logged by the task
+// itself and can never touch the reply.
+function afterReply(task: () => Promise<unknown>): Promise<void> {
+  const run = () => task().catch((err) => console.error("[stripe-webhook] after-reply task failed:", err));
+  const rt = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+  if (rt && typeof rt.waitUntil === "function") {
+    rt.waitUntil(run());
+    return Promise.resolve();
+  }
+  return run().then(() => undefined);
+}
+
+// The trial emails (./trial-email.ts, 2026-12-10): confirmation at the start,
+// a reminder three days before the charge, a "you won't be charged" note on
+// cancel. One send per subscription per template, keyed in email_events
+// (meta->>subscription_id), so a redelivered event never mails twice.
+// Best-effort: a failed send is logged (send_failed / not_sent) and never
+// changes the webhook's answer — access and money rows come first.
+async function sendTrialEmail(opts: {
+  template: TrialEmailTemplate;
+  subscription: Stripe.Subscription | null;
+  subscriptionId: string | null;
+  username: string | null;
+  toEmail: string | null;
+  name: string | null;
+  planType: string | null;
+  trialEndIso: string | null;
+}) {
+  const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+  const subId = opts.subscriptionId || opts.subscription?.id || null;
+  const to = (opts.toEmail || "").trim().toLowerCase() || null;
+  try {
+    if (subId) {
+      const { data: prior } = await supabase
+        .from("email_events")
+        .select("id")
+        .eq("template", opts.template)
+        .filter("meta->>subscription_id", "eq", subId)
+        .in("event", ["sent", "not_sent"])
+        .limit(1);
+      if (prior && prior.length > 0) {
+        console.log(`[trial-email] ${opts.template} already handled for ${subId}`);
+        return;
+      }
+    }
+    const charge = subscriptionCharge(opts.subscription);
+    // The subscription's own interval first; a stored plan type can be stale.
+    const planType = charge.interval === "year" ? "annual" : charge.interval === "month" ? "monthly"
+      : (opts.planType && opts.planType !== "unknown" ? opts.planType : null);
+    // The cancel note states no amount, and a cancelled subscription has no
+    // upcoming invoice to price: never read it there (a failed read would
+    // mark the note not_sent and the dedupe would block it for good).
+    const firstAmountCents = opts.template === "trial_cancelled" ? null : await firstChargeCents(opts.subscription);
+    const daysLeft = opts.trialEndIso
+      ? Math.max(0, Math.floor((Date.parse(opts.trialEndIso) - Date.now()) / 86400000)) : null;
+    const mail = trialEmail({
+      template: opts.template,
+      name: opts.name,
+      username: opts.username,
+      planType,
+      amountCents: charge.amountCents,
+      firstAmountCents,
+      discountDuration: discountDurationOf(opts.subscription),
+      daysLeft,
+      currency: charge.currency,
+      trialEndIso: opts.trialEndIso,
+      portalUrl: Deno.env.get("STRIPE_CUSTOMER_PORTAL_URL") || null,
+    });
+    const why = !to ? "no_address" : !RESEND_API_KEY ? "no_key"
+      : !mail ? (firstAmountCents === 0 ? "discounted" : "missing_facts") : null;
+    if (why || !mail || !to || !RESEND_API_KEY) {
+      await supabase.from("email_events").insert({
+        username: opts.username || "unknown", email: to, template: opts.template, event: "not_sent",
+        resend_id: null, meta: { subscription_id: subId, why },
+      });
+      console.warn(`[trial-email] ${opts.template} not sent for ${subId}: ${why}`);
+      return;
+    }
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${RESEND_API_KEY}` },
+      body: JSON.stringify({
+        from: "Göktuğ at SQL Quest <noreply@sqlquest.app>",
+        to,
+        reply_to: "goktug@datrick.com",
+        subject: mail.subject,
+        html: mail.html,
+        text: mail.text,
+      }),
+      // A slow mail provider must not push the reply past Stripe's timeout:
+      // a redelivered pending checkout would write its rows twice.
+      signal: AbortSignal.timeout(5000),
+    });
+    let rid: string | null = null;
+    try { rid = (await res.clone().json())?.id ?? null; } catch (_) { /* non-JSON body */ }
+    await supabase.from("email_events").insert({
+      username: opts.username || "unknown", email: to, template: opts.template,
+      event: res.ok ? "sent" : "send_failed", resend_id: rid,
+      meta: { subscription_id: subId, trial_end: opts.trialEndIso, plan_type: planType },
+    });
+    console.log(`[trial-email] ${opts.template} ${res.ok ? "sent" : "FAILED"} for ${subId}`);
+  } catch (err) {
+    console.error(`[trial-email] ${opts.template} error:`, err);
+  }
+}
+
+// The thank-you on a first payment (./first-payment-email.ts, 2026-12-11),
+// with the Trustpilot invitation in BCC when TRUSTPILOT_AFS_BCC is set.
+// Who gets it is decided by firstPaymentGate (pure, tested by running it):
+// once per person ever (email_events by username AND address), never a
+// returning payer (earlier money in pro_events), never on a failed read.
+// A `sending` row is written before the mail call, so a send that times out
+// after Resend accepted it still blocks a second one. Best-effort, after
+// the reply, like the trial emails.
+async function sendFirstPaymentEmail(opts: {
+  username: string | null;
+  toEmail: string | null;
+  name: string | null;
+  planType: string | null;
+  recurring?: boolean;
+  optOut: boolean;
+  source: "checkout" | "pending_checkout" | "after_trial" | "unapplied";
+  subscriptionId: string | null;
+  invoiceId?: string | null;
+  sessionId?: string | null;
+}) {
+  const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+  const to = (opts.toEmail || "").trim().toLowerCase() || null;
+  try {
+    const decision = await firstPaymentGate({
+      username: opts.username,
+      toEmail: to,
+      optOut: opts.optOut,
+      bccSecret: Deno.env.get("TRUSTPILOT_AFS_BCC"),
+      hasKey: !!RESEND_API_KEY,
+      currentIds: [opts.sessionId, opts.invoiceId],
+      readPrior: (col, value) => supabase
+        .from("email_events")
+        .select("id")
+        .eq("template", FIRST_PAYMENT_TEMPLATE)
+        .eq(col, value)
+        .in("event", FIRST_PAYMENT_DEDUPE_EVENTS)
+        .limit(1),
+      readMoneyRows: (username) => moneyRowsFor(username),
+    });
+    const meta = {
+      source: opts.source,
+      subscription_id: opts.subscriptionId,
+      invoice_id: opts.invoiceId ?? null,
+      stripe_session_id: opts.sessionId ?? null,
+      // Whether the review invitation rode on it — never the address.
+      trustpilot_invite: !!decision.bcc,
+    };
+    if (!decision.send || !to || !RESEND_API_KEY) {
+      if (decision.log) {
+        await supabase.from("email_events").insert({
+          username: opts.username || "unknown", email: to, template: FIRST_PAYMENT_TEMPLATE, event: "not_sent",
+          resend_id: null, meta: { ...meta, why: decision.why },
+        });
+      }
+      console.log(`[first-payment] not sent for ${opts.username}: ${decision.why}`);
+      return;
+    }
+    // The claim, before the call: from here on this person is handled.
+    const { error: claimError } = await supabase.from("email_events").insert({
+      username: opts.username || "unknown", email: to, template: FIRST_PAYMENT_TEMPLATE, event: "sending",
+      resend_id: null, meta,
+    });
+    if (claimError) {
+      console.warn(`[first-payment] claim row failed for ${opts.username}: ${claimError.message} — not sent`);
+      return;
+    }
+    const mail = firstPaymentEmail({
+      name: opts.name,
+      username: opts.username,
+      planType: opts.planType,
+      recurring: opts.recurring,
+      portalUrl: Deno.env.get("STRIPE_CUSTOMER_PORTAL_URL") || null,
+      reviewInvite: !!decision.bcc,
+    });
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${RESEND_API_KEY}` },
+      body: JSON.stringify({
+        from: "Göktuğ at SQL Quest <noreply@sqlquest.app>",
+        to: toHeader(opts.name, to),
+        ...(decision.bcc ? { bcc: [decision.bcc] } : {}),
+        reply_to: "goktug@datrick.com",
+        subject: mail.subject,
+        html: mail.html,
+        text: mail.text,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+    let rid: string | null = null;
+    try { rid = (await res.clone().json())?.id ?? null; } catch (_) { /* non-JSON body */ }
+    await supabase.from("email_events").insert({
+      username: opts.username || "unknown", email: to, template: FIRST_PAYMENT_TEMPLATE,
+      event: res.ok ? "sent" : "send_failed", resend_id: rid, meta,
+    });
+    console.log(`[first-payment] ${res.ok ? "sent" : "FAILED"} for ${opts.username} (trustpilot_invite: ${!!decision.bcc})`);
+  } catch (err) {
+    console.error("[first-payment] error:", err);
+  }
+}
+
+// Whether a person has turned email off, for a path that holds no row of
+// theirs (pending checkout, unapplied payment). Every row matching the
+// username, the email column or data->>email (two rows can share an address
+// — that is exactly what sends a checkout down the pending path): ANY of
+// them opted out means no review request. A failed read counts as opted
+// out: the thank-you still goes, the review request does not.
+async function optOutFor(username: string | null, email: string | null): Promise<boolean> {
+  const addr = (email || "").trim().toLowerCase() || null;
+  try {
+    const lookups: Array<[string, string]> = [];
+    if (username) lookups.push(["username", username]);
+    if (addr) lookups.push(["email", addr], ["data->>email", addr]);
+    for (const [col, val] of lookups) {
+      const { data, error } = await supabase.from("users").select("data").eq(col, val).limit(20);
+      if (error) return true;
+      if ((data || []).some((r) => (r as { data?: { emailOptOut?: unknown } }).data?.emailOptOut === true)) return true;
+    }
+    return false;
+  } catch (_) {
+    return true;
+  }
+}
+
+// The Stripe customer's own email and name (where the card was entered).
+// Read once per event by the caller; a failed read falls back to the
+// account's address.
+async function readCustomer(customerId: string | null): Promise<{ email: string | null; name: string | null }> {
+  if (!customerId) return { email: null, name: null };
+  try {
+    const c = await stripe.customers.retrieve(customerId);
+    if (c && !(c as { deleted?: boolean }).deleted) {
+      return { email: (c as Stripe.Customer).email || null, name: (c as Stripe.Customer).name || null };
+    }
+  } catch (_) { /* fall back below */ }
+  return { email: null, name: null };
+}
+function rowEmail(row: { email?: unknown; data?: Record<string, unknown> } | null): string | null {
+  return (row?.email as string) || (row?.data?.email as string) || null;
+}
+
+// The first charge when a discount changes it (review of #664): a promo
+// code can make the first charge $49.50 or $0, and an email that says $99
+// would be the surprise this exists to prevent. No discount: null (the plan
+// price is the first charge). A discount Stripe cannot price for us: 0, and
+// the email is not sent (trialEmail answers null on a $0 first charge).
+async function firstChargeCents(sub: Stripe.Subscription | null): Promise<number | null> {
+  if (!sub) return null;
+  const discounts = (sub as { discounts?: unknown[] }).discounts;
+  const hasDiscount = !!(sub as { discount?: unknown }).discount || (Array.isArray(discounts) && discounts.length > 0);
+  if (!hasDiscount) return null;
+  try {
+    // 4 s at most: on the pending-checkout path a hang past Stripe's webhook
+    // timeout would make Stripe redeliver and write that path's rows twice.
+    const upcoming = await Promise.race([
+      stripe.invoices.retrieveUpcoming({ subscription: sub.id }),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error("upcoming timeout")), 4000)),
+    ]);
+    return typeof upcoming.amount_due === "number" ? upcoming.amount_due : 0;
+  } catch (_) {
+    return 0;
+  }
+}
+
+// The coupon's duration (once | repeating | forever) when Stripe's object
+// carries it; null otherwise, and the email then uses the cautious wording.
+function discountDurationOf(sub: Stripe.Subscription | null): string | null {
+  const d = (sub as { discount?: { coupon?: { duration?: string } } } | null)?.discount?.coupon?.duration;
+  return typeof d === "string" ? d : null;
 }
 
 // A person's money rows from this webhook (and the pro_unapplied_resolved
@@ -358,11 +641,24 @@ serve(async (req) => {
       // If the read fails we answer non-2xx and Stripe redelivers: guessing
       // here would either sell a trial as a purchase or a purchase as a trial.
       let trialEnd: number | null = null;
+      let trialSub: Stripe.Subscription | null = null;
       const subscriptionId: string | null = (session.subscription as string) || null;
       if (session.mode === "subscription" && subscriptionId && (session.amount_total ?? 0) === 0) {
         const sub = await stripe.subscriptions.retrieve(subscriptionId);
-        if (sub.status === "trialing" && sub.trial_end) trialEnd = sub.trial_end;
+        if (sub.status === "trialing" && sub.trial_end) { trialEnd = sub.trial_end; trialSub = sub; }
       }
+      // The confirmation goes to the address the card was entered under
+      // (Stripe's own receipts go there too), the account's address second.
+      const trialStartedMail = (rowUsername: string | null, rowEmail: string | null) => sendTrialEmail({
+        template: "trial_started",
+        subscription: trialSub,
+        subscriptionId,
+        username: rowUsername,
+        toEmail: email || rowEmail,
+        name: session.customer_details?.name || null,
+        planType: planInfo?.type || null,
+        trialEndIso: trialEnd ? new Date(trialEnd * 1000).toISOString() : null,
+      });
       const isTrial = trialEnd !== null;
 
       // Calculate expiry date. A trial runs to its own end; the first charge
@@ -427,6 +723,7 @@ serve(async (req) => {
             stripe_subscription_id: subscriptionId,
             pending: true,
           });
+          await afterReply(() => trialStartedMail(username || null, null));
           return new Response("User not found, trial stored for later", { status: 200 });
         }
         await logProEvent("pro_purchase_pending", username || null, "stripe_webhook", {
@@ -436,6 +733,25 @@ serve(async (req) => {
           recovered_from: recoveredFrom,
           has_email: !!email,
         });
+        // The money is in even though no row holds it yet (the app claims
+        // it later). The person is thanked now, at the checkout's address;
+        // the claim never sends a second one (deduped by address). Accepted
+        // gap: with no username there are no money rows to read, so a
+        // returning payer on a Payment Link under a new address would be
+        // thanked "for joining" (review of #675; rare, and harmless).
+        if ((session.amount_total ?? 0) > 0) {
+          await afterReply(async () => sendFirstPaymentEmail({
+            username: username || null,
+            toEmail: email || null,
+            name: session.customer_details?.name || null,
+            planType: planInfo.type,
+            recurring: !ONE_TIME_PLANS.has(planInfo.type),
+            optOut: await optOutFor(username || null, email || null),
+            source: "pending_checkout",
+            subscriptionId,
+            sessionId: session.id,
+          }));
+        }
         return new Response("User not found, payment stored for later", { status: 200 });
       }
 
@@ -489,6 +805,8 @@ serve(async (req) => {
           recovered_from: recoveredFrom,
           stripe_subscription_id: subscriptionId,
         });
+        const startRowEmail = (userRecord.email as string) || (userData.email as string) || null;
+        await afterReply(() => trialStartedMail(userRecord.username, startRowEmail));
         return new Response("Trial started", { status: 200 });
       }
 
@@ -506,6 +824,23 @@ serve(async (req) => {
       await recordReferralConversion(userRecord, userData, email || null, planInfo.type, session.amount_total || null, {
         stripe_session_id: session.id,
       });
+
+      // A paid checkout is the first payment (a trial's is the after_trial
+      // charge below). Money only: a 100%-coupon checkout is not a payment.
+      if ((session.amount_total ?? 0) > 0) {
+        const paidRowEmail = rowEmail(userRecord);
+        await afterReply(() => sendFirstPaymentEmail({
+          username: userRecord.username,
+          toEmail: email || paidRowEmail,
+          name: session.customer_details?.name || null,
+          planType: planInfo.type,
+          recurring: !ONE_TIME_PLANS.has(planInfo.type),
+          optOut: userData.emailOptOut === true,
+          source: "checkout",
+          subscriptionId,
+          sessionId: session.id,
+        }));
+      }
 
       return new Response("Pro activated", { status: 200 });
     }
@@ -655,6 +990,19 @@ serve(async (req) => {
             } else {
               console.log(`[stripe-webhook] ${userRecord.username} already has a pro_conversion — no second referral award for ${invoice.id}`);
             }
+            // The trial's purchase, applied late (W2's path): the first
+            // payment. Deduped, so the unapplied branch's send never repeats.
+            const resolvedRowEmail = rowEmail(userRecord);
+            await afterReply(() => sendFirstPaymentEmail({
+              username: userRecord.username,
+              toEmail: invoice.customer_email || resolvedRowEmail,
+              name: invoice.customer_name || null,
+              planType: extendPlan || null,
+              optOut: userData.emailOptOut === true,
+              source: "after_trial",
+              subscriptionId,
+              invoiceId: invoice.id,
+            }));
           }
         } else if (afterTrial) {
           // The trial's money. This is the ONE purchase row for a trial
@@ -672,6 +1020,18 @@ serve(async (req) => {
           });
           await recordReferralConversion(userRecord, userData, invoice.customer_email || null,
             userData.proType || "unknown", amountPaid, { invoice_id: invoice.id, after_trial: true });
+          // The trial's first real charge is the first payment.
+          const convertedRowEmail = rowEmail(userRecord);
+          await afterReply(() => sendFirstPaymentEmail({
+            username: userRecord.username,
+            toEmail: invoice.customer_email || convertedRowEmail,
+            name: invoice.customer_name || null,
+            planType: userData.proType || null,
+            optOut: userData.emailOptOut === true,
+            source: "after_trial",
+            subscriptionId,
+            invoiceId: invoice.id,
+          }));
         } else {
           console.log(`✅ Extended subscription for ${userRecord.username} until ${newExpiry.toISOString()}`);
           await logProEvent("pro_renewal_completed", userRecord.username, "stripe_webhook", {
@@ -726,6 +1086,20 @@ serve(async (req) => {
           matchedBy: subscriber.matchedBy,
         });
         await logProEvent(unapplied.event, subscriber.username, "stripe_webhook", unapplied.metadata);
+        // A trial's purchase with no row to apply it to is still the
+        // person's first payment.
+        if (afterTrial) {
+          await afterReply(async () => sendFirstPaymentEmail({
+            username: subscriber.username || null,
+            toEmail: invoice.customer_email || null,
+            name: invoice.customer_name || null,
+            planType,
+            optOut: await optOutFor(subscriber.username || null, invoice.customer_email || null),
+            source: "unapplied",
+            subscriptionId,
+            invoiceId: invoice.id,
+          }));
+        }
         console.warn(`[stripe-webhook] paid invoice ${invoice.id} on a customer no row holds (${subscriber.matchedBy || "unattributed"}) — recorded as ${unapplied.event}, nothing extended`);
         return new Response("Payment recorded; no account holds this customer, nothing extended", { status: 200 });
       }
@@ -1026,6 +1400,40 @@ serve(async (req) => {
       return new Response("Checkout expiry recorded", { status: 200 });
     }
 
+    // Three days before a trial ends (Stripe's own timing). The reminder is
+    // for someone about to be charged: read the subscription fresh (a retried
+    // delivery carries the snapshot from when the event was made, possibly
+    // before a cancel), and send nothing to a trial set to cancel, one with a
+    // cancel date, one no longer trialing, or one whose trial already ended.
+    // The endpoint must subscribe to this event in the Stripe dashboard
+    // (founder) or it never arrives.
+    if (event.type === "customer.subscription.trial_will_end") {
+      const snapshot = event.data.object as Stripe.Subscription;
+      const subscription = await stripe.subscriptions.retrieve(snapshot.id);
+      if (subscription.status !== "trialing" || subscription.cancel_at_period_end || subscription.cancel_at
+        || !subscription.trial_end || subscription.trial_end * 1000 < Date.now()) {
+        console.log(`[trial-email] trial_will_end skipped for ${subscription.id} (${subscription.status}${subscription.cancel_at_period_end || subscription.cancel_at ? ", cancelling" : ""})`);
+        return new Response("Trial reminder not needed", { status: 200 });
+      }
+      const customerId = subscription.customer as string;
+      const subscriber = await resolveSubscriber(customerId, subscription, subscription.id);
+      const reminderEndIso = new Date(subscription.trial_end * 1000).toISOString();
+      await afterReply(async () => {
+        const cust = await readCustomer(customerId);
+        await sendTrialEmail({
+          template: "trial_ending",
+          subscription,
+          subscriptionId: subscription.id,
+          username: subscriber.username,
+          toEmail: cust.email || rowEmail(subscriber.row),
+          name: cust.name,
+          planType: subscriber.row?.data?.proType || null,
+          trialEndIso: reminderEndIso,
+        });
+      });
+      return new Response("Trial reminder handled", { status: 200 });
+    }
+
     // Handle a scheduled cancellation, or its undo. The Customer Portal sets
     // cancel_at_period_end=true the moment a person cancels; the subscription
     // stays active until the period ends, and the only event we used to hear
@@ -1170,6 +1578,21 @@ serve(async (req) => {
           },
         );
         console.log(`${subscription.cancel_at_period_end ? "⚠️ Trial cancellation scheduled" : "↩️ Trial cancellation undone"} for ${userRecord?.username || customerId}`);
+        if (flipped && subscription.cancel_at_period_end) {
+          await afterReply(async () => {
+            const cust = await readCustomer(customerId);
+            await sendTrialEmail({
+              template: "trial_cancelled",
+              subscription,
+              subscriptionId: subscription.id,
+              username: subscriber.username,
+              toEmail: cust.email || rowEmail(userRecord),
+              name: cust.name,
+              planType: userData?.proType || null,
+              trialEndIso: subscription.trial_end ? new Date(subscription.trial_end * 1000).toISOString() : null,
+            });
+          });
+        }
         return new Response("Trial update recorded", { status: 200 });
       }
 
@@ -1266,6 +1689,28 @@ serve(async (req) => {
             matched_by: subscriber.matchedBy,
           });
           console.log(`⚠️ Trial ended unpaid for ${userRecord.username} (${cancelReason || subscription.status})`);
+          // Cancelled outright during the trial (the dashboard's "cancel
+          // immediately", the founder honouring "reply and I'll cancel it"):
+          // the same "you won't be charged" note a scheduled cancel gets.
+          // Not for a trial that simply reached its end, nor for non-payment;
+          // the dedupe skips it after a scheduled cancel already sent one.
+          if (!endedForNonPayment && endedAt && subscription.trial_end && endedAt < subscription.trial_end - 3600) {
+            const endedRow = userRecord;
+            const endedPlan = userData.proType || null;
+            await afterReply(async () => {
+              const cust = await readCustomer(customerId);
+              await sendTrialEmail({
+                template: "trial_cancelled",
+                subscription,
+                subscriptionId: subscription.id,
+                username: endedRow.username,
+                toEmail: cust.email || rowEmail(endedRow),
+                name: cust.name,
+                planType: endedPlan,
+                trialEndIso: trialEndIso,
+              });
+            });
+          }
           return new Response("Trial cancelled", { status: 200 });
         }
 

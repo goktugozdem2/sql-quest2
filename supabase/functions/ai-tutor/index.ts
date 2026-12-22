@@ -23,6 +23,10 @@ const DAILY_LIMITS: Record<string, number> = {
   guest: 5,
   free: 20,
   monthly: 50,
+  // A quarterly holder (the `quarterlyPlan` card, off since 2026-09-19;
+  // existing holders keep proType 'quarterly') is Pro at the monthly cap.
+  // Without this row it fell to the guest cap of 5 (review of #690, 2026-12-12).
+  quarterly: 50,
   annual: 75,
   lifetime: 100,
   // A pilot seat (2026-12-01, supabase/functions/redeem-pilot-code) is Pro

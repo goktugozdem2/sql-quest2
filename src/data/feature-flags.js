@@ -14,7 +14,7 @@ window.FEATURE_FLAGS = {
   // PRACTICE SUBTABS
   practiceSubtabs: {
     challenges: true,      // 🏆 Challenges
-    speedRun: true,        // ⚡ Speed Mode - ENABLED
+    // speedRun: removed 2026-12-22 (2 people in 90 days). Ledger: "Speed Mode is gone".
     // skillForge: retired — folded into the Coach as the Quick Drill card
     exercises: true,       // 📝 Drills
     explain: false,        // 📖 Read SQL - DISABLED
@@ -700,6 +700,16 @@ window.FEATURE_FLAGS = {
     // coach_debug_door; ledger "the Coach's Debug door".
     coachDebugDoor: true,
 
+    // The 1:1 session door (founder, 2026-12-13, dark): one neutral card at
+    // three moments (stuck on a challenge after the stuck ask, a mock not
+    // passed, the Coach at 5+ solves) saying a live session with the founder
+    // exists. No price, no checkout, no gate; a click opens the booking page
+    // when one is set, else the feedback box on the hidden `tutoring` topic.
+    // src/utils/tutoring-door.js; events tutoring_door_shown / _clicked /
+    // _dismissed; metric `tutoring_door`; ledger "the 1:1 session door".
+    // Flag-queue row 33: founder's go (it offers his hours).
+    tutoringDoor: false,
+
     // Run is not Submit (2026-11-23, src/utils/run-submit-nudge.js): an A/B
     // by aid (run_submit_nudge_v1, murmur-finalised hash). A person with ZERO
     // solves whose Run returns rows on an unsolved challenge is assigned once
@@ -814,11 +824,24 @@ window.FEATURE_FLAGS = {
     // 20261201100000_pilot_codes.sql); codes are rows the founder inserts
     // (docs/plans/pilot-codes.md). Not a money flag: no price changes; it
     // grants free Pro by a founder-approved decision (orchestrator, founder-
-    // delegated, 2026-11-30: "(a) P1 pilots as drafted"). DARK until the
-    // migration is applied and the function deployed — flag-queue row 24.
+    // delegated, 2026-11-30: "(a) P1 pilots as drafted"). ON 2026-12-14: the
+    // founder applied the migration, deployed redeem-pilot-code and ai-tutor
+    // (pilot tier) and inserted the codes the same day — flag-queue row 24.
     // src/utils/pilot-code.js; ledger "pilot seat codes"; metric
     // pilot_activation.
-    pilotCodes: false,
+    pilotCodes: true,
+
+    // ── Educator invites (2026-12-15) ─────────────────────────────────────
+    // A teacher written to by hand who answered with the email they would
+    // sign up with gets Pro (six months) the moment the account exists, and
+    // one welcome screen: what we asked them to judge, their students' link,
+    // a way to ask for a set in their course order. The server grants
+    // (supabase/migrations/20261215120000_educator_invites.sql); until the
+    // founder applies the migration the call answers 404 and nothing shows.
+    // Founder's go in chat, 2026-12-15: "evet kur, 6 ay olsun".
+    // src/utils/educator-invite.js; ledger "educator invites"; metric
+    // educator_invite_funnel.
+    educatorInvites: true,
 
     // ── The first step after checkout (2026-12-01) ────────────────────────
     // A registered person back from Stripe Checkout (?payment=success, or the
@@ -896,6 +919,39 @@ window.FEATURE_FLAGS = {
     // events trial_start_card_shown / _clicked / _dismissed; ledger "the
     // trial start card"; metric trial_activation.
     trialStartCard: false,
+
+    // ── The phone practice loop: "5-minute SQL, no typing" (2026-12-10) ───
+    // Founder's go, chat 2026-12-10. On a phone (viewport under 768 wide), a
+    // card on the Coach and the challenge list opens five tap-only items made
+    // from the bank: pick the right query (the reference vs wrong variants
+    // that were RUN and differ), count the rows (counted on the dataset), tap
+    // the buggy line, one concept warm-up; a verdict and one sentence each;
+    // an end screen with the score, the weakest skill touched, "Continue on
+    // your laptop" (share sheet / copy of the challenge link — no new sender)
+    // and "Try one here", both to an unsolved challenge whose solution no
+    // loop has shown. NOT a solve: no attempt, XP, streak or free quota.
+    // The card, the screens and the generator are public/phone-loop.js,
+    // injected only on a phone with this on (src/utils/phone-loop-gate.js);
+    // yields to a built tournament challenger. Not an A/B (~110 new phone
+    // openers in 28 days): before/after. DARK: flag-queue row 31 — no flip
+    // before the `mobileRunBar` read on 2026-12-23 (no overlapping phone
+    // tests). src/utils/phone-loop.js; events phone_loop_*; ledger "a phone
+    // practice loop with no typing"; metric phone_loop.
+    phoneQuickLoop: false,
+    // LinkedIn profile fit review (2026-12-10, FB-2026-12-10-2; spec: the
+    // get-hired design doc r2, founder-approved 2026-12-10). A card on the
+    // Interview tab: paste the profile (or LinkedIn's "Save to PDF"), get a
+    // fit score in five areas against the person's own target, the three
+    // biggest gaps with a rewrite each, and a "Proven on SQL Quest" line
+    // from their own Skillmap. Pro only, 3 a UTC calendar month, enforced by
+    // the `profile-review` edge function with the session token; no extra
+    // charge. Nothing of the profile is stored server-side; the result stays
+    // on the device. Card + form are public/profile-review.js, injected only
+    // on the Interview tab with this on for a signed-in account. DARK until
+    // the founder applies 20261210120000_profile_review_usage.sql and deploys
+    // `profile-review` (flag-queue row 32). Ledger "LinkedIn profile fit
+    // review"; metric profile_review_use.
+    profileFitReview: false,
   },
 };
 

@@ -1,8 +1,11 @@
 // Question pages (/questions/<slug>/) and the generated topic pages — SEO plan
 // 2026-09-13, P1.7–P1.9. What must never drift:
 //   - one page per challenge in the bank, and the sitemap lists exactly those;
-//   - no reference solution is ever published on a question page, and a Pro
-//     challenge's hint stays in the app;
+//   - a reference solution is published only where the founder allowed it
+//     (2026-12-12): an Easy or Medium core challenge on a classic dataset —
+//     never a Hard, a sector challenge, the Revolut set, a signed archetype's
+//     company set, a mock interview's answer or a state-graded challenge; and
+//     a Pro challenge's hint stays in the app;
 //   - the files on disk are what the generators produce today (a stale page
 //     after a bank edit fails here, not in Search Console a month later);
 //   - every link the pages make into /questions/ resolves.
@@ -13,15 +16,18 @@ import { loadQuestionBank, questionSlugs, slugify } from '../scripts/question-sl
 import { renderTopic, EXTRA_TOPIC_SPECS } from '../scripts/build-topic-extra.mjs';
 import { isFreePreview } from '../src/utils/challenge-order.js';
 import { readPrune } from '../scripts/apply-seo-prune.mjs';
-import { questionSnippet, questionTask, isSpecSentence, QUESTION_TITLE_MAX, QUESTION_DESC_MIN, QUESTION_DESC_MAX, QUESTION_SNIPPETS } from '../scripts/build-question-pages.mjs';
+import { loadContext, publishProblems, displayedSql } from '../scripts/build-exercise-solutions.mjs';
+import { solutionIds, solutionPublished, questionSnippet, questionTask, isSpecSentence, QUESTION_TITLE_MAX, QUESTION_DESC_MIN, QUESTION_DESC_MAX, QUESTION_SNIPPETS } from '../scripts/build-question-pages.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const QDIR = path.join(ROOT, 'public/questions');
-let bank; let slugs;
+let bank; let slugs; let sx; let solved;
 
 beforeAll(() => {
   bank = loadQuestionBank().bank;
   slugs = questionSlugs(bank);
+  sx = loadContext();
+  solved = solutionIds(bank, sx);
 });
 
 const pageOf = c => fs.readFileSync(path.join(QDIR, slugs.get(c.id), 'index.html'), 'utf8');
@@ -49,15 +55,46 @@ describe('question pages', () => {
     expect(fs.existsSync(path.join(QDIR, 'index.html'))).toBe(true);
   });
 
-  it('never publishes a reference solution', () => {
+  const escHtml = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const pageText = c => norm(pageOf(c).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/<[^>]+>/g, ' '));
+
+  it('never publishes a reference solution outside the allowed set', () => {
     const leaks = [];
     for (const c of bank) {
+      if (solved.has(c.id)) continue;
+      expect(pageOf(c), `#${c.id}`).not.toContain('data-solution');
       const sol = norm(String(c.solution || ''));
       if (sol.length < 40) continue;
-      const html = norm(pageOf(c).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/<[^>]+>/g, ' '));
-      if (html.includes(sol.slice(0, 60))) leaks.push(c.id);
+      if (pageText(c).includes(sol.slice(0, 60))) leaks.push(c.id);
+      // the formatted form too — that is the form a solution page would show
+      if (pageText(c).includes(norm(displayedSql(c)).slice(0, 60))) leaks.push(c.id);
     }
     expect(leaks).toEqual([]);
+  });
+
+  it('the allowed set is Easy/Medium core challenges only — no Hard, sector, Revolut, archetype, mock or state-graded one', () => {
+    expect(solved.size).toBeGreaterThan(100);
+    const mock = sx.mockSolutions.map(q => q.replace(/\s+/g, '').replace(/;$/, '').toLowerCase());
+    for (const c of bank.filter(x => solved.has(x.id))) {
+      expect(['Easy', 'Medium'], `#${c.id}`).toContain(c.difficulty);
+      expect(sx.sectorIds.has(c.id), `#${c.id} sector`).toBe(false);
+      expect(c.id >= 300 && c.id <= 311, `#${c.id} Revolut`).toBe(false);
+      expect(c.grade, `#${c.id}`).not.toBe('state');
+      expect(publishProblems(c, sx), `#${c.id}`).toEqual([]);
+      expect(mock, `#${c.id} mock answer`).not.toContain(String(c.solution).replace(/\s+/g, '').replace(/;$/, '').toLowerCase());
+    }
+    for (const c of bank.filter(x => x.difficulty === 'Hard')) expect(solutionPublished(c, sx), `#${c.id}`).toBe(false);
+  });
+
+  it('an allowed page shows the bank\'s own solution, folded, with the link back to the editor', () => {
+    for (const c of bank.filter(x => solved.has(x.id))) {
+      const html = pageOf(c);
+      expect(html, `#${c.id}`).toContain('<details class="box" data-solution="true">');
+      expect(html, `#${c.id}`).toContain('data-track="question_solution_opened"');
+      expect(html, `#${c.id}`).toContain('data-track="cta_question_solution_run"');
+      // compared escaped, as written: a tag stripper would eat `a < (…) >`
+      expect(html, `#${c.id}`).toContain(`>${escHtml(displayedSql(c))}</code></pre>`);
+    }
   });
 
   it('shows the hint only for challenges a free user can play', () => {
@@ -135,7 +172,7 @@ describe('question page snippet', () => {
     const bad = [];
     for (const c of bank) {
       // a per-page override (QUESTION_SNIPPETS, pinned in snippet-length) wins over the template
-      const { title, description } = { ...questionSnippet(c), ...(QUESTION_SNIPPETS[slugs.get(c.id)] || {}) };
+      const { title, description } = { ...questionSnippet(c, solved.has(c.id)), ...(QUESTION_SNIPPETS[slugs.get(c.id)] || {}) };
       const h = head(pageOf(c));
       if (h.title !== title || h.description !== description) bad.push(`#${c.id} built page is stale`);
       if (/\d+\+?\s+free\b|\bfree\b/i.test(`${title} ${description}`)) bad.push(`#${c.id} says free: ${description}`);

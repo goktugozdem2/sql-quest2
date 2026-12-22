@@ -30,14 +30,19 @@ body {
    briefly pulses its border + background to give unmistakable visual feedback
    that the query actually ran. Keyed on challengeRunAt so identical re-runs
    still retrigger the animation. */
+/* Purple, not green (design review B3, 2026-12-17): the flash says "it ran",
+   never "it is right" — green is success only, and a wrong result flashed it. */
 @keyframes runflash {
-  0%   { border-color: rgba(34, 197, 94, 0.95); background-color: rgba(34, 197, 94, 0.08); }
-  60%  { border-color: rgba(34, 197, 94, 0.6);  background-color: rgba(0, 0, 0, 0.3); }
-  100% { border-color: rgba(34, 197, 94, 0.3);  background-color: rgba(0, 0, 0, 0.3); }
+  0%   { border-color: rgba(192, 132, 252, 0.95); background-color: rgba(192, 132, 252, 0.08); }
+  60%  { border-color: rgba(192, 132, 252, 0.6);  background-color: rgba(0, 0, 0, 0.3); }
+  100% { border-color: rgba(192, 132, 252, 0.3);  background-color: rgba(0, 0, 0, 0.3); }
 }
 .animate-runflash {
   animation: runflash 0.45s ease-out;
 }
+/* The sticky top menu (design review B4): scrollIntoView and anchor jumps stop
+   below it. --app-nav-h is measured by src/utils/sticky-nav.js. */
+html { scroll-padding-top: calc(var(--app-nav-h, 0px) + 8px); }
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: #0E0F13; }   /* DESIGN.md --bg */
 ::-webkit-scrollbar-thumb { background: #2A2E38; border-radius: 4px; }  /* DESIGN.md --border */
@@ -199,6 +204,15 @@ body {
   transition: filter 150ms ease-out;
 }
 .sq-accent-btn:hover { filter: brightness(1.08); }
+/* Yellow is the hover AND focus colour of every link and text button in the
+   app (design review A3, 2026-12-17; DESIGN.md). `hover:text-accent` covers
+   the class-coloured ones; keyboard focus gets the same colour here. A text
+   button coloured by an inline style={{ color }} cannot be reached by a class
+   (inline wins), so it carries `sq-hover-accent`, which wins on hover/focus
+   only. Filled buttons keep their own hover; red "delete" links stay red. */
+.hover\:text-accent:focus-visible { color: #FFE34D; }
+.sq-hover-accent { transition: color 0.15s ease; }
+.sq-hover-accent:hover, .sq-hover-accent:focus-visible { color: #FFE34D !important; }
 
 /* Code is never drawn with ligatures (founder QA 2026-09-19, round 3,
    item 2): JetBrains Mono draws >= as a ≥ glyph, which reads as a character

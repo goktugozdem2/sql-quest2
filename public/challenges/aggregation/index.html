@@ -4,18 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- 2026-09-29: snippet rewrite — 1,197 Google impressions, 0 clicks at position 15.7 in 28 days (docs/reads/seo-weekly-2026-09-28.md). Title/description only; the "180 Challenges" the head must carry, the H1, body and counts untouched. -->
-  <title>SQL GROUP BY and HAVING Exercises — 180 Challenges | SQLQuest.app</title>
+  <title>SQL GROUP BY and HAVING Exercises — 181 Challenges | SQLQuest.app</title>
   <!-- 2026-09-08: new topic page (docs/reads/keywords-2026-09-07.md row #21 / §3.5, which proposed the slug /challenges/group-by/ — shipped as /challenges/aggregation/ because the page is the whole Aggregation & Grouping radar axis, not the GROUP BY clause alone). Every count is computed, not typed: the page total is challengeMatchesSkill(c, 'Aggregation & Grouping') over the FULL bank (src/data/challenges.js + sector-challenges.js), "free" = Easy + Medium + Hard freePreview, and each section is a predicate over the reference solution inside that total. TOPIC_PAGES in tests/site-counts.test.js binds all of them — re-run the test, do not retype. THE 147 DECISION: this is the largest skill in the bank, more than half of it, and a page listing all 147 as cards is a wall. So the page lists a CHOSEN SUBSET and says so above the first section: the five sections are the five shapes aggregation takes, each one lists every bank challenge matching its predicate, and the sections were counted first (an under-3 section is not a section). Measured 2026-09-08 against the 285-challenge bank: whole-table aggregates 8, one grouping key on one table 19, two or more keys 32, HAVING 30, COUNT(DISTINCT) 12 — 101 cards over 86 distinct challenges. #conditional-aggregation was DROPPED: SUM/COUNT/AVG/MIN/MAX opening on CASE selects 16 here and 16 on /challenges/case-when/, and 15 of the ids are the same list — it would have been that page's section with a different heading. Every challenge left out of a section reaches for aggregation inside a JOIN, a window function, a CTE, a subquery or a CASE (verified: all 61). Cards are Easy → Medium → Hard, curriculum order inside each band (CLAUDE.md, the raw-array trap) — never id order. -->
-  <meta name="description" content="180 GROUP BY challenges in your browser, no signup: 37 Easy, 90 Medium, 53 Hard. Aggregates over a table, multi-key grouping, HAVING, COUNT(DISTINCT) vs COUNT(*).">
+  <meta name="description" content="181 GROUP BY challenges in your browser, no signup: 37 Easy, 91 Medium, 53 Hard. Aggregates over a table, multi-key grouping, HAVING, COUNT(DISTINCT) vs COUNT(*).">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://sqlquest.app/challenges/aggregation/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://sqlquest.app/challenges/aggregation/">
-  <meta property="og:title" content="SQL GROUP BY and HAVING Exercises — 180 Challenges | SQLQuest.app">
-  <meta property="og:description" content="180 GROUP BY challenges in your browser, no signup: 37 Easy, 90 Medium, 53 Hard. Aggregates over a table, multi-key grouping, HAVING, COUNT(DISTINCT) vs COUNT(*).">
+  <meta property="og:title" content="SQL GROUP BY and HAVING Exercises — 181 Challenges | SQLQuest.app">
+  <meta property="og:description" content="181 GROUP BY challenges in your browser, no signup: 37 Easy, 91 Medium, 53 Hard. Aggregates over a table, multi-key grouping, HAVING, COUNT(DISTINCT) vs COUNT(*).">
   <meta property="og:image" content="https://sqlquest.app/og-image.png">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"SQL GROUP BY and Aggregation Practice","description":"180 GROUP BY challenges in your browser, no signup: 37 Easy, 90 Medium, 53 Hard. Aggregates over a table, multi-key grouping, HAVING, COUNT(DISTINCT) vs COUNT(*).","url":"https://sqlquest.app/challenges/aggregation/","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlquest.app/"},{"@type":"ListItem","position":2,"name":"SQL Exercises","item":"https://sqlquest.app/sql-exercises/"},{"@type":"ListItem","position":3,"name":"SQL GROUP BY and Aggregation","item":"https://sqlquest.app/challenges/aggregation/"}]}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"SQL GROUP BY and Aggregation Practice","description":"181 GROUP BY challenges in your browser, no signup: 37 Easy, 91 Medium, 53 Hard. Aggregates over a table, multi-key grouping, HAVING, COUNT(DISTINCT) vs COUNT(*).","url":"https://sqlquest.app/challenges/aggregation/","breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sqlquest.app/"},{"@type":"ListItem","position":2,"name":"SQL Exercises","item":"https://sqlquest.app/sql-exercises/"},{"@type":"ListItem","position":3,"name":"SQL GROUP BY and Aggregation","item":"https://sqlquest.app/challenges/aggregation/"}]}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
@@ -50,13 +50,13 @@
     <div style="width:32px;height:32px;border-radius:8px;background:#7c3aed;display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
     <span class="fd" style="font-size:18px;font-weight:800;">SQL Quest</span>
   </a>
-  <a href="/app/?src=challenges-aggregation" class="bp">Start Free →</a>
+  <a href="/app/?src=challenges-aggregation" rel="nofollow" class="bp">Start Free →</a>
 </div></nav>
 <div class="wrap">
   <p class="breadcrumb"><a href="/">SQL Quest</a> › <a href="/sql-exercises/">SQL Exercises</a> › SQL GROUP BY and Aggregation</p>
-  <h1 class="fd">SQL GROUP BY and Aggregation Practice — <span style="background:linear-gradient(135deg,#c084fc,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">180 Challenges</span></h1>
-  <p>180 hands-on challenges counted from the live bank — 37 Easy, 90 Medium, 53 Hard — every one on the Skillmap's Aggregation &amp; Grouping axis: <code>COUNT</code> and <code>SUM</code> over a whole table, <code>GROUP BY</code> on one key or on several, <code>HAVING</code> to filter the groups you just made, and the <code>COUNT(DISTINCT …)</code> trap. Cards marked Free (including the 5 Hard previews) are open to free accounts — your first 10 challenge solves are free — and Pro opens every card. Real datasets, AI tutoring.</p>
-  <a href="/app/?challenge=98&amp;src=challenges-aggregation" class="cta">Start Practicing Free →</a>
+  <h1 class="fd">SQL GROUP BY and Aggregation Practice — <span style="background:linear-gradient(135deg,#c084fc,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">181 Challenges</span></h1>
+  <p>181 hands-on challenges counted from the live bank — 37 Easy, 91 Medium, 53 Hard — every one on the Skillmap's Aggregation &amp; Grouping axis: <code>COUNT</code> and <code>SUM</code> over a whole table, <code>GROUP BY</code> on one key or on several, <code>HAVING</code> to filter the groups you just made, and the <code>COUNT(DISTINCT …)</code> trap. Cards marked Free (including the 5 Hard previews) are open to free accounts — your first 10 challenge solves are free — and Pro opens every card. Real datasets, AI tutoring.</p>
+  <a href="/app/?challenge=98&amp;src=challenges-aggregation" rel="nofollow" class="cta">Start Practicing Free →</a>
   <p style="margin-top:28px;font-size:14px;">More than half the bank touches aggregation, so this page does not put every one of them on a card. The five sections below are the five shapes the work takes, each a predicate over the reference solution — an aggregate with no <code>GROUP BY</code>, one grouping key on one table, two or more keys, a <code>HAVING</code> clause, a <code>COUNT(DISTINCT …)</code> — and each lists <em>every</em> challenge in the bank that matches it, so a section is complete even though the page is a selection. What is left out aggregates inside a join, a window function, a CTE, a subquery or a <code>CASE</code>: that is what the <a href="/challenges/joins/">joins</a>, <a href="/challenges/window-functions/">window functions</a>, <a href="/challenges/cte/">CTE</a>, <a href="/challenges/subqueries/">subquery</a> and <a href="/challenges/case-when/">CASE WHEN</a> pages are organised around.</p>
   <section class="sec" id="aggregate-functions">
     <h2 class="fd">Aggregate functions over a whole table: 8 challenges</h2>
@@ -67,49 +67,49 @@
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/counting-rows/" style="color:inherit;">Counting Rows</a></h3>
         <p class="concepts">Uses: <code>COUNT</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=98&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=98&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/sum-avg-min-max/" style="color:inherit;">SUM, AVG, MIN, MAX</a></h3>
         <p class="concepts">Uses: <code>Aggregation</code> <code>ROUND</code></p>
-        <a href="/app/?challenge=99&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=99&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/how-many-genres-do-we-cover-distinct/" style="color:inherit;">How Many Genres Do We Cover? (DISTINCT)</a></h3>
         <p class="concepts">Uses: <code>COUNT</code> <code>DISTINCT</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=139&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=139&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/female-survivor-count/" style="color:inherit;">Female Survivor Count</a></h3>
         <p class="concepts">Uses: <code>COUNT</code> <code>WHERE</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=143&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=143&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/national-total-deposits/" style="color:inherit;">National Total Deposits</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>Aggregation</code> <code>SUM</code></p>
-        <a href="/app/?challenge=202&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=202&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/total-assessed-value/" style="color:inherit;">Total Assessed Value</a></h3>
         <p class="concepts">Uses: <code>Aggregation</code> <code>SUM</code></p>
-        <a href="/app/?challenge=223&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=223&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/average-sensor-readings/" style="color:inherit;">Average Sensor Readings</a></h3>
         <p class="concepts">Manufacturing &amp; Industry track · Uses: <code>Aggregation</code> <code>AVG</code></p>
-        <a href="/app/?challenge=243&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=243&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/failure-count-by-mode/" style="color:inherit;">Failure Count by Mode</a></h3>
         <p class="concepts">Manufacturing &amp; Industry track · Uses: <code>Aggregation</code> <code>SUM</code></p>
-        <a href="/app/?challenge=249&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=249&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
     </div>
   </section>
@@ -122,145 +122,145 @@
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/group-by-basics/" style="color:inherit;">GROUP BY Basics</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=100&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=100&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/monthly-order-count/" style="color:inherit;">Monthly Order Count</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>Date Functions</code> <code>strftime</code></p>
-        <a href="/app/?challenge=138&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=138&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/average-salary-by-department/" style="color:inherit;">Average Salary by Department</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>AVG</code> <code>ROUND</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=144&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=144&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/movie-title-initial-letter-histogram-substr/" style="color:inherit;">Movie Title Initial Letter Histogram (SUBSTR)</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>SUBSTR</code> <code>String Functions</code></p>
-        <a href="/app/?challenge=165&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=165&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/bank-count-per-state/" style="color:inherit;">Bank Count Per State</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>GROUP BY</code> <code>Aggregation</code> <code>ORDER BY</code></p>
-        <a href="/app/?challenge=203&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=203&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/properties-per-borough/" style="color:inherit;">Properties Per Borough</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>Aggregation</code> <code>ORDER BY</code></p>
-        <a href="/app/?challenge=222&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=222&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/quality-grade-distribution/" style="color:inherit;">Quality Grade Distribution</a></h3>
         <p class="concepts">Manufacturing &amp; Industry track · Uses: <code>GROUP BY</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=242&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=242&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/chargeback-reason-codes-resolved-and-still-open/" style="color:inherit;">Chargeback Reason Codes: Resolved and Still Open</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>GROUP BY</code> <code>Aggregation</code> <code>IS NULL</code> <code>ORDER BY</code></p>
-        <a href="/app/?challenge=287&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=287&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/the-ledgers-first-week-day-by-day/" style="color:inherit;">The Ledger's First Week, Day by Day</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>WHERE</code> <code>GROUP BY</code> <code>Date Functions</code> <code>AVG</code></p>
-        <a href="/app/?challenge=289&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=289&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/card-spend-by-category-august-2026/" style="color:inherit;">Card Spend by Category, August 2026</a></h3>
         <p class="concepts">Uses: <code>SELECT</code> <code>WHERE</code> <code>GROUP BY</code> <code>SUM</code> <code>COUNT</code></p>
-        <a href="/app/?challenge=300&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=300&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/hires-per-year/" style="color:inherit;">Hires per Year</a></h3>
         <p class="concepts">Uses: <code>strftime</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=322&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=322&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/ages-on-record-by-class/" style="color:inherit;">Ages on Record by Class</a></h3>
         <p class="concepts">Uses: <code>COUNT</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=324&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=324&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/failed-charges-by-decline-code/" style="color:inherit;">Failed Charges by Decline Code</a></h3>
         <p class="concepts">Uses: <code>WHERE</code> <code>GROUP BY</code> <code>COUNT</code> <code>ORDER BY</code></p>
-        <a href="/app/?challenge=360&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=360&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/class-survival-breakdown/" style="color:inherit;">Class Survival Breakdown</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=1&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=1&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/full-survival-dashboard-by-class/" style="color:inherit;">Full Survival Dashboard by Class</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>Aggregation</code> <code>ORDER BY</code></p>
-        <a href="/app/?challenge=6&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=6&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/monthly-order-trends/" style="color:inherit;">Monthly Order Trends</a></h3>
         <p class="concepts">Uses: <code>Date Functions</code> <code>GROUP BY</code> <code>Aggregation</code> <code>ORDER BY</code></p>
-        <a href="/app/?challenge=75&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=75&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/senior-passengers-by-port/" style="color:inherit;">Senior Passengers by Port</a></h3>
         <p class="concepts">Uses: <code>WHERE</code> <code>GROUP BY</code> <code>Aggregation</code> <code>NULL Handling</code></p>
-        <a href="/app/?challenge=116&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=116&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/monthly-order-volume-in-2024/" style="color:inherit;">Monthly Order Volume in 2024</a></h3>
         <p class="concepts">Uses: <code>Date Functions</code> <code>strftime</code> <code>GROUP BY</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=118&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=118&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/department-tenure-span/" style="color:inherit;">Department Tenure Span</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>Aggregation</code> <code>Date Functions</code> <code>JULIANDAY</code></p>
-        <a href="/app/?challenge=125&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=125&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/day-of-week-order-pattern-strftime/" style="color:inherit;">Day-of-Week Order Pattern (strftime)</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>Date Functions</code> <code>strftime</code></p>
-        <a href="/app/?challenge=153&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=153&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/failed-banks-recent-decade/" style="color:inherit;">Failed Banks Recent Decade</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>WHERE</code> <code>Date Functions</code> <code>Aggregation</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=218&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=218&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/avg-deed-amount-per-borough/" style="color:inherit;">Avg DEED Amount Per Borough</a></h3>
         <p class="concepts">Uses: <code>JOIN</code> <code>GROUP BY</code> <code>Aggregation</code> <code>JOIN + GROUP BY</code></p>
-        <a href="/app/?challenge=231&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=231&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/how-long-has-each-card-been-active/" style="color:inherit;">How Long Has Each Card Been Active?</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>GROUP BY</code> <code>Aggregation</code> <code>Date Functions</code> <code>JULIANDAY</code></p>
-        <a href="/app/?challenge=295&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=295&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/daily-approval-and-decline-share/" style="color:inherit;">Daily Approval and Decline Share</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>COUNT</code> <code>SUM</code> <code>CASE</code></p>
-        <a href="/app/?challenge=361&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=361&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
     </div>
   </section>
@@ -273,247 +273,247 @@
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/counting-across-a-join/" style="color:inherit;">Counting Across a JOIN</a></h3>
         <p class="concepts">Uses: <code>JOIN</code> <code>GROUP BY</code> <code>COUNT</code></p>
-        <a href="/app/?challenge=176&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=176&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/monthly-spend-per-account/" style="color:inherit;">Monthly Spend Per Account</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>GROUP BY</code> <code>SUM</code> <code>strftime</code> <code>GROUP BY + Date Functions</code></p>
-        <a href="/app/?challenge=275&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=275&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/every-department-even-the-empty-one/" style="color:inherit;">Every Department, Even the Empty One</a></h3>
         <p class="concepts">Uses: <code>RIGHT JOIN</code> <code>COUNT</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=372&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=372&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/staff-on-more-than-one-project/" style="color:inherit;">Staff on More Than One Project</a></h3>
         <p class="concepts">Uses: <code>JOIN</code> <code>GROUP BY</code> <code>HAVING</code> <code>COUNT DISTINCT</code></p>
-        <a href="/app/?challenge=373&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=373&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/left-join-keep-everyone/" style="color:inherit;">LEFT JOIN: Keep Everyone</a></h3>
         <p class="concepts">Uses: <code>LEFT JOIN</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=106&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=106&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/left-join-null-semantics-inactive-customers/" style="color:inherit;">LEFT JOIN NULL Semantics: Inactive Customers</a></h3>
         <p class="concepts">Uses: <code>LEFT JOIN</code> <code>COALESCE</code> <code>Aggregation</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=34&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=34&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/count-direct-reports/" style="color:inherit;">Count Direct Reports</a></h3>
         <p class="concepts">Uses: <code>JOIN</code> <code>GROUP BY</code> <code>Aggregation</code> <code>Self-Join</code></p>
-        <a href="/app/?challenge=43&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=43&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/quarterly-hiring-cohort-report/" style="color:inherit;">Quarterly Hiring Cohort Report</a></h3>
         <p class="concepts">Uses: <code>Date Functions</code> <code>CASE</code> <code>GROUP BY</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=46&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=46&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/survival-cross-tab-class-sex/" style="color:inherit;">Survival Cross-Tab: Class × Sex</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>Aggregation</code> <code>ORDER BY</code></p>
-        <a href="/app/?challenge=52&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=52&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/customer-recency-analysis/" style="color:inherit;">Customer Recency Analysis</a></h3>
         <p class="concepts">Uses: <code>JOIN</code> <code>GROUP BY</code> <code>Date Functions</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=56&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=56&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/multi-month-active-customers/" style="color:inherit;">Multi-Month Active Customers</a></h3>
         <p class="concepts">Uses: <code>JOIN</code> <code>GROUP BY</code> <code>HAVING</code> <code>COUNT DISTINCT</code></p>
-        <a href="/app/?challenge=121&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=121&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/inactive-customers-by-tier/" style="color:inherit;">Inactive Customers by Tier</a></h3>
         <p class="concepts">Uses: <code>LEFT JOIN</code> <code>CASE</code> <code>GROUP BY</code> <code>Derived Table</code></p>
-        <a href="/app/?challenge=124&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=124&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/month-over-month-customer-growth/" style="color:inherit;">Month-over-Month Customer Growth</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>Aggregation</code> <code>Window Functions</code> <code>LAG</code></p>
-        <a href="/app/?challenge=126&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=126&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/country-category-coverage-matrix-cross-join/" style="color:inherit;">Country × Category Coverage Matrix (Cross Join)</a></h3>
         <p class="concepts">Uses: <code>CROSS JOIN</code> <code>LEFT JOIN</code> <code>COUNT</code> <code>Cross Join</code></p>
-        <a href="/app/?challenge=154&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=154&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/membership-country-activity-cross-join/" style="color:inherit;">Membership × Country Activity (Cross Join)</a></h3>
         <p class="concepts">Uses: <code>CROSS JOIN</code> <code>LEFT JOIN</code> <code>GROUP BY</code> <code>Cross Join</code></p>
-        <a href="/app/?challenge=156&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=156&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/bank-with-branch-count-and-income/" style="color:inherit;">Bank with Branch Count and Income</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>JOIN</code> <code>GROUP BY</code> <code>Aggregation</code> <code>Multi-JOIN</code></p>
-        <a href="/app/?challenge=215&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=215&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/failure-clustering-state-year/" style="color:inherit;">Failure Clustering — State + Year</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>GROUP BY</code> <code>HAVING</code> <code>Date Functions</code></p>
-        <a href="/app/?challenge=263&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=263&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/geographic-concentration-single-state-banks/" style="color:inherit;">Geographic Concentration — Single-State Banks</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>JOIN</code> <code>GROUP BY</code> <code>Aggregation</code> <code>CASE</code></p>
-        <a href="/app/?challenge=265&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=265&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/top-3-merchants-per-category-by-spend/" style="color:inherit;">Top 3 Merchants Per Category by Spend</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>Window Functions</code> <code>ROW_NUMBER</code> <code>PARTITION BY</code> <code>JOIN</code></p>
-        <a href="/app/?challenge=279&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=279&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/chargeback-rate-per-merchant/" style="color:inherit;">Chargeback Rate Per Merchant</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>JOIN</code> <code>LEFT JOIN</code> <code>GROUP BY</code> <code>HAVING</code></p>
-        <a href="/app/?challenge=280&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=280&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/cardholders-who-have-never-disputed-a-charge/" style="color:inherit;">Cardholders Who Have Never Disputed a Charge</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>Subquery</code> <code>JOIN</code> <code>GROUP BY</code> <code>SUM</code></p>
-        <a href="/app/?challenge=290&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=290&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/busiest-merchants-and-what-a-tie-does-to-the-rank/" style="color:inherit;">Busiest Merchants, and What a Tie Does to the Rank</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>Window Functions</code> <code>RANK</code> <code>ROW_NUMBER</code> <code>JOIN</code></p>
-        <a href="/app/?challenge=292&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=292&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/top-up-methods-by-plan/" style="color:inherit;">Top-up Methods by Plan</a></h3>
         <p class="concepts">Uses: <code>SELECT</code> <code>JOIN</code> <code>GROUP BY</code> <code>HAVING</code> <code>SUM</code> <code>COUNT</code></p>
-        <a href="/app/?challenge=304&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=304&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/dispute-rate-per-merchant-last-30-days/" style="color:inherit;">Dispute Rate per Merchant, Last 30 Days</a></h3>
         <p class="concepts">Uses: <code>INNER JOIN</code> <code>LEFT JOIN</code> <code>GROUP BY</code> <code>COUNT</code></p>
-        <a href="/app/?challenge=362&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=362&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/gross-refunded-and-net-volume-without-the-fan-out/" style="color:inherit;">Gross, Refunded and Net Volume Without the Fan-Out</a></h3>
         <p class="concepts">Uses: <code>CTE</code> <code>LEFT JOIN</code> <code>SUM</code> <code>COALESCE</code></p>
-        <a href="/app/?challenge=363&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=363&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/top-merchant-per-category-november/" style="color:inherit;">Top Merchant per Category, November</a></h3>
         <p class="concepts">Uses: <code>CTE</code> <code>ROW_NUMBER</code> <code>PARTITION BY</code> <code>SUM</code></p>
-        <a href="/app/?challenge=371&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=371&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/recursive-team-size-rollup/" style="color:inherit;">Recursive Team Size Rollup</a></h3>
         <p class="concepts">Uses: <code>Recursive CTE</code> <code>CTE</code> <code>JOIN</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=44&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=44&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/top-spender-per-country/" style="color:inherit;">Top Spender Per Country</a></h3>
         <p class="concepts">Uses: <code>Subquery</code> <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=20&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=20&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/customer-lifetime-value/" style="color:inherit;">Customer Lifetime Value</a></h3>
         <p class="concepts">Uses: <code>JOIN</code> <code>GROUP BY</code> <code>Aggregation</code> <code>ORDER BY</code></p>
-        <a href="/app/?challenge=58&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=58&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/engagement-streaks-3-orders-7-day-gaps/" style="color:inherit;">Engagement Streaks (3+ Orders, ≤7-Day Gaps)</a></h3>
         <p class="concepts">Uses: <code>CTE</code> <code>Window Functions</code> <code>LAG</code> <code>Running Total</code></p>
-        <a href="/app/?challenge=68&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=68&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/top-n-products-per-category/" style="color:inherit;">Top-N Products per Category</a></h3>
         <p class="concepts">Uses: <code>CTE</code> <code>Window Functions</code> <code>ROW_NUMBER</code> <code>PARTITION BY</code></p>
-        <a href="/app/?challenge=71&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=71&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/anti-join-pipeline-unmatched-records/" style="color:inherit;">Anti-Join Pipeline: Unmatched Records</a></h3>
         <p class="concepts">Uses: <code>LEFT JOIN</code> <code>IS NULL</code> <code>CTE</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=74&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=74&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/top-spender-per-membership-tier/" style="color:inherit;">Top Spender per Membership Tier</a></h3>
         <p class="concepts">Uses: <code>CTE</code> <code>JOIN</code> <code>Window Function</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=80&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=80&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/customer-retention-cohort/" style="color:inherit;">Customer Retention Cohort</a></h3>
         <p class="concepts">Uses: <code>CTE</code> <code>MIN</code> <code>Date Functions</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=88&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=88&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/yoy-sales-volume-per-borough/" style="color:inherit;">YoY Sales Volume Per Borough</a></h3>
         <p class="concepts">Uses: <code>Window Functions</code> <code>LAG</code> <code>Date Functions</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=237&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=237&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/failure-rate-by-torque-bucket/" style="color:inherit;">Failure Rate by Torque Bucket</a></h3>
         <p class="concepts">Manufacturing &amp; Industry track · Uses: <code>CTE</code> <code>JOIN</code> <code>CASE</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=258&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=258&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/velocity-rule-5-transactions-in-5-minutes/" style="color:inherit;">Velocity Rule — 5+ Transactions in 5 Minutes</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>JOIN</code> <code>GROUP BY</code> <code>Date Functions</code> <code>Self-Join</code></p>
-        <a href="/app/?challenge=271&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=271&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/cards-that-never-spend-at-home/" style="color:inherit;">Cards That Never Spend at Home</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>JOIN</code> <code>GROUP BY</code> <code>HAVING</code> <code>CASE</code></p>
-        <a href="/app/?challenge=296&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=296&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/fx-fee-take-rate-by-currency/" style="color:inherit;">FX Fee Take Rate by Currency</a></h3>
         <p class="concepts">Uses: <code>SELECT</code> <code>JOIN</code> <code>GROUP BY</code> <code>SUM</code> <code>COUNT</code></p>
-        <a href="/app/?challenge=307&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=307&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/top-3-spending-categories-per-country/" style="color:inherit;">Top 3 Spending Categories per Country</a></h3>
         <p class="concepts">Uses: <code>SELECT</code> <code>CTE</code> <code>Window Functions</code> <code>ROW_NUMBER</code> <code>JOIN</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=310&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=310&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/three-day-login-streaks/" style="color:inherit;">Three-Day Login Streaks</a></h3>
         <p class="concepts">Uses: <code>CTE</code> <code>Window Functions</code> <code>ROW_NUMBER</code> <code>Date Functions</code></p>
-        <a href="/app/?challenge=318&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=318&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
     </div>
   </section>
@@ -526,217 +526,217 @@
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/high-volume-categories-having/" style="color:inherit;">High-Volume Categories (HAVING)</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>COUNT</code></p>
-        <a href="/app/?challenge=158&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=158&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/states-with-5-or-more-banks/" style="color:inherit;">States With 5 or More Banks</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=207&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=207&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/common-building-classes/" style="color:inherit;">Common Building Classes</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=224&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=224&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/quality-grades-with-100-products/" style="color:inherit;">Quality Grades With 100+ Products</a></h3>
         <p class="concepts">Manufacturing &amp; Industry track · Uses: <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=244&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=244&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/staff-on-more-than-one-project/" style="color:inherit;">Staff on More Than One Project</a></h3>
         <p class="concepts">Uses: <code>JOIN</code> <code>GROUP BY</code> <code>HAVING</code> <code>COUNT DISTINCT</code></p>
-        <a href="/app/?challenge=373&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=373&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/group-by-having/" style="color:inherit;">GROUP BY + HAVING</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=107&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=107&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/count-direct-reports/" style="color:inherit;">Count Direct Reports</a></h3>
         <p class="concepts">Uses: <code>JOIN</code> <code>GROUP BY</code> <code>Aggregation</code> <code>Self-Join</code></p>
-        <a href="/app/?challenge=43&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=43&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/genre-financial-report/" style="color:inherit;">Genre Financial Report</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code> <code>CASE</code></p>
-        <a href="/app/?challenge=7&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=7&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/department-compensation-report/" style="color:inherit;">Department Compensation Report</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code> <code>CASE</code></p>
-        <a href="/app/?challenge=8&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=8&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/consistent-director-analysis/" style="color:inherit;">Consistent Director Analysis</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code> <code>Subquery</code></p>
-        <a href="/app/?challenge=10&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=10&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/highest-total-salary-budget-department/" style="color:inherit;">Highest Total Salary Budget Department</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>Aggregation</code> <code>Subquery</code> <code>HAVING</code></p>
-        <a href="/app/?challenge=18&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=18&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/title-social-survival-analysis/" style="color:inherit;">Title Social Survival Analysis</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>Aggregation</code> <code>HAVING</code> <code>CASE</code></p>
-        <a href="/app/?challenge=32&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=32&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/find-duplicate-emails/" style="color:inherit;">Find Duplicate Emails</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code> <code>GROUP BY + HAVING</code></p>
-        <a href="/app/?challenge=41&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=41&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/highest-rated-by-genre/" style="color:inherit;">Highest Rated by Genre</a></h3>
         <p class="concepts">Uses: <code>Subqueries</code> <code>Aggregation</code> <code>WHERE</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=65&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=65&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/director-consistency-report/" style="color:inherit;">Director Consistency Report</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code> <code>Subquery</code></p>
-        <a href="/app/?challenge=70&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=70&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/multi-month-active-customers/" style="color:inherit;">Multi-Month Active Customers</a></h3>
         <p class="concepts">Uses: <code>JOIN</code> <code>GROUP BY</code> <code>HAVING</code> <code>COUNT DISTINCT</code></p>
-        <a href="/app/?challenge=121&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=121&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/director-rating-volatility/" style="color:inherit;">Director Rating Volatility</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code> <code>MIN</code></p>
-        <a href="/app/?challenge=122&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=122&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/active-spender-cohort-having/" style="color:inherit;">Active Spender Cohort (HAVING)</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=157&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=157&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/genre-spanning-directors-having/" style="color:inherit;">Genre-Spanning Directors (HAVING)</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>COUNT</code> <code>DISTINCT</code></p>
-        <a href="/app/?challenge=159&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=159&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/average-tier-1-ratio-per-state/" style="color:inherit;">Average Tier 1 Ratio Per State</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>JOIN</code> <code>GROUP BY</code> <code>Aggregation</code> <code>HAVING</code></p>
-        <a href="/app/?challenge=211&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=211&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/failure-clustering-state-year/" style="color:inherit;">Failure Clustering — State + Year</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>GROUP BY</code> <code>HAVING</code> <code>Date Functions</code></p>
-        <a href="/app/?challenge=263&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=263&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/chargeback-rate-per-merchant/" style="color:inherit;">Chargeback Rate Per Merchant</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>JOIN</code> <code>LEFT JOIN</code> <code>GROUP BY</code> <code>HAVING</code></p>
-        <a href="/app/?challenge=280&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=280&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/top-up-methods-by-plan/" style="color:inherit;">Top-up Methods by Plan</a></h3>
         <p class="concepts">Uses: <code>SELECT</code> <code>JOIN</code> <code>GROUP BY</code> <code>HAVING</code> <code>SUM</code> <code>COUNT</code></p>
-        <a href="/app/?challenge=304&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=304&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/dispute-rate-per-merchant-last-30-days/" style="color:inherit;">Dispute Rate per Merchant, Last 30 Days</a></h3>
         <p class="concepts">Uses: <code>INNER JOIN</code> <code>LEFT JOIN</code> <code>GROUP BY</code> <code>COUNT</code></p>
-        <a href="/app/?challenge=362&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=362&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/dispute-win-rate-by-reason/" style="color:inherit;">Dispute Win Rate by Reason</a></h3>
         <p class="concepts">Uses: <code>CASE</code> <code>SUM</code> <code>GROUP BY</code> <code>HAVING</code></p>
-        <a href="/app/?challenge=370&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=370&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/rank-vs-dense-rank-rating-gaps/" style="color:inherit;">RANK vs DENSE_RANK: Rating Gaps</a></h3>
         <p class="concepts">Uses: <code>Window Functions</code> <code>RANK</code> <code>DENSE_RANK</code> <code>ROW_NUMBER</code></p>
-        <a href="/app/?challenge=67&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=67&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/top-spender-per-country/" style="color:inherit;">Top Spender Per Country</a></h3>
         <p class="concepts">Uses: <code>Subquery</code> <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=20&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=20&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/moving-average-with-dynamic-window/" style="color:inherit;">Moving Average with Dynamic Window</a></h3>
         <p class="concepts">Uses: <code>Window Functions</code> <code>Frame Clause</code> <code>CTE</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=22&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=22&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/passenger-family-survival-analysis/" style="color:inherit;">Passenger Family Survival Analysis</a></h3>
         <p class="concepts">Uses: <code>String Functions</code> <code>GROUP BY</code> <code>HAVING</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=38&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=38&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/engagement-streaks-3-orders-7-day-gaps/" style="color:inherit;">Engagement Streaks (3+ Orders, ≤7-Day Gaps)</a></h3>
         <p class="concepts">Uses: <code>CTE</code> <code>Window Functions</code> <code>LAG</code> <code>Running Total</code></p>
-        <a href="/app/?challenge=68&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=68&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/customers-with-orders-in-all-categories/" style="color:inherit;">Customers with Orders in ALL Categories</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>COUNT</code> <code>DISTINCT</code></p>
-        <a href="/app/?challenge=77&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=77&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/active-properties-with-permits/" style="color:inherit;">Active Properties with Permits</a></h3>
         <p class="concepts">Uses: <code>CTE</code> <code>JOIN</code> <code>GROUP BY</code> <code>Subquery</code></p>
-        <a href="/app/?challenge=238&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=238&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/velocity-rule-5-transactions-in-5-minutes/" style="color:inherit;">Velocity Rule — 5+ Transactions in 5 Minutes</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>JOIN</code> <code>GROUP BY</code> <code>Date Functions</code> <code>Self-Join</code></p>
-        <a href="/app/?challenge=271&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=271&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/cards-that-never-spend-at-home/" style="color:inherit;">Cards That Never Spend at Home</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>JOIN</code> <code>GROUP BY</code> <code>HAVING</code> <code>CASE</code></p>
-        <a href="/app/?challenge=296&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=296&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/three-day-login-streaks/" style="color:inherit;">Three-Day Login Streaks</a></h3>
         <p class="concepts">Uses: <code>CTE</code> <code>Window Functions</code> <code>ROW_NUMBER</code> <code>Date Functions</code></p>
-        <a href="/app/?challenge=318&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=318&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/the-day-the-decline-rate-spiked/" style="color:inherit;">The Day the Decline Rate Spiked</a></h3>
         <p class="concepts">Uses: <code>CTE</code> <code>HAVING</code> <code>INNER JOIN</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=368&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=368&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
     </div>
   </section>
@@ -749,85 +749,85 @@
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/how-many-genres-do-we-cover-distinct/" style="color:inherit;">How Many Genres Do We Cover? (DISTINCT)</a></h3>
         <p class="concepts">Uses: <code>COUNT</code> <code>DISTINCT</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=139&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=139&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/signup-month-cohort-spend/" style="color:inherit;">Signup-Month Cohort Spend</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>JOIN</code> <code>GROUP BY</code> <code>COUNT DISTINCT</code> <code>strftime</code></p>
-        <a href="/app/?challenge=277&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=277&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/card-spend-by-country/" style="color:inherit;">Card Spend by Country</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>JOIN</code> <code>GROUP BY</code> <code>COUNT DISTINCT</code> <code>Aggregation</code></p>
-        <a href="/app/?challenge=285&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=285&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag easy">Easy</span> <span class="tag free">Free</span>
         <h3><a href="/questions/staff-on-more-than-one-project/" style="color:inherit;">Staff on More Than One Project</a></h3>
         <p class="concepts">Uses: <code>JOIN</code> <code>GROUP BY</code> <code>HAVING</code> <code>COUNT DISTINCT</code></p>
-        <a href="/app/?challenge=373&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=373&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/category-revenue-with-relabeling/" style="color:inherit;">Category Revenue with Relabeling</a></h3>
         <p class="concepts">Uses: <code>CASE</code> <code>GROUP BY</code> <code>Aggregation</code> <code>ORDER BY</code></p>
-        <a href="/app/?challenge=37&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=37&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/membership-tier-revenue-analysis/" style="color:inherit;">Membership Tier Revenue Analysis</a></h3>
         <p class="concepts">Uses: <code>LEFT JOIN</code> <code>GROUP BY</code> <code>Aggregation</code> <code>COALESCE</code></p>
-        <a href="/app/?challenge=66&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=66&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/multi-month-active-customers/" style="color:inherit;">Multi-Month Active Customers</a></h3>
         <p class="concepts">Uses: <code>JOIN</code> <code>GROUP BY</code> <code>HAVING</code> <code>COUNT DISTINCT</code></p>
-        <a href="/app/?challenge=121&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=121&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/genre-spanning-directors-having/" style="color:inherit;">Genre-Spanning Directors (HAVING)</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>COUNT</code> <code>DISTINCT</code></p>
-        <a href="/app/?challenge=159&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=159&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag medium">Medium</span> <span class="tag free">Free</span>
         <h3><a href="/questions/monthly-active-users/" style="color:inherit;">Monthly Active Users</a></h3>
         <p class="concepts">Uses: <code>SELECT</code> <code>GROUP BY</code> <code>COUNT</code> <code>DISTINCT</code> <code>strftime</code></p>
-        <a href="/app/?challenge=301&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=301&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/daily-active-customers/" style="color:inherit;">Daily Active Customers</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>Aggregation</code> <code>COUNT DISTINCT</code> <code>GROUP BY + Date Functions</code></p>
-        <a href="/app/?challenge=60&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=60&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/anti-join-pipeline-unmatched-records/" style="color:inherit;">Anti-Join Pipeline: Unmatched Records</a></h3>
         <p class="concepts">Uses: <code>LEFT JOIN</code> <code>IS NULL</code> <code>CTE</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=74&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=74&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/customers-with-orders-in-all-categories/" style="color:inherit;">Customers with Orders in ALL Categories</a></h3>
         <p class="concepts">Uses: <code>GROUP BY</code> <code>HAVING</code> <code>COUNT</code> <code>DISTINCT</code></p>
-        <a href="/app/?challenge=77&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=77&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/customer-retention-cohort/" style="color:inherit;">Customer Retention Cohort</a></h3>
         <p class="concepts">Uses: <code>CTE</code> <code>MIN</code> <code>Date Functions</code> <code>GROUP BY</code></p>
-        <a href="/app/?challenge=88&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=88&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
       <div class="q-card">
         <span class="tag hard">Hard</span> <span class="tag pro">Pro</span>
         <h3><a href="/questions/cards-that-never-spend-at-home/" style="color:inherit;">Cards That Never Spend at Home</a></h3>
         <p class="concepts">Finance &amp; Banking track · Uses: <code>JOIN</code> <code>GROUP BY</code> <code>HAVING</code> <code>CASE</code></p>
-        <a href="/app/?challenge=296&amp;src=challenges-aggregation" class="btn-practice">Try it →</a>
+        <a href="/app/?challenge=296&amp;src=challenges-aggregation" rel="nofollow" class="btn-practice">Try it →</a>
       </div>
     </div>
     <p>Aggregation is the skill the rest of the bank is built on, so it also turns up wherever the other topics do. If you want it with a join, a window frame or a CTE around it, the sibling pages list those: <a href="/challenges/joins/">joins</a>, <a href="/challenges/window-functions/">window functions</a>, <a href="/challenges/cte/">CTEs</a>, <a href="/challenges/subqueries/">subqueries</a> and <a href="/challenges/case-when/">CASE WHEN</a>.</p>

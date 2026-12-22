@@ -336,7 +336,7 @@ export const COMPANY_INTERVIEWS = {
   monzo: {
     name: 'Monzo',
     // The day the sources were fetched (the page's "Accessed" line).
-    accessed: '20 Nov 2026',
+    accessed: '19 Dec 2026',
     sector: 'fintech',
     crosslinkDesc: 'Take-home SQL or Python on a business question, then a review of your logic',
     accent: '#FF4F40',
@@ -355,10 +355,18 @@ export const COMPANY_INTERVIEWS = {
       ['Stages (Data Science, 2026)', 'A 15-minute recruiter call, a 45-minute initial call with a senior or lead data scientist, a technical screen, then final interviews of 2–3 hours: an open-ended case study and a behavioural interview. Senior and lead roles may add a leadership interview.', ['monzo-ds-2026']],
       ['Where the SQL is', 'In the technical screen, as a take-home coding task: clear, sensible SQL or Python that answers business questions with data, done in your own time rather than live in front of a panel. Monzo lists the technical screen as one hour; the post does not say how that hour divides between the task and the interview.', ['monzo-ds-2026']],
       ['The review', 'A technical interview with a data science manager or lead goes through the submission — its logic, trade-offs and testing — then an analytical discussion (experimentation, success metrics) and a communication part (explaining results, spotting misleading charts). Monzo says it is less about trivia than about reasoning.', ['monzo-ds-2026']],
+      // C5 2026-12-19: both rows from posts re-read that day
+      // (docs/reads/companies/monzo-recheck-2026-12-19.md).
+      ['Stages (Analytics Engineering, 2026)', 'A 30-minute recruiter call, a 45-minute initial call, a take-home task with one week to do it, a one-hour case study and a one-hour behavioural interview. Monzo says strong take-homes are clear, well-reasoned and pragmatic, not over-engineered, and that it looks at how you structure the work, think about modelling and trade-offs, and explain your decisions.', ['monzo-ae-2026']],
+      ['AI in the take-home and the interview', 'Monzo\'s guidance for candidates: on a take-home or a live task, AI may refine your own work but not replace it, and you can ask your recruiter what applies to your process. In the interview itself, a few notes are fine but no AI. An AI note-taker goes past the recruiter before the interview.', ['monzo-ai-2024']],
       ['Time limit', 'The 2026 post sets none; the 2022 post says the take-home had no time limit and usually ended in a slide deck. The Analytics Engineering post gives its take-home one week.', ['monzo-ds-2026', 'monzo-data-2022', 'monzo-ae-2026']],
       ['How it has changed', 'The 2022 post describes a ~30-minute recruiter call and a take-home presented as slides; the 2026 Data Science post a 15-minute call and a technical interview on the code. A data scientist who joined in 2022 describes his take-home as metric formulation with extensive SQL and data visualisation.', ['monzo-data-2022', 'monzo-ds-2026', 'monzo-joiner-2022']],
       ['Environment', 'Monzo\'s analytics run on BigQuery, dbt and Looker. None of the sources we could read says which tool the take-home itself is done in.', ['monzo-ae-2026', 'monzo-joiner-2022']],
     ],
+    // C5 2026-12-13: the topics come from Monzo's own posts, which carry no
+    // counts and no order, so the page must not say "Reported most often, in
+    // order" or number them (a frequency claim; tests/monzo-topics-label.test.js).
+    topicsLabel: 'What Monzo\'s own posts describe, in no order',
     reportedTopics: ['Turning a stakeholder\'s question into a metric, then into SQL', 'Metrics over a period: counts, rates and ratios with GROUP BY', 'Readable, testable SQL you can defend line by line', 'Experiment and success-metric reasoning on top of the query', 'Data modelling into clean tables (Analytics Engineering)', 'Explaining a result to a non-technical reader'],
     caseRound: { note: 'Monzo\'s own posts describe an open-ended case study in the final interviews and a review that covers success metrics; a data scientist who joined in 2022 describes a take-home on metric formulation.', sources: ['monzo-ds-2026', 'monzo-joiner-2022'] },
     difficulty: 'No source we could read grades it; Monzo describes the bar as clear, sensible code and sound reasoning rather than trivia, and the 2022 post set no time limit on the take-home.',
@@ -373,6 +381,7 @@ export const COMPANY_INTERVIEWS = {
       'monzo-ae-2026': ['Monzo blog — Interviewing for Analytics Engineering at Monzo (Monzo\'s recruiting team)', 'https://monzo.com/blog/interviewing-for-analytics-engineering-at-monzo', '25 May 2026'],
       'monzo-data-2022': ['Monzo blog — Data hiring at Monzo: the interview process', 'https://monzo.com/blog/2022/03/21/data-hiring-at-monzo', '21 Mar 2022'],
       'monzo-joiner-2022': ['Monzo blog — Joining Monzo as a data scientist (first-person account)', 'https://monzo.com/blog/2022/05/18/joining-monzo-as-a-data-scientist', '17 May 2022'],
+      'monzo-ai-2024': ['Monzo blog — The ultimate guide on using AI to ace an interview at Monzo', 'https://monzo.com/blog/the-ultimate-guide-on-using-ai-to-ace-an-interview-at-monzo', '30 Jul 2024'],
     },
   },
 
@@ -577,6 +586,9 @@ export const SOURCED_FORMATS = {
   // reports), hiring-manager rounds can carry no SQL (two reports), the loop
   // varies by team (a recruiter's word + a guide). Not stated, as low or
   // conflicting: a platform, a question count, a length, anything for analysts.
+  // 2026-12-12 (C5/C1): + "What the SQL covers", the dossier's topics as counts
+  // of the two screen reports (A1, A2: join, aggregate per group, a rate per
+  // group or period, 2 of 2); A1's own two steps attributed to A1 alone.
   apple: {
     name: 'Apple',
     role: 'Data Scientist',
@@ -584,6 +596,7 @@ export const SOURCED_FORMATS = {
     format: [
       ['Data scientist screen', 'Two 2026 candidate reports describe a technical screen that pairs SQL with a short Python task. In one (September 2026) it ran live with the hiring manager.', ['prachub-apple-ds-sep26', 'prachub-apple-ds-may26']],
       ['Rounds without SQL', 'Two candidates describe hiring-manager rounds that were product and metrics work with no SQL: A/B testing and channel attribution in one, churn, profit and lifetime value in the other.', ['aced-apple-ds-exp']],
+      ['What the SQL covers', 'Both screen reports describe a join of two tables, an aggregate per group and a rate per group or period: a month-by-month rate in the September 2026 report, and the share of users with a keyboard setting turned on, by language, for one day, in the May 2026 report. The September report adds two steps of its own: profiling the data first (duplicates, NULLs, the timestamp range), and keeping only groups at or above a session-count threshold.', ['prachub-apple-ds-sep26', 'prachub-apple-ds-may26']],
       ['It varies by team', 'A recruiter told one data-scientist candidate that the roles share one job family and the team is assigned after the interviews; a data-analyst prep guide says its description reflects one team\'s structure. Expect the loop to differ from team to team.', ['prachub-apple-ds-oct25', 'aced-apple-da']],
       ['Not stated here', 'How many SQL questions the screen holds (the two reports disagree), how long it runs, the tool and the dialect, and anything about the data-analyst, BI or analytics-engineer loops: no source we could read states them reliably, so this page does not.', []],
     ],
@@ -600,6 +613,11 @@ export const SOURCED_FORMATS = {
   // posting names the stages, so the section opens with `publishes` instead of
   // "does not publish the format". Not stated, on the dossier's advice: the
   // screen's length, a platform, a dialect, a question count (all low or none).
+  // 2026-12-12 (C5/C1): two more rows from the same dossier, both rated
+  // first-party or high there: the 30-day aim (S2, the engineering posting,
+  // labelled as such) and what the SQL covers (S4; the joins S4 + S8 report
+  // stay in "Ask before you write"; counts of reports, never a frequency). Still not stated: the
+  // online assessment's SQL item (S6, one report, low) as a format.
   // 2026-11-30 (C5): Wise becomes a sourced page on the R1 dossier
   // docs/reads/companies/wise.md (sources read 2026-11-22, refresh by
   // 2027-01-21). Wise's own careers site documents the stages and the
@@ -639,16 +657,18 @@ export const SOURCED_FORMATS = {
     name: 'Shopify',
     role: 'Data Scientist',
     accessed: '22 Nov 2026',
-    publishes: 'Shopify publishes the stages of its data-science interview, not the format of its SQL round.',
+    publishes: 'Shopify publishes the stages of its interview process, not the format of its SQL round.',
     format: [
-      ['Stages (Shopify\'s own words)', 'Shopify\'s data-science posting lists a Life Story conversation, then an online assessment followed by a craft assessment, then craft interviews. Depending on the role, a craft interview can include exploring a dataset using SQL, a deep dive on past projects, a design critique, or working a problem with the interviewer. The posting asks for a strong command of SQL.', ['shopify-ds-posting']],
+      ['Stages (Shopify\'s own words)', 'Shopify\'s software-engineering posting, which carried the same process text as its now-closed data-science posting on 22 Nov 2026, lists a Life Story conversation, then an online assessment followed by a craft assessment, then craft interviews. Depending on the role, a craft interview can include exploring a dataset using SQL, a deep dive on past projects, a design critique, or working a problem with the interviewer.', ['shopify-eng-posting']],
+      ['Timeline (engineering posting)', 'The same posting says Shopify\'s goal is to complete the entire interview loop within 30 days.', ['shopify-eng-posting']],
       ['The SQL screen', 'Three data-scientist candidates in 2026 describe a live SQL technical screen. It is announced as SQL and Python: two ran as both, and one ran as SQL only although the candidate had been told to expect both.', ['prachub-shop-jan26', 'prachub-shop-jul26', 'aced-shop-l5']],
+      ['What the SQL covers', 'Beyond the joins in the next row, the January 2026 report names a running total built with a window SUM, date ranges with an open end expanded month by month, and a monthly share built from distinct counts. None of the reports names a dialect.', ['prachub-shop-jan26', 'aced-shop-l5']],
       ['Ask before you write', 'Two reports describe joins across several tables, and both stress pinning down what the question means before writing — in one, "over time" turned out to mean a running total, which the candidate learned late.', ['prachub-shop-jan26', 'aced-shop-l5']],
       ['Explaining the result', 'Three 2026 reports describe explaining results to a non-technical audience: presenting the SQL results to a product manager at the end of the screen, reading charts and an A/B test result aloud in a phone screen, and finding the cause of a spike in a time series in an onsite round.', ['prachub-shop-jan26', 'prachub-shop-oct26', 'prachub-shop-apr26']],
       ['Not stated here', 'How long the SQL screen runs, the tool it is written in and the SQL dialect: no source we could read states them reliably, so this page does not.', []],
     ],
     sources: {
-      'shopify-ds-posting': ['Shopify careers — Staff Product Data Scientists posting (first-party; the posting carries no date)', 'https://www.shopify.com/careers/staff-product-data-scientists-multiple-roles_362ecbdc-924e-4b3b-92b1-d57c8eed4263', 'live on 22 Nov 2026'],
+      'shopify-eng-posting': ['Shopify careers — Software Engineers posting (first-party; the posting carries no date)', 'https://www.shopify.com/careers/software-engineers_ea5811c0-0353-4468-a1a5-0ef776748b31', 'live on 22 Nov and 20 Dec 2026'],
       'prachub-shop-jan26': ['PracHub — Shopify Data Scientist: a SQL-only screen on five tables (candidate report, interview Jan 2026)', 'https://prachub.com/interview-experiences/shopify-data-scientist-interview-experience-sql-only-screen-five-tables-and-a-passive-interviewer', '25 Aug 2026'],
       'prachub-shop-jul26': ['PracHub — Shopify Data Scientist: guided SQL and Python screening (candidate report, Jul 2026)', 'https://prachub.com/interview-experiences/shopify-data-scientist-interview-guided-sql-and-python-screening-fad4d661fa', '4 Sep 2026'],
       'aced-shop-l5': ['Aced (formerly Exponent) — Shopify Senior Data Scientist (L5) interview experience (candidate report, interview about Apr 2026)', 'https://www.aced.io/experiences/shopify-senior-data-scientist-interview-82404e', 'shown as "8 months ago" on 22 Nov 2026'],

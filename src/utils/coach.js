@@ -50,6 +50,7 @@
 
 import { CANONICAL_SKILLS, SKILL_TO_RADAR, mapTopicToSkill } from './skill-calc.js';
 import { unsolvedFreePreviews } from './challenge-order.js';
+import { isFullSitting } from './mock-interview.js';
 
 const DIFFICULTY_ORDER = { Easy: 1, Medium: 2, Hard: 3 };
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -250,9 +251,9 @@ export const MOCK_OFFER_REACH = 0.8;
 /**
  * Days after a sitting before the same mock is offered again.
  *
- * 14. The mock is a FIXED question set (the Capital One one is 14 questions,
- * 12 multiple-choice + 2 written since 2026-09-19). Re-sitting it inside two weeks measures
- * recall of those 14 questions rather than readiness, and because
+ * 14. The mock is a FIXED question set (the Capital One one is 15 questions,
+ * 6 multiple-choice → 1 written SQL → 8 multiple-choice since 2026-12-12). Re-sitting it inside two weeks measures
+ * recall of those 15 questions rather than readiness, and because
  * `companyReadiness` takes the BEST sitting, a fresh one can only move the
  * number up — so a short cooldown would inflate the score for the wrong
  * reason. 14 also sits inside `MAX_PLAN_DAYS = 21` (src/utils/interview-prep.js),
@@ -587,8 +588,12 @@ export function isStepComplete(step, ctx = {}) {
     // interviewHistory, which app.jsx writes only for a finished, non-practice
     // sitting. Starting it is not completing it; a mock is scored, not opened.
     case MOCK_OFFER_STEP_TYPE:
+      // A preview (the free questions) or a retry of the wrong answers is
+      // not a sitting (isFullSitting, 2026-12-21); without the mock's own
+      // record here, a legacy retry row with no flag still counts.
       return (interviewHistory || []).some(h => {
         if (!h || h.interviewId !== step.interviewId) return false;
+        if (!isFullSitting(h, null)) return false;
         const ts = h.timestamp ? new Date(h.timestamp).getTime() : (h.date ? new Date(h.date).getTime() : 0);
         return Number.isFinite(ts) && ts >= startedAtMs;
       });

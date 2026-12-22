@@ -73,8 +73,39 @@ export function canResumeProgress(progress, run) {
   if (!progress || !run || progress.interviewId !== run.id) return false;
   const n = Array.isArray(run.questions) ? run.questions.length : 0;
   const i = progress.questionIndex;
-  const answered = Array.isArray(progress.answers) ? progress.answers.length : 0;
-  return Number.isInteger(i) && i >= 0 && i < n && answered <= n;
+  const answers = Array.isArray(progress.answers) ? progress.answers : [];
+  if (!(Number.isInteger(i) && i >= 0 && i < n && answers.length <= n)) return false;
+  // The question on screen: saved by id since 2026-12-12. A sitting saved
+  // before a mock's questions were revised (`questionsRevisedAt` on the mock)
+  // carries no id and cannot be checked, so it starts fresh — otherwise an
+  // empty question-1 sitting would carry its hint and timer onto a different
+  // question 1.
+  if (typeof progress.questionId === 'string') {
+    if (run.questions[i]?.id !== progress.questionId) return false;
+  } else if (run.questionsRevisedAt) {
+    return false;
+  }
+  // 2026-12-12: the Capital One screen mock was reordered (6 → 1 → 8). A
+  // sitting saved in the old order would resume onto different questions at
+  // the same positions. Every saved answer carries the id of the question it
+  // answered (questionIndex + questionId); if any of them no longer sits at
+  // that position in the run, start fresh instead of mixing two orders.
+  return answers.every((a) => {
+    if (!a || typeof a.questionId !== 'string' || !Number.isInteger(a.questionIndex)) return true;
+    const q = run.questions[a.questionIndex];
+    return !!q && q.id === a.questionId;
+  });
+}
+
+/**
+ * The saved progress the Resume banner may offer, or null. The banner and
+ * startInterview must agree: a sitting the guard would refuse is not offered.
+ */
+export function resumableProgress(progress, mocks, isPro) {
+  if (!progress || !Array.isArray(mocks)) return null;
+  const mock = mocks.find(m => m && m.id === progress.interviewId);
+  if (!mock) return null;
+  return canResumeProgress(progress, mockRunFor(mock, isPro).interview) ? progress : null;
 }
 
 /** The Pro modal reason a finished preview opens with. */

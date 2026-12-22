@@ -1,3 +1,5 @@
+import { Icon, Glyph, stripEmoji } from './components/Icon.js';
+import { BrandIcon } from './components/BrandIcon.js';
 import { roundDownCount, bankCountLabel, companySetCount } from './utils/display-count.js';
 import { challengeTablePlan, challengeTableData } from './utils/challenge-datasets.js';
 import { createDatasetLoader, missingLazyKeys, injectScript } from './utils/lazy-datasets.js';
@@ -23,9 +25,8 @@ import {
   MOCK_OFFER_GOAL_ID as COACH_MOCK_GOAL_ID,
 } from './utils/coach.js';
 import SkillRadar, { DEFAULT_SKILLS as RADAR_DEFAULT_SKILLS, DEFAULT_META as RADAR_DEFAULT_META, normalizeSkills as radarNormalizeSkills, deriveArchetype } from './components/SkillRadar.jsx';
-import PublicProfile, { parsePublicProfileHandle } from './components/PublicProfile.jsx';
+import { parsePublicProfileHandle, RADAR_SHARE_SRC, RADAR_SHARE_GLOBAL } from './utils/radar-share-gate.js';
 import { calculateSkillLevels as coreCalculateSkillLevels, CANONICAL_SKILLS } from './utils/skill-calc.js';
-import { copyOrDownloadRadarPng, buildShareUrl } from './utils/radar-export.js';
 import { publishProfile } from './utils/profile-publish.js';
 import { backfillLegacyAttempts } from './utils/challenge-helpers.js';
 import { resolveProAccess, planLabel, lastLoginDay, planRenews } from './utils/pro-access.js';
@@ -40,6 +41,8 @@ import { companySetMatch } from './utils/company-set-match.js';
 import { buildPracticePlan, PLAN_MIN_SOLVES_FOR_SKILLS } from './utils/practice-plan.js';
 import { FIRST_SCREEN_STORAGE_KEY, firstScreenDecision } from './utils/first-screen.js';
 import { MOBILE_RUN_BAR_STORAGE_KEY, MOBILE_RUN_BAR_TEST_ID, isNarrowTouch, isShortViewport, mobileRunBarDecision, runBarLabel, keyboardOffset } from './utils/mobile-run-bar.js';
+import { PHONE_LOOP_FLAG, PHONE_LOOP_SRC, PHONE_LOOP_GLOBAL, phoneLoopSurface } from './utils/phone-loop-gate.js';
+import { PROFILE_REVIEW_FLAG, PROFILE_REVIEW_SRC, PROFILE_REVIEW_GLOBAL, profileReviewWanted } from './utils/profile-review-gate.js';
 
 import { MOBILE_ONE_LAYER_STORAGE_KEY, MOBILE_ONE_LAYER_TEST_ID, ONE_LAYER_EXTRAS, isNarrowTouch as oneLayerNarrowTouch, mobileOneLayerDecision, oneLayerPick, oneLayerRelease } from './utils/mobile-one-layer.js';
 import { INTAKE_KEY, INTAKE_GOALS, INTAKE_ROLES, INTAKE_STEPS, INTAKE_COMPANIES, INTAKE_LEVELS, intakeStepsFor, intakeGoalFor, intakeGoalForIntent, nextIntakeStep, isIntakeStepRequired, isIntakeLevel, isValidIntakeDate, buildIntakeRecord, isIntakeComplete, readIntakeRecord, intakeEventPayload, newCoachGoalState, shouldShowIntake } from './utils/onboarding-intake.js';
@@ -57,16 +60,18 @@ import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-pr
 import { trialEndingLine } from './utils/trial-ending.js';
 import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
+import { requestPortalUrl, launchPortal, readBillingReturn, stripBillingParam, PORTAL_REENTRY_MS } from './utils/billing-portal.js';
 import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, clearPendingPilot, pilotAction, redeemPilotCode, isFinalPilotResult, pilotResultLine } from './utils/pilot-code.js';
 import { createSubmitGate } from './utils/submit-gate.js';
+import { shouldClaimEducatorInvite, claimEducatorInvite, grantsPro, shouldShowEducatorWelcome, educatorWelcomeSeen, educatorWelcomeRecord, educatorEventMeta, EDUCATOR_FOCUS_TARGET, EDUCATOR_WELCOME_SRC, EDUCATOR_WELCOME_GLOBAL } from './utils/educator-invite.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
-import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
+import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, THIRTY_DAY_FREE_LIMIT, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
 import { expandStageChallenges, placementStartIndex as roadmapPlacementStartIndex } from './utils/roadmap.js';
 import { shouldEmitLockEvent, lockEventKey } from './utils/lock-events.js';
 import { shouldAskForReview, enabledReviewPlatforms, REVIEW_ASK_REASONS } from './utils/review-ask.js';
 import { milestoneCompanyCopy, milestoneCompanyEventMeta } from './utils/milestone-company-copy.js';
 import { eligibleTargets, findTarget, planTargets, findPlanTarget, companyReadiness, planToDate, daysUntil, readinessBucket, MIN_EVIDENCE_SOLVES, MIN_TAGGED_CHALLENGES, PREP_PLAN_STATUS, TARGET_KIND } from './utils/interview-prep.js';
-import { archetypeForCompany } from './data/interview-archetypes.js';
+import { archetypeForCompany, SIGNED_INTERVIEW_ARCHETYPES } from './data/interview-archetypes.js';
 import { getPrimarySkeleton, getAllSkeletons } from './utils/skeletons.js';
 import { diagnoseResult, diagnosisShort, primaryHint, rowDiffSummary } from './utils/diagnose.js';
 import { formatSqlForDisplay } from './utils/sql-format.js';
@@ -78,6 +83,7 @@ import { buildUserSkill, pickNextBySkill, toCanonicalSkill, isLegacyMasteryRecor
 import { classifyErrorPatterns, recordErrorPatterns, describeErrorPatterns, patternCount, emptyErrorStore } from './utils/error-patterns.js';
 import { isDebugChallenge, debugQuestionsOn, brokenQueryFor, debugEditorValue, emptyDebugStats, recordDebugSpot, recordDebugFix, debugStatsSummary, debugBugLine, withDebugLock, proModalReasonLabel, debugLockedAs } from './utils/debug-questions.js';
 import { coachDebugDoorOn, coachDebugDoorModel } from './utils/coach-debug-door.js';
+import { tutoringDoorModel, TUTORING_DISMISS_KEY, TUTORING_FEEDBACK_TOPIC } from './utils/tutoring-door.js';
 import { nudgeAllowed, nudgeCappedToday, utcDay, nudgeHeaders, nudgeUsername, personalNudgeLines } from './utils/live-nudge.js';
 import { HIRED_INTENT, isHired, ticketLocked, shouldAskOffer, hiredConfirmStep, intentAfterLeavingHired, hiredRecordPrev, minutesHired } from './utils/post-hire.js';
 import { gradeTicket, ticketFeedback } from './utils/ticket-grade.js';
@@ -114,10 +120,12 @@ import { buildFeedbackChallengeContext, feedbackEventContext } from './utils/fee
 import { FEEDBACK_PROMPT_FLAGS, FBP_SESSION_KEY, FBP_EXIT_DAY_KEY, FBP_STUCK_IDS_KEY, FBP_DAY2_KEY, FBP_EXIT_DONE_KEY, STUCK_NO_RUN_MS, PROMPT_THANKS_MS, EXIT_REASONS, promptDoneKey, mayRecordAnswer, markPromptAnswered, nextSessionRecord, markPromptShown, canShowExitReason, stuckTrigger, canShowStuck, canShowDay2, buildPromptSubmission, localDay } from './utils/feedback-prompts.js';
 import { t as i18n_t, getCurrentLang, setLang as i18n_setLang, subscribeLang, SUPPORTED_LANGS, localizeChallenge, localizeInterview, localizeQuestion } from './utils/i18n.js';
 import { buildWeeklyReport, detectMilestones, getIsoWeekStart, formatDate as formatWeekDate, entryTs as weekEntryTs } from './utils/weekly-report.js';
-import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory } from './utils/mock-interview.js';
-import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress } from './utils/case-round.js';
+import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory, fullSittings, isFullSitting } from './utils/mock-interview.js';
+import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress, resumableProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
 import { FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS, followUpsLoader, openFollowUpWhenLoaded } from './utils/challenge-follow-ups.js';
+import { companyFilterGroups } from './utils/company-filter.js';
+import { observeStickyNav, stickyNavHeight } from './utils/sticky-nav.js';
 import { CHALLENGE_LEFT_EVENT, startOpen, noteTyped, noteFlag, leaveHowForView, shouldSendLeft, markSent, challengeLeftPayload } from './utils/challenge-left.js';
 
 // 2026-09-12 (founder's cleanup item 12): the sector deep-link parameter is
@@ -425,7 +433,7 @@ const Shield = getIcon('Shield');
 // Takes a numeric array (any length), produces an area+line chart.
 // Named SkillSparkline to avoid collision with an older single-series
 // Sparkline already defined further down in this file.
-function SkillSparkline({ data, color = '#06b6d4', width = 180, height = 32, fillOpacity = 0.15 }) {
+function SkillSparkline({ data, color = '#C084FC', width = 180, height = 32, fillOpacity = 0.15 }) {
   if (!data || data.length === 0) return null;
   const max = Math.max(...data, 1);
   const range = max || 1;
@@ -645,7 +653,8 @@ const OnboardingTour = ({ steps, onComplete, onSkip }) => {
       top: '50%',
       left: '50%',
       transform: 'translate(-50%, -50%)',
-      width: 340,
+      width: 400,
+      maxWidth: 'calc(100vw - 32px)',
       zIndex: 9999,
     };
   } else {
@@ -665,14 +674,17 @@ const OnboardingTour = ({ steps, onComplete, onSkip }) => {
         zIndex: 9999,
       };
     } else {
-      const tooltipWidth = 340;
+      // B2 (2026-12-16): 340 px read as cramped, and a box pinned to the
+      // target's left edge looked shifted right. 400 px, centred on the target,
+      // kept inside the viewport.
+      const tooltipWidth = Math.min(400, window.innerWidth - 32);
       const viewportH = window.innerHeight;
       const spaceBelow = viewportH - (rect.top + rect.height);
       const placeAbove = spaceBelow < 200;
       tooltipStyle = {
         position: 'fixed',
         top: placeAbove ? Math.max(16, rect.top - 200) : rect.top + rect.height + 16,
-        left: Math.max(16, Math.min(rect.left, window.innerWidth - tooltipWidth - 16)),
+        left: Math.max(16, Math.min(rect.left + rect.width / 2 - tooltipWidth / 2, window.innerWidth - tooltipWidth - 16)),
         width: tooltipWidth,
         zIndex: 9999,
       };
@@ -703,7 +715,7 @@ const OnboardingTour = ({ steps, onComplete, onSkip }) => {
           </span>
           <button
             onClick={onSkip}
-            className="text-xs text-gray-500 hover:text-gray-300"
+            className="text-xs text-gray-500 hover:text-accent"
             aria-label={i18n_t('tour', 'skipTour')}
           >
             {i18n_t('tour', 'skipTour')}
@@ -813,32 +825,32 @@ const CHALLENGES_ENTRY_ONBOARDING_STEPS = [
 const CHALLENGE_ONBOARDING_STEPS = [
   {
     selector: '[data-onboarding="problem"]',
-    title: '📝 Read the problem',
+    title: 'Read the problem',
     body: 'This is what the challenge is asking for. Bold words are the columns your answer should have. Read it slowly — most wrong answers start here.',
   },
   {
     selector: '[data-onboarding="schema"]',
-    title: '📋 Know your data',
+    title: 'Know your data',
     body: 'These are the tables and columns available. Think of it as the menu — you can only query what\'s listed here.',
   },
   {
     selector: '[data-onboarding="expected"]',
-    title: '🎯 See the target',
+    title: 'See the target',
     body: 'This is what your query must return. Match these rows exactly (same columns, same order, same values) and you\'re correct.',
   },
   {
     selector: '[data-onboarding="editor"]',
-    title: '💻 Write your SQL',
+    title: 'Write your SQL',
     body: 'Type your query here. Start with SELECT. The editor colors keywords for you (blue = keyword, orange = number, green = string).',
   },
   {
     selector: '[data-onboarding="run"]',
-    title: '▶️ Run to preview',
+    title: 'Run to preview',
     body: 'Click Run to execute your query. Results show below the editor. No penalty, no scoring — use it as many times as you want.',
   },
   {
     selector: '[data-onboarding="submit"]',
-    title: '✅ Submit to check',
+    title: 'Submit to check',
     body: 'When your results look like the Expected Output, click Submit. If they match, you earn XP. If not, you\'ll see where they differ and can try again.',
   },
 ];
@@ -1400,6 +1412,25 @@ const loadAdminPanel = followUpsLoader({ src: '/admin-panel.js', name: 'SQLQuest
 // Interview concepts (public/concept-set.js, src/concept-set/entry.jsx):
 // injected the first time the Interview tab opens — the same loader.
 const loadConceptSet = followUpsLoader({ src: '/concept-set.js', name: 'SQLQuestConceptSet' });
+// The phone practice loop (public/phone-loop.js, src/phone-loop/entry.jsx,
+// flag `phoneQuickLoop`): injected only when phoneLoopSurface says a phone
+// shows its card — the same loader.
+const loadPhoneLoop = followUpsLoader({ src: PHONE_LOOP_SRC, name: PHONE_LOOP_GLOBAL });
+// LinkedIn profile fit review (public/profile-review.js; flag profileFitReview, dark).
+const loadProfileReview = followUpsLoader({ src: PROFILE_REVIEW_SRC, name: PROFILE_REVIEW_GLOBAL });
+// The /u/:handle page and the Skillmap PNG share (public/radar-share.js,
+// src/utils/radar-share-gate.js): out of app.js for size, loaded on use.
+const loadRadarShare = followUpsLoader({ src: RADAR_SHARE_SRC, name: RADAR_SHARE_GLOBAL });
+// The PNG goes to the clipboard after the click; preloading when the share
+// button appears keeps the await short enough for the browser's gesture.
+const preloadRadarShare = () => { loadRadarShare().catch(() => {}); };
+async function copyOrDownloadRadarPng(skills, opts) {
+  const api = await loadRadarShare();
+  return api.copyOrDownloadRadarPng(skills, opts);
+}
+// The educator welcome (public/educator-welcome.js, flag educatorInvites):
+// injected only when an invited teacher's welcome is about to show.
+const loadEducatorWelcome = followUpsLoader({ src: EDUCATOR_WELCOME_SRC, name: EDUCATOR_WELCOME_GLOBAL });
 
 const getFoundationPracticeExercises = (lessonId) => FOUNDATION_PRACTICE_BY_LESSON[String(lessonId)] || [];
 
@@ -4260,7 +4291,7 @@ const checkIfStruggling = (dailyHistory) => {
 
 // Generate Google Calendar link for daily reminder at 11:00 GMT+3
 const getGoogleCalendarLink = () => {
-  const title = encodeURIComponent("☀️ SQL Quest Daily Challenge");
+  const title = encodeURIComponent("SQL Quest Daily Challenge");
   const details = encodeURIComponent("Your daily SQL challenge is live! Practice SQL and maintain your streak.\n\nOpen: " + window.location.href);
   // Recurring daily at 11:00 GMT+3 (08:00 UTC)
   const recur = encodeURIComponent("RRULE:FREQ=DAILY");
@@ -4291,7 +4322,7 @@ const requestNotificationPermission = async () => {
 // Show browser notification
 const showDailyNotification = () => {
   if (Notification.permission === "granted") {
-    new Notification("☀️ SQL Quest Daily Challenge", {
+    new Notification("SQL Quest Daily Challenge", {
       body: "Today's challenge is live! Keep your streak going.",
       icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>",
       tag: "daily-challenge"
@@ -4390,30 +4421,6 @@ function PixelCoin({ size = 24 }) {
   );
 }
 
-// 8-bit Pixel Heart SVG
-function PixelHeart({ filled = true, size = 16 }) {
-  const c = filled ? '#ef4444' : '#374151';
-  const h = filled ? '#f87171' : '#4b5563';
-  return (
-    React.createElement('svg', { width: size, height: size, viewBox: '0 0 10 9', style: { imageRendering: 'pixelated' } },
-      React.createElement('rect', { x:1, y:0, width:2, height:1, fill:c }),
-      React.createElement('rect', { x:5, y:0, width:2, height:1, fill:c }),
-      React.createElement('rect', { x:0, y:1, width:1, height:1, fill:c }),
-      React.createElement('rect', { x:1, y:1, width:1, height:1, fill:h }),
-      React.createElement('rect', { x:2, y:1, width:2, height:1, fill:c }),
-      React.createElement('rect', { x:4, y:1, width:1, height:1, fill:c }),
-      React.createElement('rect', { x:5, y:1, width:1, height:1, fill:h }),
-      React.createElement('rect', { x:6, y:1, width:2, height:1, fill:c }),
-      React.createElement('rect', { x:0, y:2, width:9, height:1, fill:c }),
-      React.createElement('rect', { x:1, y:2, width:1, height:1, fill:h }),
-      React.createElement('rect', { x:0, y:3, width:9, height:1, fill:c }),
-      React.createElement('rect', { x:1, y:4, width:7, height:1, fill:c }),
-      React.createElement('rect', { x:2, y:5, width:5, height:1, fill:c }),
-      React.createElement('rect', { x:3, y:6, width:3, height:1, fill:c }),
-      React.createElement('rect', { x:4, y:7, width:1, height:1, fill:c })
-    )
-  );
-}
 
 // 8-bit Pixel Flame SVG
 function PixelFlame({ active = true, size = 18 }) {
@@ -4480,7 +4487,7 @@ function MilestoneShareBar({ content, onShare, onDismiss, referralUrl, bigTarget
       <div className="bg-gray-900/95 backdrop-blur-sm border border-purple-500/40 rounded-2xl p-4 shadow-2xl shadow-purple-500/10">
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2">
-            <span className="text-2xl">{content.emoji}</span>
+            <span className="text-2xl"><Glyph value={content.emoji} /></span>
             <div>
               <p className="font-bold text-sm text-[#F2F0EA]">
                 {/* The title from getShareContent() can be a localized
@@ -4494,17 +4501,17 @@ function MilestoneShareBar({ content, onShare, onDismiss, referralUrl, bigTarget
               <p className="text-xs text-gray-400">{i18n_t('shareToast', 'shareYourProgress')}</p>
             </div>
           </div>
-          <button onClick={() => { setDismissed(true); onDismiss(); }} aria-label="Dismiss" className={`text-gray-500 hover:text-gray-300 text-lg${bigTargets ? ' min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center' : ''}`}>✕</button>
+          <button onClick={() => { setDismissed(true); onDismiss(); }} aria-label="Dismiss" className={`text-gray-500 hover:text-accent text-lg${bigTargets ? ' min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center' : ''}`}>✕</button>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => onShare('twitter')} className={`flex-1 py-2 bg-[#1DA1F2] hover:bg-[#1a8cd8] rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
-            {i18n_t('shareToast', 'btnTwitter')}
+          <button onClick={() => onShare('twitter')} aria-label="Share on X" className={`flex-1 py-2 bg-black hover:bg-gray-900 border border-gray-700 text-[#F2F0EA] rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
+            <BrandIcon name="x" /> {i18n_t('shareToast', 'btnTwitter')}
           </button>
           <button onClick={() => onShare('linkedin')} className={`flex-1 py-2 bg-[#0A66C2] hover:bg-[#094d92] rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
             {i18n_t('shareToast', 'btnLinkedin')}
           </button>
           <button onClick={() => onShare('reddit')} className={`flex-1 py-2 bg-[#FF4500] hover:bg-[#e03d00] rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
-            {i18n_t('shareToast', 'btnReddit')}
+            <BrandIcon name="reddit" /> {i18n_t('shareToast', 'btnReddit')}
           </button>
           <button onClick={() => onShare('copy')} className={`flex-1 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
             {i18n_t('shareToast', 'btnCopy')}
@@ -4563,7 +4570,7 @@ function generateShareCard(content, username, stats) {
     const statY = 420;
     ctx.font = '24px system-ui, -apple-system, sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    const statLine = `⚡ ${stats.xp} XP  •  ✅ ${stats.solved} solved  •  🔥 ${stats.streak} streak`;
+    const statLine = `⚡ ${stats.xp} XP  •  ${stats.solved} solved  •  ${stats.streak} streak`;
     ctx.fillText(statLine, 600, statY);
     
     // Username
@@ -4643,8 +4650,8 @@ function LevelUpBanner({ levelName, onComplete }) {
         transition: 'all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)',
       }}>
         <div style={{ imageRendering: 'pixelated' }}>
-          <p className="text-sm font-bold text-yellow-400 tracking-widest uppercase mb-1" style={{ textShadow: '0 0 10px rgba(250,204,21,0.5)' }}>⚔️ Level Up! ⚔️</p>
-          <p className="text-5xl mb-2">{levelIcon}</p>
+          <p className="text-sm font-bold text-yellow-400 tracking-widest uppercase mb-1" style={{ textShadow: '0 0 10px rgba(250,204,21,0.5)' }}>Level Up!</p>
+          <p className="text-5xl mb-2"><Glyph value={levelIcon} /></p>
           <p className="text-4xl font-black text-[#F2F0EA] mb-1" style={{ textShadow: '0 0 20px rgba(168,85,247,0.8), 0 4px 8px rgba(0,0,0,0.5)' }}>{levelName}</p>
           <div className="flex items-center justify-center gap-2 mt-2">
             <PixelCoin size={18} />
@@ -4676,10 +4683,10 @@ function AchievementPopup({ achievement, onClose, bigTargets = false }) {
   
   return (
     <div data-layer="achievement" className={bigTargets
-      ? 'fixed top-3 right-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg z-50 flex items-center gap-2 text-sm'
-      : 'fixed top-3 right-3 bg-gradient-to-r from-yellow-500 to-orange-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg animate-bounce z-50 flex items-center gap-2 text-sm'}>
+      ? 'fixed top-3 right-3 bg-yellow-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg z-50 flex items-center gap-2 text-sm'
+      : 'fixed top-3 right-3 bg-yellow-500 text-[#F2F0EA] px-3 py-2 rounded-lg shadow-lg animate-bounce z-50 flex items-center gap-2 text-sm'}>
       {isEmoji ? (
-        <span className="text-2xl">{achievement.icon}</span>
+        <span className="text-2xl"><Glyph value={achievement.icon} /></span>
       ) : (
         <IconComponent size={18} />
       )}
@@ -4790,13 +4797,13 @@ function renderChallengeText(text) {
       if (ci % 2 === 1) {
         return (
           <code key={key} className="px-1 py-0.5 rounded font-mono text-[0.9em]"
-                style={{ background: 'rgba(124,196,255,0.12)', color: '#7CC4FF' }}>
+                style={{ background: 'rgba(192,132,252,0.12)', color: '#C084FC' }}>
             {part}
           </code>
         );
       }
       return bold
-        ? <strong key={key} className="text-orange-400">{part}</strong>
+        ? <strong key={key} className="text-[#F2F0EA]">{part}</strong>
         : <span key={key}>{part}</span>;
     });
   });
@@ -4812,6 +4819,12 @@ const FEEDBACK_TOPICS = [
   // the review card's "send a private note instead" path can preset a topic
   // and get its own placeholder question. Set via the `initialTopic` prop.
   { id: 'review', label: 'topicOther', placeholder: 'placeholderReview', hidden: true },
+  // `tutoring` is hidden the same way: preset only by the 1:1 session door
+  // (src/utils/tutoring-door.js) while no booking page is configured.
+  { id: 'tutoring', label: 'topicOther', placeholder: 'placeholderTutoring', hidden: true },
+  // `course_set` is hidden the same way: preset only by the educator welcome's
+  // "Write the order" door (src/utils/educator-invite.js, 2026-12-15).
+  { id: 'course_set', label: 'topicOther', placeholder: 'placeholderCourseSet', hidden: true },
 ];
 
 /**
@@ -4850,7 +4863,7 @@ function FeedbackPromptCard({ kind, onSend, onSkip, compact = false, answered = 
       <div className="flex items-start justify-between gap-2 mb-2">
         <p className="text-sm font-semibold" style={{ color: '#F2F0EA' }}>{question}</p>
         {!compact && (
-          <button onClick={onSkip} className="min-h-[44px] min-w-[44px] -mt-3 -mr-2 text-sm shrink-0" style={{ color: '#8A8E99' }} data-testid="feedback-prompt-skip">{tt('promptSkip')}</button>
+          <button onClick={onSkip} className="min-h-[44px] min-w-[44px] -mt-3 -mr-2 text-sm shrink-0 sq-hover-accent" style={{ color: '#8A8E99' }} data-testid="feedback-prompt-skip">{tt('promptSkip')}</button>
         )}
       </div>
       {kind === 'exit_reason' && (
@@ -4925,10 +4938,9 @@ function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, 
         onClick={onOpen}
         aria-label={i18n_t('feedback', 'openAria')}
         title={i18n_t('feedback', 'openAria')}
-        className="sq-feedback-fab fixed bottom-4 right-4 z-40 w-11 h-11 rounded-full flex items-center justify-center text-lg shadow-lg transition hover:scale-105"
-        style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}
+        className="sq-feedback-fab fixed bottom-4 right-4 z-40 w-11 h-11 rounded-full flex items-center justify-center text-lg shadow-lg transition bg-[#16181F] border border-[#2A2E38] text-[#F2F0EA] hover:text-accent hover:border-accent/60"
       >
-        💬
+        <Icon name="MessageCircle" />
       </button>
     );
   }
@@ -4979,7 +4991,7 @@ function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, 
 
         {state === 'sent' ? (
           <div className="py-6 text-center">
-            <div className="text-3xl mb-2">✅</div>
+            <div className="text-3xl mb-2"><Icon name="CircleCheck" /></div>
             <p className="text-sm font-semibold" style={{ color: '#F2F0EA' }}>{i18n_t('feedback', 'thanks')}</p>
             <p className="text-xs mt-1" style={{ color: '#8A8E99' }}>{i18n_t('feedback', 'thanksBody')}</p>
           </div>
@@ -4999,7 +5011,7 @@ function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, 
                       try { onTopicPick && onTopicPick(t.id); } catch (_) {}
                       try { taRef.current?.focus(); } catch (_) {}
                     }}
-                    className="px-3 py-1.5 rounded-lg text-xs transition"
+                    className="px-3 py-1.5 rounded-lg text-xs transition sq-hover-accent"
                     style={{
                       background: active ? '#1F222B' : '#0E0F13',
                       border: `1px solid ${active ? '#8A8E99' : '#2A2E38'}`,
@@ -5021,7 +5033,7 @@ function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, 
                 <button
                   type="button"
                   onClick={onTutor}
-                  className="underline font-semibold"
+                  className="underline font-semibold sq-hover-accent"
                   style={{ color: '#F2F0EA' }}
                   data-testid="feedback-tutor-link"
                 >{i18n_t('feedback', 'tutorLineLink')}</button>
@@ -5077,7 +5089,7 @@ function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, 
               />
               <span className="min-w-0">
                 <span className="block text-xs" style={{ color: '#F2F0EA' }}>{i18n_t('feedback', 'quoteConsent')}</span>
-                <span className="block text-[11px] mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('feedback', 'quoteConsentHelp')}</span>
+                <span className="block text-xs mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('feedback', 'quoteConsentHelp')}</span>
               </span>
             </label>
             {quoteConsent && (
@@ -5161,7 +5173,7 @@ function ReviewAskCard({ solves, platform, onShown, onReview, onPrivateNote, onC
           onClick={onDismiss}
           aria-label={i18n_t('review', 'dismissAria')}
           title={i18n_t('review', 'dismissAria')}
-          className="flex-shrink-0 text-xs leading-none px-1 py-0.5"
+          className="flex-shrink-0 text-xs leading-none px-1 py-0.5 sq-hover-accent"
           style={{ color: '#8A8E99' }}
         >✕</button>
       </div>
@@ -5172,7 +5184,7 @@ function ReviewAskCard({ solves, platform, onShown, onReview, onPrivateNote, onC
       </p>
       {/* Said plainly, because it is the thing that makes the ask fair: the
           review is not visible to us as theirs, and refusing costs nothing. */}
-      <p className="text-[11px] mt-1.5" style={{ color: '#8A8E99' }}>
+      <p className="text-xs mt-1.5" style={{ color: '#8A8E99' }}>
         {i18n_t('review', 'privacy')}
       </p>
       <div className="flex flex-wrap items-center gap-2 mt-3">
@@ -5210,7 +5222,7 @@ function ReviewAskCard({ solves, platform, onShown, onReview, onPrivateNote, onC
             className="px-3 py-2 rounded-lg font-medium text-xs transition"
             style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#8A8E99' }}
           >
-            🔗 {i18n_t('review', 'copyLink')}
+            <Icon name="Link" /> {i18n_t('review', 'copyLink')}
           </button>
         )}
       </div>
@@ -5301,7 +5313,7 @@ function InterviewPrepCard({
       style={{ background: '#16181F', border: '1px solid #2A2E38' }}
     >
       <p className="text-base font-bold" style={{ color: '#F2F0EA' }}>
-        🎯 {i18n_t('interviewPrep', 'title')}
+        <Icon name="Target" /> {i18n_t('interviewPrep', 'title')}
       </p>
       <p className="text-xs mt-1" style={{ color: '#8A8E99' }}>
         {i18n_t('interviewPrep', 'subtitle')}
@@ -5310,7 +5322,7 @@ function InterviewPrepCard({
       {/* ── the two inputs ── */}
       <div className="flex flex-wrap items-end gap-3 mt-4">
         <label className="flex flex-col gap-1">
-          <span className="text-[11px]" style={{ color: '#8A8E99' }}>
+          <span className="text-xs" style={{ color: '#8A8E99' }}>
             {i18n_t('interviewPrep', 'targetLabel')}
           </span>
           <select
@@ -5334,7 +5346,7 @@ function InterviewPrepCard({
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-[11px]" style={{ color: '#8A8E99' }}>
+          <span className="text-xs" style={{ color: '#8A8E99' }}>
             {i18n_t('interviewPrep', 'dateLabel')}
           </span>
           <input
@@ -5363,7 +5375,7 @@ function InterviewPrepCard({
       {/* Why the picker is one item long. Stated on the surface rather than in
           a comment, because a user looking for their own employer deserves the
           reason rather than an empty list. */}
-      <p className="text-[11px] mt-2" style={{ color: '#8A8E99' }}>
+      <p className="text-xs mt-2" style={{ color: '#8A8E99' }}>
         {i18n_t('interviewPrep', 'onlyTargets', { n: minTagged })}
       </p>
 
@@ -5373,7 +5385,7 @@ function InterviewPrepCard({
           {isTagged ? (
             // A tagged target: the plan and the note, no score. The note is
             // the same sentence interview-prep.js taggedTargetNote() carries.
-            <p data-testid="interview-prep-tagged-note" className="text-[11px]" style={{ color: '#8A8E99' }}>
+            <p data-testid="interview-prep-tagged-note" className="text-xs" style={{ color: '#8A8E99' }}>
               {i18n_t('interviewPrep', 'taggedNote', { company, n: target.challengeCount })}
             </p>
           ) : readiness ? (
@@ -5391,10 +5403,10 @@ function InterviewPrepCard({
                 </span>
                 <span className="text-xs" style={{ color: '#8A8E99' }}>/ 100</span>
               </div>
-              <p className="text-[11px] mt-1.5" style={{ color: '#8A8E99' }}>
+              <p className="text-xs mt-1.5" style={{ color: '#8A8E99' }}>
                 {i18n_t('interviewPrep', 'whatItIs', { company, n: readiness.parts.coverage.total })}
               </p>
-              <p className="text-[11px] mt-1" style={{ color: '#8A8E99' }}>
+              <p className="text-xs mt-1" style={{ color: '#8A8E99' }}>
                 {formatLine || i18n_t('interviewPrep', 'notAffiliated', { company })}
               </p>
               <div className="mt-3">
@@ -5467,7 +5479,7 @@ function InterviewPrepCard({
                     <span className="text-xs" style={{ color: '#F2F0EA' }}>
                       {item.title || itemLabel(item)}
                     </span>
-                    <span className="text-[11px] flex-shrink-0" style={{ color: '#8A8E99' }}>
+                    <span className="text-xs flex-shrink-0" style={{ color: '#8A8E99' }}>
                       {item.title ? itemLabel(item) : ''} {item.difficulty || ''} ›
                     </span>
                   </button>
@@ -5476,7 +5488,7 @@ function InterviewPrepCard({
 
               {plan.days.length > 1 && (
                 <div className="mt-3">
-                  <p className="text-[11px]" style={{ color: '#8A8E99' }}>
+                  <p className="text-xs" style={{ color: '#8A8E99' }}>
                     {i18n_t('interviewPrep', 'planRest')}
                   </p>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -5484,7 +5496,7 @@ function InterviewPrepCard({
                       <span
                         key={d.date}
                         title={d.date}
-                        className="px-2 py-1 rounded text-[11px] tabular-nums"
+                        className="px-2 py-1 rounded text-xs tabular-nums"
                         style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#8A8E99' }}
                       >
                         {i18n_t('interviewPrep', 'planDay', { n: d.dayIndex + 1 })} · {d.items.length}
@@ -5535,7 +5547,7 @@ function InterviewStatusStrip({ model, onCell }) {
       style={{ background: '#16181F' }}
       title={label}
     >
-      <span className="text-[10px] uppercase tracking-wide flex-shrink-0" style={muted}>{label}</span>
+      <span className="text-xs uppercase tracking-wide flex-shrink-0" style={muted}>{label}</span>
       <span className="text-xs truncate" style={text}>{children}</span>
     </button>
   );
@@ -5625,16 +5637,16 @@ function RadarPopToast({ pop, onClose, onShare, bigTargets = false }) {
       <button
         onClick={onClose}
         className={bigTargets
-          ? 'absolute top-0 right-0 w-11 h-11 flex items-center justify-center text-gray-500 hover:text-gray-200 text-base rounded-full hover:bg-white/5'
-          : 'absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-gray-500 hover:text-gray-200 text-base rounded-full hover:bg-white/5'}
+          ? 'absolute top-0 right-0 w-11 h-11 flex items-center justify-center text-gray-500 hover:text-accent text-base rounded-full hover:bg-white/5'
+          : 'absolute top-2 right-2 w-6 h-6 flex items-center justify-center text-gray-500 hover:text-accent text-base rounded-full hover:bg-white/5'}
         aria-label="Dismiss"
       >×</button>
       <div className={bigTargets ? 'flex items-center gap-3 mb-2 pr-10' : 'flex items-center gap-3 mb-2 pr-6'}>
-        <span className="text-2xl flex-shrink-0">{archetype.emoji}</span>
+        <span className="text-2xl flex-shrink-0"><Glyph value={archetype.emoji} /></span>
         <div className="min-w-0">
           <p className="text-sm font-bold text-[#F2F0EA] truncate">{archetype.name}</p>
           {deltaText && (
-            <p className="text-[11px] text-yellow-300 font-bold">{deltaText}</p>
+            <p className="text-xs text-yellow-300 font-bold">{deltaText}</p>
           )}
         </div>
       </div>
@@ -5678,10 +5690,10 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
   const weak = vals.filter(v => v > 0 && v < 40).length;
   const notStarted = vals.filter(v => v === 0).length;
   
-  const tier = overall >= 80 ? { name: 'Master', color: '#a855f7', bg: 'from-purple-500/20 to-pink-500/20' } :
-               overall >= 60 ? { name: 'Advanced', color: '#22c55e', bg: 'from-green-500/20 to-emerald-500/20' } :
-               overall >= 40 ? { name: 'Intermediate', color: '#eab308', bg: 'from-yellow-500/20 to-orange-500/20' } :
-                               { name: 'Beginner', color: '#ef4444', bg: 'from-red-500/20 to-orange-500/20' };
+  const tier = overall >= 80 ? { name: 'Master', color: '#a855f7', bg: 'bg-purple-500/20' } :
+               overall >= 60 ? { name: 'Advanced', color: '#22c55e', bg: 'bg-green-500/20' } :
+               overall >= 40 ? { name: 'Intermediate', color: '#eab308', bg: 'bg-yellow-500/20' } :
+                               { name: 'Beginner', color: '#ef4444', bg: 'bg-red-500/20' };
   
   // Sort by value for the bar list (weakest first to highlight areas to work on)
   const sorted = [...topics].sort((a, b) => (skillLevels[a] || 0) - (skillLevels[b] || 0));
@@ -5698,10 +5710,10 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
           because users should see "I'm The Window Wizard" first, then the
           numbers that back it up. */}
       {derivedArchetype && overall > 0 && (
-        <div className="mb-4 p-4 rounded-xl bg-gradient-to-r from-purple-600/20 via-pink-500/15 to-purple-600/20 border border-yellow-400/30 flex items-center gap-4 flex-wrap">
-          <span className="text-4xl flex-shrink-0">{derivedArchetype.emoji}</span>
+        <div className="mb-4 p-4 rounded-xl bg-purple-600/20 border border-yellow-400/30 flex items-center gap-4 flex-wrap">
+          <span className="text-4xl flex-shrink-0"><Glyph value={derivedArchetype.emoji} /></span>
           <div className="flex-1 min-w-0">
-            <p className="text-[10px] text-yellow-300 font-bold uppercase tracking-widest">{i18n_t('profile', 'yourArchetype')}</p>
+            <p className="text-xs text-yellow-300 font-bold uppercase tracking-widest">{i18n_t('profile', 'yourArchetype')}</p>
             <p className="text-xl font-black text-[#F2F0EA] truncate">
               {derivedArchetype.id ? i18n_t('archetypes', `${derivedArchetype.id}_name`) : derivedArchetype.name}
             </p>
@@ -5727,7 +5739,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
                 className="px-3 py-2 bg-gray-800/60 hover:bg-gray-700 text-gray-200 font-semibold text-sm rounded-lg transition border border-gray-700"
                 title="View your public profile page (opens in new tab)"
               >
-                🔗 {i18n_t('profile', 'profileBtn')}
+                <Icon name="Link" /> {i18n_t('profile', 'profileBtn')}
               </a>
             )}
             {/* Copy link is the accent CTA, not the image copy. A pasted PNG
@@ -5740,7 +5752,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
                 className="px-4 py-2 bg-yellow-400 hover:bg-yellow-300 text-gray-900 font-bold text-sm rounded-lg transition shadow-lg shadow-yellow-400/20"
                 title="Copy your profile link — unfurls as your radar card"
               >
-                🔗 {i18n_t('profile', 'copyLinkBtn')}
+                <Icon name="Link" /> {i18n_t('profile', 'copyLinkBtn')}
               </button>
             )}
             {onShare && (
@@ -5749,7 +5761,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
                 className="px-3 py-2 bg-gray-800/60 hover:bg-gray-700 text-gray-200 font-semibold text-sm rounded-lg transition border border-gray-700"
                 title="Copy a shareable PNG of your radar to the clipboard"
               >
-                📋 {i18n_t('profile', 'shareBtn')}
+                <Icon name="ClipboardList" /> {i18n_t('profile', 'shareBtn')}
               </button>
             )}
           </div>
@@ -5757,7 +5769,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
       )}
 
       {/* Header: Overall Ring + Tier + Stats */}
-      <div className={`flex items-center gap-5 mb-5 p-4 rounded-xl bg-gradient-to-r ${tier.bg} border border-white/5`}>
+      <div className={`flex items-center gap-5 mb-5 p-4 rounded-xl ${tier.bg} border border-white/5`}>
         <div className="relative w-[76px] h-[76px] flex-shrink-0">
           <svg viewBox="0 0 80 80" className="w-[76px] h-[76px]">
             <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="7" />
@@ -5768,7 +5780,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-2xl font-black leading-none" style={{ color: tier.color }}>{overall}</span>
-            <span className="text-[9px] text-gray-500 font-medium">/ 100</span>
+            <span className="text-xs text-gray-500 font-medium">/ 100</span>
           </div>
         </div>
         <div className="flex-1 min-w-0">
@@ -5790,19 +5802,19 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
           <div className="grid grid-cols-4 gap-2">
             <div className="text-center px-2 py-1 rounded-lg bg-black/20">
               <p className="text-base font-bold text-green-400">{strong}</p>
-              <p className="text-[9px] text-gray-500 leading-tight">{i18n_t('profile', 'countStrong')}</p>
+              <p className="text-xs text-gray-500 leading-tight">{i18n_t('profile', 'countStrong')}</p>
             </div>
             <div className="text-center px-2 py-1 rounded-lg bg-black/20">
               <p className="text-base font-bold text-yellow-400">{moderate}</p>
-              <p className="text-[9px] text-gray-500 leading-tight">{i18n_t('profile', 'countModerate')}</p>
+              <p className="text-xs text-gray-500 leading-tight">{i18n_t('profile', 'countModerate')}</p>
             </div>
             <div className="text-center px-2 py-1 rounded-lg bg-black/20">
               <p className="text-base font-bold text-red-400">{weak}</p>
-              <p className="text-[9px] text-gray-500 leading-tight">{i18n_t('profile', 'countWeak')}</p>
+              <p className="text-xs text-gray-500 leading-tight">{i18n_t('profile', 'countWeak')}</p>
             </div>
             <div className="text-center px-2 py-1 rounded-lg bg-black/20">
               <p className="text-base font-bold text-gray-500">{notStarted}</p>
-              <p className="text-[9px] text-gray-500 leading-tight">{i18n_t('profile', 'countNew')}</p>
+              <p className="text-xs text-gray-500 leading-tight">{i18n_t('profile', 'countNew')}</p>
             </div>
           </div>
         </div>
@@ -5830,11 +5842,11 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
               const m = meta[topic];
               return (
                 <div key={topic} className="flex items-center gap-2 p-2 rounded-lg bg-gray-800/30 hover:bg-gray-800/60 transition-all group">
-                  <span className="text-base w-6 text-center">{m.icon}</span>
+                  <span className="text-base w-6 text-center"><Glyph value={m.icon} /></span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-semibold text-gray-200 truncate">{topic}</span>
-                      <span className={`text-[10px] font-bold ${getTx(v)}`}>{v > 0 ? `${v}%` : i18n_t('practice', 'newScoreTag')}</span>
+                      <span className={`text-xs font-bold ${getTx(v)}`}>{v > 0 ? `${v}%` : i18n_t('practice', 'newScoreTag')}</span>
                     </div>
                     <div className="h-1 bg-gray-800 rounded-full overflow-hidden mt-0.5">
                       <div className={`h-full rounded-full ${getBg(v)} transition-all duration-700`} style={{ width: `${Math.max(v, 2)}%` }} />
@@ -5845,7 +5857,7 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
                       {onDrill && (
                         <button
                           onClick={() => onDrill(topic)}
-                          className="text-[10px] px-2 py-1 bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-300 rounded-md transition-all font-bold border border-yellow-500/40"
+                          className="text-xs px-2 py-1 bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-300 rounded-md transition-all font-bold border border-yellow-500/40"
                           title={i18n_t('practice', 'fix5Tooltip', { topic })}
                         >
                           {i18n_t('practice', 'fix5')}
@@ -5854,10 +5866,10 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
                       {onPractice && (
                         <button
                           onClick={() => onPractice(topic)}
-                          className="opacity-0 group-hover:opacity-100 text-[10px] px-2 py-1 bg-purple-500/30 hover:bg-purple-500/50 text-purple-300 rounded-md transition-all font-medium"
+                          className="opacity-0 group-hover:opacity-100 text-xs px-2 py-1 bg-purple-500/30 hover:bg-purple-500/50 text-purple-300 rounded-md transition-all font-medium"
                           title={i18n_t('practice', 'studyWithTutor')}
                         >
-                          🤖
+                          <Icon name="Bot" />
                         </button>
                       )}
                     </div>
@@ -5873,10 +5885,10 @@ function SkillRadarChart({ skillLevels: rawLevels, size = 340, onPractice, onDri
       {onPractice && (skillLevels[weakest] || 0) < 70 && (
         <button
           onClick={() => onPractice(weakest)}
-          className="mt-4 w-full p-3 rounded-xl border border-purple-500/30 bg-gradient-to-r from-purple-500/10 to-pink-500/10 hover:from-purple-500/20 hover:to-pink-500/20 transition-all flex items-center gap-3 group"
+          className="mt-4 w-full p-3 rounded-xl border border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 transition-all flex items-center gap-3 group"
         >
           <div className="w-9 h-9 rounded-lg bg-purple-500/20 flex items-center justify-center text-lg flex-shrink-0">
-            {meta[weakest].icon}
+            <Glyph value={meta[weakest].icon} />
           </div>
           <div className="flex-1 text-left">
             <p className="text-sm font-bold text-purple-300">Recommended: Improve {weakest}</p>
@@ -5900,7 +5912,7 @@ function TutorText({ content, codeClassName = 'bg-gray-900 text-green-400 p-2 ro
     p.t === 'code' ? <code key={k} className="font-mono text-[0.95em] px-1 rounded bg-black/40" style={noLig}>{p.v}</code>
       : p.t === 'bold' ? <strong key={k} className="font-bold text-[#F2F0EA]">{p.v}</strong>
       : p.t === 'em' ? <em key={k} className="italic">{p.v}</em>
-      : p.t === 'question' ? <span key={k} className="block mt-4 mb-2 text-yellow-400 font-bold text-base">📝 QUESTION:</span>
+      : p.t === 'question' ? <span key={k} className="block mt-4 mb-2 text-yellow-400 font-bold text-base">QUESTION:</span>
       : <span key={k}>{p.v}</span>
   ));
   return (
@@ -5919,7 +5931,7 @@ function ResultsTable({ columns, rows, error, smartError, onTryFix, query }) {
     return (
       <div className="p-4 bg-red-500/20 border border-red-500/50 rounded-lg">
         <div className="flex items-start gap-2 mb-3">
-          <span className="text-red-400 text-lg">❌</span>
+          <span className="text-red-400 text-lg"><Icon name="CircleX" /></span>
           <div>
             <p className="text-red-400 font-medium">{i18n_t('practice', 'resultErrorLabel')}</p>
             <p className="text-red-300 text-sm">{error}</p>
@@ -5928,7 +5940,7 @@ function ResultsTable({ columns, rows, error, smartError, onTryFix, query }) {
         
         {smartError && smartError.suggestions && smartError.suggestions.length > 0 && (
           <div className="mt-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-            <p className="text-yellow-400 font-medium text-sm mb-2">💡 Suggestions:</p>
+            <p className="text-yellow-400 font-medium text-sm mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Suggestions:</p>
             <ul className="space-y-1">
               {smartError.suggestions.map((suggestion, i) => (
                 <li key={i} className="text-yellow-300 text-sm flex items-start gap-2">
@@ -5941,9 +5953,9 @@ function ResultsTable({ columns, rows, error, smartError, onTryFix, query }) {
             {smartError.fixedQuery && onTryFix && (
               <button
                 onClick={() => onTryFix(smartError.fixedQuery)}
-                className="mt-3 px-4 py-2 bg-green-500/20 border border-green-500/50 rounded-lg text-green-400 text-sm hover:bg-green-500/30 transition-all flex items-center gap-2"
+                className="mt-3 px-4 py-2 bg-purple-500/15 border border-purple-500/50 rounded-lg text-purple-200 text-sm hover:bg-purple-500/25 hover:text-accent transition-all flex items-center gap-2"
               >
-                <span>✨</span>
+                <span><Icon name="Sparkles" /></span>
                 Try suggested fix
               </button>
             )}
@@ -5960,14 +5972,16 @@ function ResultsTable({ columns, rows, error, smartError, onTryFix, query }) {
   const columnDecimals = columnDecimalsFor(columns, rows);
   return (
     <div className="overflow-auto max-h-72">
-      <table className="min-w-full text-sm border border-green-500/30">
-        <thead className="bg-green-500/20 sticky top-0">
-          <tr>{columns.map((c,i) => <th key={i} className="px-3 py-2 text-left font-medium text-green-300 border-b border-green-500/30">{c}</th>)}</tr>
+      {/* Neutral (design review B3, 2026-12-17): green is success only, and this
+          table also shows wrong results inside a red box. */}
+      <table className="min-w-full text-sm border border-[#2A2E38]">
+        <thead className="bg-[#1F222B] sticky top-0">
+          <tr>{columns.map((c,i) => <th key={i} className="px-3 py-2 text-left font-medium text-gray-200 border-b border-[#2A2E38]">{c}</th>)}</tr>
         </thead>
         <tbody>
           {rows.slice(0,100).map((row,i) => (
-            <tr key={i} className="hover:bg-green-500/10">
-              {row.map((cell,j) => <td key={j} className="px-3 py-2 border-b border-green-500/20 text-gray-300">{cell === null ? <span className="text-gray-500">NULL</span> : formatCell(cell, null, columnDecimals[j])}</td>)}
+            <tr key={i} className="hover:bg-white/5">
+              {row.map((cell,j) => <td key={j} className="px-3 py-2 border-b border-[#2A2E38] text-gray-300">{cell === null ? <span className="text-gray-500">NULL</span> : formatCell(cell, null, columnDecimals[j])}</td>)}
             </tr>
           ))}
         </tbody>
@@ -6613,6 +6627,11 @@ function SQLQuest() {
   // null | { phase: 'switching' } | { phase: 'ready', account, step, signal }.
   const [proWelcomeRecordState, setProWelcomeRecordState] = useState(null);
   const [proWelcome, setProWelcome] = useState(null);
+  // Educator invites (2026-12-15, src/utils/educator-invite.js): the record is
+  // `userData.educatorWelcome` — once shown, never again (rides the autosave);
+  // `educatorWelcome` is the screen itself, the server's answer, or null.
+  const [educatorRecordState, setEducatorRecordState] = useState(null);
+  const [educatorWelcome, setEducatorWelcome] = useState(null);
   const [showProModal, setShowProModal] = useState(false);
   // Collision catcher (2026-09-06, paywall-surfaces T2 / plan D-2). Replaces
   // the locked-Hard soft toast: null = closed, { challengeId } = open for the
@@ -6977,6 +6996,11 @@ function SQLQuest() {
     }
   });
   const [firstRunQuizAnswers, setFirstRunQuizAnswers] = useState({});
+  // The placement quiz is two pages (design review 2026-12-16, B2: "one page
+  // is tiring, split it in two"): 'questions', then 'result'. Finishing the
+  // quiz turns the page; "Change my answers" turns it back with the answers
+  // kept, so a mis-tap is never final.
+  const [firstRunQuizView, setFirstRunQuizView] = useState('questions');
   const firstRunQuizAnswersRef = useRef(firstRunQuizAnswers);
   firstRunQuizAnswersRef.current = firstRunQuizAnswers;
   const [showFirstRunManualLevels, setShowFirstRunManualLevels] = useState(false);
@@ -7078,7 +7102,6 @@ function SQLQuest() {
   const AI_LIMIT_PRO = TUTOR_PRO_DISPLAY_LIMIT; // backend monthly tier; actual limit syncs from API response
   const aiLimit = isPro ? AI_LIMIT_PRO : AI_LIMIT_FREE;
   const WARMUP_FREE_LIMIT = 15;
-  const THIRTY_DAY_FREE_LIMIT = 10;
 
   const hardBotBrowser = () => {
     // The smoke test's hermetic run drives headless Chrome (webdriver = true)
@@ -7338,8 +7361,9 @@ function SQLQuest() {
       userData: d,
       region: priceRegion,
       indiaPayNow: window.FF?.feature?.('indiaPayNow') === true,
+      promo: activePromoCode,
     });
-  }, [currentUser, showProModal, priceRegion]);
+  }, [currentUser, showProModal, priceRegion, activePromoCode]);
   // The Pro modal's order (2026-10-08, PLAN item 2): plans first or today's
   // order, half of browsers by aid when `modalPlansFirst` is on.
   // src/utils/modal-layout.js; guards tests/modal-layout.test.js.
@@ -7377,7 +7401,7 @@ function SQLQuest() {
     // Server-created session (checkoutSessions) or the Payment Link. A
     // fallback re-enters with linkFallback and does not count a second click.
     const sessionsOn = !opts.linkFallback && window.FF?.feature?.('checkoutSessions') === true;
-    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true });
+    const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true, promo: activePromoCode });
     if (!opts.linkFallback) {
       trackActivationEvent('pro_checkout_clicked', { plan, email: email || null, modalReason: proModalReasonLabel(proModalReason), patternSlug: proModalReason?.patternSlug || null, linkSrc: proModalReason?.linkSrc || null, priceRegion, via: sessionsOn ? 'session' : 'link', trial });
     }
@@ -8204,6 +8228,10 @@ function SQLQuest() {
     const userData = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || '{}');
     return userData.interviewHistory || [];
   });
+  // Sittings only: no previews, no retries of the wrong answers
+  // (fullSittings in src/utils/mock-interview.js). Every count, score and
+  // "passed" a person reads about their mocks comes from this list.
+  const mockSittings = fullSittings(interviewHistory, mockInterviews);
   
   // Saved interview progress (for resuming) - loaded when user is set
   const [savedInterviewProgress, setSavedInterviewProgress] = useState(null);
@@ -8230,7 +8258,7 @@ function SQLQuest() {
   // declared advanced student saw beginner queries because the radar
   // hadn't been seeded — Coach is where personalization actually lives).
   const [activeTab, setActiveTab] = useState('guide');
-  const [practiceSubTab, setPracticeSubTab] = useState('challenges'); // 'challenges', 'exercises', 'speed-run', 'explain'
+  const [practiceSubTab, setPracticeSubTab] = useState('challenges'); // 'challenges', 'exercises', 'explain'
   const [progressSubTab, setProgressSubTab] = useState('skills'); // 'skills', 'stats', 'reports'
   const [xp, setXP] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -8299,7 +8327,6 @@ function SQLQuest() {
   // Silent requests (the automatic first read) the tutor has answered in this
   // panel — they count toward the ladder's request number (ladderRequestNumber).
   const inlineSilentAnsweredRef = useRef(0);
-  const [lives, setLives] = useState(3);
   const [queryCount, setQueryCount] = useState(0);
   const [datasetsUsed, setDatasetsUsed] = useState(new Set(['titanic']));
   const [unlockedAchievements, setUnlockedAchievements] = useState(new Set());
@@ -8310,33 +8337,6 @@ function SQLQuest() {
   // profile's Solved row read it, so a free user who passed a mock is never
   // told "you haven't solved anything". src/utils/paid-wall.js practiceSolves.
   const practiceSolveCount = practiceSolves({ solved: solvedChallenges, interviewHistory }) ?? solvedChallenges.size;
-
-  // === SPEED RUN MODE ===
-  const [speedRunActive, setSpeedRunActive] = useState(false);
-  const [speedRunTimer, setSpeedRunTimer] = useState(300); // 5 minutes = 300 seconds
-  const [speedRunScore, setSpeedRunScore] = useState(0);
-  const [speedRunSolved, setSpeedRunSolved] = useState(0);
-  const [speedRunCurrentChallenge, setSpeedRunCurrentChallenge] = useState(null);
-  const [speedRunQuery, setSpeedRunQuery] = useState('');
-  const [speedRunResult, setSpeedRunResult] = useState({ columns: [], rows: [], error: null });
-  const [speedRunFinished, setSpeedRunFinished] = useState(false);
-  const [speedRunHistory, setSpeedRunHistory] = useState([]); // past speed run results
-  const [speedRunDifficulty, setSpeedRunDifficulty] = useState('all'); // 'all', 'Easy', 'Medium', 'Hard'
-  const [speedRunUsedIds, setSpeedRunUsedIds] = useState(new Set());
-  const [speedRunFeedback, setSpeedRunFeedback] = useState(null); // { correct: true/false, message: '' }
-  const [speedRunShowHint, setSpeedRunShowHint] = useState(false);
-  const [speedRunCombo, setSpeedRunCombo] = useState(0); // consecutive correct streak
-  const [speedRunQuestionStartTime, setSpeedRunQuestionStartTime] = useState(null); // timestamp when question appeared
-  const [speedRunExpected, setSpeedRunExpected] = useState({ columns: [], rows: [] }); // expected output
-  const [speedRunShowExpected, setSpeedRunShowExpected] = useState(false);
-  const [speedRunPaused, setSpeedRunPaused] = useState(false); // paused on tab switch
-  // Refs to avoid stale closure in endSpeedRun
-  const speedRunScoreRef = useRef(0);
-  const speedRunSolvedRef = useRef(0);
-  const speedRunTimerRef = useRef(300);
-  useEffect(() => { speedRunScoreRef.current = speedRunScore; }, [speedRunScore]);
-  useEffect(() => { speedRunSolvedRef.current = speedRunSolved; }, [speedRunSolved]);
-  useEffect(() => { speedRunTimerRef.current = speedRunTimer; }, [speedRunTimer]);
 
   // === LOGIN CALENDAR ===
   const [loginCalendar, setLoginCalendar] = useState({}); // { '2026-02-01': true, '2026-02-02': true, ... }
@@ -9042,6 +9042,11 @@ function SQLQuest() {
   // the skill axes that went up. See RadarPopToast. Auto-dismisses on a timer
   // or on user click. Null when nothing to show.
   const [radarPop, setRadarPop] = useState(null); // { skills, deltas, shownAt }
+  // The two Skillmap share buttons (the radar toast, Profile → Skill map)
+  // need public/radar-share.js: fetch it when either can be pressed.
+  useEffect(() => {
+    if (radarPop || (activeTab === 'hero' && progressSubTab === 'skills')) preloadRadarShare();
+  }, [radarPop, activeTab, progressSubTab]);
   const [showFeedback, setShowFeedback] = useState(false);
 
   const [completedAiLessons, setCompletedAiLessons] = useState(new Set());
@@ -9676,7 +9681,7 @@ function SQLQuest() {
         });
       }
       
-      alert('✅ Email verified successfully! You can now log in.');
+      alert('Email verified successfully! You can now log in.');
       window.history.replaceState({}, document.title, window.location.pathname);
     }
     
@@ -9819,10 +9824,9 @@ function SQLQuest() {
         setWeeklyGoals(loadWeeklyGoals());
         recordLoginDay();
         checkResumeActivity();
-        // Restore speed run history and login calendar
+        // Restore the login calendar
         try {
           const saved = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || '{}');
-          if (saved.speedRunHistory) setSpeedRunHistory(saved.speedRunHistory);
           if (saved.explainHistory) setExplainHistory(saved.explainHistory);
           if (saved.loginCalendar) setLoginCalendar(prev => ({ ...prev, ...saved.loginCalendar }));
           if (saved.maxLoginStreak) setMaxLoginStreak(saved.maxLoginStreak);
@@ -9877,7 +9881,6 @@ function SQLQuest() {
           username: currentUser,
           xp,
           streak,
-          lives,
           queryCount,
           solvedChallenges: [...solvedChallenges],
           unlockedAchievements: [...unlockedAchievements],
@@ -9923,12 +9926,12 @@ function SQLQuest() {
           ...((prepTarget.company || prepTarget.date) ? { prepTarget } : {}),
           // The first step after checkout: shown once per account (pro-welcome.js).
           ...(proWelcomeRecordState ? { proWelcome: proWelcomeRecordState } : {}),
+          // The educator welcome: shown once per account (educator-invite.js).
+          ...(educatorRecordState ? { educatorWelcome: educatorRecordState } : {}),
           goalsPromptDismissedAt,   // one-time dismiss timestamp for opt-in pop-up
           dismissedNotifs: [...dismissedNotifs], // persisted so dismissals stick across sessions
           loginCalendar,
           maxLoginStreak,
-          speedRunHistory: speedRunHistory.slice(0, 20),
-          speedRunBest: Math.max(...speedRunHistory.map(r => r.score), 0),
           explainHistory: explainHistory.slice(0, 50),
           // Pro Subscription data - IMPORTANT: preserve these!
           proStatus: userProStatus,
@@ -9977,7 +9980,7 @@ function SQLQuest() {
         saveUserData(currentUser, userData);
       })();
     }
-  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, speedRunHistory, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, proWelcomeRecordState, dailyRewardClaimedDate, pathState, segmentRecord]);
+  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, proWelcomeRecordState, educatorRecordState, dailyRewardClaimedDate, pathState, segmentRecord]);
 
 
   // True when the URL signals explicit content intent — user clicked a
@@ -10043,273 +10046,6 @@ function SQLQuest() {
     return () => clearInterval(interval);
   }, [dailyTimerActive, isDailyCompleted]);
 
-  // Speed Run Timer — pauses on tab switch
-  useEffect(() => {
-    if (!speedRunActive || speedRunPaused) return;
-
-    const interval = setInterval(() => {
-      setSpeedRunTimer(prev => {
-        if (prev <= 1) {
-          setTimeout(() => endSpeedRun(), 0);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [speedRunActive, speedRunPaused]);
-
-  // Pause timer when user switches tabs
-  useEffect(() => {
-    if (!speedRunActive) return;
-    const handleVisibility = () => {
-      if (document.hidden) {
-        setSpeedRunPaused(true);
-      } else {
-        setSpeedRunPaused(false);
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, [speedRunActive]);
-
-  // Keyboard shortcuts for speed run
-  useEffect(() => {
-    if (!speedRunActive) return;
-    const handleKeyDown = (e) => {
-      // Tab to skip (prevent default tab behavior)
-      if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
-        const activeEl = document.activeElement;
-        const isInEditor = activeEl?.closest?.('.sql-editor') || activeEl?.tagName === 'TEXTAREA';
-        if (!isInEditor) {
-          e.preventDefault();
-          skipSpeedRunChallenge();
-        }
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [speedRunActive, speedRunDifficulty, speedRunUsedIds]);
-
-  const startSpeedRun = (difficulty = 'all') => {
-    // Load all datasets so all challenges work
-    if (db) {
-      loadDataset(db, 'titanic');
-      loadDataset(db, 'movies');
-      loadDataset(db, 'employees');
-      loadDataset(db, 'ecommerce');
-    }
-
-    setSpeedRunDifficulty(difficulty);
-    setSpeedRunActive(true);
-    setSpeedRunTimer(300);
-    setSpeedRunScore(0);
-    setSpeedRunSolved(0);
-    setSpeedRunFinished(false);
-    setSpeedRunQuery('');
-    setSpeedRunResult({ columns: [], rows: [], error: null });
-    setSpeedRunUsedIds(new Set());
-    setSpeedRunFeedback(null);
-    setSpeedRunShowHint(false);
-    setSpeedRunCombo(0);
-    setSpeedRunPaused(false);
-    setSpeedRunExpected({ columns: [], rows: [] });
-    setSpeedRunShowExpected(false);
-    pickNextSpeedRunChallenge(difficulty, new Set(), 0);
-    playSound('click');
-  };
-
-  // Smart question ordering: in 'all' mode, ramp difficulty based on solved count
-  const pickNextSpeedRunChallenge = (diff, usedIds, solvedCount) => {
-    let targetDiff = diff;
-    if (diff === 'all') {
-      // Progressive difficulty: Easy first, then Medium, then Hard
-      const solved = solvedCount !== undefined ? solvedCount : speedRunSolvedRef.current;
-      if (solved < 3) targetDiff = 'Easy';
-      else if (solved < 6) targetDiff = 'Medium';
-      else targetDiff = 'Hard';
-    }
-
-    // Try to pick from target difficulty first
-    // Debug items need their broken query and the spot step; Speed Mode has
-    // neither (empty editor), so they never enter its pools (A1 on #249). A
-    // state-graded (DDL/DML) challenge never does either (#172).
-    const speedPool = challenges.filter(c => !isDebugChallenge(c)).filter(c => !isStateGraded(c));
-    let available = speedPool.filter(c => !usedIds.has(c.id) && c.difficulty === targetDiff);
-
-    // Fallback: if no target-difficulty questions left, pick from any unused
-    if (available.length === 0) {
-      available = speedPool.filter(c => !usedIds.has(c.id) && (diff === 'all' || c.difficulty === diff));
-    }
-
-    // Final fallback: allow repeats
-    if (available.length === 0) {
-      const all = speedPool.filter(c => diff === 'all' || c.difficulty === diff);
-      if (all.length > 0) {
-        available = [all[Math.floor(Math.random() * all.length)]];
-      } else return;
-    }
-
-    // Prioritize unsolved challenges (ones user hasn't solved in the main challenges tab)
-    const unsolved = available.filter(c => !solvedChallenges.has(c.id));
-    const pool = unsolved.length > 0 ? unsolved : available;
-
-    const next = pool[Math.floor(Math.random() * pool.length)];
-    setSpeedRunCurrentChallenge(next);
-    setSpeedRunQuery('');
-    setSpeedRunResult({ columns: [], rows: [], error: null });
-    setSpeedRunFeedback(null);
-    setSpeedRunShowHint(false);
-    setSpeedRunQuestionStartTime(Date.now());
-    setSpeedRunShowExpected(false);
-
-    // Pre-compute expected output
-    if (db) {
-      try {
-        const result = db.exec(next.solution);
-        if (result.length > 0) {
-          setSpeedRunExpected({ columns: result[0].columns, rows: result[0].values });
-        } else {
-          setSpeedRunExpected({ columns: [], rows: [] });
-        }
-      } catch(e) {
-        setSpeedRunExpected({ columns: [], rows: [] });
-      }
-    }
-  };
-
-  const runSpeedRunQuery = () => {
-    if (!db || !speedRunQuery.trim()) return;
-    if (lazyDatasetsBusy(lazyKeysFor(speedRunCurrentChallenge))) return;
-    try {
-      const result = db.exec(speedRunQuery);
-      if (result.length > 0) {
-        setSpeedRunResult({ columns: result[0].columns, rows: result[0].values, error: null });
-      } else {
-        setSpeedRunResult({ columns: [], rows: [], error: 'Query returned no results' });
-      }
-    } catch (err) {
-      setSpeedRunResult({ columns: [], rows: [], error: err.message });
-    }
-  };
-
-  const submitSpeedRunAnswer = () => {
-    if (!db || !speedRunCurrentChallenge || !speedRunQuery.trim()) return;
-    if (lazyDatasetsBusy(lazyKeysFor(speedRunCurrentChallenge))) return;
-    try {
-      const userResult = db.exec(speedRunQuery);
-      const expectedResult = db.exec(speedRunCurrentChallenge.solution);
-
-      if (userResult.length > 0 && expectedResult.length > 0) {
-        const userCols = userResult[0].columns;
-        const expectedCols = expectedResult[0].columns;
-
-        if (JSON.stringify(userCols) === JSON.stringify(expectedCols)
-            && resultsMatch(userResult[0].values, expectedResult[0].values, speedRunCurrentChallenge.solution, expectedCols)) {
-          // Correct! Apply combo multiplier
-          const newCombo = speedRunCombo + 1;
-          setSpeedRunCombo(newCombo);
-          const multiplier = newCombo >= 5 ? 2.0 : newCombo >= 3 ? 1.5 : 1.0;
-          const basePoints = speedRunCurrentChallenge.difficulty === 'Hard' ? 30 :
-                        speedRunCurrentChallenge.difficulty === 'Medium' ? 20 : 10;
-
-          // Time bonus: +5 pts if solved within 15 seconds
-          const solveTime = speedRunQuestionStartTime ? (Date.now() - speedRunQuestionStartTime) / 1000 : 999;
-          const timeBonus = solveTime <= 15 ? 5 : 0;
-
-          const points = Math.round(basePoints * multiplier) + timeBonus;
-          setSpeedRunScore(prev => prev + points);
-          setSpeedRunSolved(prev => prev + 1);
-
-          const comboText = multiplier > 1 ? ` ${multiplier}x combo` : '';
-          const timeBonusText = timeBonus > 0 ? ` +${timeBonus} speed bonus!` : '';
-          setSpeedRunFeedback({ correct: true, message: `+${points} pts!${comboText}${timeBonusText}` });
-          playSound('success');
-
-          const newUsed = new Set(speedRunUsedIds);
-          newUsed.add(speedRunCurrentChallenge.id);
-          setSpeedRunUsedIds(newUsed);
-          const newSolved = speedRunSolved + 1;
-
-          // Auto-advance after brief delay
-          setTimeout(() => {
-            pickNextSpeedRunChallenge(speedRunDifficulty, newUsed, newSolved);
-          }, 400);
-          return;
-        }
-
-        // Wrong answer — give specific feedback
-        const userRowCount = userResult[0].values.length;
-        const expectedRowCount = expectedResult[0].values.length;
-        const userColCount = userCols.length;
-        const expectedColCount = expectedCols.length;
-
-        let hint = 'Not quite!';
-        if (userColCount !== expectedColCount) {
-          hint = `Wrong columns — expected ${expectedColCount}, got ${userColCount}. Check your SELECT.`;
-        } else if (userRowCount !== expectedRowCount) {
-          hint = `Wrong row count — expected ${expectedRowCount}, got ${userRowCount}. Check your WHERE/GROUP BY.`;
-        } else {
-          // Same shape but different values
-          hint = 'Right shape, wrong values. Check your conditions or calculations.';
-        }
-
-        setSpeedRunCombo(0);
-        setSpeedRunFeedback({ correct: false, message: hint + ' Try again or skip (Tab)' });
-        playSound('error');
-        return;
-      }
-
-      // No results from user query
-      setSpeedRunCombo(0);
-      setSpeedRunFeedback({ correct: false, message: 'Query returned no results. Check your table names and WHERE clause.' });
-      playSound('error');
-    } catch (err) {
-      setSpeedRunCombo(0);
-      setSpeedRunFeedback({ correct: false, message: `SQL Error: ${err.message.split(':').pop().trim().slice(0, 60)}` });
-    }
-  };
-
-  const skipSpeedRunChallenge = () => {
-    setSpeedRunCombo(0);
-    const newUsed = new Set(speedRunUsedIds);
-    if (speedRunCurrentChallenge) newUsed.add(speedRunCurrentChallenge.id);
-    setSpeedRunUsedIds(newUsed);
-    pickNextSpeedRunChallenge(speedRunDifficulty, newUsed);
-    playSound('click');
-  };
-
-  const endSpeedRun = () => {
-    setSpeedRunActive(false);
-    setSpeedRunFinished(true);
-    setSpeedRunPaused(false);
-    // Use refs for latest values (avoids stale closure from timer effect)
-    const finalScore = speedRunScoreRef.current;
-    const finalSolved = speedRunSolvedRef.current;
-    const finalTimer = speedRunTimerRef.current;
-    setSpeedRunHistory(prev => {
-      const result = {
-        score: finalScore,
-        solved: finalSolved,
-        difficulty: speedRunDifficulty,
-        date: new Date().toISOString(),
-        timeUsed: 300 - finalTimer
-      };
-      const newHistory = [result, ...prev].slice(0, 20);
-      if (currentUser) {
-        try {
-          const saved = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || '{}');
-          saved.speedRunHistory = newHistory;
-          saved.speedRunBest = Math.max(saved.speedRunBest || 0, finalScore);
-          localStorage.setItem(`sqlquest_user_${currentUser}`, JSON.stringify(saved));
-        } catch(e) {}
-      }
-      return newHistory;
-    });
-    playSound('success');
-  };
-
   // === WARM UP QUIZ DATA — the bank lives in src/data/warm-up-questions.js (data.js) ===
   const warmUpQuestions = window.warmUpQuizBank || [];
 
@@ -10362,7 +10098,7 @@ function SQLQuest() {
       // All of today's questions answered - show completion message
       setWarmUpQuestion({ 
         id: 'done', 
-        q: "🎉 You've completed all 10 questions for today! Come back tomorrow for new questions.", 
+        q: "You've completed all 10 questions for today! Come back tomorrow for new questions.", 
         options: [], 
         correct: -1, 
         topic: 'Complete' 
@@ -10399,7 +10135,7 @@ function SQLQuest() {
       // All of today's questions answered
       setWarmUpQuestion({ 
         id: 'done', 
-        q: "🎉 You've completed all 10 questions for today! Come back tomorrow for new questions.", 
+        q: "You've completed all 10 questions for today! Come back tomorrow for new questions.", 
         options: [], 
         correct: -1, 
         topic: 'Complete' 
@@ -10838,20 +10574,6 @@ function SQLQuest() {
       });
     }
 
-    // 7b. Speed run encouragement — gated by feature flag
-    if (_subtabEnabled('speedRun') && speedRunHistory.length === 0 && solvedCount >= 3) {
-      notifs.push({
-        id: 'try-speedrun',
-        target: 'speed-run',
-        icon: '⚡',
-        title: 'Ready for Speed Run?',
-        message: 'Solve as many challenges as you can in 5 minutes. Test your speed.',
-        action: () => { setActiveTab('quests'); setPracticeSubTab('speed-run'); },
-        actionLabel: 'Start run',
-        priority: NOTIF_PRI.DISCOVERY,
-        color: 'yellow'
-      });
-    }
 
     // Dedupe by target — if two notifications point at the same place,
     // keep the highest-priority one only. Stops the panel from stacking
@@ -10877,7 +10599,7 @@ function SQLQuest() {
     if (currentUser && !isGuest) {
       computeSmartNotifications();
     }
-  }, [currentUser, xp, solvedChallenges.size, streak, isDailyCompleted, skillMastery, loginCalendar, explainHistory.length, speedRunHistory.length, weaknessTracking, dismissedNotifs]);
+  }, [currentUser, xp, solvedChallenges.size, streak, isDailyCompleted, skillMastery, loginCalendar, explainHistory.length, weaknessTracking, dismissedNotifs]);
 
   // Clock tick — recompute once per minute so time-gated notifications
   // (streak-at-risk after 6pm) can fire without requiring a state change
@@ -11590,6 +11312,7 @@ function SQLQuest() {
       mistakes, // Store mistakes for study
       studiedMistakes: [], // Track which mistakes user has studied
       preview: activeInterview.previewOf ? { ...activeInterview.previewOf } : undefined,
+      retry: !!retryMode,
     };
     
     setInterviewResults(results);
@@ -11818,7 +11541,7 @@ Reply in 2–3 sentences, plain text, no headings: first whether the approach wo
         const el = document.querySelector('[data-roadmap-target="ai-tutor"]');
         // Instant scrollTo: smooth scrolling is a silent no-op in some
         // webviews (see scrollToChallengeEditor).
-        if (el) { try { window.scrollTo(0, Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - 16))); } catch (_) {} return; }
+        if (el) { try { window.scrollTo(0, Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY - 16 - stickyNavHeight()))); } catch (_) {} return; }
         if (++tries < 20) setTimeout(seek, 100);
       };
       setTimeout(seek, 100);
@@ -11856,7 +11579,7 @@ ${buildMistakeContextBlock(mctx)}
 
 Be specific to their query. Short sentences. No generic concept lecture.`;
       const response = await callAI([{ role: 'user', content: mistakeOpeningPrompt(mctx) }], systemPrompt, 'study');
-      setAiMessages([{ role: 'assistant', content: response || `❌ **AI Tutor Unavailable**\n\nCouldn't connect. Check your internet and try again.` }]);
+      setAiMessages([{ role: 'assistant', content: response || `**AI Tutor Unavailable**\n\nCouldn't connect. Check your internet and try again.` }]);
       setAiLoading(false);
       if (currentUser) {
         const updatedHistory = interviewHistory.map(result => (
@@ -11923,7 +11646,7 @@ Use SQLite syntax (strftime for dates, || for concatenation).`;
     } else {
       setAiMessages([{
         role: 'assistant',
-        content: `❌ **AI Tutor Unavailable**\n\nCouldn't connect. Check your internet and try again.`
+        content: `**AI Tutor Unavailable**\n\nCouldn't connect. Check your internet and try again.`
       }]);
     }
 
@@ -12007,7 +11730,7 @@ ${studyMistake && studyMistakeTablesLine() ? `\n${buildMistakeContextBlock(study
 STEP 3 OF 3: Give ONE mini-challenge for the student to try.
 
 FORMAT:
-**Your turn! 🎯**
+**Your turn!**
 
 [1-2 sentence challenge description — be SPECIFIC about which table(s) to use and exactly what columns/result to return]
 
@@ -12300,6 +12023,93 @@ CRITICAL RULES:
   // that is absent reads OFF here. src/utils/free-tier-boundary.js decides
   // what each one means; this file only decides when.
   const ftbFlag = (name) => window.FF?.feature?.(name) === true;
+  // The 1:1 session door (`tutoringDoor`, dark; src/utils/tutoring-door.js):
+  // one neutral card at three moments — stuck on a challenge, a mock not
+  // passed, the Coach of an engaged person. No price, no checkout, no gate.
+  // A click opens the founder's booking page when one is configured, else the
+  // feedback box on the hidden `tutoring` topic. The tick only re-renders
+  // after a dismissal; the dismissal itself lives in localStorage.
+  const [, setTutoringDoorTick] = useState(0);
+  const renderTutoringDoor = (surface, extra = {}) => {
+    let dismissedAt = null;
+    try { dismissedAt = localStorage.getItem(TUTORING_DISMISS_KEY); } catch (_) {}
+    const door = tutoringDoorModel({
+      doorOn: ftbFlag('tutoringDoor'),
+      surface,
+      lang: resolveLang(),
+      dismissedAt,
+      hired: isHired(intentRecord),
+      timedMockRunning: !!(activeInterview && !interviewCompleted && !practiceMode),
+      challengeStatus,
+      wrongAttemptCount,
+      stuckAsk,
+      solveCount: solvedChallenges.size,
+      ...extra,
+    });
+    if (!door) return null;
+    const meta = { surface, hasLink: !!door.href, solves: solvedChallenges.size, pro: !!isPro };
+    return (
+      <div
+        className="rounded-xl p-4 mb-4"
+        style={{ background: '#16181F', border: '1px solid #2A2E38' }}
+        data-testid={`tutoring-door-${surface}`}
+        ref={(el) => {
+          if (!el) return;
+          try {
+            const k = 'sqlquest_tutoring_door_shown_' + surface;
+            if (sessionStorage.getItem(k)) return;
+            sessionStorage.setItem(k, '1');
+            trackActivationEvent('tutoring_door_shown', meta);
+          } catch (_) {}
+        }}
+      >
+        <p className="text-sm font-bold" style={{ color: '#F2F0EA' }}>{door.title}</p>
+        <p className="text-sm mt-1" style={{ color: '#8A8E99' }}>{door.body}</p>
+        <div className="flex items-center gap-3 mt-3">
+          <button
+            type="button"
+            data-testid={`tutoring-door-${surface}-cta`}
+            className="px-3 py-2 rounded-lg text-sm font-medium transition"
+            style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#F2F0EA', minHeight: 44 }}
+            onClick={() => {
+              trackActivationEvent('tutoring_door_clicked', meta);
+              if (door.href) {
+                try { window.open(door.href, '_blank', 'noopener'); } catch (_) {}
+              } else {
+                setReviewFeedbackTopic(TUTORING_FEEDBACK_TOPIC);
+                setShowFeedback(true);
+              }
+            }}
+          >
+            {door.cta}
+          </button>
+          <button
+            type="button"
+            data-testid={`tutoring-door-${surface}-dismiss`}
+            className="text-xs underline sq-hover-accent"
+            style={{ color: '#8A8E99', minHeight: 44 }}
+            onClick={() => {
+              try { localStorage.setItem(TUTORING_DISMISS_KEY, String(Date.now())); } catch (_) {}
+              trackActivationEvent('tutoring_door_dismissed', meta);
+              setTutoringDoorTick(t => t + 1);
+            }}
+          >
+            {door.dismiss}
+          </button>
+        </div>
+      </div>
+    );
+  };
+  // LinkedIn profile fit review (2026-12-10, dark): the bundle loads only on
+  // the Interview tab, flag on, for a signed-in account. Its panel state is
+  // this one useState; the bundle holds no hooks. src/utils/profile-review-gate.js.
+  const [profileReview, setProfileReview] = useState(null);
+  const [, setProfileReviewTick] = useState(0);
+  const profileReviewOn = profileReviewWanted({ flagOn: ftbFlag(PROFILE_REVIEW_FLAG), activeTab, isGuest, username: currentUser });
+  useEffect(() => {
+    if (profileReviewOn) loadProfileReview().then(() => setProfileReviewTick(n => n + 1), () => {});
+  }, [profileReviewOn]);
+  const profileReviewApi = profileReviewOn ? (window[PROFILE_REVIEW_GLOBAL] || null) : null;
   // The free-quota holdout (2026-11-25, founder's written go): a browser
   // enrolled in `holdout` reads `freeQuota` OFF — no wall, no counter, the
   // pre-09-26 in-app wording — and everything else stays as it is. EVERY
@@ -12837,7 +12647,7 @@ CRITICAL RULES:
     const goals = (typeof window !== 'undefined' && window.coachGoals) || [];
     const ivGoal = goals.find(g => g.id === COACH_MOCK_GOAL_ID) || null;
     const sittings = target
-      ? interviewHistory.filter(h => h && h.interviewId === target.mockId)
+      ? mockSittings.filter(h => h && h.interviewId === target.mockId)
       : [];
     const lastMockAtMs = sittings.reduce((latest, h) => {
       const ts = h.timestamp ? new Date(h.timestamp).getTime() : (h.date ? new Date(h.date).getTime() : 0);
@@ -13321,7 +13131,7 @@ CRITICAL RULES:
                 type="button"
                 data-goal-measure-option={k}
                 onClick={() => answerGoalMeasure(k)}
-                className="w-full p-3 text-left font-mono text-xs leading-relaxed transition-colors"
+                className="w-full p-3 text-left font-mono text-xs leading-relaxed transition-colors hover:text-accent"
                 style={{ ...optionStyle, borderColor: border }}
               >
                 {o}
@@ -13347,7 +13157,7 @@ CRITICAL RULES:
           type="button"
           data-goal-measure-skip="true"
           onClick={skipGoalMeasure}
-          className="mt-4 block text-xs underline underline-offset-2 transition-colors"
+          className="mt-4 block text-xs underline underline-offset-2 transition-colors sq-hover-accent"
           style={{ color: '#8A8E99' }}
         >
           {i18n_t('goalMeasure', 'skip')}
@@ -13679,7 +13489,7 @@ CRITICAL RULES:
             {GOAL_GATE_GOALS.map(g => (
               <button key={g} type="button" data-goal-gate-goal={g} aria-pressed={d.goal === g}
                 onClick={() => set({ goal: g, ...(g !== 'interview' ? { company: null } : {}) })}
-                className="p-3 text-left" style={d.goal === g ? picked : card}>
+                className="p-3 text-left sq-hover-accent" style={d.goal === g ? picked : card}>
                 <span className="block text-sm font-semibold">{i18n_t('intake', goalKey[g])}</span>
                 <span className="mt-0.5 block text-xs" style={{ color: '#8A8E99' }}>{i18n_t('intake', `${goalKey[g]}Sub`)}</span>
               </button>
@@ -13705,14 +13515,14 @@ CRITICAL RULES:
               return (
                 <button key={n} type="button" data-goal-gate-deadline={n} aria-pressed={on}
                   onClick={() => { setGoalGateCustomDate(false); set({ deadline: iso }); }}
-                  className="px-3 py-2 text-sm font-semibold" style={on ? picked : card}>
+                  className="px-3 py-2 text-sm font-semibold sq-hover-accent" style={on ? picked : card}>
                   {i18n_t('goalGate', `in${n}`)}
                 </button>
               );
             })}
             <button type="button" data-goal-gate-deadline="custom" aria-pressed={goalGateCustomDate}
               onClick={() => setGoalGateCustomDate(true)}
-              className="px-3 py-2 text-sm font-semibold" style={goalGateCustomDate ? picked : card}>
+              className="px-3 py-2 text-sm font-semibold sq-hover-accent" style={goalGateCustomDate ? picked : card}>
               {i18n_t('goalGate', 'pickDate')}
             </button>
           </div>
@@ -13730,7 +13540,7 @@ CRITICAL RULES:
             {TARGET_LEVELS.map(l => (
               <button key={l} type="button" data-goal-gate-level={l} aria-pressed={d.targetLevel === l}
                 onClick={() => set({ targetLevel: l })}
-                className="p-3 text-left" style={d.targetLevel === l ? picked : card}>
+                className="p-3 text-left sq-hover-accent" style={d.targetLevel === l ? picked : card}>
                 <span className="block text-sm font-semibold">{i18n_t('goalGate', `level_${l}`)}</span>
                 <span className="mt-0.5 block text-xs" style={{ color: '#8A8E99' }}>{i18n_t('goalGate', `level_${l}Sub`)}</span>
               </button>
@@ -13742,7 +13552,7 @@ CRITICAL RULES:
             {INDUSTRIES.map(ind => (
               <button key={ind.id} type="button" data-goal-gate-industry={ind.id} aria-pressed={d.industry === ind.id}
                 onClick={() => set({ industry: ind.id })}
-                className="px-3 py-2 text-left text-sm" style={d.industry === ind.id ? picked : card}>
+                className="px-3 py-2 text-left text-sm sq-hover-accent" style={d.industry === ind.id ? picked : card}>
                 {i18n_t('goalGate', `ind_${ind.id}`)}
               </button>
             ))}
@@ -13760,7 +13570,7 @@ CRITICAL RULES:
             )}
           </div>
           {isGuest && (
-            <a href="/app/?signin=1" className="mt-5 inline-block text-xs underline" style={{ color: '#8A8E99' }} data-goal-gate-login="true">
+            <a href="/app/?signin=1" className="mt-5 inline-block text-xs underline sq-hover-accent" style={{ color: '#8A8E99' }} data-goal-gate-login="true">
               {i18n_t('goalGate', 'login')}
             </a>
           )}
@@ -13869,7 +13679,7 @@ CRITICAL RULES:
     const trigger = wrongAttemptCount >= 3 ? 'wrongs' : 'timer';
     return (
       <button type="button" data-testid="path-step-down" data-tick={pathTick} onClick={() => pathStepDown(trigger)}
-        className="text-sm underline underline-offset-2 text-left" style={{ color: '#8A8E99' }}>
+        className="text-sm underline underline-offset-2 text-left sq-hover-accent" style={{ color: '#8A8E99' }}>
         {i18n_t('tournamentPath', 'stepDown')}
       </button>
     );
@@ -13907,7 +13717,7 @@ CRITICAL RULES:
               </div>
               <span className="font-bold text-sm">SQL Quest</span>
             </div>
-            {isGuest && <a href="/app/?signin=1" className="px-3 py-1.5 rounded-lg text-xs font-bold" style={chip}>{i18n_t('practice', 'logIn')}</a>}
+            {isGuest && <a href="/app/?signin=1" className="px-3 py-1.5 rounded-lg text-xs font-bold sq-hover-accent" style={chip}>{i18n_t('practice', 'logIn')}</a>}
           </div>
           <p className="text-xs font-bold uppercase tracking-wider" style={muted}>{i18n_t('tournamentPath', 'sprintEyebrow')}</p>
           <p className="text-sm mt-1 mb-6" style={muted}>{i18n_t('tournamentPath', 'sprintSub')}</p>
@@ -13921,30 +13731,30 @@ CRITICAL RULES:
               {pathSprintQuery.trim() && (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {matches.length ? matches.map(c => (
-                    <button key={c} type="button" data-sprint-company={c} onClick={() => choose(c, 'tap', 'interview')} className="px-3 py-1.5 text-sm font-semibold" style={chip}>{c}</button>
+                    <button key={c} type="button" data-sprint-company={c} onClick={() => choose(c, 'tap', 'interview')} className="px-3 py-1.5 text-sm font-semibold sq-hover-accent" style={chip}>{c}</button>
                   )) : <span className="text-xs" style={muted}>{i18n_t('companyAsk', 'noMatch')}</span>}
                 </div>
               )}
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <button type="button" data-testid="path-sprint-undecided" onClick={() => choose(null, 'undecided', notSureGoal)} className="px-3 py-2 text-sm font-semibold" style={chip}>{i18n_t('companyAsk', 'undecided')}</button>
-                <button type="button" data-testid="path-sprint-learning" onClick={() => choose(null, 'learning', 'learning')} className="px-3 py-2 text-sm font-semibold" style={chip}>{i18n_t('tournamentPath', 'sprintLearning')}</button>
-                <button type="button" data-testid="path-sprint-skip-company" onClick={() => choose(null, 'skipped', notSureGoal)} className="px-2 py-2 text-xs underline" style={muted}>{i18n_t('tournamentPath', 'sprintSkip')}</button>
+                <button type="button" data-testid="path-sprint-undecided" onClick={() => choose(null, 'undecided', notSureGoal)} className="px-3 py-2 text-sm font-semibold sq-hover-accent" style={chip}>{i18n_t('companyAsk', 'undecided')}</button>
+                <button type="button" data-testid="path-sprint-learning" onClick={() => choose(null, 'learning', 'learning')} className="px-3 py-2 text-sm font-semibold sq-hover-accent" style={chip}>{i18n_t('tournamentPath', 'sprintLearning')}</button>
+                <button type="button" data-testid="path-sprint-skip-company" onClick={() => choose(null, 'skipped', notSureGoal)} className="px-2 py-2 text-xs underline sq-hover-accent" style={muted}>{i18n_t('tournamentPath', 'sprintSkip')}</button>
               </div>
             </div>
           ) : (
             <div data-testid="path-sprint-length">
               <p className="text-lg font-bold">{pick.company ? i18n_t('tournamentPath', 'sprintLengthQCompany', { company: pick.company }) : i18n_t('tournamentPath', 'sprintLengthQ')}</p>
               {pick.company && (
-                <button type="button" data-testid="path-sprint-change" onClick={() => { setPathSprintPick(null); setPathSprintAsk(true); }} className="mt-1 text-xs underline" style={muted}>
+                <button type="button" data-testid="path-sprint-change" onClick={() => { setPathSprintPick(null); setPathSprintAsk(true); }} className="mt-1 text-xs underline sq-hover-accent" style={muted}>
                   {i18n_t('tournamentPath', 'sprintChange')}
                 </button>
               )}
               <div className="mt-4 grid grid-cols-3 gap-2">
-                <button type="button" data-testid="path-sprint-7" onClick={() => finish(7, 'tap')} className="px-3 py-3 text-sm font-semibold" style={chip}>{i18n_t('tournamentPath', 'sprint7')}</button>
-                <button type="button" data-testid="path-sprint-14" onClick={() => finish(14, 'tap')} className="px-3 py-3 text-sm font-semibold" style={chip}>{i18n_t('tournamentPath', 'sprint14')}</button>
-                <button type="button" data-testid="path-sprint-nodate" onClick={() => finish(null, 'no_date')} className="px-3 py-3 text-sm font-semibold" style={chip}>{i18n_t('tournamentPath', 'sprintNoDate')}</button>
+                <button type="button" data-testid="path-sprint-7" onClick={() => finish(7, 'tap')} className="px-3 py-3 text-sm font-semibold sq-hover-accent" style={chip}>{i18n_t('tournamentPath', 'sprint7')}</button>
+                <button type="button" data-testid="path-sprint-14" onClick={() => finish(14, 'tap')} className="px-3 py-3 text-sm font-semibold sq-hover-accent" style={chip}>{i18n_t('tournamentPath', 'sprint14')}</button>
+                <button type="button" data-testid="path-sprint-nodate" onClick={() => finish(null, 'no_date')} className="px-3 py-3 text-sm font-semibold sq-hover-accent" style={chip}>{i18n_t('tournamentPath', 'sprintNoDate')}</button>
               </div>
-              <button type="button" data-testid="path-sprint-skip-length" onClick={() => finish(null, 'skipped')} className="mt-3 px-2 py-2 text-xs underline" style={muted}>{i18n_t('tournamentPath', 'sprintSkip')}</button>
+              <button type="button" data-testid="path-sprint-skip-length" onClick={() => finish(null, 'skipped')} className="mt-3 px-2 py-2 text-xs underline sq-hover-accent" style={muted}>{i18n_t('tournamentPath', 'sprintSkip')}</button>
             </div>
           )}
         </div>
@@ -14030,15 +13840,15 @@ CRITICAL RULES:
           <span className="text-sm font-medium sm:hidden">{i18n_t('tournamentPath', 'planLineShort', { n, k })}</span>
           </>)}
           {!ended && k < n && (
-            <button type="button" data-testid="path-plan-next" onClick={() => pathOpenNext('line')} className="px-3 py-1.5 text-xs font-semibold" style={chip}>
+            <button type="button" data-testid="path-plan-next" onClick={() => pathOpenNext('line')} className="px-3 py-1.5 text-xs font-semibold sq-hover-accent" style={chip}>
               {i18n_t('tournamentPath', 'next')}
             </button>
           )}
           <span className="ml-auto flex items-center gap-3">
-            <button type="button" data-testid="path-why-toggle" onClick={() => setPathWhyOpen(v => !v)} className="text-xs underline underline-offset-2" style={{ color: '#8A8E99' }}>
+            <button type="button" data-testid="path-why-toggle" onClick={() => setPathWhyOpen(v => !v)} className="text-xs underline underline-offset-2 sq-hover-accent" style={{ color: '#8A8E99' }}>
               {i18n_t('tournamentPath', 'whyToggle')}
             </button>
-            <button type="button" data-testid="path-steps-toggle" onClick={() => { setPathStepsOpen(v => !v); if (!pathUi.sprint) pathRevealTabs('all_steps'); }} className="text-xs underline underline-offset-2" style={{ color: '#8A8E99' }}>
+            <button type="button" data-testid="path-steps-toggle" onClick={() => { setPathStepsOpen(v => !v); if (!pathUi.sprint) pathRevealTabs('all_steps'); }} className="text-xs underline underline-offset-2 sq-hover-accent" style={{ color: '#8A8E99' }}>
               {i18n_t('tournamentPath', 'stepsToggle')}
             </button>
           </span>
@@ -14071,7 +13881,7 @@ CRITICAL RULES:
                   <span className="truncate" style={{ color: done ? '#8A8E99' : '#F2F0EA', textDecoration: done ? 'line-through' : 'none' }}>{title}</span>
                   {c && <span className="shrink-0" style={{ color: '#8A8E99' }}>{c.difficulty}</span>}
                   {pathStepProOnly(st) && (
-                    <span className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold" data-testid="path-step-pro" style={{ border: '1px solid #2A2E38', color: '#8A8E99' }}>
+                    <span className="shrink-0 rounded px-1.5 py-0.5 text-xs font-bold" data-testid="path-step-pro" style={{ border: '1px solid #2A2E38', color: '#8A8E99' }}>
                       {i18n_t('tournamentPath', 'pro')}
                     </span>
                   )}
@@ -14102,11 +13912,11 @@ CRITICAL RULES:
         <div className="border-t border-green-500/20 pt-3 mb-3" data-company-ask="done" data-company-ask-answer={company}>
           <p className="text-sm text-[#F2F0EA]">{i18n_t('companyAsk', 'done', { company })}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" data-company-ask-go="plan" className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}
+            <button type="button" data-company-ask-go="plan" className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0 sq-hover-accent" style={chip}
               onClick={() => { trackActivationEvent('company_ask_payoff_clicked', { to: 'plan', company }); setCurrentChallenge(null); setActiveTab('guide'); try { window.scrollTo({ top: 0 }); } catch (_) {} }}>
               {i18n_t('companyAsk', 'seePlan', { company })}
             </button>
-            <button type="button" data-company-ask-go="interview" className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}
+            <button type="button" data-company-ask-go="interview" className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0 sq-hover-accent" style={chip}
               onClick={() => { trackActivationEvent('company_ask_payoff_clicked', { to: 'interview', company }); setCurrentChallenge(null); setActiveTab('trials'); try { window.scrollTo({ top: 0 }); } catch (_) {} }}>
               {i18n_t('companyAsk', 'seeInterview', { company })}
             </button>
@@ -14125,15 +13935,15 @@ CRITICAL RULES:
             onKeyDown={e => { if (e.key === 'Enter' && companyAskQuery.trim() && matches[0]) { e.preventDefault(); answerCompanyAsk(matches[0]); } }}
             className="min-w-0 flex-1 px-3 py-2 text-base sm:text-sm min-h-[44px] sm:min-h-0" style={{ ...chip, minWidth: '12rem' }} />
           <button type="button" data-company-ask-undecided="true" onClick={() => answerCompanyAsk(COMPANY_ASK_UNDECIDED)}
-            className="px-3 py-2 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}>{i18n_t('companyAsk', 'undecided')}</button>
+            className="px-3 py-2 text-xs font-semibold min-h-[44px] sm:min-h-0 sq-hover-accent" style={chip}>{i18n_t('companyAsk', 'undecided')}</button>
           <button type="button" data-company-ask-skip="true" onClick={skipCompanyAsk}
-            className="px-2 py-2 text-xs underline min-h-[44px] sm:min-h-0" style={muted}>{i18n_t('companyAsk', 'skip')}</button>
+            className="px-2 py-2 text-xs underline min-h-[44px] sm:min-h-0 sq-hover-accent" style={muted}>{i18n_t('companyAsk', 'skip')}</button>
         </div>
         {companyAskQuery.trim() && (
           <div className="mt-2 flex flex-wrap gap-2" data-company-ask-matches="true">
             {matches.length ? matches.map(c => (
               <button key={c} type="button" data-company-ask-option={c} onClick={() => answerCompanyAsk(c)}
-                className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0" style={chip}>{c}</button>
+                className="px-3 py-1.5 text-xs font-semibold min-h-[44px] sm:min-h-0 sq-hover-accent" style={chip}>{c}</button>
             )) : <span className="text-xs" style={muted}>{i18n_t('companyAsk', 'noMatch')}</span>}
           </div>
         )}
@@ -14280,12 +14090,12 @@ CRITICAL RULES:
         type="button"
         data-intake-goal={g.id}
         onClick={() => onPick(g.id)}
-        className="w-full p-3 text-left transition-colors"
+        className="w-full p-3 text-left transition-colors sq-hover-accent"
         style={optionStyle}
         onMouseEnter={e => { e.currentTarget.style.borderColor = '#8A8E99'; }}
         onMouseLeave={e => { e.currentTarget.style.borderColor = '#2A2E38'; }}
       >
-        <span className="mr-2">{g.emoji}</span>
+        <span className="mr-2"><Glyph value={g.emoji} /></span>
         <span className="text-sm font-semibold">{i18n_t('intake', goalKey[g.id])}</span>
         <span className="mt-0.5 block text-xs" style={{ color: '#8A8E99' }}>{i18n_t('intake', `${goalKey[g.id]}Sub`)}</span>
       </button>
@@ -14358,7 +14168,7 @@ CRITICAL RULES:
                   type="button"
                   data-intake-level={l}
                   onClick={() => answerIntake('level', l)}
-                  className="min-h-[44px] px-3 py-2.5 text-left text-sm font-semibold transition-colors"
+                  className="min-h-[44px] px-3 py-2.5 text-left text-sm font-semibold transition-colors sq-hover-accent"
                   style={optionStyle}
                   onMouseEnter={hoverOn}
                   onMouseLeave={hoverOff}
@@ -14410,7 +14220,7 @@ CRITICAL RULES:
                   type="button"
                   data-intake-role={r}
                   onClick={() => answerIntake('role', r)}
-                  className="min-h-[44px] px-3 py-2.5 text-left text-sm font-semibold transition-colors"
+                  className="min-h-[44px] px-3 py-2.5 text-left text-sm font-semibold transition-colors sq-hover-accent"
                   style={optionStyle}
                   onMouseEnter={hoverOn}
                   onMouseLeave={hoverOff}
@@ -14427,7 +14237,7 @@ CRITICAL RULES:
             type="button"
             data-intake-skip="true"
             onClick={() => answerIntake(intakeStep, null)}
-            className="mt-4 text-xs underline underline-offset-2 transition-colors"
+            className="mt-4 text-xs underline underline-offset-2 transition-colors sq-hover-accent"
             style={{ color: '#8A8E99' }}
           >
             {intakeStep === 'date' ? i18n_t('intake', 'dateNone') : intakeStep === 'company' ? i18n_t('intake', 'companyNone') : i18n_t('intake', 'skip')}
@@ -14700,10 +14510,12 @@ CRITICAL RULES:
       const wrap = document.querySelector('[data-scroll-target="challenge-editor"]');
       if (!wrap) return false;
       const rect = wrap.getBoundingClientRect();
-      // Centre it, but never scroll past the end of the document.
+      // Centre it in the part of the screen below the sticky menu (B4), but
+      // never scroll past the end of the document.
+      const nav = stickyNavHeight();
       const target = Math.max(
         0,
-        Math.round(rect.top + window.scrollY - Math.max(0, (window.innerHeight - rect.height) / 2)),
+        Math.round(rect.top + window.scrollY - nav - Math.max(0, (window.innerHeight - nav - rect.height) / 2)),
       );
       // Instant, two-argument scrollTo. Deliberately not smooth.
       //
@@ -15189,7 +15001,10 @@ CRITICAL RULES:
     if (!lesson || lesson.id !== 1) return lesson;
     return {
       ...lesson,
-      title: context.sectorId === 'hr' ? 'Read an HR table before writing SQL' : `Read ${context.sectorName} data before writing SQL`,
+      // B3 (design review 2026-12-16): Title Case, and the dataset's name is
+      // the one word in yellow so the eye lands on what this lesson reads.
+      title: context.sectorId === 'hr' ? 'Read an HR Table Before Writing SQL' : `Read ${context.sectorName} Data Before Writing SQL`,
+      titleMark: context.sectorId === 'hr' ? 'HR' : `${context.sectorName} Data`,
       summary: `Start with the smallest mental model: data lives in tables, tables have rows and columns, and SQL asks a question about the ${context.tableName} table.`,
       schemaPreview: context.schemaPreview,
       query: context.query10,
@@ -15488,10 +15303,10 @@ CRITICAL RULES:
     <div data-foundation-dataset-picker="true" className={`rounded-xl border border-gray-700 bg-gray-950/45 ${compact ? 'p-3' : 'p-4'}`}>
       <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Dataset</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Dataset</p>
           <p className="text-xs text-gray-400">Default is HR. Switch if another domain feels closer.</p>
         </div>
-        <span className="rounded-full border border-green-500/30 bg-green-500/10 px-2 py-1 text-[11px] font-bold text-green-200">
+        <span className="rounded-full border border-green-500/30 bg-green-500/10 px-2 py-1 text-xs font-bold text-green-200">
           {foundationDatasetId === 'hr' ? 'HR default' : 'Custom'}
         </span>
       </div>
@@ -15507,12 +15322,12 @@ CRITICAL RULES:
               onClick={() => selectFoundationDataset(option.sectorId)}
               className={`rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-all ${
                 selected
-                  ? 'border-cyan-400 bg-cyan-500/20 text-[#F2F0EA] shadow-lg shadow-cyan-500/10'
-                  : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-cyan-500/50 hover:bg-cyan-500/10'
+                  ? 'border-purple-400 bg-purple-500/20 text-[#F2F0EA] shadow-lg shadow-purple-500/10'
+                  : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-500/50 hover:bg-purple-500/10'
               }`}
             >
-              <span className="block truncate">{option.emoji} {option.shortName}</span>
-              <span className="mt-1 block truncate font-mono text-[10px] text-gray-400">{option.tableName}</span>
+              <span className="block truncate"><Glyph value={option.emoji} /> {option.shortName}</span>
+              <span className="mt-1 block truncate font-mono text-xs text-gray-400">{option.tableName}</span>
             </button>
           );
         })}
@@ -16198,10 +16013,10 @@ CRITICAL RULES:
       ? `${activeStage.completedSteps}/${Math.max(1, totalStageSteps)} steps`
       : 'All done';
     return (
-      <div data-roadmap-target="sql-roadmap" className="bg-gradient-to-br from-cyan-500/10 via-gray-900/80 to-purple-500/10 rounded-xl border border-cyan-500/30 p-5 mb-4">
+      <div data-roadmap-target="sql-roadmap" className="bg-purple-500/10 rounded-xl border border-purple-500/30 p-5 mb-4">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Your SQL Learning Path</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Your SQL Learning Path</p>
             <h2 className="mt-1 text-xl font-bold text-[#F2F0EA]">Learn one concept, prove it with one real query</h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-300">
               The learning path starts from your placement result and advances through lessons, guided exercises, and real challenges.
@@ -16210,10 +16025,10 @@ CRITICAL RULES:
           <div className="shrink-0 rounded-lg border border-gray-700 bg-black/30 p-3 lg:w-64">
             <div className="mb-2 flex items-center justify-between text-xs">
               <span className="font-semibold text-gray-400">Path progress</span>
-              <span className="font-bold text-cyan-300">{roadmap.progressPct}%</span>
+              <span className="font-bold text-purple-300">{roadmap.progressPct}%</span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-gray-800">
-              <div className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-purple-500 transition-all" style={{ width: `${roadmap.progressPct}%` }} />
+              <div className="h-full rounded-full bg-purple-500 transition-all" style={{ width: `${roadmap.progressPct}%` }} />
             </div>
             {activeStage && (
               <p className="mt-2 text-xs text-gray-400">
@@ -16224,10 +16039,10 @@ CRITICAL RULES:
         </div>
 
         {activeStage && (
-          <div className="mt-4 rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-4">
+          <div className="mt-4 rounded-xl border border-purple-500/25 bg-purple-500/10 p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">{roadmap.pathFinished ? 'Learning path complete' : 'Current step'}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-purple-300">{roadmap.pathFinished ? 'Learning path complete' : 'Current step'}</p>
                 <p className="mt-1 font-bold text-[#F2F0EA]">{roadmap.pathFinished ? 'You covered the full path' : activeStage.title}</p>
                 <p className="mt-1 text-xs leading-relaxed text-gray-300">
                   {roadmap.pathFinished ? 'Keep practicing with interviews, drills, and advanced challenges to stay sharp.' : activeStage.summary}
@@ -16236,7 +16051,7 @@ CRITICAL RULES:
               {!roadmap.pathFinished && (
                 <button
                   onClick={() => startSqlRoadmapStage(activeStage)}
-                  className="flex items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-cyan-600 to-purple-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:from-cyan-500 hover:to-purple-500"
+                  className="flex items-center justify-center gap-1.5 rounded-lg bg-purple-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-purple-500 "
                 >
                   Start next step <ChevronRight size={16} />
                 </button>
@@ -16262,7 +16077,7 @@ CRITICAL RULES:
                     : stage.skippedByPlacement
                     ? 'border-gray-700 bg-black/20 opacity-75'
                     : isCurrent
-                    ? 'border-cyan-400/70 bg-cyan-500/15'
+                    ? 'border-purple-400/70 bg-purple-500/15'
                     : locked
                     ? 'border-gray-800 bg-gray-950/50 opacity-70'
                     : 'border-gray-700 bg-black/25'
@@ -16270,16 +16085,16 @@ CRITICAL RULES:
               >
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">{stage.level}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-gray-500">{stage.level}</p>
                     <p className="mt-1 font-bold text-[#F2F0EA]">{title}</p>
                   </div>
-                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold ${
+                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-bold ${
                     stage.complete
                       ? 'border-green-400/50 bg-green-500/20 text-green-200'
                       : stage.skippedByPlacement
                       ? 'border-gray-600 bg-gray-800 text-gray-300'
                       : isCurrent
-                      ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-100'
+                      ? 'border-purple-400/60 bg-purple-500/20 text-purple-100'
                       : 'border-gray-700 bg-gray-900 text-gray-400'
                   }`}>
                     {stage.complete ? 'Done' : stage.skippedByPlacement ? 'Placed above' : isCurrent ? 'Now' : locked ? 'Locked' : 'Open'}
@@ -16288,21 +16103,21 @@ CRITICAL RULES:
                 <p className="min-h-[48px] text-xs leading-relaxed text-gray-300">{stage.summary}</p>
                 <div className="mt-3 flex items-center justify-between text-xs">
                   <span className="text-gray-500">Progress</span>
-                  <span className="font-semibold text-cyan-300">{stage.completedSteps}/{Math.max(1, stage.totalSteps)}</span>
+                  <span className="font-semibold text-purple-300">{stage.completedSteps}/{Math.max(1, stage.totalSteps)}</span>
                 </div>
                 <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-800">
                   <div
-                    className={`h-full rounded-full transition-all ${stage.complete ? 'bg-green-400' : 'bg-cyan-400'}`}
+                    className={`h-full rounded-full transition-all ${stage.complete ? 'bg-green-400' : 'bg-purple-400'}`}
                     style={{ width: `${Math.round((stage.completedSteps / Math.max(1, stage.totalSteps)) * 100)}%` }}
                   />
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1">
                   {stage.outcomes.slice(0, 3).map(outcome => (
-                    <span key={outcome} className="rounded bg-gray-800 px-2 py-1 text-[11px] text-gray-300">{outcome}</span>
+                    <span key={outcome} className="rounded bg-gray-800 px-2 py-1 text-xs text-gray-300">{outcome}</span>
                   ))}
                 </div>
                 {challengeTitle && (
-                  <p className="mt-3 truncate text-[11px] text-gray-500" title={challengeTitle}>
+                  <p className="mt-3 truncate text-xs text-gray-500" title={challengeTitle}>
                     Challenge: {challengeTitle}
                   </p>
                 )}
@@ -16317,7 +16132,7 @@ CRITICAL RULES:
                 {!locked && !stage.complete && (
                   <button
                     onClick={() => startSqlRoadmapStage(stage)}
-                    className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-xs font-bold text-cyan-200 transition-all hover:border-cyan-400 hover:bg-cyan-500/20"
+                    className="mt-3 flex w-full items-center justify-center gap-1 rounded-lg border border-purple-500/30 bg-purple-500/10 px-3 py-2 text-xs font-bold text-purple-200 transition-all hover:border-purple-400 hover:bg-purple-500/20"
                   >
                     Continue <ChevronRight size={14} />
                   </button>
@@ -16332,8 +16147,8 @@ CRITICAL RULES:
 
   const foundationFeedbackClass = (status) => {
     if (status === 'correct') return 'border-green-500/40 bg-green-500/10 text-green-200';
-    if (status === 'incorrect') return 'border-orange-500/40 bg-orange-500/10 text-orange-200';
-    return 'border-cyan-500/30 bg-cyan-500/10 text-cyan-200';
+    if (status === 'incorrect') return 'border-red-500/40 bg-red-500/10 text-red-200';
+    return 'border-purple-500/30 bg-purple-500/10 text-purple-200';
   };
 
   const buildFoundationFeedback = (status, message, details = {}) => ({
@@ -16373,18 +16188,18 @@ CRITICAL RULES:
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
           onClick={() => showFoundationHint(lesson.id, exercise)}
-          className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-xs font-bold text-cyan-100 transition-all hover:border-cyan-300 hover:bg-cyan-500/20"
+          className="rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2 text-xs font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/20"
         >
           {hasMoreHints ? `Next hint (${hintCount + 1}/${hints.length})` : hintShown ? 'Show hint again' : 'Take hint'}
         </button>
         <button
           onClick={() => showFoundationAnswer(lesson.id, exercise)}
-          className="rounded-lg border border-gray-600 bg-gray-800 px-3 py-2 text-xs font-bold text-gray-200 transition-all hover:border-orange-400 hover:bg-gray-700"
+          className="rounded-lg border border-gray-600 bg-gray-800 px-3 py-2 text-xs font-bold text-gray-200 transition-all hover:border-purple-400 hover:bg-gray-700"
         >
           {answerShown ? 'Answer shown' : 'Show answer'}
         </button>
         {answerShown && (
-          <span className="text-xs font-semibold text-orange-200">No XP for this exercise</span>
+          <span className="text-xs font-semibold text-gray-400">No XP for this exercise</span>
         )}
       </div>
     );
@@ -16397,7 +16212,7 @@ CRITICAL RULES:
       <div>
         {exercise.consoleQuery && (
           <div className="mb-4 rounded-lg border border-gray-700 bg-black/30 p-3">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">Console preview</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">Console preview</p>
             <pre className="overflow-x-auto rounded bg-gray-950/80 p-3 text-xs leading-relaxed text-green-100"><code>{exercise.consoleQuery}</code></pre>
           </div>
         )}
@@ -16416,8 +16231,8 @@ CRITICAL RULES:
                   isSelected && isCorrect
                     ? 'border-green-400 bg-green-500/15 text-green-100'
                     : isSelected
-                    ? 'border-orange-400 bg-orange-500/15 text-orange-100'
-                    : 'border-gray-700 bg-gray-900/70 text-gray-200 hover:border-cyan-400/70 hover:bg-gray-800'
+                    ? 'border-purple-400 bg-purple-500/15 text-purple-100'
+                    : 'border-gray-700 bg-gray-900/70 text-gray-200 hover:border-purple-400/70 hover:bg-gray-800'
                 }`}
               >
                 <span className="block text-sm font-bold">{option.label}</span>
@@ -16441,7 +16256,7 @@ CRITICAL RULES:
       <div>
         {exercise.consoleQuery && (
           <div className="mb-4 rounded-lg border border-gray-700 bg-black/30 p-3">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">Console preview</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">Console preview</p>
             <pre className="overflow-x-auto rounded bg-gray-950/80 p-3 text-xs leading-relaxed text-green-100"><code>{exercise.consoleQuery}</code></pre>
           </div>
         )}
@@ -16454,12 +16269,12 @@ CRITICAL RULES:
             return (
               <div key={item.id} className="rounded-lg border border-gray-700 bg-gray-900/70 p-3">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <code className="rounded border border-cyan-500/25 bg-cyan-500/10 px-2 py-1 text-sm font-bold text-cyan-100">{item.label}</code>
+                  <code className="rounded border border-purple-500/25 bg-purple-500/10 px-2 py-1 text-sm font-bold text-purple-100">{item.label}</code>
                   {selectedCategory && (
-                    <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${
+                    <span className={`rounded-full border px-2 py-0.5 text-xs font-bold ${
                       isCorrect
                         ? 'border-green-400/50 bg-green-500/15 text-green-100'
-                        : 'border-orange-400/50 bg-orange-500/15 text-orange-100'
+                        : 'border-red-400/50 bg-red-500/15 text-red-100'
                     }`}>
                       {selectedCategory.label}
                     </span>
@@ -16478,8 +16293,8 @@ CRITICAL RULES:
                         onClick={() => answerFoundationClassifyItem(lesson.id, exercise, item.id, category.id)}
                         className={`rounded-lg border px-3 py-2 text-xs font-bold transition-all ${
                           selected
-                            ? 'border-cyan-300 bg-cyan-500/20 text-cyan-100'
-                            : 'border-gray-700 bg-gray-950 text-gray-300 hover:border-cyan-400/70 hover:bg-gray-800'
+                            ? 'border-purple-300 bg-purple-500/20 text-purple-100'
+                            : 'border-gray-700 bg-gray-950 text-gray-300 hover:border-purple-400/70 hover:bg-gray-800'
                         }`}
                       >
                         {category.label}
@@ -16495,7 +16310,7 @@ CRITICAL RULES:
           <button
             onClick={() => checkFoundationClassify(lesson.id, exercise)}
             disabled={!allAnswered}
-            className="rounded-lg bg-gradient-to-r from-green-600 to-cyan-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:from-green-500 hover:to-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Check matches
           </button>
@@ -16514,9 +16329,11 @@ CRITICAL RULES:
     return (
       <div>
         <p className="text-sm font-semibold leading-relaxed text-[#F2F0EA]">{exercise.prompt}</p>
-        <div className="mt-4 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
+        {/* One column (design review 2026-12-16, B2): the blocks on top, the
+            answer area under them, so the eye moves down, not across. */}
+        <div className="mt-4 grid gap-4" data-testid="foundation-order-exercise">
           <div className="rounded-lg border border-gray-700 bg-gray-950/60 p-3">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-gray-500">Blocks</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">Blocks</p>
             <div className="flex flex-wrap gap-2">
               {remainingBlocks.map(block => (
                 <button
@@ -16526,7 +16343,7 @@ CRITICAL RULES:
                   aria-label={`Add SQL block ${block.label}`}
                   onDragStart={(event) => event.dataTransfer.setData('text/plain', block.id)}
                   onClick={() => addFoundationOrderBlock(lesson.id, exercise, block.id)}
-                  className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 font-mono text-xs font-bold text-cyan-100 transition-all hover:border-cyan-300 hover:bg-cyan-500/20"
+                  className="rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2 font-mono text-sm font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/20"
                 >
                   {block.label}
                 </button>
@@ -16544,10 +16361,10 @@ CRITICAL RULES:
             }}
             className="min-h-[128px] rounded-lg border border-dashed border-green-500/40 bg-green-500/10 p-3"
           >
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-green-300">Answer area</p>
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-green-300">Answer area</p>
             {answerIds.length === 0 ? (
               <div className="flex h-16 items-center justify-center rounded-lg border border-gray-700 bg-black/20 text-center text-xs text-gray-400">
-                Drop blocks here, or tap blocks on the left.
+                Drop blocks here, or tap a block above.
               </div>
             ) : (
               <div className="space-y-2">
@@ -16556,11 +16373,11 @@ CRITICAL RULES:
                     key={blockId}
                     aria-label={`Remove SQL block ${blockById[blockId]?.label || blockId} from position ${index + 1}`}
                     onClick={() => removeFoundationOrderBlock(lesson.id, exercise, blockId)}
-                    className="flex w-full items-center justify-between rounded-lg border border-green-500/30 bg-gray-950/70 px-3 py-2 text-left font-mono text-xs text-green-100 transition-all hover:border-orange-400/70"
+                    className="flex w-full items-center justify-between rounded-lg border border-green-500/30 bg-gray-950/70 px-3 py-2 text-left font-mono text-xs text-green-100 transition-all hover:border-red-400/70"
                     title="Click to remove this block"
                   >
                     <span>{index + 1}. {blockById[blockId]?.label || blockId}</span>
-                    <span className="text-[11px] font-sans text-gray-500">remove</span>
+                    <span className="text-xs font-sans text-gray-500">remove</span>
                   </button>
                 ))}
               </div>
@@ -16571,7 +16388,7 @@ CRITICAL RULES:
           <button
             onClick={() => checkFoundationOrder(lesson.id, exercise)}
             disabled={answerIds.length !== exercise.correctOrder.length}
-            className="rounded-lg bg-gradient-to-r from-green-600 to-cyan-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:from-green-500 hover:to-cyan-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Check order
           </button>
@@ -16599,7 +16416,7 @@ CRITICAL RULES:
         <div className={isCapstone ? 'grid gap-4' : 'grid gap-4 lg:grid-cols-[1fr_260px]'}>
           <div>
             {runtime.stepCount > 1 && (
-              <div className="mb-3 inline-flex rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-200">
+              <div className="mb-3 inline-flex rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-200">
                 {runtime.label}
               </div>
             )}
@@ -16608,7 +16425,7 @@ CRITICAL RULES:
               data-foundation-practice-query={exercise.id}
               value={queryText}
               onChange={(event) => updateFoundationPracticeQuery(lesson.id, exercise.id, event.target.value)}
-              className={`${isCapstone ? 'h-44 border-green-500/40 bg-black/45 focus:border-green-300' : 'h-36 border-gray-700 bg-gray-950 focus:border-cyan-400'} mt-3 w-full resize-none rounded-lg border-2 p-3 font-mono text-sm leading-relaxed text-green-100 outline-none transition-colors`}
+              className={`${isCapstone ? 'h-44 border-green-500/40 bg-black/45 focus:border-green-300' : 'h-36 border-gray-700 bg-gray-950 focus:border-purple-400'} mt-3 w-full resize-none rounded-lg border-2 p-3 font-mono text-sm leading-relaxed text-green-100 outline-none transition-colors`}
               spellCheck={false}
               placeholder={isCapstone ? 'SELECT *\nFROM passengers\nLIMIT 10' : undefined}
             />
@@ -16616,14 +16433,14 @@ CRITICAL RULES:
               {!isCapstone && (
                 <button
                   onClick={() => runFoundationPracticeQuery(lesson.id, exercise, false)}
-                  className="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-sm font-semibold text-gray-200 transition-all hover:border-cyan-400 hover:bg-gray-700"
+                  className="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2 text-sm font-semibold text-gray-200 transition-all hover:border-purple-400 hover:bg-gray-700"
                 >
                   Run query
                 </button>
               )}
               <button
                 onClick={() => runFoundationPracticeQuery(lesson.id, exercise, true)}
-                className="rounded-lg bg-gradient-to-r from-green-600 to-cyan-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:from-green-500 hover:to-cyan-500"
+                className="rounded-lg bg-green-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500 "
               >
                 {isCapstone ? 'Submit capstone' : 'Check query'}
               </button>
@@ -16638,8 +16455,8 @@ CRITICAL RULES:
             </div>
             {renderFoundationAssistControls(lesson, exercise, state)}
           </div>
-          <div className={`${isCapstone ? 'border-green-500/25 bg-green-500/10' : 'border-cyan-500/25 bg-cyan-500/10'} rounded-lg border p-3`}>
-            <p className={`mb-2 text-[11px] font-bold uppercase tracking-wider ${isCapstone ? 'text-green-300' : 'text-cyan-300'}`}>
+          <div className={`${isCapstone ? 'border-green-500/25 bg-green-500/10' : 'border-purple-500/25 bg-purple-500/10'} rounded-lg border p-3`}>
+            <p className={`mb-2 text-xs font-bold uppercase tracking-wider ${isCapstone ? 'text-green-300' : 'text-purple-300'}`}>
               {isCapstone ? 'Capstone checklist' : 'Goal'}
             </p>
             <div className={isCapstone ? 'grid gap-2 sm:grid-cols-2 lg:grid-cols-4' : 'space-y-2'}>
@@ -16647,7 +16464,7 @@ CRITICAL RULES:
                 const check = getFoundationChecklistState(item, queryText, result, runtime);
                 return (
                   <div key={check.label} className={`flex gap-2 text-xs ${check.passed ? 'text-green-100' : 'text-gray-300'}`}>
-                    <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] ${
+                    <span className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-xs ${
                       check.passed
                         ? 'border-green-400 bg-green-500/20 text-green-200'
                         : 'border-gray-600 bg-gray-900 text-gray-500'
@@ -16673,8 +16490,8 @@ CRITICAL RULES:
               <ResultsTable columns={result.columns} rows={result.rows} error={result.error} />
             </div>
             {result.expected && (
-              <div className="rounded-lg border border-blue-500/25 bg-blue-500/10 p-3">
-                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-blue-300">Target output</p>
+              <div className="rounded-lg border border-purple-500/25 bg-purple-500/10 p-3">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-purple-300">Target output</p>
                 <ResultsTable columns={result.expected.columns} rows={result.expected.rows} error={result.expected.error} />
               </div>
             )}
@@ -16720,11 +16537,11 @@ CRITICAL RULES:
     return (
       <div
         data-foundation-practice="true"
-        className={`${focused ? 'mt-4 rounded-xl border border-cyan-500/25 bg-gray-950/70 p-4' : 'mt-5 rounded-xl border border-purple-500/30 bg-purple-500/10 p-4'}`}
+        className={`${focused ? 'mt-4 rounded-xl border border-purple-500/25 bg-gray-950/70 p-4' : 'mt-5 rounded-xl border border-purple-500/30 bg-purple-500/10 p-4'}`}
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className={`text-xs font-bold uppercase tracking-wider ${focused ? 'text-cyan-300' : 'text-purple-300'}`}>
+            <p className={`text-xs font-bold uppercase tracking-wider ${focused ? 'text-purple-300' : 'text-purple-300'}`}>
               Hands-on exercises
             </p>
             <h3 className="mt-1 text-lg font-bold text-[#F2F0EA]">
@@ -16746,7 +16563,7 @@ CRITICAL RULES:
               <span className="font-bold text-[#F2F0EA]">{completedCount}/{exercises.length}</span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-gray-800">
-              <div className="h-full rounded-full bg-[#7CC4FF]" style={{ width: `${progressPct}%` }} />
+              <div className="h-full rounded-full bg-[#C084FC]" style={{ width: `${progressPct}%` }} />
             </div>
           </div>
         </div>
@@ -16774,7 +16591,7 @@ CRITICAL RULES:
                       isDone
                         ? 'bg-green-400'
                       : isCurrent
-                        ? 'bg-cyan-300'
+                        ? 'bg-purple-300'
                         : canSelectStep
                         ? 'bg-gray-800 hover:bg-gray-700'
                         : 'cursor-not-allowed bg-gray-900 opacity-60'
@@ -16798,9 +16615,9 @@ CRITICAL RULES:
         <div className="mt-4 rounded-xl border border-gray-700 bg-gray-950/70 p-4">
           <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">{currentExercise.eyebrow}</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-gray-500">{currentExercise.eyebrow}</p>
               <div className="mt-1 flex flex-wrap items-center gap-2">
-                <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">{currentExercise.topicId}</span>
+                <span className="rounded border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-xs font-bold text-purple-200">{currentExercise.topicId}</span>
                 <h4 className="text-base font-bold text-[#F2F0EA]">{currentExercise.title}</h4>
               </div>
             </div>
@@ -16814,10 +16631,10 @@ CRITICAL RULES:
           {hasStepBrief && (
             <div
               data-foundation-step-brief="true"
-              className="mb-4 rounded-lg border border-cyan-500/25 bg-cyan-500/10 p-3"
+              className="mb-4 rounded-lg border border-purple-500/25 bg-purple-500/10 p-3"
             >
               {currentRuntime.realWorldPrompt && (
-                <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Real data task</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Real data task</p>
               )}
               {currentRuntime.realWorldPrompt && (
                 <p className="mt-1 text-sm font-semibold leading-relaxed text-[#F2F0EA]">{currentRuntime.realWorldPrompt}</p>
@@ -16845,7 +16662,7 @@ CRITICAL RULES:
             </div>
             {showExerciseWorkspace && (
               <aside className="rounded-lg border border-gray-700 bg-black/25 p-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-gray-500">Exercise workspace</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-gray-500">Exercise workspace</p>
                 <div className="mt-3 space-y-3 text-xs leading-relaxed text-gray-300">
                   <div>
                     <p className="font-bold text-[#F2F0EA]">Current goal</p>
@@ -16854,7 +16671,7 @@ CRITICAL RULES:
                   {workspaceQuery && (
                     <div>
                       <p className="font-bold text-[#F2F0EA]">Reference query</p>
-                      <pre className="mt-1 overflow-x-auto rounded bg-gray-950/80 p-3 font-mono text-[11px] leading-relaxed text-green-100"><code>{workspaceQuery}</code></pre>
+                      <pre className="mt-1 overflow-x-auto rounded bg-gray-950/80 p-3 font-mono text-xs leading-relaxed text-green-100"><code>{workspaceQuery}</code></pre>
                     </div>
                   )}
                   {currentRuntime.workspaceNote && (
@@ -16877,7 +16694,7 @@ CRITICAL RULES:
 
           {currentComplete && currentRuntime.takeaway && (
             <div data-foundation-takeaway="true" className="mt-4 rounded-lg border border-green-500/25 bg-green-500/10 p-3">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-green-300">Takeaway</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-green-300">Takeaway</p>
               <p className="mt-1 text-sm leading-relaxed text-green-50">{currentRuntime.takeaway}</p>
             </div>
           )}
@@ -16916,7 +16733,7 @@ CRITICAL RULES:
             <div data-foundation-milestone="true" className="mt-4 rounded-lg border border-yellow-500/35 bg-yellow-500/10 p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
-                  <span className="text-2xl">{foundationMilestone.emoji || '🏁'}</span>
+                  <span className="text-2xl"><Glyph value={foundationMilestone.emoji || '🏁'} /></span>
                   <div>
                     <p className="text-xs font-bold uppercase tracking-wider text-yellow-300">Milestone unlocked</p>
                     <h4 className="mt-1 text-base font-bold text-[#F2F0EA]">{foundationMilestone.title || 'First SQL Query'}</h4>
@@ -16943,7 +16760,7 @@ CRITICAL RULES:
                 <button
                   type="button"
                   onClick={() => completeFoundationsRoadmapLesson(lesson.id)}
-                  className="shrink-0 rounded-lg bg-gradient-to-r from-green-600 to-cyan-600 px-4 py-3 text-sm font-bold text-[#F2F0EA] transition-all hover:from-green-500 hover:to-cyan-500"
+                  className="shrink-0 rounded-lg bg-green-600 px-4 py-3 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500 "
                 >
                   Continue to Lesson 2
                 </button>
@@ -16952,16 +16769,16 @@ CRITICAL RULES:
           )}
 
           {weaknessReview && (
-            <div data-foundation-weakness-review="true" className="mt-4 rounded-lg border border-amber-500/35 bg-amber-500/10 p-4">
+            <div data-foundation-weakness-review="true" className="mt-4 rounded-lg border border-purple-500/35 bg-purple-500/10 p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-amber-300">Review before Lesson 2</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Review before Lesson 2</p>
                   <h4 className="mt-1 text-base font-bold text-[#F2F0EA]">{weaknessReview.title}</h4>
-                  <p className="mt-1 text-sm leading-relaxed text-amber-50">{weaknessReview.body}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-purple-50">{weaknessReview.body}</p>
                 </div>
                 <button
                   onClick={() => startFoundationWeaknessReview(lesson.id, weaknessReview.exerciseId)}
-                  className="shrink-0 rounded-lg border border-amber-400/45 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-100 transition-all hover:border-amber-300 hover:bg-amber-500/25"
+                  className="shrink-0 rounded-lg border border-purple-400/45 bg-purple-500/15 px-3 py-2 text-xs font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/25"
                 >
                   Redo weak step
                 </button>
@@ -16971,8 +16788,8 @@ CRITICAL RULES:
 
           {allComplete && Number(lesson.id) === 1 && (
             <div data-foundation-repeat-review-actions="true" className="mt-4 grid gap-3 sm:grid-cols-2">
-              <div className={`rounded-lg border p-3 ${weaknessReview ? 'border-amber-500/35 bg-amber-500/10' : 'border-gray-700 bg-gray-900/60'}`}>
-                <p className={`text-xs font-bold uppercase tracking-wider ${weaknessReview ? 'text-amber-300' : 'text-gray-500'}`}>Optional review</p>
+              <div className={`rounded-lg border p-3 ${weaknessReview ? 'border-purple-500/35 bg-purple-500/10' : 'border-gray-700 bg-gray-900/60'}`}>
+                <p className={`text-xs font-bold uppercase tracking-wider ${weaknessReview ? 'text-purple-300' : 'text-gray-500'}`}>Optional review</p>
                 <p className="mt-1 text-sm font-bold text-[#F2F0EA]">{weaknessReview ? 'Review weak step' : 'No weak step waiting'}</p>
                 <p className="mt-1 text-xs leading-relaxed text-gray-300">
                   {weaknessReview ? 'Redo only the concept you missed earlier.' : 'You already cleared the weak-step review for this lesson.'}
@@ -16981,7 +16798,7 @@ CRITICAL RULES:
                   type="button"
                   onClick={() => weaknessReview && startFoundationWeaknessReview(lesson.id, weaknessReview.exerciseId)}
                   disabled={!weaknessReview}
-                  className="mt-3 rounded-lg border border-amber-400/45 bg-amber-500/15 px-3 py-2 text-xs font-bold text-amber-100 transition-all hover:border-amber-300 hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:border-gray-700 disabled:bg-gray-800 disabled:text-gray-500"
+                  className="mt-3 rounded-lg border border-purple-400/45 bg-purple-500/15 px-3 py-2 text-xs font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/25 disabled:cursor-not-allowed disabled:border-gray-700 disabled:bg-gray-800 disabled:text-gray-500"
                 >
                   Review weak step
                 </button>
@@ -17004,8 +16821,8 @@ CRITICAL RULES:
           )}
 
           {spacedReview && (
-            <div data-foundation-spaced-review="true" data-foundation-review-due={spacedReviewStatus.due ? 'true' : 'false'} className={`mt-4 rounded-lg border p-4 ${spacedReviewStatus.due ? 'border-cyan-400/45 bg-cyan-500/15' : 'border-blue-500/30 bg-blue-500/10'}`}>
-              <p className={`text-xs font-bold uppercase tracking-wider ${spacedReviewStatus.due ? 'text-cyan-200' : 'text-blue-300'}`}>
+            <div data-foundation-spaced-review="true" data-foundation-review-due={spacedReviewStatus.due ? 'true' : 'false'} className={`mt-4 rounded-lg border p-4 ${spacedReviewStatus.due ? 'border-purple-400/45 bg-purple-500/15' : 'border-purple-500/30 bg-purple-500/10'}`}>
+              <p className={`text-xs font-bold uppercase tracking-wider ${spacedReviewStatus.due ? 'text-purple-200' : 'text-purple-300'}`}>
                 {spacedReview.completedAt ? 'Review complete' : spacedReviewStatus.due ? 'Review due now' : 'Review scheduled'}
               </p>
               <h4 className="mt-1 text-base font-bold text-[#F2F0EA]">
@@ -17015,7 +16832,7 @@ CRITICAL RULES:
                   ? 'Refresh Lesson 1: SELECT, FROM, LIMIT'
                   : 'Come back tomorrow: SELECT, FROM, LIMIT'}
               </h4>
-              <p className={`mt-1 text-sm leading-relaxed ${spacedReviewStatus.due ? 'text-cyan-50' : 'text-blue-50'}`}>
+              <p className={`mt-1 text-sm leading-relaxed ${spacedReviewStatus.due ? 'text-purple-50' : 'text-purple-50'}`}>
                 {spacedReview.completedAt
                   ? 'You refreshed the first-query pattern. Continue when ready.'
                   : spacedReviewStatus.due
@@ -17023,7 +16840,7 @@ CRITICAL RULES:
                   : 'Lesson 1 is saved. Tomorrow, a short recall check will help make the first-query pattern stick.'}
               </p>
               {!spacedReviewStatus.due && !spacedReview.completedAt && (
-                <p data-foundation-review-countdown="true" className="mt-2 text-xs font-bold text-blue-100">
+                <p data-foundation-review-countdown="true" className="mt-2 text-xs font-bold text-purple-100">
                   {formatFoundationReviewWait(spacedReview)}
                 </p>
               )}
@@ -17031,14 +16848,14 @@ CRITICAL RULES:
                 <button
                   type="button"
                   onClick={openFoundationSpacedReview}
-                  className="mt-3 rounded-lg border border-cyan-300/50 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-50 transition-all hover:border-cyan-200 hover:bg-cyan-500/25"
+                  className="mt-3 rounded-lg border border-purple-300/50 bg-purple-500/15 px-3 py-2 text-xs font-bold text-purple-50 transition-all hover:border-purple-200 hover:bg-purple-500/25"
                 >
                   Open review
                 </button>
               )}
               {spacedReviewStatus.due && !spacedReview.completedAt && (
-                <div data-foundation-due-review-exercise="true" className="mt-4 rounded-lg border border-cyan-300/25 bg-gray-950/60 p-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-cyan-200">1-minute recall check</p>
+                <div data-foundation-due-review-exercise="true" className="mt-4 rounded-lg border border-purple-300/25 bg-gray-950/60 p-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-purple-200">1-minute recall check</p>
                   <p className="mt-1 text-sm font-bold text-[#F2F0EA]">Which query safely previews the lesson table?</p>
                   <div className="mt-3 grid gap-2">
                     {spacedReviewOptions.map(([id, label, detail]) => (
@@ -17046,7 +16863,7 @@ CRITICAL RULES:
                         key={id}
                         type="button"
                         onClick={() => answerFoundationSpacedReview(id)}
-                        className="rounded-lg border border-gray-700 bg-gray-900/75 p-3 text-left transition-all hover:border-cyan-300/70 hover:bg-cyan-500/10"
+                        className="rounded-lg border border-gray-700 bg-gray-900/75 p-3 text-left transition-all hover:border-purple-300/70 hover:bg-purple-500/10"
                       >
                         <code className="text-xs font-bold text-green-100">{label}</code>
                         <span className="mt-1 block text-xs leading-relaxed text-gray-400">{detail}</span>
@@ -17091,7 +16908,7 @@ CRITICAL RULES:
               {allComplete && Number(lesson.id) !== 1 && (
                 <button
                   onClick={() => completeFoundationsRoadmapLesson(lesson.id)}
-                  className="rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-3 py-2 text-xs font-bold text-cyan-100 transition-all hover:border-cyan-300 hover:bg-cyan-500/20"
+                  className="rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2 text-xs font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/20"
                 >
                   {Number(lesson.id) === 1 ? 'Continue to Lesson 2' : 'Continue learning path'}
                 </button>
@@ -17112,23 +16929,23 @@ CRITICAL RULES:
     return (
       <aside
         data-foundation-focus-roadmap="true"
-        className="rounded-xl border border-cyan-500/25 bg-gray-950/75 p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto"
+        className="rounded-xl border border-purple-500/25 bg-gray-950/75 p-4 lg:sticky lg:top-4 lg:max-h-[calc(100vh-96px)] lg:overflow-y-auto"
       >
-        <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Learning Path</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Learning Path</p>
         <h3 className="mt-1 text-lg font-bold text-[#F2F0EA]">SQL path by category</h3>
         <p className="mt-1 text-xs leading-relaxed text-gray-400">
           The next topics unlock as you finish each lesson.
         </p>
 
         {spacedReviewStatus.due && (
-          <div data-foundation-review-entry="true" className="mt-4 rounded-lg border border-cyan-400/45 bg-cyan-500/15 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-200">Review due now</p>
+          <div data-foundation-review-entry="true" className="mt-4 rounded-lg border border-purple-400/45 bg-purple-500/15 p-3">
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-200">Review due now</p>
             <p className="mt-1 text-sm font-bold text-[#F2F0EA]">Lesson 1 recall</p>
-            <p className="mt-1 text-xs leading-relaxed text-cyan-50">Refresh SELECT, FROM, and LIMIT before continuing.</p>
+            <p className="mt-1 text-xs leading-relaxed text-purple-50">Refresh SELECT, FROM, and LIMIT before continuing.</p>
             <button
               type="button"
               onClick={openFoundationSpacedReview}
-              className="mt-3 w-full rounded-lg border border-cyan-300/50 bg-cyan-500/15 px-3 py-2 text-xs font-bold text-cyan-50 transition-all hover:border-cyan-200 hover:bg-cyan-500/25"
+              className="mt-3 w-full rounded-lg border border-purple-300/50 bg-purple-500/15 px-3 py-2 text-xs font-bold text-purple-50 transition-all hover:border-purple-200 hover:bg-purple-500/25"
             >
               Open review
             </button>
@@ -17137,7 +16954,7 @@ CRITICAL RULES:
 
         {lessonOneDone && (
           <div data-foundation-unlock-banner="true" className="mt-4 rounded-lg border border-green-500/35 bg-green-500/10 p-3">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-green-300">Lesson 1 done</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-green-300">Lesson 1 done</p>
             <p className="mt-1 text-sm font-bold text-[#F2F0EA]">
               {lessonTwoActiveOrUnlocked ? 'Lesson 2 unlocked' : 'Foundations progress saved'}
             </p>
@@ -17171,7 +16988,7 @@ CRITICAL RULES:
                   stage.complete
                     ? 'border-green-500/35 bg-green-500/10'
                     : isCurrent
-                    ? 'border-cyan-400/60 bg-cyan-500/15'
+                    ? 'border-purple-400/60 bg-purple-500/15'
                     : isUnlocked
                     ? 'border-gray-700 bg-gray-900/60'
                     : 'border-gray-800 bg-gray-950/50 opacity-55'
@@ -17179,14 +16996,14 @@ CRITICAL RULES:
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">{stage.level}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-gray-500">{stage.level}</p>
                     <p className="mt-0.5 text-sm font-bold text-[#F2F0EA]">{stage.title}</p>
                   </div>
-                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                  <span className={`shrink-0 rounded-full border px-2 py-0.5 text-xs font-bold ${
                     stage.complete
                       ? 'border-green-400/50 bg-green-500/15 text-green-200'
                       : isCurrent
-                      ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-100'
+                      ? 'border-purple-400/60 bg-purple-500/20 text-purple-100'
                       : isUnlocked
                       ? 'border-gray-600 bg-gray-800 text-gray-300'
                       : 'border-gray-700 bg-gray-900 text-gray-500'
@@ -17196,7 +17013,7 @@ CRITICAL RULES:
                 </div>
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-800">
                   <div
-                    className={`h-full rounded-full ${stage.complete ? 'bg-green-400' : 'bg-cyan-400'}`}
+                    className={`h-full rounded-full ${stage.complete ? 'bg-green-400' : 'bg-purple-400'}`}
                     style={{ width: `${Math.round((stage.completedSteps / Math.max(1, stage.totalSteps)) * 100)}%` }}
                   />
                 </div>
@@ -17214,17 +17031,17 @@ CRITICAL RULES:
                             lessonComplete
                               ? 'bg-green-500/10 text-green-100'
                               : lessonCurrent
-                              ? 'bg-cyan-500/15 text-cyan-100'
+                              ? 'bg-purple-500/15 text-purple-100'
                               : lessonUnlocked
                               ? 'bg-gray-800/70 text-gray-300'
                               : 'bg-gray-900/60 text-gray-600'
                           }`}
                         >
-                          <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[9px] ${
+                          <span className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-xs ${
                             lessonComplete
                               ? 'border-green-400 bg-green-500/20 text-green-100'
                               : lessonCurrent
-                              ? 'border-cyan-300 bg-cyan-500/20 text-cyan-100'
+                              ? 'border-purple-300 bg-purple-500/20 text-purple-100'
                               : lessonUnlocked
                               ? 'border-gray-600 bg-gray-800 text-gray-400'
                               : 'border-gray-700 bg-gray-950 text-gray-600'
@@ -17251,10 +17068,10 @@ CRITICAL RULES:
     const completed = state.completed || {};
     const currentExerciseId = currentExercise?.id;
     return (
-      <div data-foundation-concept-map="true" className="mt-4 rounded-xl border border-cyan-500/25 bg-gray-950/55 p-4">
+      <div data-foundation-concept-map="true" className="mt-4 rounded-xl border border-purple-500/25 bg-gray-950/55 p-4">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Concept map</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Concept map</p>
             <p className="mt-1 text-sm font-bold text-[#F2F0EA]">Lesson 1 micro-skills</p>
           </div>
           <p className="text-xs text-gray-400">Finish each small idea once.</p>
@@ -17271,17 +17088,17 @@ CRITICAL RULES:
                   done
                     ? 'border-green-500/35 bg-green-500/10 text-green-100'
                     : current
-                    ? 'border-cyan-400/50 bg-cyan-500/15 text-cyan-100'
+                    ? 'border-purple-400/50 bg-purple-500/15 text-purple-100'
                     : 'border-gray-800 bg-gray-900/65 text-gray-400'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold text-gray-500">{item.topicId}</span>
-                  <span className={`rounded-full border px-1.5 py-0.5 text-[9px] font-bold ${
+                  <span className="text-xs font-bold text-gray-500">{item.topicId}</span>
+                  <span className={`rounded-full border px-1.5 py-0.5 text-xs font-bold ${
                     done
                       ? 'border-green-400/40 bg-green-500/15 text-green-100'
                       : current
-                      ? 'border-cyan-400/40 bg-cyan-500/15 text-cyan-100'
+                      ? 'border-purple-400/40 bg-purple-500/15 text-purple-100'
                       : 'border-gray-700 bg-gray-950 text-gray-500'
                   }`}>
                     {done ? 'Done' : current ? 'Now' : 'Next'}
@@ -17332,14 +17149,22 @@ CRITICAL RULES:
       <div
         data-roadmap-target="foundations-lesson"
         data-foundation-focus-mode={focused ? 'true' : 'false'}
-        className={`${focused ? 'rounded-xl border border-cyan-500/30 bg-gradient-to-br from-gray-950 via-gray-900 to-cyan-950/40 p-4 md:p-5' : 'mb-4 rounded-xl border border-green-500/30 bg-gradient-to-br from-green-500/10 via-gray-900/90 to-cyan-500/10 p-5'}`}
+        className={`${focused ? 'rounded-xl border border-purple-500/30 bg-gray-950 p-4 md:p-5' : 'mb-4 rounded-xl border border-green-500/30 bg-green-500/10 p-5'}`}
       >
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <p className={`text-xs font-bold uppercase tracking-wider ${focused ? 'text-cyan-300' : 'text-green-300'}`}>
+            <p className={`text-xs font-bold uppercase tracking-wider ${focused ? 'text-purple-300' : 'text-green-300'}`}>
               {focused ? `${lesson.eyebrow} · Focus mode` : lesson.eyebrow}
             </p>
-            <h2 className={`${focused ? 'mt-1 text-2xl md:text-3xl' : 'mt-1 text-xl'} font-bold text-[#F2F0EA]`}>{lesson.title}</h2>
+            <h2 data-testid="foundation-lesson-title" className={`${focused ? 'mt-1 text-2xl md:text-3xl' : 'mt-1 text-xl'} font-bold text-[#F2F0EA]`}>
+              {lesson.titleMark && lesson.title.includes(lesson.titleMark) ? (
+                <>
+                  {lesson.title.slice(0, lesson.title.indexOf(lesson.titleMark))}
+                  <span data-testid="foundation-lesson-title-mark" className="text-[#FFE34D]">{lesson.titleMark}</span>
+                  {lesson.title.slice(lesson.title.indexOf(lesson.titleMark) + lesson.titleMark.length)}
+                </>
+              ) : lesson.title}
+            </h2>
             <p className="mt-2 max-w-2xl text-sm leading-relaxed text-gray-300">
               {lessonOneFocused
                 ? 'Goal: learn how to read a table with SELECT, FROM, and LIMIT.'
@@ -17360,16 +17185,16 @@ CRITICAL RULES:
                 <span className="ml-2 text-purple-200/80">{foundationPracticeStatus.completedCount}/{foundationPracticeStatus.totalCount}</span>
               )}
             </div>
-            <div className={`rounded-lg border px-3 py-2 text-xs ${focused ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-100' : 'border-green-500/30 bg-green-500/10 text-green-200'}`}>
+            <div className={`rounded-lg border px-3 py-2 text-xs ${focused ? 'border-purple-500/30 bg-purple-500/10 text-purple-100' : 'border-green-500/30 bg-green-500/10 text-green-200'}`}>
               Built-in lesson. No AI needed.
             </div>
           </div>
         </div>
 
         {lessonOneFocused && (
-          <div data-foundation-lesson-goal="true" className="mt-4 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-emerald-300">Why this matters</p>
-            <p className="mt-1 text-sm leading-relaxed text-emerald-50">
+          <div data-foundation-lesson-goal="true" className="mt-4 rounded-xl border border-green-500/25 bg-green-500/10 p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-green-300">Why this matters</p>
+            <p className="mt-1 text-sm leading-relaxed text-green-50">
               {/* Per path (2026-09-12, P2): the sentence follows the intent the
                   person declared, not one default. */}
               {getUserIntent() === 'interview'
@@ -17388,8 +17213,8 @@ CRITICAL RULES:
         )}
 
         {lessonOneFocused && (
-          <div data-foundation-mobile-current-step="true" className="mt-4 rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-3 sm:hidden">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-cyan-300">Current step</p>
+          <div data-foundation-mobile-current-step="true" className="mt-4 rounded-xl border border-purple-500/25 bg-purple-500/10 p-3 sm:hidden">
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Current step</p>
             <p className="mt-1 text-sm font-bold text-[#F2F0EA]">{currentExercise?.title || 'Start with the table'}</p>
             <p className="mt-1 text-xs leading-relaxed text-gray-300">
               Finish this exercise first. The next part appears only after you answer.
@@ -17425,21 +17250,25 @@ CRITICAL RULES:
           </div>
         )}
 
-        <div className={`${focused ? 'mt-4 grid gap-3 md:grid-cols-2' : 'mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4'}`}>
+        {/* B3 (design review 2026-12-16): the concept notes are an accordion —
+            "the topics keep being explained; make it open-and-close, open it
+            if you want". Each note is one row; its text opens on a click. */}
+        <div data-testid="foundation-concepts" className={`${focused ? 'mt-4' : 'mt-5'} divide-y divide-gray-800 overflow-hidden rounded-lg border border-gray-700 bg-gray-900/70`}>
           {(focused ? focusedConcepts : lesson.concepts).map(step => (
-            <div key={step.label} className="rounded-lg border border-gray-700 bg-gray-900/70 p-4">
-              <div className="mb-2 flex items-center gap-2">
-                <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">{step.topicId}</span>
-                <p className="text-sm font-bold text-cyan-300">{step.label}</p>
-              </div>
-              <p className="text-xs leading-relaxed text-gray-300">{step.body}</p>
-            </div>
+            <details key={step.label} className="group">
+              <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 transition-colors hover:bg-gray-800/60 [&::-webkit-details-marker]:hidden">
+                <span className="rounded border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-xs font-bold text-purple-200">{step.topicId}</span>
+                <span className="flex-1 text-sm font-bold text-purple-200 group-hover:text-accent">{step.label}</span>
+                <span className="text-gray-500 transition-transform group-open:rotate-90"><Icon name="ChevronRight" /></span>
+              </summary>
+              <p className="px-4 pb-4 text-sm leading-relaxed text-gray-300">{step.body}</p>
+            </details>
           ))}
         </div>
 
         {showVisualIntro && (
-          <div data-foundation-visual-intro="true" className="mt-5 hidden rounded-xl border border-cyan-500/25 bg-gray-950/55 p-4 sm:block">
-            <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Visual model</p>
+          <div data-foundation-visual-intro="true" className="mt-5 hidden rounded-xl border border-purple-500/25 bg-gray-950/55 p-4 sm:block">
+            <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Visual model</p>
             <h3 className="mt-1 text-lg font-bold text-[#F2F0EA]">Table, row, column</h3>
             <p className="mt-1 text-xs leading-relaxed text-gray-400">
               Start here before SQL syntax: a table contains many rows, and each row has values under columns.
@@ -17448,20 +17277,20 @@ CRITICAL RULES:
               <div className="rounded-lg border border-gray-700 bg-gray-900/70 p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-bold text-[#F2F0EA]">{foundationContext.tableName} table</p>
-                  <span data-foundation-visual-label="table" className="rounded-full border border-cyan-400/40 bg-cyan-500/15 px-2 py-0.5 text-[11px] font-bold text-cyan-100">
+                  <span data-foundation-visual-label="table" className="rounded-full border border-purple-400/40 bg-purple-500/15 px-2 py-0.5 text-xs font-bold text-purple-100">
                     Table
                   </span>
                 </div>
                 <div className="mt-3 overflow-hidden rounded-lg border border-gray-700">
-                  <div className="grid grid-cols-3 bg-cyan-500/15 text-[11px] font-bold text-cyan-100">
+                  <div className="grid grid-cols-3 bg-purple-500/15 text-xs font-bold text-purple-100">
                     {foundationContext.visualColumns.map((column, index) => (
                       <div
                         key={column}
                         data-foundation-visual-column={index === 0 ? 'true' : undefined}
-                        className={`border-r border-gray-700 px-2 py-2 last:border-r-0 ${index === 0 ? 'bg-cyan-400/20 ring-1 ring-inset ring-cyan-300/50' : ''}`}
+                        className={`border-r border-gray-700 px-2 py-2 last:border-r-0 ${index === 0 ? 'bg-purple-400/20 ring-1 ring-inset ring-purple-300/50' : ''}`}
                       >
                         <span>{column}</span>
-                        {index === 0 && <span className="ml-1 text-[9px] uppercase text-cyan-100">column</span>}
+                        {index === 0 && <span className="ml-1 text-xs uppercase text-purple-100">column</span>}
                       </div>
                     ))}
                   </div>
@@ -17469,12 +17298,12 @@ CRITICAL RULES:
                     <div
                       key={rowIndex}
                       data-foundation-visual-row={rowIndex === 0 ? 'true' : undefined}
-                      className={`grid grid-cols-3 border-t border-gray-800 text-[11px] text-gray-200 ${rowIndex === 0 ? 'bg-emerald-400/10 ring-1 ring-inset ring-emerald-300/40' : ''}`}
+                      className={`grid grid-cols-3 border-t border-gray-800 text-xs text-gray-200 ${rowIndex === 0 ? 'bg-green-400/10 ring-1 ring-inset ring-green-300/40' : ''}`}
                     >
                       {row.map((cell, cellIndex) => (
                         <div key={cellIndex} className="truncate border-r border-gray-800 px-2 py-2 last:border-r-0">
                           {cell}
-                          {rowIndex === 0 && cellIndex === row.length - 1 && <span className="ml-1 text-[9px] uppercase text-emerald-100">row</span>}
+                          {rowIndex === 0 && cellIndex === row.length - 1 && <span className="ml-1 text-xs uppercase text-green-100">row</span>}
                         </div>
                       ))}
                     </div>
@@ -17487,8 +17316,8 @@ CRITICAL RULES:
                     ['Row', `One ${foundationContext.rowSingular} record`],
                   ].map(([label, body]) => (
                     <div key={label} className="rounded-lg border border-gray-800 bg-black/25 p-2">
-                      <p className="text-[11px] font-bold text-[#F2F0EA]">{label}</p>
-                      <p className="mt-1 text-[11px] leading-snug text-gray-400">{body}</p>
+                      <p className="text-xs font-bold text-[#F2F0EA]">{label}</p>
+                      <p className="mt-1 text-xs leading-snug text-gray-400">{body}</p>
                     </div>
                   ))}
                 </div>
@@ -17513,14 +17342,14 @@ CRITICAL RULES:
         )}
 
         {showSchemaPreview && (
-          <div data-foundation-schema-inspection="true" className="mt-5 rounded-xl border border-blue-500/25 bg-blue-500/10 p-4">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-blue-300">Inspect the data first</p>
+          <div data-foundation-schema-inspection="true" className="mt-5 rounded-xl border border-purple-500/25 bg-purple-500/10 p-4">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-purple-300">Inspect the data first</p>
             <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
               <div>
                 <p className="text-sm font-bold text-[#F2F0EA]">{lesson.schemaPreview.table}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {lesson.schemaPreview.columns.map(column => (
-                    <span key={column} className="rounded border border-gray-700 bg-gray-900/80 px-2 py-1 font-mono text-xs text-blue-100">
+                    <span key={column} className="rounded border border-gray-700 bg-gray-900/80 px-2 py-1 font-mono text-xs text-purple-100">
                       {column}
                     </span>
                   ))}
@@ -17551,8 +17380,8 @@ CRITICAL RULES:
         )}
 
         {showStarterQuery && (
-          <div className="mt-5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-4">
-            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-cyan-300">{isLastStageLesson ? 'Tiny SQL action' : 'Starter query'}</p>
+          <div className="mt-5 rounded-xl border border-purple-500/30 bg-purple-500/10 p-4">
+            <p className="mb-2 text-xs font-bold uppercase tracking-wider text-purple-300">{isLastStageLesson ? 'Tiny SQL action' : 'Starter query'}</p>
             <pre className="overflow-x-auto rounded-lg bg-black/40 p-4 text-sm leading-relaxed text-green-100"><code>{lesson.query}</code></pre>
             <p className="mt-3 text-xs leading-relaxed text-gray-300">{lesson.queryNote}</p>
           </div>
@@ -17566,7 +17395,7 @@ CRITICAL RULES:
             disabled={!canContinueLesson}
             className={`flex-1 rounded-lg px-4 py-3 text-sm font-bold text-[#F2F0EA] transition-all ${
               canContinueLesson
-                ? 'bg-gradient-to-r from-green-600 to-cyan-600 hover:from-green-500 hover:to-cyan-500'
+                ?'bg-green-600 hover:bg-green-500 '
                 : focused
                 ? 'hidden'
                 : 'cursor-not-allowed bg-gray-700 text-gray-400'
@@ -17582,7 +17411,7 @@ CRITICAL RULES:
           {lesson.aiLessonId && !focused && (
             <button
               onClick={() => startAiForFoundationsLesson(lesson.id)}
-              className="rounded-lg border border-gray-600 bg-gray-800 px-4 py-3 text-sm font-semibold text-gray-200 transition-all hover:border-cyan-400 hover:bg-gray-700"
+              className="rounded-lg border border-gray-600 bg-gray-800 px-4 py-3 text-sm font-semibold text-gray-200 transition-all hover:border-purple-400 hover:bg-gray-700"
             >
               Ask AI about this
             </button>
@@ -17991,8 +17820,8 @@ CRITICAL RULES:
     }
     
     // Analyze completed interviews
-    const completedIds = new Set(interviewHistory.map(h => h.interviewId));
-    const failedInterviews = interviewHistory.filter(h => !h.passed);
+    const completedIds = new Set(mockSittings.map(h => h.interviewId));
+    const failedInterviews = mockSittings.filter(h => !h.passed);
     
     // Focus areas: attempted misses net of correct answers, per concept
     // (src/utils/mock-interview.js, founder QA 2026-09-19 item 13), and only
@@ -18063,7 +17892,7 @@ CRITICAL RULES:
     }
     
     // Priority 3: Try next difficulty level
-    const highestPassedDifficulty = interviewHistory
+    const highestPassedDifficulty = mockSittings
       .filter(h => h.passed)
       .reduce((max, h) => {
         const interview = mockInterviews.find(i => i.id === h.interviewId);
@@ -18097,7 +17926,7 @@ CRITICAL RULES:
     }
     
     // All completed - suggest retry for better score
-    const lowestScoreResult = [...interviewHistory].sort((a, b) => a.scorePercent - b.scorePercent)[0];
+    const lowestScoreResult = [...mockSittings].sort((a, b) => a.scorePercent - b.scorePercent)[0];
     const interview = mockInterviews.find(i => i.id === lowestScoreResult?.interviewId);
     if (interview) {
       return {
@@ -18172,11 +18001,13 @@ CRITICAL RULES:
       };
     }
     
-    const totalAttempts = interviewHistory.length;
-    const passedCount = interviewHistory.filter(h => h.passed).length;
-    const passRate = Math.round((passedCount / totalAttempts) * 100);
-    const avgScore = Math.round(interviewHistory.reduce((sum, h) => sum + (h.scorePercent || 0), 0) / totalAttempts);
-    const totalTime = interviewHistory.reduce((sum, h) => sum + (h.timeUsed || 0), 0);
+    // Attempts, pass rate, score and trend count sittings only; the concept
+    // table below still reads every answer, retries included.
+    const totalAttempts = mockSittings.length;
+    const passedCount = mockSittings.filter(h => h.passed).length;
+    const passRate = totalAttempts ? Math.round((passedCount / totalAttempts) * 100) : 0;
+    const avgScore = totalAttempts ? Math.round(mockSittings.reduce((sum, h) => sum + (h.scorePercent || 0), 0) / totalAttempts) : 0;
+    const totalTime = mockSittings.reduce((sum, h) => sum + (h.timeUsed || 0), 0);
     
     // Concept performance tracking
     const conceptStats = {};
@@ -18206,14 +18037,14 @@ CRITICAL RULES:
     });
     
     // Improvement trend (last 10 attempts)
-    const improvementTrend = interviewHistory.slice(-10).map((h, i) => ({
+    const improvementTrend = mockSittings.slice(-10).map((h, i) => ({
       attempt: i + 1,
       score: h.scorePercent || 0,
       date: h.timestamp
     }));
     
     // Recent performance (last 5)
-    const recentPerformance = interviewHistory.slice(-5).reverse().map(h => ({
+    const recentPerformance = mockSittings.slice(-5).reverse().map(h => ({
       title: h.title || 'Unknown Interview',
       score: h.scorePercent || 0,
       passed: h.passed,
@@ -18272,18 +18103,46 @@ CRITICAL RULES:
   // Customer Portal (or the support mailbox until that link is configured,
   // see STRIPE_CUSTOMER_PORTAL_URL) and record the intent, so demand for a
   // self-serve door is measurable.
-  const openManageSubscription = (intent = 'manage') => {
-    writeProEvent('manage_subscription_clicked', 'subscription', {
-      intent,
-      proType: proType || null,
-      autoRenew: !!proAutoRenew,
-      portal: !!STRIPE_CUSTOMER_PORTAL_URL,
-    });
+  //
+  // One click (2026-12-10): a trial customer pressed Cancel a minute in, met
+  // the portal LOGIN link (email + emailed code), never got through, and was
+  // charged $99 on day 7. A signed-in account now gets a portal SESSION from
+  // supabase/functions/billing-portal (for a cancel, Stripe's own cancel flow
+  // on the subscription). The blank tab opens inside the click (popup
+  // blockers); any failure or 6 s sends it to STRIPE_CUSTOMER_PORTAL_URL, the
+  // old door (src/utils/billing-portal.js, launchPortal).
+  // One door at a time (review of #665): a second click while the first is
+  // opening is dropped before window.open — the checkoutInFlight pattern,
+  // released when the tab has been sent somewhere.
+  const manageStartedAtRef = useRef(0);
+  const openManageSubscription = (intent = 'manage', surface = null) => {
+    if (checkoutInFlight(manageStartedAtRef.current, Date.now(), PORTAL_REENTRY_MS)) return;
+    manageStartedAtRef.current = Date.now();
     const href = getManageSubscriptionHref(currentUser, proType, intent);
-    try {
-      if (href.startsWith('mailto:')) window.location.href = href;
-      else window.open(href, '_blank', 'noopener');
-    } catch (_) {}
+    const token = currentUser && !isGuestUsername(currentUser) && href === STRIPE_CUSTOMER_PORTAL_URL ? sessionTokenFor(currentUser) : null;
+    const meta = { intent, proType: proType || null, autoRenew: !!proAutoRenew, portal: !!STRIPE_CUSTOMER_PORTAL_URL, surface };
+    writeProEvent('manage_subscription_clicked', 'subscription', { ...meta, via: token ? 'session' : 'login_link' });
+    if (!token) {
+      try {
+        if (href.startsWith('mailto:')) window.location.href = href;
+        else window.open(href, '_blank', 'noopener');
+      } catch (_) {}
+      writeProEvent('manage_subscription_opened', 'subscription', { ...meta, via: 'login_link', error: isGuestUsername(currentUser) ? 'guest' : 'no_session' });
+      return;   // the lock runs out on its own: a login-link tab has no answer to wait for
+    }
+    const username = currentUser;
+    launchPortal({
+      openTab: () => window.open('', '_blank'),
+      navigateSelf: (url) => { window.location.href = url; },
+      fallbackUrl: STRIPE_CUSTOMER_PORTAL_URL,
+      request: () => requestPortalUrl({
+        fetchImpl: window.fetch.bind(window), endpoint: `${window.SUPABASE_URL}/functions/v1/billing-portal`,
+        anonKey: window.SUPABASE_ANON_KEY, username, token, intent,
+      }),
+    }).then((r) => {
+      manageStartedAtRef.current = 0;
+      writeProEvent('manage_subscription_opened', 'subscription', { ...meta, via: r.via, error: r.error, tab: r.tab });
+    }, () => { manageStartedAtRef.current = 0; });
   };
   const cancelProSubscription = () => openManageSubscription('cancel');
   
@@ -18390,7 +18249,6 @@ CRITICAL RULES:
       setCurrentUser(username);
       setXP(userData.xp || 0);
       setStreak(userData.streak || 0);
-      setLives(userData.lives || 3);
       setQueryCount(userData.queryCount || 0);
       setSolvedChallenges(new Set(userData.solvedChallenges || []));
       setUnlockedAchievements(new Set(userData.unlockedAchievements || []));
@@ -18588,7 +18446,6 @@ CRITICAL RULES:
       }
       if (userData.loginCalendar) setLoginCalendar(userData.loginCalendar);
       if (userData.maxLoginStreak) setMaxLoginStreak(userData.maxLoginStreak);
-      if (userData.speedRunHistory) setSpeedRunHistory(userData.speedRunHistory);
 
       // Restore saved interview progress
       try {
@@ -18608,6 +18465,7 @@ CRITICAL RULES:
       // can leave proStatus false while the invoice is still payable.
       setBillingIssueRecord(userData.billingIssue && typeof userData.billingIssue === 'object' ? userData.billingIssue : null);
       setProWelcomeRecordState(proWelcomeSeen(userData.proWelcome) ? userData.proWelcome : null);
+      setEducatorRecordState(educatorWelcomeSeen(userData.educatorWelcome) ? userData.educatorWelcome : null);
       if (userData.proStatus === true) {
         const access = resolveProAccess(userData);
         setUserProStatus(access.isPro);
@@ -19395,7 +19253,7 @@ CRITICAL RULES:
         return {
           title: `Day ${data?.day || '?'} Complete!`,
           emoji: '✅',
-          text: `✅ Just completed Day ${data?.day || '?'} of the SQL Quest 30-Day Challenge!\n\nTopic: ${data?.title || 'SQL'}\n⚡ ${xp} XP earned\n\nStart your SQL journey free: ${url}\n\n#SQLQuest #LearnSQL #30DayChallenge`,
+          text: `Just completed Day ${data?.day || '?'} of the SQL Quest 30-Day Challenge!\n\nTopic: ${data?.title || 'SQL'}\n⚡ ${xp} XP earned\n\nStart your SQL journey free: ${url}\n\n#SQLQuest #LearnSQL #30DayChallenge`,
           stat: `Day ${data?.day}/30`
         };
       case 'streak':
@@ -19411,7 +19269,7 @@ CRITICAL RULES:
           titleKey: 'achievementUnlocked',
           titleVars: { name: data?.name || '' },
           emoji: '🏆',
-          text: `🏆 Achievement Unlocked: "${data?.name}" on SQL Quest!\n\n⚡ ${xp} XP | 🏅 ${unlockedAchievements.size} achievements\n\nLearn SQL free: ${url}\n\n#SQLQuest #Achievement`,
+          text: `Achievement Unlocked: "${data?.name}" on SQL Quest!\n\n${xp} XP | ${unlockedAchievements.size} achievements\n\nLearn SQL free: ${url}\n\n#SQLQuest #Achievement`,
           stat: data?.name
         };
       case 'levelup':
@@ -19421,7 +19279,7 @@ CRITICAL RULES:
           titleKey: 'levelUp',
           titleVars: { name: data?.levelName || '' },
           emoji: lvlIcon,
-          text: `${lvlIcon} Level Up! I just reached "${data?.levelName}" on SQL Quest!\n\n⚡ ${xp.toLocaleString()} XP earned\n\nStart learning SQL: ${url}\n\n#SQLQuest #LevelUp`,
+          text: `${lvlIcon} Level Up! I just reached "${data?.levelName}" on SQL Quest!\n\n${xp.toLocaleString()} XP earned\n\nStart learning SQL: ${url}\n\n#SQLQuest #LevelUp`,
           stat: data?.levelName
         };
       case 'certificate':
@@ -19429,7 +19287,7 @@ CRITICAL RULES:
           title: '30-Day Master Certificate!',
           titleKey: 'certificate',
           emoji: '🎓',
-          text: `🎓 I earned my SQL Quest 30-Day Master Certificate!\n\n30 days of SQL mastery complete.\n\nStart your journey: ${url}\n\n#SQLQuest #SQLMaster #30DayChallenge`,
+          text: `I earned my SQL Quest 30-Day Master Certificate!\n\n30 days of SQL mastery complete.\n\nStart your journey: ${url}\n\n#SQLQuest #SQLMaster #30DayChallenge`,
           stat: '30/30'
         };
       default:
@@ -19437,7 +19295,7 @@ CRITICAL RULES:
           title: 'Learning SQL!',
           titleKey: 'learningSql',
           emoji: '🎯',
-          text: `🎯 I'm learning SQL on SQL Quest!\n\n⚡ ${xp} XP | ✅ ${solvedChallenges.size} challenges solved | 🔥 ${streak} streak\n${completedDays > 0 ? `📅 ${completedDays}/30 day challenge\n` : ''}\nLearn SQL free: ${url}\n\n#SQLQuest #LearnSQL`,
+          text: `I'm learning SQL on SQL Quest!\n\n${xp} XP | ${solvedChallenges.size} challenges solved | ${streak} streak\n${completedDays > 0 ? `📅 ${completedDays}/30 day challenge\n` : ''}\nLearn SQL free: ${url}\n\n#SQLQuest #LearnSQL`,
           stat: `${xp} XP`
         };
     }
@@ -19734,7 +19592,7 @@ CRITICAL RULES:
     }
     
     if (firstIncompleteDay > 30) {
-      return { status: 'complete', day: 30, message: '🎉 Challenge Complete!' };
+      return { status: 'complete', day: 30, message: 'Challenge Complete!' };
     }
     
     const currentCalendarDay = getCurrentDayNumber();
@@ -20329,7 +20187,6 @@ CRITICAL RULES:
 
     setXP(0);
     setStreak(0);
-    setLives(3);
     setQueryCount(0);
     setSolvedChallenges(new Set());
     setUnlockedAchievements(new Set());
@@ -20356,6 +20213,8 @@ CRITICAL RULES:
     setBillingIssueRecord(null);
     setProWelcomeRecordState(null);
     setProWelcome(null);
+    setEducatorRecordState(null);
+    setEducatorWelcome(null);
     setShowAuth(false);
     suppressSoundsRef.current = false;
     if (preserveFoundationResume && resumeLessonId) {
@@ -20542,7 +20401,6 @@ CRITICAL RULES:
       emailVerified: !email, // If no email provided, skip verification
       xp,
       streak,
-      lives,
       queryCount,
       solvedChallenges: [...solvedChallenges],
       unlockedAchievements: [...unlockedAchievements],
@@ -20701,7 +20559,7 @@ CRITICAL RULES:
     if (data.lockedUntil && Date.now() < data.lockedUntil) {
       const remainingMs = data.lockedUntil - Date.now();
       const remainingMins = Math.ceil(remainingMs / 60000);
-      return { locked: true, permanent: false, message: `🔒 Account temporarily locked. Try again in ${remainingMins} minute${remainingMins > 1 ? 's' : ''}.`, remainingMins };
+      return { locked: true, permanent: false, message: `Account temporarily locked. Try again in ${remainingMins} minute${remainingMins > 1 ? 's' : ''}.`, remainingMins };
     }
 
     // If lockout period has passed, reset
@@ -20767,7 +20625,7 @@ CRITICAL RULES:
         serverSignedIn = true;
       } else if (res.status === 'locked') {
         const mins = Math.max(1, Math.ceil((res.retryAfterSeconds || 900) / 60));
-        setAuthError(`🔒 Too many failed attempts. Try again in ${mins} minute${mins > 1 ? 's' : ''}.`);
+        setAuthError(`Too many failed attempts. Try again in ${mins} minute${mins > 1 ? 's' : ''}.`);
         return;
       } else if (res.status === 'invalid') {
         setAuthError('Invalid username/email or password.');
@@ -20847,7 +20705,7 @@ CRITICAL RULES:
       if (!userData) {
         const attemptData = recordFailedAttempt(username);
         if (attemptData.lockedUntil) {
-          setAuthError('🔒 Too many failed attempts. Account locked for 5 minutes.');
+          setAuthError('Too many failed attempts. Account locked for 5 minutes.');
         } else {
           const remaining = 5 - attemptData.attempts;
           setAuthError(`Invalid username/email or password. ${remaining} attempt${remaining > 1 ? 's' : ''} remaining.`);
@@ -20859,7 +20717,7 @@ CRITICAL RULES:
       if (!isValid) {
         const attemptData = recordFailedAttempt(username);
         if (attemptData.lockedUntil) {
-          setAuthError('🔒 Too many failed attempts. Account locked for 5 minutes.');
+          setAuthError('Too many failed attempts. Account locked for 5 minutes.');
         } else {
           const remaining = 5 - attemptData.attempts;
           setAuthError(`Invalid username/email or password. ${remaining} attempt${remaining > 1 ? 's' : ''} remaining.`);
@@ -21166,7 +21024,6 @@ CRITICAL RULES:
     setShowAuth(true);
     setXP(0);
     setStreak(0);
-    setLives(3);
     setQueryCount(0);
     setSolvedChallenges(new Set());
     setUnlockedAchievements(new Set());
@@ -21186,6 +21043,8 @@ CRITICAL RULES:
     setBillingIssueRecord(null);
     setProWelcomeRecordState(null);
     setProWelcome(null);
+    setEducatorRecordState(null);
+    setEducatorWelcome(null);
     // Reset performance tracking
     setChallengeAttempts([]);
     setDailyChallengeHistory([]);
@@ -22189,7 +22048,7 @@ If correct: confirm the key insight in 1 sentence. If wrong: explain the core id
     if (!response) {
       if (currentUser) {
         // Logged in but API call failed
-        response = `❌ **AI Tutor Unavailable**\n\nThe AI tutor couldn't connect. Please check your internet connection and try again.`;
+        response = `**AI Tutor Unavailable**\n\nThe AI tutor couldn't connect. Please check your internet connection and try again.`;
       } else {
         // No API key configured - this shouldn't happen since we check useAI
         response = getStaticResponse(lesson.id, 'hook');
@@ -22270,7 +22129,7 @@ If correct: confirm the key insight in 1 sentence. If wrong: explain the core id
     // If API failed, show error instead of silent fallback
     if (!response) {
       if (currentUser) {
-        response = `❌ **AI Tutor Unavailable**\n\nCouldn't connect to the AI tutor. Please check your internet and try again.`;
+        response = `**AI Tutor Unavailable**\n\nCouldn't connect to the AI tutor. Please check your internet and try again.`;
       } else {
         const questionIdx = targetPhase === 'practice' ? aiQuestionCount % 3 : comprehensionCount % 3;
         response = getStaticResponse(lesson.id, targetPhase, questionIdx);
@@ -22372,7 +22231,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     }
     
     // API failed - show error message instead of static content
-    return `❌ **AI Tutor Unavailable**\n\nThe AI tutor couldn't connect. Please check your internet connection and try again.`;
+    return `**AI Tutor Unavailable**\n\nThe AI tutor couldn't connect. Please check your internet connection and try again.`;
   };
 
   const sendAiMessage = async () => {
@@ -22542,7 +22401,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // If API failed, show error
     if (!response) {
       if (currentUser) {
-        response = `❌ **AI Tutor Unavailable**\n\nCouldn't connect to the AI tutor. Please check your internet and try again.`;
+        response = `**AI Tutor Unavailable**\n\nCouldn't connect to the AI tutor. Please check your internet and try again.`;
       } else {
         // Not logged in - prompt to sign in
         response = "Please sign in to use the AI Tutor.";
@@ -23161,18 +23020,18 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     if (datasetsUsed.size >= 3 && !unlockedAchievements.has('data_explorer')) unlockAchievement('data_explorer');
     
     // Interview achievements
-    const passedInterviews = interviewHistory.filter(i => i.passed);
+    const passedInterviews = mockSittings.filter(i => i.passed);
     if (passedInterviews.length >= 1 && !unlockedAchievements.has('first_interview')) unlockAchievement('first_interview');
 
     if (passedInterviews.length >= 1 && !unlockedAchievements.has('interview_pass')) unlockAchievement('interview_pass');
     
-    const perfectInterviews = interviewHistory.filter(i => i.score === 100);
+    const perfectInterviews = mockSittings.filter(i => i.score === 100);
     if (perfectInterviews.length >= 1 && !unlockedAchievements.has('perfect_interview')) unlockAchievement('perfect_interview');
     
-    const speedInterviews = interviewHistory.filter(i => i.passed && i.timeUsed && i.totalTime && (i.timeUsed / i.totalTime * 100) < 50);
+    const speedInterviews = mockSittings.filter(i => i.passed && i.timeUsed && i.totalTime && (i.timeUsed / i.totalTime * 100) < 50);
     if (speedInterviews.length >= 1 && !unlockedAchievements.has('speed_demon')) unlockAchievement('speed_demon');
     
-    const noHintInterviews = interviewHistory.filter(i => i.passed && i.questionResults && i.questionResults.every(q => !q.hintsUsed));
+    const noHintInterviews = mockSittings.filter(i => i.passed && i.questionResults && i.questionResults.every(q => !q.hintsUsed));
     if (noHintInterviews.length >= 1 && !unlockedAchievements.has('no_hints')) unlockAchievement('no_hints');
     
     // Check all interviews passed
@@ -24427,7 +24286,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // Gated tightly to handle 'test2' so it never fires for real students.
     if (currentUser === 'test2' && challenge?.solution) {
       console.log(
-        `%c🔑 #${challenge.id} ${challenge.title}`,
+        `%c#${challenge.id} ${challenge.title}`,
         'color:#f43f5e;font-weight:bold;font-size:13px;'
       );
       console.log(
@@ -24667,6 +24526,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     if (result.round2Active && !before.round2Active) {
       trackActivationEvent('placement_round2_started', { score1: result.score });
     }
+    if (result.complete && !before.complete) setFirstRunQuizView('result');
     if (result.complete && (!before.complete || before.levelId !== result.levelId)) {
       // Scores and the tier, never the answers (src/utils/placement.js).
       trackActivationEvent('placement_completed', placementEventPayload(result, 'quiz'));
@@ -24692,6 +24552,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   const resetFirstRunQuiz = () => {
     firstRunQuizAnswersRef.current = {};
     setFirstRunQuizAnswers({});
+    setFirstRunQuizView('questions');
     setFirstRunLevel('');
     setFirstRunTrack('');
     setShowFirstRunManualLevels(false);
@@ -24700,6 +24561,70 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
       localStorage.removeItem(FIRST_RUN_TRACK_KEY);
     } catch (_) { /* ignore */ }
   };
+
+  // "Today's path" (the quiz's second page, and the side column of the lesson
+  // and intake screens): the recommended track, the four steps, why it matters.
+  const renderFirstRunPathCard = () => (
+              <div className="min-w-0 rounded-xl border border-gray-700 bg-black/30 p-4">
+                <p className="mb-3 text-sm font-bold text-purple-300">Today's path</p>
+                {(() => {
+                  const quizResult = getFirstRunQuizResult();
+                  const track = quizResult.complete ? quizResult.track : getFirstRunTrack('zero', firstRunLevel || 'brand-new');
+                  return (
+                    <div className="mb-4 border-b border-gray-700 pb-4">
+                      <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
+                        {quizResult.complete ? 'Recommended path' : 'What happens next'}
+                      </p>
+                      <p className="mt-1 text-sm font-bold text-[#F2F0EA]">{track.trackTitle}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-gray-300">{track.trackSubtitle}</p>
+                      <p className="mt-2 text-xs text-gray-400">
+                        First steps: {track.nextSteps.join(' -> ')}
+                      </p>
+                    </div>
+                  );
+                })()}
+                <ol className="space-y-3">
+                  {(() => {
+                    const quizResult = getFirstRunQuizResult();
+                    // Step 1 names the quiz, so only the quiz completes it.
+                    // firstRunLevel is per-browser localStorage and ticked it
+                    // beside a 0/4 quiz (test5, 2026-12-14).
+                    const doneAt = index => (index === 0 && quizResult.complete) || (index === 1 && showZeroSqlLesson);
+                    const current = FIRST_RUN_CHECKLIST.findIndex((_, i) => !doneAt(i));
+                    // B2: a step that is not open yet is plainly locked: muted, a
+                    // lock, no border or fill that reads as a selectable row.
+                    return FIRST_RUN_CHECKLIST.map((item, index) => {
+                      const done = doneAt(index);
+                      const isCurrent = index === current;
+                      return (
+                        <li key={item} data-step-state={done ? 'done' : isCurrent ? 'current' : 'locked'} className="flex cursor-default items-center gap-3">
+                          <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                            done
+                              ? 'border border-green-400 bg-green-500/20 text-green-200'
+                              : isCurrent
+                              ? 'border border-purple-400 bg-purple-500/20 text-purple-200'
+                              : 'text-gray-600'
+                          }`}>
+                            {done ? <Icon name="Check" /> : isCurrent ? index + 1 : <Icon name="Lock" />}
+                          </span>
+                          <span className={`text-sm ${done || isCurrent ? 'text-gray-200' : 'text-gray-500'}`}>{item}</span>
+                        </li>
+                      );
+                    });
+                  })()}
+                </ol>
+                <div className="mt-5 rounded-lg border border-purple-500/20 bg-purple-500/10 p-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Why this matters</p>
+                  <p className="mt-1 text-xs leading-relaxed text-gray-300">
+                    {getUserIntent() === 'interview'
+                      ? 'Interviewers watch the first query: choose the columns the question names, the right table, and a small result you can explain. That habit is what they score.'
+                      : getUserIntent() === 'job_ready'
+                        ? 'On the job, the first query is never the analysis. It is the check: the right columns, the right table, a small result you can trust before you build on it.'
+                        : 'Start with one pattern: choose columns, choose a table, keep the result small.'}
+                  </p>
+                </div>
+              </div>
+  );
 
   const completeFirstRun = (goalId = firstRunGoal, levelId = firstRunLevel) => {
     const normalizedGoal = goalId || firstRunGoal || 'zero';
@@ -25299,7 +25224,7 @@ HINT PROGRESSION (based on conversation length):
     setTimeout(() => {
       try {
         const el = document.querySelector('[data-testid="inline-ai-help"]');
-        if (el) { const r = el.getBoundingClientRect(); if (r.top > window.innerHeight - 120 || r.top < 0) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + r.top - 80))); }
+        if (el) { const r = el.getBoundingClientRect(); const nav = stickyNavHeight(); if (r.top > window.innerHeight - 120 || r.top < nav) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + r.top - 16 - nav))); }
       } catch (_) {}
     }, 60);
     if (dx && q) {
@@ -25328,7 +25253,7 @@ HINT PROGRESSION (based on conversation length):
       setTimeout(() => {
         try {
           const el = document.querySelector('[data-testid="inline-ai-help"]');
-          if (el) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + el.getBoundingClientRect().top - 80)));
+          if (el) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + el.getBoundingClientRect().top - 16 - stickyNavHeight())));
         } catch (_) {}
       }, 60);
       return;
@@ -26711,6 +26636,60 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
       }
     })();
   }, [pilotCodesOn, pilotPending, isSessionLoading, currentUser, isGuest]);
+  // Educator invites (2026-12-15, flag `educatorInvites`). A teacher who was
+  // written to by hand and answered with the email they would sign up with
+  // gets Pro the moment the account exists: once per page load, a registered
+  // account with a session token asks rpc/sq_claim_educator_invite, which
+  // reads the account's OWN email from the row and grants once
+  // (supabase/migrations/20261215120000_educator_invites.sql). The client
+  // shows what the server answered and one welcome screen, once per account.
+  // Pure half src/utils/educator-invite.js; guards tests/educator-invite.test.js.
+  // Above the early returns, like every hook.
+  const educatorInvitesOn = window.FF?.feature?.('educatorInvites') === true;
+  const educatorAskedRef = useRef(null);
+  // Who is signed in now, read when the answer lands: a sign-out (or a switch)
+  // during the call must not put this account's Pro on the next one.
+  const educatorUserRef = useRef(currentUser);
+  educatorUserRef.current = currentUser;
+  const [educatorLinkCopied, setEducatorLinkCopied] = useState(false);
+  // The screen's words and view are a lazy bundle; it loads only once the
+  // server has granted and the welcome is due. Until it lands, nothing shows.
+  const [, setEducatorBundleTick] = useState(0);
+  useEffect(() => {
+    if (educatorWelcome) loadEducatorWelcome().then(() => setEducatorBundleTick(n => n + 1), () => {});
+  }, [!!educatorWelcome]);
+  useEffect(() => {
+    const token = currentUser ? sessionTokenFor(currentUser) : null;
+    if (!shouldClaimEducatorInvite({
+      flagOn: educatorInvitesOn, currentUser, isGuest, isSessionLoading,
+      hasToken: !!token, asked: educatorAskedRef.current === currentUser, record: educatorRecordState,
+    })) return;
+    educatorAskedRef.current = currentUser;
+    const username = currentUser;
+    (async () => {
+      const result = await claimEducatorInvite({
+        fetchImpl: window.fetch.bind(window),
+        baseUrl: window.SUPABASE_URL,
+        anonKey: window.SUPABASE_ANON_KEY,
+        username,
+        token,
+      });
+      if (username !== educatorUserRef.current) return;
+      if (grantsPro(result)) {
+        // What the server wrote, shown now; the next load reads it back.
+        setUserProStatus(true);
+        setProType('educator');
+        setProExpiry(result.proExpiry);
+        setProAutoRenew(false);
+      }
+      if (result.status === 'ok') trackActivationEvent('educator_pro_granted', educatorEventMeta(result));
+      if (shouldShowEducatorWelcome(result, educatorRecordState)) {
+        setEducatorWelcome(result);
+        setEducatorRecordState(educatorWelcomeRecord({ src: result.src, focus: result.focus, now: Date.now() }));
+        trackActivationEvent('educator_welcome_shown', educatorEventMeta(result));
+      }
+    })();
+  }, [educatorInvitesOn, currentUser, isGuest, isSessionLoading]);
   // ?interview=<id> deep-link resolver (parked by the mount effect, same
   // pattern as ?challenge=). Lands on the Interview tab and hands the mock to
   // startInterview, which applies the Pro gate exactly as the card's Start
@@ -26775,13 +26754,62 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     user: currentUser, trialEnd: stripeTrialEnd, plan: proType, autoRenew: proAutoRenew, prices: planPrices(priceRegion),
     attempts: challengeAttempts, solved: solvedChallenges, bank: challenges, order: SQL_ROADMAP_CHALLENGE_ORDER,
     company: prepTarget?.company || null, companyMap: window.challengeCompanies || {}, mocks: mockInterviews,
-    manageHref: getManageSubscriptionHref(currentUser, proType), track: trackActivationEvent,
+    manageHref: getManageSubscriptionHref(currentUser, proType), onManage: () => openManageSubscription('manage', 'trial_start'), track: trackActivationEvent,
     refresh: bumpTrialStart,
     open: (ch) => { setActiveTab('quests'); setPracticeSubTab('challenges'); setTimeout(() => openChallenge(ch), 50); },
   }) : null;
   useEffect(() => {
     if (trialStart) trackActivationEvent('trial_start_card_shown', trialStart.meta, { onceKey: `trial_start_card_shown_${new Date().toISOString().slice(0, 10)}` });
   }, [!!trialStart]);
+
+  // The phone practice loop — "5-minute SQL, no typing" (`phoneQuickLoop`,
+  // dark, 2026-12-10). On a phone (under 768 wide) the Coach and the
+  // challenge list carry one card; it opens five tap-only items made from the
+  // bank. The card, the screens and the generator are public/phone-loop.js,
+  // injected only here (src/utils/phone-loop-gate.js). A loop answer is NOT
+  // a solve: nothing below touches solvedChallenges, attempts, XP, the
+  // streak or the free quota. Each item's queries run on a Database of their
+  // own per dataset (ticketDbFor), never the shared `db`. Hooks above the
+  // early returns; guards tests/phone-loop.test.js.
+  const [phoneLoop, setPhoneLoop] = useState(null);
+  const [, setPhoneLoopTick] = useState(0);
+  const phoneLoopWhere = phoneLoopSurface({
+    flagOn: ftbFlag(PHONE_LOOP_FLAG) && !tournamentSupersedesNow(),
+    width: window.innerWidth, activeTab, practiceSubTab, inChallenge: !!currentChallenge,
+  });
+  useEffect(() => {
+    if (phoneLoopWhere) loadPhoneLoop().then(() => setPhoneLoopTick(n => n + 1), () => {});
+  }, [!!phoneLoopWhere]);
+  const phoneLoopApi = (phoneLoopWhere || phoneLoop) ? (window[PHONE_LOOP_GLOBAL] || null) : null;
+  const phoneLoopShownRef = useRef(null);
+  useEffect(() => {
+    if (!phoneLoopWhere || !phoneLoopApi || phoneLoopShownRef.current === phoneLoopWhere) return;
+    phoneLoopShownRef.current = phoneLoopWhere;
+    trackActivationEvent(phoneLoopApi.EVENTS.shown, { surface: phoneLoopWhere });
+  }, [phoneLoopWhere, !!phoneLoopApi]);
+  const phoneLoopQuery = (dataset) => {
+    const pdb = ticketDbFor(dataset);
+    if (!pdb) return null;
+    return (sql) => { const res = pdb.exec(sql); const last = res[res.length - 1]; return last ? { columns: last.columns, rows: last.values } : { columns: [], rows: [] }; };
+  };
+  const openPhoneLoop = (via) => {
+    const st = phoneLoopApi && phoneLoopApi.open({
+      bank: window.challengesData || challenges, datasets: publicDatasets, order: SQL_ROADMAP_CHALLENGE_ORDER,
+      solved: solvedChallenges, concepts: warmUpQuestions, mocks: mockInterviews, runQueryFor: phoneLoopQuery, track: trackActivationEvent,
+      excludeDatasets: SIGNED_INTERVIEW_ARCHETYPES.map(a => a.dataset), allowHard: !!isPro,
+    }, via);
+    if (st) setPhoneLoop(st);
+  };
+  // The bundle picked the id (curriculum order, the weakest skill touched,
+  // never a challenge whose solution a loop showed); openChallenge applies
+  // the quota. No id: the list, nothing opened.
+  const phoneLoopTryHere = (id) => {
+    setPhoneLoop(null);
+    const ch = id == null ? null : (window.challengesData || challenges).find(c => c.id === id);
+    setActiveTab('quests');
+    setPracticeSubTab('challenges');
+    if (ch) setTimeout(() => openChallenge(ch), 50);
+  };
 
   // The last 48 hours of a Stripe trial (M-10, 2026-11-22): the date, the
   // price that follows (planPrices — never a literal) and what Pro still
@@ -27016,6 +27044,20 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   // breadcrumb's time when the account came back already Pro.
   const proWelcomeReturnRef = useRef(false);
   const proWelcomeMarkerAtRef = useRef(null);
+  // Back from the Stripe portal (2026-12-10): billing-portal's sessions return
+  // to ?billing=returned, its cancel flow to ?billing=cancelled. Recorded once
+  // per load (metric cancel_path), after the session loads so the row carries
+  // the username, then taken off the URL. Stripe's own pro_trial_cancelled /
+  // pro_subscription_cancelled stay the truth of whether anything was cancelled.
+  const billingReturnRef = useRef(typeof window === 'undefined' ? null : readBillingReturn(window.location.search));
+  useEffect(() => {
+    if (!billingReturnRef.current || isSessionLoading) return;
+    const result = billingReturnRef.current;
+    billingReturnRef.current = null;
+    writeProEvent('manage_subscription_returned', 'subscription', { result, proType: proType || null, autoRenew: !!proAutoRenew });
+    try { window.history.replaceState({}, document.title, window.location.pathname + stripBillingParam(window.location.search) + window.location.hash); } catch (_) { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSessionLoading]);
   const pendingPaymentSuccessRef = useRef((() => {
     if (typeof window === 'undefined') return false;
     try { return new URLSearchParams(window.location.search).get('payment') === 'success'; } catch (_) { return false; }
@@ -27262,7 +27304,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const paymentSuccessModal = paymentSuccessState ? (
     <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
       <div className="w-full max-w-md rounded-2xl p-8 text-center" style={{ background: '#16181F', border: '1px solid #2A2E38' }}>
-        <div className="text-6xl mb-4">👑</div>
+        <div className="text-6xl mb-4"><Icon name="Crown" /></div>
         <h2 className="text-3xl font-bold mb-3" style={{ color: '#FFE34D' }}>
           {paymentSuccessState === 'activated' ? i18n_t('pro', 'paySuccessTitle') : i18n_t('pro', 'payPendingTitle')}
         </h2>
@@ -27325,6 +27367,69 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     </div>
   ) : null;
 
+  // The educator welcome (2026-12-15, src/utils/educator-invite.js): one
+  // screen, once per account, after the server granted an invited teacher
+  // Pro. Never over the Pro welcome. The view is the lazy bundle
+  // (src/educator-welcome/entry.jsx); the handlers stay here.
+  const educatorWelcomeClose = (choice = 'later') => {
+    if (educatorWelcome) trackActivationEvent('educator_welcome_clicked', { ...educatorEventMeta(educatorWelcome), choice });
+    setEducatorWelcome(null);
+    setEducatorLinkCopied(false);
+  };
+  const educatorWelcomeGo = () => {
+    const target = EDUCATOR_FOCUS_TARGET[educatorWelcome?.focus] || EDUCATOR_FOCUS_TARGET.general;
+    educatorWelcomeClose('next');
+    if (target.kind === 'mock') {
+      const mock = mockInterviews.find(m => m.id === target.mockId);
+      if (mock) {
+        setCurrentChallenge(null);
+        setActiveTab('trials');
+        setTimeout(() => startInterview(mock), 50);
+        return;
+      }
+    }
+    if (target.kind === 'challenge') {
+      const ch = (window.challengesData || challenges || []).find(c => c.id === target.challengeId);
+      if (ch) {
+        setActiveTab('quests');
+        setPracticeSubTab('challenges');
+        setTimeout(() => openChallenge(ch), 50);
+        return;
+      }
+    }
+    if (target.kind === 'company') {
+      setCurrentChallenge(null);
+      setCompanyFilter(target.company);
+      setChallengePathFilter('all');
+      setPracticeSubTab('challenges');
+      setActiveTab('quests');
+      return;
+    }
+    setCurrentChallenge(null);
+    setActiveTab('guide');
+  };
+  const educatorWelcomeSetOrder = () => {
+    educatorWelcomeClose('set_order');
+    setReviewFeedbackTopic('course_set');
+    setShowFeedback(true);
+    trackActivationEvent('feedback_opened', { screen: 'educator_welcome' });
+  };
+  const educatorWelcomeCopyLink = async (link) => {
+    try {
+      await navigator.clipboard.writeText(link);
+      setEducatorLinkCopied(true);
+      trackActivationEvent('educator_link_copied', educatorEventMeta(educatorWelcome));
+    } catch (_) { /* the link is on screen to copy by hand */ }
+  };
+  const educatorWelcomeApi = educatorWelcome ? (window[EDUCATOR_WELCOME_GLOBAL] || null) : null;
+  const educatorWelcomeModal = (educatorWelcome && !proWelcome && educatorWelcomeApi)
+    ? educatorWelcomeApi.view(React.createElement, {
+        result: educatorWelcome, lang, copied: educatorLinkCopied,
+        onGo: educatorWelcomeGo, onSetOrder: educatorWelcomeSetOrder,
+        onCopy: educatorWelcomeCopyLink, onClose: educatorWelcomeClose,
+      })
+    : null;
+
   // The first step after checkout (`proWelcomeStep`): one skippable screen,
   // never a wall. Rendered beside paymentSuccessModal on both the auth-screen
   // early return and the main app. The accent is on the primary CTA only
@@ -27347,7 +27452,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     return (
       <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-testid="pro-welcome">
         <div className="relative w-full max-w-md rounded-xl p-6" style={{ background: '#16181F', border: '1px solid #2A2E38' }} role="dialog" aria-modal="true" aria-labelledby="pro-welcome-title">
-          <button type="button" aria-label="Close" data-testid="pro-welcome-close" onClick={proWelcomeClose} className="absolute top-3 right-3 text-sm" style={{ color: '#8A8E99' }}>✕</button>
+          <button type="button" aria-label="Close" data-testid="pro-welcome-close" onClick={proWelcomeClose} className="absolute top-3 right-3 text-sm sq-hover-accent" style={{ color: '#8A8E99' }}>✕</button>
           <h2 id="pro-welcome-title" className="text-2xl font-bold mb-2 pr-6" style={{ color: '#F2F0EA' }}>{copy.headline}</h2>
           <p className="text-sm mb-3" style={{ color: '#F2F0EA' }}>{copy.have}</p>
           {copy.trialLine && (
@@ -27365,7 +27470,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
               {copy.plan}
             </button>
           )}
-          <button type="button" data-testid="pro-welcome-later" onClick={proWelcomeClose} className="w-full py-2 text-sm" style={{ color: '#8A8E99' }}>
+          <button type="button" data-testid="pro-welcome-later" onClick={proWelcomeClose} className="w-full py-2 text-sm sq-hover-accent" style={{ color: '#8A8E99' }}>
             {copy.close}
           </button>
         </div>
@@ -27393,7 +27498,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     // analytics aggregation reads; both are written on every new
     // row, and older rows may carry only one — take either.
     const sittings = target
-      ? interviewHistory.filter(h => h.interviewId === target.mockId)
+      ? mockSittings.filter(h => h.interviewId === target.mockId)
       : [];
     const mockResult = sittings.length > 0
       ? {
@@ -27730,7 +27835,7 @@ RULES:
                   <p className="text-xs mb-3 font-medium uppercase tracking-wider" style={{ color: '#8A8E99' }}>What you get with Pro:</p>
                   <div className="grid grid-cols-2 gap-3">
                     {(freeQuotaOn() ? [`Keep solving past your ${FREE_SOLVE_QUOTA} free — all ${bankCountLabel(challenges.length) || challenges.length} challenges open`] : []).concat(['learning', 'job_ready'].includes(getUserIntent()) ? [
-                      'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; the daily cap lifted',
+                      'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; a higher daily limit',
                       'Build the 30-day habit — full streak path, no Pro paywall mid-week',
                       'Train on real sector data — banking (FDIC), real estate (NYC), manufacturing',
                       'Protect the habit — 4 streak freezes a month (free plan: 2)',
@@ -27740,7 +27845,7 @@ RULES:
                     ] : [
                       'Solve the Hard question on the day — the full Hard set, the shape the screens save for last',
                       'Sit the screen before you sit the screen — the timed mock bank, Revolut and Capital One formats included',
-                      'Never stall the night before — the tutor reads your wrong query and stays with you; the daily cap lifted',
+                      'Never stall the night before — the tutor reads your wrong query and stays with you; a higher daily limit',
                       'Train on the tables the fintech screens use — card transactions, a neobank ledger, FDIC banking',
                       'Beat the daily streak — all difficulties of Daily Challenge unlocked',
                       'Build the 30-day habit — full streak path, no Pro paywall mid-week',
@@ -27775,9 +27880,9 @@ RULES:
     return (
       <div className="bg-gray-900/60 rounded-xl border border-gray-700 p-4 mb-4" data-testid="first90-card">
         <div className="flex items-start justify-between gap-3 mb-1">
-          <p className="text-[11px] uppercase tracking-wider text-gray-500">{i18n_t('postHire', 'cardEyebrow')}</p>
+          <p className="text-xs uppercase tracking-wider text-gray-500">{i18n_t('postHire', 'cardEyebrow')}</p>
           {/* The undo sits at the top, where a mis-tap lands (2026-12-06). */}
-          <button type="button" onClick={leaveHiredStatus} data-testid="first90-back" className="text-xs underline underline-offset-2 text-gray-400 hover:text-gray-200 text-right">{i18n_t('postHire', 'backToPrep')}</button>
+          <button type="button" onClick={leaveHiredStatus} data-testid="first90-back" className="text-xs underline underline-offset-2 text-gray-400 hover:text-accent text-right">{i18n_t('postHire', 'backToPrep')}</button>
         </div>
         <p className="text-base font-bold text-gray-100">{i18n_t('postHire', 'cardTitle')}</p>
         <p className="text-xs text-gray-400 mt-1 mb-3">{i18n_t('postHire', 'cardBody', { done: solvedN, total: TICKETS.length })}</p>
@@ -27817,7 +27922,7 @@ RULES:
     );
     return (
       <p className="text-xs text-gray-500 mb-4" data-testid="got-the-job">
-        {i18n_t('postHire', 'gotOffer')} <button type="button" onClick={() => answerHiredConfirm('open')} className="underline underline-offset-2 text-gray-300">{i18n_t('postHire', 'switchLink')}</button>
+        {i18n_t('postHire', 'gotOffer')} <button type="button" onClick={() => answerHiredConfirm('open')} className="underline underline-offset-2 text-gray-300 hover:text-accent">{i18n_t('postHire', 'switchLink')}</button>
       </p>
     );
   };
@@ -27832,10 +27937,10 @@ RULES:
         <div className="w-full max-w-3xl p-5 my-6" style={{ background: '#16181F', border: '1px solid #2A2E38', borderRadius: '10px' }} onClick={e => e.stopPropagation()} role="dialog" aria-modal="true">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] uppercase tracking-wider text-gray-500">Ticket · {ticket.due}</p>
+              <p className="text-xs uppercase tracking-wider text-gray-500">Ticket · {ticket.due}</p>
               <p className="text-lg font-bold" style={{ color: '#F2F0EA' }}>{ticket.title}</p>
             </div>
-            <button type="button" onClick={() => setActiveTicketId(null)} className="text-gray-500 text-sm" aria-label="Close">Close</button>
+            <button type="button" onClick={() => setActiveTicketId(null)} className="text-gray-500 text-sm hover:text-accent" aria-label="Close">Close</button>
           </div>
           <div className="mt-3 rounded-lg border border-gray-700 p-3">
             <p className="text-xs text-gray-500 mb-1">From {ticket.from}</p>
@@ -27851,7 +27956,7 @@ RULES:
             <SQLEditor value={ticketQuery} onChange={setTicketQuery} placeholder="Write the query that answers the request" height="9rem" />
           </div>
           <div className="flex gap-2 mt-2">
-            <button type="button" onClick={() => runTicket(false)} className="px-4 py-2 rounded-lg text-sm border border-gray-700 text-gray-200">Run</button>
+            <button type="button" onClick={() => runTicket(false)} className="px-4 py-2 rounded-lg text-sm border border-gray-700 text-gray-200 hover:text-accent">Run</button>
             <button type="button" onClick={() => runTicket(true)} data-testid="ticket-submit" className="px-4 py-2 rounded-lg text-sm font-bold" style={{ background: '#FFE34D', color: '#0E0F13' }}>Check my answer</button>
           </div>
           {res && res.error && <p className="mt-3 text-sm" style={{ color: '#F87171' }}>{res.error}</p>}
@@ -27861,7 +27966,7 @@ RULES:
                 <thead><tr>{res.columns.map((c, i) => <th key={i} className="text-left px-2 py-1 text-gray-400 font-medium">{c}</th>)}</tr></thead>
                 <tbody>{res.rows.slice(0, 30).map((r, i) => <tr key={i} className="border-t border-gray-800">{r.map((v, j) => <td key={j} className="px-2 py-1 text-gray-200">{v === null ? 'NULL' : String(v)}</td>)}</tr>)}</tbody>
               </table>
-              {res.rows.length > 30 && <p className="text-[11px] text-gray-500 px-2 py-1">{res.rows.length} rows; first 30 shown.</p>}
+              {res.rows.length > 30 && <p className="text-xs text-gray-500 px-2 py-1">{res.rows.length} rows; first 30 shown.</p>}
             </div>
           )}
           {ticketGrade && (
@@ -27872,7 +27977,7 @@ RULES:
               <p className="text-sm font-medium text-gray-200">{ticket.reply}</p>
               <textarea value={ticketReply} onChange={e => setTicketReply(e.target.value)} rows={2} maxLength={600}
                 className="w-full mt-2 rounded-lg bg-transparent border border-gray-700 p-2 text-sm text-gray-100" placeholder="Write it the way you would in Slack" />
-              <button type="button" onClick={reviewTicketReply} disabled={ticketReplyLoading || !ticketReply.trim()} className="mt-2 px-4 py-2 rounded-lg text-sm border border-gray-700 text-gray-200 disabled:opacity-50">
+              <button type="button" onClick={reviewTicketReply} disabled={ticketReplyLoading || !ticketReply.trim()} className="mt-2 px-4 py-2 rounded-lg text-sm border border-gray-700 text-gray-200 disabled:opacity-50 hover:text-accent">
                 {ticketReplyLoading ? 'Reading…' : 'Get feedback on my reply'}
               </button>
               {ticketReplyFeedback && <p className="mt-2 text-sm text-gray-300 leading-relaxed">{ticketReplyFeedback}</p>}
@@ -27990,7 +28095,7 @@ RULES:
                 <button
                   type="button"
                   onClick={() => setShowForgotPassword(true)}
-                  className="text-xs text-purple-400 hover:text-purple-300 mt-2"
+                  className="text-xs text-purple-400 hover:text-accent mt-2"
                 >
                   Forgot password?
                 </button>
@@ -28000,7 +28105,7 @@ RULES:
             {/* Forgot Password Modal */}
             {showForgotPassword && (
               <div className="p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg">
-                <p className="text-purple-400 text-sm font-medium mb-2">🔑 Password Reset</p>
+                <p className="text-purple-400 text-sm font-medium mb-2">Password Reset</p>
                 
                 {!resetSent ? (
                   <>
@@ -28055,7 +28160,7 @@ RULES:
                 ) : (
                   <>
                     <div className="text-center py-4">
-                      <div className="text-4xl mb-3">📧</div>
+                      <div className="text-4xl mb-3"><Icon name="Mail" /></div>
                       <p className="text-green-400 font-medium mb-2">Reset Link Sent!</p>
                       <p className="text-gray-300 text-sm mb-4">
                         We've sent a password reset link to <span className="text-purple-400">{resetEmail}</span>
@@ -28070,7 +28175,7 @@ RULES:
                           setResetSent(false);
                           setResetEmail('');
                         }}
-                        className="text-sm text-purple-400 hover:text-purple-300"
+                        className="text-sm text-purple-400 hover:text-accent"
                       >
                         ← Back to login
                       </button>
@@ -28087,7 +28192,7 @@ RULES:
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-bold text-[#F2F0EA] transition-all"
+              className="w-full py-3 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg font-bold text-[#F2F0EA] transition-all"
             >
               {authLoading ? (authMode === 'login' ? 'Signing In...' : 'Creating Account...') : (authMode === 'login' ? 'Sign In' : 'Sign Up')}
             </button>
@@ -28105,7 +28210,7 @@ RULES:
                   setAuthEmail('');
                   setShowForgotPassword(false);
                 }}
-                className="text-purple-400 hover:text-purple-300 font-medium"
+                className="text-purple-400 hover:text-accent font-medium"
               >
                 {authMode === 'login' ? 'Sign up' : 'Sign in'}
               </button>
@@ -28126,7 +28231,7 @@ RULES:
           <button
             type="button"
             onClick={startGuestMode}
-            className="w-full py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 rounded-lg font-bold text-[#F2F0EA] transition-all flex items-center justify-center gap-2"
+            className="w-full py-3 bg-purple-600 hover:bg-purple-500 rounded-lg font-bold text-[#F2F0EA] transition-all flex items-center justify-center gap-2"
           >
             <Play size={18} />
             Start Practicing Now
@@ -28157,7 +28262,7 @@ RULES:
                       </div>
                     )}
                     <div className="text-center">
-                      <p className="text-lg font-bold text-cyan-300">{i18n_t('practice', 'statCoachValue')}</p>
+                      <p className="text-lg font-bold text-purple-300">{i18n_t('practice', 'statCoachValue')}</p>
                       <p>{i18n_t('practice', 'statCoachLabel')}</p>
                     </div>
                   </>
@@ -28171,10 +28276,10 @@ RULES:
         {/* Password Reset Form - shown when user clicks reset link from email */}
         {showResetPassword && (
           <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
-            <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-8 w-full max-w-md">
+            <div className="bg-gray-900 rounded-2xl border border-purple-500/50 p-8 w-full max-w-md">
               <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
-                  🔐
+                <div className="w-16 h-16 bg-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+                  <Icon name="Lock" />
                 </div>
                 <h2 className="text-2xl font-bold">Reset Your Password</h2>
                 <p className="text-gray-400 mt-2">Enter your new password below</p>
@@ -28310,7 +28415,7 @@ RULES:
                       setResetError(err.message || 'Failed to update password. Please try again.');
                     }
                   }}
-                  className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-bold text-[#F2F0EA] transition-all"
+                  className="w-full py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-bold text-[#F2F0EA] transition-all"
                 >
                   Update Password
                 </button>
@@ -28323,7 +28428,7 @@ RULES:
                     setResetError('');
                     window.history.replaceState({}, document.title, window.location.pathname);
                   }}
-                  className="w-full py-2 text-gray-400 hover:text-[#F2F0EA] text-sm"
+                  className="w-full py-2 text-gray-400 hover:text-accent text-sm"
                 >
                   Cancel
                 </button>
@@ -28339,7 +28444,7 @@ RULES:
   if (!dbReady) return (
     <div className="min-h-screen bg-gray-900 flex items-center justify-center">
       <div className="text-center max-w-xs">
-        <div className="text-5xl mb-4 animate-pulse">🗄️</div>
+        <div className="text-5xl mb-4 animate-pulse"><Icon name="Database" /></div>
         <p className="text-[#F2F0EA] text-xl mb-4">{i18n_t('practice', 'bootSettingUp')}</p>
         <div className="space-y-2 text-left">
           <div className="flex items-center gap-2 text-sm">
@@ -28538,13 +28643,13 @@ RULES:
         >
           <div className="flex items-start justify-between gap-3">
             <p className="leading-tight" style={{ fontFamily: 'Fraunces, Georgia, serif', fontWeight: 600, fontSize: '20px', color: '#F2F0EA' }}>
-              <span aria-hidden="true" className="mr-1.5">🔥</span>{streakCardNow.headline}
+              <span aria-hidden="true" className="mr-1.5"><Icon name="Flame" /></span>{streakCardNow.headline}
             </p>
             <button
               type="button"
               onClick={() => setStreakCardOpen(null)}
               aria-label={i18n_t('streakCard', 'close')}
-              className={`text-sm leading-none px-1${oneLayerOn ? ' min-w-[44px] min-h-[44px] flex items-center justify-center' : ''}`}
+              className={`text-sm leading-none px-1${oneLayerOn ? ' min-w-[44px] min-h-[44px] flex items-center justify-center' : ''} sq-hover-accent`}
               style={{ color: '#8A8E99' }}
             >✕</button>
           </div>
@@ -28569,7 +28674,7 @@ RULES:
                   }}
                   data-state={d.state}
                 />
-                <span className="text-[10px]" style={{ color: d.day === streakCardNow.today ? '#F2F0EA' : '#8A8E99' }}>{d.letter}</span>
+                <span className="text-xs" style={{ color: d.day === streakCardNow.today ? '#F2F0EA' : '#8A8E99' }}>{d.letter}</span>
               </div>
             ))}
           </div>
@@ -28612,8 +28717,8 @@ RULES:
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setShowWarmUp(false)}>
           <div className="bg-gray-900 rounded-2xl border border-yellow-500/30 w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-1">
-              <h2 className="text-lg font-bold flex items-center gap-2">{warmUpMode === 'concepts' && conceptApi ? conceptApi.text(lang, 'title') : '🧠 Quick Warm Up'}</h2>
-              <button onClick={() => setShowWarmUp(false)} className="text-gray-400 hover:text-[#F2F0EA]">✕</button>
+              <h2 className="text-lg font-bold flex items-center gap-2">{warmUpMode === 'concepts' && conceptApi ? conceptApi.text(lang, 'title') : 'Quick Warm Up'}</h2>
+              <button onClick={() => setShowWarmUp(false)} className="text-gray-400 hover:text-accent">✕</button>
             </div>
             <p className="text-xs text-gray-500 mb-4">
               {(() => {
@@ -28629,13 +28734,13 @@ RULES:
             ) : warmUpQuestion.id === 'done' ? (
               <>
                 <div className="text-center py-8">
-                  <p className="text-4xl mb-4">🎉</p>
+                  <p className="text-4xl mb-4"><Icon name="PartyPopper" /></p>
                   <p className="text-[#F2F0EA] font-medium mb-2">{i18n_t('practice', 'allDoneToday')}</p>
                   <p className="text-gray-400 text-sm">You've completed all 10 questions. Come back tomorrow for new questions!</p>
                 </div>
                 <button 
                   onClick={() => setShowWarmUp(false)}
-                  className="w-full py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold text-sm transition-all"
+                  className="w-full py-2.5 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold text-sm transition-all"
                 >
                   Close
                 </button>
@@ -28669,12 +28774,12 @@ RULES:
                   <div className={`mt-4 p-3 rounded-xl ${warmUpCorrect ? 'bg-green-500/20 border border-green-500/30' : 'bg-red-500/20 border border-red-500/30'}`}>
                     <div className={`text-center font-bold ${warmUpCorrect ? 'text-green-400' : 'text-red-400'}`}>
                       {warmUpCorrect 
-                        ? (warmUpXPAwarded ? '✅ Correct! +5 XP' : '✅ Correct! (already mastered)')
-                        : `❌ The answer was: ${warmUpQuestion.options[warmUpQuestion.correct]}`}
+                        ? (warmUpXPAwarded ? 'Correct! +5 XP' : 'Correct! (already mastered)')
+                        : `The answer was: ${warmUpQuestion.options[warmUpQuestion.correct]}`}
                     </div>
                     {warmUpQuestion.explain && (
                       <div className="mt-2 pt-2 border-t border-gray-700 text-sm text-gray-300">
-                        💡 {warmUpQuestion.explain}
+                        <Icon name="Lightbulb" /> {warmUpQuestion.explain}
                       </div>
                     )}
                   </div>
@@ -28685,7 +28790,7 @@ RULES:
                   <div className="flex gap-2 mt-4">
                     <button 
                       onClick={nextWarmUp}
-                      className="flex-1 py-2.5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold text-sm transition-all"
+                      className="flex-1 py-2.5 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold text-sm transition-all"
                     >
                       Next Question →
                     </button>
@@ -28772,7 +28877,7 @@ RULES:
               className="bg-gray-900 rounded-2xl border border-yellow-500/40 w-full max-w-md p-6 text-center"
               onClick={e => e.stopPropagation()}
             >
-              <div className="text-5xl mb-3">{hitTarget ? '🎯' : '💪'}</div>
+              <div className="text-5xl mb-3"><Glyph value={hitTarget ? '🎯' : '💪'} /></div>
               <h2 className="text-2xl font-bold mb-1">
                 {hitTarget ? 'Competent!' : 'Drill Complete'}
               </h2>
@@ -28852,8 +28957,8 @@ RULES:
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => setShowGoalsModal(false)}>
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-lg p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold flex items-center gap-2">🎯 {i18n_t('goals', 'title')}</h2>
-              <button onClick={() => setShowGoalsModal(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
+              <h2 className="text-2xl font-bold flex items-center gap-2"><Icon name="Target" /> {i18n_t('goals', 'title')}</h2>
+              <button onClick={() => setShowGoalsModal(false)} className="text-gray-400 hover:text-accent text-2xl">✕</button>
             </div>
 
             {/* Current Goals */}
@@ -28868,7 +28973,7 @@ RULES:
                   >
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-medium flex items-center gap-2">
-                        {goal.completed && '✅'} {getGoalLabel(goal.type)}
+                        <Glyph value={goal.completed && '✅'} /> {getGoalLabel(goal.type)}
                       </span>
                       {!goal.completed && (
                         <button
@@ -28891,7 +28996,7 @@ RULES:
                       </span>
                     </div>
                     {goal.completed && (
-                      <p className="text-xs text-green-400 mt-2">🎉 +{goal.target * 5} XP bonus earned!</p>
+                      <p className="text-xs text-green-400 mt-2">+{goal.target * 5} XP bonus earned!</p>
                     )}
                   </div>
                 ))
@@ -28907,25 +29012,25 @@ RULES:
                     onClick={() => addGoal('interviews_pass', 2)}
                     className="p-3 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 rounded-lg text-sm"
                   >
-                    💼 {i18n_t('goals', 'passInterviews')}
+                    <Icon name="Briefcase" /> {i18n_t('goals', 'passInterviews')}
                   </button>
                   <button
                     onClick={() => addGoal('challenges_solve', 5)}
-                    className="p-3 bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/30 rounded-lg text-sm"
+                    className="p-3 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 rounded-lg text-sm"
                   >
-                    🎯 {i18n_t('goals', 'solveChallenges')}
+                    <Icon name="Target" /> {i18n_t('goals', 'solveChallenges')}
                   </button>
                   <button
                     onClick={() => addGoal('xp_earn', 500)}
                     className="p-3 bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/30 rounded-lg text-sm"
                   >
-                    ⭐ {i18n_t('goals', 'earnXP')}
+                    <Icon name="Star" /> {i18n_t('goals', 'earnXP')}
                   </button>
                   <button
                     onClick={() => addGoal('daily_streak', 5)}
-                    className="p-3 bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/30 rounded-lg text-sm"
+                    className="p-3 bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/30 rounded-lg text-sm"
                   >
-                    🔥 {i18n_t('goals', 'streak5')}
+                    <Icon name="Flame" /> {i18n_t('goals', 'streak5')}
                   </button>
                 </div>
               </div>
@@ -28948,14 +29053,14 @@ RULES:
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-modal-over-results="1" onClick={() => setShowShareModal(false)}>
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold flex items-center gap-2">📤 Share</h2>
-              <button onClick={() => setShowShareModal(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
+              <h2 className="text-xl font-bold flex items-center gap-2">Share</h2>
+              <button onClick={() => setShowShareModal(false)} className="text-gray-400 hover:text-accent text-2xl">✕</button>
             </div>
             
             {/* Preview Card */}
-            <div className="bg-gradient-to-br from-purple-500/20 to-blue-500/20 rounded-xl p-4 mb-4 border border-purple-500/30">
+            <div className="bg-purple-500/20 rounded-xl p-4 mb-4 border border-purple-500/30">
               <div className="text-center">
-                <div className="text-4xl mb-2">{content.emoji}</div>
+                <div className="text-4xl mb-2"><Glyph value={content.emoji} /></div>
                 <h3 className="font-bold text-lg">{content.title}</h3>
                 {content.stat && <div className="text-2xl font-bold text-green-400 mt-1">{content.stat}</div>}
               </div>
@@ -28963,20 +29068,20 @@ RULES:
             
             {/* Share Buttons */}
             <div className="grid grid-cols-3 gap-2 mb-4">
-              <button onClick={() => shareToplatform('twitter', shareType, shareData)} className="py-3 bg-[#1DA1F2] hover:bg-[#1a8cd8] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                𝕏 Twitter
+              <button onClick={() => shareToplatform('twitter', shareType, shareData)} aria-label="Share on X" className="py-3 bg-black hover:bg-gray-900 border border-gray-700 text-[#F2F0EA] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
+                <BrandIcon name="x" /> X
               </button>
               <button onClick={() => shareToplatform('linkedin', shareType, shareData)} className="py-3 bg-[#0A66C2] hover:bg-[#094d92] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                💼 LinkedIn
+                LinkedIn
               </button>
               <button onClick={() => shareToplatform('reddit', shareType, shareData)} className="py-3 bg-[#FF4500] hover:bg-[#e03d00] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                ↗ Reddit
+                <BrandIcon name="reddit" /> Reddit
               </button>
               <button onClick={() => shareToplatform('whatsapp', shareType, shareData)} className="py-3 bg-[#25D366] hover:bg-[#1da851] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                💬 WhatsApp
+                <BrandIcon name="whatsapp" /> WhatsApp
               </button>
               <button onClick={() => shareToplatform('copy', shareType, shareData)} className="py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                📋 Copy
+                Copy
               </button>
               <button onClick={async () => {
                 try {
@@ -28988,14 +29093,14 @@ RULES:
                   playSound('success');
                 } catch(e) { console.error('Card gen failed:', e); }
               }} className="py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                🖼️ Card
+                Card
               </button>
             </div>
             
             {/* Referral Link Section */}
             {referralCode && (
               <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-3">
-                <p className="text-xs text-yellow-400 font-bold mb-1">🎁 Your Referral Link (both get +250 XP!)</p>
+                <p className="text-xs text-yellow-400 font-bold mb-1">Your Referral Link (both get +250 XP!)</p>
                 <div className="flex items-center gap-2">
                   <input 
                     readOnly 
@@ -29009,11 +29114,11 @@ RULES:
                     Copy
                   </button>
                 </div>
-                {referralCount > 0 && <p className="text-xs text-gray-400 mt-1">👥 {referralCount} friend{referralCount > 1 ? 's' : ''} joined!</p>}
+                {referralCount > 0 && <p className="text-xs text-gray-400 mt-1"><Icon name="Users" /> {referralCount} friend{referralCount > 1 ? 's' : ''} joined!</p>}
               </div>
             )}
             
-            <button onClick={() => setShowShareModal(false)} className="w-full mt-3 py-2 text-gray-500 hover:text-gray-300 text-sm">
+            <button onClick={() => setShowShareModal(false)} className="w-full mt-3 py-2 text-gray-500 hover:text-accent text-sm">
               Close
             </button>
           </div>
@@ -29026,12 +29131,12 @@ RULES:
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => setShowReferralModal(false)}>
           <div className="bg-gray-900 rounded-2xl border border-yellow-500/30 w-full max-w-md p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold flex items-center gap-2">🎁 Invite Friends</h2>
-              <button onClick={() => setShowReferralModal(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
+              <h2 className="text-xl font-bold flex items-center gap-2">Invite Friends</h2>
+              <button onClick={() => setShowReferralModal(false)} className="text-gray-400 hover:text-accent text-2xl">✕</button>
             </div>
             
             <div className="text-center mb-5">
-              <div className="text-5xl mb-3">👥</div>
+              <div className="text-5xl mb-3"><Icon name="Users" /></div>
               <p className="text-gray-300 text-sm">Invite friends to SQL Quest. Each friend that joins earns you <span className="text-yellow-400 font-bold">Pro days</span> + <span className="text-yellow-400 font-bold">250 XP</span> for both of you.</p>
             </div>
 
@@ -29039,15 +29144,15 @@ RULES:
             <div className="grid grid-cols-3 gap-2 mb-5">
               <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-3 text-center">
                 <div className="text-2xl font-bold text-purple-400">{Math.max(referralCount, myReferralStats.signups)}</div>
-                <div className="text-[10px] text-gray-400 uppercase tracking-wide">Friends Joined</div>
+                <div className="text-xs text-gray-400 uppercase tracking-wide">Friends Joined</div>
               </div>
               <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-3 text-center">
                 <div className="text-2xl font-bold text-yellow-400">{myReferralStats.pro_days_earned}</div>
-                <div className="text-[10px] text-gray-400 uppercase tracking-wide">Pro Days Earned</div>
+                <div className="text-xs text-gray-400 uppercase tracking-wide">Pro Days Earned</div>
               </div>
               <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-3 text-center">
                 <div className="text-2xl font-bold text-green-400">{myReferralStats.conversions}</div>
-                <div className="text-[10px] text-gray-400 uppercase tracking-wide">Friends Pro</div>
+                <div className="text-xs text-gray-400 uppercase tracking-wide">Friends Pro</div>
               </div>
             </div>
             
@@ -29061,7 +29166,7 @@ RULES:
                     onClick={() => { trackActivationEvent('referral_link_copied', { hasCode: !!referralCode }); navigator.clipboard.writeText(getAppUrl()); playSound('coin'); alert('Link copied!'); }}
                     className="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-black font-bold rounded-lg whitespace-nowrap"
                   >
-                    📋 Copy
+                    Copy
                   </button>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">Code: {referralCode}</p>
@@ -29072,10 +29177,10 @@ RULES:
             
             {/* Share Buttons */}
             <div className="grid grid-cols-4 gap-2 mb-4">
-              <button onClick={() => shareToplatform('twitter', 'general')} className="py-2.5 bg-[#1DA1F2] hover:bg-[#1a8cd8] rounded-xl font-bold text-sm">𝕏</button>
-              <button onClick={() => shareToplatform('linkedin', 'general')} className="py-2.5 bg-[#0A66C2] hover:bg-[#094d92] rounded-xl font-bold text-sm">💼</button>
-              <button onClick={() => shareToplatform('reddit', 'general')} className="py-2.5 bg-[#FF4500] hover:bg-[#e03d00] rounded-xl font-bold text-sm">↗</button>
-              <button onClick={() => shareToplatform('whatsapp', 'general')} className="py-2.5 bg-[#25D366] hover:bg-[#1da851] rounded-xl font-bold text-sm">💬</button>
+              <button onClick={() => shareToplatform('twitter', 'general')} aria-label="Share on X" className="py-2.5 bg-black hover:bg-gray-900 border border-gray-700 text-[#F2F0EA] rounded-xl font-bold text-sm"><BrandIcon name="x" /></button>
+              <button onClick={() => shareToplatform('linkedin', 'general')} className="py-2.5 bg-[#0A66C2] hover:bg-[#094d92] rounded-xl font-bold text-sm">LinkedIn</button>
+              <button onClick={() => shareToplatform('reddit', 'general')} aria-label="Share on Reddit" className="py-2.5 bg-[#FF4500] hover:bg-[#e03d00] rounded-xl font-bold text-sm"><BrandIcon name="reddit" /></button>
+              <button onClick={() => shareToplatform('whatsapp', 'general')} aria-label="Share on WhatsApp" className="py-2.5 bg-[#25D366] hover:bg-[#1da851] rounded-xl font-bold text-sm"><BrandIcon name="whatsapp" /></button>
             </div>
             
             {/* Milestone Rewards — tier-based + per-conversion bonus.
@@ -29083,19 +29188,19 @@ RULES:
                 and the SQL function get_my_referral_stats; if you change
                 rewards, update all three. */}
             <div className="border-t border-gray-700 pt-3">
-              <p className="text-xs text-gray-400 mb-2 font-bold">🏅 Referral Milestones — Pro Days</p>
+              <p className="text-xs text-gray-400 mb-2 font-bold">Referral Milestones — Pro Days</p>
               <div className="space-y-1">
                 {REFERRAL_TIERS.map(t => {
                   const reached = Math.max(referralCount, myReferralStats.signups) >= t.signups;
                   return (
                     <div key={t.signups} className={`flex items-center justify-between text-xs px-2 py-1.5 rounded ${reached ? 'bg-green-500/10 text-green-400' : 'text-gray-500'}`}>
-                      <span>{reached ? '✅' : '⬜'} {t.signups} friend{t.signups > 1 ? 's' : ''} signed up</span>
+                      <span><Glyph value={reached ? '✅' : '⬜'} /> {t.signups} friend{t.signups > 1 ? 's' : ''} signed up</span>
                       <span className="font-bold">{t.label}</span>
                     </div>
                   );
                 })}
                 <div className={`flex items-center justify-between text-xs px-2 py-1.5 rounded ${myReferralStats.conversions > 0 ? 'bg-green-500/10 text-green-400' : 'text-gray-500'}`}>
-                  <span>{myReferralStats.conversions > 0 ? '✅' : '⬜'} Friend goes Pro {myReferralStats.conversions > 0 ? `(×${myReferralStats.conversions})` : ''}</span>
+                  <span><Glyph value={myReferralStats.conversions > 0 ? '✅' : '⬜'} /> Friend goes Pro {myReferralStats.conversions > 0 ? `(×${myReferralStats.conversions})` : ''}</span>
                   <span className="font-bold">+{REFERRAL_PRO_CONVERSION_BONUS_DAYS} days each</span>
                 </div>
               </div>
@@ -29158,24 +29263,24 @@ RULES:
                           }
                         }}
                         disabled={claimingReferralReward}
-                        className="w-full py-2.5 bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 disabled:opacity-50 disabled:cursor-not-allowed text-black font-bold rounded-lg text-sm transition-all"
+                        className="w-full py-2.5 bg-yellow-500 hover:bg-yellow-400 disabled:opacity-50 disabled:cursor-not-allowed text-black font-bold rounded-lg text-sm transition-all"
                       >
-                        {claimingReferralReward ? 'Claiming…' : `🎁 Claim ${myReferralStats.pro_days_unclaimed} Pro Day${myReferralStats.pro_days_unclaimed > 1 ? 's' : ''}`}
+                        {claimingReferralReward ? 'Claiming…' : `Claim ${myReferralStats.pro_days_unclaimed} Pro Day${myReferralStats.pro_days_unclaimed > 1 ? 's' : ''}`}
                       </button>
                     </>
                   ) : (
-                    <p className="text-[11px] text-gray-500 leading-relaxed">
+                    <p className="text-xs text-gray-500 leading-relaxed">
                       All <span className="text-yellow-400 font-bold">{myReferralStats.pro_days_earned} Pro days</span> earned have been applied to your account. Refer more friends to earn more.
                     </p>
                   )}
                   {claimResultMessage && (
-                    <p className="text-[11px] text-green-400 mt-2 leading-relaxed">{claimResultMessage}</p>
+                    <p className="text-xs text-green-400 mt-2 leading-relaxed"><Glyph value={claimResultMessage} /></p>
                   )}
                 </div>
               )}
             </div>
             
-            <button onClick={() => setShowReferralModal(false)} className="w-full mt-3 py-2 text-gray-500 hover:text-gray-300 text-sm">Close</button>
+            <button onClick={() => setShowReferralModal(false)} className="w-full mt-3 py-2 text-gray-500 hover:text-accent text-sm">Close</button>
           </div>
         </div>
       )}
@@ -29185,13 +29290,13 @@ RULES:
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" data-modal-over-results="1" onClick={() => setShowCertificateModal(false)}>
           <div className="bg-gray-900 rounded-2xl border border-yellow-500/30 w-full max-w-2xl p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold flex items-center gap-2">🎓 Your Certificate</h2>
-              <button onClick={() => setShowCertificateModal(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
+              <h2 className="text-2xl font-bold flex items-center gap-2">Your Certificate</h2>
+              <button onClick={() => setShowCertificateModal(false)} className="text-gray-400 hover:text-accent text-2xl">✕</button>
             </div>
             
             {/* Certificate Preview */}
-            <div className="bg-gradient-to-br from-amber-100 to-amber-50 rounded-xl p-8 mb-6 text-center border-4 border-yellow-600">
-              <div className="text-purple-600 font-bold mb-2">🎓 SQL Quest Academy</div>
+            <div className="bg-amber-100 rounded-xl p-8 mb-6 text-center border-4 border-yellow-600">
+              <div className="text-purple-600 font-bold mb-2">SQL Quest Academy</div>
               <h3 className="text-3xl font-serif font-bold text-gray-800 mb-4">Certificate of Achievement</h3>
               <p className="text-gray-600 mb-2">This is to certify that</p>
               <p className="text-2xl font-serif font-bold text-purple-700 mb-2">{currentUser}</p>
@@ -29212,19 +29317,19 @@ RULES:
                 onClick={() => downloadCertificate(certificateData)}
                 className="py-3 bg-green-600 hover:bg-green-700 rounded-xl font-bold flex items-center justify-center gap-2"
               >
-                💾 Download HTML
+                Download HTML
               </button>
               <button
                 onClick={() => printCertificate(certificateData)}
-                className="py-3 bg-blue-600 hover:bg-blue-700 rounded-xl font-bold flex items-center justify-center gap-2"
+                className="py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold flex items-center justify-center gap-2"
               >
-                🖨️ Print Certificate
+                Print Certificate
               </button>
             </div>
             
             <button
               onClick={() => setShowCertificateModal(false)}
-              className="w-full mt-4 py-2 text-gray-400 hover:text-[#F2F0EA]"
+              className="w-full mt-4 py-2 text-gray-400 hover:text-accent"
             >
               Close
             </button>
@@ -29240,20 +29345,20 @@ RULES:
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h2 className="text-3xl font-bold text-[#F2F0EA]">
-                  🗓️ Master SQL 30-Day Challenge
+                  Master SQL 30-Day Challenge
                 </h2>
                 <p className="text-gray-400 mt-1">Transform from SQL beginner to expert in 30 days</p>
               </div>
               <button 
                 onClick={() => setShow30DayChallenge(false)} 
-                className="text-gray-400 hover:text-[#F2F0EA] text-2xl"
+                className="text-gray-400 hover:text-accent text-2xl"
               >✕</button>
             </div>
             
             {/* Start/Status Section */}
             {!(challengeStartDate || get30DayStartDate()) ? (
-              <div className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 border border-purple-500/30 rounded-xl p-8 mb-6 text-center">
-                <div className="text-6xl mb-4">🚀</div>
+              <div className="bg-purple-500/20 border border-purple-500/30 rounded-xl p-8 mb-6 text-center">
+                <div className="text-6xl mb-4"><Icon name="Rocket" /></div>
                 <h3 className="text-2xl font-bold mb-3">Ready to Master SQL?</h3>
                 <p className="text-gray-400 mb-6 max-w-xl mx-auto">
                   Join thousands of learners in our structured 30-day program. Each day unlocks new lessons 
@@ -29265,47 +29370,47 @@ RULES:
                     <div className="text-xs text-gray-500">Daily Lessons</div>
                   </div>
                   <div className="bg-black/30 rounded-lg p-4 text-center">
-                    <div className="text-2xl font-bold text-pink-400">5</div>
+                    <div className="text-2xl font-bold text-purple-400">5</div>
                     <div className="text-xs text-gray-500">Skill Modules</div>
                   </div>
                   <div className="bg-black/30 rounded-lg p-4 text-center">
-                    <div className="text-2xl font-bold text-orange-400">1000+</div>
+                    <div className="text-2xl font-bold text-yellow-400">1000+</div>
                     <div className="text-xs text-gray-500">XP to Earn</div>
                   </div>
                   <div className="bg-black/30 rounded-lg p-4 text-center">
-                    <div className="text-2xl font-bold text-green-400">🎓</div>
+                    <div className="text-2xl font-bold text-green-400"><Icon name="GraduationCap" /></div>
                     <div className="text-xs text-gray-500">Certificate</div>
                   </div>
                 </div>
                 <button
                   onClick={start30DayChallenge}
-                  className="px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold text-lg"
+                  className="px-8 py-4 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold text-lg"
                 >
-                  Start Your 30-Day Journey! 🎯
+                  Start Your 30-Day Journey!
                 </button>
               </div>
             ) : (
               <>
                 {/* Progress Overview */}
                 <div className="grid grid-cols-4 gap-4 mb-6">
-                  <div className="bg-gradient-to-br from-purple-500/20 to-purple-600/20 rounded-xl p-4 text-center border border-purple-500/30">
+                  <div className="bg-purple-500/20 rounded-xl p-4 text-center border border-purple-500/30">
                     <div className="text-3xl font-bold text-purple-400">Day {getCurrentDayNumber()}</div>
                     <div className="text-sm text-gray-400">Current Day</div>
                   </div>
-                  <div className="bg-gradient-to-br from-green-500/20 to-green-600/20 rounded-xl p-4 text-center border border-green-500/30">
+                  <div className="bg-green-500/20 rounded-xl p-4 text-center border border-green-500/30">
                     <div className="text-3xl font-bold text-green-400">
                       {Object.values(challengeProgress).filter(p => p?.completed).length}
                     </div>
                     <div className="text-sm text-gray-400">Days Completed</div>
                   </div>
-                  <div className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-xl p-4 text-center border border-yellow-500/30">
+                  <div className="bg-yellow-500/20 rounded-xl p-4 text-center border border-yellow-500/30">
                     <div className="text-3xl font-bold text-yellow-400">
                       {Object.values(challengeProgress).reduce((sum, p) => sum + (p?.score || 0), 0)}
                     </div>
                     <div className="text-sm text-gray-400">XP Earned</div>
                   </div>
-                  <div className="bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-xl p-4 text-center border border-blue-500/30">
-                    <div className="text-3xl font-bold text-blue-400">
+                  <div className="bg-purple-500/20 rounded-xl p-4 text-center border border-purple-500/30">
+                    <div className="text-3xl font-bold text-purple-400">
                       {Math.round((Object.values(challengeProgress).filter(p => p?.completed).length / 30) * 100)}%
                     </div>
                     <div className="text-sm text-gray-400">Complete</div>
@@ -29320,7 +29425,7 @@ RULES:
                       const progress = getWeekProgress(week.id);
                       return (
                         <div key={week.id} className="flex items-center gap-3">
-                          <span className="text-2xl">{week.icon}</span>
+                          <span className="text-2xl"><Glyph value={week.icon} /></span>
                           <div className="flex-1">
                             <div className="flex items-center justify-between mb-1">
                               <span className="text-sm font-medium">{week.title}</span>
@@ -29328,7 +29433,7 @@ RULES:
                             </div>
                             <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
                               <div 
-                                className={`h-full bg-gradient-to-r ${week.color} transition-all`}
+                                className={`h-full ${week.color} transition-all`}
                                 style={{ width: `${progress.percentage}%` }}
                               />
                             </div>
@@ -29345,7 +29450,7 @@ RULES:
             {/* Days Grid */}
             <div className="mb-6">
               <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-                <h3 className="font-bold text-lg">📅 Your Journey</h3>
+                <h3 className="font-bold text-lg">Your Journey</h3>
                 {(challengeStartDate || get30DayStartDate()) && (() => {
                   const unlockInfo = getNextUnlockInfo();
                   return (
@@ -29366,7 +29471,7 @@ RULES:
                   const isUnlocked = isDayUnlocked(day.day) && !isProLocked;
                   const isCompleted = isDayCompleted(day.day);
                   const isNextToDo = isUnlocked && !isCompleted && (day.day === 1 || isDayCompleted(day.day - 1));
-                  const weekColor = thirtyDayData.weeks?.find(w => w.id === day.week)?.color || 'from-gray-500 to-gray-600';
+                  const weekColor = thirtyDayData.weeks?.find(w => w.id === day.week)?.color || 'bg-gray-500';
                   
                   // Calculate why day is locked
                   let lockReason = '';
@@ -29393,20 +29498,20 @@ RULES:
                         isCompleted 
                           ? 'bg-green-500/30 border-2 border-green-500 text-green-400 hover:bg-green-500/40' 
                           : isNextToDo
-                            ? `bg-gradient-to-br ${weekColor} border-2 border-yellow-400 shadow-lg shadow-yellow-500/30 animate-pulse`
+                            ? `${weekColor} border-2 border-yellow-400 shadow-lg shadow-yellow-500/30 animate-pulse`
                             : isUnlocked
                               ? 'bg-gray-700 hover:bg-gray-600 border border-gray-600 hover:border-purple-500'
                               : isProLocked && ftbFlag('paywallMoments')
                                 ? 'bg-gray-800/50 text-gray-500 opacity-70 hover:opacity-100 border border-purple-500/30 cursor-pointer'
                                 : 'bg-gray-800/50 text-gray-600 cursor-not-allowed opacity-50'
                       }`}
-                      title={isUnlocked ? `Day ${day.day}: ${day.title}${isCompleted ? ' ✓ Completed' : isNextToDo ? ' ⭐ Do this next!' : ''}` : lockReason}
+                      title={isUnlocked ? `Day ${day.day}: ${day.title}${isCompleted ? ' ✓ Completed' : isNextToDo ? ' Do this next!' : ''}` : lockReason}
                     >
                       <span>{day.day}</span>
-                      {isCompleted && <span className="absolute -top-1 -right-1 text-sm">✅</span>}
-                      {isNextToDo && <span className="absolute -top-1 -right-1 text-sm">⭐</span>}
+                      {isCompleted && <span className="absolute -top-1 -right-1 text-sm"><Icon name="CircleCheck" /></span>}
+                      {isNextToDo && <span className="absolute -top-1 -right-1 text-sm"><Icon name="Star" /></span>}
                       {!isUnlocked && !isProLocked && <Lock size={10} className="absolute bottom-1 opacity-50" />}
-                      {isProLocked && <span className="absolute bottom-0.5 text-[8px] text-purple-400 font-bold">PRO</span>}
+                      {isProLocked && <span className="absolute bottom-0.5 text-xs text-purple-400 font-bold">PRO</span>}
                     </button>
                   );
                 })}
@@ -29428,9 +29533,9 @@ RULES:
                 const progress = getWeekProgress(week.id);
                 
                 return (
-                  <div key={week.id} className={`bg-gradient-to-br ${week.color.replace('from-', 'from-').replace('to-', 'to-')}/10 rounded-xl p-4 border border-gray-700`}>
+                  <div key={week.id} className={` ${week.color.replace('from-', 'from-').replace('to-', 'to-')}/10 rounded-xl p-4 border border-gray-700`}>
                     <div className="flex items-center gap-2 mb-3">
-                      <span className="text-2xl">{week.icon}</span>
+                      <span className="text-2xl"><Glyph value={week.icon} /></span>
                       <div>
                         <h4 className="font-bold">{week.title}</h4>
                         <p className="text-xs text-gray-500">{week.subtitle}</p>
@@ -29480,7 +29585,7 @@ RULES:
                 </div>
                 <button 
                   onClick={() => setShowDayLesson(false)} 
-                  className="text-gray-400 hover:text-[#F2F0EA]"
+                  className="text-gray-400 hover:text-accent"
                 >✕</button>
               </div>
               
@@ -29515,7 +29620,7 @@ RULES:
                         content = content.replace(/`([^`\n]+)`/g, '<code class="bg-gray-800 px-2 py-0.5 rounded text-green-400 font-mono text-sm">$1</code>');
                         // Headers
                         content = content.replace(/^# (.*$)/gm, '<h1 class="text-2xl font-bold text-purple-400 mb-4">$1</h1>');
-                        content = content.replace(/^## (.*$)/gm, '<h2 class="text-xl font-bold text-cyan-400 mt-6 mb-3">$1</h2>');
+                        content = content.replace(/^## (.*$)/gm, '<h2 class="text-xl font-bold text-purple-400 mt-6 mb-3">$1</h2>');
                         content = content.replace(/^### (.*$)/gm, '<h3 class="text-lg font-bold text-green-400 mt-4 mb-2">$1</h3>');
                         // Bold
                         content = content.replace(/\*\*(.*?)\*\*/g, '<strong class="text-yellow-300">$1</strong>');
@@ -29534,7 +29639,7 @@ RULES:
                   {/* Tips */}
                   {currentChallengeDay.lesson?.tips && (
                     <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 mt-6">
-                      <h3 className="font-bold text-yellow-400 mb-2">💡 Pro Tips</h3>
+                      <h3 className="font-bold text-yellow-400 mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Pro Tips</h3>
                       <ul className="space-y-2">
                         {currentChallengeDay.lesson.tips.map((tip, i) => (
                           <li key={i} className="text-gray-300 text-sm flex items-start gap-2">
@@ -29547,7 +29652,7 @@ RULES:
                   
                   <button
                     onClick={() => setDayLessonStep('challenge')}
-                    className="w-full mt-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold"
+                    className="w-full mt-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
                   >
                     Start Challenge →
                   </button>
@@ -29594,11 +29699,11 @@ RULES:
                           <div className="bg-gray-800/50 rounded-xl p-4">
                             <div className="flex items-center justify-between mb-2">
                               <h3 className="font-bold text-lg text-purple-400">
-                                🎯 {currentQuestion.title}
+                                <Icon name="Target" /> {currentQuestion.title}
                               </h3>
                               <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                                 currentQuestion.difficulty === 'easy' ? 'bg-green-500/20 text-green-400' :
-                                currentQuestion.difficulty === 'easy-medium' ? 'bg-blue-500/20 text-blue-400' :
+                                currentQuestion.difficulty === 'easy-medium' ? 'bg-purple-500/20 text-purple-400' :
                                 currentQuestion.difficulty === 'medium' ? 'bg-yellow-500/20 text-yellow-400' :
                                 currentQuestion.difficulty === 'medium-hard' ? 'bg-orange-500/20 text-orange-400' :
                                 'bg-red-500/20 text-red-400'
@@ -29610,8 +29715,8 @@ RULES:
                               __html: (currentQuestion.description || '').replace(/\*\*(.*?)\*\*/g, '<strong class="text-yellow-300">$1</strong>')
                             }} />
                             <div className="flex items-center gap-3 mt-3 text-sm text-gray-500">
-                              <span>📊 Dataset: {currentQuestion.dataset || currentChallengeDay?.dataset || 'titanic'}</span>
-                              <span>🎖️ {currentQuestion.points || 10} points</span>
+                              <span>Dataset: {currentQuestion.dataset || currentChallengeDay?.dataset || 'titanic'}</span>
+                              <span> {currentQuestion.points || 10} points</span>
                             </div>
                           </div>
                           
@@ -29624,7 +29729,7 @@ RULES:
                               }}
                               className={`px-3 py-1.5 border rounded-lg text-sm ${dayHintUsed ? 'bg-yellow-500/30 border-yellow-500/50 text-yellow-300' : 'bg-yellow-500/20 hover:bg-yellow-500/30 border-yellow-500/30 text-yellow-400'}`}
                             >
-                              💡 {showDayHint ? 'Hide Hint' : 'Show Hint'} {dayHintUsed && '(-20% XP)'}
+                              <Icon name="Lightbulb" /> {showDayHint ? 'Hide Hint' : 'Show Hint'} {dayHintUsed && '(-20% XP)'}
                             </button>
                             <button
                               onClick={() => {
@@ -29633,7 +29738,7 @@ RULES:
                               }}
                               className={`px-3 py-1.5 border rounded-lg text-sm ${daySolutionUsed ? 'bg-red-500/30 border-red-500/50 text-red-300' : 'bg-red-500/20 hover:bg-red-500/30 border-red-500/30 text-red-400'}`}
                             >
-                              🔓 {showDaySolution ? 'Hide Solution' : 'Show Solution'} {daySolutionUsed && '(0 XP)'}
+                               {showDaySolution ? 'Hide Solution' : 'Show Solution'} {daySolutionUsed && '(0 XP)'}
                             </button>
                             <span className="text-xs text-gray-500">Concepts: {currentChallengeDay.concepts?.join(', ')}</span>
                           </div>
@@ -29641,7 +29746,7 @@ RULES:
                           {showDayHint && (
                             <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3">
                               <p className="text-yellow-300 text-sm">
-                                💡 {currentQuestion.hint || currentQuestion.hints?.[0] || 'Think about what the question is asking for.'}
+                                <Icon name="Lightbulb" /> {currentQuestion.hint || currentQuestion.hints?.[0] || 'Think about what the question is asking for.'}
                               </p>
                             </div>
                           )}
@@ -29651,7 +29756,7 @@ RULES:
                               <p className="text-red-300 text-sm font-mono">
                                 {currentQuestion.solution}
                               </p>
-                              <p className="text-red-400/70 text-xs mt-2">⚠️ Solution viewed - no XP will be awarded for this question</p>
+                              <p className="text-red-400/70 text-xs mt-2"><Icon name="TriangleAlert" className="inline-block mr-1 align-[-0.125em]" />Solution viewed - no XP will be awarded for this question</p>
                             </div>
                           )}
                           
@@ -29659,7 +29764,7 @@ RULES:
                           <div className="bg-gray-800/30 rounded-lg p-3 border border-gray-700">
                             <div className="flex flex-wrap gap-4 text-xs">
                               <div className="flex-1 min-w-[200px]">
-                                <span className="text-gray-500">📋 Table:</span>
+                                <span className="text-gray-500">Table:</span>
                                 <span className="text-purple-400 font-mono ml-1 font-bold">
                                   {(() => {
                                     // Get tables from day-level tablesUsed (array) or tableUsed (string)
@@ -29671,7 +29776,7 @@ RULES:
                                 </span>
                               </div>
                               <div className="flex-1 min-w-[200px]">
-                                <span className="text-gray-500">🎯 Output:</span>
+                                <span className="text-gray-500">Output:</span>
                                 {(() => {
                                   const solution = currentQuestion.solution;
                                   const er = currentQuestion.expectedResult;
@@ -29789,7 +29894,7 @@ RULES:
                       <div className="flex gap-2 mt-2">
                         <button
                           onClick={runDayQuery}
-                          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium flex items-center gap-2"
+                          className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium flex items-center gap-2"
                         >
                           <Play size={16} /> Run
                         </button>
@@ -29851,7 +29956,7 @@ RULES:
               
               {dayLessonStep === 'complete' && (
                 <div className="text-center py-8">
-                  <div className="text-6xl mb-4">🎉</div>
+                  <div className="text-6xl mb-4"><Icon name="PartyPopper" /></div>
                   <h2 className="text-3xl font-bold text-green-400 mb-2">Day {currentChallengeDay.day} Complete!</h2>
                   <p className="text-gray-400 mb-6">You've mastered {currentChallengeDay.title}</p>
                   
@@ -29860,7 +29965,7 @@ RULES:
                       +{challengeProgress[`day${currentChallengeDay.day}`]?.score || 0} XP
                     </div>
                     <p className="text-gray-400 text-sm mt-2">
-                      {daySolutionUsed ? '🔓 Solution used (0 XP earned)' : dayHintUsed ? '💡 Hint used (-20%)' : '🎯 No hints used - Full points!'}
+                      {daySolutionUsed ? 'Solution used (0 XP earned)' : dayHintUsed ? 'Hint used (-20%)' : 'No hints used - Full points!'}
                     </p>
                   </div>
                   
@@ -29868,9 +29973,9 @@ RULES:
                   <div className="mb-6">
                     <button
                       onClick={() => { setShareType('challenge'); setShareData({ day: currentChallengeDay.day, title: currentChallengeDay.concepts?.join(', ') || currentChallengeDay.title }); setShowShareModal(true); }}
-                      className="px-6 py-2 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 rounded-lg font-medium text-sm"
+                      className="px-6 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium text-sm"
                     >
-                      📤 Share This Achievement
+                      Share This Achievement
                     </button>
                   </div>
                   
@@ -29878,16 +29983,16 @@ RULES:
                   {currentChallengeDay.day < 30 && (
                     <div className="mb-6 text-sm">
                       {isDayUnlocked(currentChallengeDay.day + 1) ? (
-                        <p className="text-purple-400">✨ Day {currentChallengeDay.day + 1} is unlocked and waiting!</p>
+                        <p className="text-purple-400">Day {currentChallengeDay.day + 1} is unlocked and waiting!</p>
                       ) : (
-                        <p className="text-gray-500">🔒 Day {currentChallengeDay.day + 1} unlocks tomorrow at midnight</p>
+                        <p className="text-gray-500"><Icon name="Lock" className="inline-block mr-1 align-[-0.125em]" />Day {currentChallengeDay.day + 1} unlocks tomorrow at midnight</p>
                       )}
                     </div>
                   )}
                   
                   {currentChallengeDay.day === 30 && (
                     <div className="mb-6">
-                      <p className="text-2xl text-yellow-400 font-bold">🏆 You've completed the 30-Day Challenge!</p>
+                      <p className="text-2xl text-yellow-400 font-bold"><Icon name="Trophy" className="inline-block mr-1 align-[-0.125em]" />You've completed the 30-Day Challenge!</p>
                     </div>
                   )}
                   
@@ -29895,7 +30000,7 @@ RULES:
                     {currentChallengeDay.day < 30 && isDayUnlocked(currentChallengeDay.day + 1) && (
                       <button
                         onClick={() => openDayChallenge(currentChallengeDay.day + 1)}
-                        className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold"
+                        className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
                       >
                         Start Day {currentChallengeDay.day + 1} →
                       </button>
@@ -29915,7 +30020,7 @@ RULES:
               
               {dayLessonStep === 'review' && (
                 <div className="text-center py-8">
-                  <div className="text-6xl mb-4">✅</div>
+                  <div className="text-6xl mb-4"><Icon name="CircleCheck" /></div>
                   <h2 className="text-2xl font-bold text-green-400 mb-2">Day {currentChallengeDay.day} Completed!</h2>
                   <p className="text-gray-400 mb-2">You completed this day on {new Date(challengeProgress[`day${currentChallengeDay.day}`]?.completedAt).toLocaleDateString()}</p>
                   
@@ -29930,15 +30035,15 @@ RULES:
                   <div className="flex gap-4 justify-center flex-wrap">
                     <button
                       onClick={() => setDayLessonStep('lesson')}
-                      className="px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-xl font-bold"
+                      className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
                     >
-                      📚 Review Lesson
+                      Review Lesson
                     </button>
                     <button
                       onClick={() => restartDay(currentChallengeDay.day)}
-                      className="px-6 py-3 bg-orange-600 hover:bg-orange-700 rounded-xl font-bold"
+                      className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
                     >
-                      🔄 Restart Day
+                      Restart Day
                     </button>
                     <button
                       onClick={() => setShowDayLesson(false)}
@@ -29958,13 +30063,13 @@ RULES:
       {show30DayCertificate && (
         <div className="fixed inset-0 bg-black/90 flex items-center justify-center z-50 p-4">
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-2xl p-6 text-center">
-            <div className="text-6xl mb-4">🏆</div>
+            <div className="text-6xl mb-4"><Icon name="Trophy" /></div>
             <h2 className="text-3xl font-bold text-yellow-400 mb-2">
               Congratulations!
             </h2>
             <p className="text-xl text-gray-300 mb-6">You've completed the 30-Day SQL Master Challenge!</p>
             
-            <div className="bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-xl p-6 mb-6 border border-purple-500/30">
+            <div className="bg-purple-500/20 rounded-xl p-6 mb-6 border border-purple-500/30">
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <div className="text-3xl font-bold text-purple-400">30</div>
@@ -29977,7 +30082,7 @@ RULES:
                   <div className="text-sm text-gray-500">Total XP</div>
                 </div>
                 <div>
-                  <div className="text-3xl font-bold text-yellow-400">🎓</div>
+                  <div className="text-3xl font-bold text-yellow-400"><Icon name="GraduationCap" /></div>
                   <div className="text-sm text-gray-500">SQL Master</div>
                 </div>
               </div>
@@ -29986,15 +30091,15 @@ RULES:
             <div className="flex gap-4 justify-center flex-wrap">
               <button
                 onClick={download30DayCertificate}
-                className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold"
+                className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
               >
-                💾 Download Certificate
+                Download Certificate
               </button>
               <button
                 onClick={() => { setShowShareModal(true); setShareType('certificate'); }}
-                className="px-6 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 rounded-xl font-bold"
+                className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold"
               >
-                📤 Share Achievement
+                Share Achievement
               </button>
               <button
                 onClick={() => setShow30DayCertificate(false)}
@@ -30020,7 +30125,7 @@ RULES:
         return (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(14,15,19,0.8)' }}>
             <div className="w-full max-w-md p-6 text-center" style={{ background: '#16181F', border: '1px solid #2A2E38', borderRadius: '10px' }}>
-              <div className="text-4xl mb-2">{isRight ? '✅' : '❌'}</div>
+              <div className="text-4xl mb-2"><Glyph value={isRight ? '✅' : '❌'} /></div>
               <h3 className="text-lg font-semibold mb-1" style={{ color: '#F2F0EA' }}>
                 {isRight ? 'Correct!' : `Not quite — it's ${qa.correct}.`}
               </h3>
@@ -30034,7 +30139,7 @@ RULES:
               </button>
               <button
                 onClick={() => setQuizLanding(null)}
-                className="text-xs underline"
+                className="text-xs underline sq-hover-accent"
                 style={{ color: '#8A8E99' }}
               >
                 Later
@@ -30075,7 +30180,7 @@ RULES:
                   onMouseEnter={e => { e.currentTarget.style.borderColor = '#8A8E99'; }}
                   onMouseLeave={e => { e.currentTarget.style.borderColor = '#2A2E38'; }}
                 >
-                  <span className="mr-2">{emoji}</span><span className="text-sm">{label}</span>
+                  <span className="mr-2"><Glyph value={emoji} /></span><span className="text-sm">{label}</span>
                 </button>
               ))}
             </div>
@@ -30085,7 +30190,7 @@ RULES:
                 trackActivationEvent('intent_captured', { intent: 'exploring', source: 'ask' });
                 setShowIntentAsk(false);
               }}
-              className={`w-full text-center text-xs mt-3 underline${oneLayerOn ? ' min-h-[44px]' : ''}`}
+              className={`w-full text-center text-xs mt-3 underline${oneLayerOn ? ' min-h-[44px]' : ''} sq-hover-accent`}
               style={{ color: '#8A8E99' }}
             >
               Just exploring
@@ -30095,10 +30200,10 @@ RULES:
       )}
       {showSoftEmailCapture && oneLayerOk('soft_email') && (
         <div data-layer="soft_email" className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-3 sm:p-4" onClick={() => { setShowSoftEmailCapture(false); setSoftEmailCaptured(true); }}>
-          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-5 sm:p-6 w-full max-w-md overflow-hidden" onClick={e => e.stopPropagation()}>
+          <div className="bg-gray-900 rounded-2xl border border-purple-500/50 p-5 sm:p-6 w-full max-w-md overflow-hidden" onClick={e => e.stopPropagation()}>
             <div className="text-center mb-5">
-              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl sm:text-3xl">
-                🎉
+              <div className="w-14 h-14 sm:w-16 sm:h-16 bg-green-500 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl sm:text-3xl">
+                <Icon name="PartyPopper" />
               </div>
               <h2 className="text-xl sm:text-2xl font-bold text-[#F2F0EA] mb-2">Nice — first solve!</h2>
               <p className="text-gray-300 text-sm break-words">
@@ -30160,7 +30265,7 @@ RULES:
 
             <button
               onClick={() => { setShowSoftEmailCapture(false); setSoftEmailCaptured(true); }}
-              className={`w-full mt-3 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm transition-all${oneLayerOn ? ' min-h-[44px]' : ''}`}
+              className={`w-full mt-3 py-2 text-gray-400 hover:text-accent text-sm transition-all${oneLayerOn ? ' min-h-[44px]' : ''}`}
             >
               Not now — keep playing
             </button>
@@ -30173,6 +30278,7 @@ RULES:
           auth-screen early return (guest buyers land there). */}
       {paymentSuccessModal}
       {proWelcomeModal}
+      {educatorWelcomeModal}
 
       {/* Guest Signup Prompt Modal */}
       {/* The overlay scrolls and the card centres with my-auto (A2 live QA
@@ -30183,10 +30289,10 @@ RULES:
           either end. tests/signup-prompt-scroll.test.js */}
       {showSignupPrompt && pathLayerOk(pathSignupLayer) && (
         <div data-layer={pathSignupLayer} data-testid="signup-prompt-overlay" className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-4 overflow-y-auto" onClick={() => setShowSignupPrompt(false)}>
-          <div className="bg-gradient-to-br from-gray-900 to-purple-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md my-auto" onClick={e => e.stopPropagation()}>
+          <div className="bg-gray-900 rounded-2xl border border-purple-500/50 p-6 w-full max-w-md my-auto" onClick={e => e.stopPropagation()}>
             <div className="text-center mb-6">
-              <div className="w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
-                {(signupPromptReason === 'pro_purchase' || signupPromptReason === 'pilot') ? '👑' : signupPromptReason === 'first_challenge' ? '🎉' : '💪'}
+              <div className="w-16 h-16 bg-yellow-500 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+                <Glyph value={(signupPromptReason === 'pro_purchase' || signupPromptReason === 'pilot') ? '👑' : signupPromptReason === 'first_challenge' ? '🎉' : '💪'} />
               </div>
               <h2 className="text-2xl font-bold text-[#F2F0EA] mb-2">
                 {signupPromptReason === 'pro_purchase' ? i18n_t('pro', 'payGuestSignupTitle') : signupPromptReason === 'pilot' ? i18n_t('pilot', 'signupTitle') : signupPromptReason === 'first_challenge' ? 'Great job!' : (signupPromptReason === 'ai_limit' && ftbFlag('aiLimitAskCopy')) ? 'More AI help with a free account' : 'You\'re on fire!'}
@@ -30313,7 +30419,7 @@ RULES:
               
               <button
                 type="submit"
-                className="w-full py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-bold text-[#F2F0EA] transition-all"
+                className="w-full py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-bold text-[#F2F0EA] transition-all"
               >
                 Create Account & Save Progress
               </button>
@@ -30326,7 +30432,7 @@ RULES:
                 type="button"
                 data-testid="pilot-signup-sign-in"
                 onClick={() => { setShowSignupPrompt(false); setAuthMode('login'); setShowAuth(true); }}
-                className="w-full mt-3 py-2 text-gray-300 hover:text-[#F2F0EA] text-sm underline underline-offset-2 transition-all"
+                className="w-full mt-3 py-2 text-gray-300 hover:text-accent text-sm underline underline-offset-2 transition-all"
               >
                 {i18n_t('pilot', 'haveAccount')}
               </button>
@@ -30335,7 +30441,7 @@ RULES:
               type="button"
               data-testid="signup-prompt-continue-guest"
               onClick={() => setShowSignupPrompt(false)}
-              className="w-full mt-3 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm transition-all"
+              className="w-full mt-3 py-2 text-gray-400 hover:text-accent text-sm transition-all"
             >
               Continue as guest (progress may be lost)
             </button>
@@ -30351,13 +30457,13 @@ RULES:
       
       {/* Streak Freeze Toast - auto-applied when user misses a day */}
       {streakFreezeToast && (
-        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[60] bg-gradient-to-r from-blue-500/95 to-cyan-500/95 border border-blue-300/50 rounded-2xl shadow-2xl p-5 max-w-md w-[90vw]">
+        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-[60] bg-purple-500/95 border border-purple-300/50 rounded-2xl shadow-2xl p-5 max-w-md w-[90vw]">
           <div className="flex items-start gap-3">
             <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center flex-shrink-0">
               <Shield size={28} className="text-[#F2F0EA]" />
             </div>
             <div className="flex-1">
-              <p className="font-bold text-[#F2F0EA] text-lg">Streak saved! 🛡️</p>
+              <p className="font-bold text-[#F2F0EA] text-lg">Streak saved!</p>
               <p className="text-[#F2F0EA]/90 text-sm mt-0.5">
                 {streakFreezeToast.daysFrozen === 1
                   ? `You missed a day, but a streak freeze kicked in. Your ${streakFreezeToast.streak}-day streak is safe.`
@@ -30369,7 +30475,7 @@ RULES:
             </div>
             <button
               onClick={() => setStreakFreezeToast(null)}
-              className="text-[#F2F0EA]/70 hover:text-[#F2F0EA] text-xl leading-none"
+              className="text-[#F2F0EA]/70 hover:text-accent text-xl leading-none"
               aria-label="Dismiss"
             >×</button>
           </div>
@@ -30383,8 +30489,8 @@ RULES:
             {/* Header */}
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center text-2xl leading-none">
-                  ☀️
+                <div className="w-12 h-12 bg-yellow-500 rounded-xl flex items-center justify-center text-2xl leading-none">
+                  <Icon name="Sun" />
                 </div>
                 <div>
                   <h2 className="text-2xl font-bold text-yellow-400">{i18n_t('daily', 'title')}</h2>
@@ -30412,37 +30518,37 @@ RULES:
               </div>
               <div className="flex items-center gap-3">
                 {dailyStreak > 0 && (
-                  <div className="flex items-center gap-2 px-3 py-1 bg-orange-500/20 rounded-full">
-                    <span className="text-base leading-none">🔥</span>
-                    <span className="text-orange-400 font-bold">{i18n_t('daily', 'streakLabel', { n: dailyStreak })}</span>
+                  <div className="flex items-center gap-2 px-3 py-1 bg-yellow-500/20 rounded-full">
+                    <span className="text-base leading-none"><Icon name="Flame" /></span>
+                    <span className="text-yellow-400 font-bold">{i18n_t('daily', 'streakLabel', { n: dailyStreak })}</span>
                     {maxDailyStreak > dailyStreak && (
-                      <span className="text-orange-400/60 text-xs font-medium">· best {maxDailyStreak}</span>
+                      <span className="text-yellow-400/60 text-xs font-medium">· best {maxDailyStreak}</span>
                     )}
                   </div>
                 )}
                 {streakFreezes > 0 && (
                   <div
-                    className="flex items-center gap-1.5 px-2.5 py-1 bg-blue-500/20 rounded-full"
+                    className="flex items-center gap-1.5 px-2.5 py-1 bg-purple-500/20 rounded-full"
                     title={`${streakFreezes} streak freeze${streakFreezes > 1 ? 's' : ''} available this month. Miss a day and your streak is automatically protected.`}
                   >
-                    <span className="text-sm leading-none">🛡️</span>
-                    <span className="text-blue-400 font-bold text-sm">{streakFreezes}</span>
+                    <span className="text-sm leading-none"><Icon name="Shield" /></span>
+                    <span className="text-purple-400 font-bold text-sm">{streakFreezes}</span>
                   </div>
                 )}
                 <button
                   onClick={() => setShowReminderSetup(!showReminderSetup)}
-                  className={`w-9 h-9 rounded-lg flex items-center justify-center text-lg leading-none transition-all ${showReminderSetup ? 'bg-yellow-500/30 text-yellow-400' : 'bg-gray-700/50 text-gray-400 hover:bg-gray-700 hover:text-[#F2F0EA]'}`}
+                  className={`w-9 h-9 rounded-lg flex items-center justify-center text-lg leading-none transition-all ${showReminderSetup ? 'bg-yellow-500/30 text-yellow-400' : 'bg-gray-700/50 text-gray-400 hover:bg-gray-700 hover:text-accent'}`}
                   title={i18n_t('daily', 'reminderSettings')}
                 >
-                  ⚙️
+                  <Icon name="Settings" />
                 </button>
-                <button onClick={() => setShowDailyChallenge(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl leading-none">×</button>
+                <button onClick={() => setShowDailyChallenge(false)} className="text-gray-400 hover:text-accent text-2xl leading-none">×</button>
               </div>
             </div>
             
             {/* Reminder Setup Panel */}
             {showReminderSetup && (
-              <div className="mb-4 p-4 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 rounded-xl border border-yellow-500/30">
+              <div className="mb-4 p-4 bg-yellow-500/10 rounded-xl border border-yellow-500/30">
                 <h3 className="font-bold text-yellow-400 mb-3 flex items-center gap-2">
                   <Bell size={18} /> {i18n_t('daily', 'reminderTitle')}
                 </h3>
@@ -30472,7 +30578,7 @@ RULES:
             
             {/* Difficulty Selector - Show before starting challenge */}
             {showDifficultySelector && dailyStep === 0 && !isDailyCompleted && (
-              <div className="mb-4 p-4 bg-gradient-to-r from-purple-500/10 to-blue-500/10 rounded-xl border border-purple-500/30">
+              <div className="mb-4 p-4 bg-purple-500/10 rounded-xl border border-purple-500/30">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-bold text-purple-400 flex items-center gap-2">
                     <Target size={18} /> {i18n_t('daily', 'recommendedDifficulty')}
@@ -30554,7 +30660,7 @@ RULES:
                             : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
                         }`}
                       >
-                        {isDiffLocked && '🔒 '}{diffLabel}
+                        <Glyph value={isDiffLocked && '🔒 '} />{diffLabel}
                         {isRecommended && (
                           <span className="absolute -top-1 -right-1 w-2 h-2 bg-yellow-400 rounded-full" title={i18n_t('daily', 'recommendedDifficulty')}></span>
                         )}
@@ -30579,11 +30685,11 @@ RULES:
             
             {/* Struggling Alert */}
             {showStrugglingAlert && dailyStep === 0 && !isDailyCompleted && (
-              <div className="mb-4 p-4 bg-gradient-to-r from-orange-500/10 to-red-500/10 rounded-xl border border-orange-500/30">
+              <div className="mb-4 p-4 bg-yellow-500/10 rounded-xl border border-yellow-500/30">
                 <div className="flex items-start gap-3">
-                  <div className="text-2xl">💪</div>
+                  <div className="text-2xl"><Icon name="Dumbbell" /></div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-orange-400 mb-1">{i18n_t('daily', 'strugglingTitle')}</h3>
+                    <h3 className="font-bold text-yellow-400 mb-1">{i18n_t('daily', 'strugglingTitle')}</h3>
                     <p className="text-sm text-gray-400 mb-3">
                       {i18n_t('daily', 'strugglingMsg')}
                     </p>
@@ -30720,13 +30826,13 @@ RULES:
                   <div className="py-4">
                     {/* Header with celebration */}
                     <div className="text-center mb-6">
-                      <div className="text-5xl mb-3">🎉</div>
+                      <div className="text-5xl mb-3"><Icon name="PartyPopper" /></div>
                       <h3 className="text-2xl font-bold text-green-400 mb-1">Challenge Completed!</h3>
                       <p className="text-gray-400">Here's your performance breakdown</p>
                     </div>
                     
                     {/* Score Overview */}
-                    <div className="bg-gradient-to-br from-green-500/10 to-emerald-500/10 border border-green-500/30 rounded-xl p-4 mb-4">
+                    <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4 mb-4">
                       <div className="flex items-center justify-between mb-3">
                         <div>
                           <p className="text-gray-400 text-sm">Total XP Earned</p>
@@ -30735,7 +30841,7 @@ RULES:
                         <div className="text-right">
                           <p className="text-gray-400 text-sm">Solve Time</p>
                           <p className="text-2xl font-mono text-yellow-400">{solveTimeFormatted}</p>
-                          {wasFast && <p className="text-xs text-green-400">⚡ Faster than average!</p>}
+                          {wasFast && <p className="text-xs text-green-400">Faster than average!</p>}
                         </div>
                       </div>
                       
@@ -30747,10 +30853,10 @@ RULES:
                             {warmupCorrect ? '✓' : '✗'}
                           </p>
                         </div>
-                        <div className={`p-2 rounded-lg text-center ${wasAnswerShown ? 'bg-yellow-500/20' : wasHintUsed ? 'bg-blue-500/20' : 'bg-green-500/20'}`}>
+                        <div className={`p-2 rounded-lg text-center ${wasAnswerShown ? 'bg-yellow-500/20' : wasHintUsed ? 'bg-purple-500/20' : 'bg-green-500/20'}`}>
                           <p className="text-xs text-gray-400">Challenge</p>
-                          <p className={`font-bold ${wasAnswerShown ? 'text-yellow-400' : wasHintUsed ? 'text-blue-400' : 'text-green-400'}`}>
-                            {wasAnswerShown ? '👁️' : wasHintUsed ? '💡' : '✓'}
+                          <p className={`font-bold ${wasAnswerShown ? 'text-yellow-400' : wasHintUsed ? 'text-purple-400' : 'text-green-400'}`}>
+                            <Glyph value={wasAnswerShown ? '👁️' : wasHintUsed ? '💡' : '✓'} />
                           </p>
                         </div>
                         <div className={`p-2 rounded-lg text-center ${insightCorrect === true ? 'bg-green-500/20' : insightCorrect === false ? 'bg-red-500/20' : 'bg-gray-700/50'}`}>
@@ -30782,13 +30888,13 @@ RULES:
                     
                     {/* Topics to Study */}
                     <div className="bg-gray-800/50 rounded-xl p-4 mb-4">
-                      <h4 className="font-bold text-blue-400 mb-2 flex items-center gap-2">
+                      <h4 className="font-bold text-purple-400 mb-2 flex items-center gap-2">
                         <BookOpen size={16} /> Related Topics to Explore
                       </h4>
                       <ul className="space-y-1">
                         {topicsToStudy.map((topic, i) => (
                           <li key={i} className="text-gray-300 text-sm flex items-center gap-2">
-                            <span className="text-blue-400">→</span> {topic}
+                            <span className="text-purple-400">→</span> {topic}
                           </li>
                         ))}
                       </ul>
@@ -30796,7 +30902,7 @@ RULES:
                     
                     {/* Challenge Summary */}
                     <div className="bg-gray-800/50 rounded-xl p-4 mb-4">
-                      <h4 className="font-bold text-gray-300 mb-2">📝 Challenge Summary</h4>
+                      <h4 className="font-bold text-gray-300 mb-2">Challenge Summary</h4>
                       <p className="text-sm text-gray-400 mb-2"><strong>Title:</strong> {todaysChallenge.core?.title}</p>
                       <p className="text-sm text-gray-400 mb-2" dangerouslySetInnerHTML={{
                         __html: `<strong>Task:</strong> ${(todaysChallenge.core?.description || '').replace(/\*\*(.*?)\*\*/g, '<span class="text-yellow-400">$1</span>')}`
@@ -30810,11 +30916,11 @@ RULES:
                     </div>
                     
                     {/* Streak & Next Challenge */}
-                    <div className="flex items-center justify-between p-4 bg-orange-500/10 border border-orange-500/30 rounded-xl mb-4">
+                    <div className="flex items-center justify-between p-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl mb-4">
                       <div className="flex items-center gap-3">
-                        <Flame size={24} className="text-orange-400" />
+                        <Flame size={24} className="text-yellow-400" />
                         <div>
-                          <p className="font-bold text-orange-400">{dailyStreak} day streak!</p>
+                          <p className="font-bold text-yellow-400">{dailyStreak} day streak!</p>
                           <p className="text-xs text-gray-400">Keep it going!</p>
                         </div>
                       </div>
@@ -30846,13 +30952,13 @@ RULES:
                         }}
                         className="flex-1 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold flex items-center justify-center gap-2"
                       >
-                        🔄 Practice Again
+                        Practice Again
                       </button>
                       <button
                         onClick={() => { setShareType('progress'); setShowShareModal(true); }}
-                        className="flex-1 py-3 bg-gradient-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 rounded-xl font-bold flex items-center justify-center gap-2"
+                        className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold flex items-center justify-center gap-2"
                       >
-                        📤 Share Progress
+                        Share Progress
                       </button>
                     </div>
                   </div>
@@ -30862,7 +30968,7 @@ RULES:
               /* Step 1: Warm-up MCQ */
               <div>
                 <div className="mb-4 flex items-center gap-2">
-                  <span className="px-3 py-1 bg-blue-500/30 rounded-full text-blue-300 text-sm font-medium">{i18n_t('daily', 'stepWarmupBadge')}</span>
+                  <span className="px-3 py-1 bg-purple-500/30 rounded-full text-purple-300 text-sm font-medium">{i18n_t('daily', 'stepWarmupBadge')}</span>
                   <span className="text-gray-500 text-sm">{i18n_t('daily', 'stepWarmupTime')}</span>
                 </div>
                 
@@ -30941,7 +31047,7 @@ RULES:
                     }
                   }}
                   disabled={warmupAnswer === null}
-                  className="w-full py-3 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 disabled:opacity-50 rounded-lg font-bold transition-all"
+                  className="w-full py-3 bg-yellow-500 hover:bg-yellow-600 disabled:opacity-50 rounded-lg font-bold transition-all"
                 >
                   {warmupResult ? i18n_t('daily', 'continueToChallenge') : i18n_t('daily', 'checkAnswer')}
                 </button>
@@ -30964,14 +31070,14 @@ RULES:
                   <h3 className="font-bold text-lg mb-2 text-yellow-400">{todaysChallenge.core.title}</h3>
                   <p className="text-gray-300 mb-3" dangerouslySetInnerHTML={{ __html: todaysChallenge.core.description.replace(/\*\*(.*?)\*\*/g, '<strong class="text-yellow-300">$1</strong>') }} />
                   <div className="flex items-center gap-3 text-sm">
-                    <span className="px-2 py-1 bg-purple-500/30 rounded text-purple-300">📊 {todaysChallenge.core.dataset}</span>
-                    <span className="px-2 py-1 bg-blue-500/30 rounded text-blue-300">💡 {todaysChallenge.core.concept}</span>
+                    <span className="px-2 py-1 bg-purple-500/30 rounded text-purple-300"><Icon name="ChartColumn" /> {todaysChallenge.core.dataset}</span>
+                    <span className="px-2 py-1 bg-purple-500/30 rounded text-purple-300"><Icon name="Lightbulb" /> {todaysChallenge.core.concept}</span>
                   </div>
                 </div>
                 
                 {/* Table Schema Info - Only relevant tables */}
                 <div className="bg-gray-800/30 rounded-xl p-4 mb-4 border border-gray-700">
-                  <h4 className="text-sm font-medium text-gray-400 mb-2">📋 Table & Columns</h4>
+                  <h4 className="text-sm font-medium text-gray-400 mb-2">Table & Columns</h4>
                   {(() => {
                     const datasetInfo = window.publicDatasetsData?.[todaysChallenge.core.dataset];
                     if (!datasetInfo) return <p className="text-gray-500 text-sm">Loading table info...</p>;
@@ -30997,7 +31103,7 @@ RULES:
                 
                 {/* Expected Output Preview */}
                 <div className="bg-green-500/10 rounded-xl p-4 mb-4 border border-green-500/30">
-                  <h4 className="text-sm font-medium text-green-400 mb-2">🎯 Expected Output (preview)</h4>
+                  <h4 className="text-sm font-medium text-green-400 mb-2">Expected Output (preview)</h4>
                   {(() => {
                     if (!db || !todaysChallenge.core.solution) return <p className="text-gray-500 text-sm">Loading...</p>;
                     try {
@@ -31047,10 +31153,10 @@ RULES:
                       ) : (
                         <button 
                           onClick={() => setDailyHintUsed(true)} 
-                          className="text-xs text-yellow-400 hover:text-yellow-300"
+                          className="text-xs text-yellow-400 hover:text-accent"
                           disabled={dailyAnswerShown}
                         >
-                          💡 Hint (-20%)
+                          <Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Hint (-20%)
                         </button>
                       )}
                       
@@ -31058,7 +31164,7 @@ RULES:
                       
                       {/* Show Answer button or status */}
                       {dailyAnswerShown ? (
-                        <span className="text-xs text-red-400">👁️ Answer shown (0 XP)</span>
+                        <span className="text-xs text-red-400">Answer shown (0 XP)</span>
                       ) : (
                         <button 
                           onClick={() => { 
@@ -31068,7 +31174,7 @@ RULES:
                           }} 
                           className="text-xs text-red-400 hover:text-red-300"
                         >
-                          👁️ Show Answer (0 XP)
+                          Show Answer (0 XP)
                         </button>
                       )}
                     </div>
@@ -31077,7 +31183,7 @@ RULES:
                   {/* Hint Box - shown permanently when hint used */}
                   {dailyHintUsed && !dailyAnswerShown && (
                     <div className="mb-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                      <p className="text-xs text-yellow-400 mb-1">💡 Hint:</p>
+                      <p className="text-xs text-yellow-400 mb-1"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Hint:</p>
                       <p className="text-sm text-yellow-200">{todaysChallenge.core.hint}</p>
                     </div>
                   )}
@@ -31085,7 +31191,7 @@ RULES:
                   {/* Show Answer Box */}
                   {dailyAnswerShown && (
                     <div className="mb-3 p-3 bg-red-500/10 border border-red-500/30 rounded-lg">
-                      <p className="text-xs text-red-400 mb-2">📖 Solution (0 XP for this challenge):</p>
+                      <p className="text-xs text-red-400 mb-2">Solution (0 XP for this challenge):</p>
                       <pre className="text-sm font-mono bg-gray-900 p-2 rounded overflow-x-auto"><code className="language-sql" dangerouslySetInnerHTML={{ __html: highlightSQL(todaysChallenge.core.solution) }} /></pre>
                     </div>
                   )}
@@ -31108,7 +31214,7 @@ RULES:
                       submitDailyChallenge();
                     }}
                     disabled={!dailyChallengeQuery.trim()}
-                    className="flex-1 py-2 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 disabled:opacity-50 rounded-lg font-bold transition-all"
+                    className="flex-1 py-2 bg-yellow-500 hover:bg-yellow-600 disabled:opacity-50 rounded-lg font-bold transition-all"
                   >
                     Submit
                   </button>
@@ -31117,7 +31223,7 @@ RULES:
                 {dailyChallengeStatus === 'success' && (
                   <div className="bg-green-500/20 border border-green-500/50 rounded-xl p-4 mb-4">
                     <p className="text-green-400 font-bold text-lg mb-2">✓ Correct!</p>
-                    <p className="text-blue-400 text-sm mb-2">⏱️ Solved in {formatTime(dailySolveTime || dailyTimer)}</p>
+                    <p className="text-purple-400 text-sm mb-2"><Icon name="Timer" className="inline-block mr-1 align-[-0.125em]" />Solved in {formatTime(dailySolveTime || dailyTimer)}</p>
                     <button onClick={() => {
                         // Always go directly to complete screen
                         setDailyStep(3);
@@ -31184,8 +31290,8 @@ RULES:
                         } else if (isDailyPracticeMode) {
                           setCompletedDailyChallenges(prev => ({ ...prev, [todayString]: true }));
                         }
-                    }} className="text-yellow-400 hover:text-yellow-300 font-medium">
-                      Complete Challenge! 🎉
+                    }} className="text-yellow-400 hover:text-accent font-medium">
+                      Complete Challenge!
                     </button>
                   </div>
                 )}
@@ -31199,13 +31305,13 @@ RULES:
                 {dailyChallengeResult.error && (
                   <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-4 mb-4">
                     <div className="flex items-start gap-2 mb-2">
-                      <span className="text-red-400">❌</span>
+                      <span className="text-red-400"><Icon name="CircleX" /></span>
                       <p className="text-red-400 font-mono text-sm">{dailyChallengeResult.error}</p>
                     </div>
                     
                     {dailyChallengeResult.smartError && dailyChallengeResult.smartError.suggestions && (
                       <div className="mt-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                        <p className="text-yellow-400 font-medium text-sm mb-2">💡 Suggestions:</p>
+                        <p className="text-yellow-400 font-medium text-sm mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Suggestions:</p>
                         <ul className="space-y-1">
                           {dailyChallengeResult.smartError.suggestions.map((suggestion, i) => (
                             <li key={i} className="text-yellow-300 text-sm flex items-start gap-2">
@@ -31220,7 +31326,7 @@ RULES:
                             onClick={() => setDailyChallengeQuery(dailyChallengeResult.smartError.fixedQuery)}
                             className="mt-3 px-4 py-2 bg-green-500/20 border border-green-500/50 rounded-lg text-green-400 text-sm hover:bg-green-500/30 transition-all flex items-center gap-2"
                           >
-                            <span>✨</span>
+                            <span><Icon name="Sparkles" /></span>
                             Try suggested fix
                           </button>
                         )}
@@ -31259,15 +31365,15 @@ RULES:
             ) : (
               /* Step 4: Completed */
               <div className="text-center py-8">
-                <div className="text-6xl mb-4">🎉</div>
+                <div className="text-6xl mb-4"><Icon name="PartyPopper" /></div>
                 <h3 className="text-2xl font-bold text-green-400 mb-2">Challenge Complete!</h3>
                 
                 {/* Time and XP Summary */}
                 <div className="flex items-center justify-center gap-6 mb-4">
                   {dailySolveTime !== null && (
-                    <div className="flex items-center gap-2 px-4 py-2 bg-blue-500/20 rounded-full">
-                      <Clock size={18} className="text-blue-400" />
-                      <span className="text-blue-400 font-bold">Solved in {formatTime(dailySolveTime)}</span>
+                    <div className="flex items-center gap-2 px-4 py-2 bg-purple-500/20 rounded-full">
+                      <Clock size={18} className="text-purple-400" />
+                      <span className="text-purple-400 font-bold">Solved in {formatTime(dailySolveTime)}</span>
                     </div>
                   )}
                   <div className={`flex items-center gap-2 px-4 py-2 rounded-full ${dailyAnswerShown ? 'bg-red-500/20' : 'bg-yellow-500/20'}`}>
@@ -31280,12 +31386,12 @@ RULES:
                 </div>
                 
                 <div className="bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
-                  <h4 className="font-bold text-yellow-400 mb-2">💡 Solution</h4>
+                  <h4 className="font-bold text-yellow-400 mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Solution</h4>
                   <pre className="bg-gray-900 p-3 rounded-lg text-sm text-green-300 font-mono overflow-x-auto">{todaysChallenge.core.solution}</pre>
                   {todaysChallenge.core.alternativeSolution && (
                     <>
-                      <h4 className="font-bold text-blue-400 mt-4 mb-2">🔄 Alternative</h4>
-                      <pre className="bg-gray-900 p-3 rounded-lg text-sm text-blue-300 font-mono overflow-x-auto">{todaysChallenge.core.alternativeSolution}</pre>
+                      <h4 className="font-bold text-purple-400 mt-4 mb-2">Alternative</h4>
+                      <pre className="bg-gray-900 p-3 rounded-lg text-sm text-purple-300 font-mono overflow-x-auto">{todaysChallenge.core.alternativeSolution}</pre>
                     </>
                   )}
                 </div>
@@ -31293,7 +31399,7 @@ RULES:
                 {/* Bonus Insight Question - embedded in completion screen */}
                 {todaysChallenge.insight && (
                   <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4 mb-4 text-left">
-                    <p className="text-purple-400 font-bold text-sm mb-3">💡 Bonus Insight</p>
+                    <p className="text-purple-400 font-bold text-sm mb-3"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Bonus Insight</p>
                     <p className="text-sm font-medium mb-3">{todaysChallenge.insight.question}</p>
                     <div className="space-y-1.5">
                       {(todaysChallenge.insight.type === 'truefalse' 
@@ -31343,9 +31449,9 @@ RULES:
                 )}
                 
                 {dailyStreak > 0 && (
-                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-orange-500/20 rounded-full mb-4">
-                    <Flame size={20} className="text-orange-400" />
-                    <span className="text-orange-400 font-bold">{dailyStreak} day streak! 🔥</span>
+                  <div className="inline-flex items-center gap-2 px-4 py-2 bg-yellow-500/20 rounded-full mb-4">
+                    <Flame size={20} className="text-yellow-400" />
+                    <span className="text-yellow-400 font-bold">{dailyStreak} day streak!</span>
                   </div>
                 )}
 
@@ -31354,10 +31460,10 @@ RULES:
                   const tomorrow = getTomorrowsChallenge(activeDailyDifficulty);
                   if (!tomorrow?.topic) return null;
                   return (
-                    <div className="bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/30 rounded-xl p-4 mb-4 text-left">
+                    <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4 mb-4 text-left">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex-1">
-                          <p className="text-xs text-purple-400 font-bold uppercase tracking-wide mb-1">🔮 Tomorrow's Challenge</p>
+                          <p className="text-xs text-purple-400 font-bold uppercase tracking-wide mb-1">Tomorrow's Challenge</p>
                           <p className="text-sm font-bold text-[#F2F0EA]">{tomorrow.topic}</p>
                           <p className="text-xs text-gray-400 mt-0.5">{tomorrow.difficulty}{tomorrow.core?.title ? ` • ${tomorrow.core.title}` : ''}</p>
                         </div>
@@ -31389,16 +31495,16 @@ RULES:
       {/* Weekly Report Modal */}
       {showWeeklyReport && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => { setShowWeeklyReport(false); setSelectedChallengeReview(null); }}>
-          <div className="bg-gray-900 rounded-2xl border border-blue-500/30 p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+          <div className="bg-gray-900 rounded-2xl border border-purple-500/30 p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             
             {/* Challenge Detail View */}
             {selectedChallengeReview ? (
               <div>
                 <div className="flex items-center justify-between mb-6">
-                  <button onClick={() => setSelectedChallengeReview(null)} className="flex items-center gap-2 text-blue-400 hover:text-blue-300">
+                  <button onClick={() => setSelectedChallengeReview(null)} className="flex items-center gap-2 text-purple-400 hover:text-accent">
                     <ChevronLeft size={20} /> Back to Report
                   </button>
-                  <button onClick={() => { setShowWeeklyReport(false); setSelectedChallengeReview(null); }} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">×</button>
+                  <button onClick={() => { setShowWeeklyReport(false); setSelectedChallengeReview(null); }} className="text-gray-400 hover:text-accent text-2xl">×</button>
                 </div>
                 
                 {/* Challenge Header */}
@@ -31417,16 +31523,16 @@ RULES:
                 
                 {/* Stats Row */}
                 <div className="grid grid-cols-4 gap-3 mb-4">
-                  <div className="bg-blue-500/20 rounded-lg p-3 text-center">
-                    <div className="text-lg font-bold text-blue-400 font-num tabular-nums">{formatTime(selectedChallengeReview.solveTime || 0)}</div>
+                  <div className="bg-purple-500/20 rounded-lg p-3 text-center">
+                    <div className="text-lg font-bold text-purple-400 font-num tabular-nums">{formatTime(selectedChallengeReview.solveTime || 0)}</div>
                     <div className="text-xs text-gray-400">Solve Time</div>
                   </div>
                   <div className={`rounded-lg p-3 text-center ${selectedChallengeReview.xpEarned > 0 ? 'bg-yellow-500/20' : 'bg-gray-700/50'}`}>
                     <div className={`text-lg font-bold ${selectedChallengeReview.xpEarned > 0 ? 'text-yellow-400' : 'text-gray-500'}`}>+{selectedChallengeReview.xpEarned || 0}</div>
                     <div className="text-xs text-gray-400">XP Earned</div>
                   </div>
-                  <div className={`rounded-lg p-3 text-center ${selectedChallengeReview.hintUsed ? 'bg-orange-500/20' : 'bg-green-500/20'}`}>
-                    <div className={`text-lg font-bold ${selectedChallengeReview.hintUsed ? 'text-orange-400' : 'text-green-400'}`}>{selectedChallengeReview.hintUsed ? 'Yes' : 'No'}</div>
+                  <div className={`rounded-lg p-3 text-center ${selectedChallengeReview.hintUsed ? 'bg-yellow-500/20' : 'bg-green-500/20'}`}>
+                    <div className={`text-lg font-bold ${selectedChallengeReview.hintUsed ? 'text-yellow-400' : 'text-green-400'}`}>{selectedChallengeReview.hintUsed ? 'Yes' : 'No'}</div>
                     <div className="text-xs text-gray-400">Hint Used</div>
                   </div>
                   <div className={`rounded-lg p-3 text-center ${selectedChallengeReview.answerShown ? 'bg-red-500/20' : 'bg-green-500/20'}`}>
@@ -31438,7 +31544,7 @@ RULES:
                 {/* SQL Concepts Used */}
                 {selectedChallengeReview.concepts && selectedChallengeReview.concepts.length > 0 && (
                   <div className="bg-purple-500/10 rounded-xl p-4 mb-4 border border-purple-500/30">
-                    <h3 className="font-bold text-purple-400 mb-2">🧠 SQL Concepts in this Challenge</h3>
+                    <h3 className="font-bold text-purple-400 mb-2">SQL Concepts in this Challenge</h3>
                     <div className="flex flex-wrap gap-2">
                       {selectedChallengeReview.concepts.map((concept, i) => (
                         <span key={i} className="px-2 py-1 bg-purple-500/30 rounded text-purple-300 text-sm">{concept}</span>
@@ -31450,8 +31556,8 @@ RULES:
                 {/* Your Query vs Solution */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div className="bg-gray-800/50 rounded-xl p-4">
-                    <h3 className="font-bold text-blue-400 mb-2">📝 Your Query</h3>
-                    <pre className="bg-gray-900 p-3 rounded-lg text-sm text-blue-300 font-mono overflow-x-auto whitespace-pre-wrap">{selectedChallengeReview.userQuery || 'Not saved'}</pre>
+                    <h3 className="font-bold text-purple-400 mb-2">Your Query</h3>
+                    <pre className="bg-gray-900 p-3 rounded-lg text-sm text-purple-300 font-mono overflow-x-auto whitespace-pre-wrap">{selectedChallengeReview.userQuery || 'Not saved'}</pre>
                   </div>
                   <div className="bg-gray-800/50 rounded-xl p-4">
                     <h3 className="font-bold text-green-400 mb-2">✓ Solution</h3>
@@ -31462,22 +31568,22 @@ RULES:
                 {/* Alternative Solution */}
                 {selectedChallengeReview.alternativeSolution && (
                   <div className="bg-gray-800/50 rounded-xl p-4 mb-4">
-                    <h3 className="font-bold text-cyan-400 mb-2">🔄 Alternative Solution</h3>
-                    <pre className="bg-gray-900 p-3 rounded-lg text-sm text-cyan-300 font-mono overflow-x-auto whitespace-pre-wrap">{selectedChallengeReview.alternativeSolution}</pre>
+                    <h3 className="font-bold text-purple-400 mb-2">Alternative Solution</h3>
+                    <pre className="bg-gray-900 p-3 rounded-lg text-sm text-purple-300 font-mono overflow-x-auto whitespace-pre-wrap">{selectedChallengeReview.alternativeSolution}</pre>
                   </div>
                 )}
                 
                 {/* Hint */}
                 {selectedChallengeReview.hint && (
                   <div className="bg-yellow-500/10 rounded-xl p-4 mb-4 border border-yellow-500/30">
-                    <h3 className="font-bold text-yellow-400 mb-2">💡 Hint</h3>
+                    <h3 className="font-bold text-yellow-400 mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Hint</h3>
                     <p className="text-yellow-200">{selectedChallengeReview.hint}</p>
                   </div>
                 )}
                 
                 {/* 3-Step Results */}
                 <div className="bg-gray-800/50 rounded-xl p-4">
-                  <h3 className="font-bold text-gray-300 mb-3">📊 Challenge Results</h3>
+                  <h3 className="font-bold text-gray-300 mb-3">Challenge Results</h3>
                   <div className="grid grid-cols-3 gap-3">
                     <div className={`rounded-lg p-3 text-center ${selectedChallengeReview.warmupCorrect ? 'bg-green-500/20' : 'bg-red-500/20'}`}>
                       <div className={`font-bold ${selectedChallengeReview.warmupCorrect ? 'text-green-400' : 'text-red-400'}`}>
@@ -31511,15 +31617,15 @@ RULES:
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl flex items-center justify-center">
+                    <div className="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center">
                       <BarChart3 size={24} />
                     </div>
                     <div>
-                      <h2 className="text-2xl font-bold text-blue-400">Weekly Progress Report</h2>
+                      <h2 className="text-2xl font-bold text-purple-400">Weekly Progress Report</h2>
                       <p className="text-sm text-gray-400">Your SQL learning journey</p>
                     </div>
                   </div>
-                  <button onClick={() => setShowWeeklyReport(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">×</button>
+                  <button onClick={() => setShowWeeklyReport(false)} className="text-gray-400 hover:text-accent text-2xl">×</button>
                 </div>
                 
                 {(() => {
@@ -31598,7 +31704,7 @@ RULES:
                             <select
                               value={selectedReportWeekStart || ''}
                               onChange={(e) => setSelectedReportWeekStart(e.target.value || null)}
-                              className="bg-gray-800 border border-gray-700 text-gray-300 text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-blue-500"
+                              className="bg-gray-800 border border-gray-700 text-gray-300 text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-purple-500"
                             >
                               <option value="">Current week (in progress)</option>
                               {sortedStored.slice().reverse().map(r => (
@@ -31614,7 +31720,7 @@ RULES:
                               className="flex items-center gap-1 px-3 py-1 rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-300 text-xs font-medium hover:bg-purple-500/20 transition-all"
                               title="Download a shareable summary image"
                             >
-                              📸 Share
+                              Share
                             </button>
                           )}
                         </div>
@@ -31622,14 +31728,14 @@ RULES:
 
                       {/* Milestones — identity-forming moments for this week */}
                       {milestones.length > 0 && (
-                        <div className="bg-gradient-to-r from-yellow-500/10 via-orange-500/10 to-pink-500/10 rounded-xl p-4 border border-yellow-500/30">
+                        <div className="bg-yellow-500/10 rounded-xl p-4 border border-yellow-500/30">
                           <h3 className="font-bold text-yellow-400 mb-3 flex items-center gap-2">
                             <Award size={18} /> Milestones
                           </h3>
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                             {milestones.map((m, i) => (
                               <div key={i} className="flex items-center gap-3 bg-gray-900/40 rounded-lg p-3">
-                                <span className="text-2xl flex-shrink-0">{m.emoji}</span>
+                                <span className="text-2xl flex-shrink-0"><Glyph value={m.emoji} /></span>
                                 <span className="text-sm text-gray-200">{m.description}</span>
                               </div>
                             ))}
@@ -31642,20 +31748,20 @@ RULES:
                         {(() => {
                           const d1 = fmtDelta(deltas?.dailyChallenges ?? 0);
                           return (
-                            <div className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-xl p-4 text-center">
+                            <div className="bg-yellow-500/20 rounded-xl p-4 text-center">
                               <div className="text-3xl font-bold text-yellow-400">{summary.dailyChallenges}</div>
                               <div className="text-xs text-gray-400">Daily Challenges</div>
-                              {d1 && <div className={`text-[11px] mt-1 ${d1.className}`}>{d1.text}</div>}
+                              {d1 && <div className={`text-xs mt-1 ${d1.className}`}>{d1.text}</div>}
                             </div>
                           );
                         })()}
                         {(() => {
                           const d2 = fmtDelta(deltas?.xpEarned ?? 0, ' XP');
                           return (
-                            <div className="bg-gradient-to-br from-green-500/20 to-emerald-500/20 rounded-xl p-4 text-center">
+                            <div className="bg-green-500/20 rounded-xl p-4 text-center">
                               <div className="text-3xl font-bold text-green-400">+{summary.xpEarned}</div>
                               <div className="text-xs text-gray-400">XP Earned</div>
-                              {d2 && <div className={`text-[11px] mt-1 ${d2.className}`}>{d2.text}</div>}
+                              {d2 && <div className={`text-xs mt-1 ${d2.className}`}>{d2.text}</div>}
                             </div>
                           );
                         })()}
@@ -31663,14 +31769,14 @@ RULES:
                           // Smaller is better for solve time — invert sign
                           const d3 = fmtDelta(deltas?.avgSolveTime ?? 0, 's', true);
                           return (
-                            <div className="bg-gradient-to-br from-blue-500/20 to-cyan-500/20 rounded-xl p-4 text-center">
-                              <div className="text-3xl font-bold text-blue-400 font-num tabular-nums">{formatTime(summary.avgSolveTime)}</div>
+                            <div className="bg-purple-500/20 rounded-xl p-4 text-center">
+                              <div className="text-3xl font-bold text-purple-400 font-num tabular-nums">{formatTime(summary.avgSolveTime)}</div>
                               <div className="text-xs text-gray-400">Avg Solve Time</div>
-                              {d3 && <div className={`text-[11px] mt-1 ${d3.className}`}>{d3.text}</div>}
+                              {d3 && <div className={`text-xs mt-1 ${d3.className}`}>{d3.text}</div>}
                             </div>
                           );
                         })()}
-                        <div className="bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-xl p-4 text-center">
+                        <div className="bg-purple-500/20 rounded-xl p-4 text-center">
                           <div className="text-3xl font-bold text-purple-400">{dailyStreak}</div>
                           <div className="text-xs text-gray-400">Day Streak</div>
                         </div>
@@ -31688,24 +31794,24 @@ RULES:
                         return (
                           <div className="bg-gray-800/40 rounded-xl p-4 border border-gray-700">
                             <h3 className="font-bold text-gray-300 mb-3 flex items-center gap-2 text-sm">
-                              📈 Trend (last {series.length} {series.length === 1 ? 'week' : 'weeks'})
+                              Trend (last {series.length} {series.length === 1 ? 'week' : 'weeks'})
                             </h3>
                             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                               <div>
                                 <Sparkline values={daily} ariaLabel="Daily challenges trend" />
-                                <p className="text-[11px] text-gray-500 mt-1">Daily challenges</p>
+                                <p className="text-xs text-gray-500 mt-1">Daily challenges</p>
                               </div>
                               <div>
                                 <Sparkline values={xp} ariaLabel="XP earned trend" />
-                                <p className="text-[11px] text-gray-500 mt-1">XP earned</p>
+                                <p className="text-xs text-gray-500 mt-1">XP earned</p>
                               </div>
                               <div>
                                 <Sparkline values={solveTime} invertTrend ariaLabel="Avg solve time trend" />
-                                <p className="text-[11px] text-gray-500 mt-1">Avg solve time (lower is better)</p>
+                                <p className="text-xs text-gray-500 mt-1">Avg solve time (lower is better)</p>
                               </div>
                               <div>
                                 <Sparkline values={solved} ariaLabel="Challenges solved trend" />
-                                <p className="text-[11px] text-gray-500 mt-1">Challenges solved</p>
+                                <p className="text-xs text-gray-500 mt-1">Challenges solved</p>
                               </div>
                             </div>
                           </div>
@@ -31714,7 +31820,7 @@ RULES:
 
                       {/* Personal Bests */}
                       {Object.keys(personalBests).length > 0 && (
-                        <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 rounded-xl p-4 border border-yellow-500/30">
+                        <div className="bg-yellow-500/10 rounded-xl p-4 border border-yellow-500/30">
                           <h3 className="font-bold text-yellow-400 mb-3 flex items-center gap-2">
                             <Trophy size={18} /> Personal Bests (This Week)
                           </h3>
@@ -31733,7 +31839,7 @@ RULES:
                       {conceptStats.length > 0 && (
                         <div className="bg-purple-500/10 rounded-xl p-4 border border-purple-500/30">
                           <h3 className="font-bold text-purple-400 mb-3 flex items-center gap-2">
-                            🧠 SQL Concepts Practiced
+                            SQL Concepts Practiced
                           </h3>
                           <div className="grid grid-cols-2 gap-2">
                             {conceptStats.map(c => (
@@ -31775,8 +31881,8 @@ RULES:
                       
                       {/* Weak Topics - with AI Tutor links */}
                       {weakTopics.length > 0 && (
-                        <div className="bg-orange-500/10 rounded-xl p-4 border border-orange-500/30">
-                          <h3 className="font-bold text-orange-400 mb-3 flex items-center gap-2">
+                        <div className="bg-yellow-500/10 rounded-xl p-4 border border-yellow-500/30">
+                          <h3 className="font-bold text-yellow-400 mb-3 flex items-center gap-2">
                             <Target size={18} /> Topics to Practice
                           </h3>
                           <div className="space-y-3">
@@ -31786,9 +31892,9 @@ RULES:
                                   <span className="text-gray-300">{t.topic}</span>
                                   <div className="flex items-center gap-2 mt-1">
                                     <div className="w-32 h-2 bg-gray-700 rounded-full overflow-hidden">
-                                      <div className="h-full bg-orange-500 rounded-full" style={{ width: `${t.rate}%` }} />
+                                      <div className="h-full bg-yellow-500 rounded-full" style={{ width: `${t.rate}%` }} />
                                     </div>
-                                    <span className="text-orange-400 text-sm w-12">{t.rate}%</span>
+                                    <span className="text-yellow-400 text-sm w-12">{t.rate}%</span>
                                   </div>
                                 </div>
                                 <button
@@ -31796,7 +31902,7 @@ RULES:
                                     studyTopicWithAI(t.topic);
                                     setShowWeeklyReport(false);
                                   }}
-                                  className="px-3 py-1.5 bg-orange-500 hover:bg-orange-600 rounded-lg text-sm font-medium flex items-center gap-1"
+                                  className="px-3 py-1.5 bg-purple-500 hover:bg-purple-600 rounded-lg text-sm font-medium flex items-center gap-1"
                                 >
                                   <BookOpen size={14} /> Practice
                                 </button>
@@ -31821,7 +31927,7 @@ RULES:
                         return (
                           <div className="bg-purple-500/10 rounded-xl p-4 border border-purple-500/30">
                             <h3 className="font-bold text-purple-400 mb-3 flex items-center gap-2">
-                              🎯 Your Next 3 Moves
+                              Your Next 3 Moves
                             </h3>
                             <p className="text-xs text-gray-400 mb-3">
                               Focused on your weakest skill this week: <span className="text-purple-300 font-medium">{target}</span>
@@ -31832,7 +31938,7 @@ RULES:
                                 className="w-full flex items-center justify-between gap-3 bg-gray-800/50 hover:bg-gray-700/50 rounded-lg p-3 transition-all text-left"
                               >
                                 <span className="flex items-center gap-2">
-                                  <span className="text-lg">🎯</span>
+                                  <span className="text-lg"><Icon name="Target" /></span>
                                   <span className="text-sm text-gray-200">Drill {target} (5 focused challenges)</span>
                                 </span>
                                 <ChevronRight size={16} className="text-gray-500" />
@@ -31842,7 +31948,7 @@ RULES:
                                 className="w-full flex items-center justify-between gap-3 bg-gray-800/50 hover:bg-gray-700/50 rounded-lg p-3 transition-all text-left"
                               >
                                 <span className="flex items-center gap-2">
-                                  <span className="text-lg">🤖</span>
+                                  <span className="text-lg"><Icon name="Bot" /></span>
                                   <span className="text-sm text-gray-200">Study {target} with AI Tutor</span>
                                 </span>
                                 <ChevronRight size={16} className="text-gray-500" />
@@ -31856,7 +31962,7 @@ RULES:
                                 className="w-full flex items-center justify-between gap-3 bg-gray-800/50 hover:bg-gray-700/50 rounded-lg p-3 transition-all text-left"
                               >
                                 <span className="flex items-center gap-2">
-                                  <span className="text-lg">⚔️</span>
+                                  <span className="text-lg"><Icon name="Swords" /></span>
                                   <span className="text-sm text-gray-200">Attempt a challenge tagged {target}</span>
                                 </span>
                                 <ChevronRight size={16} className="text-gray-500" />
@@ -31869,7 +31975,7 @@ RULES:
                       {/* No data message */}
                       {topicStats.length === 0 && (
                         <div className="text-center py-8">
-                          <div className="text-4xl mb-4">📊</div>
+                          <div className="text-4xl mb-4"><Icon name="ChartColumn" /></div>
                           <p className="text-gray-400">Complete some daily challenges to see your progress report!</p>
                         </div>
                       )}
@@ -31884,7 +31990,7 @@ RULES:
                               <div 
                                 key={i} 
                                 onClick={() => setSelectedChallengeReview(d)}
-                                className="flex items-center justify-between text-sm py-3 px-3 border border-gray-700 rounded-lg cursor-pointer hover:bg-gray-700/50 hover:border-blue-500/50 transition-all"
+                                className="flex items-center justify-between text-sm py-3 px-3 border border-gray-700 rounded-lg cursor-pointer hover:bg-gray-700/50 hover:border-purple-500/50 transition-all"
                               >
                                 <div className="flex items-center gap-3 flex-1">
                                   <span className="text-gray-500 w-24">{d.date}</span>
@@ -31913,7 +32019,7 @@ RULES:
                       {interviewHistory.length > 0 && interviewHistory.some(h => h.mistakes && h.mistakes.length > 0) && (
                         <div className="bg-red-500/10 rounded-xl p-4 border border-red-500/30">
                           <h3 className="font-bold text-red-400 mb-3 flex items-center gap-2">
-                            💼 Interview Questions to Review
+                            Interview Questions to Review
                           </h3>
                           <div className="space-y-2">
                             {interviewHistory.slice().reverse()
@@ -31933,10 +32039,10 @@ RULES:
                                           studyTopicWithAI(mistake.questionTitle);
                                           setShowWeeklyReport(false);
                                         }}
-                                        className="text-xs px-2 py-1 bg-red-500/20 text-red-300 rounded hover:bg-red-500/30 hover:scale-105 transition-all flex items-center gap-1"
+                                        className="text-xs px-2 py-1 bg-red-500/20 text-red-300 rounded hover:bg-red-500/30 transition-all flex items-center gap-1"
                                         title={`Click to learn about ${mistake.questionTitle}`}
                                       >
-                                        🤖 {mistake.questionTitle}
+                                        <Icon name="Bot" /> {mistake.questionTitle}
                                       </button>
                                     ))}
                                   </div>
@@ -31948,10 +32054,10 @@ RULES:
                       
                       {/* Recommendation */}
                       {weakTopics.length > 0 && (
-                        <div className="bg-gradient-to-r from-purple-500/10 to-blue-500/10 rounded-xl p-4 border border-purple-500/30">
-                          <h3 className="font-bold text-purple-400 mb-2">💡 Recommendation</h3>
+                        <div className="bg-purple-500/10 rounded-xl p-4 border border-purple-500/30">
+                          <h3 className="font-bold text-purple-400 mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Recommendation</h3>
                           <p className="text-gray-300 text-sm">
-                            Focus on <span className="text-orange-400 font-medium">{weakTopics[0]?.topic}</span> this week. 
+                            Focus on <span className="text-purple-400 font-medium">{weakTopics[0]?.topic}</span> this week. 
                             The AI Tutor has a personalized lesson ready for you!
                           </p>
                           <button
@@ -31975,27 +32081,27 @@ RULES:
                           <div className="flex flex-wrap gap-2">
                             {summary.noHelpChallenges > 0 && (
                               <span className="px-3 py-1.5 bg-green-500/20 text-green-400 rounded-full text-sm">
-                                🎯 {summary.noHelpChallenges} solved without help
+                                <Icon name="Target" /> {summary.noHelpChallenges} solved without help
                               </span>
                             )}
                             {recentDaily.some(d => d.difficulty?.includes('Hard')) && (
                               <span className="px-3 py-1.5 bg-red-500/20 text-red-400 rounded-full text-sm">
-                                🔥 Completed Hard challenge!
+                                <Icon name="Flame" className="inline-block mr-1 align-[-0.125em]" />Completed Hard challenge!
                               </span>
                             )}
                             {dailyStreak >= 3 && (
-                              <span className="px-3 py-1.5 bg-orange-500/20 text-orange-400 rounded-full text-sm">
-                                🔥 {dailyStreak} day streak!
+                              <span className="px-3 py-1.5 bg-yellow-500/20 text-yellow-400 rounded-full text-sm">
+                                <Icon name="Flame" /> {dailyStreak} day streak!
                               </span>
                             )}
                             {summary.avgSolveTime > 0 && summary.avgSolveTime < 120 && (
-                              <span className="px-3 py-1.5 bg-blue-500/20 text-blue-400 rounded-full text-sm">
-                                ⚡ Avg under 2 min!
+                              <span className="px-3 py-1.5 bg-purple-500/20 text-purple-400 rounded-full text-sm">
+                                Avg under 2 min!
                               </span>
                             )}
                             {conceptStats.length >= 5 && (
                               <span className="px-3 py-1.5 bg-purple-500/20 text-purple-400 rounded-full text-sm">
-                                🧠 {conceptStats.length} concepts practiced
+                                <Icon name="Brain" /> {conceptStats.length} concepts practiced
                               </span>
                             )}
                           </div>
@@ -32013,14 +32119,14 @@ RULES:
       {/* Unsubscribe confirmation toast — shown for 5s after ?unsubscribe=weekly URL fires */}
       {showUnsubscribeToast && (
         <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[60] bg-gray-900 border border-purple-500/40 rounded-xl px-4 py-3 shadow-xl flex items-center gap-3">
-          <span className="text-lg">✉️</span>
+          <span className="text-lg"><Icon name="Mail" /></span>
           <div>
             <p className="text-sm font-medium text-gray-200">You're unsubscribed from the weekly digest</p>
             <p className="text-xs text-gray-500">You can re-subscribe anytime from Profile → Reports.</p>
           </div>
           <button
             onClick={() => setShowUnsubscribeToast(false)}
-            className="text-gray-500 hover:text-gray-300 text-lg ml-2"
+            className="text-gray-500 hover:text-accent text-lg ml-2"
           >×</button>
         </div>
       )}
@@ -32044,7 +32150,7 @@ RULES:
               </div>
               <button
                 onClick={() => setShareCardModalReport(null)}
-                className="text-gray-400 hover:text-[#F2F0EA] text-2xl"
+                className="text-gray-400 hover:text-accent text-2xl"
               >×</button>
             </div>
             <canvas
@@ -32100,7 +32206,7 @@ RULES:
                 }}
                 className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm font-medium text-[#F2F0EA]"
               >
-                📋 Copy image
+                Copy image
               </button>
             </div>
           </div>
@@ -32116,7 +32222,7 @@ RULES:
               on Q5 — and the editor with it. The pane scrolls inside. */}
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-6xl h-[95vh] overflow-hidden flex flex-col" data-testid="interview-window">
             {/* Interview Header */}
-            <div className={`bg-gray-800/50 p-4 border-b border-gray-700 ${!practiceMode && timerWarning === 'red' ? 'animate-pulse bg-red-900/30' : ''} ${practiceMode ? 'bg-gradient-to-r from-cyan-900/30 to-blue-900/30' : ''}`}>
+            <div className={`bg-gray-800/50 p-4 border-b border-gray-700 ${!practiceMode && timerWarning === 'red' ? 'animate-pulse bg-red-900/30' : ''} ${practiceMode ?'bg-purple-900/30' : ''}`}>
               {/* Wraps on a phone (A4 UI/UX audit, 2026-11-22): one
                   unwrapped row put "Quit" 27 px past the window's clipped
                   edge at 375 px — the only way out of a timed mock. */}
@@ -32125,14 +32231,14 @@ RULES:
                   <h2 className="text-lg sm:text-xl font-bold">
                     {activeInterview.title} 
                     {retryMode && <span className="text-yellow-400 text-sm ml-2">{i18n_t('practice', 'retryMode')}</span>}
-                    {practiceMode && <span className="text-cyan-400 text-sm ml-2">{i18n_t('practice', 'practiceModeTag')}</span>}
+                    {practiceMode && <span className="text-purple-400 text-sm ml-2">{i18n_t('practice', 'practiceModeTag')}</span>}
                   </h2>
                   <span className="text-gray-400">Q{interviewQuestion + 1}/{activeInterview.questions.length}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 sm:gap-4 ml-auto">
                   {practiceMode ? (
                     /* Practice Mode - No timer pressure */
-                    <div className="px-3 py-1 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
+                    <div className="px-3 py-1 rounded-lg bg-purple-500/20 text-purple-400 border border-purple-500/30">
                       {i18n_t('practice', 'noTimeLimit')}
                     </div>
                   ) : (
@@ -32143,10 +32249,10 @@ RULES:
                           ? 'bg-red-500/30 text-red-400 border border-red-500 scale-110 animate-pulse' 
                           : timerWarning === 'yellow'
                             ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50'
-                            : 'bg-blue-500/20 text-blue-400'
+                            : 'bg-purple-500/20 text-purple-400'
                       }`}>
-                        ⏱️ {formatTime(Math.max(0, activeInterview.questions[interviewQuestion]?.timeLimit - interviewTimer))}
-                        {timerWarning === 'red' && <span className="ml-1">⚠️</span>}
+                        <Icon name="Timer" /> {formatTime(Math.max(0, activeInterview.questions[interviewQuestion]?.timeLimit - interviewTimer))}
+                        {timerWarning === 'red' && <span className="ml-1"><Icon name="TriangleAlert" /></span>}
                       </div>
                       {/* Total Timer */}
                       <div className="px-3 py-1 bg-gray-700 rounded-lg text-gray-300 font-num tabular-nums">
@@ -32175,9 +32281,9 @@ RULES:
                     key={i}
                     className={`h-2 flex-1 rounded ${
                       i < interviewQuestion 
-                        ? (interviewAnswers[i]?.correct ? 'bg-green-500' : (practiceMode ? 'bg-cyan-500' : 'bg-red-500'))
+                        ? (interviewAnswers[i]?.correct ? 'bg-green-500' : (practiceMode ? 'bg-purple-500' : 'bg-red-500'))
                         : i === interviewQuestion 
-                          ? (practiceMode ? 'bg-cyan-500' : 'bg-purple-500')
+                          ? (practiceMode ? 'bg-purple-500' : 'bg-purple-500')
                           : 'bg-gray-700'
                     }`}
                   />
@@ -32229,7 +32335,7 @@ RULES:
                         {/* Practice mode only: the warning or the method a real
                             screen would not give (founder QA 2026-09-19, items 8–9). */}
                         {practiceMode && currentQ.practiceNote && (
-                          <p className="mt-2 text-sm text-cyan-300" data-testid="interview-practice-note" dangerouslySetInnerHTML={{ __html: questionHtml(currentQ.practiceNote) }} />
+                          <p className="mt-2 text-sm text-purple-300" data-testid="interview-practice-note" dangerouslySetInnerHTML={{ __html: questionHtml(currentQ.practiceNote) }} />
                         )}
                         {/* Inline SQL the question is ABOUT (e.g. "which of
                             these two queries is right"), as opposed to the
@@ -32251,8 +32357,8 @@ RULES:
                       </div>
 
                       {/* Table Schema Reference */}
-                      <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-4">
-                        <h4 className="text-sm font-bold text-cyan-400 mb-3 flex items-center gap-2">
+                      <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
+                        <h4 className="text-sm font-bold text-purple-400 mb-3 flex items-center gap-2">
                           <Database size={16} /> {i18n_t('practice', 'availableTables')}
                         </h4>
                         {/* Column types and one real row per table (founder QA
@@ -32266,7 +32372,7 @@ RULES:
                               const sample = Array.isArray(tableInfo?.data) && tableInfo.data.length > 0 ? tableInfo.data[0] : null;
                               return (
                                 <div key={tableName} className="bg-gray-800/50 rounded-lg p-2">
-                                  <p className="text-xs text-cyan-300 font-mono font-bold mb-1">{tableName}</p>
+                                  <p className="text-xs text-purple-300 font-mono font-bold mb-1">{tableName}</p>
                                   <div className="flex flex-wrap gap-1">
                                     {tableInfo?.columns?.map((col, i) => (
                                       <span key={i} className="text-xs px-1.5 py-0.5 bg-gray-700 rounded text-gray-300 font-mono">
@@ -32276,7 +32382,7 @@ RULES:
                                   </div>
                                   {sample && (
                                     <div className="mt-2 overflow-x-auto">
-                                      <table className="text-[11px] font-mono" data-testid="interview-schema-sample">
+                                      <table className="text-xs font-mono" data-testid="interview-schema-sample">
                                         <tbody>
                                           <tr>
                                             <td className="pr-2 text-gray-500 whitespace-nowrap align-top">e.g.</td>
@@ -32303,7 +32409,7 @@ RULES:
                       {!isMcq && (
                       <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
                         <h4 className="text-sm font-bold text-green-400 mb-2 flex items-center gap-2">
-                          🎯 {i18n_t('practice', 'expectedOutputPreview')}
+                          <Icon name="Target" /> {i18n_t('practice', 'expectedOutputPreview')}
                         </h4>
                         {interviewExpectedOutput.rows.length > 0 ? (
                           <div className="overflow-x-auto max-h-32">
@@ -32354,7 +32460,7 @@ RULES:
                           data-testid="interview-hint"
                           className="px-3 py-1.5 bg-yellow-500/20 hover:bg-yellow-500/30 border border-yellow-500/30 rounded-lg text-yellow-400 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          💡 {i18n_t('practice', 'hintCounter', { used: hintsTakenHere, total: questionHints.length })}
+                          <Icon name="Lightbulb" /> {i18n_t('practice', 'hintCounter', { used: hintsTakenHere, total: questionHints.length })}
                           {!practiceMode && <span className="text-xs ml-1 text-yellow-500"> {i18n_t('practice', 'hintPenalty')}</span>}
                         </button>
                         )}
@@ -32365,11 +32471,11 @@ RULES:
                             onClick={() => setShowSolution(!showSolution)}
                             className={`px-3 py-1.5 rounded-lg text-sm flex items-center gap-1 ${
                               showSolution 
-                                ? 'bg-cyan-500/30 border border-cyan-500 text-cyan-300' 
-                                : 'bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/30 text-cyan-400'
+                                ? 'bg-purple-500/30 border border-purple-500 text-purple-300' 
+                                : 'bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/30 text-purple-400'
                             }`}
                           >
-                            {showSolution ? '🙈 Hide Solution' : '👀 Show Solution'}
+                            {showSolution ? 'Hide Solution' : 'Show Solution'}
                           </button>
                         )}
                         
@@ -32386,15 +32492,15 @@ RULES:
                             </p>
                           )}
                           <p className="text-yellow-300 text-sm">
-                            💡 {questionHints[Math.min(Math.max(0, hintsTakenHere - 1), questionHints.length - 1)]}
+                            <Icon name="Lightbulb" /> {questionHints[Math.min(Math.max(0, hintsTakenHere - 1), questionHints.length - 1)]}
                           </p>
                         </div>
                       )}
 
                       {/* Practice Mode: Solution Display */}
                       {practiceMode && showSolution && !isMcq && (
-                        <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-3">
-                          <p className="text-xs text-cyan-400 mb-2">✨ Solution:</p>
+                        <div className="bg-purple-500/10 border border-purple-500/30 rounded-lg p-3">
+                          <p className="text-xs text-purple-400 mb-2">Solution:</p>
                           <pre className="text-sm font-mono bg-black/30 p-2 rounded overflow-x-auto">
                             <code className="language-sql" dangerouslySetInnerHTML={{ __html: highlightSQL(formatSqlForDisplay(currentQ.solution)) }} />
                           </pre>
@@ -32478,7 +32584,7 @@ RULES:
                               disabled={!interviewSelectedOption}
                               data-testid="interview-mcq-submit"
                               className={`px-4 py-2 disabled:bg-gray-700 disabled:text-gray-500 rounded-lg font-medium flex items-center gap-2 ${
-                                practiceMode ? 'bg-cyan-600 hover:bg-cyan-700' : 'bg-green-600 hover:bg-green-700'
+                                practiceMode ? 'bg-purple-600 hover:bg-purple-700' : 'bg-green-600 hover:bg-green-700'
                               }`}
                             >
                               <CheckCircle size={16} /> {practiceMode ? 'Check Answer' : 'Submit Answer'}
@@ -32524,7 +32630,7 @@ RULES:
                               <button
                                 onClick={runInterviewQuery}
                                 data-testid="interview-run-query"
-                                className="mt-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium flex items-center gap-2"
+                                className="mt-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium flex items-center gap-2"
                               >
                                 <Play size={16} /> Run (Ctrl+Enter)
                               </button>
@@ -32545,7 +32651,7 @@ RULES:
                           <button
                             onClick={runInterviewQuery}
                             data-testid="interview-run-query"
-                            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium flex items-center gap-2"
+                            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium flex items-center gap-2"
                           >
                             <Play size={16} /> Run (Ctrl+Enter)
                           </button>
@@ -32555,7 +32661,7 @@ RULES:
                             data-testid="interview-submit-answer"
                             className={`px-4 py-2 disabled:bg-gray-700 disabled:text-gray-500 rounded-lg font-medium flex items-center gap-2 ${
                               practiceMode
-                                ? 'bg-cyan-600 hover:bg-cyan-700'
+                                ? 'bg-purple-600 hover:bg-purple-700'
                                 : 'bg-green-600 hover:bg-green-700'
                             }`}
                           >
@@ -32615,13 +32721,13 @@ RULES:
                       {interviewResult.error && (
                         <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4">
                           <div className="flex items-start gap-2 mb-2">
-                            <span className="text-red-400">❌</span>
+                            <span className="text-red-400"><Icon name="CircleX" /></span>
                             <p className="text-red-400 font-mono text-sm">{interviewResult.error}</p>
                           </div>
                           
                           {interviewResult.smartError && interviewResult.smartError.suggestions && (
                             <div className="mt-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
-                              <p className="text-yellow-400 font-medium text-sm mb-2">💡 Suggestions:</p>
+                              <p className="text-yellow-400 font-medium text-sm mb-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Suggestions:</p>
                               <ul className="space-y-1">
                                 {interviewResult.smartError.suggestions.map((suggestion, i) => (
                                   <li key={i} className="text-yellow-300 text-sm flex items-start gap-2">
@@ -32636,7 +32742,7 @@ RULES:
                                   onClick={() => setInterviewQuery(interviewResult.smartError.fixedQuery)}
                                   className="mt-3 px-4 py-2 bg-green-500/20 border border-green-500/50 rounded-lg text-green-400 text-sm hover:bg-green-500/30 transition-all flex items-center gap-2"
                                 >
-                                  <span>✨</span>
+                                  <span><Icon name="Sparkles" /></span>
                                   Try suggested fix
                                 </button>
                               )}
@@ -32700,7 +32806,7 @@ RULES:
         <div className="fixed inset-0 bg-black/85 flex items-center justify-center z-50 p-4" onClick={advanceInterviewQuestion}>
           <div className={`bg-gray-900 rounded-2xl border w-full ${interviewFeedback.explanation ? 'max-w-lg' : 'max-w-md'} max-h-[88vh] overflow-y-auto p-6 text-center`} style={{ borderColor: interviewFeedback.correct ? 'rgba(34,197,94,0.5)' : 'rgba(239,68,68,0.5)' }} onClick={(e) => e.stopPropagation()}>
             <div className="text-6xl mb-3">
-              {interviewFeedback.skipped ? '→' : interviewFeedback.timedOut ? '⏱️' : interviewFeedback.correct ? '✓' : '✗'}
+              <Glyph value={interviewFeedback.skipped ? '→' : interviewFeedback.timedOut ? '⏱️' : interviewFeedback.correct ? '✓' : '✗'} />
             </div>
             <h3 className={`text-2xl font-bold mb-2 ${interviewFeedback.correct ? 'text-green-400' : 'text-red-400'}`}>
               {interviewFeedback.skipped ? i18n_t('mockFeedback', 'skipped') : interviewFeedback.timedOut ? i18n_t('mockFeedback', 'timedOut') : interviewFeedback.correct ? i18n_t('mockFeedback', 'correct') : i18n_t('mockFeedback', 'wrong')}
@@ -32747,16 +32853,17 @@ RULES:
                 <a href={`/${interviewFeedback.patternSlug}/`} target="_blank" rel="noopener"
                   data-testid="interview-pattern-link"
                   onClick={() => trackActivationEvent('pattern_link_clicked', { surface: 'mock_feedback', slug: interviewFeedback.patternSlug, interviewId: activeInterview?.id || null })}
-                  className="text-purple-300 underline">{i18n_t('mockFeedback', 'readTrap')}</a>
+                  className="text-purple-300 underline hover:text-accent">{i18n_t('mockFeedback', 'readTrap')}</a>
               </p>
             )}
             <button
               onClick={advanceInterviewQuestion}
-              className="w-full px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-bold text-[#F2F0EA] transition-all"
+              className="w-full px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-lg font-bold text-[#F2F0EA] transition-all"
             >
               {interviewFeedback.isLast ? i18n_t('mockFeedback', 'seeResults') : i18n_t('mockFeedback', 'nextQuestion')}
             </button>
-            <p className="text-xs text-gray-500 mt-3">{i18n_t('mockFeedback', 'continueHint')}</p>
+            {/* The "click the button or anywhere outside to continue" line is
+                gone (design review B4): the button says it. */}
           </div>
         </div>
       )}
@@ -32767,7 +32874,7 @@ RULES:
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6">
             <div className="text-center mb-6">
               <div className="text-6xl mb-4">
-                {interviewResults.passed ? '🎉' : '💪'}
+                <Glyph value={interviewResults.passed ? '🎉' : '💪'} />
               </div>
               <h2 className={`text-3xl font-bold ${interviewResults.passed ? 'text-green-400' : 'text-yellow-400'}`}>
                 {interviewResults.preview
@@ -32787,7 +32894,7 @@ RULES:
                 <div className="text-xs text-gray-500">Pass: {interviewResults.passingScore}%</div>
               </div>
               <div className="bg-gray-800/50 rounded-xl p-4 text-center">
-                <div className="text-3xl font-bold text-blue-400 font-num tabular-nums">
+                <div className="text-3xl font-bold text-purple-400 font-num tabular-nums">
                   {formatTime(interviewResults.timeUsed)}
                 </div>
                 <div className="text-xs text-gray-400">Time Used</div>
@@ -32823,13 +32930,17 @@ RULES:
             
             {/* Practice Mode Notice */}
             {practiceMode && (
-              <div className="rounded-xl p-4 mb-6 text-center bg-cyan-500/20 border border-cyan-500/30">
-                <span className="text-lg text-cyan-400">
-                  🧘 Practice Mode - No XP awarded, but great learning!
+              <div className="rounded-xl p-4 mb-6 text-center bg-purple-500/20 border border-purple-500/30">
+                <span className="text-lg text-purple-400">
+                  Practice Mode - No XP awarded, but great learning!
                 </span>
               </div>
             )}
             
+            {/* The 1:1 session door, mock surface: a finished mock that was
+                not passed (never the free preview's cut-off screen). */}
+            {renderTutoringDoor('mock_result', { timedMockRunning: false, mockCompleted: true, mockPassed: !!interviewResults.passed, mockPreview: !!interviewResults.preview })}
+
             {/* The "How You Compare" block was removed on 2026-09-19 (founder
                 QA item 11). Its numbers were simulated — getPeerComparison
                 invents an average and an attempt count from the interview's
@@ -32840,7 +32951,7 @@ RULES:
             {interviewResults.mistakes && interviewResults.mistakes.length > 0 && (
               <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4 mb-6">
                 <h3 className="font-bold text-red-400 mb-3 flex items-center gap-2">
-                  ❌ Questions to Review ({interviewResults.mistakes.length})
+                  <Icon name="CircleX" className="inline-block mr-1 align-[-0.125em]" />Questions to Review ({interviewResults.mistakes.length})
                 </h3>
                 <div className="space-y-3">
                   {interviewResults.mistakes.map((mistake, i) => (
@@ -32848,11 +32959,11 @@ RULES:
                       <div className="flex items-start justify-between mb-2">
                         <div>
                           <h4 
-                            className="font-medium text-gray-200 hover:text-blue-400 cursor-pointer transition-colors"
+                            className="font-medium text-gray-200 hover:text-accent cursor-pointer transition-colors"
                             onClick={() => studyTopicWithAI(mistake.questionTitle, mistake)}
                             title={`Click to learn about ${mistake.questionTitle}`}
                           >
-                            📚 {mistake.questionTitle}
+                            <Icon name="BookOpen" /> {mistake.questionTitle}
                           </h4>
                           <div className="flex flex-wrap gap-1 mt-1">
                             {mistake.concepts?.map((c, j) => (
@@ -32871,15 +32982,15 @@ RULES:
                           <button
                             onClick={() => studyTopicWithAI(mistake.questionTitle, mistake)}
                             data-testid="interview-study-with-ai"
-                            className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm font-medium flex items-center gap-1"
+                            className="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 rounded-lg text-sm font-medium flex items-center gap-1"
                           >
-                            🤖 Study with AI
+                            Study with AI
                           </button>
                           {mistake.patternSlug && (
                             <a href={`/${mistake.patternSlug}/`} target="_blank" rel="noopener"
                               data-testid="interview-results-pattern-link"
                               onClick={() => trackActivationEvent('pattern_link_clicked', { surface: 'mock_results', slug: mistake.patternSlug })}
-                              className="text-xs text-purple-300 underline">{i18n_t('mockFeedback', 'readTrap')}</a>
+                              className="text-xs text-purple-300 underline hover:text-accent">{i18n_t('mockFeedback', 'readTrap')}</a>
                           )}
                         </div>
                       </div>
@@ -32911,8 +33022,8 @@ RULES:
                         if (!dx) return null;
                         return (
                           <div className="mt-2 text-xs leading-relaxed" data-testid="interview-mistake-diagnosis">
-                            <p className={mistake.questionType === 'mcq' ? 'text-gray-400' : 'text-orange-200'}>{dx.sentence}</p>
-                            {dx.hint && <p className="text-gray-400 mt-1">💡 {dx.hint}</p>}
+                            <p className={mistake.questionType === 'mcq' ? 'text-gray-400' : 'text-red-200'}>{dx.sentence}</p>
+                            {dx.hint && <p className="text-gray-400 mt-1"><Icon name="Lightbulb" /> {dx.hint}</p>}
                           </div>
                         );
                       })()}
@@ -32979,15 +33090,15 @@ RULES:
                 <>
                   <button
                     onClick={() => openShareModal(interviewResults)}
-                    className="flex-1 py-3 bg-blue-600 hover:bg-blue-700 rounded-xl font-bold flex items-center justify-center gap-2"
+                    className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold flex items-center justify-center gap-2"
                   >
-                    📤 Share Result
+                    Share Result
                   </button>
                   <button
                     onClick={() => openCertificateModal(interviewResults)}
-                    className="flex-1 py-3 bg-gradient-to-r from-yellow-600 to-amber-600 hover:from-yellow-700 hover:to-amber-700 rounded-xl font-bold flex items-center justify-center gap-2 text-black"
+                    className="flex-1 py-3 bg-yellow-600 hover:bg-yellow-700 rounded-xl font-bold flex items-center justify-center gap-2 text-black"
                   >
-                    🎓 Get Certificate
+                    Get Certificate
                   </button>
                 </>
               )}
@@ -32998,7 +33109,7 @@ RULES:
                   onClick={() => startRetryMode(interviewResults)}
                   className="flex-1 py-3 bg-yellow-600 hover:bg-yellow-700 rounded-xl font-bold flex items-center justify-center gap-2"
                 >
-                  🎯 Retry {interviewResults.mistakes.length} Failed Question{interviewResults.mistakes.length > 1 ? 's' : ''}
+                  Retry {interviewResults.mistakes.length} Failed Question{interviewResults.mistakes.length > 1 ? 's' : ''}
                 </button>
               )}
               <button
@@ -33009,7 +33120,7 @@ RULES:
                 }}
                 className="flex-1 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold flex items-center justify-center gap-2"
               >
-                🔄 {retryMode ? 'Full Interview' : 'Retry Interview'}
+                <Icon name="RefreshCw" /> {retryMode ? 'Full Interview' : 'Retry Interview'}
               </button>
               <button
                 onClick={leaveInterviewResults}
@@ -33034,14 +33145,14 @@ RULES:
                 <>
                   <div className="flex items-center justify-between mb-6">
                     <h2 className="text-2xl font-bold flex items-center gap-3">
-                      📊 {i18n_t('practice', 'analyticsTitle')}
+                      <Icon name="ChartColumn" /> {i18n_t('practice', 'analyticsTitle')}
                     </h2>
-                    <button onClick={() => setShowInterviewAnalytics(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
+                    <button onClick={() => setShowInterviewAnalytics(false)} className="text-gray-400 hover:text-accent text-2xl">✕</button>
                   </div>
                   
                   {analytics.totalAttempts === 0 ? (
                     <div className="text-center py-12">
-                      <div className="text-5xl mb-4">📝</div>
+                      <div className="text-5xl mb-4"><Icon name="FileText" /></div>
                       <h3 className="text-xl font-bold text-gray-400 mb-2">{i18n_t('practice', 'noAnalyticsTitle')}</h3>
                       <p className="text-gray-500">{i18n_t('practice', 'noAnalyticsSub')}</p>
                     </div>
@@ -33049,19 +33160,19 @@ RULES:
                     <>
                       {/* Overview Stats */}
                       <div className="grid grid-cols-4 gap-4 mb-6">
-                        <div className="bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-xl p-4 text-center border border-blue-500/30">
-                          <div className="text-3xl font-bold text-blue-400">{analytics.totalAttempts}</div>
+                        <div className="bg-purple-500/20 rounded-xl p-4 text-center border border-purple-500/30">
+                          <div className="text-3xl font-bold text-purple-400">{analytics.totalAttempts}</div>
                           <div className="text-sm text-gray-400">Total Attempts</div>
                         </div>
-                        <div className="bg-gradient-to-br from-green-500/20 to-cyan-500/20 rounded-xl p-4 text-center border border-green-500/30">
+                        <div className="bg-green-500/20 rounded-xl p-4 text-center border border-green-500/30">
                           <div className="text-3xl font-bold text-green-400">{analytics.passRate}%</div>
                           <div className="text-sm text-gray-400">Pass Rate</div>
                         </div>
-                        <div className="bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-xl p-4 text-center border border-yellow-500/30">
+                        <div className="bg-yellow-500/20 rounded-xl p-4 text-center border border-yellow-500/30">
                           <div className="text-3xl font-bold text-yellow-400">{analytics.avgScore}%</div>
                           <div className="text-sm text-gray-400">Avg Score</div>
                         </div>
-                        <div className="bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-xl p-4 text-center border border-purple-500/30">
+                        <div className="bg-purple-500/20 rounded-xl p-4 text-center border border-purple-500/30">
                           <div className="text-3xl font-bold text-purple-400">{formatTime(analytics.totalTime)}</div>
                           <div className="text-sm text-gray-400">Total Time</div>
                         </div>
@@ -33070,7 +33181,7 @@ RULES:
                       {/* SQL Concept Performance */}
                       <div className="mb-6">
                         <h3 className="font-bold mb-3 flex items-center gap-2">
-                          💡 SQL Concept Performance
+                          <Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />SQL Concept Performance
                         </h3>
                         <div className="bg-gray-800/50 rounded-xl p-4">
                           {Object.keys(analytics.conceptPerformance).length > 0 ? (
@@ -33114,7 +33225,7 @@ RULES:
                       {analytics.improvementTrend.length > 1 && (
                         <div className="mb-6">
                           <h3 className="font-bold mb-3 flex items-center gap-2">
-                            📈 Score Trend (Last {analytics.improvementTrend.length} Attempts)
+                            Score Trend (Last {analytics.improvementTrend.length} Attempts)
                           </h3>
                           <div className="bg-gray-800/50 rounded-xl p-4">
                             <div className="flex items-end gap-2 h-32">
@@ -33138,9 +33249,9 @@ RULES:
                                 {(() => {
                                   const recent = analytics.improvementTrend.slice(-3);
                                   const trend = recent[2].score - recent[0].score;
-                                  if (trend > 10) return <span className="text-green-400">📈 Great improvement! +{trend}% over last 3 attempts</span>;
+                                  if (trend > 10) return <span className="text-green-400">Great improvement! +{trend}% over last 3 attempts</span>;
                                   if (trend > 0) return <span className="text-green-400">↗️ Slight improvement +{trend}%</span>;
-                                  if (trend < -10) return <span className="text-red-400">📉 Scores dropping. Consider reviewing weak areas.</span>;
+                                  if (trend < -10) return <span className="text-red-400">Scores dropping. Consider reviewing weak areas.</span>;
                                   return <span className="text-gray-400">→ Scores are stable</span>;
                                 })()}
                               </div>
@@ -33152,13 +33263,13 @@ RULES:
                       {/* Recent Performance */}
                       <div>
                         <h3 className="font-bold mb-3 flex items-center gap-2">
-                          🕐 Recent Interviews
+                          Recent Interviews
                         </h3>
                         <div className="space-y-2">
                           {analytics.recentPerformance.map((result, i) => (
                             <div key={i} className="bg-gray-800/50 rounded-lg p-3 flex items-center justify-between">
                               <div className="flex items-center gap-3">
-                                <span className={`text-xl ${result.passed ? '✅' : '❌'}`}></span>
+                                <span className={stripEmoji(`text-xl ${result.passed ? '✅' : '❌'}`)}></span>
                                 <div>
                                   <div className="font-medium text-gray-200">{result.title}</div>
                                   <div className="text-xs text-gray-500">
@@ -33201,7 +33312,7 @@ RULES:
             {onboardingStep === 1 && (
               <>
                 <div className="text-center mb-6 sm:mb-8">
-                  <div className="text-5xl sm:text-6xl mb-3 sm:mb-4">🎯</div>
+                  <div className="text-5xl sm:text-6xl mb-3 sm:mb-4"><Icon name="Target" /></div>
                   <h2 className="text-2xl sm:text-3xl font-bold text-[#F2F0EA] mb-2">Welcome to SQL Quest!</h2>
                   <p className="text-sm sm:text-base text-gray-400">Let's personalize your experience in 30 seconds.</p>
                 </div>
@@ -33225,7 +33336,7 @@ RULES:
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="text-2xl">{opt.emoji}</span>
+                          <span className="text-2xl"><Glyph value={opt.emoji} /></span>
                           <div>
                             <div className="font-semibold text-[#F2F0EA]">{opt.label}</div>
                             <div className="text-sm text-gray-400">{opt.desc}</div>
@@ -33241,7 +33352,7 @@ RULES:
                     localStorage.setItem('sqlquest_onboarding_completed', 'true');
                     setShowOnboarding(false);
                   }}
-                  className="w-full text-center text-gray-500 hover:text-gray-300 text-sm"
+                  className="w-full text-center text-gray-500 hover:text-accent text-sm"
                 >
                   Skip for now
                 </button>
@@ -33251,7 +33362,7 @@ RULES:
             {onboardingStep === 2 && (
               <>
                 <div className="text-center mb-8">
-                  <div className="text-6xl mb-4">🎯</div>
+                  <div className="text-6xl mb-4"><Icon name="Target" /></div>
                   <h2 className="text-2xl font-bold text-[#F2F0EA] mb-2">What's your goal?</h2>
                   <p className="text-gray-400">We'll tailor your experience.</p>
                 </div>
@@ -33274,7 +33385,7 @@ RULES:
                         }`}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="text-2xl">{opt.emoji}</span>
+                          <span className="text-2xl"><Glyph value={opt.emoji} /></span>
                           <div>
                             <div className="font-semibold text-[#F2F0EA]">{opt.label}</div>
                             <div className="text-sm text-gray-400">{opt.desc}</div>
@@ -33287,7 +33398,7 @@ RULES:
                 
                 <button
                   onClick={() => setOnboardingStep(1)}
-                  className="w-full text-center text-gray-500 hover:text-gray-300 text-sm"
+                  className="w-full text-center text-gray-500 hover:text-accent text-sm"
                 >
                   ← Back
                 </button>
@@ -33297,7 +33408,7 @@ RULES:
             {onboardingStep === 3 && (
               <>
                 <div className="text-center mb-8">
-                  <div className="text-6xl mb-4">🚀</div>
+                  <div className="text-6xl mb-4"><Icon name="Rocket" /></div>
                   <h2 className="text-2xl font-bold text-[#F2F0EA] mb-2">You're all set!</h2>
                   <p className="text-gray-400">Here's your personalized starting point.</p>
                 </div>
@@ -33386,11 +33497,11 @@ RULES:
                     setShowOnboarding(false);
                     setTimeout(() => openGoalsMentor(), 350);
                   }}
-                  className="w-full py-2.5 bg-gray-800/80 hover:bg-gray-700 border border-purple-500/40 hover:border-purple-500/70 rounded-xl font-medium text-purple-200 hover:text-[#F2F0EA] text-sm transition-all mb-3"
+                  className="w-full py-2.5 bg-gray-800/80 hover:bg-gray-700 border border-purple-500/40 hover:border-purple-500/70 rounded-xl font-medium text-purple-200 hover:text-accent text-sm transition-all mb-3"
                 >
                   {resolveLang() === 'tr'
-                    ? '✨ Sektörüne göre kişiselleştir →'
-                    : '✨ Personalize for your career →'}
+                    ? 'Sektörüne göre kişiselleştir →'
+                    : 'Personalize for your career →'}
                 </button>
 
                 <button
@@ -33428,14 +33539,14 @@ RULES:
                     // We deliberately drop the legacy showTutorial + showUiTour
                     // popups here — they duplicated what the spotlight tour covers.
                   }}
-                  className="w-full py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 rounded-xl font-bold text-[#F2F0EA] transition-all"
+                  className="w-full py-3 bg-purple-600 hover:bg-purple-500 rounded-xl font-bold text-[#F2F0EA] transition-all"
                 >
-                  🚀 Start First Challenge
+                  Start First Challenge
                 </button>
                 
                 <button
                   onClick={() => setOnboardingStep(2)}
-                  className="w-full text-center text-gray-500 hover:text-gray-300 text-sm mt-3"
+                  className="w-full text-center text-gray-500 hover:text-accent text-sm mt-3"
                 >
                   ← Back
                 </button>
@@ -33480,7 +33591,7 @@ RULES:
               {/* Header */}
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <span className="text-2xl">🧠</span>
+                  <span className="text-2xl"><Icon name="Brain" /></span>
                   <div>
                     <div className="font-semibold text-[#F2F0EA] text-sm">SQL Quest Coach</div>
                     <div className="text-xs text-gray-500">
@@ -33490,7 +33601,7 @@ RULES:
                 </div>
                 <button
                   onClick={() => dismissGoalsMentor(true)}
-                  className="text-gray-500 hover:text-gray-300 text-xs"
+                  className="text-gray-500 hover:text-accent text-xs"
                   aria-label="Close"
                 >
                   ✕
@@ -33549,14 +33660,14 @@ RULES:
                     <button
                       onClick={submitMentorAnswer}
                       disabled={!mentorInput.trim() || mentorBusy}
-                      className="px-4 py-2 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl font-semibold text-[#F2F0EA] text-sm transition-all"
+                      className="px-4 py-2 bg-purple-600 hover:bg-purple-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl font-semibold text-[#F2F0EA] text-sm transition-all"
                     >
                       {t.submit}
                     </button>
                   </div>
                   <button
                     onClick={() => dismissGoalsMentor(true)}
-                    className="w-full text-center text-gray-500 hover:text-gray-300 text-xs py-1"
+                    className="w-full text-center text-gray-500 hover:text-accent text-xs py-1"
                   >
                     {t.skip}
                   </button>
@@ -33567,7 +33678,7 @@ RULES:
                 <div className="space-y-3">
                   {/* Extracted summary card */}
                   <div className="bg-gray-800/60 rounded-xl p-4 border border-gray-700">
-                    <div className="text-2xl mb-2">{sectorEmoji}</div>
+                    <div className="text-2xl mb-2"><Glyph value={sectorEmoji} /></div>
                     <div className="space-y-1.5 text-sm">
                       {mentorExtracted?.sector && (
                         <div className="flex justify-between">
@@ -33622,13 +33733,13 @@ RULES:
                   {/* Confirm / Edit / Skip */}
                   <button
                     onClick={confirmMentorGoals}
-                    className="w-full py-3 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-500 hover:to-blue-500 rounded-xl font-bold text-[#F2F0EA] transition-all"
+                    className="w-full py-3 bg-purple-600 hover:bg-purple-500 rounded-xl font-bold text-[#F2F0EA] transition-all"
                   >
                     ✓ {t.confirm}
                   </button>
                   <button
                     onClick={() => dismissGoalsMentor(false)}
-                    className="w-full text-center text-gray-500 hover:text-gray-300 text-xs"
+                    className="w-full text-center text-gray-500 hover:text-accent text-xs"
                   >
                     {t.skip}
                   </button>
@@ -33647,8 +33758,8 @@ RULES:
       {/* Milestone Popup */}
       {milestonePopup && pathLayerOk('milestone_toast') && (
         <div data-layer="milestone_toast" className={`fixed top-20 left-1/2 -translate-x-1/2 z-50 ${milestonePopup.action ? '' : 'animate-bounce'}`}>
-          <div className="bg-gradient-to-r from-yellow-900/90 to-orange-900/90 rounded-xl border-2 border-yellow-500/50 px-6 py-4 shadow-2xl flex items-center gap-4">
-            <span className="text-4xl">{milestonePopup.emoji}</span>
+          <div className="bg-yellow-900/90 rounded-xl border-2 border-yellow-500/50 px-6 py-4 shadow-2xl flex items-center gap-4">
+            <span className="text-4xl"><Glyph value={milestonePopup.emoji} /></span>
             <div>
               <p className="font-bold text-yellow-400">{milestonePopup.title}</p>
               <p className="text-sm text-gray-300">{milestonePopup.message}</p>
@@ -33668,7 +33779,7 @@ RULES:
                 </button>
               )}
             </div>
-            <button onClick={() => setMilestonePopup(null)} className="text-gray-500 hover:text-[#F2F0EA] ml-2">✕</button>
+            <button onClick={() => setMilestonePopup(null)} className="text-gray-500 hover:text-accent ml-2">✕</button>
           </div>
         </div>
       )}
@@ -33706,11 +33817,11 @@ RULES:
               className={`flex items-center gap-3 p-3 rounded-lg shadow-xl border ${
                 isLastDay
                   ? 'bg-red-500/15 border-red-500/40 text-red-100'
-                  : 'bg-orange-500/15 border-orange-500/40 text-orange-100'
+                  : 'bg-yellow-500/15 border-yellow-500/40 text-yellow-100'
               }`}
               style={{ backdropFilter: 'blur(8px)' }}
             >
-              <span className="text-xl flex-shrink-0">⏳</span>
+              <span className="text-xl flex-shrink-0"><Icon name="Hourglass" /></span>
               <div className="flex-1 min-w-0">
                 <p className="font-bold text-sm">
                   {isLastDay ? 'Pro trial ends today' : `${daysLeft} days left in your Pro trial`}
@@ -33726,7 +33837,7 @@ RULES:
                 className={`px-3 py-1.5 rounded text-xs font-bold whitespace-nowrap flex-shrink-0 ${
                   isLastDay
                     ? 'bg-red-500/30 hover:bg-red-500/50 text-[#F2F0EA]'
-                    : 'bg-orange-500/30 hover:bg-orange-500/50 text-[#F2F0EA]'
+                    : 'bg-yellow-500/30 hover:bg-yellow-500/50 text-[#F2F0EA]'
                 }`}
               >
                 Lock in Pro
@@ -33827,8 +33938,8 @@ RULES:
           ) : (
             <>
               <span>{i18n_t('practice', 'lazyDatasetFailed')}</span>
-              <button type="button" className="underline text-purple-300" onClick={retryLazyDatasets}>{i18n_t('practice', 'lazyDatasetRetry')}</button>
-              <button type="button" className="text-gray-400" aria-label={i18n_t('practice', 'lazyDatasetDismiss')} onClick={dismissLazyDatasets}>×</button>
+              <button type="button" className="underline text-purple-300 hover:text-accent" onClick={retryLazyDatasets}>{i18n_t('practice', 'lazyDatasetRetry')}</button>
+              <button type="button" className="text-gray-400 hover:text-accent" aria-label={i18n_t('practice', 'lazyDatasetDismiss')} onClick={dismissLazyDatasets}>×</button>
             </>
           )}
         </div>
@@ -33934,8 +34045,8 @@ RULES:
                       <p className="font-medium" style={{ color: '#F2F0EA' }} data-testid={proModalReason.companyCopy ? 'milestone-company-copy' : undefined}>{proModalReason.companyCopy ? proModalReason.companyCopy.line : `${proModalReason.solvedCount} challenges solved.`}</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {['learning', 'job_ready'].includes(getUserIntent())
-                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor without the free tier\'s daily cap the moment you\'re stuck, and the full 30-day path.'
-                          : 'You\'re past the curiosity phase — this is the spot where most people quit and the few who don\'t get hired. Pro unlocks Hard challenges, the full mock-interview bank, and the AI tutor without the free tier\'s daily cap so you can keep the momentum going.'}
+                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor with a higher daily limit the moment you\'re stuck, and the full 30-day path.'
+                          : 'You\'re past the curiosity phase — this is the spot where most people quit and the few who don\'t get hired. Pro unlocks Hard challenges, the full mock-interview bank, and the AI tutor beyond the free tier\'s daily limit so you can keep the momentum going.'}
                       </p>
                     </div>
                   ) : proModalReason.type === 'coach_path' ? (
@@ -33975,8 +34086,8 @@ RULES:
                       <p className="font-medium" style={{ color: '#F2F0EA' }}>Welcome back to Free.</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {freeQuotaOn()
-                          ? `The Coach, Skillmap, daily streak, lessons, warm-ups and every challenge you've solved stay yours. Past ${FREE_SOLVE_QUOTA} free challenge solves, the rest of the bank, the Hard set, mock interviews and the AI tutor without the free tier's daily cap are Pro. Pick up Pro to keep going where you left off.`
-                          : 'The Coach, Skillmap, daily streak, and your first ~75 challenges stay yours forever. But Hard challenges, sector tracks, mock interviews, and the AI tutor without the free tier\'s daily cap are now locked. Pick up Pro to keep going where you left off.'}
+                          ? `The Coach, Skillmap, daily streak, lessons, warm-ups and every challenge you've solved stay yours. Past ${FREE_SOLVE_QUOTA} free challenge solves, the rest of the bank, the Hard set, mock interviews and the AI tutor beyond the free tier's daily limit are Pro. Pick up Pro to keep going where you left off.`
+                          : 'The Coach, Skillmap, daily streak, and your first ~75 challenges stay yours forever. But Hard challenges, sector tracks, mock interviews, and the AI tutor beyond the free tier\'s daily limit are now locked. Pick up Pro to keep going where you left off.'}
                       </p>
                     </div>
                   ) : proModalReason.type === 'company_set' ? (
@@ -34090,7 +34201,7 @@ RULES:
                         {proModalReason.hardCount} of the {proModalReason.totalCount} {proModalReason.topic}-tagged questions are Hard.
                       </p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
-                        Hard is where {proModalReason.topic} interviews actually live — window functions, recursive CTEs, multi-step pipelines. Pro unlocks the whole set right now, plus mock interview pressure mode and the AI tutor without the free tier's daily cap for the prep sprint.
+                        Hard is where {proModalReason.topic} interviews actually live — window functions, recursive CTEs, multi-step pipelines. Pro unlocks the whole set right now, plus mock interview pressure mode and the AI tutor beyond the free tier's daily limit for the prep sprint.
                       </p>
                     </div>
                   ) : proModalReason.type === 'hard_challenge' ? (
@@ -34126,7 +34237,7 @@ RULES:
                     style={{ background: 'rgba(34, 197, 94, 0.08)', border: '1px solid rgba(34, 197, 94, 0.35)', borderRadius: '6px' }}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span aria-hidden="true">🎟️</span>
+                      <span aria-hidden="true"><Icon name="Ticket" /></span>
                       <p className="text-sm truncate" style={{ color: '#86EFAC' }}>
                         Promo code <span className="font-mono font-semibold">{activePromoCode}</span> will apply at checkout
                       </p>
@@ -34137,7 +34248,7 @@ RULES:
                         try { sessionStorage.removeItem('sqlquest_promo'); } catch (_) {}
                         setActivePromoCode('');
                       }}
-                      className="text-xs underline flex-shrink-0"
+                      className="text-xs underline flex-shrink-0 sq-hover-accent"
                       style={{ color: '#86EFAC', opacity: 0.7 }}
                     >
                       clear
@@ -34198,7 +34309,7 @@ RULES:
                         setCheckoutPendingPlan(null);
                         launchCheckout(plan, '');
                       }}
-                      className="text-xs mt-2 underline"
+                      className="text-xs mt-2 underline sq-hover-accent"
                       style={{ color: '#8A8E99' }}
                     >
                       Skip — continue without receipt email
@@ -34377,7 +34488,7 @@ RULES:
                   <div className="flex items-center justify-between mb-3">
                     <span style={{ color: '#8A8E99' }}>Plan</span>
                     <span style={{ color: '#FFE34D' }}>
-                      {proType === 'lifetime' ? 'Lifetime' : proType === 'annual' ? 'Annual' : proType === 'pilot' ? 'Pilot' : 'Monthly'}
+                      {proType === 'lifetime' ? 'Lifetime' : proType === 'annual' ? 'Annual' : proType === 'pilot' ? 'Pilot' : proType === 'educator' ? 'Educator' : 'Monthly'}
                     </span>
                   </div>
                   {proExpiry && (
@@ -34402,21 +34513,30 @@ RULES:
 
                 {/* Cancel / change — hands off to Stripe (Customer Portal, or the
                     support mailbox until that link is set). The app never flips
-                    renewal itself; see STRIPE_CUSTOMER_PORTAL_URL. */}
+                    renewal itself; see STRIPE_CUSTOMER_PORTAL_URL. Two doors
+                    (review of #665): 'cancel' opens Stripe's cancel flow, a
+                    deep link to that one task; 'manage' opens the portal home
+                    (card, invoices, plan). */}
                 {proType !== 'lifetime' && proAutoRenew && (
-                  <button
-                    onClick={() => openManageSubscription('cancel')}
-                    className="w-full py-2 mb-6 text-sm transition-colors"
-                    style={{ background: 'transparent', border: '1px solid #2A2E38', borderRadius: '6px', color: '#8A8E99' }}
-                    onMouseEnter={e => { e.currentTarget.style.color = '#F2F0EA'; }}
-                    onMouseLeave={e => { e.currentTarget.style.color = '#8A8E99'; }}
-                  >
-                    Cancel or change subscription
-                  </button>
+                  <div className="flex gap-2 mb-6">
+                    {[['cancel', 'Cancel subscription'], ['manage', 'Change plan or card']].map(([intent, label]) => (
+                      <button
+                        key={intent}
+                        data-testid={`pro-${intent}-subscription`}
+                        onClick={() => openManageSubscription(intent)}
+                        className="flex-1 py-2 text-sm transition-colors"
+                        style={{ background: 'transparent', border: '1px solid #2A2E38', borderRadius: '6px', color: '#8A8E99' }}
+                        onMouseEnter={e => { e.currentTarget.style.color = '#F2F0EA'; }}
+                        onMouseLeave={e => { e.currentTarget.style.color = '#8A8E99'; }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 )}
 
                 {/* Cancel/Downgrade Info */}
-                {proType !== 'lifetime' && proType !== 'pilot' && !proAutoRenew && (
+                {proType !== 'lifetime' && proType !== 'pilot' && proType !== 'educator' && !proAutoRenew && (
                   <div className="p-4 mb-6" style={{ background: 'rgba(255,176,32,0.08)', border: '1px solid rgba(255,176,32,0.3)', borderRadius: '6px' }}>
                     <p className="text-sm" style={{ color: '#FFB020' }}>
                       Your subscription will not renew. You'll have Pro access until {new Date(proExpiry).toLocaleDateString()}.
@@ -34541,7 +34661,7 @@ RULES:
                 type="button"
                 onClick={closePreviewCatcher}
                 aria-label={i18n_t('common', 'close')}
-                className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-md text-[#8A8E99] hover:text-[#F2F0EA] hover:bg-[#1F222B]"
+                className="absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-md text-[#8A8E99] hover:text-accent hover:bg-[#1F222B]"
               >
                 ✕
               </button>
@@ -34558,7 +34678,7 @@ RULES:
                     {i18n_t('paywall', 'coldStartLine')}
                   </p>
                   {starter && (
-                    <div className="mt-4 rounded-md border border-[#7CC4FF] p-3" data-starter-id={starter.id}>
+                    <div className="mt-4 rounded-md border border-[#C084FC] p-3" data-starter-id={starter.id}>
                       <span className="block text-[15px] font-medium leading-snug" style={{ color: '#F2F0EA' }}>
                         {localizeChallenge(starter, lang).title}
                       </span>
@@ -34615,7 +34735,7 @@ RULES:
                         unambiguous. The 1px --info border is the same mark
                         the Hard list puts on a preview row. */}
                     <div
-                      className="rounded-md border border-[#7CC4FF] p-3"
+                      className="rounded-md border border-[#C084FC] p-3"
                       data-preview-id={firstPreview.id}
                     >
                       <div className="flex items-start gap-3">
@@ -34662,7 +34782,7 @@ RULES:
                   <button
                     type="button"
                     onClick={openProFromPreviewCatcher}
-                    className="mt-2 flex w-full min-h-[44px] items-center justify-center rounded-md px-4 text-sm text-[#8A8E99] hover:text-[#F2F0EA]"
+                    className="mt-2 flex w-full min-h-[44px] items-center justify-center rounded-md px-4 text-sm text-[#8A8E99] hover:text-accent"
                   >
                     {i18n_t('paywall', 'unlockAllPro', { locked: counts.lockedHardCount })}
                   </button>
@@ -34678,13 +34798,13 @@ RULES:
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4" onClick={() => setShowInterviewReview(null)}>
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-4xl max-h-[90vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-2xl font-bold text-purple-400">📊 Interview History</h2>
-              <button onClick={() => setShowInterviewReview(null)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">×</button>
+              <h2 className="text-2xl font-bold text-purple-400">Interview History</h2>
+              <button onClick={() => setShowInterviewReview(null)} className="text-gray-400 hover:text-accent text-2xl">×</button>
             </div>
             
             {interviewHistory.length === 0 ? (
               <div className="text-center py-12">
-                <div className="text-5xl mb-4">📋</div>
+                <div className="text-5xl mb-4"><Icon name="ClipboardList" /></div>
                 <p className="text-gray-400">No completed interviews yet.</p>
                 <p className="text-gray-500 text-sm mt-2">Complete your first mock interview to see your history here!</p>
               </div>
@@ -34734,14 +34854,14 @@ RULES:
                               <button
                                 key={mi}
                                 onClick={() => studyTopicWithAI(mistake.questionTitle)}
-                                className={`text-sm px-3 py-1.5 rounded-lg flex items-center gap-2 transition-all cursor-pointer hover:scale-105 ${
+                                className={`text-sm px-3 py-1.5 rounded-lg flex items-center gap-2 transition-all cursor-pointer ${
                                   isStudied 
                                     ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30' 
                                     : 'bg-red-500/20 text-red-300 hover:bg-red-500/30'
                                 }`}
                                 title={`Click to learn about ${mistake.questionTitle}`}
                               >
-                                {isStudied ? '✓' : '🤖'} {mistake.questionTitle}
+                                <Glyph value={isStudied ? '✓' : '🤖'} /> {mistake.questionTitle}
                                 <span className="text-xs opacity-60">({mistake.concepts?.join(', ')})</span>
                               </button>
                             );
@@ -34772,7 +34892,7 @@ RULES:
             `}</style>
             <div className="flex items-center justify-between mb-6">
               <h2 className="text-2xl font-bold">{i18n_t('profile', 'modalTitle')}</h2>
-              <button onClick={() => setShowProfile(false)} className="text-gray-400 hover:text-[#F2F0EA] text-2xl">✕</button>
+              <button onClick={() => setShowProfile(false)} className="text-gray-400 hover:text-accent text-2xl">✕</button>
             </div>
 
             {/* User Info */}
@@ -34785,12 +34905,12 @@ RULES:
                 values") and it was purple. */}
             <div className="flex items-center gap-4 mb-6 p-4" style={{ background: '#16181F', border: '1px solid #2A2E38', borderRadius: '10px' }}>
               <div className="w-16 h-16 rounded-full flex items-center justify-center text-2xl font-bold" style={{ background: '#7c3aed', color: '#F2F0EA' }}>
-                {isGuest ? '👤' : currentUser?.charAt(0).toUpperCase()}
+                <Glyph value={isGuest ? '👤' : currentUser?.charAt(0).toUpperCase()} />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="text-xl font-bold truncate" style={{ color: '#F2F0EA' }}>{isGuest ? i18n_t('profile', 'guestUser') : currentUser}</h3>
                 <p className="flex items-center gap-1 text-sm" style={{ color: '#8A8E99' }}>
-                  {currentLevel.icon} {currentLevel.name} • <PixelCoin size={14} />
+                  <Glyph value={currentLevel.icon} /> {currentLevel.name} • <PixelCoin size={14} />
                   <span className="font-bold" style={{ color: '#FFE34D', fontFamily: 'Geist Mono, monospace', fontVariantNumeric: 'tabular-nums' }}>{xp.toLocaleString()}</span> XP
                 </p>
               </div>
@@ -34892,7 +35012,7 @@ RULES:
                       key={opt.code}
                       onClick={() => i18n_setLang(opt.code)}
                       title={opt.label}
-                      className="text-xs px-2 py-1 rounded-md transition-colors"
+                      className="text-xs px-2 py-1 rounded-md transition-colors sq-hover-accent"
                       style={lang === opt.code
                         ? { background: '#1F222B', border: '1px solid #7c3aed', color: '#F2F0EA' }
                         : { background: 'transparent', border: '1px solid #2A2E38', color: '#8A8E99' }}
@@ -34974,7 +35094,7 @@ RULES:
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-gray-500">{referralCount === 1 ? i18n_t('profile', 'friendJoined') : i18n_t('profile', 'friendsJoined', { n: referralCount })}</span>
-                  <button onClick={() => { setShowProfile(false); setShowReferralModal(true); }} className="text-xs font-medium" style={{ color: '#c084fc' }}>
+                  <button onClick={() => { setShowProfile(false); setShowReferralModal(true); }} className="text-xs font-medium sq-hover-accent" style={{ color: '#c084fc' }}>
                     {i18n_t('profile', 'viewReferralHub')}
                   </button>
                 </div>
@@ -34991,9 +35111,9 @@ RULES:
                       <div className="flex items-center gap-2 mb-1">
                         {userProStatus ? (
                           <>
-                            <span className="text-lg font-bold" style={{ color: '#FFE34D' }}>⭐ {i18n_t('common', 'pro')}</span>
+                            <span className="text-lg font-bold" style={{ color: '#FFE34D' }}><Icon name="Star" /> {i18n_t('common', 'pro')}</span>
                             <span className="px-2 py-0.5 rounded text-xs" style={{ background: 'rgba(255,227,77,0.15)', color: '#FFE34D' }}>
-                              {proType === 'lifetime' ? i18n_t('profile', 'planLifetime') : proType === 'annual' ? i18n_t('profile', 'planAnnual') : proType === 'pilot' ? i18n_t('profile', 'planPilot') : i18n_t('profile', 'planMonthly')}
+                              {proType === 'lifetime' ? i18n_t('profile', 'planLifetime') : proType === 'annual' ? i18n_t('profile', 'planAnnual') : proType === 'pilot' ? i18n_t('profile', 'planPilot') : proType === 'educator' ? i18n_t('profile', 'planEducator') : i18n_t('profile', 'planMonthly')}
                             </span>
                           </>
                         ) : (
@@ -35016,7 +35136,7 @@ RULES:
                           ) : ''}
                         </div>
                       )}
-                      {userProStatus && proType !== 'lifetime' && proType !== 'pilot' && (
+                      {userProStatus && proType !== 'lifetime' && proType !== 'pilot' && proType !== 'educator' && (
                         <div className="flex items-center gap-2 mt-2">
                           <span className="text-xs text-gray-500">{i18n_t('profile', 'autoRenewLabel')}</span>
                           <span className={`px-2 py-0.5 rounded text-xs ${proAutoRenew ? 'bg-green-500/20 text-green-400' : 'bg-gray-600 text-gray-400'}`}>
@@ -35025,9 +35145,9 @@ RULES:
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              openManageSubscription(proAutoRenew ? 'cancel' : 'reactivate');
+                              openManageSubscription(proAutoRenew ? 'manage' : 'reactivate');
                             }}
-                            className="text-xs underline text-gray-400 hover:text-gray-200 transition-colors"
+                            className="text-xs underline text-gray-400 hover:text-accent transition-colors"
                           >
                             {i18n_t('profile', 'manageSubscription')}
                           </button>
@@ -35046,7 +35166,7 @@ RULES:
                       className={`px-4 py-2 rounded-lg font-medium text-sm transition-all ${
                         userProStatus
                           ? 'bg-gray-700 hover:bg-gray-600 text-gray-300'
-                          : 'bg-gradient-to-r from-purple-600 to-yellow-600 hover:from-purple-700 hover:to-yellow-700 text-[#F2F0EA]'
+                          :'bg-purple-600 hover:bg-purple-700 text-[#F2F0EA]'
                       }`}
                     >
                       {userProStatus ? i18n_t('profile', 'planManage') : i18n_t('profile', 'planUpgrade')}
@@ -35073,7 +35193,7 @@ RULES:
                 }}
                 className="w-full py-2 bg-gray-700/50 hover:bg-gray-700 border border-gray-600 rounded-lg text-gray-300 font-medium flex items-center justify-center gap-2 text-sm"
               >
-                🔑 {showChangePassword ? 'Cancel' : 'Change Password'}
+                <Icon name="Key" /> {showChangePassword ? 'Cancel' : 'Change Password'}
               </button>
               
               {showChangePassword && (
@@ -35181,13 +35301,13 @@ RULES:
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4" onClick={() => setShowApiKeyModal(false)}>
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 p-6 w-full max-w-md" onClick={e => e.stopPropagation()}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold">🤖 AI Tutor Usage</h2>
-              <button onClick={() => setShowApiKeyModal(false)} className="text-gray-400 hover:text-[#F2F0EA]">✕</button>
+              <h2 className="text-xl font-bold">AI Tutor Usage</h2>
+              <button onClick={() => setShowApiKeyModal(false)} className="text-gray-400 hover:text-accent">✕</button>
             </div>
             
-            <div className="mb-4 p-4 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+            <div className="mb-4 p-4 bg-purple-500/10 border border-purple-500/30 rounded-lg">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-blue-300 font-medium">Today's Usage</span>
+                <span className="text-sm text-purple-300 font-medium">Today's Usage</span>
                 <span className="text-sm font-bold text-[#F2F0EA]">{aiDailyUsage.used} / {aiDailyUsage.limit}</span>
               </div>
               <div className="h-2 bg-gray-700 rounded-full overflow-hidden mb-2">
@@ -35222,9 +35342,9 @@ RULES:
                   if (ftbFlag('paywallMoments')) { setProModalReason({ type: 'rate_limit', topic: null, solvedCount: solvedChallenges.size }); setShowProModal(true); }
                   else setActiveTab('hero');
                 }}
-                className="w-full py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-medium"
+                className="w-full py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium"
               >
-                💎 Upgrade for More AI Calls
+                Upgrade for More AI Calls
               </button>
             )}
           </div>
@@ -35235,14 +35355,19 @@ RULES:
           rather than `userProStatus`, which is already resolved — feeding it
           back would flatten an expired plan to "Free" and lose the fact that
           this person HAD one. */}
-      <header className="bg-black/30 border-b border-purple-500/30">
+      {/* Sticky (design review B4, 2026-12-17: "a fixed top menu"). Opaque —
+          bg-black/30 over --bg, made solid so content does not show through. */}
+      <header ref={observeStickyNav} data-sticky-nav="header" className="sticky top-0 z-40 bg-[#0A0B0E] border-b border-purple-500/30">
         {/* Row 1: Identity + Stats + Profile */}
         <div data-testid="header-row" className="max-w-7xl mx-auto px-4 py-2 flex items-center gap-2 sm:gap-3">
           {/* Logo — the one brand mark (2026-09-14): solid #7c3aed square with
               the line lightning bolt, the same on the homepage, every static
               page, the sign-in card and favicon.svg. Inline SVG because the
               lucide shim didn't render reliably in the UMD build. */}
-          <div className="flex items-center gap-2 flex-shrink-0">
+          {/* Under 375 px inside a challenge the back button takes the logo's
+              slot: logo + back made the row 24 px wider than a 320 phone
+              (#461, 12-17 audit, after #755). From 375 up both show. */}
+          <div className={`${currentChallenge && activeTab === 'quests' && !showFirstRunSimpleShell ? 'hidden min-[375px]:flex' : 'flex'} items-center gap-2 flex-shrink-0`}>
             <div className="w-8 h-8 rounded-lg flex items-center justify-center text-white" style={{ background: '#7c3aed' }}>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
@@ -35250,11 +35375,27 @@ RULES:
             </div>
             <span className="font-bold text-sm text-[#F2F0EA] hidden sm:block">SQL Quest</span>
           </div>
+          {/* A way back from inside a challenge on a phone (B4: "a back path on
+              every screen"). From sm up the sticky tab row is the way back; on a
+              phone only the header sticks, so it carries the back button. */}
+          {currentChallenge && activeTab === 'quests' && !showFirstRunSimpleShell && (
+            <button
+              type="button"
+              data-testid="header-back"
+              onClick={() => { trackActivationEvent('header_back_clicked', { challengeId: currentChallenge?.id ?? null, drill: !!drillSkill }); if (drillSkill) exitDrill(); setCurrentChallenge(null); }}
+              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-purple-500/40 bg-purple-500/10 text-purple-200 transition-all hover:text-accent sm:hidden"
+              aria-label={drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
+              title={drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
+            >
+              {/* Icon only: the label made the header 16 px wider than a 375 phone. */}
+              <ChevronLeft size={18} />
+            </button>
+          )}
           {showSimpleLearningShell && (
             <div className="ml-auto flex items-center gap-2">
               {/* Tournament arm B: no step label; the ladder line says where you are. */}
               {!pathUi.active && (
-              <span className="rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-bold text-cyan-200">
+              <span className="rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-200">
                 {showFoundationsFocusShell
                   ? activeFoundationsLessonForShell.eyebrow.replace(/^Foundations\s+/i, '').replace(/^lesson/i, 'Lesson')
                   : activeTab === 'quests' ? 'Challenges'
@@ -35276,10 +35417,10 @@ RULES:
             title={`${xp.toLocaleString()} / ${nextLevel.minXP.toLocaleString()} XP to ${nextLevel.name}`}
           >
             <div className="flex items-center justify-between mb-0.5">
-              <span className="text-xs font-bold text-purple-400 truncate">{currentLevel.icon} {currentLevel.name}</span>
+              <span className="text-xs font-bold text-purple-400 truncate"><Glyph value={currentLevel.icon} /> {currentLevel.name}</span>
             </div>
             <div className="h-1.5 bg-gray-800 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full transition-all" style={{ width: `${Math.min(100, ((xp - currentLevel.minXP) / (nextLevel.minXP - currentLevel.minXP)) * 100)}%` }} />
+              <div className="h-full bg-purple-500 rounded-full transition-all" style={{ width: `${Math.min(100, ((xp - currentLevel.minXP) / (nextLevel.minXP - currentLevel.minXP)) * 100)}%` }} />
             </div>
           </div>
           
@@ -35312,7 +35453,7 @@ RULES:
               )}
               {dailyStreak > 0 && lastStreakDay !== todayString ? (
                 <span title={`${dailyStreak}-day streak at risk — solve one question today to keep it${streakFreezes > 0 ? ` · ${streakFreezes} freeze${streakFreezes > 1 ? 's' : ''} left` : ''}`} className="flex items-center gap-0.5">
-                  <span className="text-sm leading-none">⏳</span><span className="font-bold text-orange-400">{dailyStreak}</span>
+                  <span className="text-sm leading-none"><Icon name="Hourglass" /></span><span className="font-bold text-yellow-400">{dailyStreak}</span>
                 </span>
               ) : (
                 <span title={`Daily streak${streakFreezes > 0 ? ` · ${streakFreezes} freeze${streakFreezes > 1 ? 's' : ''} left this month` : ''}`} className="flex items-center gap-0.5">
@@ -35327,13 +35468,14 @@ RULES:
                 </span>
               )}
             </button>
-            {/* Interview-first (2026-09-17): the lives and the coin are game
-                surfaces; an interview person does not see them. The streak
-                stays — it is the one game element that is also a plan. */}
+            {/* Interview-first (2026-09-17): the coin is a game surface; an
+                interview person does not see it. The streak stays — it is the
+                one game element that is also a plan. The three hearts (lives)
+                were removed for everyone on 2026-12-21 (design review: "can
+                sistemi — ölüyor muyum?"): nothing ever took a life, so they
+                were always three, a game leftover that only raised a question. */}
             {!interviewFirstOn('header_game_cluster') && (
               <>
-                <span className="text-gray-700 hidden sm:inline">|</span>
-                <span title="Lives" className="flex gap-0.5">{[1,2,3].map(i => <PixelHeart key={i} filled={i <= lives} size={12} />)}</span>
                 <span className="text-gray-700 hidden sm:inline">|</span>
                 <span title="XP" className="hidden sm:flex items-center gap-0.5 text-yellow-400"><PixelCoin size={12} /><span className="font-bold">{xp.toLocaleString()}</span></span>
               </>
@@ -35364,12 +35506,12 @@ RULES:
             <div className="relative">
               <button
                 onClick={() => setShowNotifCenter(prev => !prev)}
-                className="relative p-1.5 rounded-lg text-gray-400 hover:text-[#F2F0EA] hover:bg-gray-800/50 transition-all"
+                className="relative p-1.5 rounded-lg text-gray-400 hover:text-accent hover:bg-gray-800/50 transition-all"
                 title={i18n_t('notifications', 'title')}
               >
-                🔔
+                
                 {smartNotifications.length > 0 && (
-                  <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-red-500 rounded-full text-[8px] font-bold flex items-center justify-center text-[#F2F0EA] animate-pulse">{smartNotifications.length}</span>
+                  <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 bg-red-500 rounded-full text-xs font-bold flex items-center justify-center text-[#F2F0EA] animate-pulse">{smartNotifications.length}</span>
                 )}
               </button>
               
@@ -35377,18 +35519,18 @@ RULES:
                 <div className="absolute right-0 top-full mt-2 w-80 bg-gray-900 border border-gray-700 rounded-xl shadow-2xl z-50 overflow-hidden">
                   <div className="flex items-center justify-between px-4 py-3 border-b border-gray-700 bg-gray-800">
                     <h3 className="font-bold text-sm">{i18n_t('notifications', 'title')}</h3>
-                    <button onClick={() => setShowNotifCenter(false)} className="text-gray-400 hover:text-[#F2F0EA] text-xs">✕</button>
+                    <button onClick={() => setShowNotifCenter(false)} className="text-gray-400 hover:text-accent text-xs">✕</button>
                   </div>
                   <div className="max-h-80 overflow-y-auto">
                     {smartNotifications.length === 0 ? (
                       <div className="px-4 py-8 text-center text-gray-500 text-sm">
-                        <div className="text-3xl mb-2">✨</div>{i18n_t('notifications', 'allCaughtUp')}
+                        <div className="text-3xl mb-2"><Icon name="Sparkles" /></div>{i18n_t('notifications', 'allCaughtUp')}
                       </div>
                     ) : (
                       smartNotifications.map(n => (
                         <div key={n.id} className="px-4 py-3 border-b border-gray-800 hover:bg-gray-800/50 transition-all">
                           <div className="flex items-start gap-3">
-                            <span className="text-xl flex-shrink-0">{n.icon}</span>
+                            <span className="text-xl flex-shrink-0"><Glyph value={n.icon} /></span>
                             <div className="flex-1 min-w-0">
                               <p className="font-medium text-sm text-[#F2F0EA]">{n.title}</p>
                               <p className="text-xs text-gray-400 mt-0.5">{n.message}</p>
@@ -35399,8 +35541,8 @@ RULES:
                                       n.color === 'red' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
                                       n.color === 'yellow' ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30' :
                                       n.color === 'green' ? 'bg-green-500/20 text-green-400 border border-green-500/30' :
-                                      n.color === 'cyan' ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30' :
-                                      n.color === 'blue' ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' :
+                                      n.color === 'cyan' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
+                                      n.color === 'blue' ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
                                       'bg-purple-500/20 text-purple-400 border border-purple-500/30'
                                     }`}>
                                     {n.actionLabel}
@@ -35408,12 +35550,12 @@ RULES:
                                 )}
                                 {n.freezeAvailable && n.onFreeze && (
                                   <button onClick={() => { n.onFreeze(); dismissNotification(n.id); setShowNotifCenter(false); }}
-                                    className="px-3 py-1 rounded-lg text-xs font-bold bg-blue-500/20 text-blue-400 border border-blue-500/30 flex items-center gap-1"
+                                    className="px-3 py-1 rounded-lg text-xs font-bold bg-purple-500/20 text-purple-400 border border-purple-500/30 flex items-center gap-1"
                                     title="Use your weekly streak freeze to protect your streak without completing today's challenge">
                                     {i18n_t('notifications', 'useFreeze')}
                                   </button>
                                 )}
-                                <button onClick={() => dismissNotification(n.id)} className="text-xs text-gray-500 hover:text-gray-300">{i18n_t('notifications', 'dismiss')}</button>
+                                <button onClick={() => dismissNotification(n.id)} className="text-xs text-gray-500 hover:text-accent">{i18n_t('notifications', 'dismiss')}</button>
                               </div>
                             </div>
                           </div>
@@ -35476,15 +35618,15 @@ RULES:
             className="flex items-center gap-1.5 px-2.5 py-1.5 bg-purple-500/20 hover:bg-purple-500/30 rounded-lg border border-purple-500/30 transition-all min-w-0"
           >
             <div className="relative flex-shrink-0">
-              <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${isGuest ? 'bg-yellow-500/50' : ''}`} style={isGuest ? undefined : { background: '#7c3aed', color: '#F2F0EA' }}>
-                {isGuest ? '👤' : currentUser?.charAt(0).toUpperCase()}
+              <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${isGuest ? 'bg-yellow-500/50' : ''}`} style={isGuest ? undefined : { background: '#7c3aed', color: '#F2F0EA' }}>
+                <Glyph value={isGuest ? '👤' : currentUser?.charAt(0).toUpperCase()} />
               </div>
               {headerPlan.tone === 'pro' && (
                 <span
                   aria-label={headerPlan.label}
-                  className="absolute -top-1 -right-1 text-[9px] leading-none"
+                  className="absolute -top-1 -right-1 text-xs leading-none"
                   style={{ filter: 'drop-shadow(0 0 2px #0E0F13)' }}
-                >👑</span>
+                ><Icon name="Crown" /></span>
               )}
             </div>
             <span className="text-xs font-medium truncate max-w-[10ch]">{isGuest ? 'Guest' : currentUser}</span>
@@ -35509,7 +35651,7 @@ RULES:
               rel="noopener noreferrer"
               data-testid="billing-issue-link"
               onClick={() => trackActivationEvent('billing_issue_clicked', { days: billingIssueDays({ billingIssue: billingIssueRecord }), isPro: !!userProStatus, plan: proType || null })}
-              className="font-medium underline underline-offset-2"
+              className="font-medium underline underline-offset-2 sq-hover-accent"
               style={{ color: '#F2F0EA' }}
             >
               {billingIssue.text}
@@ -35526,8 +35668,8 @@ RULES:
             <span>{pilotNotice.text}</span>
             {pilotNotice.reason === 'account_required' && isGuest && (
               <>
-                <button type="button" data-testid="pilot-create-account" onClick={() => { setSignupPromptReason('pilot'); setShowSignupPrompt(true); }} className="font-medium underline underline-offset-2" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'createAccount')}</button>
-                <button type="button" data-testid="pilot-sign-in" onClick={() => { setAuthMode('login'); setShowAuth(true); }} className="font-medium underline underline-offset-2" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'signIn')}</button>
+                <button type="button" data-testid="pilot-create-account" onClick={() => { setSignupPromptReason('pilot'); setShowSignupPrompt(true); }} className="font-medium underline underline-offset-2 sq-hover-accent" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'createAccount')}</button>
+                <button type="button" data-testid="pilot-sign-in" onClick={() => { setAuthMode('login'); setShowAuth(true); }} className="font-medium underline underline-offset-2 sq-hover-accent" style={{ color: '#F2F0EA' }}>{i18n_t('pilot', 'signIn')}</button>
               </>
             )}
             <button type="button" aria-label="Dismiss" onClick={() => setPilotNotice(null)} className="ml-auto" style={{ color: '#8A8E99' }}>×</button>
@@ -35573,7 +35715,7 @@ RULES:
                   data-testid="goal-note-date-save"
                   disabled={!dateOk}
                   onClick={saveGoalNoteDate}
-                  className="px-3 py-2 text-sm font-semibold"
+                  className="px-3 py-2 text-sm font-semibold sq-hover-accent"
                   style={{ background: '#1F222B', border: `1px solid ${dateOk ? '#8A8E99' : '#2A2E38'}`, color: dateOk ? '#F2F0EA' : '#8A8E99', borderRadius: '6px' }}
                 >
                   {i18n_t('intake', 'noteDateSave')}
@@ -35582,7 +35724,7 @@ RULES:
                   type="button"
                   data-testid="goal-note-date-skip"
                   onClick={skipGoalNoteDate}
-                  className="px-2 py-2 text-xs underline underline-offset-2"
+                  className="px-2 py-2 text-xs underline underline-offset-2 sq-hover-accent"
                   style={{ color: '#8A8E99' }}
                 >
                   {i18n_t('intake', 'noteDateSkip')}
@@ -35643,7 +35785,7 @@ RULES:
                   />
                   <span className="min-w-0">
                     <span className="block text-xs">{i18n_t('interviewDebrief', 'consent')}</span>
-                    <span className="block text-[11px] mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'consentHelp')}</span>
+                    <span className="block text-xs mt-0.5" style={{ color: '#8A8E99' }}>{i18n_t('interviewDebrief', 'consentHelp')}</span>
                   </span>
                 </label>
                 {debriefStatus === 'error' && <p className="text-xs mt-2" style={{ color: '#FF6B6B' }}>{i18n_t('interviewDebrief', 'error')}</p>}
@@ -35662,7 +35804,7 @@ RULES:
                     type="button"
                     data-testid="interview-debrief-skip"
                     onClick={() => skipInterviewDebrief('skip')}
-                    className="min-h-[44px] px-2 py-2 text-xs underline underline-offset-2"
+                    className="min-h-[44px] px-2 py-2 text-xs underline underline-offset-2 sq-hover-accent"
                     style={{ color: '#8A8E99' }}
                   >
                     {i18n_t('interviewDebrief', 'skip')}
@@ -35726,7 +35868,7 @@ RULES:
                   aria-label="Close"
                   data-testid="quota-wall-inline-close"
                   onClick={() => { trackActivationEvent('quota_wall_inline_dismissed', { used: quotaInline.used, quota: quotaInline.quota }); setQuotaInline(null); }}
-                  className="text-xs"
+                  className="text-xs sq-hover-accent"
                   style={{ color: '#8A8E99' }}
                 >
                   ✕
@@ -35744,6 +35886,10 @@ RULES:
         {/* The trial start card (`trialStartCard`, dark): public/trial-start.js. */}
         {trialStart && window.SQLQuestTrialStart.card(React.createElement, trialStart)}
 
+        {/* The phone practice loop (`phoneQuickLoop`, dark): public/phone-loop.js. */}
+        {phoneLoopApi && phoneLoopWhere && !phoneLoop && phoneLoopApi.card(React.createElement, { lang, surface: phoneLoopWhere, onOpen: () => openPhoneLoop('card') })}
+        {phoneLoopApi && phoneLoop && phoneLoopApi.view(React.createElement, { state: phoneLoop, lang, setState: setPhoneLoop, track: trackActivationEvent, onTryHere: phoneLoopTryHere, onAgain: () => openPhoneLoop('again'), onClose: () => setPhoneLoop(null) })}
+
         {trialEndingOnSurface && (
           <div data-testid="trial-ending-line" className="mb-3 rounded-lg px-4 py-3 text-sm flex flex-wrap items-center gap-x-3 gap-y-1" style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}>
             <span className="font-medium">{trialEnding.lead}</span>
@@ -35753,8 +35899,8 @@ RULES:
               target="_blank"
               rel="noopener noreferrer"
               data-testid="trial-ending-manage"
-              onClick={() => trackActivationEvent('trial_day5_manage_clicked', { plan: proType || null, hoursLeft: trialEnding.hoursLeft })}
-              className="ml-auto text-xs font-bold underline"
+              onClick={(e) => { trackActivationEvent('trial_day5_manage_clicked', { plan: proType || null, hoursLeft: trialEnding.hoursLeft }); e.preventDefault(); openManageSubscription('manage', 'trial_ending'); }}
+              className="ml-auto text-xs font-bold underline sq-hover-accent"
               style={{ color: '#C4B5FD' }}
             >
               Manage plan
@@ -35764,7 +35910,7 @@ RULES:
 
         {/* Resume Where You Left Off Banner */}
         {showResumeBanner && resumeActivity && !isGuest && (
-          <div className="mb-4 p-3 bg-gradient-to-r from-purple-500/10 to-cyan-500/10 border border-purple-500/30 rounded-xl flex items-center justify-between animate-fade-in">
+          <div className="mb-4 p-3 bg-purple-500/10 border border-purple-500/30 rounded-xl flex items-center justify-between animate-fade-in">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center text-xl">▶</div>
               <div>
@@ -35780,23 +35926,23 @@ RULES:
               }} className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium text-sm">
                 Resume
               </button>
-              <button onClick={() => setShowResumeBanner(false)} className="px-2 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm">✕</button>
+              <button onClick={() => setShowResumeBanner(false)} className="px-2 py-2 text-gray-400 hover:text-accent text-sm">✕</button>
             </div>
           </div>
         )}
 
         {/* Email Collection Banner — shown for logged-in users without an email */}
         {showEmailBanner && currentUser && !isGuest && (
-          <div className="mb-4 p-3 bg-gradient-to-r from-blue-500/10 to-cyan-500/10 border border-blue-500/30 rounded-xl animate-fade-in">
+          <div className="mb-4 p-3 bg-purple-500/10 border border-purple-500/30 rounded-xl animate-fade-in">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 flex-1 min-w-0">
-                <div className="w-10 h-10 bg-blue-500/20 rounded-lg flex items-center justify-center text-xl flex-shrink-0">✉</div>
+                <div className="w-10 h-10 bg-purple-500/20 rounded-lg flex items-center justify-center text-xl flex-shrink-0"><Icon name="Mail" /></div>
                 <div className="flex-1 min-w-0">
-                  <p className="font-medium text-blue-400 text-sm">Add your email</p>
+                  <p className="font-medium text-purple-400 text-sm">Add your email</p>
                   <p className="text-xs text-gray-400">For password recovery, streak reminders & skill reports</p>
                 </div>
               </div>
-              <button onClick={handleEmailBannerDismiss} className="px-2 py-2 text-gray-400 hover:text-[#F2F0EA] text-sm flex-shrink-0">✕</button>
+              <button onClick={handleEmailBannerDismiss} className="px-2 py-2 text-gray-400 hover:text-accent text-sm flex-shrink-0">✕</button>
             </div>
             <div className="flex gap-2 mt-2">
               <input
@@ -35805,7 +35951,7 @@ RULES:
                 onChange={(e) => { setEmailBannerInput(e.target.value); setEmailBannerStatus('idle'); }}
                 onKeyDown={(e) => e.key === 'Enter' && handleEmailBannerSubmit()}
                 placeholder="you@example.com"
-                className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-[#F2F0EA] placeholder-gray-500 focus:border-blue-500 focus:outline-none"
+                className="flex-1 px-3 py-2 bg-gray-800 border border-gray-700 rounded-lg text-sm text-[#F2F0EA] placeholder-gray-500 focus:border-purple-500 focus:outline-none"
               />
               <button
                 onClick={handleEmailBannerSubmit}
@@ -35815,7 +35961,7 @@ RULES:
                     ? 'bg-green-600 text-[#F2F0EA]'
                     : emailBannerStatus === 'error'
                     ? 'bg-red-600 hover:bg-red-700 text-[#F2F0EA]'
-                    : 'bg-blue-600 hover:bg-blue-700 text-[#F2F0EA]'
+                    : 'bg-purple-600 hover:bg-purple-700 text-[#F2F0EA]'
                 }`}
               >
                 {emailBannerStatus === 'saving' ? '...' : emailBannerStatus === 'saved' ? 'Saved!' : emailBannerStatus === 'error' ? 'Invalid' : 'Save'}
@@ -35830,6 +35976,15 @@ RULES:
         {pathUi.sprintSetup && renderPathSprintSetup()}
         {showPrimaryLearningTabs && (
           <>
+            {/* The tab row sticks under the header from sm up (B4); on a phone
+                only the header sticks, so the screen is not a third menu. */}
+            <div
+              ref={observeStickyNav}
+              data-sticky-nav="tabs"
+              data-testid="primary-nav-sticky"
+              className="-mx-4 bg-[#0E0F13] px-4 pt-1 sm:sticky sm:z-30"
+              style={{ top: 'var(--app-header-h, 52px)' }}
+            >
             <div
               data-primary-learning-tabs="true"
               data-primary-learning-shell={showFoundationsFocusShell || showLessonAdjacentChallengesShell ? 'lesson-one' : 'default'}
@@ -35842,19 +35997,19 @@ RULES:
                   setActiveTab('guide');
                   setCurrentChallenge(null);
                 }}
-                className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
+                className={`flex min-h-[54px] min-w-0 flex-col justify-start rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                   activeTab !== 'quests' && activeTab !== 'trials'
                     ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
-                    : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-[#F2F0EA]'
+                    : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-accent'
                 }`}
               >
                 <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <span className="text-sm font-bold">Learning Path</span>
-                  <span className="hidden rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-200 sm:inline">
+                  <span className="hidden rounded-full border border-green-500/25 bg-green-500/10 px-2 py-0.5 text-xs font-bold text-green-200 sm:inline">
                     Recommended
                   </span>
                 </span>
-                <span className="mt-0.5 hidden text-[11px] leading-snug text-slate-400 sm:block">Lessons and exercises by category</span>
+                <span className="mt-0.5 hidden text-xs leading-snug text-slate-400 sm:block">Lessons and exercises by category</span>
               </button>
               <button
                 type="button"
@@ -35865,19 +36020,19 @@ RULES:
                   setPracticeSubTab('challenges');
                   setActiveTab('quests');
                 }}
-                className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
+                className={`flex min-h-[54px] min-w-0 flex-col justify-start rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                   activeTab === 'quests'
                     ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
-                    : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-[#F2F0EA]'
+                    : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-accent'
                 }`}
               >
                 <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <span className="text-sm font-bold">Challenges</span>
-                  <span className="rounded-full border border-slate-600 bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-slate-300">
+                  <span className="rounded-full border border-slate-600 bg-slate-900 px-2 py-0.5 text-xs font-bold text-slate-300">
                     {challenges.length}
                   </span>
                 </span>
-                <span className="mt-0.5 hidden text-[11px] leading-snug text-slate-400 sm:block">Practice freely</span>
+                <span className="mt-0.5 hidden text-xs leading-snug text-slate-400 sm:block">Practice freely</span>
               </button>
               {showInterviewNav && (
                 <button
@@ -35888,21 +36043,22 @@ RULES:
                     setCurrentChallenge(null);
                     setActiveTab('trials');
                   }}
-                  className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
+                  className={`flex min-h-[54px] min-w-0 flex-col justify-start rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                     activeTab === 'trials'
                       ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
-                      : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-[#F2F0EA]'
+                      : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-accent'
                   }`}
                 >
                   <span className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                     <span className="text-sm font-bold">{i18n_t('nav', 'interview')}</span>
-                    <span className="rounded-full border border-slate-600 bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-slate-300">
+                    <span className="rounded-full border border-slate-600 bg-slate-900 px-2 py-0.5 text-xs font-bold text-slate-300">
                       {mockInterviews.length}
                     </span>
                   </span>
-                  <span className="mt-0.5 block text-[11px] leading-snug text-slate-400">{i18n_t('nav', 'interviewSub')}</span>
+                  <span className="mt-0.5 hidden sm:block text-xs leading-snug text-slate-400">{i18n_t('nav', 'interviewSub')}</span>
                 </button>
               )}
+            </div>
             </div>
             {activeTab === 'quests' && (
               <p className="-mt-2 mb-4 text-xs font-medium text-slate-300">
@@ -35914,7 +36070,7 @@ RULES:
 
         {/* Guest Mode Banner */}
         {isGuest && !showSimpleLearningShell && !pathUi.hideGuestBanner && (
-          <div data-guest-mode-banner="true" className="mb-4 p-3 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-500/30 rounded-xl flex items-center justify-between">
+          <div data-guest-mode-banner="true" className="mb-4 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-xl flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-yellow-500/20 rounded-lg flex items-center justify-center">
                 <AlertCircle size={20} className="text-yellow-400" />
@@ -35929,7 +36085,7 @@ RULES:
                 setSignupPromptReason('banner');
                 setShowSignupPrompt(true);
               }}
-              className="px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-lg font-medium text-[#F2F0EA] text-sm transition-all whitespace-nowrap"
+              className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium text-[#F2F0EA] text-sm transition-all whitespace-nowrap"
             >
               {i18n_t('practice', 'saveProgressBtn')}
             </button>
@@ -35954,14 +36110,14 @@ RULES:
         {/* Tournament arm B: one grey line replaces the first-run banner (B1). */}
         {pathUi.ladderActive && currentChallenge && renderPathLadderLine()}
         {showFirstRunSimpleShell && currentChallenge && !pathUi.active && (
-          <div className="mb-3 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-3">
+          <div className="mb-3 rounded-xl border border-purple-500/30 bg-purple-500/10 px-4 py-3">
             {/* Label and actions, not label + prose + actions. A flex-1
                 paragraph between two fixed-width items gets crushed into a
                 four-line column at 375px — verified in the preview browser.
                 The sticky Run/Submit bar makes "then Submit" self-evident
                 anyway, and the button already says what to do. */}
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Step 2 of 2 · your first challenge</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Step 2 of 2 · your first challenge</p>
               <div className="flex items-center gap-3">
               {/* `firstRunBannerRun`, `run` arm: #91 opens with its query
                   already written and Run below the first screen, so the
@@ -35983,7 +36139,7 @@ RULES:
                   runChallengeQuery();
                   scrollToChallengeEditor();
                 }}
-                className="shrink-0 inline-flex items-center gap-2 rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-4 py-2 text-sm font-bold text-cyan-100 transition-all hover:bg-cyan-500/25"
+                className="shrink-0 inline-flex items-center gap-2 rounded-lg border border-purple-400/50 bg-purple-500/15 px-4 py-2 text-sm font-bold text-purple-100 transition-all hover:bg-purple-500/25"
               >
                 <Play size={14} /> {FIRST_RUN_BANNER_RUN_LABEL}
               </button>
@@ -35995,14 +36151,14 @@ RULES:
                   });
                   scrollToChallengeEditor();
                 }}
-                className="shrink-0 rounded-lg border border-cyan-400/50 bg-cyan-500/15 px-4 py-2 text-sm font-bold text-cyan-100 transition-all hover:bg-cyan-500/25"
+                className="shrink-0 rounded-lg border border-purple-400/50 bg-purple-500/15 px-4 py-2 text-sm font-bold text-purple-100 transition-all hover:bg-purple-500/25"
               >
                 Start writing →
               </button>
               )}
               <button
                 onClick={goToLessonsFromChallenge}
-                className="shrink-0 text-xs text-cyan-300/80 underline underline-offset-2 transition-colors hover:text-cyan-200"
+                className="shrink-0 text-xs text-purple-300/80 underline underline-offset-2 transition-colors hover:text-accent"
               >
                 or start with a lesson
               </button>
@@ -36011,9 +36167,12 @@ RULES:
           </div>
         )}
 
-        {showFirstRunStart && (
-          <div className="mb-5 rounded-xl border border-purple-500/30 bg-gradient-to-br from-purple-500/10 via-gray-900/90 to-cyan-500/10 p-4 sm:p-5 md:p-6">
-            <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
+        {showFirstRunStart && (() => {
+          // The quiz pages are one column (B2); the lesson and intake screens keep theirs.
+          const quizPage = !showZeroSqlLesson && !showIntake && !showGoalMeasureOnStart ? firstRunQuizView : null;
+          return (
+          <div className="mb-5 rounded-xl border border-purple-500/30 bg-purple-500/10 p-4 sm:p-5 md:p-6">
+            <div className={quizPage ? 'mx-auto max-w-3xl' : 'grid gap-5 lg:grid-cols-[1.15fr_0.85fr] lg:items-center'} data-testid="first-run-start" data-quiz-page={quizPage || undefined}>
               <div className="min-w-0">
                 <p className="mb-2 text-xs font-bold uppercase tracking-wider text-purple-300">Start here</p>
                 {showZeroSqlLesson ? (
@@ -36028,8 +36187,8 @@ RULES:
                       {firstRunFoundationLesson.concepts.map(step => (
                         <div key={step.label} className="rounded-lg border border-gray-700 bg-gray-900/70 p-4">
                           <div className="mb-2 flex items-center gap-2">
-                            <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-1.5 py-0.5 text-[10px] font-bold text-cyan-200">{step.topicId}</span>
-                            <p className="text-sm font-bold text-cyan-300">{step.label}</p>
+                            <span className="rounded border border-purple-500/30 bg-purple-500/10 px-1.5 py-0.5 text-xs font-bold text-purple-200">{step.topicId}</span>
+                            <p className="text-sm font-bold text-purple-300">{step.label}</p>
                           </div>
                           <p className="text-xs leading-relaxed text-gray-300">{step.body}</p>
                         </div>
@@ -36048,7 +36207,7 @@ RULES:
                     <div className="mt-5 flex flex-col gap-2 sm:flex-row">
                       <button
                         onClick={startFoundationsLessonsFromOnboarding}
-                        className="flex-1 rounded-lg bg-gradient-to-r from-green-600 to-cyan-600 px-4 py-3 text-sm font-bold text-[#F2F0EA] transition-all hover:from-green-500 hover:to-cyan-500"
+                        className="flex-1 rounded-lg bg-green-600 px-4 py-3 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500 "
                       >
                         Start Lesson 1
                       </button>
@@ -36077,10 +36236,11 @@ RULES:
                               <button
                                 key={option.id}
                                 onClick={() => answerFirstRunQuizQuestion(question.id, option.id)}
-                                className={`min-h-[44px] rounded-lg border px-3 py-2.5 text-left text-xs font-semibold leading-snug transition-all whitespace-normal break-words ${
+                                aria-pressed={selected}
+                                className={`min-h-[44px] rounded-lg border px-3 py-2.5 text-left text-sm font-semibold leading-snug transition-all whitespace-normal break-words ${
                                   selected
-                                    ? 'border-cyan-400 bg-cyan-500/20 text-cyan-100'
-                                    : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-cyan-500/60 hover:bg-gray-800'
+                                    ? 'border-purple-400 bg-purple-500/20 text-purple-100'
+                                    : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-500/60 hover:bg-gray-800'
                                 }`}
                               >
                                 {option.label}
@@ -36090,6 +36250,43 @@ RULES:
                         </div>
                       </div>
                     );
+                    if (quizPage === 'result' && quizResult.complete) {
+                      return (
+                        <div data-testid="placement-result-page">
+                          <h2 className="mb-2 text-2xl font-bold text-[#F2F0EA] md:text-3xl">Your SQL starting point</h2>
+                          <div className="mt-4 rounded-xl border border-green-500/30 bg-green-500/10 p-4">
+                            <p className="text-xs font-bold uppercase tracking-wider text-green-300">Recommended start</p>
+                            <p className="mt-2 text-lg font-bold text-[#F2F0EA]">{quizResult.tier ? `${quizResult.tier} · ` : ''}{quizResult.level.title}</p>
+                            <p className="mt-1 text-sm leading-relaxed text-gray-300">{quizResult.track.trackSubtitle}</p>
+                            <div className="mt-4 flex flex-wrap items-center gap-2">
+                              <button
+                                onClick={() => startFirstRunPath('zero', quizResult.levelId)}
+                                className="rounded-lg bg-green-600 px-5 py-2.5 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500"
+                              >
+                                Start here
+                              </button>
+                              <button
+                                data-testid="placement-change-answers"
+                                onClick={() => {
+                                  trackActivationEvent('placement_answers_reopened', { score: quizResult.score, levelId: quizResult.levelId });
+                                  setFirstRunQuizView('questions');
+                                }}
+                                className="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2.5 text-sm font-semibold text-gray-200 transition-all hover:border-gray-400 hover:bg-gray-700"
+                              >
+                                Change my answers
+                              </button>
+                              <button
+                                onClick={resetFirstRunQuiz}
+                                className="px-2 py-2.5 text-sm text-gray-400 underline underline-offset-2 transition-colors hover:text-accent"
+                              >
+                                Retake
+                              </button>
+                            </div>
+                          </div>
+                          <div className="mt-4">{renderFirstRunPathCard()}</div>
+                        </div>
+                      );
+                    }
                     return (
                       <>
                         <h2 className="mb-2 text-2xl font-bold text-[#F2F0EA] md:text-3xl">Find your SQL starting point</h2>
@@ -36119,28 +36316,20 @@ RULES:
                         </div>
 
                         {quizResult.complete ? (
-                          <div className="mt-4 rounded-xl border border-green-500/30 bg-green-500/10 p-4">
-                            <p className="text-xs font-bold uppercase tracking-wider text-green-300">Recommended start</p>
-                            <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                              <div>
-                                <p className="text-base font-bold text-[#F2F0EA]">{quizResult.level.icon} {quizResult.tier ? `${quizResult.tier} · ` : ''}{quizResult.level.title}</p>
-                                <p className="mt-1 text-xs leading-relaxed text-gray-300">{quizResult.track.trackSubtitle}</p>
-                              </div>
-                              <div className="flex shrink-0 gap-2">
-                                <button
-                                  onClick={() => startFirstRunPath('zero', quizResult.levelId)}
-                                  className="rounded-lg bg-gradient-to-r from-green-600 to-cyan-600 px-4 py-2 text-sm font-bold text-[#F2F0EA] transition-all hover:from-green-500 hover:to-cyan-500"
-                                >
-                                  Start here
-                                </button>
-                                <button
-                                  onClick={resetFirstRunQuiz}
-                                  className="rounded-lg border border-gray-600 bg-gray-800 px-3 py-2 text-sm font-semibold text-gray-200 transition-all hover:border-gray-400 hover:bg-gray-700"
-                                >
-                                  Retake
-                                </button>
-                              </div>
-                            </div>
+                          <div className="mt-4 flex flex-wrap items-center gap-2">
+                            <button
+                              data-testid="placement-see-result"
+                              onClick={() => setFirstRunQuizView('result')}
+                              className="rounded-lg bg-green-600 px-5 py-2.5 text-sm font-bold text-[#F2F0EA] transition-all hover:bg-green-500"
+                            >
+                              See my starting point →
+                            </button>
+                            <button
+                              onClick={resetFirstRunQuiz}
+                              className="rounded-lg border border-gray-600 bg-gray-800 px-4 py-2.5 text-sm font-semibold text-gray-200 transition-all hover:border-gray-400 hover:bg-gray-700"
+                            >
+                              Retake
+                            </button>
                           </div>
                         ) : (
                           <p className="mt-3 text-xs leading-relaxed text-gray-400">
@@ -36154,7 +36343,7 @@ RULES:
                           <button
                             data-onboarding="first-run-level-shortcut"
                             onClick={() => setShowFirstRunManualLevels(prev => !prev)}
-                            className="text-xs font-bold uppercase tracking-wider text-cyan-300 transition-colors hover:text-cyan-100"
+                            className="text-xs font-bold uppercase tracking-wider text-purple-300 transition-colors hover:text-accent"
                           >
                             {showFirstRunManualLevels ? 'Hide manual levels' : 'I already know my level'}
                           </button>
@@ -36169,21 +36358,21 @@ RULES:
                                       trackActivationEvent('placement_completed', placementEventPayload({ levelId: level.id }, 'manual'));
                                       startFirstRunPath('zero', level.id);
                                     }}
-                                    className={`group min-w-0 rounded-lg border p-4 text-left transition-all hover:border-cyan-400/70 hover:bg-gray-800 ${
+                                    className={`group min-w-0 rounded-lg border p-4 text-left transition-all hover:border-purple-400/70 hover:bg-gray-800 ${
                                       firstRunLevel === level.id
-                                        ? 'border-cyan-400/80 bg-cyan-500/15'
+                                        ? 'border-purple-400/80 bg-purple-500/15'
                                         : 'border-gray-700 bg-black/30'
                                     }`}
                                   >
                                     <div className="mb-2 flex items-center gap-2">
-                                      <span className="text-2xl">{level.icon}</span>
-                                      <span className="font-bold text-[#F2F0EA] group-hover:text-cyan-200">{level.title}</span>
+                                      <span className="text-2xl"><Glyph value={level.icon} /></span>
+                                      <span className="font-bold text-[#F2F0EA] group-hover:text-accent">{level.title}</span>
                                       {adaptivePlacement && (
-                                        <span className="ml-auto rounded border border-gray-600 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-gray-300">{PLACEMENT_TIERS[level.id]}</span>
+                                        <span className="ml-auto rounded border border-gray-600 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wider text-gray-300">{PLACEMENT_TIERS[level.id]}</span>
                                       )}
                                     </div>
                                     <p className="text-xs leading-relaxed text-gray-400">{level.description}</p>
-                                    <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
+                                    <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-purple-300">
                                       Next: {track.nextSteps[0]}
                                     </p>
                                   </button>
@@ -36197,58 +36386,11 @@ RULES:
                   })()
                 )}
               </div>
-              <div className="min-w-0 rounded-xl border border-gray-700 bg-black/30 p-4">
-                <p className="mb-3 text-sm font-bold text-cyan-300">Today's path</p>
-                {(() => {
-                  const quizResult = getFirstRunQuizResult();
-                  const track = quizResult.complete ? quizResult.track : getFirstRunTrack('zero', firstRunLevel || 'brand-new');
-                  return (
-                    <div className="mb-4 border-b border-gray-700 pb-4">
-                      <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                        {quizResult.complete ? 'Recommended path' : 'What happens next'}
-                      </p>
-                      <p className="mt-1 text-sm font-bold text-[#F2F0EA]">{track.trackTitle}</p>
-                      <p className="mt-1 text-xs leading-relaxed text-gray-300">{track.trackSubtitle}</p>
-                      <p className="mt-2 text-xs text-gray-400">
-                        First steps: {track.nextSteps.join(' -> ')}
-                      </p>
-                    </div>
-                  );
-                })()}
-                <div className="space-y-3">
-                  {FIRST_RUN_CHECKLIST.map((item, index) => {
-                    const quizResult = getFirstRunQuizResult();
-                    const done = (index === 0 && (quizResult.complete || firstRunLevel)) || (index === 1 && showZeroSqlLesson);
-                    return (
-                      <div key={item} className="flex items-center gap-3">
-                        <div className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold ${
-                          done
-                            ? 'border-green-400 bg-green-500/20 text-green-200'
-                            : index === 0
-                            ? 'border-purple-400 bg-purple-500/20 text-purple-200'
-                            : 'border-gray-600 bg-gray-800 text-gray-400'
-                        }`}>
-                          {done ? '✓' : index + 1}
-                        </div>
-                        <span className="text-sm text-gray-200">{item}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="mt-5 rounded-lg border border-cyan-500/20 bg-cyan-500/10 p-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Why this matters</p>
-                  <p className="mt-1 text-xs leading-relaxed text-gray-300">
-                    {getUserIntent() === 'interview'
-                      ? 'Interviewers watch the first query: choose the columns the question names, the right table, and a small result you can explain. That habit is what they score.'
-                      : getUserIntent() === 'job_ready'
-                        ? 'On the job, the first query is never the analysis. It is the check: the right columns, the right table, a small result you can trust before you build on it.'
-                        : 'Start with one pattern: choose columns, choose a table, keep the result small.'}
-                  </p>
-                </div>
-              </div>
+              {!quizPage && renderFirstRunPathCard()}
             </div>
           </div>
-        )}
+          );
+        })()}
 
         {showLegacyActivityShortcuts && !showSimpleLearningShell && (
         <div className="flex gap-1.5 mb-3 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
@@ -36262,8 +36404,8 @@ RULES:
                   : 'bg-yellow-500/10 border-yellow-500/30 text-yellow-400 hover:bg-yellow-500/20'
               }`}
             >
-              {isDailyCompleted ? '✅ ' + i18n_t('nav', 'dailyDone') : '☀️ ' + i18n_t('nav', 'daily')}
-              {dailyStreak > 0 && <span className="text-orange-400 font-bold">{dailyStreak}🔥</span>}
+              <Glyph value={isDailyCompleted ? '✅ ' + i18n_t('nav', 'dailyDone') : '☀️ ' + i18n_t('nav', 'daily')} />
+              {dailyStreak > 0 && <span className="text-yellow-400 font-bold">{dailyStreak}<Icon name="Flame" /></span>}
             </button>
           )}
 
@@ -36272,8 +36414,8 @@ RULES:
             onClick={startWarmUp}
             className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-yellow-500/20 bg-yellow-500/10 text-yellow-400 text-xs font-medium whitespace-nowrap hover:bg-yellow-500/20 transition-all"
           >
-            🧠 {i18n_t('nav', 'warmup')}
-            <span className="text-[10px] text-gray-500">
+            <Icon name="Brain" /> {i18n_t('nav', 'warmup')}
+            <span className="text-xs text-gray-500">
               {(() => {
                 const todaysQs = getTodaysWarmUpQuestions();
                 const answeredToday = todaysQs.filter(q => warmUpAnswered.has(q.id)).length;
@@ -36289,10 +36431,10 @@ RULES:
             return (
               <button
                 onClick={() => setShowWeeklyReport(true)}
-                className="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-blue-500/30 bg-blue-500/10 text-blue-400 text-xs font-medium whitespace-nowrap hover:bg-blue-500/20 transition-all"
+                className="relative flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-400 text-xs font-medium whitespace-nowrap hover:bg-purple-500/20 transition-all"
                 title={hasUnread ? 'Your last-week report is ready' : 'Weekly progress'}
               >
-                📊 {i18n_t('nav', 'weekly')}
+                <Icon name="ChartColumn" /> {i18n_t('nav', 'weekly')}
                 {hasUnread && (
                   <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full ring-2 ring-gray-900" />
                 )}
@@ -36310,9 +36452,9 @@ RULES:
               }}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-purple-500/30 bg-purple-500/10 text-purple-400 text-xs font-medium whitespace-nowrap hover:bg-purple-500/20 transition-all"
             >
-              🗓️ {i18n_t('nav', 'thirtyDay')}
+              <Icon name="Calendar" /> {i18n_t('nav', 'thirtyDay')}
               {(challengeStartDate || get30DayStartDate()) && (
-                <span className="text-[10px] text-gray-400">{i18n_t('nav', 'dayN', { n: getCurrentDayNumber() })}</span>
+                <span className="text-xs text-gray-400">{i18n_t('nav', 'dayN', { n: getCurrentDayNumber() })}</span>
               )}
             </button>
           )}
@@ -36323,9 +36465,9 @@ RULES:
               onClick={() => setShowGoalsModal(true)}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-purple-500/20 bg-purple-500/10 text-purple-400 text-xs font-medium whitespace-nowrap hover:bg-purple-500/20 transition-all"
             >
-              🎯 {i18n_t('nav', 'goals')}
+              <Icon name="Target" /> {i18n_t('nav', 'goals')}
               {weeklyGoals.filter(g => !g.completed).length > 0 && (
-                <span className="bg-purple-500/30 text-purple-300 text-[9px] px-1 py-0.5 rounded-full font-bold">{weeklyGoals.filter(g => !g.completed).length}</span>
+                <span className="bg-purple-500/30 text-purple-300 text-xs px-1 py-0.5 rounded-full font-bold">{weeklyGoals.filter(g => !g.completed).length}</span>
               )}
             </button>
           )}
@@ -36347,9 +36489,10 @@ RULES:
                 key={t.id}
                 onClick={() => setActiveTab(t.id)}
                 data-onboarding={`nav-${t.id}`}
-                className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-1.5 ${activeTab === t.id ? 'bg-purple-600 shadow-lg shadow-purple-500/30 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-[#F2F0EA]'}`}
+                data-nav-tab={t.id}
+                className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all flex items-center gap-1.5 ${activeTab === t.id ? 'bg-purple-600 shadow-lg shadow-purple-500/30 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-accent'}`}
               >
-                {t.label}
+                <Glyph value={t.label} />
               </button>
             ))}
           </div>
@@ -36378,9 +36521,9 @@ RULES:
                   />
                 </div>
                 <div className="hidden sm:flex flex-col items-start leading-tight">
-                  <span className="text-[10px] text-gray-500 uppercase tracking-wider">{i18n_t('profile', 'yourShape')}</span>
-                  <span className="text-sm font-bold text-[#F2F0EA] group-hover:text-yellow-300 transition-colors">
-                    {archetype.emoji} {overall}
+                  <span className="text-xs text-gray-500 uppercase tracking-wider">{i18n_t('profile', 'yourShape')}</span>
+                  <span className="text-sm font-bold text-[#F2F0EA] group-hover:text-accent transition-colors">
+                    <Glyph value={archetype.emoji} /> {overall}
                   </span>
                 </div>
               </button>
@@ -36394,7 +36537,6 @@ RULES:
           <div className="flex gap-1.5 mb-6">
             {[
               { id: 'challenges', label: '🏆 ' + i18n_t('challenges', 'tabChallenges'), count: challenges.length, flag: 'challenges' },
-              { id: 'speed-run', label: '⚡ ' + i18n_t('challenges', 'tabSpeedMode'), flag: 'speedRun' },
               { id: 'exercises', label: '📝 ' + i18n_t('challenges', 'tabDrills'), flag: 'exercises' },
               { id: 'explain', label: '📖 ' + i18n_t('challenges', 'tabReadSQL'), flag: 'explain' }
             ]
@@ -36410,9 +36552,9 @@ RULES:
                   setCurrentChallenge(null);
                   setPracticeSubTab(t.id);
                 }}
-                className={`flex-1 py-2 rounded-lg font-medium text-sm transition-all flex items-center justify-center gap-1.5 ${practiceSubTab === t.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-700 text-gray-400 hover:bg-gray-600 hover:text-[#F2F0EA]'}`}
+                className={`flex-1 py-2 rounded-lg font-medium text-sm transition-all flex items-center justify-center gap-1.5 ${practiceSubTab === t.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-700 text-gray-400 hover:bg-gray-600 hover:text-accent'}`}
               >
-                {t.label}
+                <Glyph value={t.label} />
                 {t.count && (
                   <span className="text-xs text-gray-400">({t.count})</span>
                 )}
@@ -36432,9 +36574,9 @@ RULES:
               <button 
                 key={t.id} 
                 onClick={() => setProgressSubTab(t.id)} 
-                className={`flex-1 py-2 rounded-lg font-medium text-sm transition-all flex items-center justify-center gap-1.5 ${progressSubTab === t.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-700 text-gray-400 hover:bg-gray-600 hover:text-[#F2F0EA]'}`}
+                className={`flex-1 py-2 rounded-lg font-medium text-sm transition-all flex items-center justify-center gap-1.5 ${progressSubTab === t.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-700 text-gray-400 hover:bg-gray-600 hover:text-accent'}`}
               >
-                {t.label}
+                <Glyph value={t.label} />
               </button>
             ))}
           </div>
@@ -36443,7 +36585,7 @@ RULES:
         {activeTab === 'guide' && !currentUser && !showFirstRunSimpleShell && (
           <div className="max-w-2xl mx-auto">
             <div className="bg-black/30 rounded-xl border border-purple-500/30 p-8 text-center">
-              <div className="text-6xl mb-4">🧭</div>
+              <div className="text-6xl mb-4"><Icon name="Compass" /></div>
               <h2 className="text-2xl font-bold mb-2">Your SQL Coach</h2>
               <p className="text-gray-400 mb-6">
                 Pick a goal. The Coach reads your Skillmap, skips what you know,
@@ -36451,7 +36593,7 @@ RULES:
               </p>
 
               <div className="bg-gray-800/50 rounded-xl p-4 mb-6 text-left">
-                <h3 className="font-bold text-purple-400 mb-3">✨ What the Coach does for you:</h3>
+                <h3 className="font-bold text-purple-400 mb-3">What the Coach does for you:</h3>
                 <ul className="space-y-2 text-sm text-gray-300">
                   <li className="flex items-start gap-2">
                     <span className="text-green-400">✓</span>
@@ -36473,7 +36615,7 @@ RULES:
               </div>
 
               <div className="bg-gray-800/50 rounded-xl p-4 mb-6">
-                <h3 className="font-bold text-cyan-400 mb-2">📊 Daily AI Calls by Plan:</h3>
+                <h3 className="font-bold text-purple-400 mb-2">Daily AI Calls by Plan:</h3>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                   <div className="bg-gray-700/50 rounded-lg p-2 text-center">
                     <p className="text-[#F2F0EA] font-bold">Free</p>
@@ -36483,8 +36625,8 @@ RULES:
                     <p className="text-purple-400 font-bold">Monthly</p>
                     <p className="text-gray-400">50/day</p>
                   </div>
-                  <div className="bg-blue-500/20 rounded-lg p-2 text-center border border-blue-500/30">
-                    <p className="text-blue-400 font-bold">Annual</p>
+                  <div className="bg-purple-500/20 rounded-lg p-2 text-center border border-purple-500/30">
+                    <p className="text-purple-400 font-bold">Annual</p>
                     <p className="text-gray-400">75/day</p>
                   </div>
                   <div className="bg-yellow-500/20 rounded-lg p-2 text-center border border-yellow-500/30">
@@ -36496,7 +36638,7 @@ RULES:
               
               <button
                 onClick={() => setShowAuth(true)}
-                className="px-8 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold transition-all text-lg"
+                className="px-8 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold transition-all text-lg"
               >
                 Sign In to Start a Goal
               </button>
@@ -36542,13 +36684,13 @@ RULES:
                 <p className="text-gray-400 text-sm mb-3">Not ready to sign in? Try these features:</p>
                 <div className="flex flex-wrap justify-center gap-2">
                   <button onClick={() => { setActiveTab('quests'); setPracticeSubTab('exercises'); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm">
-                    📝 Exercises
+                    Exercises
                   </button>
                   <button onClick={() => { setActiveTab('quests'); setPracticeSubTab('challenges'); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm">
-                    ⚔️ Challenges
+                    Challenges
                   </button>
                   <button onClick={() => { interviewEntryRef.current = 'guest_shell'; setActiveTab('trials'); }} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm">
-                    🎤 Interview
+                    Interview
                   </button>
                 </div>
               </div>
@@ -36702,7 +36844,7 @@ RULES:
                       } catch (_) {}
                     }}
                   >
-                    <p lang={getCurrentLang()} className="text-[11px] uppercase tracking-wider mb-1" style={{ color: '#8A8E99' }}>{i18n_t('coach', 'debugDoorEyebrow')}</p>
+                    <p lang={getCurrentLang()} className="text-xs uppercase tracking-wider mb-1" style={{ color: '#8A8E99' }}>{i18n_t('coach', 'debugDoorEyebrow')}</p>
                     <p className="text-base font-bold" style={{ color: '#F2F0EA' }}>{i18n_t('coach', 'debugDoorTitle')}</p>
                     <p className="text-xs mt-1" style={{ color: '#8A8E99' }}>{i18n_t('coach', 'debugDoorWhy')}</p>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
@@ -36721,7 +36863,7 @@ RULES:
                             setActiveTab('quests');
                             setPracticeSubTab('challenges');
                           }}
-                          className="text-xs underline"
+                          className="text-xs underline sq-hover-accent"
                           style={{ color: '#8A8E99' }}
                         >
                           {i18n_t('coach', 'debugDoorSeeAll', { n: door.total })}
@@ -36745,6 +36887,9 @@ RULES:
                   </div>
                 );
               })()}
+              {/* The 1:1 session door, Coach surface: under the Debug door, for a
+                  person with five or more solves; hidden for a hired person. */}
+              {renderTutoringDoor('coach')}
               {renderSqlRoadmap()}
               {renderFoundationsRoadmapLesson()}
 
@@ -36763,9 +36908,9 @@ RULES:
                     localStorage.setItem(key, '1');
                     trackActivationEvent('goal_picker_shown', { goalsOffered: goals.length });
                   } catch (_) { /* ignore */ }
-                }} className="bg-gradient-to-br from-purple-500/10 to-cyan-500/10 rounded-xl border border-purple-500/30 p-5 mb-4">
+                }} className="bg-purple-500/10 rounded-xl border border-purple-500/30 p-5 mb-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-2xl">🎯</span>
+                    <span className="text-2xl"><Icon name="Target" /></span>
                     <h2 className="text-xl font-bold text-[#F2F0EA]">Pick a goal to get started</h2>
                   </div>
                   <p className="text-sm text-gray-400 mb-4">
@@ -36779,14 +36924,14 @@ RULES:
                         className="text-left p-4 rounded-xl border border-gray-700 bg-gray-800/50 hover:bg-gray-800 hover:border-purple-500/50 transition-all"
                       >
                         <div className="flex items-start gap-3">
-                          <span className="text-3xl flex-shrink-0">{g.emoji || '🎯'}</span>
+                          <span className="text-3xl flex-shrink-0"><Glyph value={g.emoji || '🎯'} /></span>
                           <div className="min-w-0 flex-1">
                             <p className="font-bold text-[#F2F0EA]">{g.name}</p>
                             <p className="text-xs text-gray-400 mt-1">{g.tagline}</p>
                             <div className="flex items-center gap-2 mt-2">
-                              <span className="text-[11px] text-purple-300">~{g.estimatedHours}h</span>
-                              <span className="text-[11px] text-gray-500">·</span>
-                              <span className="text-[11px] text-gray-500">{g.curriculum.length} steps</span>
+                              <span className="text-xs text-purple-300">~{g.estimatedHours}h</span>
+                              <span className="text-xs text-gray-500">·</span>
+                              <span className="text-xs text-gray-500">{g.curriculum.length} steps</span>
                             </div>
                           </div>
                         </div>
@@ -36806,10 +36951,10 @@ RULES:
                 // Don't show if the "weakest" skill is already strong
                 if (weak.score >= 65) return null;
                 return (
-                  <div className="bg-gradient-to-br from-amber-500/10 to-orange-500/10 rounded-xl border border-amber-500/30 p-4 mb-4 flex items-center justify-between gap-3">
+                  <div className="bg-purple-500/10 rounded-xl border border-purple-500/30 p-4 mb-4 flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <p className="text-[11px] uppercase tracking-wider text-amber-300 mb-0.5">{i18n_t('coach', 'quickDrill')} · {i18n_t('coach', 'yourWeakestSkill')}</p>
-                      <p className="font-bold text-[#F2F0EA] truncate">{weak.skill} <span className="text-amber-300 font-normal text-sm ml-2">{Math.round(weak.score)}/100</span></p>
+                      <p className="text-xs uppercase tracking-wider text-purple-300 mb-0.5">{i18n_t('coach', 'quickDrill')} · {i18n_t('coach', 'yourWeakestSkill')}</p>
+                      <p className="font-bold text-[#F2F0EA] truncate">{weak.skill} <span className="text-purple-300 font-normal text-sm ml-2">{Math.round(weak.score)}/100</span></p>
                       <p className="text-xs text-gray-400 mt-0.5">{i18n_t('coach', 'drillSubtitle', { mult: '1.3' })}</p>
                     </div>
                     <button
@@ -36831,7 +36976,7 @@ RULES:
               {!pathUi.hideGoalPicker && (
               <div className="bg-black/30 rounded-xl border border-gray-700 p-5 mb-4">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-2xl">🎯</span>
+                  <span className="text-2xl"><Icon name="Target" /></span>
                   <h2 className="text-lg font-bold text-[#F2F0EA]">{i18n_t('coach', 'focusTracks')}</h2>
                 </div>
                 <p className="text-sm text-gray-400 mb-4">
@@ -36874,19 +37019,19 @@ RULES:
                         className="w-full text-left p-4 rounded-xl border border-gray-700 bg-gray-800/50 hover:bg-gray-800 hover:border-purple-500/40 transition-all"
                       >
                         <div className="flex items-start gap-3">
-                          <span className="text-2xl flex-shrink-0">{track.emoji}</span>
+                          <span className="text-2xl flex-shrink-0"><Glyph value={track.emoji} /></span>
                           <div className="flex-1 min-w-0">
                             <p className="font-bold text-[#F2F0EA]">{track.title}</p>
                             <p className="text-xs text-gray-400 mt-1">{track.description}</p>
                             <div className="mt-2 flex items-center gap-3 text-xs flex-wrap">
                               <span className="text-green-400">{i18n_t('coach', 'solvedFraction', { n: solvedCount, total: trackChallenges.length })}</span>
                               {!isPro && freePreviewCount > 0 && !freeQuotaSpent() && (
-                                <span className="text-cyan-400">{freePreviewCount} free Hard previews</span>
+                                <span className="text-purple-400">{freePreviewCount} free Hard previews</span>
                               )}
                             </div>
                             <div className="mt-2 w-full h-1.5 bg-gray-700 rounded-full overflow-hidden">
                               <div
-                                className="h-full bg-[#7CC4FF] transition-all"
+                                className="h-full bg-[#C084FC] transition-all"
                                 style={{ width: pct + '%' }}
                               />
                             </div>
@@ -36935,13 +37080,13 @@ RULES:
                                   className={`w-full text-left p-2 rounded flex items-center gap-2 hover:bg-gray-800/80 transition-all ${locked ? 'opacity-60' : ''}`}
                                 >
                                   <span className="w-5 flex-shrink-0 text-center">
-                                    {solved ? '✅' : locked ? '🔒' : '○'}
+                                    <Glyph value={solved ? '✅' : locked ? '🔒' : '○'} />
                                   </span>
                                   <span className={`text-xs font-bold w-16 px-1.5 py-0.5 rounded text-center flex-shrink-0 ${c.difficulty === 'Easy' ? 'bg-green-500/20 text-green-400' : c.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400'}`}>
                                     {c.difficulty}
                                   </span>
                                   {c.freePreview && !isPro && (
-                                    <span className="text-[10px] font-bold text-cyan-400 px-1.5 py-0.5 bg-cyan-500/10 rounded flex-shrink-0">FREE</span>
+                                    <span className="text-xs font-bold text-purple-400 px-1.5 py-0.5 bg-purple-500/10 rounded flex-shrink-0">FREE</span>
                                   )}
                                   <span className="text-sm text-gray-300 flex-1 truncate">{c.title}</span>
                                   <span className="text-xs text-gray-500 flex-shrink-0">+{c.xpReward} XP</span>
@@ -36958,12 +37103,12 @@ RULES:
               )}
 
               {activeGoal && (
-                <div className="bg-gradient-to-br from-purple-500/10 to-cyan-500/10 rounded-xl border border-purple-500/30 p-5 mb-4">
+                <div className="bg-purple-500/10 rounded-xl border border-purple-500/30 p-5 mb-4">
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="min-w-0 flex-1">
                       <p className="text-xs text-purple-300 mb-0.5">{i18n_t('coach', 'yourGoal')}</p>
                       <h2 className="text-lg font-bold text-[#F2F0EA] flex items-center gap-2 truncate">
-                        <span>{activeGoal.emoji || '🎯'}</span> {activeGoal.name}
+                        <span><Glyph value={activeGoal.emoji || '🎯'} /></span> {activeGoal.name}
                       </h2>
                       {/* Sector personalization chip — sector MVP. Shows what
                           the Goals Mentor extracted (sector + role) so the user
@@ -36992,11 +37137,11 @@ RULES:
                             className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-500/40 hover:bg-purple-500/25 hover:border-purple-400/60 text-xs text-purple-100 transition-all"
                           >
                             <span className="text-purple-300">{forYouLabel}:</span>
-                            <span>{sectorEmoji}</span>
+                            <span><Glyph value={sectorEmoji} /></span>
                             {sectorName && <span className="font-medium">{sectorName}</span>}
                             {sectorName && roleLabel && <span className="text-purple-400">·</span>}
                             {roleLabel && <span className="capitalize">{roleLabel}</span>}
-                            <span className="text-purple-400 ml-0.5">✎</span>
+                            <span className="text-purple-400 ml-0.5"><Icon name="Pencil" /></span>
                           </button>
                         );
                       })()}
@@ -37008,16 +37153,16 @@ RULES:
                         onClick={() => {
                           if (confirm('Take the 5-question placement check? Useful if your skills have grown. Curriculum progress stays intact.')) retakeCoachPlacement();
                         }}
-                        className="text-xs text-gray-400 hover:text-[#F2F0EA]"
+                        className="text-xs text-gray-400 hover:text-accent"
                         title="Run placement to recalibrate your radar"
                       >
-                        🎯 {coachState?.placement ? i18n_t('coach', 'retakePlacement') : i18n_t('coach', 'takePlacement')}
+                        <Icon name="Target" /> {coachState?.placement ? i18n_t('coach', 'retakePlacement') : i18n_t('coach', 'takePlacement')}
                       </button>
                       <button
                         onClick={() => {
                           if (confirm(i18n_t('coach', 'changeGoalConfirm'))) changeCoachGoal();
                         }}
-                        className="text-xs text-gray-400 hover:text-[#F2F0EA]"
+                        className="text-xs text-gray-400 hover:text-accent"
                       >
                         {i18n_t('coach', 'changeGoal')}
                       </button>
@@ -37025,7 +37170,7 @@ RULES:
                   </div>
                   <div className="h-2 bg-gray-800 rounded-full overflow-hidden mb-3">
                     <div
-                      className="h-full bg-[#7CC4FF] transition-all"
+                      className="h-full bg-[#C084FC] transition-all"
                       style={{ width: `${next.progressPct}%` }}
                     />
                   </div>
@@ -37036,7 +37181,7 @@ RULES:
                     const curriculum = Array.isArray(activeGoal.curriculum) ? activeGoal.curriculum : [];
                     const stepPos = next.step ? curriculum.findIndex(st => st && st.id === next.step.id) : -1;
                     return (
-                      <div className="flex items-center justify-between text-[11px] text-gray-500 mb-3">
+                      <div className="flex items-center justify-between text-xs text-gray-500 mb-3">
                         <span data-testid="coach-step-counter">{stepPos >= 0 ? i18n_t('coach', 'stepOf', { n: stepPos + 1, m: curriculum.length }) : ''}</span>
                         <span>{i18n_t('coach', 'pctComplete', { n: next.progressPct })}</span>
                       </div>
@@ -37066,7 +37211,7 @@ RULES:
                       const total = next.step.challengeIds.length;
                       return (
                         <div className="bg-gray-900/60 rounded-lg p-4 border border-gray-700">
-                          <p className="text-[11px] uppercase tracking-wider text-purple-300 mb-1">{i18n_t('coachNext', 'placementBadge')}</p>
+                          <p className="text-xs uppercase tracking-wider text-purple-300 mb-1">{i18n_t('coachNext', 'placementBadge')}</p>
                           <p className="text-sm text-gray-300 mb-3">{next.reason}</p>
                           <div className="bg-gray-800/50 rounded-lg p-3 mb-3 space-y-1.5">
                             {next.step.challengeIds.map((cid, idx) => {
@@ -37077,7 +37222,7 @@ RULES:
                                   <span className={isDone ? 'text-green-400' : 'text-gray-500'}>{isDone ? '✓' : '○'}</span>
                                   <span className={isDone ? 'text-gray-400 line-through' : 'text-gray-200'}>{idx + 1}. {ch?.title || `Challenge #${cid}`}</span>
                                   {ch?.difficulty && (
-                                    <span className={`ml-auto text-[10px] px-2 py-0.5 rounded-full ${ch.difficulty === 'Hard' ? 'bg-red-500/15 text-red-400' : ch.difficulty === 'Medium' ? 'bg-yellow-500/15 text-yellow-400' : 'bg-green-500/15 text-green-400'}`}>{ch.difficulty}</span>
+                                    <span className={`ml-auto text-xs px-2 py-0.5 rounded-full ${ch.difficulty === 'Hard' ? 'bg-red-500/15 text-red-400' : ch.difficulty === 'Medium' ? 'bg-yellow-500/15 text-yellow-400' : 'bg-green-500/15 text-green-400'}`}>{ch.difficulty}</span>
                                   )}
                                 </div>
                               );
@@ -37088,7 +37233,7 @@ RULES:
                             <div className="flex gap-2">
                               <button
                                 onClick={skipCoachPlacement}
-                                className="px-3 py-2 text-xs text-gray-400 hover:text-[#F2F0EA]"
+                                className="px-3 py-2 text-xs text-gray-400 hover:text-accent"
                               >
                                 {i18n_t('coachNext', 'skipPlacement')}
                               </button>
@@ -37161,7 +37306,7 @@ RULES:
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0 flex-1">
-                              <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-1">
+                              <p className="text-xs uppercase tracking-wider text-gray-500 mb-1">
                                 {i18n_t('coachNext', 'label')}
                                 {countdown ? ` · ${countdown}` : ''}
                               </p>
@@ -37178,7 +37323,7 @@ RULES:
                                   : i18n_t('interviewPrep', 'coachMockReason', { n: minutes ?? '—' })}
                               </p>
                               {!isCurriculumMock && (
-                                <p className="text-[11px] text-gray-500 mt-1">
+                                <p className="text-xs text-gray-500 mt-1">
                                   {mockLine(mock, 'formatLine') || i18n_t('interviewPrep', 'coachMockWhat', { company: company || '' })}
                                 </p>
                               )}
@@ -37198,7 +37343,7 @@ RULES:
                                   type="button"
                                   data-testid="coach-step-skip"
                                   onClick={() => skipCoachStep(next.step)}
-                                  className="text-xs text-gray-400 hover:text-gray-200 underline whitespace-nowrap"
+                                  className="text-xs text-gray-400 hover:text-accent underline whitespace-nowrap"
                                 >
                                   Set aside for now
                                 </button>
@@ -37303,7 +37448,7 @@ RULES:
                           <div className="bg-gray-900/60 rounded-lg p-4 border border-purple-500/30">
                             <div className="flex items-start justify-between gap-3">
                               <div className="min-w-0 flex-1">
-                                <p className="text-[11px] uppercase tracking-wider text-purple-300 mb-1">
+                                <p className="text-xs uppercase tracking-wider text-purple-300 mb-1">
                                   {activeGoal?.name || 'Your path'} · Pro
                                 </p>
                                 <p className="font-medium text-[#F2F0EA] mb-1">{stepChallenge.title}</p>
@@ -37335,7 +37480,7 @@ RULES:
                                     type="button"
                                     data-testid="coach-step-skip"
                                     onClick={() => skipCoachStep(next.step)}
-                                    className="text-xs text-gray-400 hover:text-gray-200 underline whitespace-nowrap"
+                                    className="text-xs text-gray-400 hover:text-accent underline whitespace-nowrap"
                                   >
                                     Set aside for now
                                   </button>
@@ -37353,7 +37498,7 @@ RULES:
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0 flex-1">
-                              <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-1">{i18n_t('coachNext', 'label')}</p>
+                              <p className="text-xs uppercase tracking-wider text-gray-500 mb-1">{i18n_t('coachNext', 'label')}</p>
                               <p className="font-medium text-[#F2F0EA] mb-1">
                                 {/* Named, not typed (2026-09-12, P0-4). The mockup says
                                     'Challenge #100 — "GROUP BY Basics"'; the live card
@@ -37371,7 +37516,7 @@ RULES:
                               <p className="text-xs text-gray-400">{localizedReason}</p>
                               {stepChallenge && (
                                 <div className="flex flex-wrap items-center gap-1.5 mt-2" data-testid="coach-step-chips">
-                                  <span className={`px-2 py-0.5 rounded text-[11px] font-medium ${
+                                  <span className={`px-2 py-0.5 rounded text-xs font-medium ${
                                     stepChallenge.difficulty === 'Easy' ? 'bg-green-500/20 text-green-400'
                                       : stepChallenge.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400'
                                       : 'bg-red-500/20 text-red-400'
@@ -37379,15 +37524,15 @@ RULES:
                                     {['Easy', 'Medium', 'Hard'].includes(stepChallenge.difficulty) ? i18n_t('practice', stepChallenge.difficulty.toLowerCase()) : stepChallenge.difficulty}
                                   </span>
                                   {(Array.isArray(stepChallenge.skills) ? stepChallenge.skills : []).slice(0, 3).map(sk => (
-                                    <span key={sk} className="px-2 py-0.5 rounded text-[11px] bg-purple-500/20 text-purple-300">{sk}</span>
+                                    <span key={sk} className="px-2 py-0.5 rounded text-xs bg-purple-500/20 text-purple-300">{sk}</span>
                                   ))}
                                   {Number.isFinite(Number(stepChallenge.xpReward)) && (
-                                    <span className="text-[11px] font-bold text-yellow-400">{i18n_t('coach', 'xpChip', { n: stepChallenge.xpReward })}</span>
+                                    <span className="text-xs font-bold text-yellow-400">{i18n_t('coach', 'xpChip', { n: stepChallenge.xpReward })}</span>
                                   )}
                                 </div>
                               )}
                               {upNext && (
-                                <p className="text-[11px] text-gray-500 mt-3" data-testid="coach-up-next">
+                                <p className="text-xs text-gray-500 mt-3" data-testid="coach-up-next">
                                   <span className="uppercase tracking-wider">{i18n_t('coach', 'upNext')}</span>
                                   {' · '}{upNextLabel}
                                 </p>
@@ -37428,10 +37573,10 @@ RULES:
                 return (
                   <div className="bg-gray-900/60 rounded-xl border border-gray-700 p-4 mb-4" data-testid="coach-radar-panel">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                      <p className="text-[11px] uppercase tracking-wider text-gray-500">📡 {i18n_t('coach', 'skillRadar')}</p>
+                      <p className="text-xs uppercase tracking-wider text-gray-500"> {i18n_t('coach', 'skillRadar')}</p>
                       <div className="flex items-center gap-3 text-xs text-gray-400">
-                        <span>🔥 {i18n_t('coach', 'streakDays', { n: dailyStreak || 0 })}</span>
-                        <span>✅ {i18n_t('coach', 'solvesCount', { n: solvedChallenges.size })}</span>
+                        <span><Icon name="Flame" /> {i18n_t('coach', 'streakDays', { n: dailyStreak || 0 })}</span>
+                        <span><Icon name="CircleCheck" /> {i18n_t('coach', 'solvesCount', { n: solvedChallenges.size })}</span>
                         {(() => {
                           // The date the intake (or the countdown card) holds, shown back as days.
                           const left = daysUntil(prepTarget.date, Date.now());
@@ -37455,27 +37600,80 @@ RULES:
                         })()}
                         {window.FF?.feature?.('goalGate') === true && (
                           <button type="button" data-testid="coach-edit-goal" onClick={() => setGoalGateEditing(true)}
-                            className="underline" style={{ color: '#8A8E99' }}>{i18n_t('goalGate', 'edit')}</button>
+                            className="underline sq-hover-accent" style={{ color: '#8A8E99' }}>{i18n_t('goalGate', 'edit')}</button>
                         )}
                         <span className="font-bold text-yellow-400">{xp} XP</span>
                       </div>
                     </div>
-                    <div className="flex flex-col sm:flex-row items-center gap-4">
-                      <SkillRadar skills={normalized} size={240} showLabels={true} showScores={false} />
-                      <div className="flex-1 min-w-0 text-sm w-full">
+                    {/* Two blocks (design review 2026-12-16, B3: "its layout and size
+                        are poor; on first entry it shows nothing — two blocks, a big
+                        clear radar and the explanation beside it"). Left: the radar,
+                        grown to its column. Right: what the map is and what the
+                        colours mean, always; then the weakest three as bars and the
+                        next step — or, before any solve, the first challenge. */}
+                    <div data-testid="skillmap-two-blocks" className="grid items-center gap-5 md:grid-cols-2">
+                      <div data-testid="skillmap-radar" className="mx-auto w-full max-w-[360px] [&_svg]:h-auto [&_svg]:w-full">
+                        <SkillRadar skills={normalized} size={320} showLabels={true} showScores={false} />
+                      </div>
+                      <div data-testid={hasRadar ? 'skillmap-summary' : 'skillmap-empty'} className="min-w-0 text-sm">
+                        <h3 className="text-lg font-bold text-[#F2F0EA]">
+                          {hasRadar && archetype
+                            ? (archetype.id ? i18n_t('archetypes', `${archetype.id}_name`) : archetype.name)
+                            : i18n_t('coach', 'skillmapEmptyTitle')}
+                        </h3>
+                        {hasRadar && <p className="mt-0.5 text-sm text-gray-300">{i18n_t('coach', 'radarOverall', { n: overall })}</p>}
+                        <p className="mt-2 text-sm leading-relaxed text-gray-400">{i18n_t('coach', 'skillmapEmptyBody')}</p>
+                        <ul data-testid="skillmap-legend" className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-gray-400">
+                          <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-green-500" />{i18n_t('coach', 'skillmapLegendStrong')}</li>
+                          <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-yellow-500" />{i18n_t('coach', 'skillmapLegendMid')}</li>
+                          <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-red-500" />{i18n_t('coach', 'skillmapLegendWeak')}</li>
+                          <li className="flex items-center gap-2"><span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-gray-600" />{i18n_t('coach', 'skillmapLegendNew')}</li>
+                        </ul>
                         {hasRadar ? (
                           <>
-                            {archetype && <p className="font-bold text-[#F2F0EA]">{archetype.emoji} {archetype.name}</p>}
-                            <p className="text-xs text-gray-400 mt-1">{i18n_t('coach', 'radarOverall', { n: overall })}</p>
-                            <p className="text-[11px] uppercase tracking-wider text-gray-500 mt-3">{i18n_t('coach', 'weakestThree')}</p>
-                            <ul className="mt-1 space-y-1 text-xs text-gray-400">
-                              {weakest.map(([sk, v]) => (
-                                <li key={sk} className="flex justify-between gap-3"><span>{sk}</span><span className="text-gray-300">{Math.round(v)}</span></li>
-                              ))}
+                            <p className="mt-4 text-xs uppercase tracking-wider text-gray-500">{i18n_t('coach', 'weakestThree')}</p>
+                            <ul className="mt-2 space-y-2">
+                              {weakest.map(([sk, v]) => {
+                                const n = Math.round(v);
+                                const bar = n >= 70 ? 'bg-green-500' : n >= 40 ? 'bg-yellow-500' : n > 0 ? 'bg-red-500' : 'bg-gray-600';
+                                return (
+                                  <li key={sk}>
+                                    <div className="flex justify-between gap-3 text-sm"><span className="text-gray-200">{sk}</span><span className="font-bold text-gray-300">{n}</span></div>
+                                    <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-gray-800"><div className={`h-full rounded-full ${bar}`} style={{ width: `${Math.max(n, 2)}%` }} /></div>
+                                  </li>
+                                );
+                              })}
                             </ul>
+                            {weakest[0] && (
+                              <button
+                                type="button"
+                                data-testid="skillmap-next"
+                                onClick={() => {
+                                  trackActivationEvent('skillmap_next_clicked', { skill: weakest[0][0], surface: 'coach_skillmap' });
+                                  startSkillDrill(weakest[0][0]);
+                                }}
+                                className="group mt-4 flex w-full items-center justify-between gap-3 rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2.5 text-left text-sm font-bold text-purple-200 transition-all hover:bg-purple-500/20 hover:text-accent"
+                              >
+                                <span>{i18n_t('coach', 'skillmapWeakest', { skill: weakest[0][0] })}</span>
+                                <span className="transition-transform group-hover:translate-x-1">→</span>
+                              </button>
+                            )}
                           </>
                         ) : (
-                          <p className="text-xs text-gray-400">{i18n_t('coach', 'radarEmpty')}</p>
+                          <button
+                            type="button"
+                            data-testid="skillmap-start"
+                            onClick={() => {
+                              trackActivationEvent('skillmap_start_clicked', { surface: 'coach_skillmap' });
+                              setCurrentChallenge(null);
+                              setPracticeSubTab('challenges');
+                              setActiveTab('quests');
+                            }}
+                            className="group mt-4 flex w-full items-center justify-between gap-3 rounded-lg border border-purple-500/40 bg-purple-500/10 px-3 py-2.5 text-left text-sm font-bold text-purple-200 transition-all hover:bg-purple-500/20 hover:text-accent"
+                          >
+                            <span>{i18n_t('coach', 'skillmapStart')}</span>
+                            <span className="transition-transform group-hover:translate-x-1">→</span>
+                          </button>
                         )}
                       </div>
                     </div>
@@ -37529,14 +37727,14 @@ RULES:
                       } catch (_) {}
                     }}
                   >
-                    <p className="text-[11px] uppercase tracking-wider text-gray-500 mb-1">⏳ {i18n_t('coach', 'retrievalDue')}</p>
+                    <p className="text-xs uppercase tracking-wider text-gray-500 mb-1"><Icon name="Hourglass" /> {i18n_t('coach', 'retrievalDue')}</p>
                     <p className="text-xs text-gray-400 mb-3">{i18n_t('coach', 'retrievalDueSub')}</p>
                     <ul className="space-y-2">
                       {items.map(item => (
                         <li key={item.skill} className="flex items-center justify-between gap-3">
                           <div className="min-w-0">
                             <p className="text-sm font-medium text-[#F2F0EA] truncate">{item.skill} <span className="text-gray-500 font-normal">· {item.mastery}/100</span></p>
-                            <p className="text-[11px] text-gray-500 truncate">{i18n_t('coach', 'retrievalSince', { n: item.daysSince })} · {localizeChallenge(item.challenge, cardLangR).title}</p>
+                            <p className="text-xs text-gray-500 truncate">{i18n_t('coach', 'retrievalSince', { n: item.daysSince })} · {localizeChallenge(item.challenge, cardLangR).title}</p>
                           </div>
                           <button
                             onClick={() => {
@@ -37674,9 +37872,9 @@ RULES:
               <div className="grid grid-cols-1 lg:grid-cols-4 gap-4" data-roadmap-target="ai-tutor">
                 {/* Lesson List + Chat */}
             <div className="lg:col-span-1">
-              <div className="bg-black/30 rounded-xl border border-cyan-500/30 p-4">
+              <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
                 <h2 className="font-bold mb-3 flex items-center gap-2">
-                  <BookOpen size={18} className="text-cyan-400" /> {i18n_t('aiTutor', 'aiLessonsHeader')}
+                  <BookOpen size={18} className="text-purple-400" /> {i18n_t('aiTutor', 'aiLessonsHeader')}
                 </h2>
                 <div className="text-xs px-2 py-1 rounded mb-2 bg-green-500/20 text-green-400">
                   {i18n_t('aiTutor', 'aiTutorActive')}
@@ -37719,14 +37917,14 @@ RULES:
                         onClick={() => startAiLesson(i)}
                         className={`w-full p-2 rounded-lg text-left transition-all text-sm ${
                           isActive
-                            ? 'bg-cyan-500/30 border border-cyan-500'
+                            ? 'bg-purple-500/30 border border-purple-500'
                             : isCompleted
                               ? 'bg-green-500/10 border border-green-500/30'
                               : 'hover:bg-gray-700/50'
                         }`}
                       >
                         <div className="flex items-center gap-2">
-                          <span className={`font-mono text-xs ${isCompleted ? 'text-green-400' : 'text-cyan-400'}`}>#{lesson.id}</span>
+                          <span className={`font-mono text-xs ${isCompleted ? 'text-green-400' : 'text-purple-400'}`}>#{lesson.id}</span>
                           <span className="flex-1 truncate">{displayTitle}</span>
                           {isCompleted && <CheckCircle size={14} className="text-green-400" />}
                           {isInProgress && <span className="text-xs text-yellow-400">●</span>}
@@ -37743,7 +37941,7 @@ RULES:
                     <div className="space-y-1 text-sm">
                       <div className="flex items-center justify-between">
                         <span className="text-yellow-400">{i18n_t('aiTutor', 'coding')}</span>
-                        <span>{consecutiveCorrect}/3 🔥</span>
+                        <span>{consecutiveCorrect}/3</span>
                       </div>
                       <div className="flex items-center justify-between text-xs text-gray-500">
                         <span>{i18n_t('aiTutor', 'totalAsked')}</span>
@@ -37753,7 +37951,7 @@ RULES:
                         <>
                           <div className="flex items-center justify-between mt-2">
                             <span className="text-purple-400">{i18n_t('aiTutor', 'concepts')}</span>
-                            <span>{comprehensionConsecutive}/3 🔥</span>
+                            <span>{comprehensionConsecutive}/3</span>
                           </div>
                           <div className="flex items-center justify-between text-xs text-gray-500">
                             <span>{i18n_t('aiTutor', 'totalAsked')}</span>
@@ -37762,7 +37960,7 @@ RULES:
                         </>
                       )}
                       {lessonAttempts > 0 && (
-                        <div className="flex items-center justify-between text-orange-400 mt-2">
+                        <div className="flex items-center justify-between text-purple-400 mt-2">
                           <span>{i18n_t('aiTutor', 'attempts')}</span>
                           <span>{lessonAttempts + 1}</span>
                         </div>
@@ -37806,7 +38004,7 @@ RULES:
                             <div key={skill} className="flex items-center justify-between text-xs">
                               <span className="truncate flex-1 text-gray-400">{skill.split(' (')[0]}</span>
                               <div className="flex items-center gap-1 ml-2">
-                                <span className="text-yellow-400">{'⭐'.repeat(stars)}</span>
+                                <span className="text-yellow-400"><Glyph value={'⭐'.repeat(stars)} /></span>
                                 <span className="text-gray-600">{'☆'.repeat(5 - stars)}</span>
                               </div>
                             </div>
@@ -37835,8 +38033,8 @@ RULES:
             {/* Chat Area */}
             <div className="lg:col-span-3 space-y-4">
               {aiMessages.length === 0 ? (
-                <div className="bg-black/30 rounded-xl border border-cyan-500/30 p-8 text-center">
-                  <div className="w-20 h-20 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                <div className="bg-black/30 rounded-xl border border-purple-500/30 p-8 text-center">
+                  <div className="w-20 h-20 bg-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
                     <Zap size={40} className="text-[#F2F0EA]" />
                   </div>
                   <h2 className="text-2xl font-bold mb-2">{i18n_t('aiTutor', 'hubTitle')}</h2>
@@ -37853,7 +38051,7 @@ RULES:
                       </p>
                       <div className="w-full h-2 bg-gray-700 rounded-full mt-2 overflow-hidden">
                         <div
-                          className="h-full bg-gradient-to-r from-green-500 to-emerald-500"
+                          className="h-full bg-green-500 "
                           style={{ width: `${(completedAiLessons.size / aiLessons.length) * 100}%` }}
                         />
                       </div>
@@ -37869,7 +38067,7 @@ RULES:
                             const nextLesson = aiLessons.findIndex(l => !completedAiLessons.has(l.id));
                             startAiLesson(nextLesson >= 0 ? nextLesson : 0);
                           }}
-                          className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl font-bold text-[#F2F0EA] hover:from-cyan-600 hover:to-blue-600 transition-all"
+                          className="px-6 py-3 bg-purple-500 rounded-xl font-bold text-[#F2F0EA] hover:bg-purple-600 transition-all"
                         >
                           {i18n_t('aiTutor', 'continueLearning')}
                         </button>
@@ -37884,7 +38082,7 @@ RULES:
                       <>
                         <button
                           onClick={() => startAiLesson(0)}
-                          className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl font-bold text-[#F2F0EA] hover:from-cyan-600 hover:to-blue-600 transition-all"
+                          className="px-6 py-3 bg-purple-500 rounded-xl font-bold text-[#F2F0EA] hover:bg-purple-600 transition-all"
                         >
                           {i18n_t('aiTutor', 'reviewLessons')}
                         </button>
@@ -37893,7 +38091,7 @@ RULES:
                     ) : (
                       <button
                         onClick={() => startAiLesson(0)}
-                        className="px-6 py-3 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-xl font-bold text-[#F2F0EA] hover:from-cyan-600 hover:to-blue-600 transition-all"
+                        className="px-6 py-3 bg-purple-500 rounded-xl font-bold text-[#F2F0EA] hover:bg-purple-600 transition-all"
                       >
                         {i18n_t('aiTutor', 'startLearning')}
                       </button>
@@ -37902,7 +38100,7 @@ RULES:
 
                   <div className="mt-8 grid grid-cols-2 md:grid-cols-4 gap-4 text-left max-w-2xl mx-auto">
                     <div className="bg-gray-800/50 p-3 rounded-lg">
-                      <p className="text-cyan-400 font-bold text-lg">10</p>
+                      <p className="text-purple-400 font-bold text-lg">10</p>
                       <p className="text-xs text-gray-400">{i18n_t('aiTutor', 'statLessons')}</p>
                     </div>
                     <div className="bg-gray-800/50 p-3 rounded-lg">
@@ -37925,7 +38123,7 @@ RULES:
                   <div className={`bg-black/30 rounded-xl p-4 ${
                     studyingTopic 
                       ? 'border border-yellow-500/30' 
-                      : 'border border-cyan-500/30'
+                      : 'border border-purple-500/30'
                   }`}>
                     <div className="flex items-center justify-between">
                       <div>
@@ -37956,7 +38154,7 @@ RULES:
                         ) : (
                           /* Regular lesson */
                           <>
-                            <p className="text-xs text-cyan-400 mb-1">{i18n_t('aiTutor', 'lessonPrefix', { n: aiLessons[currentAiLesson].id })}</p>
+                            <p className="text-xs text-purple-400 mb-1">{i18n_t('aiTutor', 'lessonPrefix', { n: aiLessons[currentAiLesson].id })}</p>
                             <h2 className="text-xl font-bold">{(() => {
                               const k = `lesson_${aiLessons[currentAiLesson].id}`;
                               const v = i18n_t('lessons', k);
@@ -37975,7 +38173,7 @@ RULES:
                           <a href={`/${studyMistake.patternSlug}/`} target="_blank" rel="noopener"
                             data-testid="study-pattern-link"
                             onClick={() => trackActivationEvent('pattern_link_clicked', { surface: 'study_with_ai', slug: studyMistake.patternSlug })}
-                            className="text-sm text-purple-300 underline">{i18n_t('mockFeedback', 'readTrap')}</a>
+                            className="text-sm text-purple-300 underline hover:text-accent">{i18n_t('mockFeedback', 'readTrap')}</a>
                         )}
                         {/* Back to lessons button when studying */}
                         {studyingTopic && (
@@ -37998,7 +38196,7 @@ RULES:
                             {[0, 1, 2].map(i => (
                               <div key={i} className={`w-3 h-3 rounded-full ${i < consecutiveCorrect ? 'bg-green-500' : 'bg-gray-600'}`} />
                             ))}
-                            <span className="text-xs text-gray-400 ml-1">🔥</span>
+                            <span className="text-xs text-gray-400 ml-1"><Icon name="Flame" /></span>
                           </div>
                         )}
                         {(aiLessonPhase === 'comprehension' || aiLessonPhase === 'comprehension_feedback') && (
@@ -38006,17 +38204,17 @@ RULES:
                             {[0, 1, 2].map(i => (
                               <div key={i} className={`w-3 h-3 rounded-full ${i < comprehensionConsecutive ? 'bg-purple-500' : 'bg-gray-600'}`} />
                             ))}
-                            <span className="text-xs text-gray-400 ml-1">🧠</span>
+                            <span className="text-xs text-gray-400 ml-1"><Icon name="Brain" /></span>
                           </div>
                         )}
                         <span className={`px-2 py-1 rounded text-xs font-medium ${
-                          aiLessonPhase === 'intro' ? 'bg-blue-500/20 text-blue-400' :
-                          aiLessonPhase === 'teaching' ? 'bg-cyan-500/20 text-cyan-400' :
+                          aiLessonPhase === 'intro' ? 'bg-purple-500/20 text-purple-400' :
+                          aiLessonPhase === 'teaching' ? 'bg-purple-500/20 text-purple-400' :
                           aiLessonPhase === 'practice' ? 'bg-yellow-500/20 text-yellow-400' :
                           aiLessonPhase === 'feedback' ? 'bg-green-500/20 text-green-400' :
                           aiLessonPhase === 'comprehension' ? 'bg-purple-500/20 text-purple-400' :
                           aiLessonPhase === 'study' ? 'bg-yellow-500/20 text-yellow-400' :
-                          'bg-pink-500/20 text-pink-400'
+                          'bg-purple-500/20 text-purple-400'
                         }`}>
                           {aiLessonPhase === 'hook' ? i18n_t('aiTutor', 'phaseHook') :
                            aiLessonPhase === 'probe' ? i18n_t('aiTutor', 'phaseProbe') :
@@ -38045,35 +38243,35 @@ RULES:
                           <div className={`max-w-[80%] p-3 rounded-xl ${
                             msg.role === 'user' 
                               ? 'bg-purple-500/20 border border-purple-500/30' 
-                              : 'bg-cyan-500/10 border border-cyan-500/30'
+                              : 'bg-purple-500/10 border border-purple-500/30'
                           }`}>
                             {msg.role === 'assistant' && (
                               <div className="flex items-center gap-2 mb-2">
-                                <div className="w-6 h-6 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-full flex items-center justify-center">
+                                <div className="w-6 h-6 bg-purple-500 rounded-full flex items-center justify-center">
                                   <Zap size={12} />
                                 </div>
-                                <span className="text-xs text-cyan-400 font-medium">{i18n_t('aiTutor', 'tutorBadge')}</span>
+                                <span className="text-xs text-purple-400 font-medium">{i18n_t('aiTutor', 'tutorBadge')}</span>
                               </div>
                             )}
                             <TutorText content={msg.content} />
                             {/* Show expected output inline for the last question */}
                             {msg.role === 'assistant' && i === aiMessages.length - 1 && (aiLessonPhase === 'practice' || aiLessonPhase === 'feedback') && !aiLoading && aiExpectedResult.rows.length > 0 && expectedResultMessageId === i && (
-                              <div className="mt-3 p-3 bg-blue-500/10 rounded-lg border border-blue-500/30">
-                                <p className="text-xs text-blue-300 font-medium mb-2">📋 Expected Output ({nRows(aiExpectedResult.rows.length)})</p>
+                              <div className="mt-3 p-3 bg-purple-500/10 rounded-lg border border-purple-500/30">
+                                <p className="text-xs text-purple-300 font-medium mb-2">Expected Output ({nRows(aiExpectedResult.rows.length)})</p>
                                 <div className="overflow-auto max-h-32">
-                                  <table className="min-w-full text-xs border border-blue-500/30">
-                                    <thead className="bg-blue-500/20">
+                                  <table className="min-w-full text-xs border border-purple-500/30">
+                                    <thead className="bg-purple-500/20">
                                       <tr>
                                         {aiExpectedResult.columns.map((col, ci) => (
-                                          <th key={ci} className="px-2 py-1 text-left font-medium text-blue-300 border-b border-blue-500/30">{col}</th>
+                                          <th key={ci} className="px-2 py-1 text-left font-medium text-purple-300 border-b border-purple-500/30">{col}</th>
                                         ))}
                                       </tr>
                                     </thead>
                                     <tbody>
                                       {aiExpectedResult.rows.slice(0, 5).map((row, ri) => (
-                                        <tr key={ri} className="hover:bg-blue-500/10">
+                                        <tr key={ri} className="hover:bg-purple-500/10">
                                           {row.map((cell, ci) => (
-                                            <td key={ci} className="px-2 py-1 border-b border-blue-500/20 text-gray-300">
+                                            <td key={ci} className="px-2 py-1 border-b border-purple-500/20 text-gray-300">
                                               {cell === null ? <span className="text-gray-500 italic">NULL</span> : formatCell(cell)}
                                             </td>
                                           ))}
@@ -38082,7 +38280,7 @@ RULES:
                                     </tbody>
                                   </table>
                                   {aiExpectedResult.rows.length > 5 && (
-                                    <p className="text-xs text-blue-400 mt-1">+{aiExpectedResult.rows.length - 5} more rows</p>
+                                    <p className="text-xs text-purple-400 mt-1">+{aiExpectedResult.rows.length - 5} more rows</p>
                                   )}
                                 </div>
                               </div>
@@ -38092,11 +38290,11 @@ RULES:
                       ))}
                       {aiLoading && (
                         <div className="flex justify-start">
-                          <div className="bg-cyan-500/10 border border-cyan-500/30 p-3 rounded-xl">
+                          <div className="bg-purple-500/10 border border-purple-500/30 p-3 rounded-xl">
                             <div className="flex items-center gap-2">
-                              <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" />
-                              <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
-                              <div className="w-2 h-2 bg-cyan-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
+                              <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" />
+                              <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }} />
+                              <div className="w-2 h-2 bg-purple-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
                             </div>
                           </div>
                         </div>
@@ -38132,7 +38330,7 @@ RULES:
                           <button
                             onClick={submitAiQuery}
                             disabled={aiLoading || !query.trim()}
-                            className="flex-1 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 rounded-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+                            className="flex-1 px-4 py-2 bg-green-500 hover:bg-green-600 rounded-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50"
                           >
                             <CheckCircle size={16} /> {i18n_t('aiTutor', 'btnSubmit')}
                           </button>
@@ -38145,28 +38343,28 @@ RULES:
                           aiUserResult.error 
                             ? 'border-red-500/30' 
                             : aiExpectedResult.rows.length === 0
-                              ? 'border-blue-500/30'  // No expected to compare
+                              ? 'border-purple-500/30' // No expected to compare
                               : JSON.stringify(aiUserResult.rows) === JSON.stringify(aiExpectedResult.rows)
                                 ? 'border-green-500/30'
-                                : 'border-orange-500/30'
+                                : 'border-red-500/30'
                         }`}>
                           <h3 className={`font-bold mb-3 text-sm flex items-center gap-2 ${
                             aiUserResult.error 
                               ? 'text-red-300' 
                               : aiExpectedResult.rows.length === 0
-                                ? 'text-blue-300'
+                                ? 'text-purple-300'
                                 : JSON.stringify(aiUserResult.rows) === JSON.stringify(aiExpectedResult.rows)
                                   ? 'text-green-300'
-                                  : 'text-orange-300'
+                                  : 'text-red-300'
                           }`}>
                             {aiUserResult.error ? (
-                              <>❌ Error</>
+                              <><Icon name="CircleX" className="inline-block mr-1 align-[-0.125em]" />Error</>
                             ) : aiExpectedResult.rows.length === 0 ? (
-                              <>📊 Your Output ({nRows(aiUserResult.rows.length)})</>
+                              <>Your Output ({nRows(aiUserResult.rows.length)})</>
                             ) : JSON.stringify(aiUserResult.rows) === JSON.stringify(aiExpectedResult.rows) ? (
-                              <>✅ Your Output - Correct! ({nRows(aiUserResult.rows.length)})</>
+                              <><Icon name="CircleCheck" className="inline-block mr-1 align-[-0.125em]" />Your Output - Correct! ({nRows(aiUserResult.rows.length)})</>
                             ) : (
-                              <>⚠️ Your Output ({nRows(aiUserResult.rows.length)}) - Check the differences</>
+                              <><Icon name="TriangleAlert" className="inline-block mr-1 align-[-0.125em]" />Your Output ({nRows(aiUserResult.rows.length)}) - Check the differences</>
                             )}
                           </h3>
                           
@@ -38179,10 +38377,10 @@ RULES:
                               <table className="min-w-full text-xs border border-gray-600">
                                 <thead className={`${
                                   aiExpectedResult.rows.length === 0
-                                    ? 'bg-blue-500/20'
+                                    ? 'bg-purple-500/20'
                                     : JSON.stringify(aiUserResult.rows) === JSON.stringify(aiExpectedResult.rows)
                                       ? 'bg-green-500/20'
-                                      : 'bg-orange-500/20'
+                                      : 'bg-red-500/20'
                                 }`}>
                                   <tr>
                                     {aiUserResult.columns.map((col, i) => (
@@ -38223,7 +38421,7 @@ RULES:
                             <div className="mt-3 pt-3 border-t border-gray-700 text-xs">
                               <div className="flex gap-4">
                                 <span className="text-gray-400">
-                                  Expected: <span className="text-blue-400">{nRows(aiExpectedResult.rows.length)}</span>
+                                  Expected: <span className="text-purple-400">{nRows(aiExpectedResult.rows.length)}</span>
                                 </span>
                                 <span className="text-gray-400">
                                   Got: <span className={aiUserResult.rows.length === aiExpectedResult.rows.length ? 'text-green-400' : 'text-red-400'}>
@@ -38263,12 +38461,12 @@ RULES:
                           i18n_t('aiTutor', 'continueConvo')
                         }
                         disabled={aiLoading}
-                        className="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-[#F2F0EA] placeholder-gray-500 focus:border-cyan-500 focus:outline-none disabled:opacity-50"
+                        className="flex-1 px-4 py-2 bg-gray-800 border border-gray-700 rounded-lg text-[#F2F0EA] placeholder-gray-500 focus:border-purple-500 focus:outline-none disabled:opacity-50"
                       />
                       <button
                         onClick={sendAiMessage}
                         disabled={aiLoading || !aiInput.trim()}
-                        className="px-4 py-2 bg-cyan-500 hover:bg-cyan-600 rounded-lg font-medium disabled:opacity-50 transition-all"
+                        className="px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg font-medium disabled:opacity-50 transition-all"
                       >
                         {i18n_t('aiTutor', 'send')}
                       </button>
@@ -38277,7 +38475,7 @@ RULES:
                       {/* Socratic flow buttons */}
                       {aiLessonPhase === 'attempt' && (
                         <button onClick={() => { setAiInput("I don't know, help me"); }} className="text-xs px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-gray-400">
-                          I don't know 🤷
+                          I don't know
                         </button>
                       )}
                       {aiLessonPhase === 'discover' && (
@@ -38291,55 +38489,55 @@ RULES:
                         </>
                       )}
                       {aiLessonPhase === 'reveal' && (
-                        <button onClick={() => sendQuickMessage("I'm ready to practice!", 'practice')} className="text-xs px-3 py-1.5 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-green-500/20 animate-pulse">
+                        <button onClick={() => sendQuickMessage("I'm ready to practice!", 'practice')} className="text-xs px-3 py-1.5 bg-green-500 hover:bg-green-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-green-500/20 animate-pulse">
                           Ready to practice →
                         </button>
                       )}
                       {aiLessonPhase === 'practice' && (
                         <button onClick={() => { setAiInput("Can you give me a hint?"); }} className="text-xs px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-gray-400">
-                          Get a hint 💡
+                          Get a hint
                         </button>
                       )}
                       {aiLessonPhase === 'feedback' && consecutiveCorrect < 3 && (
                         <>
-                          <button onClick={() => sendQuickMessage("Give me another question!", 'practice')} className="text-xs px-3 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg text-[#F2F0EA] font-medium">
+                          <button onClick={() => sendQuickMessage("Give me another question!", 'practice')} className="text-xs px-3 py-1.5 bg-purple-500 hover:bg-purple-600 rounded-lg text-[#F2F0EA] font-medium">
                             Next question →
                           </button>
                           <button onClick={() => { setAiInput("Can you give me a hint?"); }} className="text-xs px-2 py-1 bg-yellow-500/20 hover:bg-yellow-500/30 rounded text-yellow-400">
-                            Hint 💡 {currentHintLevel > 0 ? `(${currentHintLevel}/4)` : ''}
+                            Hint {currentHintLevel > 0 ? `(${currentHintLevel}/4)` : ''}
                           </button>
                           {consecutiveWrong >= 2 && (
-                            <button onClick={() => sendQuickMessage("Walk me through building this step by step", 'guided_build')} className="text-xs px-2 py-1 bg-cyan-500/20 hover:bg-cyan-500/30 rounded text-cyan-400 animate-pulse">
-                              🔨 Build step by step
+                            <button onClick={() => sendQuickMessage("Walk me through building this step by step", 'guided_build')} className="text-xs px-2 py-1 bg-purple-500/20 hover:bg-purple-500/30 rounded text-purple-400 animate-pulse">
+                              Build step by step
                             </button>
                           )}
                         </>
                       )}
                       {aiLessonPhase === 'feedback' && consecutiveCorrect >= 3 && (
-                        <button onClick={() => sendQuickMessage("I'm ready for the final check!", 'mastery')} className="text-xs px-3 py-1.5 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-purple-500/20 animate-pulse">
-                          Start Mastery Check 🏆
+                        <button onClick={() => sendQuickMessage("I'm ready for the final check!", 'mastery')} className="text-xs px-3 py-1.5 bg-purple-500 hover:bg-purple-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-purple-500/20 animate-pulse">
+                          Start Mastery Check
                         </button>
                       )}
                       {aiLessonPhase === 'mastery' && (
                         <span className="text-xs text-purple-400">
-                          🏆 Teach it back to prove you own it
+                          <Icon name="Trophy" className="inline-block mr-1 align-[-0.125em]" />Teach it back to prove you own it
                         </span>
                       )}
                       {aiLessonPhase === 'practice' && consecutiveCorrect > 0 && (
                         <span className="text-xs text-gray-500">
-                          Streak: {consecutiveCorrect}/3 🔥
+                          Streak: {consecutiveCorrect}/3
                         </span>
                       )}
                       {/* Legacy phases for backward compat */}
                       {aiLessonPhase === 'intro' && (
-                        <button onClick={() => sendQuickMessage("I'm ready to learn!", 'teaching')} className="text-xs px-3 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-cyan-500/20 animate-pulse">
+                        <button onClick={() => sendQuickMessage("I'm ready to learn!", 'teaching')} className="text-xs px-3 py-1.5 bg-purple-500 hover:bg-purple-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-purple-500/20 animate-pulse">
                           I'm ready! →
                         </button>
                       )}
                       {aiLessonPhase === 'guided_build' && (
                         <>
-                          <span className="text-xs text-cyan-400">
-                            🔨 Building step {(guidedBuildStep || 0) + 1}/6
+                          <span className="text-xs text-purple-400">
+                            Building step {(guidedBuildStep || 0) + 1}/6
                           </span>
                           <button onClick={() => { setAiLessonPhase('practice'); setGuidedBuildStep(null); setConsecutiveWrong(0); }} className="text-xs px-2 py-1 bg-gray-800 hover:bg-gray-700 rounded text-gray-400">
                             Exit guided mode
@@ -38348,13 +38546,13 @@ RULES:
                       )}
                       {(aiLessonPhase === 'comprehension' || aiLessonPhase === 'comprehension_feedback') && (
                         <span className="text-xs text-gray-500">
-                          Streak: {comprehensionConsecutive}/3 🔥
+                          Streak: {comprehensionConsecutive}/3
                         </span>
                       )}
                       {completedAiLessons.has(aiLessons[currentAiLesson]?.id) && currentAiLesson < aiLessons.length - 1 && (
                         <button 
                           onClick={() => startAiLesson(currentAiLesson + 1)} 
-                          className="text-xs px-3 py-1.5 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 rounded text-[#F2F0EA] font-medium"
+                          className="text-xs px-3 py-1.5 bg-purple-500 hover:bg-purple-600 rounded text-[#F2F0EA] font-medium"
                         >
                           Next Lesson →
                         </button>
@@ -38365,7 +38563,7 @@ RULES:
                           {studyStep === 0 && aiMessages.length > 0 && (
                             <button
                               onClick={() => advanceStudyStep(1)}
-                              className="text-xs px-3 py-1.5 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-yellow-500/20 animate-pulse"
+                              className="text-xs px-3 py-1.5 bg-yellow-500 hover:bg-yellow-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-yellow-500/20 animate-pulse"
                             >
                               Show me an example →
                             </button>
@@ -38373,14 +38571,14 @@ RULES:
                           {studyStep === 1 && (
                             <button
                               onClick={() => advanceStudyStep(2)}
-                              className="text-xs px-3 py-1.5 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-green-500/20 animate-pulse"
+                              className="text-xs px-3 py-1.5 bg-green-500 hover:bg-green-600 rounded-lg text-[#F2F0EA] font-medium shadow-lg shadow-green-500/20 animate-pulse"
                             >
                               I'm ready to try! →
                             </button>
                           )}
                           {studyStep === 2 && (
                             <span className="text-xs text-green-400 flex items-center gap-1">
-                              ✨ Try writing SQL above or ask for help!
+                              Try writing SQL above or ask for help!
                             </span>
                           )}
                         </>
@@ -38398,19 +38596,19 @@ RULES:
                   {studyChallengeContext && studyStep === 2 && (
                     <div className="bg-black/30 rounded-xl border border-yellow-500/30 p-4 space-y-3">
                       <h3 className="font-bold text-yellow-300 text-sm flex items-center gap-2">
-                        📋 Challenge Reference
+                        Challenge Reference
                       </h3>
 
                       {/* Table Schema */}
                       <div>
-                        <p className="text-xs font-bold text-blue-400 mb-1">Table Schema</p>
+                        <p className="text-xs font-bold text-purple-400 mb-1">Table Schema</p>
                         {studyChallengeContext.tables.map(tableName => {
                           const ds = publicDatasets[studyChallengeContext.dataset];
                           const table = ds?.tables[tableName];
                           if (!table) return null;
                           return (
                             <div key={tableName} className="mb-2">
-                              <p className="text-xs font-mono text-blue-300 font-bold">{tableName}</p>
+                              <p className="text-xs font-mono text-purple-300 font-bold">{tableName}</p>
                               <div className="mt-0.5 text-xs text-gray-400 flex flex-wrap gap-1">
                                 {table.columns.map(col => (
                                   <span key={col} className="px-1.5 py-0.5 bg-gray-800 rounded font-mono">{col}</span>
@@ -38518,7 +38716,7 @@ RULES:
                       <div className="bg-gray-900/50 rounded-lg p-3 overflow-auto" style={{ maxHeight: '22rem' }}>
                         {sandboxResult.error ? (
                           <div className="text-red-400 text-sm">
-                            <p className="font-medium mb-1">❌ Error:</p>
+                            <p className="font-medium mb-1"><Icon name="CircleX" className="inline-block mr-1 align-[-0.125em]" />Error:</p>
                             <p className="font-mono">{sandboxResult.error}</p>
                           </div>
                         ) : sandboxResult.columns.length > 0 ? (
@@ -38577,296 +38775,14 @@ RULES:
           );
         })()}
 
-        {/* Speed Run Mode */}
-        {/* Speed Run Tab (Blitz) */}
-        {activeTab === 'quests' && practiceSubTab === 'speed-run' && (
-          <div className="max-w-5xl mx-auto px-4">
-            {!speedRunActive && !speedRunFinished && (
-              <div className="bg-gradient-to-br from-yellow-500/10 to-orange-500/10 rounded-2xl border-2 border-yellow-500/30 p-8 text-center shadow-2xl">
-                <div className="text-7xl mb-6 animate-pulse">⚡</div>
-                <h2 className="text-4xl font-bold mb-3 text-[#F2F0EA]">{i18n_t('speedRun', 'title')}</h2>
-                <p className="text-gray-300 text-lg mb-8 max-w-2xl mx-auto">{i18n_t('speedRun', 'subtitle')}</p>
-
-                <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto mb-4">
-                  {[
-                    { points: i18n_t('speedRun', 'ptsEasy'), label: i18n_t('speedRun', 'labelEasy'), color: 'green', emoji: '🟢' },
-                    { points: i18n_t('speedRun', 'ptsMedium'), label: i18n_t('speedRun', 'labelMedium'), color: 'yellow', emoji: '🟡' },
-                    { points: i18n_t('speedRun', 'ptsHard'), label: i18n_t('speedRun', 'labelHard'), color: 'red', emoji: '🔴' }
-                  ].map(d => (
-                    <div key={d.label} className={`rounded-xl p-4 transform transition-transform hover:scale-105 ${
-                      d.color === 'green' ? 'bg-green-500/20 border-2 border-green-500/50' :
-                      d.color === 'yellow' ? 'bg-yellow-500/20 border-2 border-yellow-500/50' :
-                      'bg-red-500/20 border-2 border-red-500/50'
-                    }`}>
-                      <div className="text-2xl mb-1">{d.emoji}</div>
-                      <p className={`font-bold text-lg ${
-                        d.color === 'green' ? 'text-green-400' :
-                        d.color === 'yellow' ? 'text-yellow-400' :
-                        'text-red-400'
-                      }`}>{d.points}</p>
-                      <p className="text-sm text-gray-400">{d.label}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-3 justify-center mb-8 text-xs text-gray-400">
-                  <span className="px-2 py-1 bg-cyan-500/10 border border-cyan-500/30 rounded-lg text-cyan-400">{i18n_t('speedRun', 'bonusSpeed')}</span>
-                  <span className="px-2 py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-yellow-400">{i18n_t('speedRun', 'bonusCombo3')}</span>
-                  <span className="px-2 py-1 bg-orange-500/10 border border-orange-500/30 rounded-lg text-orange-400">{i18n_t('speedRun', 'bonusCombo5')}</span>
-                  <span className="px-2 py-1 bg-purple-500/10 border border-purple-500/30 rounded-lg text-purple-400">{i18n_t('speedRun', 'keyboardHint')}</span>
-                </div>
-
-                <div className="flex flex-wrap gap-4 justify-center mb-8">
-                  {['all', 'Easy', 'Medium', 'Hard'].map(d => (
-                    <button key={d} onClick={() => startSpeedRun(d)}
-                      className={`px-8 py-4 rounded-xl font-bold text-lg transition-all transform hover:scale-105 hover:shadow-xl ${
-                        d === 'all' ? 'bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 shadow-lg shadow-purple-500/50' :
-                        d === 'Easy' ? 'bg-green-600 hover:bg-green-700 shadow-lg shadow-green-500/50' :
-                        d === 'Medium' ? 'bg-yellow-600 hover:bg-yellow-700 shadow-lg shadow-yellow-500/50' :
-                        'bg-red-600 hover:bg-red-700 shadow-lg shadow-red-500/50'
-                      }`}
-                    >
-                      {d === 'all' ? '🎲 ' + i18n_t('speedRun', 'modeAll') :
-                       d === 'Easy' ? i18n_t('speedRun', 'modeEasyOnly') :
-                       d === 'Medium' ? i18n_t('speedRun', 'modeMediumOnly') :
-                       i18n_t('speedRun', 'modeHardOnly')}
-                    </button>
-                  ))}
-                </div>
-
-                {speedRunHistory.length > 0 && (
-                  <div className="mt-8 bg-gray-900/50 rounded-xl p-6 border border-gray-700">
-                    <h3 className="font-bold text-lg mb-4 text-purple-400 flex items-center justify-center gap-2">
-                      {i18n_t('speedRunStats', 'yourBestRuns')}
-                    </h3>
-                    <div className="space-y-3">
-                      {speedRunHistory.slice(0, 5).map((run, i) => (
-                        <div key={i} className="flex items-center justify-between bg-black/40 rounded-lg px-4 py-3 hover:bg-black/60 transition-colors">
-                          <span className="text-gray-400 text-sm">#{i + 1}</span>
-                          <span className="text-gray-300">{new Date(run.date).toLocaleDateString()}</span>
-                          <span className="text-cyan-400 font-medium">{i18n_t('speedRunStats', 'runSolved', { n: run.solved })}</span>
-                          <span className="font-bold text-yellow-400 text-lg">{i18n_t('speedRunStats', 'runPoints', { n: run.score })}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {speedRunHistory.length === 0 && (
-                  <div className="mt-8 p-6 bg-blue-500/10 border border-blue-500/30 rounded-xl">
-                    <p className="text-blue-300 text-sm">
-                      {i18n_t('speedRunStats', 'firstTimeHint')}
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {speedRunActive && speedRunCurrentChallenge && (
-              <div className="relative">
-                {/* Paused overlay */}
-                {speedRunPaused && (
-                  <div className="absolute inset-0 z-50 bg-black/80 rounded-xl flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="text-5xl mb-3">⏸️</div>
-                      <p className="text-xl font-bold text-yellow-400">{i18n_t('speedRunStats', 'paused')}</p>
-                      <p className="text-sm text-gray-400 mt-1">{i18n_t('speedRunStats', 'pausedHint')}</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Timer Bar */}
-                <div className="mb-4">
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="flex items-center gap-4">
-                      <span className={`text-2xl font-mono font-bold ${speedRunTimer <= 30 ? 'text-red-400 animate-pulse' : speedRunTimer <= 60 ? 'text-yellow-400' : 'text-green-400'}`}>
-                        {Math.floor(speedRunTimer / 60)}:{String(speedRunTimer % 60).padStart(2, '0')}
-                      </span>
-                      <span className="text-gray-400">|</span>
-                      <span className="text-purple-400 font-bold">Score: {speedRunScore}</span>
-                      <span className="text-gray-400">|</span>
-                      <span className="text-cyan-400">Solved: {speedRunSolved}</span>
-                      {speedRunCombo >= 2 && <>
-                        <span className="text-gray-400">|</span>
-                        <span className={`font-bold ${speedRunCombo >= 5 ? 'text-orange-400 animate-pulse' : 'text-yellow-400'}`}>
-                          {speedRunCombo >= 5 ? '2x' : speedRunCombo >= 3 ? '1.5x' : ''} Combo {speedRunCombo}
-                        </span>
-                      </>}
-                    </div>
-                    <button onClick={() => endSpeedRun()}
-                      className="px-3 py-1 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 rounded-lg text-red-400 text-sm">
-                      End Run
-                    </button>
-                  </div>
-                  <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
-                    <div className={`h-full rounded-full transition-all ${speedRunTimer <= 30 ? 'bg-red-500' : speedRunTimer <= 60 ? 'bg-yellow-500' : 'bg-green-500'}`}
-                      style={{ width: `${(speedRunTimer / 300) * 100}%` }} />
-                  </div>
-                </div>
-
-                {/* Challenge Card */}
-                <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className={`px-2 py-1 rounded text-xs font-bold ${
-                        speedRunCurrentChallenge.difficulty === 'Hard' ? 'bg-red-500/20 text-red-400' :
-                        speedRunCurrentChallenge.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                        'bg-green-500/20 text-green-400'}`}>
-                        {speedRunCurrentChallenge.difficulty}
-                      </span>
-                      <span className="text-yellow-400 text-xs font-bold">
-                        +{speedRunCurrentChallenge.difficulty === 'Hard' ? 30 : speedRunCurrentChallenge.difficulty === 'Medium' ? 20 : 10} pts
-                      </span>
-                    </div>
-                    <button onClick={skipSpeedRunChallenge} className="text-sm text-gray-400 hover:text-[#F2F0EA]" title="Press Tab to skip">Skip (Tab) →</button>
-                  </div>
-                  <h3 className="font-bold text-lg mb-2">{speedRunCurrentChallenge.title}</h3>
-                  <p className="text-gray-400 text-sm mb-4">
-                    {renderChallengeText(speedRunCurrentChallenge.description)}
-                  </p>
-
-                  {/* Table Info */}
-                  <div className="bg-gray-900/50 rounded-lg p-3 mb-4 text-sm">
-                    <div className="flex flex-wrap gap-4 mb-2">
-                      <div>
-                        <span className="text-gray-500">Table:</span>{' '}
-                        <span className="text-purple-400 font-mono">{speedRunCurrentChallenge.tables?.join(', ') || 'passengers'}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Dataset:</span>{' '}
-                        <span className="text-cyan-400">{speedRunCurrentChallenge.dataset || 'titanic'}</span>
-                      </div>
-                    </div>
-                    {/* Show available columns for each table */}
-                    {(() => {
-                      const dsKey = speedRunCurrentChallenge.dataset || 'titanic';
-                      const ds = publicDatasets[dsKey];
-                      const tables = speedRunCurrentChallenge.tables || (ds ? Object.keys(ds.tables).slice(0, 1) : []);
-                      if (!ds) return null;
-                      return tables.map(tbl => {
-                        const tblData = ds.tables?.[tbl];
-                        if (!tblData?.columns) return null;
-                        return (
-                          <div key={tbl} className="border-t border-gray-700 pt-2 mt-2">
-                            <div className="text-gray-500 text-xs mb-1">Columns in <span className="text-purple-400 font-mono">{tbl}</span>:</div>
-                            <div className="flex flex-wrap gap-1">
-                              {tblData.columns.map((col, i) => (
-                                <span key={i} className="text-xs font-mono bg-gray-800 text-cyan-400 px-1.5 py-0.5 rounded">{col}</span>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      });
-                    })()}
-                  </div>
-
-                  {/* Expected Output (toggle) */}
-                  {speedRunExpected.rows.length > 0 && (
-                    <div className="mb-4">
-                      <button onClick={() => setSpeedRunShowExpected(!speedRunShowExpected)}
-                        className="text-xs text-blue-400 hover:text-blue-300 mb-1">
-                        {speedRunShowExpected ? '🙈 Hide Expected Output' : '📋 Show Expected Output'}
-                      </button>
-                      {speedRunShowExpected && (
-                        <div className="overflow-auto max-h-32 rounded border border-blue-500/30">
-                          <table className="w-full text-xs">
-                            <thead><tr className="bg-blue-500/10">{speedRunExpected.columns.map((c, i) => <th key={i} className="px-2 py-1 text-left text-blue-400">{c}</th>)}</tr></thead>
-                            <tbody>{speedRunExpected.rows.slice(0, 8).map((row, i) => <tr key={i} className="border-t border-blue-500/10">{row.map((v, j) => <td key={j} className="px-2 py-1 text-gray-400">{v === null ? <span className="text-gray-600">NULL</span> : String(v)}</td>)}</tr>)}</tbody>
-                          </table>
-                          {speedRunExpected.rows.length > 8 && <p className="text-xs text-blue-400/60 px-2 py-1">...{speedRunExpected.rows.length - 8} more rows</p>}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  <SQLEditor
-                    value={speedRunQuery}
-                    onChange={val => setSpeedRunQuery(val)}
-                    onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submitSpeedRunAnswer(); }}
-                    placeholder="Write your SQL query... (Ctrl+Enter to submit)"
-                    height="80px"
-                    className="mb-3"
-                  />
-
-                  <div className="flex gap-2 mb-3">
-                    <button onClick={runSpeedRunQuery} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm">▶ Run</button>
-                    <button onClick={submitSpeedRunAnswer} className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg text-sm font-bold">✓ Submit</button>
-                    {speedRunCurrentChallenge.hint && (
-                      <button
-                        onClick={() => setSpeedRunShowHint(!speedRunShowHint)}
-                        className={`px-4 py-2 rounded-lg text-sm ${speedRunShowHint ? 'bg-yellow-500/30 text-yellow-400' : 'bg-gray-700 hover:bg-gray-600 text-gray-300'}`}
-                      >
-                        💡 Hint
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Hint Display */}
-                  {speedRunShowHint && speedRunCurrentChallenge.hint && (
-                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 mb-3">
-                      <p className="text-yellow-400 text-sm">💡 {speedRunCurrentChallenge.hint}</p>
-                    </div>
-                  )}
-
-                  {speedRunFeedback && (
-                    <div className={`p-2 rounded-lg text-sm font-bold text-center mb-3 ${speedRunFeedback.correct ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-                      {speedRunFeedback.correct ? '✅' : '❌'} {speedRunFeedback.message}
-                    </div>
-                  )}
-
-                  {speedRunResult.error && <p className="text-red-400 text-xs mb-2">{speedRunResult.error}</p>}
-                  {speedRunResult.rows.length > 0 && (
-                    <div className="overflow-auto max-h-40 rounded border border-gray-700">
-                      <table className="w-full text-xs">
-                        <thead><tr className="bg-gray-800">{speedRunResult.columns.map((c, i) => <th key={i} className="px-2 py-1 text-left text-purple-400">{c}</th>)}</tr></thead>
-                        <tbody>{speedRunResult.rows.slice(0, 10).map((row, i) => <tr key={i} className="border-t border-gray-800">{row.map((v, j) => <td key={j} className="px-2 py-1">{String(v)}</td>)}</tr>)}</tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {speedRunFinished && (
-              <div className="bg-black/30 rounded-xl border border-yellow-500/30 p-8 text-center">
-                <div className="text-6xl mb-4">🏁</div>
-                <h2 className="text-3xl font-bold mb-2">Run Complete!</h2>
-                <div className="grid grid-cols-3 gap-4 max-w-sm mx-auto my-6">
-                  <div className="bg-yellow-500/10 rounded-xl p-4">
-                    <p className="text-3xl font-bold text-yellow-400">{speedRunScore}</p>
-                    <p className="text-xs text-gray-400">Points</p>
-                  </div>
-                  <div className="bg-green-500/10 rounded-xl p-4">
-                    <p className="text-3xl font-bold text-green-400">{speedRunSolved}</p>
-                    <p className="text-xs text-gray-400">Solved</p>
-                  </div>
-                  <div className="bg-purple-500/10 rounded-xl p-4">
-                    <p className="text-3xl font-bold text-purple-400">{300 - speedRunTimer}s</p>
-                    <p className="text-xs text-gray-400">{i18n_t('speedRunStats', 'timeUsed')}</p>
-                  </div>
-                </div>
-                <div className="flex gap-3 justify-center">
-                  <button onClick={() => startSpeedRun(speedRunDifficulty)} className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl font-bold">
-                    {i18n_t('speedRunStats', 'playAgain')}
-                  </button>
-                  <button onClick={() => setSpeedRunFinished(false)} className="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold">
-                    {i18n_t('speedRunStats', 'back')}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-
-
         {/* Exercises Tab */}
         {activeTab === 'quests' && practiceSubTab === 'exercises' && (
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
             {/* Lesson Selection Sidebar */}
             <div className="space-y-4">
-              <div className="bg-black/30 rounded-xl border border-pink-500/30 p-4">
-                <h2 className="font-bold mb-3 flex items-center gap-2 text-pink-400">
-                  📚 {i18n_t('lessons', 'title')}
+              <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
+                <h2 className="font-bold mb-3 flex items-center gap-2 text-purple-400">
+                  <Icon name="BookOpen" /> {i18n_t('lessons', 'title')}
                 </h2>
                 <div className="space-y-2">
                   {aiLessons.map((lesson, idx) => {
@@ -38893,7 +38809,7 @@ RULES:
                         }}
                         className={`w-full p-3 rounded-lg text-left transition-all ${
                           selectedExerciseLesson === idx 
-                            ? 'bg-pink-500/30 border border-pink-500' 
+                            ? 'bg-purple-500/30 border border-purple-500' 
                             : 'hover:bg-gray-700/50 border border-transparent'
                         }`}
                       >
@@ -38928,14 +38844,14 @@ RULES:
               <div className="bg-black/30 rounded-xl border border-gray-700 p-4">
                 <h3 className="font-bold text-sm mb-2 text-gray-400">{i18n_t('drills', 'overallProgress')}</h3>
                 <div className="text-center">
-                  <p className="text-3xl font-bold text-pink-400">
+                  <p className="text-3xl font-bold text-purple-400">
                     {completedExercises.size}/{aiLessons.length * 5}
                   </p>
                   <p className="text-xs text-gray-500">{i18n_t('drills', 'exercisesCompleted')}</p>
                 </div>
                 <div className="w-full h-2 bg-gray-700 rounded-full mt-3 overflow-hidden">
                   <div 
-                    className="h-full bg-gradient-to-r from-pink-500 to-purple-500 transition-all" 
+                    className="h-full bg-purple-500 transition-all" 
                     style={{ width: `${(completedExercises.size / (aiLessons.length * 5)) * 100}%` }} 
                   />
                 </div>
@@ -38945,9 +38861,9 @@ RULES:
             {/* Exercise Area */}
             <div className="lg:col-span-3 space-y-4">
               {/* Lesson Header */}
-              <div className="bg-black/30 rounded-xl border border-pink-500/30 p-4">
+              <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <h2 className="text-xl font-bold text-pink-400">
+                  <h2 className="text-xl font-bold text-purple-400">
                     {(() => {
                       const k = `lesson_${aiLessons[selectedExerciseLesson].id}`;
                       const v = i18n_t('lessons', k);
@@ -38955,7 +38871,7 @@ RULES:
                     })()}
                   </h2>
                   <span className="text-sm text-gray-400">
-                    {i18n_t('drills', 'tableLabel')} <code className="text-pink-300">{aiLessons[selectedExerciseLesson].practiceTable}</code>
+                    {i18n_t('drills', 'tableLabel')} <code className="text-purple-300">{aiLessons[selectedExerciseLesson].practiceTable}</code>
                   </span>
                 </div>
                 <p className="text-gray-400 text-sm">{(() => {
@@ -38982,7 +38898,7 @@ RULES:
                           isCompleted 
                             ? 'bg-green-500/30 text-green-400 border border-green-500' 
                             : isCurrent
-                              ? 'bg-pink-500/30 text-pink-400 border border-pink-500 animate-pulse'
+                              ? 'bg-purple-500/30 text-purple-400 border border-purple-500 animate-pulse'
                               : 'bg-gray-700 text-gray-400 hover:bg-gray-600'
                         }`}
                       >
@@ -39023,17 +38939,17 @@ RULES:
 
                 {/* Tables to Use (for JOIN exercises) */}
                 {aiLessons[selectedExerciseLesson].joinTables && (
-                  <div className="mb-4 p-3 bg-cyan-500/10 rounded-lg border border-cyan-500/30">
-                    <p className="text-xs text-cyan-300 font-medium mb-2">🔗 Tables to JOIN:</p>
+                  <div className="mb-4 p-3 bg-purple-500/10 rounded-lg border border-purple-500/30">
+                    <p className="text-xs text-purple-300 font-medium mb-2">Tables to JOIN:</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                       {Object.entries(aiLessons[selectedExerciseLesson].joinTables).map(([tableName, columns], i) => (
                         <div key={i} className="text-xs bg-gray-800/50 rounded p-2">
-                          <span className="text-cyan-400 font-bold">{tableName}</span>
+                          <span className="text-purple-400 font-bold">{tableName}</span>
                           <span className="text-gray-400"> ({columns.join(', ')})</span>
                         </div>
                       ))}
                     </div>
-                    <p className="text-xs text-gray-400 mt-2">💡 Join key: <code className="text-cyan-300">customer_id</code></p>
+                    <p className="text-xs text-gray-400 mt-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Join key: <code className="text-purple-300">customer_id</code></p>
                   </div>
                 )}
 
@@ -39043,22 +38959,22 @@ RULES:
                     const result = db.exec(aiLessons[selectedExerciseLesson].exercises[currentExerciseIndex].sql);
                     if (result.length > 0) {
                       return (
-                        <div className="mb-4 p-3 bg-blue-500/10 rounded-lg border border-blue-500/30">
-                          <p className="text-xs text-blue-300 font-medium mb-2">{i18n_t('drills', 'expectedOutput', { n: result[0].values.length })}</p>
+                        <div className="mb-4 p-3 bg-purple-500/10 rounded-lg border border-purple-500/30">
+                          <p className="text-xs text-purple-300 font-medium mb-2">{i18n_t('drills', 'expectedOutput', { n: result[0].values.length })}</p>
                           <div className="overflow-auto max-h-40">
-                            <table className="min-w-full text-xs border border-blue-500/30">
-                              <thead className="bg-blue-500/20">
+                            <table className="min-w-full text-xs border border-purple-500/30">
+                              <thead className="bg-purple-500/20">
                                 <tr>
                                   {result[0].columns.map((col, ci) => (
-                                    <th key={ci} className="px-2 py-1 text-left font-medium text-blue-300 border-b border-blue-500/30">{col}</th>
+                                    <th key={ci} className="px-2 py-1 text-left font-medium text-purple-300 border-b border-purple-500/30">{col}</th>
                                   ))}
                                 </tr>
                               </thead>
                               <tbody>
                                 {result[0].values.slice(0, 5).map((row, ri) => (
-                                  <tr key={ri} className="hover:bg-blue-500/10">
+                                  <tr key={ri} className="hover:bg-purple-500/10">
                                     {row.map((cell, ci) => (
-                                      <td key={ci} className="px-2 py-1 border-b border-blue-500/20 text-gray-300">
+                                      <td key={ci} className="px-2 py-1 border-b border-purple-500/20 text-gray-300">
                                         {cell === null ? <span className="text-gray-500 italic">NULL</span> : formatCell(cell, 30)}
                                       </td>
                                     ))}
@@ -39067,7 +38983,7 @@ RULES:
                               </tbody>
                             </table>
                             {result[0].values.length > 5 && (
-                              <p className="text-xs text-blue-400 mt-1">+{result[0].values.length - 5} more rows</p>
+                              <p className="text-xs text-purple-400 mt-1">+{result[0].values.length - 5} more rows</p>
                             )}
                           </div>
                         </div>
@@ -39082,7 +38998,7 @@ RULES:
                   value={exerciseQuery}
                   onChange={(e) => setExerciseQuery(e.target.value)}
                   placeholder={i18n_t('drills', 'queryPlaceholder')}
-                  className="w-full h-28 p-3 font-mono text-sm bg-gray-900 text-green-400 rounded-lg border-2 border-gray-600 focus:border-pink-500 focus:outline-none resize-none"
+                  className="w-full h-28 p-3 font-mono text-sm bg-gray-900 text-green-400 rounded-lg border-2 border-gray-600 focus:border-purple-500 focus:outline-none resize-none"
                   spellCheck={false}
                 />
 
@@ -39149,7 +39065,7 @@ RULES:
                       }
                     }}
                     disabled={!exerciseQuery.trim()}
-                    className="flex-1 px-4 py-2 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 rounded-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50"
+                    className="flex-1 px-4 py-2 bg-purple-500 hover:bg-purple-600 rounded-lg font-bold flex items-center justify-center gap-2 disabled:opacity-50"
                   >
                     <CheckCircle size={16} /> {i18n_t('drills', 'btnSubmit')}
                   </button>
@@ -39171,8 +39087,8 @@ RULES:
                               expectedResult.length > 0 ? expectedResult[0].columns : []
                             )
                               ? 'bg-green-500/10 border-green-500/30'
-                              : 'bg-orange-500/10 border-orange-500/30';
-                          } catch { return 'bg-orange-500/10 border-orange-500/30'; }
+                              : 'bg-red-500/10 border-red-500/30';
+                          } catch { return 'bg-red-500/10 border-red-500/30'; }
                         })()
                   }`}>
                     {exerciseResult.error ? (
@@ -39190,7 +39106,7 @@ RULES:
                         
                         return (
                           <>
-                            <p className={`text-sm font-bold mb-3 ${isCorrect ? 'text-green-400' : 'text-orange-400'}`}>
+                            <p className={`text-sm font-bold mb-3 ${isCorrect ? 'text-green-400' : 'text-red-400'}`}>
                               {isCorrect ? i18n_t('drills', 'correctXP', { n: 10 }) : i18n_t('drills', 'notQuiteRight')}
                             </p>
                             <p className="text-xs text-gray-400 mb-2">{i18n_t('drills', 'yourOutput', { n: exerciseResult.rows.length })}</p>
@@ -39231,7 +39147,7 @@ RULES:
                   <div className="space-y-3">
                     {Object.entries(aiLessons[selectedExerciseLesson].joinTables).map(([tableName, columns], i) => (
                       <div key={i} className="p-2 bg-gray-800/50 rounded-lg">
-                        <p className="text-xs text-cyan-400 font-mono mb-1">{tableName}</p>
+                        <p className="text-xs text-purple-400 font-mono mb-1">{tableName}</p>
                         <div className="flex flex-wrap gap-1">
                           {columns.map((col, j) => (
                             <span key={j} className="text-xs px-1.5 py-0.5 bg-gray-700 rounded text-gray-300 font-mono">{col}</span>
@@ -39239,7 +39155,7 @@ RULES:
                         </div>
                       </div>
                     ))}
-                    <p className="text-xs text-yellow-400 mt-2">💡 Tip: Join tables using customer_id as the key</p>
+                    <p className="text-xs text-yellow-400 mt-2"><Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Tip: Join tables using customer_id as the key</p>
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-1">
@@ -39268,7 +39184,7 @@ RULES:
                  the challenges view when the user has returned after >2h.
                  Dismissed for the rest of this session (re-shows next return). */}
             {!currentChallenge && sessionRecap && !sessionRecapDismissed && (
-              <div className="lg:col-span-3 mb-2 p-5 rounded-xl border border-teal-500/40 bg-gradient-to-r from-teal-500/10 to-purple-500/10">
+              <div className="lg:col-span-3 mb-2 p-5 rounded-xl border border-green-500/40 bg-green-500/10 ">
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div>
                     <p className="text-xl font-bold text-[#F2F0EA] mb-1">{i18n_t('welcome', 'title')}</p>
@@ -39286,7 +39202,7 @@ RULES:
                   </div>
                   <button
                     onClick={() => setSessionRecapDismissed(true)}
-                    className="text-gray-500 hover:text-gray-300 text-sm px-2"
+                    className="text-gray-500 hover:text-accent text-sm px-2"
                     title="Dismiss"
                   >
                     ✕
@@ -39296,7 +39212,7 @@ RULES:
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-4">
                   <div className="bg-black/30 rounded-lg p-3">
                     <p className="text-xs text-gray-400 uppercase tracking-wider">{i18n_t('welcome', 'attempted')}</p>
-                    <p className="text-2xl font-bold text-teal-300">{sessionRecap.attempted}</p>
+                    <p className="text-2xl font-bold text-green-300">{sessionRecap.attempted}</p>
                   </div>
                   <div className="bg-black/30 rounded-lg p-3">
                     <p className="text-xs text-gray-400 uppercase tracking-wider">{i18n_t('welcome', 'solved')}</p>
@@ -39312,8 +39228,8 @@ RULES:
                 </div>
 
                 {sessionRecap.struggledWith && sessionRecap.struggledWith.length > 0 && (
-                  <div className="mb-3 p-3 bg-orange-500/10 border border-orange-500/30 rounded-lg">
-                    <p className="text-xs font-bold text-orange-300 mb-1">🔍 You got stuck on:</p>
+                  <div className="mb-3 p-3 bg-yellow-500/10 border border-yellow-500/30 rounded-lg">
+                    <p className="text-xs font-bold text-yellow-300 mb-1">You got stuck on:</p>
                     {sessionRecap.struggledWith.slice(0, 2).map(s => (
                       <p key={s.challengeId} className="text-sm text-gray-300">
                         <span className="font-medium">{s.title}</span>
@@ -39338,7 +39254,7 @@ RULES:
                           openChallenge(c);
                           setSessionRecapDismissed(true);
                         }}
-                        className="px-4 py-2 bg-teal-600 hover:bg-teal-500 rounded-lg text-sm font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
+                        className="px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg text-sm font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
                       >
                         {i18n_t('welcome', 'jumpBackIn')} →
                       </button>
@@ -39354,21 +39270,21 @@ RULES:
                 {showLessonAdjacentChallengesShell && (
                   <aside
                     data-lesson-challenge-roadmap="true"
-                    className="rounded-xl border border-cyan-500/25 bg-gray-950/75 p-4 lg:sticky lg:top-4 lg:col-span-1 lg:self-start"
+                    className="rounded-xl border border-purple-500/25 bg-gray-950/75 p-4 lg:sticky lg:top-4 lg:col-span-1 lg:self-start"
                   >
-                    <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Learning Path</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Learning Path</p>
                     <h3 className="mt-1 text-lg font-bold text-[#F2F0EA]">You are practicing beside Lesson 1</h3>
                     <p className="mt-1 text-xs leading-relaxed text-gray-400">
                       Challenges are optional practice. Your lesson progress stays saved.
                     </p>
-                    <div className="mt-4 rounded-lg border border-cyan-400/50 bg-cyan-500/15 p-3">
+                    <div className="mt-4 rounded-lg border border-purple-400/50 bg-purple-500/15 p-3">
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-sm font-bold text-[#F2F0EA]">Foundations</p>
-                        <span className="rounded-full border border-cyan-400/60 bg-cyan-500/20 px-2 py-0.5 text-[10px] font-bold text-cyan-100">
+                        <span className="rounded-full border border-purple-400/60 bg-purple-500/20 px-2 py-0.5 text-xs font-bold text-purple-100">
                           Now
                         </span>
                       </div>
-                      <p className="mt-2 text-xs leading-relaxed text-cyan-50">
+                      <p className="mt-2 text-xs leading-relaxed text-purple-50">
                         Read a table with SELECT, FROM, and LIMIT.
                       </p>
                     </div>
@@ -39379,7 +39295,7 @@ RULES:
                         setCurrentChallenge(null);
                         scrollToFoundationsRoadmapLesson();
                       }}
-                      className="mt-4 w-full rounded-lg border border-cyan-400/45 bg-cyan-500/10 px-3 py-2 text-xs font-bold text-cyan-100 transition-all hover:border-cyan-300 hover:bg-cyan-500/20"
+                      className="mt-4 w-full rounded-lg border border-purple-400/45 bg-purple-500/10 px-3 py-2 text-xs font-bold text-purple-100 transition-all hover:border-purple-300 hover:bg-purple-500/20"
                     >
                       Back to Learning Path
                     </button>
@@ -39387,9 +39303,9 @@ RULES:
                 )}
                 <div className={showLessonAdjacentChallengesShell ? 'lg:col-span-2' : 'lg:col-span-3'}>
                   {companyFilter && (
-                    <div className="bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-xl border border-blue-500/30 p-5 sm:p-6 mb-4">
+                    <div className="bg-purple-500/20 rounded-xl border border-purple-500/30 p-5 sm:p-6 mb-4">
                       <div className="flex items-start gap-4">
-                        <div className="text-4xl">🎯</div>
+                        <div className="text-4xl"><Icon name="Target" /></div>
                         <div className="flex-1">
                           <h3 className="text-lg sm:text-xl font-bold text-[#F2F0EA] mb-2">
                             You're practicing {companyFilter} SQL questions.
@@ -39480,10 +39396,10 @@ RULES:
                   )}
                   
                   {/* Header & Filters */}
-                  <div className="bg-black/30 rounded-xl border border-orange-500/30 p-4 mb-4">
+                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4 mb-4">
                     <div className="flex flex-wrap items-center justify-between gap-4">
                       <div>
-                        <h2 className="text-2xl font-bold text-orange-400">⚔️ {i18n_t('challenges', 'title')}</h2>
+                        <h2 className="text-2xl font-bold text-purple-400"><Icon name="Swords" /> {i18n_t('challenges', 'title')}</h2>
                         <p className="text-gray-400 text-sm">{i18n_t('challenges', 'subtitle')}</p>
                       </div>
                       <div className="flex items-center gap-2">
@@ -39508,7 +39424,7 @@ RULES:
                                 ) : null}
                               </span>
                               <div className="w-32 h-2 bg-gray-700 rounded-full overflow-hidden">
-                                <div className="h-full bg-gradient-to-r from-green-500 to-emerald-500" style={{ width: `${pct}%` }} />
+                                <div className="h-full bg-green-500" style={{ width: `${pct}%` }} />
                               </div>
                             </>
                           );
@@ -39525,10 +39441,10 @@ RULES:
                         ? activePathStage?.id
                         : challengePathFilter;
                       return (
-                        <div data-onboarding="challenge-path-picker" className="mt-4 rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-3">
+                        <div data-onboarding="challenge-path-picker" className="mt-4 rounded-xl border border-purple-500/25 bg-purple-500/10 p-3">
                           <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                              <p className="text-xs font-bold uppercase tracking-wider text-cyan-300">Practice by Learning Path</p>
+                              <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Practice by Learning Path</p>
                               <p className="mt-0.5 text-xs leading-relaxed text-gray-300">
                                 Start with the recommended category, or jump to any topic. Everything is unlocked for practice.
                               </p>
@@ -39539,8 +39455,8 @@ RULES:
                               onClick={() => setChallengePathFilter('all')}
                               className={`shrink-0 rounded-lg border px-3 py-2 text-xs font-bold transition-all ${
                                 challengePathFilter === 'all'
-                                  ? 'border-orange-400 bg-orange-500/20 text-orange-100'
-                                  : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-orange-400/70 hover:text-[#F2F0EA]'
+                                  ? 'border-purple-400 bg-purple-500/20 text-purple-100'
+                                  : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-400/70 hover:text-accent'
                               }`}
                             >
                               All challenges
@@ -39561,24 +39477,24 @@ RULES:
                                   onClick={() => setChallengePathFilter(stage.id)}
                                   className={`rounded-lg border p-3 text-left transition-all ${
                                     stageSelected
-                                      ? 'border-cyan-300 bg-cyan-500/20 text-[#F2F0EA]'
-                                      : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-cyan-400/70 hover:bg-cyan-500/10 hover:text-[#F2F0EA]'
+                                      ? 'border-purple-300 bg-purple-500/20 text-[#F2F0EA]'
+                                      : 'border-gray-700 bg-gray-900/70 text-gray-300 hover:border-purple-400/70 hover:bg-purple-500/10 hover:text-accent'
                                   }`}
                                 >
                                   <div className="mb-1 flex items-start justify-between gap-2">
                                     <div className="min-w-0">
-                                      <p className="text-[10px] font-bold uppercase tracking-wider text-gray-500">{stage.level}</p>
+                                      <p className="text-xs font-bold uppercase tracking-wider text-gray-500">{stage.level}</p>
                                       <p className="mt-0.5 text-sm font-bold">{stage.title}</p>
                                     </div>
                                     {isRecommended && (
-                                      <span className="shrink-0 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-100">
+                                      <span className="shrink-0 rounded-full border border-green-400/40 bg-green-500/15 px-2 py-0.5 text-xs font-bold text-green-100">
                                         Next
                                       </span>
                                     )}
                                   </div>
                                   <p className="line-clamp-2 text-xs leading-relaxed text-gray-400">{stage.summary}</p>
-                                  <div className="mt-2 flex items-center justify-between text-[11px]">
-                                    <span className="font-semibold text-cyan-200">{stageChallenges.length} exercises</span>
+                                  <div className="mt-2 flex items-center justify-between text-xs">
+                                    <span className="font-semibold text-purple-200">{stageChallenges.length} exercises</span>
                                     <span className="text-gray-500">{solvedCount}/{stageChallenges.length} solved</span>
                                   </div>
                                 </button>
@@ -39594,7 +39510,7 @@ RULES:
                         on." Searches id, title, description, skills, category,
                         company tags. Multi-word AND-matches. Cmd/Ctrl+K focuses. */}
                     <div data-onboarding="challenge-search" className="mt-4 relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">🔎</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"><Icon name="Search" /></span>
                       <input
                         type="text"
                         ref={challengeSearchInputRef}
@@ -39602,19 +39518,19 @@ RULES:
                         onChange={(e) => setChallengeSearch(e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Escape') { setChallengeSearch(''); e.currentTarget.blur(); } }}
                         placeholder={tPractice('search')}
-                        className="w-full pl-9 pr-24 py-2 bg-gray-900/60 border border-gray-700 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 rounded-lg text-sm text-gray-200 placeholder-gray-500 outline-none transition-colors"
+                        className="w-full pl-9 pr-24 py-2 bg-gray-900/60 border border-gray-700 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 rounded-lg text-sm text-gray-200 placeholder-gray-500 outline-none transition-colors"
                       />
                       {challengeSearch ? (
                         <button
                           onClick={() => setChallengeSearch('')}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-300 text-sm"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-accent text-sm"
                           title={tPractice('searchClear') + ' (Esc)'}
                           aria-label={tPractice('searchClear')}
                         >
                           ✕
                         </button>
                       ) : (
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-gray-600 hidden sm:block pointer-events-none">⌘K</span>
+                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-gray-600 hidden sm:block pointer-events-none">⌘K</span>
                       )}
                     </div>
                     {(challengeSearch || '').trim() && (
@@ -39632,7 +39548,93 @@ RULES:
                         are now the only mode choice; this surface stays focused
                         on finding and practicing standalone challenges. */}
                     <>
-                      <div data-onboarding="challenge-filters" className="flex flex-wrap gap-2 mt-3 items-center">
+                        {/* Company first (design review 2026-12-16, B1: "the company
+                            filter is the main selling point, and it is buried"). One
+                            dropdown over every company the bank tags, grouped by sector,
+                            with counts (src/utils/company-filter.js); it used to be
+                            twelve buttons under More filters, without Capital One or
+                            Revolut. */}
+                        <div className="flex flex-wrap gap-2 mt-3 items-center" data-testid="practice-company-filter">
+                          <label htmlFor="practice-company-select" className="text-xs text-gray-500 self-center mr-1 w-16">{tPractice('company')}:</label>
+                          <select
+                            id="practice-company-select"
+                            data-testid="practice-company-select"
+                            value={companyFilter || ''}
+                            onChange={(e) => {
+                              const next = e.target.value || null;
+                              setCompanyFilter(next);
+                              trackActivationEvent('practice_company_filter', { company: next, from: 'practice_filter' });
+                            }}
+                            className={`min-w-[14rem] px-3 py-1.5 rounded-lg text-sm font-medium bg-gray-900/60 border outline-none transition-colors hover:border-gray-500 focus:border-purple-500 focus:ring-1 focus:ring-purple-500 ${companyFilter ? 'border-purple-500 text-[#F2F0EA]' : 'border-gray-700 text-gray-300'}`}
+                          >
+                            <option value="">{tPractice('companyAll')}</option>
+                            {companyFilterGroups(challenges, resolveLang()).map(g => (
+                              <optgroup key={g.id} label={g.label}>
+                                {g.companies.map(co => (
+                                  <option key={co.name} value={co.name}>{co.name} ({co.count})</option>
+                                ))}
+                              </optgroup>
+                            ))}
+                          </select>
+                        </div>
+                        {/* Sector row: visible, no longer under More filters (B1). */}
+                        <div className="flex flex-wrap gap-2 mt-2 items-center" data-testid="practice-sector-filter">
+                          <span className="text-xs text-gray-500 self-center mr-1 w-16"> {tPractice('sector')}:</span>
+                          {(() => {
+                            const SECTORS_LIST = (typeof window !== 'undefined' ? window.CANONICAL_SECTORS : null) || [];
+                            const sectorTags = (typeof window !== 'undefined' ? window.SECTOR_TAGS : null) || {};
+                            const counts = {};
+                            for (const sec of SECTORS_LIST) counts[sec.id] = 0;
+                            for (const c of challenges) {
+                              const inline = Array.isArray(c.sectorTags) ? c.sectorTags : [];
+                              const global = Array.isArray(sectorTags[String(c.id)]) ? sectorTags[String(c.id)] : [];
+                              const seen = new Set([...inline, ...global]);
+                              for (const sid of seen) { if (counts[sid] != null) counts[sid]++; }
+                            }
+                            const lang = resolveLang();
+                            const stampSector = (sid) => {
+                              // Preserve the sector-stamping side effect from the
+                              // pre-redesign filter so Coach + AI Tutor sector
+                              // context light up as before.
+                              let saved = null;
+                              try { saved = JSON.parse(localStorage.getItem('sqlquest_user_goals') || 'null'); } catch (_) {}
+                              const merged = {
+                                sector: sid,
+                                role: saved?.role || null,
+                                motivation: saved?.motivation || null,
+                                experience: saved?.experience || null,
+                                target: saved?.target || null,
+                                raw_text: saved?.raw_text || `Sector picked from Practice filter.`,
+                                inferred_at: new Date().toISOString(),
+                                ai_confidence: saved?.ai_confidence || 0.6,
+                                user_confirmed: true,
+                              };
+                              setUserGoals(merged);
+                              try { localStorage.setItem('sqlquest_user_goals', JSON.stringify(merged)); } catch (_) {}
+                            };
+                            return (
+                              <>
+                                <button
+                                  onClick={() => setSectorFilter(null)}
+                                  className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${!sectorFilter ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                                >
+                                  {tPractice('all')}
+                                </button>
+                                {SECTORS_LIST.map(sec => (
+                                  <button
+                                    key={sec.id}
+                                    onClick={() => { setSectorFilter(sec.id); stampSector(sec.id); }}
+                                    className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${sectorFilter === sec.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                                  >
+                                    {lang === 'tr' ? sec.tr : sec.en} <span className="opacity-60">({counts[sec.id] || 0})</span>
+                                  </button>
+                                ))}
+                              </>
+                            );
+                          })()}
+                        </div>
+
+                      <div data-onboarding="challenge-filters" className="flex flex-wrap gap-2 mt-2 items-center">
                           <span className="text-xs text-gray-500 self-center mr-1 w-16">{tPractice('difficulty')}:</span>
                           {[
                             { id: 'all', label: tPractice('all'), emoji: '' },
@@ -39643,9 +39645,9 @@ RULES:
                             <button
                               key={f.id}
                               onClick={() => setDifficultyFilter(f.id)}
-                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${difficultyFilter === f.id ? 'bg-orange-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-sm font-medium transition-all ${difficultyFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                             >
-                              {f.emoji && <span>{f.emoji} </span>}{f.label}
+                              {f.emoji && <Glyph value={f.emoji} />}{f.label}
                             </button>
                           ))}
                         </div>
@@ -39661,9 +39663,9 @@ RULES:
                             <button
                               key={f.id}
                               onClick={() => setStatusFilter(f.id)}
-                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${statusFilter === f.id ? 'bg-orange-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-sm font-medium transition-all ${statusFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                             >
-                              {f.emoji && <span>{f.emoji} </span>}{f.label}
+                              {f.emoji && <Glyph value={f.emoji} />}{f.label}
                             </button>
                           ))}
                         </div>
@@ -39682,66 +39684,36 @@ RULES:
                                 setDebugFilter(next);
                                 if (next) trackActivationEvent('debug_filter_on', {});
                               }}
-                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${debugFilter ? 'bg-orange-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${debugFilter ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                             >
                               {i18n_t('practice', 'debugFilter')}
                             </button>
                           </div>
                         )}
 
-                        {/* Tier 3: More filters expander (Company + Sector) */}
+                        {/* Tier 3: More filters expander (Skill). Company and sector moved to the
+                            top of the filters on 2026-12-17 (design review B1). */}
                         <div className="mt-3">
                           <button
                             onClick={() => setMoreFiltersOpen(!moreFiltersOpen)}
-                            className="text-xs font-medium text-gray-400 hover:text-gray-200 transition-colors flex items-center gap-1.5"
+                            className="text-xs font-medium text-gray-400 hover:text-accent transition-colors flex items-center gap-1.5"
                           >
-                            <span>{moreFiltersOpen ? '▼' : '▶'}</span>
+                            <span><Glyph value={moreFiltersOpen ? '▼' : '▶'} /></span>
                             <span>{moreFiltersOpen ? tPractice('moreFiltersHide') : tPractice('moreFilters')}</span>
-                            {!moreFiltersOpen && (companyFilter || sectorFilter || skillFilter) && (
-                              <span className="bg-orange-500/20 text-orange-300 px-1.5 py-0.5 rounded-full text-[10px] ml-1">
-                                {[companyFilter, sectorFilter, skillFilter].filter(Boolean).length}
+                            {!moreFiltersOpen && skillFilter && (
+                              <span className="bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded-full text-xs ml-1">
+                                1
                               </span>
                             )}
                           </button>
 
                           {moreFiltersOpen && (
                             <div className="mt-2 pl-4 border-l-2 border-gray-800 space-y-3">
-                              {/* Company sub-filter */}
-                              <div className="flex flex-wrap gap-2 items-center">
-                                <span className="text-xs text-gray-500 self-center mr-1 w-16">🏢 {tPractice('company')}:</span>
-                                {(() => {
-                                  const COMPANIES = ['Amazon','Meta','Google','Netflix','Apple','Uber','Airbnb','Databricks','Shopify','Spotify','JPMorgan','Stripe'];
-                                  const counts = {};
-                                  for (const c of challenges) {
-                                    for (const co of (c.companies || [])) counts[co] = (counts[co] || 0) + 1;
-                                  }
-                                  return (
-                                    <>
-                                      <button
-                                        onClick={() => setCompanyFilter(null)}
-                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${!companyFilter ? 'bg-blue-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
-                                      >
-                                        {tPractice('all')}
-                                      </button>
-                                      {COMPANIES.map(co => (
-                                        <button
-                                          key={co}
-                                          onClick={() => setCompanyFilter(co)}
-                                          className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${companyFilter === co ? 'bg-blue-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
-                                        >
-                                          {co} <span className="opacity-60">({counts[co] || 0})</span>
-                                        </button>
-                                      ))}
-                                    </>
-                                  );
-                                })()}
-                              </div>
-
                               {/* Skill sub-filter (2026-09-12, P1): the nine canonical
                                   skills, counts from the live bank through the same
                                   tag mapping the radar uses. */}
                               <div className="flex flex-wrap gap-2 items-center" data-testid="skill-filter">
-                                <span className="text-xs text-gray-500 self-center mr-1 w-16">🎯 {tPractice('skill')}:</span>
+                                <span className="text-xs text-gray-500 self-center mr-1 w-16"><Icon name="Target" /> {tPractice('skill')}:</span>
                                 {(() => {
                                   const counts = {};
                                   for (const s of CANONICAL_SKILLS) counts[s] = challenges.filter(c => challengeMatchesSkill(c, s)).length;
@@ -39749,7 +39721,7 @@ RULES:
                                     <>
                                       <button
                                         onClick={() => setSkillFilter(null)}
-                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${!skillFilter ? 'bg-blue-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${!skillFilter ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                                       >
                                         {tPractice('all')}
                                       </button>
@@ -39758,7 +39730,7 @@ RULES:
                                           key={s}
                                           onClick={() => setSkillFilter(skillFilter === s ? null : s)}
                                           title={skillMastery?.[s] ? `Mastery ${skillMastery[s].mastery}/100 · ${skillMastery[s].totalAttempts} attempts` : undefined}
-                                          className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${skillFilter === s ? 'bg-blue-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                                          className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${skillFilter === s ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                                         >
                                           {s} <span className="opacity-60">({counts[s] || 0})</span>
                                         </button>
@@ -39768,62 +39740,6 @@ RULES:
                                 })()}
                               </div>
 
-                              {/* Sector sub-filter */}
-                              <div className="flex flex-wrap gap-2 items-center">
-                                <span className="text-xs text-gray-500 self-center mr-1 w-16">🏷 {tPractice('sector')}:</span>
-                                {(() => {
-                                  const SECTORS_LIST = (typeof window !== 'undefined' ? window.CANONICAL_SECTORS : null) || [];
-                                  const sectorTags = (typeof window !== 'undefined' ? window.SECTOR_TAGS : null) || {};
-                                  const counts = {};
-                                  for (const sec of SECTORS_LIST) counts[sec.id] = 0;
-                                  for (const c of challenges) {
-                                    const inline = Array.isArray(c.sectorTags) ? c.sectorTags : [];
-                                    const global = Array.isArray(sectorTags[String(c.id)]) ? sectorTags[String(c.id)] : [];
-                                    const seen = new Set([...inline, ...global]);
-                                    for (const sid of seen) { if (counts[sid] != null) counts[sid]++; }
-                                  }
-                                  const lang = resolveLang();
-                                  const stampSector = (sid) => {
-                                    // Preserve the sector-stamping side effect from the
-                                    // pre-redesign filter so Coach + AI Tutor sector
-                                    // context light up as before.
-                                    let saved = null;
-                                    try { saved = JSON.parse(localStorage.getItem('sqlquest_user_goals') || 'null'); } catch (_) {}
-                                    const merged = {
-                                      sector: sid,
-                                      role: saved?.role || null,
-                                      motivation: saved?.motivation || null,
-                                      experience: saved?.experience || null,
-                                      target: saved?.target || null,
-                                      raw_text: saved?.raw_text || `Sector picked from Practice filter.`,
-                                      inferred_at: new Date().toISOString(),
-                                      ai_confidence: saved?.ai_confidence || 0.6,
-                                      user_confirmed: true,
-                                    };
-                                    setUserGoals(merged);
-                                    try { localStorage.setItem('sqlquest_user_goals', JSON.stringify(merged)); } catch (_) {}
-                                  };
-                                  return (
-                                    <>
-                                      <button
-                                        onClick={() => setSectorFilter(null)}
-                                        className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${!sectorFilter ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
-                                      >
-                                        {tPractice('all')}
-                                      </button>
-                                      {SECTORS_LIST.map(sec => (
-                                        <button
-                                          key={sec.id}
-                                          onClick={() => { setSectorFilter(sec.id); stampSector(sec.id); }}
-                                          className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${sectorFilter === sec.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
-                                        >
-                                          {sec.emoji} {lang === 'tr' ? sec.tr : sec.en} <span className="opacity-60">({counts[sec.id] || 0})</span>
-                                        </button>
-                                      ))}
-                                    </>
-                                  );
-                                })()}
-                              </div>
                             </div>
                           )}
                         </div>
@@ -39841,54 +39757,54 @@ RULES:
                               return (
                                 <button
                                   onClick={() => setChallengePathFilter('all')}
-                                  className="px-2 py-1 rounded-md bg-cyan-500/20 border border-cyan-500/40 text-cyan-100 text-xs font-medium hover:bg-cyan-500/30 transition-all flex items-center gap-1.5"
+                                  className="px-2 py-1 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-100 text-xs font-medium hover:bg-purple-500/30 transition-all flex items-center gap-1.5"
                                 >
                                   Path: {stage?.title || challengePathFilter}
-                                  <span className="text-cyan-300">✕</span>
+                                  <span className="text-purple-300">✕</span>
                                 </button>
                               );
                             })()}
                             {difficultyFilter !== 'all' && (
                               <button
                                 onClick={() => setDifficultyFilter('all')}
-                                className="px-2 py-1 rounded-md bg-orange-500/20 border border-orange-500/40 text-orange-200 text-xs font-medium hover:bg-orange-500/30 transition-all flex items-center gap-1.5"
+                                className="px-2 py-1 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-medium hover:bg-purple-500/30 transition-all flex items-center gap-1.5"
                               >
                                 {tPractice('difficulty')}: {tPractice(difficultyFilter)}
-                                <span className="text-orange-400">✕</span>
+                                <span className="text-purple-400">✕</span>
                               </button>
                             )}
                             {statusFilter !== 'all' && (
                               <button
                                 onClick={() => setStatusFilter('all')}
-                                className="px-2 py-1 rounded-md bg-orange-500/20 border border-orange-500/40 text-orange-200 text-xs font-medium hover:bg-orange-500/30 transition-all flex items-center gap-1.5"
+                                className="px-2 py-1 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-medium hover:bg-purple-500/30 transition-all flex items-center gap-1.5"
                               >
                                 {tPractice('status')}: {tPractice(statusFilter)}
-                                <span className="text-orange-400">✕</span>
+                                <span className="text-purple-400">✕</span>
                               </button>
                             )}
                             {companyFilter && (
                               <button
                                 onClick={() => setCompanyFilter(null)}
-                                className="px-2 py-1 rounded-md bg-blue-500/20 border border-blue-500/40 text-blue-200 text-xs font-medium hover:bg-blue-500/30 transition-all flex items-center gap-1.5"
+                                className="px-2 py-1 rounded-md bg-purple-500/20 border border-purple-500/40 text-purple-200 text-xs font-medium hover:bg-purple-500/30 transition-all flex items-center gap-1.5"
                               >
                                 {tPractice('company')}: {companyFilter}
-                                <span className="text-blue-400">✕</span>
+                                <span className="text-purple-400">✕</span>
                               </button>
                             )}
                             {skillFilter && (
                               <button
                                 onClick={() => setSkillFilter(null)}
-                                className="px-2 py-1 rounded-md bg-teal-500/20 border border-teal-500/40 text-teal-200 text-xs font-medium hover:bg-teal-500/30 transition-all flex items-center gap-1"
+                                className="px-2 py-1 rounded-md bg-green-500/20 border border-green-500/40 text-green-200 text-xs font-medium hover:bg-green-500/30 transition-all flex items-center gap-1"
                               >
                                 {tPractice('skill')}: {skillFilter}
-                                <span className="text-teal-400">✕</span>
+                                <span className="text-green-400">✕</span>
                               </button>
                             )}
                             {sectorFilter && (() => {
                               const SECTORS_LIST = (typeof window !== 'undefined' ? window.CANONICAL_SECTORS : null) || [];
                               const sec = SECTORS_LIST.find(s => s.id === sectorFilter);
                               const lang = resolveLang();
-                              const label = sec ? `${sec.emoji} ${lang === 'tr' ? sec.tr : sec.en}` : sectorFilter;
+                              const label = sec ? (lang === 'tr' ? sec.tr : sec.en) : sectorFilter;
                               return (
                                 <button
                                   onClick={() => setSectorFilter(null)}
@@ -39907,7 +39823,7 @@ RULES:
                                 setCompanyFilter(null);
                                 setSectorFilter(null);
                               }}
-                              className="px-2 py-1 text-xs text-gray-400 hover:text-gray-200 underline transition-colors ml-1"
+                              className="px-2 py-1 text-xs text-gray-400 hover:text-accent underline transition-colors ml-1"
                             >
                               {tPractice('clearAll')}
                             </button>
@@ -39939,11 +39855,11 @@ RULES:
                           const filtered = getFilteredChallenges().length;
                           if (filtered >= total) return null;
                           return (
-                            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-2">
-                              <span className="text-xs text-cyan-100">{tPractice('recommendedFilterOn')}</span>
+                            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-purple-500/30 bg-purple-500/10 px-3 py-2">
+                              <span className="text-xs text-purple-100">{tPractice('recommendedFilterOn')}</span>
                               <button
                                 onClick={() => setChallengePathFilter('all')}
-                                className="text-xs font-bold text-cyan-200 underline hover:text-cyan-100 transition-colors"
+                                className="text-xs font-bold text-purple-200 underline hover:text-accent transition-colors"
                               >
                                 {/* i18n_t, not tPractice — the back-compat wrapper
                                     at line ~4949 takes only a key and silently
@@ -39963,7 +39879,7 @@ RULES:
                       const isSearching = (challengeSearch || '').trim().length > 0;
                       return (
                         <div className="bg-gray-800/30 border border-gray-700/50 rounded-xl p-8 text-center">
-                          <div className="text-3xl mb-3">{isSearching ? '🔍' : '📭'}</div>
+                          <div className="text-3xl mb-3"><Glyph value={isSearching ? '🔍' : '📭'} /></div>
                           <p className="text-gray-300 font-medium mb-2">
                             {isSearching
                               ? `${tPractice('noSearchResults')} "${challengeSearch}"`
@@ -39975,7 +39891,7 @@ RULES:
                           {isSearching && (
                             <button
                               onClick={() => setChallengeSearch('')}
-                              className="px-4 py-1.5 bg-orange-500 hover:bg-orange-400 rounded-lg text-sm font-medium text-[#F2F0EA] transition-colors"
+                              className="px-4 py-1.5 bg-purple-500 hover:bg-purple-400 rounded-lg text-sm font-medium text-[#F2F0EA] transition-colors"
                             >
                               {tPractice('searchClear')}
                             </button>
@@ -40039,12 +39955,12 @@ RULES:
                       role="status"
                       data-testid="hard-preview-banner"
                       data-state={previewCounts.previewUnsolved === 0 ? 'complete' : 'partial'}
-                      className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border border-[#7CC4FF] bg-[#16181F] px-4 py-3 text-sm text-[#F2F0EA]"
+                      className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-md border border-[#C084FC] bg-[#16181F] px-4 py-3 text-sm text-[#F2F0EA]"
                     >
                       {previewCounts.previewUnsolved === 0 ? (
                         <>
                           <span className="min-w-0">
-                            <span className="font-semibold text-[#7CC4FF]">
+                            <span className="font-semibold text-[#C084FC]">
                               {i18n_t('paywall', previewCounts.previewTotal === 1 ? 'beatenLeadOne' : 'beatenLeadMany', { n: previewCounts.previewTotal })}
                             </span>
                             {' '}{i18n_t('paywall', 'beatenTail', { locked: previewCounts.lockedHardCount })}
@@ -40066,7 +39982,7 @@ RULES:
                               filter "these" would be the visible subset and
                               the bank number would read as a lie. */}
                           <span className="min-w-0">
-                            <span className="font-semibold text-[#7CC4FF]">
+                            <span className="font-semibold text-[#C084FC]">
                               {i18n_t('paywall', previewCounts.previewTotal === 1 ? 'bannerLeadOne' : 'bannerLeadMany', { n: previewCounts.previewTotal, hard: previewCounts.hardTotal })}
                             </span>
                             {i18n_t('paywall', 'bannerTail')}
@@ -40118,14 +40034,15 @@ RULES:
                           // lock badge — the one element that says why the
                           // row is dim — and the red difficulty chip keep full
                           // contrast (2026-09-06 review, AA on a live control).
-                          className={`p-4 rounded-xl border text-left transition-all hover:scale-[1.02] relative ${(isLocked || isQuotaLocked) ? 'bg-gray-800/30 border-gray-700/50' : isPreview ? `border-[#7CC4FF] hover:border-[#7CC4FF] ${isSolved ? 'bg-green-500/10' : isStarted ? 'bg-orange-500/5' : 'bg-gray-800/50'}` : isSolved ? 'bg-green-500/10 border-green-500/50' : isStarted ? 'bg-orange-500/5 border-orange-500/40' : 'bg-gray-800/50 border-gray-700 hover:border-orange-500/50'}`}
+                          className={`p-4 rounded-xl border text-left transition-all relative ${(isLocked || isQuotaLocked) ? 'bg-gray-800/30 border-gray-700/50' : isPreview ? `border-[#C084FC] hover:border-[#C084FC] ${isSolved ? 'bg-green-500/10' : isStarted ? 'bg-yellow-500/5' : 'bg-gray-800/50'}` : isSolved ? 'bg-green-500/10 border-green-500/50' : isStarted ? 'bg-yellow-500/5 border-yellow-500/40' : 'bg-gray-800/50 border-gray-700 hover:border-yellow-500/50'}`}
                         >
                           {(isLocked || isQuotaLocked) && (
-                            <div className="absolute top-2 right-2 flex items-center gap-1 bg-purple-500/20 border border-purple-500/30 text-purple-400 px-2 py-0.5 rounded-full text-xs font-bold">
-                              {i18n_t('practice', 'proLockedBadge')}
+                            <div data-testid="pro-locked-badge" className="absolute top-3 right-3 flex items-center gap-1 bg-purple-500/20 border border-purple-500/30 text-purple-400 px-2 py-0.5 rounded-full text-xs font-bold">
+                              <Icon name="Lock" /> {i18n_t('practice', 'proLockedBadge')}
                             </div>
                           )}
-                          <div className="flex flex-wrap items-start justify-between gap-y-1 mb-2">
+                          {/* A locked card leaves room for its badge, so it never covers the difficulty. */}
+                          <div className={`flex flex-wrap items-start justify-between gap-y-1 mb-2 ${(isLocked || isQuotaLocked) ? 'pr-16' : ''}`}>
                             <span className="text-xs font-mono text-gray-500" title={i18n_t('practice', 'realIdTip')}>
                               {/* 384px: a preview card drops its id meta and
                                   keeps the tag (plan §Responsive). */}
@@ -40133,7 +40050,7 @@ RULES:
                             </span>
                             <div className="flex flex-wrap items-center gap-2">
                               {isPreview && (
-                                <span className="text-[11px] font-medium leading-none text-[#7CC4FF] border border-[#7CC4FF] rounded-full px-2 py-1 whitespace-nowrap">
+                                <span className="text-xs font-medium leading-none text-[#C084FC] border border-[#C084FC] rounded-full px-2 py-1 whitespace-nowrap">
                                   {i18n_t('paywall', 'previewPill')}
                                 </span>
                               )}
@@ -40143,7 +40060,7 @@ RULES:
                                 </span>
                               )}
                               {isStarted && (
-                                <span className="text-xs font-bold text-orange-400 bg-orange-500/15 px-2 py-0.5 rounded" title="You started this but haven't finished yet">
+                                <span className="text-xs font-bold text-yellow-400 bg-yellow-500/15 px-2 py-0.5 rounded" title="You started this but haven't finished yet">
                                   {i18n_t('practice', 'startedTag')}
                                 </span>
                               )}
@@ -40192,10 +40109,10 @@ RULES:
                 <div className={`${showFirstRunSimpleShell ? 'lg:col-span-3' : 'lg:col-span-2'} space-y-4`}>
                   {/* Drill progress header (only shown during a skill drill) */}
                   {drillSkill && (
-                    <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 rounded-xl border border-yellow-500/40 p-4">
+                    <div className="bg-yellow-500/10 rounded-xl border border-yellow-500/40 p-4">
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-lg">🎯</span>
+                          <span className="text-lg"><Icon name="Target" /></span>
                           <div>
                             <p className="text-xs text-gray-400 uppercase tracking-wider font-bold">{i18n_t('practice', 'skillDrillHeader')}</p>
                             <p className="text-base font-bold text-yellow-300">{drillSkill}</p>
@@ -40217,31 +40134,31 @@ RULES:
                         <span className="text-xs font-mono text-yellow-400 w-10">{drillStartScore}%</span>
                         <div className="flex-1 h-2 bg-gray-800 rounded-full overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-yellow-400 to-orange-400 transition-all duration-500"
+                            className="h-full bg-yellow-400 transition-all duration-500"
                             style={{ width: `${Math.round((drillIndex / drillQueue.length) * 100)}%` }}
                           />
                         </div>
                         <span className="text-xs font-mono text-gray-400 w-16 text-right">→ {DRILL_TARGET}%</span>
                       </div>
-                      <p className="text-[11px] text-gray-500 mt-1.5">
+                      <p className="text-xs text-gray-500 mt-1.5">
                         Complete all {drillQueue.length} for +{DRILL_BONUS_XP} XP and a fresh skill score.
                       </p>
                     </div>
                   )}
                   {/* Navigation Buttons */}
                   {!showFirstRunSimpleShell && (
-                  <div className="bg-black/30 rounded-xl border border-orange-500/30 p-4">
+                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
                     <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
                       <button
                         onClick={() => { if (drillSkill) exitDrill(); setCurrentChallenge(null); }}
-                        className="px-4 py-2 bg-orange-500/20 hover:bg-orange-500/30 border border-orange-500/50 rounded-lg text-orange-400 hover:text-orange-300 font-medium flex items-center gap-2 transition-all"
+                        className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-accent font-medium flex items-center gap-2 transition-all"
                       >
                         <ChevronLeft size={20} /> {drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
                       </button>
                       {!drillSkill && (
                         <button
                           onClick={goToLessonsFromChallenge}
-                          className="px-4 py-2 bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 rounded-lg text-cyan-200 hover:text-cyan-100 font-medium flex items-center gap-2 transition-all"
+                          className="px-4 py-2 bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 rounded-lg text-purple-200 hover:text-accent font-medium flex items-center gap-2 transition-all"
                         >
                           <BookOpen size={18} /> Lessons
                         </button>
@@ -40277,14 +40194,14 @@ RULES:
                         }}
                         className={`px-3 py-2 rounded-lg text-sm font-medium border transition-all flex items-center gap-1.5 ${
                           liveTutorMode === 'off'
-                            ? 'bg-gray-800 border-gray-700 text-gray-500 hover:text-gray-300'
+                            ? 'bg-gray-800 border-gray-700 text-gray-500 hover:text-accent'
                             : liveTutorMode === 'smart'
                               ? 'bg-purple-500/15 border-purple-500/40 text-purple-300 hover:bg-purple-500/25'
                               : 'bg-purple-500/25 border-purple-500/60 text-purple-200 hover:bg-purple-500/35'
                         }`}
                         title={`Live AI Tutor: ${liveTutorMode}. Click to cycle off → smart → coach.`}
                       >
-                        <span>🎯</span>
+                        <span><Icon name="Target" /></span>
                         <span>{liveTutorMode === 'off' ? i18n_t('practice', 'tutorOff') : liveTutorMode === 'smart' ? i18n_t('practice', 'tutorSmart') : i18n_t('practice', 'tutorCoach')}</span>
                       </button>
                       <div className="flex items-center gap-2">
@@ -40307,7 +40224,7 @@ RULES:
                               const prevChallenge = accessibleList[prevIdx];
                               if (prevChallenge) openChallenge(prevChallenge);
                             }}
-                            className="px-4 py-2 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/40 rounded-lg text-purple-300 hover:text-purple-200 font-medium flex items-center gap-2 transition-all"
+                            className="px-4 py-2 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/40 rounded-lg text-purple-300 hover:text-accent font-medium flex items-center gap-2 transition-all"
                           >
                             <ChevronLeft size={20} /> {i18n_t('practice', 'prevButton')}
                           </button>
@@ -40333,7 +40250,7 @@ RULES:
                               : accessibleList[0];
                             if (nextChallenge) openChallenge(nextChallenge);
                           }}
-                          className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-purple-300 font-medium flex items-center gap-2 transition-all"
+                          className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-accent font-medium flex items-center gap-2 transition-all"
                         >
                           {drillSkill
                             ? (drillIndex + 1 >= drillQueue.length ? i18n_t('practice', 'finishDrill') : i18n_t('practice', 'drillNext', { n: drillIndex + 2, total: drillQueue.length }))
@@ -40385,8 +40302,8 @@ RULES:
                               "Databricks" visitor reading an Amazon-flavored
                               story feels handed someone else's homework. */}
                           {companyFilter && (currentChallenge.companies || []).includes(companyFilter) && (
-                            <span className="text-xs px-2 py-0.5 rounded bg-blue-500/20 text-blue-300" title={i18n_t('practice', companySetProvenanceKey(companyFilter), { company: companyFilter, bank: bankCountLabel(challenges.length) })}>
-                              🎯 {companyFilter} pattern
+                            <span className="text-xs px-2 py-0.5 rounded bg-purple-500/20 text-purple-300" title={i18n_t('practice', companySetProvenanceKey(companyFilter), { company: companyFilter, bank: bankCountLabel(challenges.length) })}>
+                              <Icon name="Target" /> {companyFilter} pattern
                             </span>
                           )}
                         </div>
@@ -40425,7 +40342,7 @@ RULES:
                         header chip row, because the first-run simple shell hides
                         the header — and blog-quiz guests arrive exactly there. */}
                     <div className="flex items-center justify-between gap-2 mb-3">
-                      <h3 className="font-bold text-gray-300">📝 {i18n_t('practice', 'problem')}</h3>
+                      <h3 className="font-bold text-gray-300"><Icon name="FileText" /> {i18n_t('practice', 'problem')}</h3>
                       <span
                         className="text-xs px-2 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700 cursor-help shrink-0"
                         title={i18n_t('practice', 'dialectTip')}
@@ -40442,10 +40359,10 @@ RULES:
                         company pages). */}
                     <details className="mt-3 text-xs text-gray-400" data-testid="dialect-notes"
                       onToggle={e => { if (e.currentTarget.open) trackActivationEvent('dialect_notes_opened', { challengeId: displayChallenge.id }); }}>
-                      <summary className="cursor-pointer text-gray-400 hover:text-gray-200">Interview on PostgreSQL, MySQL or Snowflake? What changes</summary>
+                      <summary className="cursor-pointer text-gray-400 hover:text-accent">Interview on PostgreSQL, MySQL or Snowflake? What changes</summary>
                       <p className="mt-2 text-gray-400">Joins, GROUP BY, CTEs and window functions are written the same way everywhere. These are the spellings that differ:</p>
                       <div className="mt-2 overflow-x-auto">
-                        <table className="text-[11px] w-full">
+                        <table className="text-xs w-full">
                           <thead><tr><th className="text-left pr-3 py-1 text-gray-500 font-medium"></th>{DIALECTS.map(d => <th key={d} className="text-left pr-3 py-1 text-gray-500 font-medium whitespace-nowrap">{d}</th>)}</tr></thead>
                           <tbody>{DIALECT_ROWS.map(r => (
                             <tr key={r.what} className="border-t border-gray-800">
@@ -40476,7 +40393,7 @@ RULES:
                           const tableColumns = challengeTableData(currentChallenge, t, publicDatasets)?.columns;
                           return (
                             <div key={t}>
-                              <span className="text-sm font-mono text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded">{t}</span>
+                              <span className="text-sm font-mono text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded">{t}</span>
                               {tableColumns && tableColumns.length > 0 && (
                                 <div className="flex flex-wrap gap-1 mt-1.5">
                                   {tableColumns.map(col => (
@@ -40499,9 +40416,9 @@ RULES:
                       <div className="mt-3 p-3 bg-purple-900/20 rounded-lg border border-purple-500/20">
                         <button
                           onClick={() => setShowChallengeSkills(!showChallengeSkills)}
-                          className="w-full flex items-center justify-between text-xs text-purple-300 hover:text-purple-200 transition-all"
+                          className="w-full flex items-center justify-between text-xs text-purple-300 hover:text-accent transition-all"
                         >
-                          <span>🏷️ {showChallengeSkills ? i18n_t('practice', 'skillsPracticedShown') : i18n_t('practice', 'skillsPracticedShow', { n: currentChallenge.skills.length })}</span>
+                          <span> {showChallengeSkills ? i18n_t('practice', 'skillsPracticedShown') : i18n_t('practice', 'skillsPracticedShow', { n: currentChallenge.skills.length })}</span>
                           <span className="text-purple-400">{showChallengeSkills ? `▲ ${i18n_t('practice', 'hideShort')}` : `▼ ${i18n_t('practice', 'reveal')}`}</span>
                         </button>
                         {showChallengeSkills && (
@@ -40517,8 +40434,8 @@ RULES:
                     )}
                     
                     {/* Example */}
-                    <div className="mt-4 p-3 bg-blue-900/20 rounded-lg border border-blue-500/20">
-                      <p className="text-xs text-blue-300 font-medium mb-2">{i18n_t('practice', 'example')}</p>
+                    <div className="mt-4 p-3 bg-purple-900/20 rounded-lg border border-purple-500/20">
+                      <p className="text-xs text-purple-300 font-medium mb-2">{i18n_t('practice', 'example')}</p>
                       <p className="text-sm text-gray-300"><strong>{i18n_t('practice', 'exampleInput')}</strong> {displayChallenge.example.input}</p>
                       <p className="text-sm text-gray-300 mt-1"><strong>{i18n_t('practice', 'exampleOutput')}</strong> {displayChallenge.example.output}</p>
                     </div>
@@ -40534,17 +40451,17 @@ RULES:
                        reference panel below it. */}
                   <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="editor">
                     <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-                      <h3 className="font-bold text-gray-300">💻 {i18n_t('practice', 'yourSolution')}</h3>
+                      <h3 className="font-bold text-gray-300"> {i18n_t('practice', 'yourSolution')}</h3>
                       <div className="flex items-center gap-3">
                         {/* Show Structure = pattern skeleton. Only rendered when
                              detectSkeletons resolves a pattern for this challenge. */}
                         {getPrimarySkeleton(currentChallenge) && (
-                          <button onClick={() => setShowChallengeStructure(!showChallengeStructure)} className="text-sm text-cyan-400 hover:text-cyan-300">
-                            {showChallengeStructure ? `🙈 ${i18n_t('practice', 'hideStructure')}` : `🧩 ${i18n_t('practice', 'showStructure')}`}
+                          <button onClick={() => setShowChallengeStructure(!showChallengeStructure)} className="text-sm text-purple-400 hover:text-accent">
+                            <Glyph value={showChallengeStructure ? `🙈 ${i18n_t('practice', 'hideStructure')}` : `🧩 ${i18n_t('practice', 'showStructure')}`} />
                           </button>
                         )}
-                        <button onClick={() => { if (!showChallengeHint) chLeftNote('hintOpened'); if (!showChallengeHint && currentChallenge) trackActivationEvent('challenge_hint_opened', { challengeId: currentChallenge.id, difficulty: currentChallenge.difficulty }); setShowChallengeHint(!showChallengeHint); }} className="text-sm text-yellow-400 hover:text-yellow-300">
-                          {showChallengeHint ? `🙈 ${i18n_t('practice', 'hideHint')}` : `💡 ${i18n_t('practice', 'showHint')}`}
+                        <button onClick={() => { if (!showChallengeHint) chLeftNote('hintOpened'); if (!showChallengeHint && currentChallenge) trackActivationEvent('challenge_hint_opened', { challengeId: currentChallenge.id, difficulty: currentChallenge.difficulty }); setShowChallengeHint(!showChallengeHint); }} className="text-sm text-yellow-400 hover:text-accent">
+                          <Glyph value={showChallengeHint ? `🙈 ${i18n_t('practice', 'hideHint')}` : `💡 ${i18n_t('practice', 'showHint')}`} />
                         </button>
                       </div>
                     </div>
@@ -40559,12 +40476,12 @@ RULES:
                       return (
                         <div className="mb-3 space-y-2">
                           {skels.map((skel, idx) => (
-                            <div key={skel.key} className="p-3 bg-cyan-500/5 border border-cyan-500/30 rounded-lg">
+                            <div key={skel.key} className="p-3 bg-purple-500/5 border border-purple-500/30 rounded-lg">
                               <div className="flex items-center justify-between mb-2 gap-2 flex-wrap">
-                                <p className="text-sm font-medium text-cyan-300">
-                                  🧩 {skel.label}
+                                <p className="text-sm font-medium text-purple-300">
+                                   {skel.label}
                                   {skels.length > 1 && (
-                                    <span className="text-xs text-cyan-500 ml-2">
+                                    <span className="text-xs text-purple-500 ml-2">
                                       ({idx === 0 ? 'primary pattern' : 'also relevant'})
                                     </span>
                                   )}
@@ -40614,7 +40531,7 @@ RULES:
                                 updateChallengeQuery(brokenQueryFor(currentChallenge, lang));
                                 trackActivationEvent('debug_reset', { challengeId: currentChallenge.id });
                               }}
-                              className="text-xs font-medium text-purple-300 hover:text-purple-200 underline underline-offset-2"
+                              className="text-xs font-medium text-purple-300 hover:text-accent underline underline-offset-2"
                             >
                               {i18n_t('practice', 'debugReset')}
                             </button>
@@ -40630,12 +40547,12 @@ RULES:
                             {[['sqlite', 'SQLite'], ['postgres', 'PostgreSQL']].map(([k, label]) => (
                               <button key={k} type="button" role="radio" aria-checked={sqlEngine === k} data-engine={k}
                                 onClick={() => pickSqlEngine(k)}
-                                className={`px-3 py-1 ${sqlEngine === k ? 'bg-[#2A2E38] text-white' : 'text-gray-400 hover:text-white'}`}>{label}</button>
+                                className={`px-3 py-1 ${sqlEngine === k ? 'bg-[#2A2E38] text-white' : 'text-gray-400 hover:text-accent'}`}>{label}</button>
                             ))}
                           </div>
                           {sqlEngine === 'postgres' && pgMode && (
                             <span data-testid="pg-status" data-phase={pgMode.phase}
-                              className={pgMode.phase === 'ready' ? 'text-green-400' : pgMode.phase === 'error' ? 'text-amber-400' : 'text-gray-400'}>
+                              className={pgMode.phase === 'ready' ? 'text-green-400' : pgMode.phase === 'error' ? 'text-yellow-400' : 'text-gray-400'}>
                               {pgMode.phase === 'loading' && 'Loading PostgreSQL (about 5 MB, once)…'}
                               {pgMode.phase === 'ready' && `PostgreSQL 18 ready · ${pgMode.loadMs} ms`}
                               {pgMode.phase === 'unavailable' && 'PostgreSQL mode not available for this one yet'}
@@ -40645,7 +40562,7 @@ RULES:
                         </div>
                         {pgActive && pgMode.verdict && (
                           <p data-testid="pg-verdict" data-verdict={pgMode.verdict}
-                            className={`mt-2 text-sm ${pgMode.verdict === 'correct' ? 'text-green-400' : pgMode.verdict === 'wrong' ? 'text-red-400' : 'text-amber-400'}`}>
+                            className={`mt-2 text-sm ${pgMode.verdict === 'correct' ? 'text-green-400' : pgMode.verdict === 'wrong' ? 'text-red-400' : 'text-yellow-400'}`}>
                             {pgMode.verdict === 'correct' && 'Correct on PostgreSQL. Practice mode: not recorded as a solve.'}
                             {pgMode.verdict === 'wrong' && 'Not the expected rows on PostgreSQL.'}
                             {pgMode.verdict === 'error' && `PostgreSQL error: ${pgMode.error}`}
@@ -40746,7 +40663,7 @@ RULES:
                           }`}
                           title="Get AI help — explanation + chat about this challenge"
                         >
-                          🤖 {showInlineAiHelp ? i18n_t('practice', 'hideAlt') : i18n_t('practice', 'helpShort')}
+                          <Icon name="Bot" /> {showInlineAiHelp ? i18n_t('practice', 'hideAlt') : i18n_t('practice', 'helpShort')}
                         </button>
                       )}
                     </div>
@@ -40776,7 +40693,7 @@ RULES:
                           {bug.trapHref && (
                             <>
                               {' '}
-                              <a href={bug.trapHref} target="_blank" rel="noopener" className="text-purple-300 underline underline-offset-2 hover:text-purple-200"
+                              <a href={bug.trapHref} target="_blank" rel="noopener" className="text-purple-300 underline underline-offset-2 hover:text-accent"
                                 onClick={() => trackActivationEvent('debug_trap_clicked', { challengeId: currentChallenge.id, trap: currentChallenge.trap })}>
                                 {i18n_t('practice', 'debugTrapLink')}
                               </a>
@@ -40788,7 +40705,7 @@ RULES:
                   })()}
                   {/* Result Status */}
                   {challengeStatus && (
-                    <div className={`p-4 rounded-xl border ${challengeStatus === 'success' ? 'bg-green-500/10 border-green-500/50' : challengeStatus === 'error' ? 'bg-amber-500/10 border-amber-500/50' : 'bg-red-500/10 border-red-500/50'}`}>
+                    <div className={`p-4 rounded-xl border ${challengeStatus === 'success' ? 'bg-green-500/10 border-green-500/50' : challengeStatus === 'error' ? 'bg-yellow-500/10 border-yellow-500/50' : 'bg-red-500/10 border-red-500/50'}`}>
                       {challengeStatus === 'success' ? (
                         <div>
                           <div className="flex items-center gap-3 mb-3">
@@ -40806,7 +40723,7 @@ RULES:
                                 return showChallengeStructure ? (
                                   <p className="text-sm text-gray-400">
                                     {i18n_t('practice', 'acceptedDescXP', { n: actual })}
-                                    <span className="text-xs text-cyan-400 ml-1">{i18n_t('practice', 'showStructurePenalty')}</span>
+                                    <span className="text-xs text-purple-400 ml-1">{i18n_t('practice', 'showStructurePenalty')}</span>
                                   </p>
                                 ) : (
                                   <p className="text-sm text-gray-400">{i18n_t('practice', 'acceptedDescXP', { n: currentChallenge.xpReward })}</p>
@@ -40879,7 +40796,7 @@ RULES:
                               <div className="mb-3 p-3 rounded-lg" style={{ background: done ? 'rgba(255,227,77,0.10)' : '#1F222B', border: `1px solid ${done ? 'rgba(255,227,77,0.5)' : '#2A2E38'}` }}>
                                 <div className="flex items-center justify-between gap-3 mb-2">
                                   <p className="text-sm font-bold" style={{ color: done ? '#FFE34D' : '#F2F0EA' }}>
-                                    {done ? `🔥 ${WARMUP_GOAL} solved this session — you're warmed up!` : `Warm-up run — ${n} of ${WARMUP_GOAL}`}
+                                    <Glyph value={done ? `🔥 ${WARMUP_GOAL} solved this session — you're warmed up!` : `Warm-up run — ${n} of ${WARMUP_GOAL}`} />
                                   </p>
                                   <div className="flex gap-1 flex-shrink-0">
                                     {Array.from({ length: WARMUP_GOAL }).map((_, i) => (
@@ -40906,7 +40823,7 @@ RULES:
                               rest of the app (Coach, Interview, Board, Profile). */}
                           {showAppTourBadge && !pathUi.suppressTour && (
                             <div className="mb-3 p-3 rounded-lg border border-yellow-400/60 bg-yellow-400/10 flex items-center gap-3 animate-pulse">
-                              <span className="text-2xl">💡</span>
+                              <span className="text-2xl"><Icon name="Lightbulb" /></span>
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm font-bold text-yellow-300">{i18n_t('practice', 'appTourPrompt')}</p>
                                 <p className="text-xs text-gray-400">{i18n_t('practice', 'appTourPromptSub')}</p>
@@ -40927,7 +40844,7 @@ RULES:
                                   setShowAppTourBadge(false);
                                   try { localStorage.setItem('sqlquest_app_tour_v1', 'dismissed_' + Date.now()); } catch (_) {}
                                 }}
-                                className="flex-shrink-0 text-xs text-gray-500 hover:text-gray-300"
+                                className="flex-shrink-0 text-xs text-gray-500 hover:text-accent"
                                 aria-label="Dismiss tour offer"
                               >
                                 ✕
@@ -40985,15 +40902,16 @@ RULES:
                               below it shows one primary "Next quest" action with
                               the reason, and three competing buttons next to it
                               were the choice that stalled people after a win. */}
-                          {!nextChallengeRec && !pathUi.suppressNextStrip && (
-                          <div className="border-t border-green-500/20 pt-3">
-                            <p className="text-xs text-gray-500 uppercase font-bold mb-2">{i18n_t('practice', 'whatsNext')}</p>
-                            <div className="flex flex-wrap gap-2">
-                              {(() => {
-                                const nextSameDiff = pickNextChallenge(challenges, c => c.difficulty === currentChallenge.difficulty && !solvedChallenges.has(c.id) && c.id !== currentChallenge.id);
-                                const nextHarder = currentChallenge.difficulty !== 'Hard' && pickNextChallenge(challenges, c =>
-                                  c.difficulty === (currentChallenge.difficulty === 'Easy' ? 'Medium' : 'Hard') && !solvedChallenges.has(c.id));
-                                return <>
+                          {!nextChallengeRec && !pathUi.suppressNextStrip && (() => {
+                            const nextSameDiff = pickNextChallenge(challenges, c => c.difficulty === currentChallenge.difficulty && !solvedChallenges.has(c.id) && c.id !== currentChallenge.id);
+                            const nextHarder = currentChallenge.difficulty !== 'Hard' && pickNextChallenge(challenges, c =>
+                              c.difficulty === (currentChallenge.difficulty === 'Easy' ? 'Medium' : 'Hard') && !solvedChallenges.has(c.id));
+                            // No pick, no strip (the Speed Mode button used to fill it).
+                            if (!nextSameDiff && !nextHarder) return null;
+                            return (
+                              <div className="border-t border-green-500/20 pt-3">
+                                <p className="text-xs text-gray-500 uppercase font-bold mb-2">{i18n_t('practice', 'whatsNext')}</p>
+                                <div className="flex flex-wrap gap-2">
                                   {nextSameDiff && (
                                     <button onClick={() => openChallenge(nextSameDiff)} className="px-3 py-1.5 bg-green-600/20 hover:bg-green-600/30 border border-green-500/30 rounded-lg text-xs text-green-400 font-medium">
                                       {i18n_t('practice', 'nextSameDiff', { difficulty: i18n_t('practice', currentChallenge.difficulty.toLowerCase()) })}
@@ -41004,14 +40922,10 @@ RULES:
                                       {i18n_t('practice', 'tryHarderDiff', { difficulty: i18n_t('practice', currentChallenge.difficulty === 'Easy' ? 'medium' : 'hard') })}
                                     </button>
                                   )}
-                                  <button onClick={() => setPracticeSubTab('speed-run')} className="px-3 py-1.5 bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/30 rounded-lg text-xs text-purple-400 font-medium">
-                                    {i18n_t('practice', 'speedModeBtn')}
-                                  </button>
-                                </>;
-                              })()}
-                            </div>
-                          </div>
-                          )}
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </div>
                       ) : challengeStatus === 'error' ? (
                         /* Amber, not red: the engine rejected the query before it
@@ -41019,9 +40933,9 @@ RULES:
                            colour, and the streak line is stated out loud because
                            losing it silently is what made this hurt. */
                         <div className="flex items-center gap-3">
-                          <AlertTriangle className="text-amber-500" size={24} />
+                          <AlertTriangle className="text-yellow-500" size={24} />
                           <div>
-                            <p className="font-bold text-amber-400">{i18n_t('practice', 'errorTitle')}</p>
+                            <p className="font-bold text-yellow-400">{i18n_t('practice', 'errorTitle')}</p>
                             <p className="text-sm text-gray-400">{i18n_t('practice', 'errorDesc')}</p>
                           </div>
                         </div>
@@ -41062,7 +40976,7 @@ RULES:
                           <p className="text-sm" style={{ color: '#8A8E99' }}>{i18n_t('practice', 'stuckThanks')}</p>
                           <button
                             onClick={() => { setShowFeedback(true); trackActivationEvent('feedback_opened', { screen: 'stuck_ask' }); }}
-                            className="text-xs underline shrink-0"
+                            className="text-xs underline shrink-0 sq-hover-accent"
                             style={{ color: '#8A8E99' }}
                           >
                             {i18n_t('practice', 'stuckAddSentence')}
@@ -41116,27 +41030,31 @@ RULES:
                     </div>
                   )}
 
+                  {/* The 1:1 session door, stuck surface: only after the stuck ask
+                      above was answered or dismissed (never two asks stacked). */}
+                  {renderTutoringDoor('stuck')}
+
                   {/* Wrong-answer diagnostic panel — explains WHY the submit failed,
                        not just that it did. Renders after every failed submit and
                        clears on next successful submit or challenge open.
                        Click the header to collapse/expand (Murat feedback — saves
                        vertical space when the user already understands the issue). */}
                   {(challengeStatus === 'wrong' || challengeStatus === 'error') && challengeDiagnosis && (
-                    <div className={`rounded-xl border border-orange-500/40 bg-orange-500/10 ${diagnosisCollapsed ? 'p-3' : 'p-4'}`}>
+                    <div className={`rounded-xl border border-red-500/40 bg-red-500/10 ${diagnosisCollapsed ? 'p-3' : 'p-4'}`}>
                       <button
                         type="button"
                         onClick={() => setDiagnosisCollapsed(v => !v)}
                         className="w-full flex items-start gap-3 text-left hover:opacity-90 transition-opacity"
                         title={diagnosisCollapsed ? 'Click to expand diagnosis' : 'Click to collapse diagnosis'}
                       >
-                        <span className="text-xl flex-shrink-0">🔍</span>
+                        <span className="text-xl flex-shrink-0"><Icon name="Search" /></span>
                         <div className="flex-1 min-w-0">
-                          <p className="font-bold text-orange-300 text-sm">{challengeDiagnosis.headline}</p>
+                          <p className="font-bold text-red-300 text-sm">{challengeDiagnosis.headline}</p>
                           {!diagnosisCollapsed && (
                             <p className="text-xs text-gray-300 mt-1 leading-relaxed">{challengeDiagnosis.details}</p>
                           )}
                         </div>
-                        <span className="text-orange-400 text-xs flex-shrink-0 ml-2 mt-1" aria-hidden="true">
+                        <span className="text-red-400 text-xs flex-shrink-0 ml-2 mt-1" aria-hidden="true">
                           {diagnosisCollapsed ? '▼' : '▲'}
                         </span>
                       </button>
@@ -41146,8 +41064,8 @@ RULES:
                       {!diagnosisCollapsed && ftbFlag('diagnosisHints') && (() => {
                         const one = primaryHint(challengeDiagnosis, { query: challengeQuery, description: currentChallenge?.description, topics: [...(currentChallenge?.skills || []), currentChallenge?.category].filter(Boolean) });
                         return one ? (
-                          <p className="mt-3 pl-8 text-xs text-orange-200 flex items-start gap-2" data-testid="primary-hint">
-                            <span className="text-orange-400 mt-0.5">💡</span>
+                          <p className="mt-3 pl-8 text-xs text-red-200 flex items-start gap-2" data-testid="primary-hint">
+                            <span className="text-red-400 mt-0.5"><Icon name="Lightbulb" /></span>
                             <span>{one}</span>
                           </p>
                         ) : null;
@@ -41155,8 +41073,8 @@ RULES:
                       {!diagnosisCollapsed && !ftbFlag('diagnosisHints') && challengeDiagnosis.hints && challengeDiagnosis.hints.length > 0 && (
                         <ul className="mt-3 space-y-1 pl-8">
                           {challengeDiagnosis.hints.map((hint, idx) => (
-                            <li key={idx} className="text-xs text-orange-200 flex items-start gap-2">
-                              <span className="text-orange-400 mt-0.5">•</span>
+                            <li key={idx} className="text-xs text-red-200 flex items-start gap-2">
+                              <span className="text-red-400 mt-0.5">•</span>
                               <span>{hint}</span>
                             </li>
                           ))}
@@ -41178,7 +41096,7 @@ RULES:
                           {/* cell_values: all differing rows, wrong cells highlighted */}
                           {challengeDiagnosis.preview.rowDiffs && (
                             <div>
-                              <p className="text-xs text-orange-300 font-medium mb-1.5">
+                              <p className="text-xs text-red-300 font-medium mb-1.5">
                                 {challengeDiagnosis.preview.totalDiffRows === 1
                                   ? 'Differing row (compare your value vs expected):'
                                   : `Differing rows (${challengeDiagnosis.preview.totalDiffRows} total — wrong cells highlighted):`}
@@ -41189,7 +41107,7 @@ RULES:
                                     <tr className="border-b border-gray-700">
                                       <th className="px-2 py-1 text-left text-gray-500 w-10">row</th>
                                       <th className="px-2 py-1 text-left text-gray-500">column</th>
-                                      <th className="px-2 py-1 text-left text-orange-300">your value</th>
+                                      <th className="px-2 py-1 text-left text-red-300">your value</th>
                                       <th className="px-2 py-1 text-left text-green-300">expected</th>
                                     </tr>
                                   </thead>
@@ -41217,7 +41135,7 @@ RULES:
                                               {k === 0 ? <>#{diff.rowIndex + 1}{label !== null && label !== undefined && <span className="font-normal text-gray-500"> · {String(label)}</span>}</> : ''}
                                             </td>
                                             <td className="px-2 py-1">{col}</td>
-                                            <td className="px-2 py-1 text-orange-200 font-bold">{u === null ? <span className="text-gray-500 italic">NULL</span> : String(u)}</td>
+                                            <td className="px-2 py-1 text-red-200 font-bold">{u === null ? <span className="text-gray-500 italic">NULL</span> : String(u)}</td>
                                             <td className="px-2 py-1 text-green-200">{e === null ? <span className="text-gray-500 italic">NULL</span> : String(e)}</td>
                                           </tr>
                                         );
@@ -41239,7 +41157,7 @@ RULES:
                           {/* row_count: extra rows in user output (rows you shouldn't have returned) */}
                           {challengeDiagnosis.preview.extraTotal > 0 && (
                             <div>
-                              <p className="text-xs text-orange-300 font-medium mb-1.5">
+                              <p className="text-xs text-red-300 font-medium mb-1.5">
                                 Extra row{challengeDiagnosis.preview.extraTotal === 1 ? '' : 's'} in your output ({challengeDiagnosis.preview.extraTotal}):
                               </p>
                               <div className="bg-black/40 rounded-lg p-2 overflow-x-auto">
@@ -41255,7 +41173,7 @@ RULES:
                                     {challengeDiagnosis.preview.extraRows.map((er, ri) => (
                                       <tr key={ri} className="bg-red-500/15 border-l-2 border-red-500/60">
                                         {er.row.map((cell, ci) => (
-                                          <td key={ci} className="px-2 py-1 text-orange-200">
+                                          <td key={ci} className="px-2 py-1 text-red-200">
                                             {cell === null ? <span className="text-gray-500 italic">NULL</span> : String(cell)}
                                           </td>
                                         ))}
@@ -41315,7 +41233,7 @@ RULES:
                           {/* sort_order: position shifts — "your row N should be at row M" */}
                           {challengeDiagnosis.preview.positionDiffs && challengeDiagnosis.preview.positionDiffs.length > 0 && (
                             <div>
-                              <p className="text-xs text-orange-300 font-medium mb-1.5">Rows in wrong positions:</p>
+                              <p className="text-xs text-red-300 font-medium mb-1.5">Rows in wrong positions:</p>
                               <div className="bg-black/40 rounded-lg p-2 overflow-x-auto">
                                 <table className="text-xs font-mono w-full">
                                   <thead>
@@ -41328,7 +41246,7 @@ RULES:
                                   <tbody>
                                     {challengeDiagnosis.preview.positionDiffs.map((p, i) => (
                                       <tr key={i}>
-                                        <td className="px-2 py-1 font-bold text-orange-200">#{p.userRowIndex + 1}</td>
+                                        <td className="px-2 py-1 font-bold text-red-200">#{p.userRowIndex + 1}</td>
                                         <td className="px-2 py-1 font-bold text-green-200">→ #{p.expectedRowIndex + 1}</td>
                                         <td className="px-2 py-1 text-gray-400">
                                           {p.row.map(c => c === null ? 'NULL' : String(c)).join(' · ')}
@@ -41351,7 +41269,7 @@ RULES:
                   {showInlineAiHelp && (
                     <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-testid="inline-ai-help">
                       <div className="flex items-center justify-between mb-3 gap-2">
-                        <h3 className="font-bold text-purple-300 flex items-center gap-2 min-w-0">🤖 Tutor — your query</h3>
+                        <h3 className="font-bold text-purple-300 flex items-center gap-2 min-w-0">Tutor — your query</h3>
                         <div className="flex items-center gap-2 flex-shrink-0">
                           {/* Visible quota at the point of use (DataCamp teardown):
                               makes the free generosity felt AND warms a near-limit
@@ -41362,7 +41280,7 @@ RULES:
                             ) : aiDailyUsage.remaining > 0 ? (
                               <button
                                 onClick={() => { setProModalReason({ type: 'rate_limit', topic: null, solvedCount: solvedChallenges.size }); setShowProModal(true); }}
-                                className="text-xs whitespace-nowrap" style={{ color: '#FFB020' }}
+                                className="text-xs whitespace-nowrap sq-hover-accent" style={{ color: '#FFB020' }}
                                 title="Pro raises the daily AI tutor limit"
                               >
                                 {aiDailyUsage.remaining} left · <span className="underline">go Pro</span>
@@ -41370,13 +41288,13 @@ RULES:
                             ) : (
                               <button
                                 onClick={() => { setProModalReason({ type: 'rate_limit', topic: null, solvedCount: solvedChallenges.size }); setShowProModal(true); }}
-                                className="text-xs whitespace-nowrap underline" style={{ color: '#FF6B6B' }}
+                                className="text-xs whitespace-nowrap underline sq-hover-accent" style={{ color: '#FF6B6B' }}
                               >
                                 Daily limit — go Pro
                               </button>
                             )
                           )}
-                          <button onClick={() => setShowInlineAiHelp(false)} className="text-xs text-gray-500 hover:text-gray-300">Close</button>
+                          <button onClick={() => setShowInlineAiHelp(false)} className="text-xs text-gray-500 hover:text-accent">Close</button>
                         </div>
                       </div>
 
@@ -41444,12 +41362,18 @@ RULES:
                        even when the result data is identical to the previous run. Without this,
                        users can't tell if the Run button fired. */}
                   {(challengeResult.columns.length > 0 || challengeResult.error) && (
+                    // B3 (design review 2026-12-16): "when it matches, show nothing;
+                    // when it doesn't, turn red". The box is neutral after a Run and
+                    // after a correct Submit (the verdict above says so), and red
+                    // only when Submit graded it wrong or the query failed.
                     <div
                       key={challengeRunAt}
-                      className="bg-black/30 rounded-xl border border-green-500/30 p-4 animate-runflash"
+                      data-testid="challenge-output"
+                      data-output-state={challengeResult.error || challengeStatus === 'wrong' ? 'mismatch' : 'neutral'}
+                      className={`bg-black/30 rounded-xl border p-4 animate-runflash ${challengeResult.error || challengeStatus === 'wrong' ? 'border-red-500/60' : 'border-gray-700'}`}
                     >
                       <div className="flex items-center justify-between mb-3 gap-3">
-                        <h3 className="font-bold text-green-300">📊 Your Output {challengeResult.rows?.length > 0 && `(${nRows(challengeResult.rows.length)})`}</h3>
+                        <h3 className={`font-bold ${challengeResult.error || challengeStatus === 'wrong' ? 'text-red-300' : 'text-[#F2F0EA]'}`}>Your Output {challengeResult.rows?.length > 0 && `(${nRows(challengeResult.rows.length)})`}</h3>
                         {challengeRunMs !== null && (
                           <span className="text-xs text-gray-400 whitespace-nowrap">✓ Ran in {challengeRunMs}ms</span>
                         )}
@@ -41473,22 +41397,22 @@ RULES:
                       the ORIGINAL question's — hidden, so they are not read as
                       the follow-up's target (flag off: never open). */}
                   {challengeExpected.rows.length > 0 && !isFollowUpOpen() && (
-                    <div className="bg-black/30 rounded-xl border border-blue-500/30 p-4" data-onboarding="expected">
-                      <h3 className="font-bold mb-3 text-blue-300">📋 {i18n_t('practice', 'expectedOutput', { n: challengeExpected.rows.length })}</h3>
+                    <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="expected">
+                      <h3 className="font-bold mb-3 text-purple-300"><Icon name="ClipboardList" /> {i18n_t('practice', 'expectedOutput', { n: challengeExpected.rows.length })}</h3>
                       <div className="overflow-auto max-h-48">
-                        <table className="min-w-full text-xs border border-blue-500/30">
-                          <thead className="bg-blue-500/20">
-                            <tr>{challengeExpected.columns.map((c, i) => <th key={i} className="px-2 py-1 text-left font-medium text-blue-300 border-b border-blue-500/30">{c}</th>)}</tr>
+                        <table className="min-w-full text-xs border border-purple-500/30">
+                          <thead className="bg-purple-500/20">
+                            <tr>{challengeExpected.columns.map((c, i) => <th key={i} className="px-2 py-1 text-left font-medium text-purple-300 border-b border-purple-500/30">{c}</th>)}</tr>
                           </thead>
                           <tbody>
                             {challengeExpected.rows.slice(0, 15).map((row, i) => (
-                              <tr key={i} className="hover:bg-blue-500/10">
-                                {row.map((cell, j) => <td key={j} className="px-2 py-1 border-b border-blue-500/20 text-gray-300">{cell === null ? <span className="text-gray-500">NULL</span> : formatCell(cell)}</td>)}
+                              <tr key={i} className="hover:bg-purple-500/10">
+                                {row.map((cell, j) => <td key={j} className="px-2 py-1 border-b border-purple-500/20 text-gray-300">{cell === null ? <span className="text-gray-500">NULL</span> : formatCell(cell)}</td>)}
                               </tr>
                             ))}
                           </tbody>
                         </table>
-                        {challengeExpected.rows.length > 15 && <p className="text-xs text-blue-400 mt-1">Showing 15 of {nRows(challengeExpected.rows.length)}</p>}
+                        {challengeExpected.rows.length > 15 && <p className="text-xs text-purple-400 mt-1">Showing 15 of {nRows(challengeExpected.rows.length)}</p>}
                       </div>
                     </div>
                   )}
@@ -41504,11 +41428,11 @@ RULES:
                       tutorNudge.source === 'ai'
                         ? 'bg-purple-500/10 border-purple-500/40'
                         : tutorNudge.severity === 'info'
-                          ? 'bg-blue-500/10 border-blue-500/30'
+                          ? 'bg-purple-500/10 border-purple-500/30'
                           : 'bg-yellow-500/10 border-yellow-500/40'
                     }`}>
                       <span className="text-xl flex-shrink-0">
-                        {tutorNudge.source === 'ai' ? '🤖' : '💡'}
+                        <Glyph value={tutorNudge.source === 'ai' ? '🤖' : '💡'} />
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className={`text-xs uppercase tracking-wider font-bold mb-1 ${
@@ -41520,7 +41444,7 @@ RULES:
                         {tutorNudge.source === 'ai' && (
                           <button
                             onClick={() => { openInlineAiHelp(currentChallenge, challengeQuery); }}
-                            className="mt-2 text-xs text-purple-300 hover:text-purple-200 underline"
+                            className="mt-2 text-xs text-purple-300 hover:text-accent underline"
                           >
                             Talk to AI tutor →
                           </button>
@@ -41535,7 +41459,7 @@ RULES:
                           });
                           setTutorNudge(null);
                         }}
-                        className="text-gray-500 hover:text-gray-300 text-sm flex-shrink-0"
+                        className="text-gray-500 hover:text-accent text-sm flex-shrink-0"
                         title="Dismiss"
                         aria-label="Dismiss tutor nudge"
                       >
@@ -41545,7 +41469,7 @@ RULES:
                   )}
                   {tutorAiLoading && !tutorNudge && (
                     <div className="p-2 rounded-lg bg-purple-500/5 border border-purple-500/20 text-xs text-purple-300 flex items-center gap-2">
-                      <span className="animate-pulse">🤖</span>
+                      <span className="animate-pulse"><Icon name="Bot" /></span>
                       <span>Live tutor is reading your query…</span>
                     </div>
                   )}
@@ -41553,7 +41477,7 @@ RULES:
                   {/* AI nudge after 2 wrong attempts */}
                   {showAiNudge && (challengeStatus === 'wrong' || challengeStatus === 'error') && !showInlineAiHelp && challengeAiMessages.length === 0 && (
                     <div className="p-4 rounded-xl border border-purple-500/40 bg-purple-500/10 flex items-start gap-3">
-                      <span className="text-2xl flex-shrink-0">🤖</span>
+                      <span className="text-2xl flex-shrink-0"><Icon name="Bot" /></span>
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-purple-300 text-sm">Looks like you're stuck — want a nudge?</p>
                         <p className="text-xs text-gray-400 mt-1">The AI tutor can explain the concept and guide you to the answer without giving it away.</p>
@@ -41564,7 +41488,7 @@ RULES:
                           >
                             Get a hint from AI
                           </button>
-                          <button onClick={() => setShowAiNudge(false)} className="px-3 py-1.5 text-xs text-gray-500 hover:text-gray-300">I'll figure it out</button>
+                          <button onClick={() => setShowAiNudge(false)} className="px-3 py-1.5 text-xs text-gray-500 hover:text-accent">I'll figure it out</button>
                         </div>
                       </div>
                     </div>
@@ -41572,18 +41496,18 @@ RULES:
 
                   {/* Next challenge recommendation after success */}
                   {challengeStatus === 'success' && nextChallengeRec && !pathUi.suppressNextStrip && (
-                    <div className="p-4 rounded-xl border border-teal-500/30 bg-teal-500/8">
-                      <p className="text-xs font-bold text-teal-400 uppercase tracking-wider mb-2">⚡ Next quest</p>
+                    <div className="p-4 rounded-xl border border-green-500/30 bg-green-500/8">
+                      <p className="text-xs font-bold text-green-400 uppercase tracking-wider mb-2">Next quest</p>
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="font-bold text-[#F2F0EA] text-sm truncate">{nextChallengeRec.title}</p>
                           {/* Why this one (P1 picker, `weakSkillNext`): the weakest skill, one step up. */}
                           {nextChallengeRecMeta?.source === 'weak_skill' ? (
-                            <p className="text-[11px] text-teal-300/80 mt-0.5" data-testid="next-rec-why">
+                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
                               Weakest skill · {nextChallengeRecMeta.skill} ({nextChallengeRecMeta.mastery}/100) · {nextChallengeRecMeta.reason === 'one_up' ? 'one step up' : 'at your level'}
                             </p>
                           ) : (
-                            <p className="text-[11px] text-teal-300/80 mt-0.5" data-testid="next-rec-why">
+                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
                               {nextChallengeRec.difficulty === currentChallenge?.difficulty
                                 ? `Next on your path · same level, ${String(nextChallengeRec.category || 'a new pattern').toLowerCase()}`
                                 : `Next on your path · steps up to ${nextChallengeRec.difficulty}`}
@@ -41605,7 +41529,7 @@ RULES:
                             openChallenge(nextChallengeRec);
                             setNextChallengeRec(null);
                           }}
-                          className="flex-shrink-0 px-4 py-2 bg-teal-600 hover:bg-teal-500 rounded-lg text-xs font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
+                          className="flex-shrink-0 px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg text-xs font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
                         >
                           Start →
                         </button>
@@ -41616,18 +41540,24 @@ RULES:
                   {/* Share card after Hard solve */}
                   {challengeStatus === 'success' && currentChallenge?.difficulty === 'Hard' && !solvedChallenges.has(currentChallenge.id) && (
                     <div className="p-4 rounded-xl border border-yellow-500/30 bg-yellow-500/8">
-                      <p className="text-xs font-bold text-yellow-400 uppercase tracking-wider mb-2">🏆 Hard challenge solved!</p>
+                      <p className="text-xs font-bold text-yellow-400 uppercase tracking-wider mb-2"><Icon name="Trophy" className="inline-block mr-1 align-[-0.125em]" />Hard challenge solved!</p>
                       <p className="text-sm text-gray-300 mb-3">Share this win — these are the questions companies like {currentChallenge.category?.includes('Window') ? 'Meta and Google' : 'Amazon and Google'} actually ask.</p>
                       <div className="flex gap-2">
-                        <button onClick={() => {
-                          const txt = `Just solved a ${currentChallenge.category || 'window function'} SQL challenge on SQL Quest — the kind of question ${currentChallenge.category?.includes('Window') ? 'Meta & Google' : 'Amazon & Google'} ask in data interviews. 🔥\n\nFree SQL interview practice: https://sqlquest.app #SQL #DataEngineering #FAANG`;
+                        {/* share_clicked here too (2026-12-21): the designer wanted Copy
+                            gone as unused; the share bar's Copy was the most used
+                            option (10 of 25 clicks) and this card measured nothing.
+                            shareKind 'hard_solve' keeps it apart from the bar. */}
+                        <button data-testid="hard-share-linkedin" onClick={() => {
+                          try { trackActivationEvent('share_clicked', { platform: 'linkedin', shareKind: 'hard_solve', fromReferralModal: false, hasCode: !!referralCode }); } catch (_) { /* never block a share */ }
+                          const txt = `Just solved a ${currentChallenge.category || 'window function'} SQL challenge on SQL Quest — the kind of question ${currentChallenge.category?.includes('Window') ? 'Meta & Google' : 'Amazon & Google'} ask in data interviews.\n\nFree SQL interview practice: https://sqlquest.app #SQL #DataEngineering #FAANG`;
                           window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://sqlquest.app')}&summary=${encodeURIComponent(txt)}`, '_blank');
                         }} className="flex-1 py-1.5 bg-[#0A66C2] hover:bg-[#094d92] rounded-lg font-bold text-xs text-[#F2F0EA]">LinkedIn</button>
-                        <button onClick={() => {
-                          const txt = `Just solved a hard SQL challenge on SQL Quest 🔥\n\nHard ones are where data interviews end.\n\nFree practice: https://sqlquest.app #SQL #dataengineering`;
+                        <button data-testid="hard-share-twitter" onClick={() => {
+                          try { trackActivationEvent('share_clicked', { platform: 'twitter', shareKind: 'hard_solve', fromReferralModal: false, hasCode: !!referralCode }); } catch (_) { /* never block a share */ }
+                          const txt = `Just solved a hard SQL challenge on SQL Quest\n\nHard ones are where data interviews end.\n\nFree practice: https://sqlquest.app #SQL #dataengineering`;
                           window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}`, '_blank');
-                        }} className="flex-1 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs text-[#F2F0EA]">𝕏 Tweet</button>
-                        <button onClick={() => navigator.clipboard?.writeText(`Just solved a hard SQL challenge on SQL Quest! Free interview prep: https://sqlquest.app`)} className="flex-1 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs text-[#F2F0EA]">Copy</button>
+                        }} aria-label="Share on X" className="flex-1 py-1.5 bg-black hover:bg-gray-900 border border-gray-700 rounded-lg font-bold text-xs text-[#F2F0EA]"><BrandIcon name="x" /> Post</button>
+                        <button data-testid="hard-share-copy" onClick={() => { try { trackActivationEvent('share_clicked', { platform: 'copy', shareKind: 'hard_solve', fromReferralModal: false, hasCode: !!referralCode }); } catch (_) { /* never block a share */ } navigator.clipboard?.writeText(`Just solved a hard SQL challenge on SQL Quest! Free interview prep: https://sqlquest.app`); }} className="flex-1 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs text-[#F2F0EA]">Copy</button>
                       </div>
                     </div>
                   )}
@@ -41637,14 +41567,14 @@ RULES:
                 {/* Sidebar - Schema */}
                 {!showFirstRunSimpleShell && (
                 <div className="space-y-4">
-                  <div className="bg-black/30 rounded-xl border border-blue-500/30 p-4" data-onboarding="schema">
-                    <h3 className="font-bold mb-3 text-blue-300">📋 {i18n_t('practice', 'tableSchema')}</h3>
+                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="schema">
+                    <h3 className="font-bold mb-3 text-purple-300"><Icon name="ClipboardList" /> {i18n_t('practice', 'tableSchema')}</h3>
                     {currentChallenge.tables.map(tableName => {
                       const table = challengeTableData(currentChallenge, tableName, publicDatasets);
                       if (!table) return null;
                       return (
                         <div key={tableName} className="mb-4">
-                          <p className="text-sm font-mono text-blue-400 font-bold">{tableName}</p>
+                          <p className="text-sm font-mono text-purple-400 font-bold">{tableName}</p>
                           <div className="mt-1 text-xs text-gray-400">
                             {table.columns.map((col, i) => (
                               <span key={col} className="inline-block mr-2 mb-1 px-1.5 py-0.5 bg-gray-800 rounded">{col}</span>
@@ -41657,7 +41587,7 @@ RULES:
                   
                   {/* Sample Data */}
                   <div className="bg-black/30 rounded-xl border border-gray-700 p-4">
-                    <h3 className="font-bold mb-3 text-gray-300">📝 {i18n_t('practice', 'sampleData')}</h3>
+                    <h3 className="font-bold mb-3 text-gray-300"><Icon name="FileText" /> {i18n_t('practice', 'sampleData')}</h3>
                     {currentChallenge.tables.map(tableName => {
                       const table = challengeTableData(currentChallenge, tableName, publicDatasets);
                       if (!table) return null;
@@ -41693,10 +41623,10 @@ RULES:
         {activeTab === 'quests' && practiceSubTab === 'explain' && (
           <div className="max-w-4xl mx-auto">
             {/* Header */}
-            <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl border border-blue-500/30 p-6 mb-6">
+            <div className="bg-purple-500/10 rounded-xl border border-purple-500/30 p-6 mb-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold flex items-center gap-3">🔍 Explain This Query</h2>
+                  <h2 className="text-2xl font-bold flex items-center gap-3">Explain This Query</h2>
                   <p className="text-gray-400 mt-1">Read the SQL query and explain what it does in plain English</p>
                 </div>
                 <div className="text-right">
@@ -41709,8 +41639,8 @@ RULES:
             </div>
 
             {!explainQuery ? (
-              <div className="bg-black/30 rounded-xl border border-blue-500/30 p-8 text-center">
-                <div className="text-6xl mb-4">🔍</div>
+              <div className="bg-black/30 rounded-xl border border-purple-500/30 p-8 text-center">
+                <div className="text-6xl mb-4"><Icon name="Search" /></div>
                 <h3 className="text-2xl font-bold mb-2">Test Your SQL Reading Skills</h3>
                 <p className="text-gray-400 mb-6 max-w-md mx-auto">
                   You'll see a SQL query and need to explain what it does. This tests real understanding — not just syntax memory.
@@ -41741,19 +41671,19 @@ RULES:
                   {['all', 'Easy', 'Medium', 'Hard'].map(d => (
                     <button key={d} onClick={() => { setExplainDifficulty(d); pickExplainQuery(d); }}
                       className={`px-6 py-3 rounded-xl font-bold transition-all ${
-                        d === 'all' ? 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700' :
+                        d === 'all' ?'bg-purple-600 hover:bg-purple-700' :
                         d === 'Easy' ? 'bg-green-600 hover:bg-green-700' :
                         d === 'Medium' ? 'bg-yellow-600 hover:bg-yellow-700' :
                         'bg-red-600 hover:bg-red-700'
                       }`}>
-                      {d === 'all' ? '🎲 Random' : d}
+                      {d === 'all' ? 'Random' : d}
                     </button>
                   ))}
                 </div>
                 
                 {explainHistory.length > 0 && (
                   <div className="mt-6 bg-gray-800/50 rounded-xl p-4">
-                    <h3 className="font-bold text-sm mb-3 text-blue-400">Recent Attempts</h3>
+                    <h3 className="font-bold text-sm mb-3 text-purple-400">Recent Attempts</h3>
                     <div className="space-y-2">
                       {explainHistory.slice(0, 5).map((h, i) => (
                         <div key={i} className="flex items-center justify-between text-sm bg-black/30 rounded-lg px-3 py-2">
@@ -41774,7 +41704,7 @@ RULES:
             ) : !explainResult ? (
               <div className="space-y-4">
                 {/* Query Display */}
-                <div className="bg-black/30 rounded-xl border border-blue-500/30 p-6">
+                <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
                   <div className="flex items-center justify-between mb-4">
                     <span className={`px-3 py-1 rounded-full text-xs font-bold ${
                       explainQuery.difficulty === 'Hard' ? 'bg-red-500/20 text-red-400 border border-red-500/30' :
@@ -41788,7 +41718,7 @@ RULES:
                   </div>
                   
                   <p className="text-sm text-gray-400 mb-3">What does this query do?</p>
-                  <pre className="bg-gray-900 rounded-xl p-4 text-sm font-mono overflow-x-auto whitespace-pre-wrap text-blue-300 border border-gray-700 leading-relaxed">
+                  <pre className="bg-gray-900 rounded-xl p-4 text-sm font-mono overflow-x-auto whitespace-pre-wrap text-purple-300 border border-gray-700 leading-relaxed">
                     {explainQuery.query}
                   </pre>
                 </div>
@@ -41800,7 +41730,7 @@ RULES:
                     value={explainAnswer}
                     onChange={e => setExplainAnswer(e.target.value)}
                     placeholder="This query retrieves... It filters by... It groups the results by... The output shows..."
-                    className="w-full h-32 px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl focus:border-blue-500 focus:outline-none text-sm resize-none"
+                    className="w-full h-32 px-4 py-3 bg-gray-900 border border-gray-700 rounded-xl focus:border-purple-500 focus:outline-none text-sm resize-none"
                     onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) evaluateExplainAnswer(); }}
                   />
                   <div className="flex items-center justify-between mt-3">
@@ -41811,8 +41741,8 @@ RULES:
                         Skip
                       </button>
                       <button onClick={evaluateExplainAnswer} disabled={!explainAnswer.trim() || explainLoading}
-                        className="px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-sm font-bold flex items-center gap-2">
-                        {explainLoading ? <><span className="animate-spin">⏳</span> Evaluating...</> : '✓ Submit'}
+                        className="px-6 py-2 bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-sm font-bold flex items-center gap-2">
+                        {explainLoading ? <><span className="animate-spin"><Icon name="Hourglass" /></span> Evaluating...</> : '✓ Submit'}
                       </button>
                     </div>
                   </div>
@@ -41825,7 +41755,7 @@ RULES:
                   explainResult.passed 
                     ? 'bg-green-500/10 border-green-500/30' 
                     : 'bg-red-500/10 border-red-500/30'}`}>
-                  <div className="text-5xl mb-3">{explainResult.passed ? '✅' : '❌'}</div>
+                  <div className="text-5xl mb-3"><Glyph value={explainResult.passed ? '✅' : '❌'} /></div>
                   <h3 className="text-2xl font-bold mb-1">
                     {explainResult.passed ? 'Great Understanding!' : 'Keep Learning!'}
                   </h3>
@@ -41843,7 +41773,7 @@ RULES:
                 {/* Correct Explanation */}
                 <div className="bg-black/30 rounded-xl border border-gray-700 p-6">
                   <p className="text-xs text-gray-400 mb-2 font-medium uppercase tracking-wide">The Query</p>
-                  <pre className="bg-gray-900 rounded-lg p-3 text-xs font-mono text-blue-300 mb-4 overflow-x-auto whitespace-pre-wrap">
+                  <pre className="bg-gray-900 rounded-lg p-3 text-xs font-mono text-purple-300 mb-4 overflow-x-auto whitespace-pre-wrap">
                     {explainQuery.query}
                   </pre>
                   <p className="text-xs text-gray-400 mb-2 font-medium uppercase tracking-wide">Model Explanation</p>
@@ -41853,8 +41783,8 @@ RULES:
                 {/* Actions */}
                 <div className="flex gap-3 justify-center">
                   <button onClick={() => pickExplainQuery(explainDifficulty)}
-                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-xl font-bold">
-                    🔍 Next Query
+                    className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold">
+                    Next Query
                   </button>
                   <button onClick={() => { setExplainQuery(null); setExplainResult(null); }}
                     className="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold">
@@ -41870,11 +41800,13 @@ RULES:
         {activeTab === 'trials' && (
           <div className="space-y-6">
             {/* Header */}
-            <div className="bg-gradient-to-r from-purple-500/20 to-blue-500/20 rounded-xl border border-purple-500/30 p-6">
-              <div className="flex items-center justify-between">
+            <div className="bg-purple-500/20 rounded-xl border border-purple-500/30 p-6">
+              {/* Wraps under 375 px: the title and the Pro button side by side
+                  ran 15 px past a 320 phone (#461, 12-17 audit). */}
+              <div data-testid="interview-tab-head" className="flex flex-wrap gap-3 min-[375px]:flex-nowrap min-[375px]:gap-0 items-center justify-between">
                 <div>
                   <h2 className="text-2xl font-bold flex items-center gap-3">
-                    💼 {i18n_t('interview', 'title')}
+                    <Icon name="Briefcase" /> {i18n_t('interview', 'title')}
                   </h2>
                   <p className="text-gray-400 mt-1">{i18n_t('interview', 'subtitle')}</p>
                 </div>
@@ -41882,9 +41814,9 @@ RULES:
                   {userProStatus ? (
                     <button
                       onClick={() => setShowProModal(true)}
-                      className="px-4 py-2 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg font-bold text-black hover:from-yellow-600 hover:to-orange-600 transition-all"
+                      className="px-4 py-2 bg-yellow-500 rounded-lg font-bold text-black hover:bg-yellow-600 transition-all"
                     >
-                      ⭐ {i18n_t('interview', 'proMember')}
+                      <Icon name="Star" /> {i18n_t('interview', 'proMember')}
                     </button>
                   ) : (
                     <button
@@ -41893,7 +41825,7 @@ RULES:
                         if (ftbFlag('paywallMoments')) setProModalReason({ type: 'interview_tab', topic: null, solvedCount: solvedChallenges.size });
                         setShowProModal(true);
                       }}
-                      className="px-4 py-2 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-lg font-bold flex items-center gap-2"
+                      className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-bold flex items-center gap-2"
                     >
                       <Zap size={18} /> Upgrade to Pro
                     </button>
@@ -41904,19 +41836,19 @@ RULES:
               {/* Stats */}
               <div className="grid grid-cols-4 gap-4 mt-4">
                 <div className="bg-black/30 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-blue-400">{interviewHistory.length}</div>
+                  <div className="text-2xl font-bold text-purple-400">{mockSittings.length}</div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'interviewsCompleted')}</div>
                 </div>
                 <div className="bg-black/30 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-green-400">
-                    {interviewHistory.filter(i => i.passed).length}
+                    {mockSittings.filter(i => i.passed).length}
                   </div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'passed')}</div>
                 </div>
                 <div className="bg-black/30 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-yellow-400">
-                    {interviewHistory.length > 0
-                      ? Math.round(interviewHistory.reduce((s, i) => s + (i.percentage || i.scorePercent || 0), 0) / interviewHistory.length)
+                    {mockSittings.length > 0
+                      ? Math.round(mockSittings.reduce((s, i) => s + (i.percentage || i.scorePercent || 0), 0) / mockSittings.length)
                       : 0}%
                   </div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'avgScore')}</div>
@@ -41925,7 +41857,7 @@ RULES:
                   onClick={() => setShowInterviewAnalytics(true)}
                   className="bg-black/30 hover:bg-black/50 rounded-lg p-3 text-center transition-all"
                 >
-                  <div className="text-2xl font-bold text-purple-400">📊</div>
+                  <div className="text-2xl font-bold text-purple-400"><Icon name="ChartColumn" /></div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'analytics')}</div>
                 </button>
               </div>
@@ -41936,14 +41868,14 @@ RULES:
               const recommendation = getInterviewRecommendation();
               if (!recommendation) return null;
               return (
-                <div className="bg-gradient-to-r from-green-500/10 to-cyan-500/10 border border-green-500/30 rounded-xl p-4">
+                <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="text-2xl">
-                        {recommendation.type === 'new_user' ? '🚀' :
+                        <Glyph value={recommendation.type === 'new_user' ? '🚀' :
                          recommendation.type === 'retry_failed' ? '🔄' :
                          recommendation.type === 'improve_weakness' ? '💪' :
-                         recommendation.type === 'next_level' ? '⬆️' : '✨'}
+                         recommendation.type === 'next_level' ? '⬆️' : '✨'} />
                       </div>
                       <div>
                         <h3 className="font-bold text-green-400">{i18n_t('interview', 'recommendedForYou')}</h3>
@@ -41972,7 +41904,7 @@ RULES:
             {!userProStatus && (
               <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4">
                 <div className="flex items-start gap-3">
-                  <div className="text-2xl">🎁</div>
+                  <div className="text-2xl"><Icon name="Gift" /></div>
                   <div>
                     <h3 className="font-bold text-yellow-400">{i18n_t('practice', 'freeTrialAvailable')}</h3>
                     <p className="text-sm text-gray-300">{i18n_t('practice', 'freeTrialSub')}</p>
@@ -41981,14 +41913,14 @@ RULES:
               </div>
             )}
             
-            {/* Saved Progress Banner */}
-            {savedInterviewProgress && (
-              <div className="bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
+            {/* Saved Progress Banner — only for a sitting startInterview would resume */}
+            {resumableProgress(savedInterviewProgress, mockInterviews, userProStatus) && (
+              <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="text-2xl">⏸️</div>
+                    <div className="text-2xl"><Icon name="Pause" /></div>
                     <div>
-                      <h3 className="font-bold text-blue-400">Resume Interview</h3>
+                      <h3 className="font-bold text-purple-400">Resume Interview</h3>
                       <p className="text-sm text-gray-300">
                         {savedInterviewProgress.interviewTitle} • Question {savedInterviewProgress.questionIndex + 1} • {formatTime(savedInterviewProgress.totalTimer)} elapsed
                       </p>
@@ -42000,7 +41932,7 @@ RULES:
                         const interview = mockInterviews.find(i => i.id === savedInterviewProgress.interviewId);
                         if (interview) startInterview(interview);
                       }}
-                      className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg font-medium"
+                      className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg font-medium"
                     >
                       Resume
                     </button>
@@ -42022,7 +41954,7 @@ RULES:
             {interviewHistory.length > 0 && interviewHistory.some(h => h.mistakes && h.mistakes.length > 0) && (
               <div className="bg-red-500/10 border border-red-500/30 rounded-xl p-4">
                 <h3 className="font-bold text-red-400 mb-3 flex items-center gap-2">
-                  📚 {i18n_t('interview', 'questionsToReview', { n: interviewHistory.reduce((sum, h) => sum + (h.mistakes?.filter(m => !h.studiedMistakes?.includes(m.questionTitle))?.length || 0), 0) })}
+                  <Icon name="BookOpen" /> {i18n_t('interview', 'questionsToReview', { n: interviewHistory.reduce((sum, h) => sum + (h.mistakes?.filter(m => !h.studiedMistakes?.includes(m.questionTitle))?.length || 0), 0) })}
                 </h3>
                 <div className="space-y-2 max-h-48 overflow-y-auto">
                   {interviewHistory.slice().reverse().filter(h => h.mistakes && h.mistakes.length > 0).slice(0, 3).map((result, ri) => (
@@ -42040,14 +41972,14 @@ RULES:
                             <button
                               key={mi}
                               onClick={() => studyTopicWithAI(mistake.questionTitle)}
-                              className={`text-xs px-2 py-1 rounded flex items-center gap-1 transition-all cursor-pointer hover:scale-105 ${
+                              className={`text-xs px-2 py-1 rounded flex items-center gap-1 transition-all cursor-pointer ${
                                 isStudied 
                                   ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30' 
                                   : 'bg-red-500/20 text-red-300 hover:bg-red-500/30'
                               }`}
                               title={`Click to learn about ${mistake.questionTitle}`}
                             >
-                              {isStudied ? '✓' : '🤖'} {mistake.questionTitle}
+                              <Glyph value={isStudied ? '✓' : '🤖'} /> {mistake.questionTitle}
                             </button>
                           );
                         })}
@@ -42058,7 +41990,7 @@ RULES:
                 {interviewHistory.filter(h => h.mistakes && h.mistakes.length > 0).length > 3 && (
                   <button
                     onClick={() => setShowInterviewReview('history')}
-                    className="text-sm text-blue-400 hover:text-blue-300 mt-2"
+                    className="text-sm text-purple-400 hover:text-accent mt-2"
                   >
                     {i18n_t('interview', 'viewAllPast')}
                   </button>
@@ -42082,7 +42014,7 @@ RULES:
               return (
                 <div className="bg-purple-500/10 border border-purple-500/40 rounded-xl p-5" data-interview-target={m.id}>
                   <div className="text-xs font-bold uppercase tracking-wide text-purple-300 mb-1">
-                    🎯 {i18n_t('interview', 'targetPinTitle', { company: interviewTarget.company })}
+                    <Icon name="Target" /> {i18n_t('interview', 'targetPinTitle', { company: interviewTarget.company })}
                   </div>
                   <p className="text-xs text-gray-400 mb-3">{mockLine(m, 'pinSub') || i18n_t('interview', moreMocks.length > 0 ? 'targetPinSubMore' : 'targetPinSub')}</p>
                   <div className="flex items-start justify-between gap-4">
@@ -42147,7 +42079,7 @@ RULES:
             {/* Interview Difficulty Filter */}
             <div className="flex flex-wrap gap-2">
               {[
-                { id: 'all', label: i18n_t('interviewList', 'filterAll'), color: 'bg-orange-500' },
+                { id: 'all', label: i18n_t('interviewList', 'filterAll'), color: null },
                 { id: 'easy', label: i18n_t('interviewList', 'filterEasy'), color: 'bg-green-500' },
                 { id: 'medium', label: i18n_t('interviewList', 'filterMedium'), color: 'bg-yellow-500' },
                 { id: 'hard', label: i18n_t('interviewList', 'filterHard'), color: 'bg-red-500' },
@@ -42159,15 +42091,15 @@ RULES:
                   onClick={() => setInterviewFilter(f.id)}
                   className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 ${
                     interviewFilter === f.id 
-                      ? 'bg-orange-500 text-[#F2F0EA]' 
+                      ? 'bg-purple-500 text-[#F2F0EA]' 
                       : 'bg-gray-800 text-gray-400 hover:bg-gray-700'
                   }`}
                 >
                   {f.isCheck ? (
                     <span className={`w-4 h-4 rounded flex items-center justify-center ${f.color} text-[#F2F0EA] text-xs`}>✓</span>
-                  ) : (
+                  ) : f.color ? (
                     <span className={`w-3 h-3 rounded-full ${f.color}`}></span>
-                  )}
+                  ) : null}
                   {f.label}
                 </button>
               ))}
@@ -42181,7 +42113,7 @@ RULES:
                   `sourced: true` on the mock is the only thing that decides. */}
               {(() => { const shownMocks = mockInterviews.filter(interview => {
                 if (interviewTarget.mock && interview.id === interviewTarget.mock.id) return false; // pinned above
-                const hasPassed = interviewHistory.some(h => h.interviewId === interview.id && h.passed);
+                const hasPassed = mockSittings.some(h => h.interviewId === interview.id && h.passed);
                 
                 switch (interviewFilter) {
                   case 'easy':
@@ -42207,8 +42139,8 @@ RULES:
               ];
               return orderedMocks.map((interview, mockIdx) => {
                 const canAccess = canAccessInterview(interview);
-                const completedCount = interviewHistory.filter(h => h.interviewId === interview.id).length;
-                const bestScore = interviewHistory
+                const completedCount = mockSittings.filter(h => h.interviewId === interview.id).length;
+                const bestScore = mockSittings
                   .filter(h => h.interviewId === interview.id)
                   .reduce((best, h) => Math.max(best, h.percentage), 0);
                 // Localized view of the interview's card-level fields.
@@ -42322,7 +42254,7 @@ RULES:
                                 {i18n_t('interviewList', 'btnRetry')}
                               </button>
                               <button
-                                className="px-3 py-1.5 rounded-lg text-sm bg-cyan-600/50 hover:bg-cyan-600 text-cyan-300"
+                                className="px-3 py-1.5 rounded-lg text-sm bg-purple-600/50 hover:bg-purple-600 text-purple-300"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   startPracticeMode(interview);
@@ -42354,7 +42286,7 @@ RULES:
                             </button>
                             {canAccess && (
                               <button
-                                className="px-4 py-2 rounded-lg text-sm bg-cyan-600/30 hover:bg-cyan-600/50 text-cyan-400 border border-cyan-500/30"
+                                className="px-4 py-2 rounded-lg text-sm bg-purple-600/30 hover:bg-purple-600/50 text-purple-400 border border-purple-500/30"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   startPracticeMode(interview);
@@ -42379,6 +42311,14 @@ RULES:
                 the mock list, so the tab's first screen is unchanged. */}
             {conceptApi && conceptApi.card(React.createElement, { set: conceptSet, answered: warmUpAnswered, lang, onOpen: () => openConceptSet('card') })}
 
+            {/* LinkedIn profile fit review (2026-12-10, flag profileFitReview, dark). */}
+            {profileReviewApi && (() => {
+              const ctx = { lang, username: currentUser, token: sessionTokenFor(currentUser), prepTarget, intakeRole: userGoals?.role || null, skillLevels: weaknessTracking?.skillLevels || {}, solvedCount: solvedChallenges.size, endpoint: `${window.SUPABASE_URL}/functions/v1/profile-review`, anonKey: window.SUPABASE_ANON_KEY, fetchImpl: window.fetch.bind(window), storage: localStorage, track: trackActivationEvent };
+              return profileReview
+                ? profileReviewApi.view(React.createElement, { state: profileReview, setState: setProfileReview, ctx })
+                : profileReviewApi.card(React.createElement, { lang, isPro, onOpen: () => { trackActivationEvent(profileReviewApi.EVENTS.opened, {}); setProfileReview(profileReviewApi.initial(ctx)); }, onLocked: () => { trackActivationEvent(profileReviewApi.EVENTS.locked, {}); setProModalReason({ type: 'profile_review', topic: null, solvedCount: solvedChallenges.size }); setShowProModal(true); } });
+            })()}
+
             {/* Interview History */}
             {interviewHistory.length > 0 && (
               <div className="bg-gray-800/30 rounded-xl border border-gray-700 p-5">
@@ -42386,23 +42326,30 @@ RULES:
                   <Clock size={18} /> Recent Attempts
                 </h3>
                 <div className="space-y-2 max-h-64 overflow-y-auto">
-                  {interviewHistory.slice().reverse().slice(0, 10).map((result, i) => (
-                    <div key={i} className="flex items-center justify-between py-2 px-3 bg-gray-800/50 rounded-lg">
+                  {interviewHistory.slice().reverse().slice(0, 10).map((result, i) => {
+                    // A retry of the wrong answers or the free questions of a
+                    // Pro mock is not a sitting: say which it was, never
+                    // PASSED / FAILED (isFullSitting, src/utils/mock-interview.js).
+                    const sitting = isFullSitting(result, mockInterviews.find(m => m.id === result.interviewId));
+                    const kind = sitting ? null : (result.preview ? 'FREE QUESTIONS' : 'RETRY');
+                    return (
+                    <div key={i} data-testid="interview-attempt-row" data-attempt-kind={kind ? kind.toLowerCase().replace(' ', '_') : 'sitting'} className="flex items-center justify-between py-2 px-3 bg-gray-800/50 rounded-lg">
                       <div>
                         <span className="font-medium">{result.interviewTitle}</span>
                         <span className="text-gray-500 text-sm ml-3">{result.date}</span>
                       </div>
                       <div className="flex items-center gap-4">
                         <span className="text-gray-400 text-sm">{formatTime(result.timeUsed)}</span>
-                        <span className={`font-bold ${result.passed ? 'text-green-400' : 'text-red-400'}`}>
+                        <span className={`font-bold ${kind ? 'text-gray-300' : result.passed ? 'text-green-400' : 'text-red-400'}`}>
                           {result.percentage}%
                         </span>
-                        <span className={`px-2 py-0.5 rounded text-xs ${result.passed ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-                          {result.passed ? 'PASSED' : 'FAILED'}
+                        <span className={`px-2 py-0.5 rounded text-xs ${kind ? 'bg-gray-700 text-gray-300' : result.passed ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+                          {kind || (result.passed ? 'PASSED' : 'FAILED')}
                         </span>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -42432,7 +42379,7 @@ RULES:
                   <div className="flex items-center gap-3">
                     <div className={`w-12 h-12 rounded-full flex items-center justify-center ${unlocked ? 'bg-yellow-500/30' : 'bg-gray-700'}`}>
                       {isEmoji ? (
-                        <span className={`text-2xl ${unlocked ? '' : 'grayscale opacity-50'}`}>{a.icon}</span>
+                        <span className={`text-2xl ${unlocked ? '' : 'grayscale opacity-50'}`}><Glyph value={a.icon} /></span>
                       ) : (
                         <IconComponent size={24} className={unlocked ? 'text-yellow-400' : 'text-gray-500'} />
                       )}
@@ -42447,19 +42394,19 @@ RULES:
               );})}
             </div>
             <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
-              <h2 className="text-xl font-bold mb-4">📊 Your Stats</h2>
+              <h2 className="text-xl font-bold mb-4">Your Stats</h2>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center"><div className="flex items-center justify-center gap-2"><PixelCoin size={24} /><p className="text-3xl font-bold text-purple-400">{xp}</p></div><p className="text-sm text-gray-400">Total XP</p></div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-green-400">{queryCount}</p><p className="text-sm text-gray-400">Queries</p></div>
-                <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-cyan-400">{completedAiLessons.size}/{aiLessons.length}</p><p className="text-sm text-gray-400">AI Lessons</p></div>
-                <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-orange-400">{solvedChallenges.size}/{challenges.length}</p><p className="text-sm text-gray-400">Challenges</p></div>
+                <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-purple-400">{completedAiLessons.size}/{aiLessons.length}</p><p className="text-sm text-gray-400">AI Lessons</p></div>
+                <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-yellow-400">{solvedChallenges.size}/{challenges.length}</p><p className="text-sm text-gray-400">Challenges</p></div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center"><p className="text-3xl font-bold text-yellow-400">{unlockedAchievements.size}/{achievements.length}</p><p className="text-sm text-gray-400">Achievements</p></div>
               </div>
             </div>
             
             {/* Challenge Progress */}
-            <div className="bg-black/30 rounded-xl border border-orange-500/30 p-6">
-              <h2 className="text-xl font-bold mb-4">⚔️ Challenge Progress</h2>
+            <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
+              <h2 className="text-xl font-bold mb-4">Challenge Progress</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                 <div className="bg-green-500/10 p-4 rounded-lg border border-green-500/30">
                   <div className="flex items-center justify-between">
@@ -42492,15 +42439,15 @@ RULES:
             </div>
             
             {/* AI Tutor Progress */}
-            <div className="bg-black/30 rounded-xl border border-cyan-500/30 p-6">
-              <h2 className="text-xl font-bold mb-4">🤖 {i18n_t('practice', 'aiTutorProgress')}</h2>
+            <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
+              <h2 className="text-xl font-bold mb-4"><Icon name="Bot" /> {i18n_t('practice', 'aiTutorProgress')}</h2>
               <div className="flex items-center justify-between mb-4">
                 <span className="text-gray-400">{i18n_t('practice', 'lessonsCompleted')}</span>
-                <span className="text-cyan-400 font-bold">{completedAiLessons.size}/{aiLessons.length}</span>
+                <span className="text-purple-400 font-bold">{completedAiLessons.size}/{aiLessons.length}</span>
               </div>
               <div className="h-3 bg-gray-700 rounded-full overflow-hidden mb-4">
                 <div 
-                  className="h-full bg-gradient-to-r from-cyan-500 to-blue-500" 
+                  className="h-full bg-purple-500" 
                   style={{ width: `${(completedAiLessons.size / aiLessons.length) * 100}%` }} 
                 />
               </div>
@@ -42521,8 +42468,8 @@ RULES:
                 ))}
               </div>
             </div>
-            <div className="bg-black/30 rounded-xl border border-blue-500/30 p-6">
-              <h2 className="text-xl font-bold mb-4">📦 Dataset Info</h2>
+            <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
+              <h2 className="text-xl font-bold mb-4">Dataset Info</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {Object.entries(publicDatasets).map(([k, ds]) => { const Icon = ds.icon; const rows = Object.values(ds.tables).reduce((a,t) => a + t.data.length, 0); return (
                   <div key={k} className="bg-gray-800/50 p-4 rounded-lg">
@@ -42542,7 +42489,7 @@ RULES:
           <div className="space-y-4">
             <div className="bg-black/30 rounded-xl border border-purple-500/30 p-5">
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold">📊 {i18n_t('profile', 'skillMapTitle')}</h2>
+                <h2 className="text-xl font-bold"><Icon name="ChartColumn" /> {i18n_t('profile', 'skillMapTitle')}</h2>
               </div>
               <SkillRadarChart
                 skillLevels={calculateSkillLevelsFromPerformance()}
@@ -42588,16 +42535,16 @@ RULES:
               const active = topActiveSkills(trajectory, 9);
               if (active.length === 0) {
                 return (
-                  <div className="bg-black/30 rounded-xl border border-cyan-500/30 p-4">
-                    <h3 className="font-bold mb-2 text-cyan-300">📈 {i18n_t('practice', 'last30Days')}</h3>
+                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
+                    <h3 className="font-bold mb-2 text-purple-300"><Icon name="TrendingUp" /> {i18n_t('practice', 'last30Days')}</h3>
                     <p className="text-xs text-gray-400">{i18n_t('practice', 'last30Empty')}</p>
                   </div>
                 );
               }
               return (
-                <div className="bg-black/30 rounded-xl border border-cyan-500/30 p-4">
+                <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
                   <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
-                    <h3 className="font-bold text-cyan-300">📈 {i18n_t('practice', 'last30Days')}</h3>
+                    <h3 className="font-bold text-purple-300"><Icon name="TrendingUp" /> {i18n_t('practice', 'last30Days')}</h3>
                     <span className="text-xs text-gray-500">{i18n_t('practice', 'cumulativePerSkill')}</span>
                   </div>
                   <p className="text-xs text-gray-400 mb-3">{i18n_t('practice', 'sparklineHelp')}</p>
@@ -42608,7 +42555,7 @@ RULES:
                         <div className="flex-1 min-w-0">
                           <SkillSparkline data={trajectory.cumulative[skill]} width={180} height={28} />
                         </div>
-                        <span className="text-xs text-cyan-400 font-medium min-w-[42px] text-right">{count === 1 ? i18n_t('practice', 'cumulativeSolveCountOne') : i18n_t('practice', 'cumulativeSolveCount', { n: count })}</span>
+                        <span className="text-xs text-purple-400 font-medium min-w-[42px] text-right">{count === 1 ? i18n_t('practice', 'cumulativeSolveCountOne') : i18n_t('practice', 'cumulativeSolveCount', { n: count })}</span>
                       </div>
                     ))}
                   </div>
@@ -42620,7 +42567,7 @@ RULES:
                 Added 2026-04-22 after Elena asked "what does 50% mean? what
                 does 100% mean?" in her lesson. Transparency beats magic. */}
             <div className="bg-black/30 rounded-xl border border-gray-700 p-4">
-              <h3 className="font-bold mb-3 text-gray-300">📖 {i18n_t('practice', 'whatNumbersMean')}</h3>
+              <h3 className="font-bold mb-3 text-gray-300"><Icon name="BookOpen" /> {i18n_t('practice', 'whatNumbersMean')}</h3>
               <div className="space-y-2 text-sm text-gray-400 leading-relaxed">
                 <p>
                   {i18n_t('practice', 'scoringIntro')}
@@ -42654,8 +42601,8 @@ RULES:
             </div>
 
             {/* Improvement Tips */}
-            <div className="bg-black/30 rounded-xl border border-blue-500/30 p-4">
-              <h3 className="font-bold mb-3 text-blue-400">💡 {i18n_t('practice', 'improvementTips')}</h3>
+            <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
+              <h3 className="font-bold mb-3 text-purple-400"><Icon name="Lightbulb" /> {i18n_t('practice', 'improvementTips')}</h3>
               <div className="space-y-2 text-sm">
                 {(() => {
                   const skills = calculateSkillLevelsFromPerformance();
@@ -42677,7 +42624,7 @@ RULES:
                         <strong className="text-red-300">{skill}</strong> is at {level}%. 
                         <button
                           onClick={() => setActiveTab('guide')}
-                          className="ml-1 text-purple-400 hover:text-purple-300 underline"
+                          className="ml-1 text-purple-400 hover:text-accent underline"
                         >
                           {i18n_t('practice', 'drillInCoach')}
                         </button>
@@ -42691,7 +42638,7 @@ RULES:
             {/* Progress History */}
             {weaknessTracking?.masteryHistory?.length > 1 && (
               <div className="bg-black/30 rounded-xl border border-gray-700 p-4">
-                <h3 className="font-bold mb-3 text-gray-300">📈 Progress Over Time</h3>
+                <h3 className="font-bold mb-3 text-gray-300">Progress Over Time</h3>
                 <div className="flex items-end gap-1 h-32">
                   {weaknessTracking.masteryHistory.slice(-14).map((snapshot, i) => {
                     const avgSkill = Object.values(snapshot.skillLevels || {}).reduce((a, b) => a + b, 0) / 
@@ -42726,7 +42673,7 @@ RULES:
               return (
                 <div className="bg-black/30 rounded-xl border border-gray-700 p-4 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <span className="text-xl">✉️</span>
+                    <span className="text-xl"><Icon name="Mail" /></span>
                     <div>
                       <p className="font-medium text-gray-200 text-sm">Weekly digest email</p>
                       <p className="text-xs text-gray-500 mt-0.5">A summary of your week delivered every Monday.</p>
@@ -42762,10 +42709,10 @@ RULES:
                       key={`${m.id}-${i}`}
                       className="flex items-center gap-3 bg-gray-800/60 rounded-lg p-3 border border-gray-700"
                     >
-                      <span className="text-2xl flex-shrink-0">{m.emoji || '🏆'}</span>
+                      <span className="text-2xl flex-shrink-0"><Glyph value={m.emoji || '🏆'} /></span>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm text-gray-200">{m.description}</p>
-                        <p className="text-[11px] text-gray-500 mt-0.5">
+                        <p className="text-xs text-gray-500 mt-0.5">
                           {m.earnedAt ? new Date(m.earnedAt).toLocaleDateString() : (m.weekStart || 'unknown')}
                           {m.weekStart && m.earnedAt && ` · week of ${m.weekStart}`}
                         </p>
@@ -42833,7 +42780,7 @@ RULES:
                             <p className="text-xs text-gray-400">Challenges</p>
                           </div>
                           <div className="bg-gray-900/50 p-3 rounded-lg text-center">
-                            <p className="text-xl font-bold text-blue-400">{s.dailyChallenges || 0}</p>
+                            <p className="text-xl font-bold text-purple-400">{s.dailyChallenges || 0}</p>
                             <p className="text-xs text-gray-400">Daily</p>
                           </div>
                           <div className="bg-gray-900/50 p-3 rounded-lg text-center">
@@ -42841,7 +42788,7 @@ RULES:
                             <p className="text-xs text-gray-400">Avg Solve</p>
                           </div>
                           <div className="bg-gray-900/50 p-3 rounded-lg text-center">
-                            <p className="text-xl font-bold text-orange-400">{s.noHelpChallenges || 0}</p>
+                            <p className="text-xl font-bold text-yellow-400">{s.noHelpChallenges || 0}</p>
                             <p className="text-xs text-gray-400">No-Help Solves</p>
                           </div>
                         </div>
@@ -42855,7 +42802,7 @@ RULES:
 
                         {weak.length > 0 && (
                           <div>
-                            <p className="text-sm font-medium text-yellow-400 mb-1">⚡ Focus Areas</p>
+                            <p className="text-sm font-medium text-yellow-400 mb-1">Focus Areas</p>
                             <p className="text-sm text-gray-300">{weak.map(x => `${x.skill} (${x.rate}%)`).join(', ')}</p>
                           </div>
                         )}
@@ -42908,7 +42855,7 @@ RULES:
                     {/* Weak Areas Summary */}
                     {weakTopics.length > 0 && (
                       <div className="mb-6">
-                        <p className="text-sm font-bold text-red-400 mb-3">🎯 Areas to Improve</p>
+                        <p className="text-sm font-bold text-red-400 mb-3">Areas to Improve</p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {weakTopics.slice(0, 4).map(([topic, level]) => (
                             <button
@@ -42935,11 +42882,11 @@ RULES:
                     {/* Recent Mistakes */}
                     {recentErrors.length > 0 ? (
                       <div>
-                        <p className="text-sm font-bold text-yellow-400 mb-3">📝 Recent Mistakes ({recentErrors.length})</p>
+                        <p className="text-sm font-bold text-yellow-400 mb-3">Recent Mistakes ({recentErrors.length})</p>
                         <div className="space-y-2">
                           {recentErrors.slice(0, 8).map((err, i) => (
                             <div key={i} className="flex items-center gap-3 p-3 bg-gray-800/50 rounded-xl border border-gray-700">
-                              <div className={`w-2 h-2 rounded-full flex-shrink-0 ${err.type === 'daily' ? 'bg-orange-400' : 'bg-red-400'}`} />
+                              <div className={`w-2 h-2 rounded-full flex-shrink-0 ${err.type === 'daily' ? 'bg-yellow-400' : 'bg-red-400'}`} />
                               <div className="flex-1 min-w-0">
                                 <p className="text-sm text-[#F2F0EA] truncate">{err.title}</p>
                                 <p className="text-xs text-gray-500">{err.topic} • {err.difficulty}{err.hint ? ` • ${err.hint}` : ''}</p>
@@ -42951,7 +42898,7 @@ RULES:
                                 }}
                                 className="px-3 py-1.5 bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 rounded-lg text-xs font-medium flex-shrink-0 border border-purple-500/30 transition-all"
                               >
-                                🤖 Learn
+                                Learn
                               </button>
                             </div>
                           ))}
@@ -42959,7 +42906,7 @@ RULES:
                       </div>
                     ) : (
                       <div className="text-center py-8">
-                        <div className="text-4xl mb-3">✨</div>
+                        <div className="text-4xl mb-3"><Icon name="Sparkles" /></div>
                         <p className="text-gray-400">No mistakes recorded yet</p>
                         <p className="text-sm text-gray-500">Your errors will appear here so you can learn from them</p>
                       </div>
@@ -42971,7 +42918,7 @@ RULES:
             
             {/* Quick Stats This Week */}
             <div className="bg-black/30 rounded-xl border border-gray-700 p-6">
-              <h3 className="font-bold mb-4">📊 {i18n_t('practice', 'overallStats')}</h3>
+              <h3 className="font-bold mb-4"><Icon name="ChartColumn" /> {i18n_t('practice', 'overallStats')}</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center">
                   <p className="text-3xl font-bold text-purple-400">{xp}</p>
@@ -42982,11 +42929,11 @@ RULES:
                   <p className="text-sm text-gray-400">{i18n_t('practice', 'challengesSolvedLabel')}</p>
                 </div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center">
-                  <p className="text-3xl font-bold text-blue-400">{queryCount}</p>
+                  <p className="text-3xl font-bold text-purple-400">{queryCount}</p>
                   <p className="text-sm text-gray-400">{i18n_t('practice', 'queriesRun')}</p>
                 </div>
                 <div className="bg-gray-800/50 p-4 rounded-lg text-center">
-                  <p className="text-3xl font-bold text-orange-400">{dailyStreak}</p>
+                  <p className="text-3xl font-bold text-yellow-400">{dailyStreak}</p>
                   <p className="text-sm text-gray-400">{i18n_t('practice', 'dayStreak')}</p>
                 </div>
               </div>
@@ -43005,6 +42952,27 @@ RULES:
 // The query-param form is the workaround for any environment where the
 // Vercel rewrite isn't resolving (apex↔www domain redirect weirdness,
 // stale deploys, etc). Either form feeds the same PublicProfile component.
+// The public profile page waits for public/radar-share.js (2026-12-17): a
+// short dark screen while it loads, and a plain way into the app if it fails.
+function LazyPublicProfile(props) {
+  const [api, setApi] = useState(() => (typeof window !== 'undefined' && window[RADAR_SHARE_GLOBAL]) || null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (api) return undefined;
+    let live = true;
+    loadRadarShare().then(a => { if (live) setApi(a); }, () => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [api]);
+  if (api) return <api.PublicProfile {...props} />;
+  return (
+    <div data-testid="public-profile-loading" className="min-h-screen bg-[#0E0F13] text-gray-400 flex items-center justify-center p-6 text-center">
+      {failed
+        ? <a href="/" className="underline hover:text-accent">This profile did not load. Open SQL Quest</a>
+        : <span>Loading profile…</span>}
+    </div>
+  );
+}
+
 function SQLQuestRouter() {
   let publicHandle = null;
   if (typeof window !== 'undefined') {
@@ -43025,7 +42993,7 @@ function SQLQuestRouter() {
       currentUsername = localStorage.getItem('sqlquest_current_user') || null;
     } catch (_) { /* noop */ }
     return (
-      <PublicProfile
+      <LazyPublicProfile
         handle={publicHandle}
         currentUsername={currentUsername}
         appUrl={typeof window !== 'undefined' ? window.location.host : 'sqlquest.app'}

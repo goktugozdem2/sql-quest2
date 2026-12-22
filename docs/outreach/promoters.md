@@ -16,8 +16,9 @@ the best of them, and logs every target here so nobody is contacted twice.
 - Before adding a target, check this file, `partners.md` (P1),
   `influencers-2026-11-24.md`, `queue-2026-11-26.md`,
   `docs/reads/backlinks-*.md` (C3), Gmail Sent and Gmail Drafts.
-- A creator who accepts free Pro must mark any mention as gifted or as an
-  ad. Every note says so. No paid placement, no affiliate offer, no discount.
+- No free Pro in a first note (founder, 2026-12-14). A creator who is later
+  given it must mark any mention as gifted or as an ad, and is told so.
+  No paid placement, no affiliate offer, no discount.
 
 Status values: `draft waiting` · `sent` · `replied` · `declined` ·
 `founder step` (a form, an account or a PR only the founder can do) ·
@@ -27,14 +28,28 @@ Status values: `draft waiting` · `sent` · `replied` · `declined` ·
 
 | Date | Name | Kind | Fit | Contact route (page where it is published) | Draft | Status |
 |---|---|---|---|---|---|---|
-| 2026-12-08 | Matt Mike (YouTube `@mattmike`, 31.4K; newsletter "The Data Point") | creator | A | Partnerships address on `matt-mike.github.io` and in the channel description. It is an agency inbox (The Drive Agency) | y | draft waiting |
-| 2026-12-08 | Karina Data Scientist (YouTube `@karinadatascientist`, 26.2K; Substack) | creator | A− | Contact link on her own `stan.store/KarinaDataScientist` page (a `mailto:` in the page, not visible text) | y | draft waiting |
-| 2026-12-08 | Mansi G. (YouTube `@Mansigoelofficial`, 72.4K) | creator | B | Collaboration address in the channel description | y | draft waiting |
-| 2026-12-08 | Future-Proof Data Science (Andres Vourakis; `read.futureproofds.com`) | newsletter | B | General address printed on `futureproofds.com` | y | draft waiting |
+| 2026-12-08 | Matt Mike (YouTube `@mattmike`, 31.4K; newsletter "The Data Point") | creator | A | Partnerships address on `matt-mike.github.io` and in the channel description. It is an agency inbox (The Drive Agency) | y | sent 2026-12-08, no reply by 12-17 |
+| 2026-12-08 | Karina Data Scientist (YouTube `@karinadatascientist`, 26.2K; Substack) | creator | A− | Contact link on her own `stan.store/KarinaDataScientist` page (a `mailto:` in the page, not visible text) | y | sent 2026-12-08, no reply by 12-17 |
+| 2026-12-08 | Mansi G. (YouTube `@Mansigoelofficial`, 72.4K) | creator | B | Collaboration address in the channel description | y | sent 2026-12-08, no reply by 12-17 |
+| 2026-12-08 | Future-Proof Data Science (Andres Vourakis; `read.futureproofds.com`) | newsletter | B | General address printed on `futureproofds.com` | y | sent 2026-12-08, no reply by 12-17 |
 | 2026-12-08 | Learn Analytics Engineering (Madison Mae; Substack, "Over 16,000 subscribers") | newsletter | B+ | The only address is on the `/p/sponsorships` page and is offered for paid sponsorships | n | logged |
 | 2026-12-08 | The Analytics Power Hour (`analyticshour.io`) | podcast | B | "Propose a topic" form at `analyticshour.io/propose-a-topic/` | n | founder step |
 | 2026-12-08 | SaaSHub (`saashub.com`) | listing | A | Submit Product form at `saashub.com/services/submit` | n | founder step |
 | 2026-12-08 | TirendazAcademy/Awesome-Data-Science-Resources (GitHub, 121 stars) | list | A/B | Pull request to the "SQL → Free Resources" section | n | founder step |
+| 2026-12-10 | Esther Anagu (YouTube `@anaest_in_tech`, 12.7K; site states 128K+ LinkedIn, 79K+ newsletter readers) | creator | A | Partnerships address in the footer of `estheranagu.com`, under "Get in touch" | y | **replied 2026-12-13: yes**, will try a gifted account and label it. The founder answered the same day; her account email is awaited |
+| 2026-12-10 | Database Star (Ben Brumm; YouTube `@DatabaseStar`, 101K) | creator | B | Address on `databasestar.com/contact/`, which lists product reviews among the reasons to write | y | sent 2026-12-10, plus a separate note about his practice-sites article on 12-12; no reply by 12-17. Do not write again |
+| 2026-12-10 | LearnWidGiggs (Shashank Singh; YouTube `@learnwidgiggs`, 110K) | creator | B | Business-enquiry address in the channel description | y | sent 2026-12-10, no reply by 12-17 |
+| 2026-12-10 | Headless Headhunter (YouTube `@headlessheadhunter`, 13.8K) | creator | C | Business address in a video description only | n | logged |
+| 2026-12-10 | The DataDad Newsletter (Ian Klosowicz; Substack, "11K+ subscribers") | newsletter | A− | No address on any of his pages; Substack DM or LinkedIn | n | founder step |
+| 2026-12-10 | Dev Resources (`devresourc.es`; repo `marcelscruz/dev-resources`, 1,379 stars) | directory | B+ | Pull request editing `resources/s.ts` | n | founder step |
+| 2026-12-10 | mehmetkahya0/AI-Catalog (GitHub, 505 stars) | list | B | Pull request with the repo's template, one tool per PR | n | founder step |
+| 2026-12-17 | Informessor (Sharif A.; YouTube `@Informessor`, 2.93K; weekly beehiiv newsletter) | creator / newsletter | A− | Business-enquiry address in the channel description | y | draft waiting |
+| 2026-12-17 | DataJobsOnline (`datajobsonline.com`; job board and blog) | listing / B2C job board | B+ | Address on its `/about` page, for "questions or feedback" | y | draft waiting |
+| 2026-12-17 | Traecta (Vlad Kovnerov; `traecta.com` blog) | career site | B+ | Address on `traecta.com/about` | y | draft waiting |
+| 2026-12-17 | DataCentricity Hub (Aruj Mishra; YouTube `@datacentricityhub`, 13.9K) | creator | B | Business-enquiry address in the channel description. It is spelled differently from the channel name, so it may bounce | y | draft waiting |
+| 2026-12-17 | Ease With Data (Subham Kharwal; YouTube `@easewithdata`, 91.2K) | creator | B | No published address; LinkedIn profile linked from the channel | n | founder step |
+| 2026-12-17 | Future Tools (`futuretools.io`) | listing | B− | Form at `futuretools.io/submit-a-tool`, with a CAPTCHA | n | founder step |
+| 2026-12-17 | Coding By Shailja (YouTube `@CodingBy_Shailja`, 5.29K) | creator | C | Address in the channel description | n | logged |
 
 ## Why each fits (read 2026-12-08)
 
@@ -122,6 +137,143 @@ open, so expect a wait. The section heading says "Free"; the entry must say
 | Subreddit wikis (r/learnSQL, r/SQL, r/dataanalysis, r/dataanalysiscareers, r/analytics) | community | **Not read.** Reddit answered every fetch with its login wall. Nothing is known about them; reading needs a signed-in browser |
 | Peerlist, Slant, Capterra, Indie Hackers, LibHunt, StackShare | listing | Blocked to the fetcher (403 / 429). Not read |
 
+## Why each fits (read 2026-12-10)
+
+**Esther Anagu.** Latest upload 2026-12-09 (channel RSS). "Learned Data
+Analytics But Still No Job? Do This Now" (2026-12-08) is for people who
+learned Excel, SQL and Power BI and cannot land a data job; she is also
+posting daily clips from a "Practical SQL for Data Analysis" live session
+(12-07 → 12-09). She sells books and guides (a SQL beginners' book, an
+interview playbook), weekend cohorts, 1:1 sessions and a January 2027
+mentorship cohort: no practice platform. Her site names course companies as
+partners; whether she labels sponsored posts was not read. The testimonials
+suggest a largely African, English-speaking audience. The route is a
+partnerships inbox, so the note says we cannot buy a placement.
+
+**Database Star.** Latest upload 2026-12-06, weekly. "Is a Paid SQL Course
+Worth It When YouTube Is Free?" (2026-11-23). He sells his own SQL and
+database-design courses and cheat sheets, no question bank. His contact page
+invites review requests and refuses guest posts, site advertising and paid
+links. B because the audience leans developers and SQL learners more than
+analyst candidates. The note asks for a review and says there is no budget
+for a sponsored video.
+
+**LearnWidGiggs.** Latest upload 2026-12-07, weekly. Company interview
+experience videos (Deloitte, Genpact, KPMG & EXL, Epam), a "SQL QnA
+playlist", and "Data Analyst Interview Calls | Power BI Jobs & Current
+Market Reality" (2026-11-30); the videos themselves were not watched, so
+the spoken language is unread. Sells 1:1 calls only. Every description
+leads with a bootcamp link carrying a referral id and no disclosure wording.
+B: interview audience at scale, but the Indian market and Power BI first.
+
+**Headless Headhunter.** Daily; "Why Data Analyst Jobs Reject GARBAGE Like
+This" (2026-12-09) reviews two data-analyst resumes. US job seekers, but
+general tech and no SQL teaching. No draft.
+
+**The DataDad Newsletter.** Latest issue 2026-11-21. "The 3 SQL concepts
+every analyst interview tests (and most candidates fumble)" (2026-09-04)
+says interviews test judgement on GROUP BY/HAVING, joins with NULLs and
+window functions, and that people should practise realistic scenarios. He
+sells a 90-day programme on Skool that includes SQL basics and interview
+prep (partial overlap, not a question bank). No published address anywhere,
+so it is a DM for the founder.
+
+**Dev Resources.** The Code Challenge category lists LeetCode, HackerRank,
+Exercism, Coderbyte and a SQL/ML interview site. 57 outside PRs merged since
+2026-10-11, the latest 12-09. CONTRIBUTING: free or paid both fine, no fee,
+no rule against self-submission, but "products aimed at a non-developer
+audience are not accepted" — describe it as hands-on SQL coding practice.
+Entry: an object in `resources/s.ts` (never the README or `/db`), name,
+description under 160 characters, at most 3 categories from `Code
+Challenge`, `Interview`, `Learn`, `Database`, plain https homepage URL,
+alphabetical.
+
+**mehmetkahya0/AI-Catalog.** README dated 2026-12-09; 92 outside PRs merged
+since 2026-10-11. "Education Assistants" holds AI tutors and no SQL site.
+One tool per PR with their template; freemium has its own marker; no fee.
+The tool must "actually use AI/ML" and they reject "self-promotion without
+value", so the line leads with the AI coach, under 100 characters, no
+marketing words.
+
+## Looked at and not taken (2026-12-10)
+
+| Name | Kind | Why not |
+|---|---|---|
+| Ease With Data (90.2K), Everyday Data Science (29.3K), Maggie in Data, Tableau Tim, Symoné B. Tech | creator | No published address (Ease With Data began a SQL interview series 12-08: the best topical match, re-check) |
+| Data Tutorial (Ali Ahmad, 12.8K) | creator | Address is published; mostly tool tutorials and his own courses. Reserve |
+| Zero Analyst, Elijah Butler, Ian Klosowicz (YouTube), Chris French, Charlotte Chaze, Emma Ding, Analytics Mentor, Jash Radia | creator | No upload since before 2026-11-10 |
+| Get a Data Job, Data Commence, Matt Walcott, Data with Clarence | creator | Under 3K subscribers |
+| Satyajit Pattnaik, Kahan, Monis Yousuf, Dustin Vannoy, Anthony Smoak, Lillian Chiu | creator | AI or data-engineering content; BI; over the size range |
+| Ankit Bansal, Jay Feng, DataInterview, Dataford | creator | Each runs its own SQL or interview practice product |
+| LinkedIn-, TikTok- and Instagram-only creators | creator | **Not read.** Those platforms were not fetched |
+| The data Guy (Abhishek Kumar; beehiiv) | newsletter | On topic ("every round of a data analyst interview, decoded", 2026-11-27), sells its own paid training with interview Q&As, no address; reply-to-issue needs a subscription |
+| TechLao's Data-Stack (Randy Lao) | newsletter | Address is published, but the last post on the archive is 7 March. Re-check if it resumes |
+| Mavens of Data, Counting Stuff, Value Driven Data Science, Modern Data Jobs | podcast / newsletter | Course seller with a stale feed; working data scientists; form only and the wrong audience; address is for job postings only |
+| How to Get an Analytics Job, Data Ideas, Ken's Nearest Neighbors, The Data Analyst Blueprint, The Pivot Pages, Career Compass, Analythical | podcast / newsletter | Dormant |
+| There's An AI For That | listing | Listing costs $437 |
+| Launching Next, SideProjectors, Coursesity, Hackr.io learn-sql | listing | No comparable products, or no submission route |
+| roadmap.sh | list | Contributing rules: no self-promotion |
+| mfaisalkhatri/awesome-learning (1,305 stars) | list | Merges outside PRs, but the readers are software testers. C |
+| Analytics Vidhya "Top 10 Platforms to Practice SQL" (updated 2026-01-06) | article | Only a comment form and "Become an Author" |
+| oxnr/awesome-analytics, rupali-codes/LinksHub, hkalant/awesome-edtech-tools | list | Analytics products only; free-only and stale; last merge 2023 |
+| Futurepedia, SaaSworthy, Women in Analytics resources | listing / community | 404 or 403. Not read |
+
+## Why each fits (read 2026-12-17)
+
+**Informessor.** People moving into healthcare analytics. The newsletter is
+weekly, latest 2026-12-14; "AI Can Write SQL Now. So Why Would Anyone Hire an
+Analyst?" (12-07) shows clean queries that answer the wrong question. Latest
+video "How Data Analysts ACTUALLY Use SQL" (12-04). Gives away a SQL workbook
+of 100 questions and sells a launchpad kit and resume reviews: no practice
+platform. Small, but the closest topical match of the week. It was the
+reserve on 12-08.
+
+**DataJobsOnline.** A job board for data roles: 2,277 listings, US ones on the
+part read, and "5,000+ email subscribers" (self-stated). Its interview guide
+(2026-06-08) sends readers to LeetCode, HackerRank and Mode for SQL; a
+free-resources article (2026-03-09) also names StrataScratch. The blog has had
+no post since June, so an edit may be slow. The note points out that the
+guide's NOT IN answer returns nothing when the subquery holds a NULL.
+
+**Traecta.** A roadmap product for career changers, founded by a former
+sysadmin who moved into analytics. The blog posts almost daily (latest 12-16).
+"25 Data Analyst Interview Questions" (2026-07-30) and "How to Learn SQL for
+Data Analytics" (updated 2026-10-13) exist, and the latter recommends a SQL
+interview site by name. The note says SQL Quest is not fully free, so it does
+not fit their free-courses ranking.
+
+**DataCentricity Hub.** Daily shorts numbered "SQL Interview Question #…"
+(#10 on 12-15) and "I Solved a Realistic SQL Interview in 20 Minutes"
+(12-11). Sells a SQL practice workbook with 150 problems (partial overlap).
+Several titles criticise other educators by name, so read the channel before
+sending. The videos were not watched.
+
+**Ease With Data.** "Masterclass - Crack SQL for Interviews (FULL COURSE)"
+(2026-12-15), three hours, and its description says most people know SQL but
+freeze in the interview. Otherwise data engineering and LangGraph.
+
+**Future Tools.** A directory of AI tools, reviewed by hand, with an Education
+category and a Freemium option. The form shows no fee. Lead with the AI coach.
+
+**Coding By Shailja.** Live resume reviews several times a week, latest 12-16,
+for analytics and data-science job seekers; mostly Python, no SQL interview
+content seen. No draft.
+
+## Looked at and not taken (2026-12-17)
+
+| Name | Kind | Why not |
+|---|---|---|
+| Saumya Singh (381K), Caleb Curry (751K) | creator | Over the size range; software-engineering audience |
+| Penguin Analytics (39.6K), Tech Jobber (34.9K), Sneha Panwar (18K), Data Prodigy (9.25K), HouseCalledDewberryII (9.76K) | creator | No published address in the channel description |
+| DataBeli, Siva Academy, TechTrapture, Mr. K Talks Tech | creator | Data engineering |
+| Data Tutorial (13.3K) | creator | Address published, still mostly Excel and Power BI. Stays a reserve |
+| Smriti Tales, Safiya Rozi | creator | Lifestyle vlogs |
+| NextLeap, D8A Academy, TalkToMentors, The Industry Portal | podcast / site | Each sells its own courses, projects or mentoring |
+| Data Career Podcast (Avery Smith) | podcast | Already has an unsent C3 draft with no recipient; no address found |
+| AISO Tools (`aisotools.com/submit`) | listing | Free, but a nofollow link, automatic approval and a paid badge upsell. Low value |
+| The Hive Index | directory | Lists communities, not tools |
+| cracknontech, jaimin-bariya and similar GitHub SQL-interview repos | list | Their own question sets, not resource lists (search results only; repos not opened) |
+
 ## Earlier creator notes (from `influencers-2026-11-24.md`)
 
 Checked in Gmail on 2026-12-08. The founder sent four of the seven drafts
@@ -130,8 +282,29 @@ AbsentData. **No reply on any of the four threads.** The other three (Lore
 So What, Data Logic with Shivam, Hüseyin Albayrak) are in neither Sent nor
 Drafts.
 
+**Other creator notes the founder sent 12-13 to 12-15, outside this lane**
+(found in Gmail 2026-12-17; no reply on any). Do not contact again: Oun
+(mock-interview mentor), Sai (The Data Hustle newsletter, a guest-issue
+pitch), Anand (SQL interview posts), and Lorenzo (Lore So What), who was one
+of the three unsent drafts above.
+
 ## Run log
 
 - **2026-12-08.** First run. 8 targets logged, 4 drafts created (Matt Mike,
   Karina Data Scientist, Mansi G., Future-Proof Data Science). No B2B target:
   P1 had used its two for the week (VCU, George Mason). No replies to answer.
+- **2026-12-10.** Second run, two days after the first. The founder sent all
+  four 12-08 drafts that evening (Matt Mike, Karina Data Scientist, Mansi G.,
+  Future-Proof Data Science); no reply and no bounce on any by 12-10. 7 new
+  targets, 3 drafts (Esther Anagu, Database Star, LearnWidGiggs). No
+  newsletter or podcast with a published editorial address was found. No B2B
+  target: P1's two for the week are used (VCU, George Mason). The four
+  11-24 creator notes (Sundas Khalid, Data with Baraa, Learn at Knowstar,
+  AbsentData) still have no reply.
+- **2026-12-17.** Third run. The founder sent all three 12-10 drafts the same
+  day; Esther Anagu said yes on 12-13 and was answered that day, so no reply
+  draft was needed. No other reply. 7 new targets, 4 drafts (Informessor,
+  DataJobsOnline, Traecta, DataCentricity Hub). **None offers free Pro:** the
+  founder ruled on 2026-12-14 that educators do not get it up front, so the
+  notes ask for an honest look on the free solves. No B2B target: two schools
+  (Skillspire, 10Alytics) were already written to on 12-15.

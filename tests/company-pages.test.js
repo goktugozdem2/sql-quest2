@@ -42,7 +42,7 @@ import { dirname, join } from 'node:path';
 import { loadBank, readCompanyPages } from '../scripts/build-llms-txt.js';
 import { SKILL_TO_RADAR, mapTopicToSkill, CANONICAL_SKILLS } from '../src/utils/skill-calc.js';
 import { isFreePreview } from '../src/utils/challenge-order.js';
-import { SOURCED_SLUGS } from '../scripts/build-company-pages.mjs';
+import { SOURCED_SLUGS, GENERAL_PAGE_NOTES } from '../scripts/build-company-pages.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, '..');
@@ -97,7 +97,7 @@ export const SOURCED_PAGES = {
   // 2026-11-23: docs/reads/companies/apple.md — the data-scientist rows only.
   'apple-sql-interview': 'PracHub DS candidate reports (interviews Oct 2025 - Sep 2026), Aced DS experiences (2025-26) and DA guide (Nov 2026); no count, length, tool or analyst loop sourced and the page says so',
   // 2026-11-23: docs/reads/companies/shopify.md.
-  'shopify-sql-interview': "Shopify's own data-science posting (stages, live 22 Nov 2026), PracHub and Aced DS candidate reports (interviews Jan - Oct 2026); no length, tool or dialect sourced and the page says so",
+  'shopify-sql-interview': "Shopify's own careers posting (stages, re-read 20 Dec 2026), PracHub and Aced DS candidate reports (interviews Jan - Oct 2026); no length, tool or dialect sourced and the page says so",
   // 2026-11-20: three more template pages. Research notes:
   // docs/reads/company-research-2026-11-20.md.
   'paypal-sql-interview': 'PracHub DS reports (interviews Jul + Dec 2025), GeeksforGeeks DA intern report (Mar 2023), PracHub guide (Nov 2026), DataLemur (Jan 2025); the reports disagree and the page says so',
@@ -387,6 +387,14 @@ export const OFF_SET_LINKS = {
   // 333, the same whole-number division (src/capital-one-sql-interview.html).
   // It is a Debug item, not Capital One-tagged, and the button line says so.
   'capital-one-sql-interview': [333],
+  // 2026-12-13 (C5): the Revolut first screen's debug item links to Debug 331,
+  // the same BETWEEN on a timestamp (src/revolut-sql-interview.html). It is a
+  // Debug item, not Revolut-tagged, and the button line says so.
+  // 2026-12-21 (C5): the "other three of the four" block links the fraud
+  // set's Velocity Rule 271 for the reported "suspicious into rules" question.
+  // It is PayPal-tagged, not Revolut-tagged, and its row says "outside the
+  // Revolut set" (tests/revolut-four-questions.test.js).
+  'revolut-sql-interview': [331, 271],
   // 2026-11-24 (C5): the first-screen "debug this query" item links to the
   // app's Debug question with the same bug (scripts/company-first-screen.mjs).
   // It is a Debug item, not Monzo-tagged, and the button says so.
@@ -402,6 +410,16 @@ export const OFF_SET_LINKS = {
   // same BETWEEN on a timestamp); its button line says "from our Debug set".
   // tests/company-followups.test.js parses this line: keep it on one line.
   'stripe-sql-interview': [276, 279, 287, 290, 291, 274, 277, 303, 284, 282, 331],
+  // 2026-12-12 (C5/C1): the Shopify and Databricks first screens link Debug
+  // 338 (the same DISTINCT inside SUM) and Debug 335 (the same NOT IN over a
+  // NULL). Debug items, not tagged to the set; the button line says so.
+  'shopify-sql-interview': [338],
+  'databricks-sql-interview': [335],
+  // 2026-12-12 (C5/C1): the Apple and Tesla first screens link Debug 331 (the
+  // same BETWEEN on a timestamp) and Debug 333 (the same whole-number
+  // division). Debug items, not tagged to the set; the button line says so.
+  'apple-sql-interview': [331],
+  'tesla-sql-interview': [333],
 };
 // What each page says about its off-set links (the waiver holds only while it does).
 export const OFF_SET_NOTE = {
@@ -411,6 +429,11 @@ export const OFF_SET_NOTE = {
   'amazon-sql-interview': /from our Debug set, not the Amazon set/,
   'snowflake-sql-interview': /from our Debug set, not the Snowflake set/,
   'capital-one-sql-interview': /from our Debug set, not the Capital One set/,
+  'revolut-sql-interview': /from our Debug set, not the Revolut set[\s\S]*outside the Revolut set/,
+  'shopify-sql-interview': /from our Debug set, not the Shopify set/,
+  'databricks-sql-interview': /from our Debug set, not the Databricks set/,
+  'apple-sql-interview': /from our Debug set, not the Apple set/,
+  'tesla-sql-interview': /from our Debug set, not the Tesla set/,
   'stripe-sql-interview': /the rest are outside the Stripe set, picked from the bank by topic/,
 };
 // The Debug items (src/data/debug-challenges.js) live outside the main bank.
@@ -903,7 +926,12 @@ describe('6. provenance — sourced and general pages are labelled as such', () 
     for (const p of pages.filter(x => !SOURCED_SLUGS.has(x.slug.replace(/-sql-interview$/, '')))) {
       const note = (p.raw.match(/<!-- company-provenance:start -->([\s\S]*?)<!-- company-provenance:end -->/) || [])[1] || '';
       expect(note, `${p.file}: a general note must say the questions are ours`).toMatch(/SQL Quest challenges/);
-      expect(note, `${p.file}: a general note must say no source exists`).toMatch(/no dated public source/);
+      // A general page listed in GENERAL_PAGE_NOTES cites one dated report
+      // elsewhere on the page (Tesla, review of #682): its note says that
+      // report is too thin for a round, never that no source exists.
+      const slug = p.slug.replace(/-sql-interview$/, '');
+      if (GENERAL_PAGE_NOTES[slug]) expect(note, `${p.file}: a listed general note says its one report is too thin`).toMatch(/one dated candidate report[^.]*too thin to describe how [^.]+ runs its SQL round, so this page does not state one/);
+      else expect(note, `${p.file}: a general note must say no source exists`).toMatch(/no dated public source/);
       // The note itself must not smuggle in the very claims rule 1 forbids.
       expect(note, `${p.file}: the note states a duration`).not.toMatch(/\b\d+[- ]minute\b/i);
     }
