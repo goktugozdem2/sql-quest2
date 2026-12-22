@@ -9847,3 +9847,56 @@ that needs its own path — the current rule is written down in the handler.
   opens in the company view with the gate's label; out-of-set says so" by
   name; cutting the ledger sentence to "no events" failed "says the ledger
   has no events or launches" by name.
+
+### the Monzo page cites Monzo's own Credit post: a stages row that says there is no SQL round (C5 2026-12-22)
+
+- **Claimed** 2026-12-22 · **Live** on merge (static page) · **Read**
+  28 and 56 days after merge (2027-01-19 and 2027-02-16 for a 12-22 merge).
+- **Why this item:** S23 of `docs/reads/competitors-2026-12-21.md`, routed to
+  C5. Monzo's "Interviewing for Credit at Monzo" (9 Sep 2026) now shows on the
+  Monzo SQL query and our page did not cite it. The Monzo page's last change
+  merged 12-19, past the 3-day rule. An earlier run stopped on the proxy;
+  monzo.com is now allowed, and all six posts were read straight from it.
+- **Change:** one row, **Credit and credit-risk roles**, in "The Monzo SQL
+  interview, as Monzo describes it" (`src/data/company-interviews.js`, entry
+  `monzo`; the generator renders the table and the FAQ answer, JSON-LD
+  equal): 30-min recruiter call, 30–45-min initial call built around a past
+  project, 1 h case study (commercial, typically outside banking, four parts,
+  pen and calculator), 1 h role interview (entry / roll / cure rates, IFRS 9,
+  credit strategy), 1 h values interview; L50+ adds a leadership hour. The
+  row says the post describes no SQL test and no coding round, and names SQL
+  only as a tool to talk about. New source `monzo-credit-2026`. "Accessed"
+  moves 19 Dec → 22 Dec 2026, with all five older sources re-read (200).
+  Dated read: `docs/reads/companies/monzo-credit-2026-12-22.md`. Hero, first
+  screen, CTAs, title and description untouched.
+- **Metric:** `content_funnel` for `monzo-sql-interview` (trials and
+  purchases per 1,000 landing people; laptop mail, no per-page number written
+  here). Step it should move: page → app open (`app_opened` with `arrivalSrc`
+  `company-monzo` / `monzo-sql-interview`) per lander.
+- **Baseline:** the page's 28-day `content_funnel` row on the merge day
+  (laptop read; this cloud run has no production data).
+- **Target:** honesty first. App opens per lander within ±30% of baseline at
+  28 d; trials + purchases per 1,000 landers not below baseline at 56 d. A
+  credit candidate who reads that their loop has no SQL round is not a buyer
+  we want to mislead; the gain is trust from the SQL-tested readers.
+- **Falsification, written first:** app opens per lander down ≥ 30% at ≥ 100
+  landers → telling readers one Monzo loop has no SQL round cost the page
+  its SQL-tested readers too; move the row below "Environment". Under 50
+  landers at 28 d → noise, read at 56 d. A Monzo post that adds a SQL test to
+  the Credit loop makes the row stale: R1 flags it on its next Monzo read.
+- **Confound, stated:** the 12-19 rows (reads 2027-01-16) and #707 (reads
+  2027-01-10) on the same page; the open → first-run A/Bs, the free-quota
+  holdout and the tournament meet the same people: split by arms. The
+  year-end weeks.
+- **Guard** `tests/monzo-credit-2026-12-22.test.js` (9 tests, data, source
+  and built page): every cited source has a 200 row in the 12-22 read and
+  `accessed` is that date; each stage, length and topic in the row maps to a
+  quote in the read; the row says "no SQL test and no coding round", has
+  exactly two mentions of SQL, and no take-home, coding task or SQL
+  round/screen; one attributed "typically", no other frequency word; the row
+  is on both pages with a resolving anchor and in the FAQ JSON-LD.
+  `tests/monzo-recheck-2026-12-19.test.js` now binds its five sources and
+  accepts the newer date. Breaks caught: appending "followed by a SQL screen"
+  to the case-study sentence failed "says there is no SQL round, and implies
+  none" by name (5 failed with the stale pages); `accessed` back to 19 Dec
+  failed "reads every source … dated by it" by name (1 failed).
