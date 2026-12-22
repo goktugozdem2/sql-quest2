@@ -87,7 +87,6 @@ const TRANSLATIONS = {
       solvedCount: 'Solved: {n}/{total}',
       // Sub-tabs inside the Practice tab
       tabChallenges: 'Challenges',
-      tabSpeedMode: 'Speed Mode',
       tabDrills: 'Drills',
       tabReadSQL: 'Read SQL',
     },
@@ -239,7 +238,6 @@ const TRANSLATIONS = {
       whatsNext: "What's Next?",
       nextSameDiff: 'Next {difficulty} →',
       tryHarderDiff: 'Try {difficulty} ⬆',
-      speedModeBtn: 'Speed Mode',
       appTourPrompt: 'Nice! Want a quick tour of the rest of SQL Quest?',
       appTourPromptSub: '60 seconds — Coach, Interview, Board, Profile.',
       takeTourBtn: 'Take tour',
@@ -585,20 +583,6 @@ const TRANSLATIONS = {
       rankIntermediate: 'Intermediate', rankBeginner: 'Beginner',
     },
 
-    // Speed Run / Hız Modu screen
-    speedRun: {
-      title: 'Speed Run Challenge',
-      subtitle: 'Test your SQL skills! Solve as many challenges as you can in 5 minutes. Fast thinking, faster coding!',
-      ptsEasy: '10 pts', ptsMedium: '20 pts', ptsHard: '30 pts',
-      labelEasy: 'Easy', labelMedium: 'Medium', labelHard: 'Hard',
-      bonusSpeed: '+5 pts speed bonus (under 15s)',
-      bonusCombo3: '1.5x combo at 3 streak',
-      bonusCombo5: '2x combo at 5 streak',
-      keyboardHint: 'Tab to skip, Ctrl+Enter to submit',
-      modeAll: 'All Difficulties',
-      modeEasyOnly: 'Easy Only', modeMediumOnly: 'Medium Only', modeHardOnly: 'Hard Only',
-    },
-
     // Goals (Hedefler) modal
     goals: {
       title: 'Weekly Goals',
@@ -912,20 +896,6 @@ const TRANSLATIONS = {
       errorPrefix: 'Error: {msg}',
       errorChecking: 'Error checking result.',
       availableTables: 'Available Tables & Columns',
-    },
-
-    // Speed Run "Your Best Runs" history block (shown above the difficulty
-    // selector when the user has at least 1 run logged).
-    speedRunStats: {
-      yourBestRuns: 'Your Best Runs',
-      runSolved: '{n} solved',
-      runPoints: '{n} pts',
-      paused: 'Paused',
-      pausedHint: 'Switch back to this tab to resume',
-      timeUsed: 'Time Used',
-      playAgain: 'Play Again',
-      back: 'Back',
-      firstTimeHint: 'First time? Choose a difficulty above to start your first speed run. Your best scores will appear here!',
     },
 
     // Mock Interview list — filter chips + card chrome (Best Score / X
@@ -1375,7 +1345,6 @@ const TRANSLATIONS = {
       subtitle: 'Becerilerini sınayan LeetCode-tarzı sorular',
       solvedCount: 'Çözülen: {n}/{total}',
       tabChallenges: 'Sorular',
-      tabSpeedMode: 'Hız Modu',
       tabDrills: 'Alıştırmalar',
       tabReadSQL: 'SQL Oku',
     },
@@ -1511,7 +1480,6 @@ const TRANSLATIONS = {
       whatsNext: 'Sıradaki?',
       nextSameDiff: 'Sonraki {difficulty} →',
       tryHarderDiff: '{difficulty} dene ⬆',
-      speedModeBtn: 'Hız Modu',
       appTourPrompt: 'Süper! SQL Quest\'in geri kalanını hızlıca gezdireyim mi?',
       appTourPromptSub: '60 saniye — Coach, Mülakat, Liderlik, Profil.',
       takeTourBtn: 'Tura başla',
@@ -1804,18 +1772,6 @@ const TRANSLATIONS = {
       rankIntermediate: 'Orta', rankBeginner: 'Başlangıç',
     },
 
-    speedRun: {
-      title: 'Hız Koşusu',
-      subtitle: 'SQL becerilerini sınayın! 5 dakikada olabildiğince çok soru çözün. Hızlı düşün, daha hızlı yaz!',
-      ptsEasy: '10 puan', ptsMedium: '20 puan', ptsHard: '30 puan',
-      labelEasy: 'Kolay', labelMedium: 'Orta', labelHard: 'Zor',
-      bonusSpeed: '+5 puan hız bonusu (15sn altında)',
-      bonusCombo3: '3 seri art arda 1.5x kombo',
-      bonusCombo5: '5 seri art arda 2x kombo',
-      keyboardHint: 'Atlamak için Tab, göndermek için Ctrl+Enter',
-      modeAll: 'Tüm Zorluklar',
-      modeEasyOnly: 'Sadece Kolay', modeMediumOnly: 'Sadece Orta', modeHardOnly: 'Sadece Zor',
-    },
 
     goals: {
       title: 'Haftalık Hedefler',
@@ -2086,17 +2042,6 @@ const TRANSLATIONS = {
       availableTables: 'Mevcut Tablolar ve Sütunlar',
     },
 
-    speedRunStats: {
-      yourBestRuns: 'En İyi Koşuların',
-      runSolved: '{n} çözüldü',
-      runPoints: '{n} puan',
-      paused: 'Duraklatıldı',
-      pausedHint: 'Devam etmek için bu sekmeye geri dön',
-      timeUsed: 'Geçen Süre',
-      playAgain: 'Tekrar Oyna',
-      back: 'Geri',
-      firstTimeHint: 'İlk kez mi? Yukarıdan zorluk seç ve ilk hız koşunu başlat. En iyi skorların burada görünecek!',
-    },
 
     interviewList: {
       sectionCompany: 'Şirket mockları',
