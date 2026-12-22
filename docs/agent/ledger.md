@@ -9636,6 +9636,32 @@ that needs its own path — the current rule is written down in the handler.
   none in the 30 days after → open that button in the live app first.
 - **Guard** `tests/brand-icons.test.js`.
 
+### Speed Mode is gone (the cut list, laptop 2026-12-22)
+
+- **Claimed** 2026-12-22 · **Shipped** on merge (no flag; to revert, revert
+  the commit) · **Read** harm at 2027-01-05 (14 d), the guardrails only.
+- **Why** The founder asked for a cut list with usage beside each feature.
+  Read 2026-12-21 (users table, internal accounts out): 8 accounts ever
+  finished a speed run, 2 of them active in the last 90 days, against 1,832
+  active accounts. Founder's go in chat ("başla").
+- **Change** 600 lines out of app.jsx: the state, the five-minute timer, the
+  picker, its own answer check and the screen; the "Ready for Speed Run?"
+  notification, the post-solve strip's Speed Mode button and the switched-off
+  tab; the flag and both languages' strings. That strip is no longer drawn
+  when it has no challenge to offer. Saved runs stay in the stored record.
+- **Not cut, and why (corrections to the list):** the **AI lessons** looked
+  dead (6 accounts ever finished one) but the Coach's goals complete on them:
+  14 lesson steps and 5 retrieval checks in goals.js. Removing them jams every
+  goal. The **30-Day Challenge** is sold: the Terms, the homepage's structured
+  data, three comparison pages, llms.txt and the trial-reminder email name it
+  as part of Pro. Its own decision, not a clean-up.
+- **Metric** Guardrails only: `first_solve_10m` and `second_session_7d`.
+- **Baseline** The 14 days before merge, same definitions.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** anyone writing in to ask where Speed Mode
+  went counts as evidence; two such messages in 30 days → bring it back.
+- **Guard** `tests/speed-mode-gone.test.js`.
+
 
 ### the Stripe page links each reported SQL shape to the set challenge that practises it (C5 2026-12-18)
 

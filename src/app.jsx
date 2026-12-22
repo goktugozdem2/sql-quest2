@@ -8230,7 +8230,7 @@ function SQLQuest() {
   // declared advanced student saw beginner queries because the radar
   // hadn't been seeded — Coach is where personalization actually lives).
   const [activeTab, setActiveTab] = useState('guide');
-  const [practiceSubTab, setPracticeSubTab] = useState('challenges'); // 'challenges', 'exercises', 'speed-run', 'explain'
+  const [practiceSubTab, setPracticeSubTab] = useState('challenges'); // 'challenges', 'exercises', 'explain'
   const [progressSubTab, setProgressSubTab] = useState('skills'); // 'skills', 'stats', 'reports'
   const [xp, setXP] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -8309,33 +8309,6 @@ function SQLQuest() {
   // profile's Solved row read it, so a free user who passed a mock is never
   // told "you haven't solved anything". src/utils/paid-wall.js practiceSolves.
   const practiceSolveCount = practiceSolves({ solved: solvedChallenges, interviewHistory }) ?? solvedChallenges.size;
-
-  // === SPEED RUN MODE ===
-  const [speedRunActive, setSpeedRunActive] = useState(false);
-  const [speedRunTimer, setSpeedRunTimer] = useState(300); // 5 minutes = 300 seconds
-  const [speedRunScore, setSpeedRunScore] = useState(0);
-  const [speedRunSolved, setSpeedRunSolved] = useState(0);
-  const [speedRunCurrentChallenge, setSpeedRunCurrentChallenge] = useState(null);
-  const [speedRunQuery, setSpeedRunQuery] = useState('');
-  const [speedRunResult, setSpeedRunResult] = useState({ columns: [], rows: [], error: null });
-  const [speedRunFinished, setSpeedRunFinished] = useState(false);
-  const [speedRunHistory, setSpeedRunHistory] = useState([]); // past speed run results
-  const [speedRunDifficulty, setSpeedRunDifficulty] = useState('all'); // 'all', 'Easy', 'Medium', 'Hard'
-  const [speedRunUsedIds, setSpeedRunUsedIds] = useState(new Set());
-  const [speedRunFeedback, setSpeedRunFeedback] = useState(null); // { correct: true/false, message: '' }
-  const [speedRunShowHint, setSpeedRunShowHint] = useState(false);
-  const [speedRunCombo, setSpeedRunCombo] = useState(0); // consecutive correct streak
-  const [speedRunQuestionStartTime, setSpeedRunQuestionStartTime] = useState(null); // timestamp when question appeared
-  const [speedRunExpected, setSpeedRunExpected] = useState({ columns: [], rows: [] }); // expected output
-  const [speedRunShowExpected, setSpeedRunShowExpected] = useState(false);
-  const [speedRunPaused, setSpeedRunPaused] = useState(false); // paused on tab switch
-  // Refs to avoid stale closure in endSpeedRun
-  const speedRunScoreRef = useRef(0);
-  const speedRunSolvedRef = useRef(0);
-  const speedRunTimerRef = useRef(300);
-  useEffect(() => { speedRunScoreRef.current = speedRunScore; }, [speedRunScore]);
-  useEffect(() => { speedRunSolvedRef.current = speedRunSolved; }, [speedRunSolved]);
-  useEffect(() => { speedRunTimerRef.current = speedRunTimer; }, [speedRunTimer]);
 
   // === LOGIN CALENDAR ===
   const [loginCalendar, setLoginCalendar] = useState({}); // { '2026-02-01': true, '2026-02-02': true, ... }
@@ -9823,10 +9796,9 @@ function SQLQuest() {
         setWeeklyGoals(loadWeeklyGoals());
         recordLoginDay();
         checkResumeActivity();
-        // Restore speed run history and login calendar
+        // Restore the login calendar
         try {
           const saved = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || '{}');
-          if (saved.speedRunHistory) setSpeedRunHistory(saved.speedRunHistory);
           if (saved.explainHistory) setExplainHistory(saved.explainHistory);
           if (saved.loginCalendar) setLoginCalendar(prev => ({ ...prev, ...saved.loginCalendar }));
           if (saved.maxLoginStreak) setMaxLoginStreak(saved.maxLoginStreak);
@@ -9932,8 +9904,6 @@ function SQLQuest() {
           dismissedNotifs: [...dismissedNotifs], // persisted so dismissals stick across sessions
           loginCalendar,
           maxLoginStreak,
-          speedRunHistory: speedRunHistory.slice(0, 20),
-          speedRunBest: Math.max(...speedRunHistory.map(r => r.score), 0),
           explainHistory: explainHistory.slice(0, 50),
           // Pro Subscription data - IMPORTANT: preserve these!
           proStatus: userProStatus,
@@ -9982,7 +9952,7 @@ function SQLQuest() {
         saveUserData(currentUser, userData);
       })();
     }
-  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, speedRunHistory, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, proWelcomeRecordState, educatorRecordState, dailyRewardClaimedDate, pathState, segmentRecord]);
+  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, proWelcomeRecordState, educatorRecordState, dailyRewardClaimedDate, pathState, segmentRecord]);
 
 
   // True when the URL signals explicit content intent — user clicked a
@@ -10047,271 +10017,6 @@ function SQLQuest() {
     }
     return () => clearInterval(interval);
   }, [dailyTimerActive, isDailyCompleted]);
-
-  // Speed Run Timer — pauses on tab switch
-  useEffect(() => {
-    if (!speedRunActive || speedRunPaused) return;
-
-    const interval = setInterval(() => {
-      setSpeedRunTimer(prev => {
-        if (prev <= 1) {
-          setTimeout(() => endSpeedRun(), 0);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [speedRunActive, speedRunPaused]);
-
-  // Pause timer when user switches tabs
-  useEffect(() => {
-    if (!speedRunActive) return;
-    const handleVisibility = () => {
-      if (document.hidden) {
-        setSpeedRunPaused(true);
-      } else {
-        setSpeedRunPaused(false);
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, [speedRunActive]);
-
-  // Keyboard shortcuts for speed run
-  useEffect(() => {
-    if (!speedRunActive) return;
-    const handleKeyDown = (e) => {
-      // Tab to skip (prevent default tab behavior)
-      if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
-        const activeEl = document.activeElement;
-        const isInEditor = activeEl?.closest?.('.sql-editor') || activeEl?.tagName === 'TEXTAREA';
-        if (!isInEditor) {
-          e.preventDefault();
-          skipSpeedRunChallenge();
-        }
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [speedRunActive, speedRunDifficulty, speedRunUsedIds]);
-
-  const startSpeedRun = (difficulty = 'all') => {
-    // Load all datasets so all challenges work
-    if (db) {
-      loadDataset(db, 'titanic');
-      loadDataset(db, 'movies');
-      loadDataset(db, 'employees');
-      loadDataset(db, 'ecommerce');
-    }
-
-    setSpeedRunDifficulty(difficulty);
-    setSpeedRunActive(true);
-    setSpeedRunTimer(300);
-    setSpeedRunScore(0);
-    setSpeedRunSolved(0);
-    setSpeedRunFinished(false);
-    setSpeedRunQuery('');
-    setSpeedRunResult({ columns: [], rows: [], error: null });
-    setSpeedRunUsedIds(new Set());
-    setSpeedRunFeedback(null);
-    setSpeedRunShowHint(false);
-    setSpeedRunCombo(0);
-    setSpeedRunPaused(false);
-    setSpeedRunExpected({ columns: [], rows: [] });
-    setSpeedRunShowExpected(false);
-    pickNextSpeedRunChallenge(difficulty, new Set(), 0);
-    playSound('click');
-  };
-
-  // Smart question ordering: in 'all' mode, ramp difficulty based on solved count
-  const pickNextSpeedRunChallenge = (diff, usedIds, solvedCount) => {
-    let targetDiff = diff;
-    if (diff === 'all') {
-      // Progressive difficulty: Easy first, then Medium, then Hard
-      const solved = solvedCount !== undefined ? solvedCount : speedRunSolvedRef.current;
-      if (solved < 3) targetDiff = 'Easy';
-      else if (solved < 6) targetDiff = 'Medium';
-      else targetDiff = 'Hard';
-    }
-
-    // Try to pick from target difficulty first
-    // Debug items need their broken query and the spot step; Speed Mode has
-    // neither (empty editor), so they never enter its pools (A1 on #249). A
-    // state-graded (DDL/DML) challenge never does either (#172).
-    const speedPool = challenges.filter(c => !isDebugChallenge(c)).filter(c => !isStateGraded(c));
-    let available = speedPool.filter(c => !usedIds.has(c.id) && c.difficulty === targetDiff);
-
-    // Fallback: if no target-difficulty questions left, pick from any unused
-    if (available.length === 0) {
-      available = speedPool.filter(c => !usedIds.has(c.id) && (diff === 'all' || c.difficulty === diff));
-    }
-
-    // Final fallback: allow repeats
-    if (available.length === 0) {
-      const all = speedPool.filter(c => diff === 'all' || c.difficulty === diff);
-      if (all.length > 0) {
-        available = [all[Math.floor(Math.random() * all.length)]];
-      } else return;
-    }
-
-    // Prioritize unsolved challenges (ones user hasn't solved in the main challenges tab)
-    const unsolved = available.filter(c => !solvedChallenges.has(c.id));
-    const pool = unsolved.length > 0 ? unsolved : available;
-
-    const next = pool[Math.floor(Math.random() * pool.length)];
-    setSpeedRunCurrentChallenge(next);
-    setSpeedRunQuery('');
-    setSpeedRunResult({ columns: [], rows: [], error: null });
-    setSpeedRunFeedback(null);
-    setSpeedRunShowHint(false);
-    setSpeedRunQuestionStartTime(Date.now());
-    setSpeedRunShowExpected(false);
-
-    // Pre-compute expected output
-    if (db) {
-      try {
-        const result = db.exec(next.solution);
-        if (result.length > 0) {
-          setSpeedRunExpected({ columns: result[0].columns, rows: result[0].values });
-        } else {
-          setSpeedRunExpected({ columns: [], rows: [] });
-        }
-      } catch(e) {
-        setSpeedRunExpected({ columns: [], rows: [] });
-      }
-    }
-  };
-
-  const runSpeedRunQuery = () => {
-    if (!db || !speedRunQuery.trim()) return;
-    try {
-      const result = db.exec(speedRunQuery);
-      if (result.length > 0) {
-        setSpeedRunResult({ columns: result[0].columns, rows: result[0].values, error: null });
-      } else {
-        setSpeedRunResult({ columns: [], rows: [], error: 'Query returned no results' });
-      }
-    } catch (err) {
-      setSpeedRunResult({ columns: [], rows: [], error: err.message });
-    }
-  };
-
-  const submitSpeedRunAnswer = () => {
-    if (!db || !speedRunCurrentChallenge || !speedRunQuery.trim()) return;
-    try {
-      const userResult = db.exec(speedRunQuery);
-      const expectedResult = db.exec(speedRunCurrentChallenge.solution);
-
-      if (userResult.length > 0 && expectedResult.length > 0) {
-        const userCols = userResult[0].columns;
-        const expectedCols = expectedResult[0].columns;
-
-        if (JSON.stringify(userCols) === JSON.stringify(expectedCols)
-            && resultsMatch(userResult[0].values, expectedResult[0].values, speedRunCurrentChallenge.solution, expectedCols)) {
-          // Correct! Apply combo multiplier
-          const newCombo = speedRunCombo + 1;
-          setSpeedRunCombo(newCombo);
-          const multiplier = newCombo >= 5 ? 2.0 : newCombo >= 3 ? 1.5 : 1.0;
-          const basePoints = speedRunCurrentChallenge.difficulty === 'Hard' ? 30 :
-                        speedRunCurrentChallenge.difficulty === 'Medium' ? 20 : 10;
-
-          // Time bonus: +5 pts if solved within 15 seconds
-          const solveTime = speedRunQuestionStartTime ? (Date.now() - speedRunQuestionStartTime) / 1000 : 999;
-          const timeBonus = solveTime <= 15 ? 5 : 0;
-
-          const points = Math.round(basePoints * multiplier) + timeBonus;
-          setSpeedRunScore(prev => prev + points);
-          setSpeedRunSolved(prev => prev + 1);
-
-          const comboText = multiplier > 1 ? ` ${multiplier}x combo` : '';
-          const timeBonusText = timeBonus > 0 ? ` +${timeBonus} speed bonus!` : '';
-          setSpeedRunFeedback({ correct: true, message: `+${points} pts!${comboText}${timeBonusText}` });
-          playSound('success');
-
-          const newUsed = new Set(speedRunUsedIds);
-          newUsed.add(speedRunCurrentChallenge.id);
-          setSpeedRunUsedIds(newUsed);
-          const newSolved = speedRunSolved + 1;
-
-          // Auto-advance after brief delay
-          setTimeout(() => {
-            pickNextSpeedRunChallenge(speedRunDifficulty, newUsed, newSolved);
-          }, 400);
-          return;
-        }
-
-        // Wrong answer — give specific feedback
-        const userRowCount = userResult[0].values.length;
-        const expectedRowCount = expectedResult[0].values.length;
-        const userColCount = userCols.length;
-        const expectedColCount = expectedCols.length;
-
-        let hint = 'Not quite!';
-        if (userColCount !== expectedColCount) {
-          hint = `Wrong columns — expected ${expectedColCount}, got ${userColCount}. Check your SELECT.`;
-        } else if (userRowCount !== expectedRowCount) {
-          hint = `Wrong row count — expected ${expectedRowCount}, got ${userRowCount}. Check your WHERE/GROUP BY.`;
-        } else {
-          // Same shape but different values
-          hint = 'Right shape, wrong values. Check your conditions or calculations.';
-        }
-
-        setSpeedRunCombo(0);
-        setSpeedRunFeedback({ correct: false, message: hint + ' Try again or skip (Tab)' });
-        playSound('error');
-        return;
-      }
-
-      // No results from user query
-      setSpeedRunCombo(0);
-      setSpeedRunFeedback({ correct: false, message: 'Query returned no results. Check your table names and WHERE clause.' });
-      playSound('error');
-    } catch (err) {
-      setSpeedRunCombo(0);
-      setSpeedRunFeedback({ correct: false, message: `SQL Error: ${err.message.split(':').pop().trim().slice(0, 60)}` });
-    }
-  };
-
-  const skipSpeedRunChallenge = () => {
-    setSpeedRunCombo(0);
-    const newUsed = new Set(speedRunUsedIds);
-    if (speedRunCurrentChallenge) newUsed.add(speedRunCurrentChallenge.id);
-    setSpeedRunUsedIds(newUsed);
-    pickNextSpeedRunChallenge(speedRunDifficulty, newUsed);
-    playSound('click');
-  };
-
-  const endSpeedRun = () => {
-    setSpeedRunActive(false);
-    setSpeedRunFinished(true);
-    setSpeedRunPaused(false);
-    // Use refs for latest values (avoids stale closure from timer effect)
-    const finalScore = speedRunScoreRef.current;
-    const finalSolved = speedRunSolvedRef.current;
-    const finalTimer = speedRunTimerRef.current;
-    setSpeedRunHistory(prev => {
-      const result = {
-        score: finalScore,
-        solved: finalSolved,
-        difficulty: speedRunDifficulty,
-        date: new Date().toISOString(),
-        timeUsed: 300 - finalTimer
-      };
-      const newHistory = [result, ...prev].slice(0, 20);
-      if (currentUser) {
-        try {
-          const saved = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || '{}');
-          saved.speedRunHistory = newHistory;
-          saved.speedRunBest = Math.max(saved.speedRunBest || 0, finalScore);
-          localStorage.setItem(`sqlquest_user_${currentUser}`, JSON.stringify(saved));
-        } catch(e) {}
-      }
-      return newHistory;
-    });
-    playSound('success');
-  };
 
   // === WARM UP QUIZ DATA — the bank lives in src/data/warm-up-questions.js (data.js) ===
   const warmUpQuestions = window.warmUpQuizBank || [];
@@ -10841,20 +10546,6 @@ function SQLQuest() {
       });
     }
 
-    // 7b. Speed run encouragement — gated by feature flag
-    if (_subtabEnabled('speedRun') && speedRunHistory.length === 0 && solvedCount >= 3) {
-      notifs.push({
-        id: 'try-speedrun',
-        target: 'speed-run',
-        icon: '⚡',
-        title: 'Ready for Speed Run?',
-        message: 'Solve as many challenges as you can in 5 minutes. Test your speed.',
-        action: () => { setActiveTab('quests'); setPracticeSubTab('speed-run'); },
-        actionLabel: 'Start run',
-        priority: NOTIF_PRI.DISCOVERY,
-        color: 'yellow'
-      });
-    }
 
     // Dedupe by target — if two notifications point at the same place,
     // keep the highest-priority one only. Stops the panel from stacking
@@ -10880,7 +10571,7 @@ function SQLQuest() {
     if (currentUser && !isGuest) {
       computeSmartNotifications();
     }
-  }, [currentUser, xp, solvedChallenges.size, streak, isDailyCompleted, skillMastery, loginCalendar, explainHistory.length, speedRunHistory.length, weaknessTracking, dismissedNotifs]);
+  }, [currentUser, xp, solvedChallenges.size, streak, isDailyCompleted, skillMastery, loginCalendar, explainHistory.length, weaknessTracking, dismissedNotifs]);
 
   // Clock tick — recompute once per minute so time-gated notifications
   // (streak-at-risk after 6pm) can fire without requiring a state change
@@ -18720,7 +18411,6 @@ CRITICAL RULES:
       }
       if (userData.loginCalendar) setLoginCalendar(userData.loginCalendar);
       if (userData.maxLoginStreak) setMaxLoginStreak(userData.maxLoginStreak);
-      if (userData.speedRunHistory) setSpeedRunHistory(userData.speedRunHistory);
 
       // Restore saved interview progress
       try {
@@ -36686,7 +36376,6 @@ RULES:
           <div className="flex gap-1.5 mb-6">
             {[
               { id: 'challenges', label: '🏆 ' + i18n_t('challenges', 'tabChallenges'), count: challenges.length, flag: 'challenges' },
-              { id: 'speed-run', label: '⚡ ' + i18n_t('challenges', 'tabSpeedMode'), flag: 'speedRun' },
               { id: 'exercises', label: '📝 ' + i18n_t('challenges', 'tabDrills'), flag: 'exercises' },
               { id: 'explain', label: '📖 ' + i18n_t('challenges', 'tabReadSQL'), flag: 'explain' }
             ]
@@ -38925,288 +38614,6 @@ RULES:
           );
         })()}
 
-        {/* Speed Run Mode */}
-        {/* Speed Run Tab (Blitz) */}
-        {activeTab === 'quests' && practiceSubTab === 'speed-run' && (
-          <div className="max-w-5xl mx-auto px-4">
-            {!speedRunActive && !speedRunFinished && (
-              <div className="bg-yellow-500/10 rounded-2xl border-2 border-yellow-500/30 p-8 text-center shadow-2xl">
-                <div className="text-7xl mb-6 animate-pulse"><Icon name="Zap" /></div>
-                <h2 className="text-4xl font-bold mb-3 text-[#F2F0EA]">{i18n_t('speedRun', 'title')}</h2>
-                <p className="text-gray-300 text-lg mb-8 max-w-2xl mx-auto">{i18n_t('speedRun', 'subtitle')}</p>
-
-                <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto mb-4">
-                  {[
-                    { points: i18n_t('speedRun', 'ptsEasy'), label: i18n_t('speedRun', 'labelEasy'), color: 'green', emoji: '🟢' },
-                    { points: i18n_t('speedRun', 'ptsMedium'), label: i18n_t('speedRun', 'labelMedium'), color: 'yellow', emoji: '🟡' },
-                    { points: i18n_t('speedRun', 'ptsHard'), label: i18n_t('speedRun', 'labelHard'), color: 'red', emoji: '🔴' }
-                  ].map(d => (
-                    <div key={d.label} className={`rounded-xl p-4 ${
-                      d.color === 'green' ? 'bg-green-500/20 border-2 border-green-500/50' :
-                      d.color === 'yellow' ? 'bg-yellow-500/20 border-2 border-yellow-500/50' :
-                      'bg-red-500/20 border-2 border-red-500/50'
-                    }`}>
-                      <div className="text-2xl mb-1"><Glyph value={d.emoji} /></div>
-                      <p className={`font-bold text-lg ${
-                        d.color === 'green' ? 'text-green-400' :
-                        d.color === 'yellow' ? 'text-yellow-400' :
-                        'text-red-400'
-                      }`}>{d.points}</p>
-                      <p className="text-sm text-gray-400">{d.label}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-3 justify-center mb-8 text-xs text-gray-400">
-                  <span className="px-2 py-1 bg-purple-500/10 border border-purple-500/30 rounded-lg text-purple-400">{i18n_t('speedRun', 'bonusSpeed')}</span>
-                  <span className="px-2 py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-yellow-400">{i18n_t('speedRun', 'bonusCombo3')}</span>
-                  <span className="px-2 py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-yellow-400">{i18n_t('speedRun', 'bonusCombo5')}</span>
-                  <span className="px-2 py-1 bg-purple-500/10 border border-purple-500/30 rounded-lg text-purple-400">{i18n_t('speedRun', 'keyboardHint')}</span>
-                </div>
-
-                <div className="flex flex-wrap gap-4 justify-center mb-8">
-                  {['all', 'Easy', 'Medium', 'Hard'].map(d => (
-                    <button key={d} onClick={() => startSpeedRun(d)}
-                      className={`px-8 py-4 rounded-xl font-bold text-lg transition-all ${
-                        d === 'all' ?'bg-purple-600 hover:bg-purple-700 shadow-lg shadow-purple-500/50' :
-                        d === 'Easy' ? 'bg-green-600 hover:bg-green-700 shadow-lg shadow-green-500/50' :
-                        d === 'Medium' ? 'bg-yellow-600 hover:bg-yellow-700 shadow-lg shadow-yellow-500/50' :
-                        'bg-red-600 hover:bg-red-700 shadow-lg shadow-red-500/50'
-                      }`}
-                    >
-                      <Glyph value={d === 'all' ? '🎲 ' + i18n_t('speedRun', 'modeAll') :
-                       d === 'Easy' ? i18n_t('speedRun', 'modeEasyOnly') :
-                       d === 'Medium' ? i18n_t('speedRun', 'modeMediumOnly') :
-                       i18n_t('speedRun', 'modeHardOnly')} />
-                    </button>
-                  ))}
-                </div>
-
-                {speedRunHistory.length > 0 && (
-                  <div className="mt-8 bg-gray-900/50 rounded-xl p-6 border border-gray-700">
-                    <h3 className="font-bold text-lg mb-4 text-purple-400 flex items-center justify-center gap-2">
-                      {i18n_t('speedRunStats', 'yourBestRuns')}
-                    </h3>
-                    <div className="space-y-3">
-                      {speedRunHistory.slice(0, 5).map((run, i) => (
-                        <div key={i} className="flex items-center justify-between bg-black/40 rounded-lg px-4 py-3 hover:bg-black/60 transition-colors">
-                          <span className="text-gray-400 text-sm">#{i + 1}</span>
-                          <span className="text-gray-300">{new Date(run.date).toLocaleDateString()}</span>
-                          <span className="text-purple-400 font-medium">{i18n_t('speedRunStats', 'runSolved', { n: run.solved })}</span>
-                          <span className="font-bold text-yellow-400 text-lg">{i18n_t('speedRunStats', 'runPoints', { n: run.score })}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {speedRunHistory.length === 0 && (
-                  <div className="mt-8 p-6 bg-purple-500/10 border border-purple-500/30 rounded-xl">
-                    <p className="text-purple-300 text-sm">
-                      {i18n_t('speedRunStats', 'firstTimeHint')}
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {speedRunActive && speedRunCurrentChallenge && (
-              <div className="relative">
-                {/* Paused overlay */}
-                {speedRunPaused && (
-                  <div className="absolute inset-0 z-50 bg-black/80 rounded-xl flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="text-5xl mb-3"><Icon name="Pause" /></div>
-                      <p className="text-xl font-bold text-yellow-400">{i18n_t('speedRunStats', 'paused')}</p>
-                      <p className="text-sm text-gray-400 mt-1">{i18n_t('speedRunStats', 'pausedHint')}</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Timer Bar */}
-                <div className="mb-4">
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="flex items-center gap-4">
-                      <span className={`text-2xl font-mono font-bold ${speedRunTimer <= 30 ? 'text-red-400 animate-pulse' : speedRunTimer <= 60 ? 'text-yellow-400' : 'text-green-400'}`}>
-                        {Math.floor(speedRunTimer / 60)}:{String(speedRunTimer % 60).padStart(2, '0')}
-                      </span>
-                      <span className="text-gray-400">|</span>
-                      <span className="text-purple-400 font-bold">Score: {speedRunScore}</span>
-                      <span className="text-gray-400">|</span>
-                      <span className="text-purple-400">Solved: {speedRunSolved}</span>
-                      {speedRunCombo >= 2 && <>
-                        <span className="text-gray-400">|</span>
-                        <span className={`font-bold ${speedRunCombo >= 5 ? 'text-yellow-400 animate-pulse' : 'text-yellow-400'}`}>
-                          {speedRunCombo >= 5 ? '2x' : speedRunCombo >= 3 ? '1.5x' : ''} Combo {speedRunCombo}
-                        </span>
-                      </>}
-                    </div>
-                    <button onClick={() => endSpeedRun()}
-                      className="px-3 py-1 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 rounded-lg text-red-400 text-sm">
-                      End Run
-                    </button>
-                  </div>
-                  <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
-                    <div className={`h-full rounded-full transition-all ${speedRunTimer <= 30 ? 'bg-red-500' : speedRunTimer <= 60 ? 'bg-yellow-500' : 'bg-green-500'}`}
-                      style={{ width: `${(speedRunTimer / 300) * 100}%` }} />
-                  </div>
-                </div>
-
-                {/* Challenge Card */}
-                <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className={`px-2 py-1 rounded text-xs font-bold ${
-                        speedRunCurrentChallenge.difficulty === 'Hard' ? 'bg-red-500/20 text-red-400' :
-                        speedRunCurrentChallenge.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                        'bg-green-500/20 text-green-400'}`}>
-                        {speedRunCurrentChallenge.difficulty}
-                      </span>
-                      <span className="text-yellow-400 text-xs font-bold">
-                        +{speedRunCurrentChallenge.difficulty === 'Hard' ? 30 : speedRunCurrentChallenge.difficulty === 'Medium' ? 20 : 10} pts
-                      </span>
-                    </div>
-                    <button onClick={skipSpeedRunChallenge} className="text-sm text-gray-400 hover:text-accent" title="Press Tab to skip">Skip (Tab) →</button>
-                  </div>
-                  <h3 className="font-bold text-lg mb-2">{speedRunCurrentChallenge.title}</h3>
-                  <p className="text-gray-400 text-sm mb-4">
-                    {renderChallengeText(speedRunCurrentChallenge.description)}
-                  </p>
-
-                  {/* Table Info */}
-                  <div className="bg-gray-900/50 rounded-lg p-3 mb-4 text-sm">
-                    <div className="flex flex-wrap gap-4 mb-2">
-                      <div>
-                        <span className="text-gray-500">Table:</span>{' '}
-                        <span className="text-purple-400 font-mono">{speedRunCurrentChallenge.tables?.join(', ') || 'passengers'}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Dataset:</span>{' '}
-                        <span className="text-purple-400">{speedRunCurrentChallenge.dataset || 'titanic'}</span>
-                      </div>
-                    </div>
-                    {/* Show available columns for each table */}
-                    {(() => {
-                      const dsKey = speedRunCurrentChallenge.dataset || 'titanic';
-                      const ds = publicDatasets[dsKey];
-                      const tables = speedRunCurrentChallenge.tables || (ds ? Object.keys(ds.tables).slice(0, 1) : []);
-                      if (!ds) return null;
-                      return tables.map(tbl => {
-                        const tblData = ds.tables?.[tbl];
-                        if (!tblData?.columns) return null;
-                        return (
-                          <div key={tbl} className="border-t border-gray-700 pt-2 mt-2">
-                            <div className="text-gray-500 text-xs mb-1">Columns in <span className="text-purple-400 font-mono">{tbl}</span>:</div>
-                            <div className="flex flex-wrap gap-1">
-                              {tblData.columns.map((col, i) => (
-                                <span key={i} className="text-xs font-mono bg-gray-800 text-purple-400 px-1.5 py-0.5 rounded">{col}</span>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      });
-                    })()}
-                  </div>
-
-                  {/* Expected Output (toggle) */}
-                  {speedRunExpected.rows.length > 0 && (
-                    <div className="mb-4">
-                      <button onClick={() => setSpeedRunShowExpected(!speedRunShowExpected)}
-                        className="text-xs text-purple-400 hover:text-accent mb-1">
-                        {speedRunShowExpected ? 'Hide Expected Output' : 'Show Expected Output'}
-                      </button>
-                      {speedRunShowExpected && (
-                        <div className="overflow-auto max-h-32 rounded border border-purple-500/30">
-                          <table className="w-full text-xs">
-                            <thead><tr className="bg-purple-500/10">{speedRunExpected.columns.map((c, i) => <th key={i} className="px-2 py-1 text-left text-purple-400">{c}</th>)}</tr></thead>
-                            <tbody>{speedRunExpected.rows.slice(0, 8).map((row, i) => <tr key={i} className="border-t border-purple-500/10">{row.map((v, j) => <td key={j} className="px-2 py-1 text-gray-400">{v === null ? <span className="text-gray-600">NULL</span> : String(v)}</td>)}</tr>)}</tbody>
-                          </table>
-                          {speedRunExpected.rows.length > 8 && <p className="text-xs text-purple-400/60 px-2 py-1">...{speedRunExpected.rows.length - 8} more rows</p>}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  <SQLEditor
-                    value={speedRunQuery}
-                    onChange={val => setSpeedRunQuery(val)}
-                    onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submitSpeedRunAnswer(); }}
-                    placeholder="Write your SQL query... (Ctrl+Enter to submit)"
-                    height="80px"
-                    className="mb-3"
-                  />
-
-                  <div className="flex gap-2 mb-3">
-                    <button onClick={runSpeedRunQuery} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm">▶ Run</button>
-                    <button onClick={submitSpeedRunAnswer} className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg text-sm font-bold">✓ Submit</button>
-                    {speedRunCurrentChallenge.hint && (
-                      <button
-                        onClick={() => setSpeedRunShowHint(!speedRunShowHint)}
-                        className={`px-4 py-2 rounded-lg text-sm ${speedRunShowHint ? 'bg-yellow-500/30 text-yellow-400' : 'bg-gray-700 hover:bg-gray-600 text-gray-300'}`}
-                      >
-                        <Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Hint
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Hint Display */}
-                  {speedRunShowHint && speedRunCurrentChallenge.hint && (
-                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 mb-3">
-                      <p className="text-yellow-400 text-sm"><Icon name="Lightbulb" /> {speedRunCurrentChallenge.hint}</p>
-                    </div>
-                  )}
-
-                  {speedRunFeedback && (
-                    <div className={`p-2 rounded-lg text-sm font-bold text-center mb-3 ${speedRunFeedback.correct ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-                      <Glyph value={speedRunFeedback.correct ? '✅' : '❌'} /> {speedRunFeedback.message}
-                    </div>
-                  )}
-
-                  {speedRunResult.error && <p className="text-red-400 text-xs mb-2">{speedRunResult.error}</p>}
-                  {speedRunResult.rows.length > 0 && (
-                    <div className="overflow-auto max-h-40 rounded border border-gray-700">
-                      <table className="w-full text-xs">
-                        <thead><tr className="bg-gray-800">{speedRunResult.columns.map((c, i) => <th key={i} className="px-2 py-1 text-left text-purple-400">{c}</th>)}</tr></thead>
-                        <tbody>{speedRunResult.rows.slice(0, 10).map((row, i) => <tr key={i} className="border-t border-gray-800">{row.map((v, j) => <td key={j} className="px-2 py-1">{String(v)}</td>)}</tr>)}</tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {speedRunFinished && (
-              <div className="bg-black/30 rounded-xl border border-yellow-500/30 p-8 text-center">
-                <div className="text-6xl mb-4"><Icon name="Flag" /></div>
-                <h2 className="text-3xl font-bold mb-2">Run Complete!</h2>
-                <div className="grid grid-cols-3 gap-4 max-w-sm mx-auto my-6">
-                  <div className="bg-yellow-500/10 rounded-xl p-4">
-                    <p className="text-3xl font-bold text-yellow-400">{speedRunScore}</p>
-                    <p className="text-xs text-gray-400">Points</p>
-                  </div>
-                  <div className="bg-green-500/10 rounded-xl p-4">
-                    <p className="text-3xl font-bold text-green-400">{speedRunSolved}</p>
-                    <p className="text-xs text-gray-400">Solved</p>
-                  </div>
-                  <div className="bg-purple-500/10 rounded-xl p-4">
-                    <p className="text-3xl font-bold text-purple-400">{300 - speedRunTimer}s</p>
-                    <p className="text-xs text-gray-400">{i18n_t('speedRunStats', 'timeUsed')}</p>
-                  </div>
-                </div>
-                <div className="flex gap-3 justify-center">
-                  <button onClick={() => startSpeedRun(speedRunDifficulty)} className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold">
-                    {i18n_t('speedRunStats', 'playAgain')}
-                  </button>
-                  <button onClick={() => setSpeedRunFinished(false)} className="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold">
-                    {i18n_t('speedRunStats', 'back')}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-
-
         {/* Exercises Tab */}
         {activeTab === 'quests' && practiceSubTab === 'exercises' && (
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
@@ -41334,15 +40741,16 @@ RULES:
                               below it shows one primary "Next quest" action with
                               the reason, and three competing buttons next to it
                               were the choice that stalled people after a win. */}
-                          {!nextChallengeRec && !pathUi.suppressNextStrip && (
-                          <div className="border-t border-green-500/20 pt-3">
-                            <p className="text-xs text-gray-500 uppercase font-bold mb-2">{i18n_t('practice', 'whatsNext')}</p>
-                            <div className="flex flex-wrap gap-2">
-                              {(() => {
-                                const nextSameDiff = pickNextChallenge(challenges, c => c.difficulty === currentChallenge.difficulty && !solvedChallenges.has(c.id) && c.id !== currentChallenge.id);
-                                const nextHarder = currentChallenge.difficulty !== 'Hard' && pickNextChallenge(challenges, c =>
-                                  c.difficulty === (currentChallenge.difficulty === 'Easy' ? 'Medium' : 'Hard') && !solvedChallenges.has(c.id));
-                                return <>
+                          {!nextChallengeRec && !pathUi.suppressNextStrip && (() => {
+                            const nextSameDiff = pickNextChallenge(challenges, c => c.difficulty === currentChallenge.difficulty && !solvedChallenges.has(c.id) && c.id !== currentChallenge.id);
+                            const nextHarder = currentChallenge.difficulty !== 'Hard' && pickNextChallenge(challenges, c =>
+                              c.difficulty === (currentChallenge.difficulty === 'Easy' ? 'Medium' : 'Hard') && !solvedChallenges.has(c.id));
+                            // No pick, no strip (the Speed Mode button used to fill it).
+                            if (!nextSameDiff && !nextHarder) return null;
+                            return (
+                              <div className="border-t border-green-500/20 pt-3">
+                                <p className="text-xs text-gray-500 uppercase font-bold mb-2">{i18n_t('practice', 'whatsNext')}</p>
+                                <div className="flex flex-wrap gap-2">
                                   {nextSameDiff && (
                                     <button onClick={() => openChallenge(nextSameDiff)} className="px-3 py-1.5 bg-green-600/20 hover:bg-green-600/30 border border-green-500/30 rounded-lg text-xs text-green-400 font-medium">
                                       {i18n_t('practice', 'nextSameDiff', { difficulty: i18n_t('practice', currentChallenge.difficulty.toLowerCase()) })}
@@ -41353,14 +40761,10 @@ RULES:
                                       {i18n_t('practice', 'tryHarderDiff', { difficulty: i18n_t('practice', currentChallenge.difficulty === 'Easy' ? 'medium' : 'hard') })}
                                     </button>
                                   )}
-                                  <button onClick={() => setPracticeSubTab('speed-run')} className="px-3 py-1.5 bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/30 rounded-lg text-xs text-purple-400 font-medium">
-                                    {i18n_t('practice', 'speedModeBtn')}
-                                  </button>
-                                </>;
-                              })()}
-                            </div>
-                          </div>
-                          )}
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </div>
                       ) : challengeStatus === 'error' ? (
                         /* Amber, not red: the engine rejected the query before it
