@@ -25,7 +25,7 @@
 // Sources, one per claim:
 //   - the free solves ............ FREE_SOLVE_QUOTA (src/utils/free-tier-boundary.js)
 //   - the company sets ........... COMPANY_SET_FREE_COUNT + the committed signed archetypes
-//   - the 30-Day Challenge ....... THIRTY_DAY_FREE_LIMIT (same module; app.jsx imports it)
+//   - the 30-Day Challenge ....... THIRTY_DAY_RETIRES (same module; app.jsx imports it)
 //   - the mocks .................. src/data/mock-interviews.js `isFree` / `freeQuestionCount`
 //   - the AI tutor caps .......... DAILY_LIMITS in supabase/functions/ai-tutor/index.ts
 //   - which copy applies ......... the committed freeQuota / companySetGate flags
@@ -38,7 +38,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { FREE_SOLVE_QUOTA, COMPANY_SET_FREE_COUNT, THIRTY_DAY_FREE_LIMIT } from '../src/utils/free-tier-boundary.js';
+import { FREE_SOLVE_QUOTA, COMPANY_SET_FREE_COUNT, THIRTY_DAY_RETIRES } from '../src/utils/free-tier-boundary.js';
 import { freePreviewCount } from '../src/utils/case-round.js';
 import { archetypeMemberCompanies } from '../src/data/interview-archetypes.js';
 import { COMMITTED_ARCHETYPES, committedFlag } from './committed-archetypes.mjs';
@@ -116,7 +116,6 @@ export function renderTierBlock({
     ...mocks.previews.map(p => (p.n === 1 ? `the first question of the ${p.title}` : `the first ${p.n} questions of the ${p.title}`)),
   ];
   if (mockParts.length) free.push(`Free mock interviews: ${list(mockParts)}.`);
-  free.push(`The first ${THIRTY_DAY_FREE_LIMIT} days of the 30-Day Challenge are free.`);
   free.push('The AI tutor\'s daily limits are below. We sometimes test a different free tier with a share of new visitors, and free tier access may be modified at our discretion.');
 
   const ai = `The AI tutor has a daily limit on every plan, reset at midnight UTC: ${limits.guest} calls a day without an account, ${limits.free} a day on a free account, ${limits.monthly} a day on Pro Monthly and ${limits.annual} a day on Pro Annual (Lifetime plans: ${limits.lifetime} a day). The app shows how many calls you have left today. The AI tutor is not unlimited on any plan.`;
@@ -124,6 +123,7 @@ export function renderTierBlock({
   return wrap('terms-tiers', [
     `<p><strong>Free Tier:</strong> ${esc(free.join(' '))}</p>`,
     `<p><strong>AI tutor limits:</strong> ${esc(ai)}</p>`,
+    `<p><strong>30-Day Challenge:</strong> ${esc(`no longer offered or part of any plan we sell. It stays open to Pro accounts and to accounts that have started it until ${THIRTY_DAY_RETIRES}, when it is removed.`)}</p>`,
   ].join('\n'));
 }
 
