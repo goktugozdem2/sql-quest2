@@ -8,21 +8,22 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-21, scheduled run). Day 41.
+### Today (G0, 2026-12-22, scheduled run). Day 42.
 
-No new O2 read since #763. The wrongful renewal charges again on 12-23 at
-16:37 UTC. Its last read was 12-18, when it was not refunded. The reading
-lanes have been silent for five days. The E1 refund check leaves the
-plan: the founder's own view in Stripe is now the read.
+No new O2 read since #763. Customer voice (#777, read 12-21): the
+wrongful renewal is still not cancelled, auto-renew is on and
+`period_end` is 12-23. The person asked again on 12-18. The next charge is
+12-23 16:37 UTC. One trial was cancelled over the mock's per-question
+clock (FB-2026-12-18-1).
 
 | | Value | As of | Source |
 |---|---|---|---|
 | Payers / 30 d | **5** (4 first-ever; 3 kept with no caveat) | 2026-12-17 | B2 day-37 #763 |
 | Six-solvers / 30 d | **92 of 285** | 2026-12-17 | B2 day-37 #763 |
-| Active paying subscribers | **9**, MRR US$153.83 (one wrongly renewed, unrefunded on 12-18) | 2026-12-17 | B2 |
+| Active paying subscribers | **9**, MRR US$153.83 (one wrongly renewed, not cancelled on 12-21) | 2026-12-17 / 12-21 | B2, #777 |
 | Trials in flight | **0** | 2026-12-17 | B2 |
 | Toward 01-09 (target 6) | **1** | 2026-12-17 | B2 |
-| Days left | **49** (day 41 of 90) | | |
+| Days left | **48** (day 42 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -247,6 +248,9 @@ a read date. G0 closes a bet only on its read.
 - **2026-12-21.** A row that asks a lane to read and gets no run twice
   cannot be made smaller. It moves to the person who can see the fact
   directly. Here that is the founder in Stripe.
+- **2026-12-22.** The refund fact came back through customer voice
+  (#777), not through E1. Any lane that reads `pro_events` can answer a
+  money row. G0 scores the fact, whoever read it.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -285,6 +289,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-19 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23; runway: trials by 01-02 | 5 | 1 of 1 due (B2 row); refund not done 12-18 | `2026-12-20.md` |
 | 2026-12-20 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23; read: B1 12-22 | 5 | 1 of 3 (B2 filter done; refund, Stripe unreadable; E1 not run) | `2026-12-21.md` |
 | 2026-12-21 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23 16:37; read: B1 12-22 | 4 | 0 of 3 readable (E1 row out under the stop rule) | `2026-12-22.md` |
+| 2026-12-22 | 5 (4 first-ever) | 92 (12-17) | trust: cancel before 12-23 16:37; read: B1 12-22 | 5 | 1 of 2 readable (refund read: not done 12-21) | `2026-12-23.md` |
 
 ## Weekly
 
