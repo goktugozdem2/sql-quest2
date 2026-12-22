@@ -14,7 +14,7 @@ window.FEATURE_FLAGS = {
   // PRACTICE SUBTABS
   practiceSubtabs: {
     challenges: true,      // 🏆 Challenges
-    speedRun: true,        // ⚡ Speed Mode - ENABLED
+    // speedRun: removed 2026-12-22 (2 people in 90 days). Ledger: "Speed Mode is gone".
     // skillForge: retired — folded into the Coach as the Quick Drill card
     exercises: true,       // 📝 Drills
     explain: false,        // 📖 Read SQL - DISABLED
