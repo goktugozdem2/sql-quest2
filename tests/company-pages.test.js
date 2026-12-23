@@ -97,7 +97,7 @@ export const SOURCED_PAGES = {
   // 2026-11-23: docs/reads/companies/apple.md — the data-scientist rows only.
   'apple-sql-interview': 'PracHub DS candidate reports (interviews Oct 2025 - Sep 2026), Aced DS experiences (2025-26) and DA guide (Nov 2026); no count, length, tool or analyst loop sourced and the page says so',
   // 2026-11-23: docs/reads/companies/shopify.md.
-  'shopify-sql-interview': "Shopify's own data-science posting (stages, live 22 Nov 2026), PracHub and Aced DS candidate reports (interviews Jan - Oct 2026); no length, tool or dialect sourced and the page says so",
+  'shopify-sql-interview': "Shopify's own careers posting (stages, re-read 20 Dec 2026), PracHub and Aced DS candidate reports (interviews Jan - Oct 2026); no length, tool or dialect sourced and the page says so",
   // 2026-11-20: three more template pages. Research notes:
   // docs/reads/company-research-2026-11-20.md.
   'paypal-sql-interview': 'PracHub DS reports (interviews Jul + Dec 2025), GeeksforGeeks DA intern report (Mar 2023), PracHub guide (Nov 2026), DataLemur (Jan 2025); the reports disagree and the page says so',
@@ -390,7 +390,11 @@ export const OFF_SET_LINKS = {
   // 2026-12-13 (C5): the Revolut first screen's debug item links to Debug 331,
   // the same BETWEEN on a timestamp (src/revolut-sql-interview.html). It is a
   // Debug item, not Revolut-tagged, and the button line says so.
-  'revolut-sql-interview': [331],
+  // 2026-12-21 (C5): the "other three of the four" block links the fraud
+  // set's Velocity Rule 271 for the reported "suspicious into rules" question.
+  // It is PayPal-tagged, not Revolut-tagged, and its row says "outside the
+  // Revolut set" (tests/revolut-four-questions.test.js).
+  'revolut-sql-interview': [331, 271],
   // 2026-11-24 (C5): the first-screen "debug this query" item links to the
   // app's Debug question with the same bug (scripts/company-first-screen.mjs).
   // It is a Debug item, not Monzo-tagged, and the button says so.
@@ -425,7 +429,7 @@ export const OFF_SET_NOTE = {
   'amazon-sql-interview': /from our Debug set, not the Amazon set/,
   'snowflake-sql-interview': /from our Debug set, not the Snowflake set/,
   'capital-one-sql-interview': /from our Debug set, not the Capital One set/,
-  'revolut-sql-interview': /from our Debug set, not the Revolut set/,
+  'revolut-sql-interview': /from our Debug set, not the Revolut set[\s\S]*outside the Revolut set/,
   'shopify-sql-interview': /from our Debug set, not the Shopify set/,
   'databricks-sql-interview': /from our Debug set, not the Databricks set/,
   'apple-sql-interview': /from our Debug set, not the Apple set/,

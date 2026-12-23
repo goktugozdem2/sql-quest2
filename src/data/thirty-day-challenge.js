@@ -8,35 +8,35 @@ window.thirtyDayChallenge = {
       id: 1,
       title: "SQL for Data Analysis",
       subtitle: "Days 1-7: Fundamentals",
-      color: "from-blue-500 to-cyan-500",
+      color: "bg-purple-500",
       icon: "📊"
     },
     {
       id: 2,
       title: "Intermediate SQL",
       subtitle: "Days 8-14: Level Up",
-      color: "from-green-500 to-emerald-500",
+      color: "bg-purple-500",
       icon: "📈"
     },
     {
       id: 3,
       title: "Advanced SQL",
       subtitle: "Days 15-21: Pro Skills",
-      color: "from-purple-500 to-pink-500",
+      color: "bg-purple-500",
       icon: "🚀"
     },
     {
       id: 4,
       title: "SQL for Data Analysis",
       subtitle: "Days 22-28: Analytics",
-      color: "from-orange-500 to-red-500",
+      color: "bg-purple-500",
       icon: "🔬"
     },
     {
       id: 5,
       title: "Best Practices",
       subtitle: "Days 29-30: Mastery",
-      color: "from-yellow-500 to-amber-500",
+      color: "bg-purple-500",
       icon: "🏆"
     }
   ],

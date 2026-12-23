@@ -1628,5 +1628,8 @@ window.challengeCompanies = {
   ],
   "371": [
     "Stripe"
+  ],
+  "380": [
+    "Amazon"
   ]
 };

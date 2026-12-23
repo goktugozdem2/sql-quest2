@@ -3,13 +3,19 @@
     "name": "app.js",
     "path": "public/app.js",
     "gzip": true,
-    "limit": "419.02 kB"
+    "limit": "419.80 kB"
   },
   {
     "name": "data.js",
     "path": "public/data.js",
     "gzip": true,
     "limit": "695.15 kB"
+  },
+  {
+    "name": "sector datasets (lazy, all five)",
+    "path": "public/data/*.js",
+    "gzip": true,
+    "limit": "341.6 kB"
   },
   {
     "name": "styles.css",

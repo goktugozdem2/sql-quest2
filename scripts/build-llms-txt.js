@@ -381,7 +381,7 @@ export const BUYER_QUESTIONS = [
   // The company mocks are the signed members' (the committed registry, so a
   // flag flip or its rollback rewrites this line with `npm run build`).
   { panel: 11, q: 'Where can I take a timed SQL mock interview online?', paths: ['/sql-mock-interview/', ...SIGNED_MEMBERS.map(m => `/${m.pageSlug}-sql-interview/`)],
-    a: `A timed SQL mock in the browser: one clock, a limit per question, your rows checked and a score at the end. One mock is free; the company mocks (${SIGNED_MEMBERS.map(m => m.company).join(', ')}) are Pro.` },
+    a: `A timed SQL mock in the browser: one clock, a guide time per question, your rows checked and a score at the end. One mock is free; the company mocks (${SIGNED_MEMBERS.map(m => m.company).join(', ')}) are Pro.` },
   { panel: 12, q: 'How do I find my weak areas in SQL?', paths: ['/sql-interview-readiness-test/', '/sql-quiz/'],
     a: `${READINESS_WORDS}, no signup: a score on each of the ${READINESS_SKILL_WORDS} skills it covers and the one to fix first; or a five-minute adaptive level quiz.` },
   { panel: 13, q: 'Is there a 2-week SQL interview prep plan?', paths: ['/sql-interview-prep-plan/', '/sql-interview-prep/'],

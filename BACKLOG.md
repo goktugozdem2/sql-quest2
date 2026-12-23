@@ -215,7 +215,7 @@ batch 2: `plaid.md`, `ramp.md`, `morgan-stanley.md`; batch 3:
   in 180 days (article 4407377197847). This also answers the Bing query
   "does capital one codesignal allow sql?": any tool for the CSV questions;
   the coding question is done in the platform.
-- **C1 — Capital One page: say which role it is for.** Data scientists get a
+- **C1 — Capital One page: say which role it is for.** *Done on the page 2026-12-16 (C5; ledger "the Capital One page says what follows the screen and which role it is for").* Data scientists get a
   different CodeSignal: 4 Python/pandas tasks in 90 minutes (PracHub, interview
   Aug 2026, plus one aced.io report; medium). Capital One's own business
   analyst page describes cases, not a test (first-party). One line on the
@@ -1366,6 +1366,131 @@ touch them.
   first. Also asked: how often a live mock would help — weekly for a
   beginner, two or three in four days mid-level, one or two a week when
   strong. Paid live mock stays parked until volume (founder, 12-09).
+- **FB-2026-12-09-1. A trial user knew the answer and froze on the clock;
+  the screen also asked a concept question the app does not practise.**
+  Reply to the founder (Microsoft door, 48 solves in the trial week; trial
+  not kept; never ask this person for a review). A third-party timed
+  assessment: movies never tagged with one genre that carry more than two
+  genres, i.e. an anti-join (`NOT EXISTS`) on a many-to-many bridge, then
+  `GROUP BY … HAVING COUNT(*) > 2`. He wrote the correct query the next day.
+  Second question: what an index speeds up and what it slows down. His
+  next employer's recruiter list (a Snowflake shop) asked for the same
+  shapes: join row counts on duplicate keys, unmatched records three ways,
+  one row per key, and query performance. Candidate report, n=1: evidence
+  for content, never a company claim on a page. Start: (a) content lane, one
+  Medium on an existing bridge table that needs anti-join + HAVING in one
+  query; (b) the concept set gets "index: faster reads, slower writes" and
+  one pruning/filter-early item; (c) B6: a short timed warm-up (three solved
+  shapes, no hints, a clock) is what he was missing, the founder wrote it
+  by hand. Metric: `interview_outcome`, `second_session_7d`.
+- **FB-2026-12-11-1. "Build me a plan from the job description, with the
+  questions to do first."** A long-time Pro user (anonymous by request) got
+  a three-day notice for a BI engineer screen and asked for a preparation
+  plan from the posting plus her mock notes, naming specific SQL Quest
+  questions. The founder wrote it by hand: three kinds of question read
+  from the posting, 15 titles in three blocks, a clarifying-question habit,
+  a no-Run rehearsal. The app's plan knows a company and a date, never a
+  role or a posting. Start (get-hired design doc, dark flag): on the
+  interview plan, an optional "paste the job description" field that maps
+  its phrases to the nine canonical skills and reorders the plan's
+  challenges; no claim about the employer's interview. Second ask this
+  month for a hand-built plan (see FB-2026-11-29-1). Metric:
+  `interview_prep_funnel`, `interview_outcome`.
+- **FB-2026-12-12-1. "Several independently navigable tracks are mingled
+  together": a refunded payer could not see how challenges and lessons
+  connect, or where he was.** Reply to the founder's one question (monthly
+  subscriber in September, 37 solves, refunded in October; never ask for a
+  review). No single view of progress or roadmap across challenges,
+  lessons, the Coach and the mocks. Third voice on this theme in ten days,
+  and the first from a person who paid and left: fold with
+  `FB-2026-12-04-1`, `FB-2026-12-08-1` and `-2` into one change (A4 / B5):
+  one screen that says where you are, what comes next and why. The
+  founder's reply calls it the top of his list; when it ships, E1 drafts
+  the "you asked, it's live" note to the three who asked. Metric:
+  `second_session_7d`, `payer_churn`.
+- **FB-2026-12-13-1. A checkout-abandoner asked whether SQL Quest covers R
+  and Python, and data-scientist interviews.** Reply to the founder (Wise
+  door, opened the monthly checkout before solving anything, raised
+  affordability; never ask for a review). The answer was no: SQL only, the
+  SQL round of a data-science loop and nothing else. Nothing on the Pro
+  modal or the company page says the scope, so a person can reach checkout
+  without knowing it. Start: one scope line where the plans are shown
+  ("SQL only: the SQL round of analyst and data-science interviews"), dark
+  flag, read on `modal_click_rate`. Not a request to build R or Python
+  (n=1).
+- **Exit reasons, 2026-12-07 → 12-13 (`feedback` rows 32–36, internal
+  accounts excluded): 2 `too_expensive`, 2 `more_free`, 1 `not_ready`.**
+  Five answers, none with a contact or free text. Read with the price
+  work, not as a request; the founder wrote by hand to the 12-07
+  `too_expensive` person on 12-09, no reply yet. Also this week, a reason
+  that is not a problem: an early payer cancelled in September because he
+  got the job he was preparing for.
+- **FB-2026-12-15-1. A first-round report: a pivot that returned the
+  wrong column, and concept questions the app does not drill.** Reply to
+  the founder from a long-time Pro user (anonymous by request) straight
+  after a business-intelligence screen. Asked: conditional aggregation as
+  a pivot (`MAX(CASE WHEN … END)` per status, grouped by customer), the
+  difference between ROW_NUMBER, RANK and DENSE_RANK, UNION against UNION
+  ALL, a short Python list clean-up, and a dashboard for late deliveries.
+  Her two mistakes were not typos: every date column returned the status
+  column instead of the date (`THEN operation` for `THEN operation_dt`),
+  and the literal's letter case did not match the data. Candidate report,
+  n=1: evidence for content, never a company claim on a page. Start
+  (content lane): (a) one Medium pivot on an existing event table with
+  three date columns, where the expected output fails a query that
+  returns the wrong column, and a hint that says "does each column hold
+  what its name says?"; (b) the concept set gets the three ranking
+  functions on tied rows and UNION against UNION ALL; (c) the dialect
+  note on string comparison names letter case. Check the bank first:
+  challenge 27 already does UNION ALL. The next round is behavioural, not
+  SQL. Metric: `interview_outcome`.
+- **FB-2026-12-18-1. "You can't just move on to the next question while
+  marking the previous question wrong": the per-question clock in the
+  Capital One mock.** In-app feedback (row 40, screen `trials`, a trial
+  user who started the trial for this mock and sat it a minute after the
+  trial began). The mock is 70 minutes in total, and every question
+  also carries its own `timeLimit` (5 to 12 minutes,
+  `src/data/mock-interviews.js`); when one runs out,
+  `submitInterviewAnswer(timedOut = true)` in `src/app.jsx` records the
+  question as unanswered and moves on. The person says the real screen
+  has no limit per question; that is one candidate's report, and neither
+  dated read in `docs/reads/` settles it, so no page may say it either
+  way. Same person afterwards: six mock sittings in two days (both
+  Capital One mocks, passed and failed), the readiness test at 89, and
+  the trial cancelled on day two. Start (B6, dark flag): on a sourced
+  company mock, keep the one total clock and make the per-question time
+  a guide (a colour change at the limit, never an auto-submit); a
+  dated read on how the assessment is timed before any copy changes.
+  Practice Mode already has no clock, but nothing on the timed mock's
+  start screen says so. Metric: `trial_funnel`, `interview_prep_funnel`.
+  E1's draft says it is "on my list"; when it ships, E1 drafts the "you
+  asked, it's live" note. Never ask this person for a review (cancelled).
+- **FB-2026-12-18-2. A cancellation confirmed by email, and the card was
+  charged four days later.** A monthly payer asked by email to cancel
+  (12-05); the founder's reply of 12-07 said it was cancelled and that
+  the retry of 11 December would not run. `pro_events` shows the opposite:
+  `pro_subscription_status {past_due → active}` on 12-11 (the retry took
+  the money), no `pro_subscription_cancelled` row for the account at any
+  time, `period_end` 12-23, and the record still reads `proAutoRenew:
+  true`. On 12-18 she wrote again, angry, asking for the account to be
+  deleted and the payments to stop; the founder promised a refund this
+  week. Money and deletion are the founder's. Start (E1 / process, no
+  product change needed first): a cancel done by hand is not written to
+  the customer until `pro_subscription_cancelled` exists for that
+  person; E1's weekly read lists every "cancelled" promise in Sent mail
+  against that event. Papercut for A3: the cancel-by-email path has no
+  runbook. Never ask this person for a review. Metric: `payer_churn`,
+  disputes (zero is the target).
+- **Exit reasons, 2026-12-14 → 12-21 (`feedback` rows 38, 39, 41, 42,
+  internal accounts excluded): 2 `not_ready`, 2 `more_free`.** Four
+  answers, none with a contact or free text; all four at exactly 6
+  solves, all four arrived from Google search (two through
+  `/sql-exercises/`). No `too_expensive` this week. Row 37 is an
+  internal test account (`test5`, matched by `isInternalAccount`) and is
+  left out. Also this week: a public-list maintainer accepted the listing
+  after the tutor-allowance fixes, and noted that the Terms still name
+  the grandfathered Lifetime plan's 100 calls a day, which is accurate
+  but should be remembered whenever limits are listed for every plan.
 
 ## E1, 2026-11-30 — an outward-email cap that does not hold
 
@@ -1896,6 +2021,38 @@ S2, S3, S4, S6, S7 done; S1, S5 open; S9 waits on S1 (§7 of the read).
   three platforms; one test-backed sentence on what we run, no names.
 - **S16 · C1 (check only) — Monzo's own blog ranks** on the Monzo query; our
   page already cites it. Confirm our page is indexed.
+
+## Competitor watch — B6 run 7, 2026-12-14 (docs/reads/competitors-2026-12-14.md)
+
+S1/S12 done (#684); S11 done before routing (boot.dev contacted 11-23, no
+reply); S5 partly (#711 `tutoringDoor`, dark); S9, S10, S13–S16 open (§7).
+
+- **S17 · orchestrator / C8 — practice inside the assistant.** PracHub sells
+  graded practice in Claude Code and Codex through an MCP server on every
+  paid plan; Aced exposes a public MCP endpoint. Decide whether a read-only
+  free-tier endpoint earns a plan; C8 reads `ai:*` arrivals first.
+- **S18 · B4 / E1 — counted outcomes, third site.** Merged into S14.
+- **S19 · B4 — price context.** LDS Pro $14.99/mo, 126 graded SQL free;
+  PracHub $89.99/yr with a new-account timer and no trial. No price change.
+- **S20 · C5 — Walmart and DoorDash cite "Exponent" at tryexponent.com.**
+  Rename to "Aced (formerly Exponent)", aced.io URLs, rebuild.
+- **S21 · C1 / C5 — Wise vs WiseTech.** Check GSC for `/wise-sql-interview/`
+  on the "data analyst" wording; disambiguate the title if it sits in 4–20.
+
+## Competitor watch — B6 run 8, 2026-12-21 (docs/reads/competitors-2026-12-21.md)
+
+S5 corroborated (Prepfully $169–499 a session); S9, S10, S13–S17, S21 open;
+S20 is four pages, not two (§7).
+
+- **S23 · C5 — Monzo's Credit interview post** (9 Sep 2026) shows on the
+  Monzo query and our page does not cite it. One sourced stages row; it
+  names SQL only as a tool, so no SQL round is implied.
+- **S20+ · C5 — "Exponent" at tryexponent.com on DoorDash, Walmart, LinkedIn
+  and Microsoft.** Rename to "Aced (formerly Exponent)", aced.io URLs, re-read.
+- **S24 · C1 / C3 — Monzo SERP is Prepfully listings and Monzo's own posts.**
+  Read GSC for `/monzo-sql-interview/`; one link if it sits at 11–30.
+- **S25 · B4 — dated, non-renewing packs** (Prepfully $49 / 30 days; PracHub
+  Lifetime). Context only, founder-held.
 
 ## Career path — First 90 Days and Moving up (plans 2026-11-25)
 

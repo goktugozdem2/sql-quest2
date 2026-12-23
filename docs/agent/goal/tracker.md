@@ -8,24 +8,22 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-13, scheduled run). Day 33.
+### Today (G0, 2026-12-22, scheduled run). Day 42.
 
-**A customer told "cancelled" on 12-07 was charged $29 on 12-11.** Refund
-and cancel are the founder's, today.
-
-Both 12-12 trials were cancelled by the people themselves, with 0 charges.
-One of them was engaged (48 solves). The trial emails are live. The
-one-click cancel is not: the Stripe key lacks a permission.
-
-The honest count of people who chose to pay this month is 3.
+No new O2 read since #763. Customer voice (#777, read 12-21): the
+wrongful renewal is still not cancelled, auto-renew is on and
+`period_end` is 12-23. The person asked again on 12-18. The next charge is
+12-23 16:37 UTC. One trial was cancelled over the mock's per-question
+clock (FB-2026-12-18-1).
 
 | | Value | As of | Source |
 |---|---|---|---|
-| Payers / 30 d | **4** (3 kept + 1 at risk) | 2026-12-10 | B2 day-30 #673 |
-| Six-solvers / 30 d | **90 of 283** | 2026-12-10 | B2 day-30 #673 |
-| Active paying subscribers | 7 (one charged after asking to cancel) | 2026-12-10 / 12-12 | B2, E1 |
-| Trials in flight | 1: monthly to 12-17 20:54 (inactive since 12-11) | 2026-12-12 | E1 |
-| Days left | **57** (day 33 of 90) | | |
+| Payers / 30 d | **5** (4 first-ever; 3 kept with no caveat) | 2026-12-17 | B2 day-37 #763 |
+| Six-solvers / 30 d | **92 of 285** | 2026-12-17 | B2 day-37 #763 |
+| Active paying subscribers | **9**, MRR US$153.83 (one wrongly renewed, not cancelled on 12-21) | 2026-12-17 / 12-21 | B2, #777 |
+| Trials in flight | **0** | 2026-12-17 | B2 |
+| Toward 01-09 (target 6) | **1** | 2026-12-17 | B2 |
+| Days left | **48** (day 42 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -219,6 +217,40 @@ a read date. G0 closes a bet only on its read.
   confirmed cancel, one unused $99 annual. Both are founder fixes in
   Stripe. The engaged trial that cancelled is the first case worth an
   answer on why trials do not convert.
+- **2026-12-14.** Finding: the activation calendar is not real.
+  `firstRunBannerRun` (due 12-11) and the tournament (due 12-12) are both
+  still off, with no decision row, three days on. The builders keep
+  shipping; the flips that would put the work in front of people do not
+  happen.
+- **2026-12-15.** The reading lanes stopped (E1, A3 silent since 12-12)
+  while the building lanes kept going. A money harm sits unread for four
+  days because nobody reads `stripe_webhook`. That is a fleet gap, not a
+  founder gap.
+- **2026-12-16.** Three days of orchestrator and reading rows undone, while
+  building ships daily. G0 cannot route reading work to the cloud (it needs
+  production data). So it goes to the founder as "run the laptop loop
+  once".
+- **2026-12-17.** G0 planned from stale state for three days. It said the
+  12-10 refund offer was unsent and the last trial was inactive, and both
+  were wrong once E1 read again. A plan is only as good as the last read;
+  when the reading lanes stop, G0 says "unreadable", never carries the old
+  fact forward as current.
+- **2026-12-18.** For the first time since G0 began, the fleet's build
+  output is aimed at the short factor (first-session design B1–B4, clarity).
+  Whether it moved anything is B1's read, not G0's guess.
+- **2026-12-19.** The first new O2 read in nine days moved the count to 5
+  and the 01-09 window to 1 of 6. The binding date is now 01-02, the last
+  day a trial can start and still count. With 0 in flight, the short lever
+  (six-solvers) has two weeks to show, not seven.
+- **2026-12-20.** The building lanes shipped three PRs for the first
+  session and the filter. The reading lanes shipped none for four days.
+  The refund deadline is three days out and nobody can see it.
+- **2026-12-21.** A row that asks a lane to read and gets no run twice
+  cannot be made smaller. It moves to the person who can see the fact
+  directly. Here that is the founder in Stripe.
+- **2026-12-22.** The refund fact came back through customer voice
+  (#777), not through E1. Any lane that reads `pro_events` can answer a
+  money row. G0 scores the fact, whoever read it.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -249,6 +281,15 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-11 | 3 kept + 1 at risk | 86 (12-06) | money: refund offer, deploy before the 12-12 charges | 4 | 0 of 4 (B2 row missing; 3 unreadable) | `2026-12-12.md` |
 | 2026-12-12 | 4 (3 kept + 1 at risk) | 90 (12-10) | money: refund offers to two inactive annuals; deploys | 5 | 1 of 4 (B2 row done) | `2026-12-13.md` |
 | 2026-12-13 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: refund the charged cancel; Stripe key permission | 6 | 2.5 of 4 (Snowflake read, webhook live, 12-12 annual moot) | `2026-12-14.md` |
+| 2026-12-14 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: the Snowflake refund; volume: clarity build started | 4 | 0 of 3 readable (no E1/A3 since 12-12) | `2026-12-15.md` |
+| 2026-12-15 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: the Snowflake refund; the reading lanes restarted | 5 | 0 of 3 readable | `2026-12-16.md` |
+| 2026-12-16 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: the Snowflake refund; run the laptop loop | 4 | 0 of 4 (2 not done, 2 unreadable) | `2026-12-17.md` |
+| 2026-12-17 | 4 (3 kept + 1 at risk) | 90 (12-10) | trust: refund the wrongful renewal before 12-23; Stripe trial_will_end | 4 | 1.5 of 3 (loop ran; offer had been sent) | `2026-12-18.md` |
+| 2026-12-18 | 4 (3 kept + 1 at risk) | 90 (12-10) | read: B2 Friday row; trust: refund before 12-23 | 4 | 0 of 3 readable | `2026-12-19.md` |
+| 2026-12-19 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23; runway: trials by 01-02 | 5 | 1 of 1 due (B2 row); refund not done 12-18 | `2026-12-20.md` |
+| 2026-12-20 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23; read: B1 12-22 | 5 | 1 of 3 (B2 filter done; refund, Stripe unreadable; E1 not run) | `2026-12-21.md` |
+| 2026-12-21 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23 16:37; read: B1 12-22 | 4 | 0 of 3 readable (E1 row out under the stop rule) | `2026-12-22.md` |
+| 2026-12-22 | 5 (4 first-ever) | 92 (12-17) | trust: cancel before 12-23 16:37; read: B1 12-22 | 5 | 1 of 2 readable (refund read: not done 12-21) | `2026-12-23.md` |
 
 ## Weekly
 

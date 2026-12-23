@@ -12,7 +12,7 @@ import { headerProCta, HEADER_PRO_MIN_SOLVES, HEADER_PRO_REASON } from '../src/u
 const ROOT = path.resolve(import.meta.dirname, '..');
 const app = fs.readFileSync(path.join(ROOT, 'src/app.jsx'), 'utf8');
 const flags = fs.readFileSync(path.join(ROOT, 'src/data/feature-flags.js'), 'utf8');
-const header = app.slice(app.indexOf('<header className="bg-black/30'), app.indexOf('</header>'));
+const header = app.slice(app.indexOf('<header ref={observeStickyNav} data-sticky-nav="header"'), app.indexOf('</header>'));
 
 const base = { flagOn: true, isPro: false, solves: 3, trialOn: true, firstRunShell: false };
 
@@ -94,8 +94,9 @@ describe('the header fits a phone with the Pro button in it', () => {
   it('the level bar is hidden below sm', () => {
     expect(header).toContain("'hidden sm:block flex-1 max-w-[220px] mx-auto'");
   });
-  it('the separator before the lives is hidden below sm', () => {
-    expect(header).toMatch(/<span className="text-gray-700 hidden sm:inline">\|<\/span>\s*<span title="Lives"/);
+  // The lives (three hearts) were removed 2026-12-21: nothing ever took one.
+  it('the header draws no lives', () => {
+    expect(header).not.toContain('title="Lives"');
   });
   it('the XP coin and its separator are hidden below sm', () => {
     expect(header).toMatch(/<span className="text-gray-700 hidden sm:inline">\|<\/span>\s*<span title="XP" className="hidden sm:flex/);

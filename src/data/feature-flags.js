@@ -14,7 +14,7 @@ window.FEATURE_FLAGS = {
   // PRACTICE SUBTABS
   practiceSubtabs: {
     challenges: true,      // 🏆 Challenges
-    speedRun: true,        // ⚡ Speed Mode - ENABLED
+    // speedRun: removed 2026-12-22 (2 people in 90 days). Ledger: "Speed Mode is gone".
     // skillForge: retired — folded into the Coach as the Quick Drill card
     exercises: true,       // 📝 Drills
     explain: false,        // 📖 Read SQL - DISABLED
@@ -338,6 +338,13 @@ window.FEATURE_FLAGS = {
     // webhook — check the first `pro_trial_started` by hand. Ledger: "a
     // 7-day trial at checkout"; `false` restores pay-now.
     checkoutTrial: true,
+    // Back from Stripe without paying: a card with one button back to the
+    // same plan's checkout and one tap for the reason (2026-12-24,
+    // src/utils/checkout-return.js). Until it, the app logged the return and
+    // showed nothing. No price, gate or plan changes. Money-adjacent: dark
+    // until the founder's go. Ledger: "a person back from Stripe is shown the
+    // way back"; metric `checkout_return`.
+    checkoutReturnCard: false,
     // India pays now, with no trial (orchestrator decision 2026-11-30 —
     // docs/agent/fleet/orchestrator-decisions.md, "India gets a pay-now
     // checkout with no trial"). A `priceRegion` IN person sees no "7 days
@@ -695,6 +702,18 @@ window.FEATURE_FLAGS = {
     // its own decision row. ON 2026-11-23 (orchestrator-decisions.md).
     debugQuestions: true,
 
+    // ── Sector datasets load on demand (builder, 2026-11-24) ──────────────
+    // The five sector datasets (finans_banking, finans_fraud, finans_neobank,
+    // gayrimenkul_nyc, uretim_industrial) are ~half of data.js gzipped and
+    // every /app visit loads them. On: data.js leaves them out and the app
+    // fetches each one (public/data/<file>?v=<hash>) the first time a
+    // challenge, mock, ticket or first-run sector preview needs it, with a
+    // loading line and Run held until it arrives. BUILD-TIME: the bundler
+    // reads this value (scripts/bundle-data.js), so a URL override cannot
+    // switch it — flipping is a rebuild. Off: data.js byte for byte as before.
+    // src/utils/lazy-datasets.js; tests/lazy-datasets.test.js.
+    lazySectorData: false,
+
     // ── The Coach's Debug door (orchestrator 2026-11-25, decision row in PR #372) ──
     // One card near the top of the Coach (under "Your plan", above the
     // roadmap; the goal next-step slot measured ~2,400-2,750 px down), "Fix a query an AI
@@ -832,11 +851,24 @@ window.FEATURE_FLAGS = {
     // 20261201100000_pilot_codes.sql); codes are rows the founder inserts
     // (docs/plans/pilot-codes.md). Not a money flag: no price changes; it
     // grants free Pro by a founder-approved decision (orchestrator, founder-
-    // delegated, 2026-11-30: "(a) P1 pilots as drafted"). DARK until the
-    // migration is applied and the function deployed — flag-queue row 24.
+    // delegated, 2026-11-30: "(a) P1 pilots as drafted"). ON 2026-12-14: the
+    // founder applied the migration, deployed redeem-pilot-code and ai-tutor
+    // (pilot tier) and inserted the codes the same day — flag-queue row 24.
     // src/utils/pilot-code.js; ledger "pilot seat codes"; metric
     // pilot_activation.
-    pilotCodes: false,
+    pilotCodes: true,
+
+    // ── Educator invites (2026-12-15) ─────────────────────────────────────
+    // A teacher written to by hand who answered with the email they would
+    // sign up with gets Pro (six months) the moment the account exists, and
+    // one welcome screen: what we asked them to judge, their students' link,
+    // a way to ask for a set in their course order. The server grants
+    // (supabase/migrations/20261215120000_educator_invites.sql); until the
+    // founder applies the migration the call answers 404 and nothing shows.
+    // Founder's go in chat, 2026-12-15: "evet kur, 6 ay olsun".
+    // src/utils/educator-invite.js; ledger "educator invites"; metric
+    // educator_invite_funnel.
+    educatorInvites: true,
 
     // ── The first step after checkout (2026-12-01) ────────────────────────
     // A registered person back from Stripe Checkout (?payment=success, or the

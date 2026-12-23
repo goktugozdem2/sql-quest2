@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run build",
+  "buildCommand": "npm run build:deploy",
   "ignoreCommand": "bash scripts/vercel-ignore.sh",
   "git": {
     "deploymentEnabled": {
@@ -70,6 +70,16 @@
       ],
       "destination": "https://sqlquest.app/$1",
       "statusCode": 301
+    },
+    {
+      "source": "/affiliate/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/affiliate",
+      "destination": "/",
+      "permanent": false
     },
     {
       "source": "/coach/",

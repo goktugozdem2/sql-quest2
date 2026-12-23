@@ -290,6 +290,22 @@ export function earlyWallCurriculum(curriculum, { mockDoor = false, proMockId = 
 export const FREE_SOLVE_QUOTA = 10;
 
 /**
+ * The 30-Day Challenge's free days: day N > this is Pro (app.jsx
+ * isContentLocked('30day')). Moved here from app.jsx on 2026-12-12 so the
+ * Terms of Service (scripts/build-terms.mjs) states the number the gate reads.
+ */
+export const THIRTY_DAY_FREE_LIMIT = 10;
+/**
+ * The 30-Day Challenge is being retired (founder, 2026-12-22): sold nowhere
+ * from that day, offered to nobody new (a path of 30 days started now would
+ * be deleted before it ends), and removed on this date. Until then it stays
+ * open to Pro accounts and to whoever has started it. The Terms and the
+ * challenge's own screen state the date from here.
+ */
+export const THIRTY_DAY_RETIRES = 'January 21, 2027';
+export const showThirtyDayDoor = ({ isGuest, isPro, startDate } = {}) => !isGuest && (!!isPro || !!startDate);
+
+/**
  * Ten free solves, then Pro. The gate is on opening an UNSOLVED challenge
  * once the person's solve count has reached the quota; anything already
  * solved stays open (a solved problem is theirs), lessons, warm-ups, the

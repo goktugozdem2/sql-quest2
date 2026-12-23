@@ -283,7 +283,7 @@
         { column: "Fare", type: "REAL", description: "Ticket price (£)" },
         { column: "Embarked", type: "TEXT", description: "S/C/Q port code" }
       ],
-      lesson: `# Final Challenge 🏆\n\nCongratulations on Day 30! Combine everything you've learned.`,
+      lesson: `# Final Challenge\n\nCongratulations on Day 30! Combine everything you've learned.`,
       questions: [
         { id: "d30q1", difficulty: "easy", points: 5, title: "Survival Summary", description: "Total, survivors, deaths, survival_rate (%).", solution: "SELECT COUNT(*) AS total, SUM(Survived) AS survivors, COUNT(*) - SUM(Survived) AS deaths, ROUND(AVG(Survived) * 100, 1) AS survival_rate FROM passengers;", alternativeSolutions: [], expectedResult: { columns: ["total", "survivors", "deaths", "survival_rate"], rowCount: 1, preview: [[891, 342, 549, 38.4]], fullResult: true, note: "Complete overview" }, explanation: "891 passengers, 342 survived (38.4%)." },
         { id: "d30q2", difficulty: "easy-medium", points: 10, title: "Class & Gender", description: "Survival rate by Pclass and Sex, ordered.", solution: "SELECT Pclass, Sex, COUNT(*) AS count, ROUND(AVG(Survived) * 100, 1) AS survival_rate FROM passengers GROUP BY Pclass, Sex ORDER BY survival_rate DESC;", alternativeSolutions: [], expectedResult: { columns: ["Pclass", "Sex", "count", "survival_rate"], rowCount: 6, preview: [[1, "female", 94, 96.8], [2, "female", 76, 92.1], [3, "female", 144, 50.0], [1, "male", 122, 36.9], [2, "male", 108, 15.7], [3, "male", 347, 13.5]], fullResult: true, note: "First class women: 97%!" }, explanation: "Class × gender survival analysis." },

@@ -55,6 +55,7 @@ import {
   CLICK_SLACK_MS, MAIL_STRIPE_ONLY_ADDRESSES, SESSION_ID_RE,
   latestExpiredForClick, recoveryDecision, stripeRecoveryUrl,
 } from '../_shared/checkout-recovery.ts'
+import { mailPriceLine } from '../_shared/price-line.ts'
 
 // Segment 2 knobs. The modal fires at the sixth-solve milestone, so the floor
 // is there on purpose: it excludes anyone who met a `generic` or lock-driven
@@ -109,6 +110,10 @@ async function ensureUnsubToken(supabase: any, username: string, userData: any):
   await supabase.from('users').update({ data: userData }).eq('username', username)
   return userData.unsubToken
 }
+
+// Segment 1's button when there is no live Stripe link: the app with the plans
+// open (reason 'email_link'), so the person does not have to find them again.
+const PLANS_PATH = '/app/?src=checkout_abandon&pro=1'
 
 const unsubLink = (token: string) =>
   `${Deno.env.get('SUPABASE_URL')}/functions/v1/email-unsubscribe?ut=${token}`
@@ -357,7 +362,7 @@ Deno.serve(async (req) => {
         if (dry) { sent++; continue }
 
         const token = await captureToken(email)
-        const cta = rec.use && rec.url ? rec.url : utm('/app.html', 'checkout_abandon')
+        const cta = rec.use && rec.url ? rec.url : utm(PLANS_PATH, 'checkout_abandon')
         const ok = await sendAndLog(supabase, RESEND_API_KEY, {
           to: email, username, template: 'checkout_abandon',
           subject: 'You were one step from Pro — what stopped you?',
@@ -397,7 +402,7 @@ Deno.serve(async (req) => {
       if (dry) { sent++; continue }
 
       const unsubToken = await ensureUnsubToken(supabase, username, userData)
-      const cta = rec.use && rec.url ? rec.url : utm('/app.html', 'checkout_abandon')
+      const cta = rec.use && rec.url ? rec.url : utm(PLANS_PATH, 'checkout_abandon')
       const subject = 'You were one step from Pro — what stopped you?'
       const html = `
         <div style="font-family: -apple-system, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #1f2937;">
@@ -490,14 +495,18 @@ Deno.serve(async (req) => {
       .order('created_at', { ascending: false })
 
     // One row per registered person, newest show first.
-    const shownBy = new Map<string, { at: string; reason: string }>()
+    const shownBy = new Map<string, { at: string; reason: string; region: string | null }>()
     for (const row of (shows || [])) {
       const u = row.username
       if (!u || u === 'guest' || u.startsWith('guest_')) continue  // no channel
       if (shownBy.has(u) || latestByUser.has(u)) continue          // segment 1 wins
-      let reason = 'generic'
-      try { reason = (JSON.parse(row.metadata) || {}).reason || 'generic' } catch (_) { /* default */ }
-      shownBy.set(u, { at: row.created_at, reason })
+      let reason = 'generic', region: string | null = null
+      try {
+        const md = JSON.parse(row.metadata) || {}
+        reason = md.reason || 'generic'
+        region = typeof md.priceRegion === 'string' ? md.priceRegion : null
+      } catch (_) { /* default */ }
+      shownBy.set(u, { at: row.created_at, reason, region })
     }
 
     let sent2 = 0, skipped2 = 0
@@ -533,7 +542,7 @@ Deno.serve(async (req) => {
       if (dry) { sent2++; continue }
 
       const unsubToken = await ensureUnsubToken(supabase, username, userData)
-      const cta = utm('/app.html', 'modal_abandon')
+      const cta = utm('/app/', 'modal_abandon')
       const subject = "SQL Quest's founder here — I showed you a price at the wrong moment"
       const html = `
         <div style="font-family: -apple-system, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #1f2937;">
@@ -551,7 +560,7 @@ Deno.serve(async (req) => {
             skill your Skillmap has lowest — it is on your Coach tab and it costs nothing.
           </p>
           <p style="font-size: 15px; line-height: 1.8;">
-            Pro exists and it is $29/mo or $99/yr. That is the last you'll hear of it
+            Pro exists and it is ${mailPriceLine(show.region)}. That is the last you'll hear of it
             from me — no reminder, no second email, no sequence. I don't run those.
           </p>
           <div style="text-align: center; margin: 28px 0;">

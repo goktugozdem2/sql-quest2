@@ -32,6 +32,7 @@ reading it. All rows land in `pro_events` (`event`, `username`, `reason`,
 | 5b | Completed — trial started | `pro_trial_started` | server (`stripe-webhook`) | `plan_type`, `trial_end`, `stripe_session_id`; the charge is a later `pro_purchase_completed {after_trial: true}` |
 | 6a | Abandoned at Stripe | `pro_checkout_expired` | server (`stripe-webhook`, `checkout.session.expired`, ~24 h after creation) | `source`, `trial`, `region` |
 | 6b | Came back without paying | `pro_checkout_returned` | client (next app load reads a breadcrumb) | `outcome`: `never_navigated` (the redirect failed — a bug, not a decision), `instant_bounce`, `left_checkout`; `secondsAway` |
+| 6b' | Shown the way back (flag `checkoutReturnCard`) | `checkout_return_card_shown`, then `checkout_return_resumed` (a `pro_checkout_clicked {resumed: true}` follows) or `checkout_return_dismissed` | client | `plan`, `outcome`; the reason is a `feedback` row, `kind = checkout_return` |
 | 6c | Card failed | `pro_payment_failed {at_checkout: true}` (first invoice) · `pro_card_setup_failed` (a trial's card, 3D Secure) | server | `code`, `decline_code`, `three_d_secure` |
 
 Also from the webhook at checkout: `pro_purchase_pending` — Stripe paid but

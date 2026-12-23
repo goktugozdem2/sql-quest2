@@ -28,6 +28,10 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # issues: write is for the build-drift notice (push to main only).
+    permissions:
+      contents: read
+      issues: write
 
     steps:
       - name: Checkout
@@ -72,6 +76,30 @@ jobs:
       - name: Build
         if: steps.scope.outputs.docs_only != 'true'
         run: npm run build
+
+      # public/ is committed build output and the build is deterministic, so
+      # a rebuild must leave it as committed (main lagged 12-13 → 12-16, #740).
+      # PR gate since 2026-12-17: the reverse rule of 12-16 fired (drift #749
+      # and #754 the same day). A PR that changes a build input without
+      # committing the rebuild goes red here. On push to main the check still
+      # runs and opens or comments on a `build-drift` issue (job stays green):
+      # a direct push to main skips the PR gate.
+      - name: Build output is committed (PR gate)
+        if: github.event_name == 'pull_request' && steps.scope.outputs.docs_only != 'true'
+        run: bash scripts/ci/build-output-clean.sh
+
+      - name: Build output is committed
+        id: drift
+        if: github.event_name == 'push'
+        continue-on-error: true
+        run: bash scripts/ci/build-output-clean.sh
+
+      - name: Report build drift
+        if: steps.drift.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: bash scripts/ci/notify-build-drift.sh "$RUN_URL"
 
       - name: Validate build artifacts
         if: steps.scope.outputs.docs_only != 'true'

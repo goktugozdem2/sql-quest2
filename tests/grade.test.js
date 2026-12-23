@@ -257,8 +257,9 @@ describe('source guard: no grading site compares raw serialized rows', () => {
   it('app.jsx imports the shared grader and uses it at every grading site', () => {
     expect(source).toMatch(/from '\.\/utils\/grade\.js'/);
     const uses = (source.match(/resultsMatch\(/g) || []).length;
-    // 9 at conversion time: speed run, interview, foundation compare, AI
-    // lesson, daily, main challenge, drills submit + 2 drills displays.
-    expect(uses).toBeGreaterThanOrEqual(9);
+    // 9 at conversion time; 8 since Speed Mode was removed (2026-12-22):
+    // interview, foundation compare, AI lesson, daily, main challenge,
+    // drills submit + 2 drills displays.
+    expect(uses).toBeGreaterThanOrEqual(8);
   });
 });

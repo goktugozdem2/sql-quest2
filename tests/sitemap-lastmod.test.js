@@ -14,7 +14,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { readEntries, applyDates, resolveDates, fileFor } from '../scripts/sitemap-lastmod.mjs';
+import { readEntries, applyDates, resolveDates, fileFor, manifestUpdated } from '../scripts/sitemap-lastmod.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -137,5 +137,17 @@ describe('the live sitemap and its manifest agree', () => {
     const build = JSON.parse(read('package.json')).scripts.build;
     expect(build).toContain('scripts/sitemap-lastmod.mjs');
     expect(build.indexOf('sitemap-lastmod')).toBeGreaterThan(build.indexOf('cachebust'));
+  });
+});
+
+describe('the manifest date is a fixed point of the build', () => {
+  it('is the newest page lastmod, never the day of the build', () => {
+    expect(manifestUpdated({ '/': '2026-12-01', '/a/': '2026-12-14', '/b/': '2026-11-02' })).toBe('2026-12-14');
+    expect(manifestUpdated({})).toBe(null);
+  });
+  it('the committed manifest says the newest lastmod it holds', () => {
+    const m = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/sitemap-lastmod.json'), 'utf8'));
+    const dates = Object.fromEntries(Object.entries(m.pages).map(([k, v]) => [k, v.lastmod]));
+    expect(m.updated).toBe(manifestUpdated(dates));
   });
 });

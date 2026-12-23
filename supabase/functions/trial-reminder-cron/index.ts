@@ -269,7 +269,6 @@ function renderEmail(args: { username: string; email: string; isLastDay: boolean
               <li>Sector tracks — banking, real estate, manufacturing</li>
               <li>Full Mock Interview bank with timed pressure</li>
               <li>The AI tutor beyond the free daily cap (Free: 20 a day)</li>
-              <li>30-Day Challenge full streak path</li>
             </ul>
           </div>
           <table cellpadding="0" cellspacing="0" style="margin:0 auto 24px;">

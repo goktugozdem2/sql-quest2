@@ -365,7 +365,9 @@ describe('the app wiring (source guards)', () => {
 
   it('the card is not a modal and never uses the accent', () => {
     expect(card.length).toBeGreaterThan(200);
-    expect(card).not.toMatch(/FFE34D|F5C518|accent|fixed inset-0|role="dialog"|aria-modal/i);
+    // Hover/focus yellow is DESIGN.md's rule for every text button (A3, 2026-12-17);
+    // the card itself still never paints the accent.
+    expect(card.replace(/hover:text-accent|sq-hover-accent/g, '')).not.toMatch(/FFE34D|F5C518|accent|fixed inset-0|role="dialog"|aria-modal/i);
     expect(card).toContain("tt('promptSkip')");
   });
 });

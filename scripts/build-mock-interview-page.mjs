@@ -31,6 +31,12 @@ import {
   MOCK_PAGE_SLUG, MOCK_PAGE_PUBLISHED, MOCK_PAGE_TITLE, MOCK_PAGE_H1, MOCK_PAGE_DESCRIPTION, MOCK_PAGE_APP_SRC,
   CLOCK_POINTS, REHEARSE_STEPS, mockPageFaq,
 } from '../src/data/sql-mock-interview.js';
+import { READINESS_SKILLS } from '../src/data/readiness-questions.js';
+
+// `{readinessSkills}` in the page's words → how many skills the readiness test
+// scores (seven of the nine Skillmap skills; the page said "the nine" until 2026-12-12).
+const SKILL_WORDS = { 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine' };
+const fillReadiness = s => s.replace(/\{readinessSkills\}/g, SKILL_WORDS[READINESS_SKILLS.length] || String(READINESS_SKILLS.length));
 
 export const SRC_PAGE = path.join(ROOT, 'src', `${MOCK_PAGE_SLUG}.html`);
 
@@ -112,7 +118,7 @@ export function renderMockInterviewPage(mocks = loadMocks()) {
   });
   const sourcedList = listJoin(sourcedByCompany);
   const body = `  <h1 class="fd">${esc(MOCK_PAGE_H1)}</h1>
-  <p class="answer" data-answer-first="true">SQL Quest's mock interviews run in your browser against a clock: a time limit for the whole sitting and one for each question, your query checked against the expected rows, and a score against a pass mark at the end. The ${esc(f.free.title)} (${f.free.questionsCount} questions, ${f.free.minutes} minutes) is free with no signup. The other ${f.proCount} mocks are Pro, from ${f.proShortest.minutes} to ${f.longest.minutes} minutes.</p>
+  <p class="answer" data-answer-first="true">SQL Quest's mock interviews run in your browser against a clock: one time limit for the whole sitting and a guide time for each question, your query checked against the expected rows, and a score against a pass mark at the end. The ${esc(f.free.title)} (${f.free.questionsCount} questions, ${f.free.minutes} minutes) is free with no signup. The other ${f.proCount} mocks are Pro, from ${f.proShortest.minutes} to ${f.longest.minutes} minutes.</p>
 
   <h2 class="fd">What the clock changes</h2>
   <div class="why">${CLOCK_POINTS.map(p => `<p>${inline(p)}</p>`).join('')}</div>
@@ -122,7 +128,7 @@ export function renderMockInterviewPage(mocks = loadMocks()) {
   <p class="lead" style="margin-top:12px;">${f.sourced.length} of the Pro mocks are practice modelled on what candidates report about ${f.companyList.length === 1 ? 'one company\'s screen' : `${['', 'one', 'two', 'three', 'four'][f.companyList.length] || f.companyList.length} companies' screens`}: ${sourcedList}. Each company page gives what candidates report, with its sources and dates; no company wrote or endorsed these mocks. The questions and answers of every mock stay in the app, so the first time you meet a question is under the clock.</p>
 
   <h2 class="fd">How to rehearse a timed SQL screen</h2>
-  <ol class="steps">${REHEARSE_STEPS.map(s => `<li><strong>${esc(s.h)}</strong> ${inline(s.p)}${s.link ? stepLink[s.link] : ''}</li>`).join('')}</ol>
+  <ol class="steps">${REHEARSE_STEPS.map(s => `<li><strong>${esc(s.h)}</strong> ${inline(fillReadiness(s.p))}${s.link ? stepLink[s.link] : ''}</li>`).join('')}</ol>
 
   <div class="box" style="margin-top:36px;text-align:center;">
     <p class="fd" style="font-size:19px;font-weight:800;margin-bottom:6px;">Sit the free mock now</p>

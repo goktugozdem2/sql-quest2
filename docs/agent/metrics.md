@@ -2988,7 +2988,7 @@ instrumentation, not behaviour.
 | `leaderboard_tab_viewed` | how many people are ever on the only screen the invite button lives on (one per user per day, same shape as `coach_tab_viewed`) |
 | `referral_modal_opened` | of those, how many press 🎁 — carries `hasCode`, `isGuest` (the state at the press; the `app_opened` caveat in Shared filters is about an event fired before guest mode starts) |
 | `referral_link_copied` | how many take the link away |
-| `share_clicked` | which platform, and whether it came from the invite modal (`fromReferralModal`) or the general share button — carries `platform`, `shareKind`, `hasCode` |
+| `share_clicked` | which platform, and whether it came from the invite modal (`fromReferralModal`) or the general share button — carries `platform`, `shareKind`, `hasCode`. From 2026-12-21 the Hard-solve share card writes it too, `shareKind: 'hard_solve'` (LinkedIn, X, Copy); before that date that card wrote nothing, so a `hard_solve` row has no earlier series |
 | `referrals.event_type='click'` on an 8-char code | someone on the other end actually arrived |
 
 **Why it exists.** `referrals` has held 103 rows since 2026-04-29 and every
@@ -3447,6 +3447,24 @@ Traps:
   the `.html` → directory redirects. Neither is a defect and both will be there
   at every read.
 
+## `mock_clock`
+
+What the one clock does to a timed mock (2026-12-23; before it, a question's
+own limit cut it off). From `interview_completed`, people by `aid`, internal
+accounts and `retry: true` excluded. Fields born that day, so a row without
+`clockEnded` is older and is not counted:
+
+- `clockEnded` true: the total ran out (false: the last question was answered);
+- `reached`: questions answered or on screen when it ended, against `questions`;
+- `overGuide`: questions that took longer than their guide time.
+
+Rates: finished / started (as in `interview_reach`), the share of finished
+sittings with `clockEnded`, and the share with `overGuide` ≥ 1. The last one
+is what the old rule would have cut. A mock left open in a tab also ends on
+the clock: read `reached` = 1 rows apart from the rest. The stored
+`questionResults[].timedOut` changed meaning the same day: before it, the
+question's own limit ran out; from it, the total did.
+
 ## `interview_reach`
 
 Of the people who solve at least one challenge in the window, how many reach
@@ -3634,6 +3652,7 @@ completion.
 |---|---|
 | `placement_completed` | the quiz produced a recommendation (`source='quiz'`) or a level was picked from "I already know my level" (`source='manual'`); carries `levelId`, `tier`, `score1`, `score2` (null without a second round), `round2` |
 | `placement_round2_started` | a 4/4 on round 1 opened the four harder questions; carries `score1` |
+| `placement_answers_reopened` | from 2026-12-17 (B2, the quiz on two pages): "Change my answers" on the result page took the person back to the questions with their answers kept; carries `score`, `levelId`. A later `placement_completed` with a different `levelId` is a changed answer that moved the level |
 
 ```sql
 WITH last AS (
@@ -4459,6 +4478,26 @@ should read ~0. The `stripe_only` entries in `checkout-abandon?dry=1` count
 the people only an address typed at Stripe could reach (not mailed:
 `MAIL_STRIPE_ONLY_ADDRESSES` is false). Before M-11, `?dry=1` still mailed
 segment 1; read no `checkout_abandon` send before the deploy as a dry run.
+
+## `checkout_return`
+
+What a person does on coming back from Stripe unpaid (flag
+`checkoutReturnCard`, src/utils/checkout-return.js). People by `aid`, with the
+`scorecard-weekly.sql` exclusion block, from their first non-stale return:
+
+| step | event |
+|---|---|
+| came back within the hour | `pro_checkout_returned` (`stale` false) |
+| saw the card | `checkout_return_card_shown` (`plan`, `outcome`, `askReason`, `priceRegion`) |
+| pressed the button | `checkout_return_resumed`, then `pro_checkout_clicked` with `resumed: true` |
+| said why | `feedback_submitted` `kind = 'checkout_return'`; the answer is `feedback.context.answer` |
+| closed it | `checkout_return_dismissed` |
+| trial or paid within 7 days | `pro_trial_started` or `pro_purchase_completed` (`reason='stripe_webhook'`), joined through the click's `username` |
+
+"Clicked again" is any `pro_checkout_clicked` within 24 h of the return, so it
+compares with the days before the card. A resumed click carries
+`modalReason` `generic` (the page was reloaded): leave `resumed: true` rows out
+of any read split by modal reason.
 
 ## `activated_note`
 
@@ -6936,6 +6975,53 @@ SELECT count(*) AS new_pro,
 FROM starts s;
 ```
 
+## `educator_invite_funnel`
+
+**Do the teachers we invite by hand take the Pro we promised, look at what
+we asked, and send students?** Defined 2026-12-15 in the PR that adds
+educator invites (`educatorInvites`), before any data. Founder's go in chat
+the same day ("evet kur, 6 ay olsun"); the educator model is
+`docs/agent/objectives.md` (mission) and the memory note "educators: paid
+platform + student discount".
+
+- **Unit.** One invited teacher (`public.educator_invites`, one row per
+  email). Never summed with pilot seats: a pilot is an institution, an
+  invite is one person we wrote to.
+- **Primary: claimed.** Invites with `claimed_at` within 14 days of their
+  own `created_at` ÷ invites created. `educator_invites` is the truth,
+  service role only. `pro_events.educator_pro_granted` is written by the
+  same function (reason `educator`) and should match it row for row; a gap
+  means the client's copy failed, not the grant.
+- **Secondary: looked.** Of the claimed, the share with
+  `educator_welcome_clicked {choice: 'next'}` or any `challenge_solved` in
+  the 7 days after their own `claimed_at`.
+- **The point: students.** People whose `arrivalSrc` is the teacher's
+  `src` (`scripts/educator-read.sql`), registered, solved 1+ / 10+, and
+  trials and purchases from `stripe_webhook` only. MRR is the rule; a
+  teacher who claims and sends nobody is a cost, not a channel.
+- **Per-teacher verdict (written 2026-12-17, before any student had
+  arrived).** `scripts/educator-read.sql` gives one row per teacher, an
+  invite with no students included, and a `verdict`: **invest** at 1+ paid
+  student (custom sets and the founder's time go there first);
+  **low_touch** at 30+ days since the invite with under 10 people through
+  the link (no further asks, no custom builds); **reading** otherwise. The
+  teacher's own account (`educator_invites.claimed_by`) is never counted as
+  a student. `tests/educator-read.test.js` binds the thresholds here to the
+  script.
+- **Funnel, for the "why".** `educator_welcome_shown` → `educator_welcome_clicked
+  {choice: next | set_order | later | close}` → `educator_link_copied` →
+  `feedback` rows with `context.topic = 'course_set'` (the course order,
+  read by hand).
+- **No baseline:** the grant was manual before this, and nobody had
+  claimed. The first read is the baseline.
+
+```sql
+-- claimed per invite (service role)
+SELECT name, src, focus, created_at::date AS invited, claimed_at::date AS claimed,
+       claimed_at < created_at + interval '14 days' AS claimed_14d
+FROM educator_invites ORDER BY created_at;
+```
+
 ## `pilot_activation`
 
 **Do the people an institution hands a pilot code to take the seat and
@@ -7798,3 +7884,95 @@ GROUP BY ROLLUP (surface);
 
 Requests are read from `feedback` (`topic = 'tutoring'`) as verbatims, not
 aggregated: n will be small.
+
+## `practice_company_filter`
+
+The Practice tab's company dropdown (defined 2026-12-17, in the PR that adds
+it; design review B1, ledger "the company filter comes first"). A count of
+**people**, by `company`:
+
+1. **picked**: a `practice_company_filter` row with a non-null `company`
+   (`from = 'practice_filter'`; a pick back to "All companies" writes
+   `company = null` and is not counted);
+2. **opened**: of them, a `challenge_opened` whose `challengeId` is tagged
+   with that company (`src/data/challenge-companies.js`) within 30 minutes of
+   the pick;
+3. **solved**: a correct solve of such a challenge within the same day.
+
+There is no baseline row: the twelve buttons this replaced wrote no event.
+The first 14 days after merge are the baseline for themselves; the read
+compares days 15–28 against them, and Capital One + Revolut picks against
+the rest (the two sets the old buttons did not list).
+
+A person is `((metadata #>> '{}')::jsonb)->>'aid'`; rows with no aid are
+dropped. Shared filters and the fleet's bot filters apply; internal accounts
+out. A `?company=` arrival sets the same filter without this event, so this
+metric is the in-app choice only — never sum it with company-page arrivals.
+
+```sql
+-- :d = the merge date
+WITH pick AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid'     AS aid,
+         ((metadata #>> '{}')::jsonb)->>'company' AS company,
+         created_at
+  FROM pro_events
+  WHERE event = 'practice_company_filter'
+    AND created_at >= :d AND created_at < :d + interval '28 days'
+    AND ((metadata #>> '{}')::jsonb)->>'company' IS NOT NULL
+    AND <shared filters>
+    AND coalesce(((metadata #>> '{}')::jsonb)->>'bot', 'false') <> 'true'
+)
+SELECT company,
+       count(DISTINCT aid)                                     AS picked,
+       count(DISTINCT aid) FILTER (WHERE created_at < :d + interval '14 days') AS picked_days_1_14,
+       count(DISTINCT aid) FILTER (WHERE created_at >= :d + interval '14 days') AS picked_days_15_28
+FROM pick WHERE aid IS NOT NULL
+GROUP BY ROLLUP (company)
+ORDER BY picked DESC;
+-- opened / solved: join pick to challenge_opened and the solve rows on aid,
+-- 30 minutes / same day, keeping challengeIds tagged with pick.company.
+```
+
+## `skillmap_two_blocks`
+
+Coach viewers who go on to a challenge, and whether the Skillmap's own button
+is the door (design review B3, 2026-12-17).
+
+- Denominator: people (aid in metadata) with `coach_tab_viewed` in the window,
+  at their first view.
+- Numerator: of those, people with `challenge_opened` within 1 day of it.
+- Side reads: people with `skillmap_next_clicked` {skill, surface} and
+  `skillmap_start_clicked` {surface}, `surface='coach_skillmap'`.
+
+```sql
+WITH e AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid' AS aid, event, created_at FROM pro_events
+  WHERE created_at >= :since AND event IN ('coach_tab_viewed','challenge_opened','skillmap_next_clicked','skillmap_start_clicked') AND <shared filters>
+), v AS (SELECT aid, min(created_at) t FROM e WHERE event='coach_tab_viewed' AND aid IS NOT NULL GROUP BY aid)
+SELECT (SELECT count(*) FROM v) AS viewers,
+       (SELECT count(DISTINCT v.aid) FROM v JOIN e ON e.aid=v.aid AND e.event='challenge_opened' AND e.created_at BETWEEN v.t AND v.t + interval '1 day') AS opened_1d,
+       (SELECT count(DISTINCT aid) FROM e WHERE event='skillmap_next_clicked') AS next_clickers,
+       (SELECT count(DISTINCT aid) FROM e WHERE event='skillmap_start_clicked') AS start_clickers;
+```
+
+## `challenge_second_open`
+
+Does a person who opens one challenge go on to another (design review B4,
+2026-12-17: a menu that stays on screen and a way back from a challenge).
+
+- Denominator: people (aid in metadata) with `challenge_opened` in the window,
+  at their first open.
+- Numerator: of those, people with another `challenge_opened` more than 5 s
+  and at most 1 day after the first.
+- Side read: people with `header_back_clicked` {challengeId, drill} (phone
+  only).
+
+```sql
+WITH e AS (
+  SELECT ((metadata #>> '{}')::jsonb)->>'aid' AS aid, created_at FROM pro_events
+  WHERE created_at >= :since AND event = 'challenge_opened' AND <shared filters>
+), f AS (SELECT aid, min(created_at) t FROM e WHERE aid IS NOT NULL GROUP BY aid)
+SELECT (SELECT count(*) FROM f) AS openers,
+       (SELECT count(DISTINCT f.aid) FROM f JOIN e ON e.aid = f.aid
+          AND e.created_at > f.t + interval '5 seconds' AND e.created_at <= f.t + interval '1 day') AS second_open_1d;
+```
