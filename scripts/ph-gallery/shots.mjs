@@ -22,8 +22,8 @@ export const SHOTS = [
       const ed = document.querySelector('.sql-cm-editor');
       if (!panel || !ed) return { panel: !!panel, ed: !!ed };
       ed.scrollIntoView({ block: 'start' }); await w(300);
-      // The editor's card: the nearest ancestor that holds the "Your Solution" title.
-      let card = ed; while (card.parentElement && !/Your Solution/.test(card.textContent)) card = card.parentElement;
+      // The editor's card: the nearest ancestor that holds the "Write Your Query" title.
+      let card = ed; while (card.parentElement && !/Write Your Query/.test(card.textContent)) card = card.parentElement;
       const box = el => { const b = el.getBoundingClientRect(); return { x: b.left + scrollX, y: b.top + scrollY, width: b.width, height: b.height }; };
       return { clip: [{ part: 'editor', clip: box(card) }, { part: 'diagnosis', clip: box(panel) }] };
     })()`);

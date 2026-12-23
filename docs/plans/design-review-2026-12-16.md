@@ -64,6 +64,12 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
 - Adımlar 1-2-3-4 sıralı, satırları daralt ki scroll gerekmesin; "next" ile
   geçsin.
 - Kutuları biraz büyüt; alt başlıkları italik yap (başlıktan ayrışsın).
+  **Yapıldı (2026-12-23):** 1 Read the Question · 2 Write Your Query ·
+  3 Check the Result · 4 Next Question. Geniş ekranda soru solda, editör
+  yanında: Submit 1440×900'de 1.219. pikselden 655'e çıktı ve 1024×720'de de
+  ilk ekranda. "4 Next Question" sonucun hemen altında. Tekrar eden Table
+  Schema kartı kalktı, beş büyük buton tek sade satır oldu, alt başlıklar
+  italik, kutular geniş ekranda 20 px dolgulu. Telefonda sıra aynı, tek kolon.
 - Yıldızlar (favori?) tıklanınca büyümesin, sadece içi dolsun.
   **Yapıldı (2026-12-21):** uygulamada tıklanabilir yıldız yok (⭐'lar A2/A2b'de
   çizgi ikon oldu); kural genel uygulandı: üzerine gelince ya da tıklanınca
