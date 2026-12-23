@@ -58,6 +58,7 @@ import { QUESTIONS as READINESS_QUESTIONS, READINESS_SKILLS, READINESS_RECORD_KE
 import { companyReadinessAllowed, shownReadinessSummary, linkGoalHandoff } from './utils/health-check.js';
 import { paidWallFor, isColdStart, practiceSolves, previewSwapMatch } from './utils/paid-wall.js';
 import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-price.js';
+import { CHECKOUT_RETURN_FLAG, CHECKOUT_RETURN_REASONS, CHECKOUT_RETURN_DONE_KEY, checkoutReturnCard, checkoutReturnVisible, buildCheckoutReturnFeedback } from './utils/checkout-return.js';
 import { trialEndingLine } from './utils/trial-ending.js';
 import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
@@ -4830,6 +4831,59 @@ const FEEDBACK_TOPICS = [
 ];
 
 /**
+ * CheckoutReturnCard — back from Stripe without paying (2026-12-24, flag
+ * `checkoutReturnCard`). One button back to the same plan's checkout, then one
+ * tap to say what stopped them. Rules live in src/utils/checkout-return.js.
+ * The accent is on the button only (a primary CTA, DESIGN.md).
+ */
+function CheckoutReturnCard({ card, opening = false, onBack, onReason, onClose }) {
+  const [text, setText] = React.useState('');
+  const [otherOpen, setOtherOpen] = React.useState(false);
+  const [status, setStatus] = React.useState('idle'); // idle | sending | done | error
+  const tt = (k) => i18n_t('checkoutReturn', k);
+  const neutral = { background: '#1F222B', border: '1px solid #2A2E38', color: '#F2F0EA' };
+  const send = async (id, line) => {
+    if (status === 'sending') return;
+    setStatus('sending');
+    setStatus(await onReason(id, line) ? 'done' : 'error');
+  };
+  return (
+    <div role="region" aria-label={tt(card.titleKey)} data-testid="checkout-return-card" className="rounded-lg p-3" style={{ background: '#16181F', border: '1px solid #2A2E38' }}>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-base font-semibold" style={{ color: '#F2F0EA' }}>{tt(card.titleKey)}</p>
+        <button onClick={onClose} className="min-h-[44px] min-w-[44px] -mt-3 -mr-2 text-sm shrink-0 sq-hover-accent" style={{ color: '#8A8E99' }} data-testid="checkout-return-close">{tt('notNow')}</button>
+      </div>
+      <button onClick={onBack} disabled={opening} aria-busy={opening} className="w-full min-h-[44px] px-4 rounded-md text-sm font-semibold mt-1" style={{ background: '#FFE34D', color: '#0E0F13', opacity: opening ? 0.6 : 1 }} data-testid="checkout-return-back">{tt('back')}</button>
+      {card.askReason && status !== 'done' && (
+        <div className="mt-3 pt-3" style={{ borderTop: '1px solid #2A2E38' }}>
+          <p className="text-sm mb-2" style={{ color: '#8A8E99' }}>{tt('question')}</p>
+          <div className="grid grid-cols-2 gap-2">
+            {CHECKOUT_RETURN_REASONS.map(r => (
+              <button
+                key={r.id}
+                data-answer={r.id}
+                disabled={status === 'sending'}
+                onClick={() => { if (r.text) setOtherOpen(true); else send(r.id, ''); }}
+                className="min-h-[44px] px-3 rounded-md text-sm text-left transition"
+                style={r.text && otherOpen ? { ...neutral, borderColor: '#8A8E99' } : neutral}
+              >{tt(r.label)}</button>
+            ))}
+          </div>
+          {otherOpen && (
+            <form className="flex gap-2 mt-2" onSubmit={(e) => { e.preventDefault(); send('other', text); }}>
+              <input value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={tt('placeholder')} aria-label={tt('question')} className="flex-1 min-w-0 min-h-[44px] px-3 rounded-md text-sm" style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#F2F0EA' }} />
+              <button type="submit" disabled={status === 'sending'} className="min-h-[44px] px-3 rounded-md text-sm transition" style={neutral}>{tt('send')}</button>
+            </form>
+          )}
+          {status === 'error' && <p className="text-xs mt-2" style={{ color: '#FF6B6B' }}>{tt('error')}</p>}
+        </div>
+      )}
+      {status === 'done' && <p className="text-sm mt-3" style={{ color: '#8A8E99' }}>{tt('thanks')}</p>}
+    </div>
+  );
+}
+
+/**
  * FeedbackPromptCard — capture points 2-4 (E2, 2026-11-22). One question,
  * skippable, never a modal: `exit_reason` (five taps, "Other" opens a line),
  * `stuck` and `day2` (one line). Rules live in src/utils/feedback-prompts.js.
@@ -7380,6 +7434,8 @@ function SQLQuest() {
   const quotaWallArmNow = useMemo(() => {
     try { return quotaWallArm({ flagOn: window.FF?.feature?.('quotaWallInline') === true, aid: getAnonId() }); } catch (_) { return 'control'; }
   }, []);
+  // Back from Stripe unpaid: the card's state (src/utils/checkout-return.js).
+  const [checkoutReturn, setCheckoutReturn] = useState(null);
   // The inline card's state: the free_quota reason it stands for, or null.
   const [quotaInline, setQuotaInline] = useState(null);
   const launchCheckout = (plan, email, opts = {}) => {
@@ -7405,7 +7461,7 @@ function SQLQuest() {
     const sessionsOn = !opts.linkFallback && window.FF?.feature?.('checkoutSessions') === true;
     const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true, promo: activePromoCode });
     if (!opts.linkFallback) {
-      trackActivationEvent('pro_checkout_clicked', { plan, email: email || null, modalReason: proModalReasonLabel(proModalReason), patternSlug: proModalReason?.patternSlug || null, linkSrc: proModalReason?.linkSrc || null, priceRegion, via: sessionsOn ? 'session' : 'link', trial });
+      trackActivationEvent('pro_checkout_clicked', { plan, email: email || null, modalReason: proModalReasonLabel(proModalReason), patternSlug: proModalReason?.patternSlug || null, linkSrc: proModalReason?.linkSrc || null, priceRegion, via: sessionsOn ? 'session' : 'link', trial, ...(opts.resumed ? { resumed: true } : {}) });
     }
     // Leave a breadcrumb so the next app load can tell WHY a click didn't
     // become a purchase. Until now the funnel went silent between the click
@@ -27169,7 +27225,49 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         ? 'never_navigated'
         : (secondsAway < 5 ? 'instant_bounce' : 'left_checkout'),
     });
+    // Until 2026-12-24 that event was all that happened: the person saw
+    // nothing. src/utils/checkout-return.js decides; dark behind the flag.
+    const card = checkoutReturnCard({
+      flagOn: ftbFlag(CHECKOUT_RETURN_FLAG),
+      plan: marker.plan,
+      outcome: !marker.left ? 'never_navigated' : (secondsAway < 5 ? 'instant_bounce' : 'left_checkout'),
+      stale,
+      isPro: userProStatus,
+      paymentSuccess: !!pendingPaymentSuccessRef.current,
+      reasonDone: (() => { try { return !!localStorage.getItem(CHECKOUT_RETURN_DONE_KEY); } catch (_) { return true; } })(),
+    });
+    if (card) setCheckoutReturn(card);
   }, [isSessionLoading, userProStatus]);
+  const checkoutReturnOn = checkoutReturnVisible({ card: checkoutReturn, isPro: userProStatus, proModalOpen: showProModal, inTimedMock: fbInTimedMock() });
+  // Shown is counted when it is on screen (the sign-in screen can sit in
+  // front of it), and it spends the session's one prompt: no survey on top.
+  const checkoutReturnSeenRef = useRef(null);
+  useEffect(() => {
+    if (!checkoutReturnOn || showAuth || !dbReady || checkoutReturnSeenRef.current === checkoutReturn) return;
+    checkoutReturnSeenRef.current = checkoutReturn;
+    const rec = markPromptShown(fbSessionRef.current || fbTouchSession());
+    fbSessionRef.current = rec;
+    try { localStorage.setItem(FBP_SESSION_KEY, JSON.stringify(rec)); } catch (_) {}
+    trackActivationEvent('checkout_return_card_shown', { plan: checkoutReturn.plan, outcome: checkoutReturn.outcome, askReason: checkoutReturn.askReason, priceRegion });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkoutReturnOn, checkoutReturn, showAuth, dbReady]);
+  const checkoutReturnBack = () => {
+    const plan = checkoutReturn?.plan;
+    if (!plan) return;
+    trackActivationEvent('checkout_return_resumed', { plan, outcome: checkoutReturn.outcome });
+    launchCheckout(plan, resolveCheckoutEmail(), { resumed: true });
+  };
+  const checkoutReturnClose = () => {
+    trackActivationEvent('checkout_return_dismissed', { plan: checkoutReturn?.plan || null });
+    setCheckoutReturn(null);
+  };
+  const checkoutReturnReason = async (answerId, text) => {
+    const sub = buildCheckoutReturnFeedback({ card: checkoutReturn, answerId, text });
+    if (!sub) return false;
+    const ok = await submitFeedback({ ...sub, contact: null });
+    if (ok) { try { localStorage.setItem(CHECKOUT_RETURN_DONE_KEY, new Date().toISOString()); } catch (_) {} }
+    return ok;
+  };
 
   // ── The first step after checkout (`proWelcomeStep`, dark) ──────────────
   // src/utils/pro-welcome.js decides; tests/pro-welcome.test.js guards. These
@@ -28558,11 +28656,19 @@ RULES:
       {/* Capture points 2 and 4 (exit_reason, day2): a card above the 💬
           button, never a modal and never over the plans. Stuck renders on the
           challenge page instead. */}
+      {checkoutReturnOn && (
+        <div className="fixed left-4 right-4 bottom-32 z-40 sm:left-auto sm:right-4 sm:w-[380px] shadow-lg">
+          <CheckoutReturnCard card={checkoutReturn} opening={!!checkoutOpening} onBack={checkoutReturnBack} onReason={checkoutReturnReason} onClose={checkoutReturnClose} />
+        </div>
+      )}
+      {/* One card in this corner: a survey already up waits behind the return card. */}
+      {!checkoutReturnOn && <>
       {fbPrompt && fbPrompt.kind !== 'stuck' && !showProModal && pathLayerOk('feedback_prompt') && (
         <div className="fixed left-4 right-4 bottom-20 z-40 sm:left-auto sm:right-4 sm:w-[380px] shadow-lg" data-feedback-prompt-slot="global">
           <FeedbackPromptCard key={`${fbPrompt.kind}-${fbPrompt.trigger}`} kind={fbPrompt.kind} answered={!!fbPrompt.answered} onSend={fbSendPrompt} onSkip={fbSkipPrompt} />
         </div>
       )}
+      </>}
       <FeedbackWidget
         open={showFeedback}
         screen={activeTab}

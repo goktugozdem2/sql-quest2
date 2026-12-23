@@ -4474,6 +4474,26 @@ the people only an address typed at Stripe could reach (not mailed:
 `MAIL_STRIPE_ONLY_ADDRESSES` is false). Before M-11, `?dry=1` still mailed
 segment 1; read no `checkout_abandon` send before the deploy as a dry run.
 
+## `checkout_return`
+
+What a person does on coming back from Stripe unpaid (flag
+`checkoutReturnCard`, src/utils/checkout-return.js). People by `aid`, with the
+`scorecard-weekly.sql` exclusion block, from their first non-stale return:
+
+| step | event |
+|---|---|
+| came back within the hour | `pro_checkout_returned` (`stale` false) |
+| saw the card | `checkout_return_card_shown` (`plan`, `outcome`, `askReason`, `priceRegion`) |
+| pressed the button | `checkout_return_resumed`, then `pro_checkout_clicked` with `resumed: true` |
+| said why | `feedback_submitted` `kind = 'checkout_return'`; the answer is `feedback.context.answer` |
+| closed it | `checkout_return_dismissed` |
+| trial or paid within 7 days | `pro_trial_started` or `pro_purchase_completed` (`reason='stripe_webhook'`), joined through the click's `username` |
+
+"Clicked again" is any `pro_checkout_clicked` within 24 h of the return, so it
+compares with the days before the card. A resumed click carries
+`modalReason` `generic` (the page was reloaded): leave `resumed: true` rows out
+of any read split by modal reason.
+
 ## `activated_note`
 
 The second ask, by email, to registered accounts with six or more solves

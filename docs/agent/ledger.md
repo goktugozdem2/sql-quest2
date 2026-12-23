@@ -3314,6 +3314,7 @@ of the verifier and must never be rounded to `FLAT`.
   - Fewer than 120 per arm by 2027-02-27 → UNREADABLE. Flag off; do not extend a second time.
 - **Confounds** the banner claim ("a company arrival gets a first question to press", read 12-18) sits on the same arrivals, which is why the flip waits until 12-19. M-02's hero copy (read 12-20) is upstream of assignment and lands in both arms equally. `quotaWallInline` and `modalLayout` are independent arms. #99's first screen never shows on a `?company=` arrival.
 - **Verdict (interim read 2026-11-27, B2): UNREADABLE today — continue to the rule's own read.** Humans only (the `scripts/scorecard-weekly.sql` block): `direct` **2 / 8** (25%) vs `list` **4 / 10** (40%) on first_solve_10m from assignment (p = 0.64, P(beat) ≈ 0.27, direction only); run ≤ 10 min 2/8 vs 5/10; 3 solves ≤ 24 h 2 vs 2; plan clicks 0 vs 1, trial-or-paid 0 vs 1 (14-day windows open). The arm works: 8/8 `direct` opened via `company_direct` within a minute. Neither decision point is reached (harm check 60 per arm, verdict 120 per arm), so the flag stays ON and the desktop open → first-run cell is **not** freed. Volume: ~2.6 human assignments per arm per day → 60/arm ≈ 12-16, 120/arm ≈ 2027-01-08; if the tournament launches 12-10 and this read keeps only arm A / non-tournament people, 120/arm lands ≈ April, after the 02-27 hard stop (→ UNREADABLE, flag off). Trap: 45 of 63 assigned browsers are `app1lang` crawlers, which the metric's SQL in metrics.md does not exclude. Read: `docs/reads/company-direct-open-2026-11-27.md`.
+- **Interim (laptop, 2026-12-24): neither decision point reached.** Humans only: `direct` 58, `list` 46 (112 and 92 with the crawlers left in). first_solve_10m **13 of 58 (22%)** vs **8 of 46 (17%)**; run within 10 minutes 19 vs 13; 3 solves in 24 h 12 vs 10; plan clicks 3 vs 4; trial-or-paid 1 vs 2. No sign of harm so far; the 60-per-arm check falls at about 2027-01-02. `list` grows ~1.5 people a day, so 120 per arm lands at about **2027-02-10**, 17 days inside the 02-27 hard stop. Anything that takes people out of the assignment (PR #688, ~23%) moves it to about 02-26, so it waits. Read: `docs/reads/company-door-2026-12-24.md`.
 ### /for-teams/ is published — the seat door's 30-day test starts
 
 - **Claimed** 2026-11-22 · **Shipped** on merge (founder's go in chat: "evet, /for-teams/ yayına al") · **Read** 2026-12-22.
@@ -3961,6 +3962,7 @@ of the verifier and must never be rounded to `FLAT`.
 - **Baseline** 7 mailed / 23 expired; 1 trial-or-paid per 112 abandon mails (60 d to 2026-11-22).
 - **Target** ≥ 15 of 23 expired sessions mailed; ≥ 2 recoveries (trial or paid within 7 days of a recovery-link mail) in 60 days.
 - **Falsification, stated in advance:** 0 recoveries from ≥ 20 recovery-link mails → the session was not the obstacle; stop (no further work on the abandon mail's link). Note at the read: the "≥ 15 of 23 mailed" half depends on reaching people we hold no address for, which stays OFF until the founder's consent decision — while it is off, read that half as not attempted, not as missed.
+- **Status 2026-12-24: two of the three functions are live, the mailer is not.** `create-checkout-session` and `stripe-webhook` were deployed in mid-December, and expired sessions carry a live `recovery_url` from 12-14. The deployed `checkout-abandon` is still the 2026-09-17 version: it has no recovery code, so every mail since has sent people to the plain app. The clock has not started. Found on the same pass and fixed in source: (1) the modal-abandon note quoted the default price to people the modal had shown the India price (more than a third of its sends); it now reads `priceRegion` from the person's own `pro_modal_shown` row (`_shared/price-line.ts`, bound to `PRICE_TABLE`). (2) With no live link, the checkout-abandon button opens the app with the plans open (`/app/?src=checkout_abandon&pro=1`, modal reason `email_link`) instead of the plain app. Guards `tests/abandon-mail-price.test.js`. **The founder deploys `checkout-abandon`; that date starts the clock and the read is 60 days later.**
 
 ### the day-7 charge gets a self-serve fix (M-01)
 
@@ -3971,6 +3973,31 @@ of the verifier and must never be rounded to `FLAT`.
 - **Baseline** 1 of 3 recovered (2026-10-01 → 11-22), median 16 days.
 - **Target** ≥ 2 of 3 recovered within 7 days, over the next 6 failures after the deploy.
 - **Falsification, stated in advance:** after 6 failures, ≤ 1 recovered within 14 days → the card itself is the block (India mandates, prepaid cards), not the link; stop here and move effort to M-03 (India one-time pass) / M-09 (card-free trial). Confound to state at the read: Stripe's own Smart Retries and failed-payment emails (M-01 part 3, a dashboard setting) may be switched on the same week — note the date of each and say the verdict covers the bundle.
+
+### a person back from Stripe is shown the way back (2026-12-24)
+
+- **Claimed** 2026-12-24 · **Shipped** DARK (`checkoutReturnCard: false`);
+  the clock starts at the flip, on the founder's go · **Read** at 20 people
+  shown the card, or 60 days after the flip, whichever is first. Harm check at
+  14 days.
+- **Change** Someone who clicks a plan and comes back unpaid within the hour
+  sees one card: "You didn't finish checkout.", a button that reopens the same
+  plan's checkout, and one tap for what stopped them (asked once per browser,
+  written to `feedback`, `kind = checkout_return`). Until now the app logged
+  `pro_checkout_returned` and showed nothing. No price, gate or plan changes.
+- **Metric** `checkout_return` (docs/agent/metrics.md).
+- **Baseline** 2026-10-28 → 12-22: 18 people came back unpaid; 3 clicked a
+  plan again within 24 h; 3 started a trial or paid within 7 days.
+- **Target** 6 of 20 shown click again within 24 h, and 5 of 20 start a trial
+  or pay within 7 days.
+- **Falsification** (written before the data) 3 or fewer of 20 click again:
+  the way back was not what was missing; keep the reasons, drop the button.
+  Fewer than 5 reasons from 20 shown: nobody answers here; drop the question.
+- **Limits** About 9 people a month reach it, so this is a before/after count
+  read by hand, never a rate with an interval. Confound: `checkout-abandon`
+  gets its recovery link in the same weeks and mails the same people a day
+  later, so split by whether the second click came before that mail.
+- **Guard** `tests/checkout-return.test.js`.
 
 ### the quota wall asks once a day, then waits inline — an A/B (M-07)
 
@@ -4022,6 +4049,7 @@ of the verifier and must never be rounded to `FLAT`.
 - **Baseline** 19.1% (247 / 1,290, 2026-10-08 → 11-22).
 - **Target** ≥ 25% at ≥ 600 landing people; guardrail: company arrivals' first-solve rate not below 27%.
 - **Falsification, stated in advance:** under 21% at ≥ 600 landing people → the button's words are not what keeps people on the page; revert the copy and look at scroll depth before the hero instead. Confound to state at the read: the 11-20 banner claim (read 12-18) sits on the same arrivals, downstream of this step.
+- **Verdict (laptop, 2026-12-24, window 11-23 → 12-20): UNREADABLE — 355 landing people, the rule needs 600.** Page → app within 1 h: **126 of 355 (35.5%)**; without Wise, Amazon and Monzo 102 of 284 (35.9%). **The 19.1% baseline is not comparable:** its 1,290 "people" were mostly crawlers. The `scorecard-weekly.sql` exclusion block on the same window (10-08 → 11-21) leaves 465 people and 181 opens, **38.9%**. Like for like the step did not rise, so no lift is claimed and the ≥ 25% target, set against the crawler-diluted baseline, cannot be used. Extended to 600 landing people (~2027-01-12 at this rate) and re-read against 38.9%: HIT at ≥ 45%, FLAT within ± 6 points, MISS below 33%. The copy stays until then. Read: `docs/reads/company-door-2026-12-24.md`.
 
 ### the header's Pro button — a door a free person can press (M-04)
 
@@ -4214,6 +4242,18 @@ of the verifier and must never be rounded to `FLAT`.
   is not what was missing); fewer than 40 arrivals in the window →
   UNREADABLE, extend. Guardrail: company arrivals' `pro_plan_clicked` must not
   fall (it was 4 people in the baseline window — read the counts).
+- **Verdict (laptop, 2026-12-24, window 11-20 → 12-18): MOVED.** Read on the
+  `list` arm plus arrivals outside `company_direct_v1`, as the A/B's entry
+  asks, with the `scorecard-weekly.sql` exclusion block. Opened a challenge
+  within 30 minutes: **50 of 64 (78%)**; solved one: **23 of 64 (36%)**. The
+  same filter on the baseline window (10-16 → 11-19) gives 73 of 147 (50%)
+  and 42 of 147 (29%), so the old 58% was not a like-for-like number. Both
+  rate targets are met. The third is not: `company_banner` opened at most 12
+  of those 50, so most first opens came another way and the button cannot
+  take the whole rise. Guardrail: 1 plan click in 64 against 4 in 147, too few
+  to tell. Before/after, not randomised: the first-screen and company-page
+  changes of late November sit on the same arrivals. Read:
+  `docs/reads/company-door-2026-12-24.md`.
 
 ### three more fintech company pages: PayPal, Coinbase, Monzo
 
