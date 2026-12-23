@@ -408,8 +408,10 @@ export const OFF_SET_LINKS = {
   // block marks the tagged ones "Stripe set" and says the rest are outside it.
   // 2026-12-03 (C5): + 331, the first screen's debug item (Debug 331, the
   // same BETWEEN on a timestamp); its button line says "from our Debug set".
+  // 2026-12-23 (C5): - 282, the old ladder's last step; the ladder now ends
+  // on Stripe-set questions only.
   // tests/company-followups.test.js parses this line: keep it on one line.
-  'stripe-sql-interview': [276, 279, 287, 290, 291, 274, 277, 303, 284, 282, 331],
+  'stripe-sql-interview': [276, 279, 287, 290, 291, 274, 277, 303, 284, 331],
   // 2026-12-12 (C5/C1): the Shopify and Databricks first screens link Debug
   // 338 (the same DISTINCT inside SUM) and Debug 335 (the same NOT IN over a
   // NULL). Debug items, not tagged to the set; the button line says so.
