@@ -166,8 +166,8 @@ describe('checkout-abandon: which link the button opens', () => {
     for (const bad of ['cs_live_../../v1/customers', 'pi_123', '', 'cs_live_a/b']) expect(SESSION_ID_RE.test(bad), bad).toBe(false);
     expect(abandon).toMatch(/!SESSION_ID_RE\.test\(id\)\) return null/);
   });
-  it('the button is rec.url when the decision says so, else today\'s app link', () => {
-    const ctas = abandon.match(/const cta = rec\.use && rec\.url \? rec\.url : utm\('\/app\.html', 'checkout_abandon'\)/g);
+  it('the button is rec.url when the decision says so, else the app with the plans open', () => {
+    const ctas = abandon.match(/const cta = rec\.use && rec\.url \? rec\.url : utm\(PLANS_PATH, 'checkout_abandon'\)/g);
     expect(ctas).toHaveLength(2); // guest and registered
   });
 });
