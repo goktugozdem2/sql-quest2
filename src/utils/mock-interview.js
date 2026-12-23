@@ -62,7 +62,7 @@ export function findOption(q, optionId) {
  * Score one MCQ answer. Returns the same {correct, score, maxScore} triple the
  * SQL path produces, so the caller can build one answer object either way.
  *
- * A null / undefined selection (skipped, or the per-question timer expired)
+ * A null / undefined selection (skipped, or the clock ran out on an empty answer)
  * is simply wrong — never throws, never awards partial credit.
  */
 export function scoreMcqAnswer(q, selectedOptionId, { hintsUsed = 0 } = {}) {

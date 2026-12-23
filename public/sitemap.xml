@@ -2885,7 +2885,7 @@
   <!-- mock-page:start -->
   <url>
     <loc>https://sqlquest.app/sql-mock-interview/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -2903,7 +2903,7 @@
   <!-- analyst-roadmap:start -->
   <url>
     <loc>https://sqlquest.app/data-analyst-roadmap/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
