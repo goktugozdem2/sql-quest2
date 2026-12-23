@@ -49,7 +49,6 @@ const TRANSLATIONS = {
       challenges: 'challenges', search: 'Search',
       free: 'Free', pro: 'Pro',
       language: 'Language',
-      wipBadge: 'working on it',
     },
 
     // Top navigation tabs + the row of utility buttons (Daily/WarmUp/etc.)
@@ -61,7 +60,6 @@ const TRANSLATIONS = {
       warmup: 'Warm Up', weekly: 'Weekly',
       thirtyDay: '30-Day', dayN: 'Day {n}',
       goals: 'Goals',
-      practiceLabel: 'Practice', coachLabel: 'Coach',
     },
 
     // Welcome-back card on the practice/home dashboard
@@ -74,10 +72,8 @@ const TRANSLATIONS = {
       attempted: 'ATTEMPTED', solved: 'SOLVED', topFocus: 'TOP FOCUS',
       level: 'Level {n}',
       resumeLabel: 'Resume where you left off:',
-      pickUpHint: 'Pick up where you left off.',
       jumpBackIn: 'Jump back in',
       continueColon: 'Continue:',
-      continuePrefix: 'Continue: {title}',
     },
 
     // SQL Challenges section header + meta
@@ -93,7 +89,7 @@ const TRANSLATIONS = {
 
     // Practice tab — covered fully (was tPractice)
     practice: {
-      view: 'View', allChallenges: 'All Challenges', learningPath: 'Learning Path',
+      view: 'View', allChallenges: 'All Challenges',
       // The Debug question type (debugQuestions, 2026-11-23)
       debugBadge: 'Debug',
       debugFraming: 'An AI assistant wrote this for the task below. It returns the wrong answer.',
@@ -121,9 +117,6 @@ const TRANSLATIONS = {
       noSearchHint: 'Try a shorter query, an id like 27, or a skill like "join distinct".',
       backToChallenges: 'Back to Challenges',
       tutorOff: 'Tutor: Off', tutorSmart: 'Tutor: Smart', tutorCoach: 'Tutor: Coach',
-      tutorOffMsg: "Live Tutor turned off — you're flying solo.",
-      tutorSmartMsg: "Smart mode: I'll only nudge after a wrong submit.",
-      tutorCoachMsg: "Coach mode: I'll watch you type and warn on common traps.",
       // Active challenge view chrome — surfaced after Tuncay's #3 wedge
       // (Türkçe seçtim, soruları İngilizce gördüm) on the labels too,
       // not just the challenge content.
@@ -306,14 +299,13 @@ const TRANSLATIONS = {
       analyticsTitle: 'Interview Performance Analytics',
       noAnalyticsTitle: 'No interview data yet',
       noAnalyticsSub: 'Complete some interviews to see your performance analytics!',
-      closeBtn: 'Close',
     },
 
     // Coach tab landing
     coach: {
       title: 'Coach', subtitle: 'Adaptive learning path',
-      pickGoal: 'Pick a goal', startNow: 'Start now',
-      yourNextStep: 'Your next step', allCaughtUp: "You're all caught up — pick a new goal.",
+      startNow: 'Start now',
+      allCaughtUp: "You're all caught up — pick a new goal.",
       // Quick Drill card (auto-targets weakest skill)
       quickDrill: 'QUICK DRILL', yourWeakestSkill: 'YOUR WEAKEST SKILL',
       drillIt: 'Drill it →',
@@ -365,15 +357,12 @@ const TRANSLATIONS = {
     auth: {
       login: 'Log in', signup: 'Sign up', logout: 'Log out',
       username: 'Username', password: 'Password',
-      forgotPassword: 'Forgot password?',
-      orContinueAs: 'Or continue as guest',
       welcome: 'Welcome to SQL Quest',
     },
 
     // Settings
     settings: {
       title: 'Settings', preferences: 'Preferences',
-      languageHelp: 'Choose your preferred language. App restarts automatically.',
     },
 
     // In-app feedback — the only inbound channel that doesn't depend on email.
@@ -483,7 +472,6 @@ const TRANSLATIONS = {
       body: "You've solved {n} challenges here. A public review is the main way anyone else finds this site — it's one person building it, and there's no ad budget.",
       privacy: "Reviews go to Trustpilot, not to us. We can't see who wrote what, and nothing you write changes anything in your account.",
       cta: 'Leave a public review',
-      ctaPlatform: 'Review on {platform}',
       privateNote: 'Send me a private note instead',
       dismiss: 'No thanks',
       dismissAria: "Don't ask again",
@@ -516,13 +504,8 @@ const TRANSLATIONS = {
       progressNotSaved: 'Saved in this browser only',
       progressNotSavedDesc: 'Create a free account to keep your {xp} XP and {n} solved challenges on any device, not just here.',
       createAccountCTA: 'Create Account & Save Progress',
-      statQueries: 'Queries', statChallenges: 'Challenges',
-      statAiLessons: 'AI Lessons', statAchievements: 'Achievements',
-      shareSectionTitle: 'Share Your Progress',
-      shareSectionSubtitle: 'Show off your SQL skills and inspire others to learn!',
+      statAiLessons: 'AI Lessons',
       btnProgressCard: 'Progress Card',
-      btnStreakBadge: 'Streak Badge',
-      btnCertificate: '30-Day Certificate',
       inviteSectionTitle: 'Invite Friends — Earn XP',
       inviteSectionSubtitle: 'You and your friend each get +250 XP when they sign up!',
       copy: 'Copy', copied: 'Referral link copied!',
@@ -541,13 +524,9 @@ const TRANSLATIONS = {
       planUpgrade: 'Upgrade',
       planManage: 'Manage',
       planUpgradePrompt: 'Upgrade to unlock all mock interviews',
-      recentQueries: 'Recent Queries',
-      noQueries: 'No queries yet',
-      changePassword: 'Change Password',
       currentPassword: 'Current Password',
       newPassword: 'New Password',
       confirmPassword: 'Confirm New Password',
-      cancelChange: 'Cancel',
       // Radar axis labels — kept as is (these are SQL skill names, brand-neutral)
       // but we still surface short forms in the dictionary so a contributor
       // could localize them (e.g. JOIN → BAĞLAMA) if desired. For now keep en.
@@ -583,7 +562,6 @@ const TRANSLATIONS = {
     // struggling alert, progress steps, stats bar.
     daily: {
       title: 'Daily Challenge',
-      headerMeta: '{day} • {topic} • {difficulty}',
       streakLabel: '{n} day streak',
       reminderSettings: 'Reminder settings',
       reminderTitle: 'Never Miss a Challenge',
@@ -608,7 +586,6 @@ const TRANSLATIONS = {
       avgSolve: 'Avg solve: {range} min',
       solveRate: '{pct}% solve rate',
       xpAward: '+{n} XP',
-      shareProgress: 'Share Progress',
       checkAnswer: 'Check Answer',
       continueToChallenge: 'Continue to Challenge →',
     },
@@ -616,14 +593,8 @@ const TRANSLATIONS = {
     // Leaderboard / Board tab
     board: {
       title: 'Leaderboard',
-      shareBtn: 'Share', inviteBtn: 'Invite',
+      shareBtn: 'Share',
       league: 'League',
-      yourPlace: '#{rank} of {total}',
-      notPlacedYet: 'Solve one challenge to take your place',
-      toNextTier: '{xp} XP to {tier}',
-      rankGrandmaster: 'Grandmaster', rankMaster: 'Master',
-      rankExpert: 'Expert', rankAdvanced: 'Advanced',
-      rankIntermediate: 'Intermediate', rankBeginner: 'Beginner',
     },
 
     // Goals (Hedefler) modal
@@ -752,22 +723,7 @@ const TRANSLATIONS = {
       phaseComplete: 'Complete',
       phaseDefault: 'Review',
       // Quick action buttons in chat row
-      btnReady: "I'm ready! →",
-      btnReadyToPractice: 'Ready to practice →',
-      btnNextQuestion: 'Next question →',
-      btnNextLesson: 'Next Lesson →',
-      btnHint: 'Get a hint',
-      btnHintShort: 'Hint',
-      btnIDontKnow: "I don't know",
-      btnShowAnswer: 'Show me the answer',
-      btnBuildStepByStep: 'Build step by step',
-      btnStartMasteryCheck: 'Start Mastery Check',
-      btnTeachItBack: 'Teach it back to prove you own it',
       streakLabel: 'Streak: {n}/3',
-      discoveryLabel: 'Discovery {n}/2',
-      buildingStep: 'Building step {n}/6',
-      exitGuided: 'Exit guided mode',
-      tryWritingHint: 'Try writing SQL above or ask for help!',
     },
 
     // Coach next-step card — step-type labels + dynamic reasons +
@@ -862,16 +818,8 @@ const TRANSLATIONS = {
       skipTour: 'Skip tour',
       next: 'Next →',
       gotIt: "Got it, let's go!",
-      coachTitle: 'Coach',
-      coachBody: "Your personal AI learning path. It picks the next challenge, lesson, or drill based on what you know and where you're going.",
       practiceTitle: 'Practice',
-      practiceBody: "All 126 challenges. Filter by difficulty or topic. This is where you'll spend most of your time — SQL is a muscle you build by writing queries.",
       interviewTitle: 'Interview',
-      interviewBody: "Timed mock interviews modeled on real FAANG + top-tier company rounds. When you're close to ready for a job, this is your proving ground.",
-      boardTitle: 'Board',
-      boardBody: 'Streaks, XP, achievements, leaderboard. Daily consistency is what actually builds SQL mastery — this is where you see yourself progress.',
-      profileTitle: 'Profile',
-      profileBody: 'Your public Skillmap. A shareable proof-of-skill you can put on LinkedIn, Twitter, or your resume. Recruiters can see exactly what you can do.',
     },
 
     // Notifications popup (top-right bell)
@@ -925,8 +873,6 @@ const TRANSLATIONS = {
       exerciseXofY: 'Exercise {n} of {total}',
       diffEasy: 'Easy', diffMedium: 'Medium', diffHard: 'Hard',
       completedBadge: '✓ Completed',
-      tablesToJoin: 'Tables to JOIN:',
-      joinKey: 'Join key: {key}',
       expectedOutput: 'Expected Output ({n} rows)',
       expectedOutputOne: 'Expected Output (1 row)',
       queryPlaceholder: 'Write your SQL query here...',
@@ -980,7 +926,6 @@ const TRANSLATIONS = {
       interviewsCompleted: 'Interviews Completed', passed: 'Passed',
       avgScore: 'Avg Score', analytics: 'Analytics',
       recommendedForYou: 'Recommended for You',
-      retryToImprove: 'Retry "{title}" to improve your score from {pct}%',
       focusAreas: 'Focus areas: {list}',
       startNow: 'Start Now',
       questionsToReview: 'Questions to Review ({n} remaining)',
@@ -1356,7 +1301,6 @@ const TRANSLATIONS = {
       challenges: 'soru', search: 'Ara',
       free: 'Ücretsiz', pro: 'Pro',
       language: 'Dil',
-      wipBadge: 'yakında',
     },
 
     nav: {
@@ -1367,7 +1311,6 @@ const TRANSLATIONS = {
       warmup: 'Isınma', weekly: 'Haftalık',
       thirtyDay: '30 Gün', dayN: 'Gün {n}',
       goals: 'Hedefler',
-      practiceLabel: 'Pratik', coachLabel: 'Koç',
     },
 
     welcome: {
@@ -1379,10 +1322,8 @@ const TRANSLATIONS = {
       attempted: 'DENENEN', solved: 'ÇÖZÜLEN', topFocus: 'ODAK',
       level: 'Seviye {n}',
       resumeLabel: 'Kaldığın yerden devam:',
-      pickUpHint: 'Kaldığın yerden devam et.',
       jumpBackIn: 'Geri dön',
       continueColon: 'Devam:',
-      continuePrefix: 'Devam: {title}',
     },
 
     challenges: {
@@ -1395,7 +1336,7 @@ const TRANSLATIONS = {
     },
 
     practice: {
-      view: 'Görünüm', allChallenges: 'Tüm Sorular', learningPath: 'Öğrenme Yolu',
+      view: 'Görünüm', allChallenges: 'Tüm Sorular',
       // Hata Ayıklama soru tipi (debugQuestions, 2026-11-23)
       debugBadge: 'Hata Ayıkla',
       debugFraming: 'Bunu aşağıdaki görev için bir yapay zekâ asistanı yazdı. Yanlış sonuç döndürüyor.',
@@ -1423,9 +1364,6 @@ const TRANSLATIONS = {
       noSearchHint: 'Daha kısa bir sorgu, "27" gibi bir id, ya da "join distinct" gibi bir beceri dene.',
       backToChallenges: 'Sorulara Dön',
       tutorOff: 'Koç: Kapalı', tutorSmart: 'Koç: Akıllı', tutorCoach: 'Koç: Tam',
-      tutorOffMsg: 'Canlı Koç kapatıldı — şimdi tek başına uçuyorsun.',
-      tutorSmartMsg: 'Akıllı mod: yalnız yanlış cevap sonrası söyleyeceğim.',
-      tutorCoachMsg: 'Tam mod: yazarken seni izleyip yaygın tuzakları uyaracağım.',
       exitDrill: 'Drill\'den Çık',
       prevButton: 'Önceki',
       nextQuestion: 'Sonraki Soru',
@@ -1584,13 +1522,12 @@ const TRANSLATIONS = {
       analyticsTitle: 'Mülakat Performans Analitiği',
       noAnalyticsTitle: 'Henüz mülakat verisi yok',
       noAnalyticsSub: 'Performans analitiğini görmek için bazı mülakatları tamamla!',
-      closeBtn: 'Kapat',
     },
 
     coach: {
       title: 'Koç', subtitle: 'Adaptif öğrenme yolu',
-      pickGoal: 'Hedef seç', startNow: 'Şimdi başla',
-      yourNextStep: 'Sıradaki adımın', allCaughtUp: 'Tamamladın — yeni bir hedef seç.',
+      startNow: 'Şimdi başla',
+      allCaughtUp: 'Tamamladın — yeni bir hedef seç.',
       quickDrill: 'HIZLI ALIŞTIRMA', yourWeakestSkill: 'EN ZAYIF BECERİN',
       drillIt: 'Çalış →',
       drillSubtitle: 'Tek odaklı soru. Buradaki çözümler radarda {mult}× sayılır.',
@@ -1636,14 +1573,11 @@ const TRANSLATIONS = {
     auth: {
       login: 'Giriş yap', signup: 'Kayıt ol', logout: 'Çıkış',
       username: 'Kullanıcı adı', password: 'Şifre',
-      forgotPassword: 'Şifremi unuttum',
-      orContinueAs: 'Ya da misafir olarak devam et',
       welcome: 'SQL Quest\'e hoş geldin',
     },
 
     settings: {
       title: 'Ayarlar', preferences: 'Tercihler',
-      languageHelp: 'Tercih ettiğin dili seç. Uygulama otomatik olarak yenilenecek.',
     },
 
     feedback: {
@@ -1728,7 +1662,6 @@ const TRANSLATIONS = {
       body: 'Burada {n} soru çözdün. Bu siteyi başkalarının bulmasının başlıca yolu herkese açık bir değerlendirme — siteyi tek kişi yapıyor ve reklam bütçesi yok.',
       privacy: 'Değerlendirmeler bize değil Trustpilot’a gidiyor. Kimin ne yazdığını göremiyoruz ve ne yazarsan yaz hesabında hiçbir şey değişmiyor.',
       cta: 'Herkese açık değerlendirme yaz',
-      ctaPlatform: '{platform} üzerinde değerlendir',
       privateNote: 'Bunun yerine bana özel not gönder',
       dismiss: 'Teşekkürler, istemiyorum',
       dismissAria: 'Bir daha sorma',
@@ -1756,13 +1689,8 @@ const TRANSLATIONS = {
       progressNotSaved: 'Yalnız bu tarayıcıda kayıtlı',
       progressNotSavedDesc: 'Ücretsiz hesap aç, {xp} XP\'ni ve {n} çözdüğün soruyu yalnız burada değil her cihazda tut.',
       createAccountCTA: 'Hesap Aç ve İlerlemeyi Kaydet',
-      statQueries: 'Sorgu', statChallenges: 'Soru',
-      statAiLessons: 'AI Dersi', statAchievements: 'Başarım',
-      shareSectionTitle: 'İlerlemeni Paylaş',
-      shareSectionSubtitle: 'SQL becerilerini sergile, başkalarına öğrenme ilhamı ver!',
+      statAiLessons: 'AI Dersi',
       btnProgressCard: 'İlerleme Kartı',
-      btnStreakBadge: 'Seri Rozeti',
-      btnCertificate: '30 Günlük Sertifika',
       inviteSectionTitle: 'Arkadaş Davet Et — XP Kazan',
       inviteSectionSubtitle: 'Arkadaşın kayıt olduğunda her ikiniz de +250 XP kazanırsınız!',
       copy: 'Kopyala', copied: 'Davet bağlantısı kopyalandı!',
@@ -1781,13 +1709,9 @@ const TRANSLATIONS = {
       planUpgrade: 'Yükselt',
       planManage: 'Yönet',
       planUpgradePrompt: 'Tüm mülakatların kilidini açmak için Pro\'ya geç',
-      recentQueries: 'Son Sorgular',
-      noQueries: 'Henüz sorgu yok',
-      changePassword: 'Şifreyi Değiştir',
       currentPassword: 'Mevcut Şifre',
       newPassword: 'Yeni Şifre',
       confirmPassword: 'Yeni Şifreyi Onayla',
-      cancelChange: 'İptal',
     },
 
     archetypes: {
@@ -1816,7 +1740,6 @@ const TRANSLATIONS = {
 
     daily: {
       title: 'Günlük Soru',
-      headerMeta: '{day} • {topic} • {difficulty}',
       streakLabel: '{n} günlük seri',
       reminderSettings: 'Hatırlatma ayarları',
       reminderTitle: 'Bir Günü Bile Kaçırma',
@@ -1841,21 +1764,14 @@ const TRANSLATIONS = {
       avgSolve: 'Ort. çözüm: {range} dk',
       solveRate: '%{pct} çözüm oranı',
       xpAward: '+{n} XP',
-      shareProgress: 'İlerlemeyi Paylaş',
       checkAnswer: 'Cevabı Kontrol Et',
       continueToChallenge: 'Soruya Devam →',
     },
 
     board: {
       title: 'Sıralama',
-      shareBtn: 'Paylaş', inviteBtn: 'Davet et',
+      shareBtn: 'Paylaş',
       league: 'Ligi',
-      yourPlace: '{total} kişi içinde #{rank}',
-      notPlacedYet: 'Bir soru çöz, yerini al',
-      toNextTier: '{tier} ligine {xp} XP',
-      rankGrandmaster: 'Büyük Usta', rankMaster: 'Usta',
-      rankExpert: 'Uzman', rankAdvanced: 'İleri',
-      rankIntermediate: 'Orta', rankBeginner: 'Başlangıç',
     },
 
 
@@ -1968,22 +1884,7 @@ const TRANSLATIONS = {
       phaseStudy: 'Çalışma',
       phaseComplete: 'Tamamlandı',
       phaseDefault: 'İnceleme',
-      btnReady: 'Hazırım! →',
-      btnReadyToPractice: 'Pratiğe hazırım →',
-      btnNextQuestion: 'Sonraki soru →',
-      btnNextLesson: 'Sonraki Ders →',
-      btnHint: 'İpucu al',
-      btnHintShort: 'İpucu',
-      btnIDontKnow: 'Bilmiyorum',
-      btnShowAnswer: 'Cevabı göster',
-      btnBuildStepByStep: 'Adım adım kur',
-      btnStartMasteryCheck: 'Ustalık Sınavını Başlat',
-      btnTeachItBack: 'Sahip olduğunu kanıtlamak için bana öğret',
       streakLabel: 'Seri: {n}/3',
-      discoveryLabel: 'Keşif {n}/2',
-      buildingStep: 'Adım {n}/6 kuruluyor',
-      exitGuided: 'Rehberli moddan çık',
-      tryWritingHint: 'Yukarıya SQL yazmayı dene ya da yardım iste!',
     },
 
     pro: {
@@ -2063,16 +1964,8 @@ const TRANSLATIONS = {
       skipTour: 'Turu atla',
       next: 'İleri →',
       gotIt: 'Anladım, başlayalım!',
-      coachTitle: 'Koç',
-      coachBody: 'Kişisel AI öğrenme yolun. Bildiklerine ve nereye gittiğine göre sıradaki soruyu, dersi veya alıştırmayı seçer.',
       practiceTitle: 'Pratik',
-      practiceBody: '126 sorunun tamamı. Zorluk veya konuya göre filtrele. Zamanın çoğunu burada geçireceksin — SQL sorgu yazarak gelişen bir kas.',
       interviewTitle: 'Mülakat',
-      interviewBody: 'FAANG ve üst seviye şirket mülakatlarına göre tasarlanmış süreli denemeler. İşe hazır olmaya yaklaştığında ispat alanın burası.',
-      boardTitle: 'Skor',
-      boardBody: 'Seriler, XP, başarımlar, sıralama. Günlük tutarlılık SQL ustalığını gerçekten kuran şey — burada kendi ilerlemeni görürsün.',
-      profileTitle: 'Profil',
-      profileBody: 'Halka açık beceri radarın. LinkedIn, Twitter veya CV\'ne koyabileceğin paylaşılabilir bir yetkinlik kanıtı. İşverenler tam olarak ne yapabildiğini görür.',
     },
 
     notifications: {
@@ -2114,8 +2007,6 @@ const TRANSLATIONS = {
       exerciseXofY: '{total} alıştırmadan {n}.',
       diffEasy: 'Kolay', diffMedium: 'Orta', diffHard: 'Zor',
       completedBadge: '✓ Tamamlandı',
-      tablesToJoin: 'JOIN edilecek tablolar:',
-      joinKey: 'JOIN anahtarı: {key}',
       expectedOutput: 'Beklenen Çıktı ({n} satır)',
       queryPlaceholder: 'SQL sorgunu buraya yaz...',
       btnTest: 'Test Et',
@@ -2165,7 +2056,6 @@ const TRANSLATIONS = {
       interviewsCompleted: 'Tamamlanan Mülakat', passed: 'Geçilen',
       avgScore: 'Ort. Skor', analytics: 'Analiz',
       recommendedForYou: 'Senin İçin Önerilen',
-      retryToImprove: '"{title}"\'yi yeniden dene — skorunu %{pct} üstüne çıkar',
       focusAreas: 'Odak konuları: {list}',
       startNow: 'Şimdi Başla',
       questionsToReview: 'Gözden Geçirilecek Sorular ({n} kaldı)',
@@ -2504,7 +2394,6 @@ const TRANSLATIONS = {
       all: 'Todos', save: 'Guardar', cancel: 'Cancelar', close: 'Cerrar',
       yes: 'Sí', no: 'No', loading: 'Cargando…',
       language: 'Idioma',
-      wipBadge: 'en desarrollo',
     },
     nav: {
       coach: 'Coach', practice: 'Práctica', interview: 'Entrevista',
