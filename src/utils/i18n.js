@@ -440,6 +440,24 @@ const TRANSLATIONS = {
     // are legal and not stylistic: nothing here offers anything in exchange
     // for a review (FTC 16 CFR 255 + every platform's terms), and nothing
     // here suggests WHAT to write. See src/utils/review-ask.js.
+    // Back from Stripe without paying (src/utils/checkout-return.js).
+    checkoutReturn: {
+      title: "You didn't finish checkout.",
+      titleNotOpened: "Checkout didn't open.",
+      back: 'Back to checkout',
+      notNow: 'Not now',
+      question: 'What stopped you?',
+      tooExpensive: 'Too expensive',
+      cardProblem: "Card didn't work",
+      noCardYet: "Didn't want to enter a card",
+      justLooking: 'Just looking',
+      other: 'Something else',
+      placeholder: 'In a few words (optional)',
+      send: 'Send',
+      thanks: 'Thanks. A person reads this.',
+      error: "Couldn't send. Check your connection and try again.",
+    },
+
     review: {
       title: 'Would you say this out loud somewhere?',
       // States the two facts the user needs to decide: why it helps us, and
@@ -1653,6 +1671,23 @@ const TRANSLATIONS = {
       tutorLineBefore: 'Bu kutu kurucuya gider. Bu sorguyla ilgili yardım için ',
       tutorLineLink: 'tutor',
       tutorLineAfter: ' hemen cevap verir.',
+    },
+
+    checkoutReturn: {
+      title: 'Ödemeyi tamamlamadın.',
+      titleNotOpened: 'Ödeme sayfası açılmadı.',
+      back: 'Ödemeye geri dön',
+      notNow: 'Şimdi değil',
+      question: 'Seni ne durdurdu?',
+      tooExpensive: 'Çok pahalı',
+      cardProblem: 'Kartım çalışmadı',
+      noCardYet: 'Kart girmek istemedim',
+      justLooking: 'Sadece bakıyordum',
+      other: 'Başka bir şey',
+      placeholder: 'Birkaç kelimeyle (isteğe bağlı)',
+      send: 'Gönder',
+      thanks: 'Teşekkürler. Bunu bir insan okuyor.',
+      error: 'Gönderilemedi. Bağlantını kontrol edip tekrar dene.',
     },
 
     review: {

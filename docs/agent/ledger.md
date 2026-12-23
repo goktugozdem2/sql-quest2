@@ -3972,6 +3972,31 @@ of the verifier and must never be rounded to `FLAT`.
 - **Target** ≥ 2 of 3 recovered within 7 days, over the next 6 failures after the deploy.
 - **Falsification, stated in advance:** after 6 failures, ≤ 1 recovered within 14 days → the card itself is the block (India mandates, prepaid cards), not the link; stop here and move effort to M-03 (India one-time pass) / M-09 (card-free trial). Confound to state at the read: Stripe's own Smart Retries and failed-payment emails (M-01 part 3, a dashboard setting) may be switched on the same week — note the date of each and say the verdict covers the bundle.
 
+### a person back from Stripe is shown the way back (2026-12-24)
+
+- **Claimed** 2026-12-24 · **Shipped** DARK (`checkoutReturnCard: false`);
+  the clock starts at the flip, on the founder's go · **Read** at 20 people
+  shown the card, or 60 days after the flip, whichever is first. Harm check at
+  14 days.
+- **Change** Someone who clicks a plan and comes back unpaid within the hour
+  sees one card: "You didn't finish checkout.", a button that reopens the same
+  plan's checkout, and one tap for what stopped them (asked once per browser,
+  written to `feedback`, `kind = checkout_return`). Until now the app logged
+  `pro_checkout_returned` and showed nothing. No price, gate or plan changes.
+- **Metric** `checkout_return` (docs/agent/metrics.md).
+- **Baseline** 2026-10-28 → 12-22: 18 people came back unpaid; 3 clicked a
+  plan again within 24 h; 3 started a trial or paid within 7 days.
+- **Target** 6 of 20 shown click again within 24 h, and 5 of 20 start a trial
+  or pay within 7 days.
+- **Falsification** (written before the data) 3 or fewer of 20 click again:
+  the way back was not what was missing; keep the reasons, drop the button.
+  Fewer than 5 reasons from 20 shown: nobody answers here; drop the question.
+- **Limits** About 9 people a month reach it, so this is a before/after count
+  read by hand, never a rate with an interval. Confound: `checkout-abandon`
+  gets its recovery link in the same weeks and mails the same people a day
+  later, so split by whether the second click came before that mail.
+- **Guard** `tests/checkout-return.test.js`.
+
 ### the quota wall asks once a day, then waits inline — an A/B (M-07)
 
 - **Claimed** 2026-11-22 · **Shipped** on merge, flag `quotaWallInline` **on**, test `quota_wall_inline_v1` (half of browsers by `aid`, murmur-finalised hash, independent of first-screen / company-ask / modal-layout by test) · **Read** 2026-12-20.
