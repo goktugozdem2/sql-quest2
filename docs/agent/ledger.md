@@ -27,6 +27,32 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### the challenge screen in four steps, the editor beside the question (2026-12-23)
+
+- **Claimed** 2026-12-23 · **Shipped** on merge (no flag; to undo, revert the
+  commit) · **Read** 2027-01-20 (28 d); harm check 2027-01-06.
+- **Change** Design review 2026-12-16 ("steps 1-2-3-4, so no scrolling").
+  From 1024 px up the question is on the left and the editor beside it, with
+  numbered headings: Read the Question, Write Your Query, Check the Result,
+  Next Question. Run and Submit were 319 px below a 1440x900 screen for
+  anyone past their first solve; they are now on the first screen down to
+  1024x720. The next question sits straight under the verdict. Gone: the
+  Table Schema card (it repeated the columns above it) and the row of five
+  large buttons (now one quiet row). A phone keeps one column, same order.
+- **Metric** `open_to_first_run`, desktop band only (docs/agent/metrics.md).
+  Guardrail `first_solve_10m`; side read `challenge_second_open`.
+- **Baseline** The 28 days before merge, same definition and bot filters,
+  read on the laptop on the read date (not written in the public repo).
+- **Target** Desktop `open_to_first_run` up 5 points or more.
+- **Falsification** (written before the data) Under +2 points with 300+
+  desktop person-opens in the window: the fold was not why people do not run,
+  and the next work is the question itself, not its layout.
+  `first_solve_10m` more than 3 points down with 30+ first-run people:
+  revert the first-run half (`showFirstRunSimpleShell`) first.
+- **Confound** The holidays (12-24 to 01-02), the 2027-01-14 design reads
+  (quiz, Skillmap, menu) and any starter-query arm still running: split by arm.
+  Mobile is the comparison band, its layout barely changed.
+
 ### design pass A: three colours, no blue, no gradients, 12px floor (2026-12-16)
 
 - **Claimed** 2026-12-16 · **Shipped** on merge (no flag: a class rewrite;
