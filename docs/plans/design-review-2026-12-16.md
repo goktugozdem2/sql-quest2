@@ -98,6 +98,12 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
 
 ### Interview (mock) ekranı
 - Soru alanı çok daraltılmış; düzen 2-2-2-2 gibi dengeli bloklar.
+  **Yapıldı (2026-12-23):** mock'ta soru ve tablolar solda, editör, sonuç ve
+  beklenen çıktı sağda; pencere 1.152'den 1.280 piksele genişledi, tablolar
+  artık küçük kutuda kaymıyor, ipucu sorunun hemen altında. Mock listesi geniş
+  ekranda ikişer kart (1440×900'de sayfa 3.445'ten 2.663 piksele, ilk kart
+  795'ten 605'e). İlk denemeden önce boş sayılar ve ikinci "ücretsiz dene"
+  kutusu görünmüyor; telefonda sayılar 2-2.
 - "1 completed" yazıyor ama hangisini bitirdiğim belli değil; bitmemiş olanı
   bitmiş sayıyor olabilir (?) — kontrol edilmeli.
   **Yapıldı (2026-12-21):** doğruydu. Ücretsiz soruların önizlemesi ve

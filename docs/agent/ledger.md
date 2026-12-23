@@ -27,6 +27,30 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### the Interview tab and a mock in balanced blocks (2026-12-23)
+
+- **Claimed** 2026-12-23 · **Shipped** on merge (no flag; to undo, revert the
+  commit) · **Read** 2027-01-20 (28 d); harm check 2027-01-06.
+- **Change** Design review 2026-12-16 ("the question area is too narrow;
+  balanced blocks, like 2-2-2-2"). In a mock, from 1024 px: the question, its
+  hint and the tables on the left; the editor, its result and the expected
+  output on the right. The window is 1,280 px wide (was 1,152), and the tables
+  are no longer a small scrolling box. The list shows two mocks a row
+  (3,445 px long before, 2,663 after, at 1440x900). Before a first attempt the
+  zeros and the second "try the free one" box are not shown.
+- **Metric** `interview_reach` (docs/agent/metrics.md):
+  `started_a_mock` / `reached_tab`, and `finished_a_mock` / `started_a_mock`.
+- **Baseline** The 28 days before merge, same definition and filters, read on
+  the laptop on the read date (not written in the public repo).
+- **Target** Either rate up 5 points or more.
+- **Falsification** (written before the data) Both under +2 points with 150+
+  people on the tab: the layout was not the barrier; next is what the mock
+  asks and what is locked. Finished / started more than 8 points down with 40+
+  starters: revert the mock half first.
+- **Confound** The holidays (12-24 to 01-02) and the challenge screen in four
+  steps, shipped the same day. The guard on what counts as a finished mock
+  (2026-12-21) changed the tab's own numbers, not `interview_completed`.
+
 ### the challenge screen in four steps, the editor beside the question (2026-12-23)
 
 - **Claimed** 2026-12-23 · **Shipped** on merge (no flag; to undo, revert the

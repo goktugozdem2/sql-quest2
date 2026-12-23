@@ -6466,7 +6466,8 @@ function SQLQuest() {
       const ar = a.getBoundingClientRect();
       const pr = pane.getBoundingClientRect();
       const bottom = Math.min(pr.bottom, window.innerHeight);
-      if (ar.top > bottom - 120) pane.scrollTop += Math.round(ar.top - (pr.top + pane.clientHeight * 0.35));
+      // Above the pane too: the first result unsticks the answer column.
+      if (ar.top > bottom - 120 || ar.top < pr.top) pane.scrollTop += Math.round(ar.top - (pr.top + pane.clientHeight * 0.35));
     }, 30);
     return () => clearTimeout(id);
   }, [interviewRunAt]);
@@ -32221,7 +32222,7 @@ RULES:
               item 8): the window was centred and sized by its content, so a
               shorter question moved the whole window down — 8px on Q6, 52px
               on Q5 — and the editor with it. The pane scrolls inside. */}
-          <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-6xl h-[95vh] overflow-hidden flex flex-col" data-testid="interview-window">
+          <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-7xl h-[95vh] overflow-hidden flex flex-col" data-testid="interview-window">
             {/* Interview Header */}
             <div className={`bg-gray-800/50 p-4 border-b border-gray-700 ${!practiceMode && timerWarning === 'red' ? 'animate-pulse bg-red-900/30' : ''} ${practiceMode ?'bg-purple-900/30' : ''}`}>
               {/* Wraps on a phone (A4 UI/UX audit, 2026-11-22): one
@@ -32315,8 +32316,8 @@ RULES:
 
                 return (
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full" data-testid="interview-question" data-question-type={isMcq ? 'mcq' : 'sql'}>
-                    {/* Left: Question */}
-                    <div className="space-y-4">
+                    {/* Left: the question and its hints, then the tables */}
+                    <div className="space-y-4 min-w-0">
                       <div className="bg-gray-800/50 rounded-xl p-4">
                         <div className="flex items-center justify-between mb-3">
                           <h3 className="text-lg font-bold text-purple-400">
@@ -32361,92 +32362,8 @@ RULES:
                         )}
                       </div>
 
-                      {/* Table Schema Reference */}
-                      <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
-                        <h4 className="text-sm font-bold text-purple-400 mb-3 flex items-center gap-2">
-                          <Database size={16} /> {i18n_t('practice', 'availableTables')}
-                        </h4>
-                        {/* Column types and one real row per table (founder QA
-                            2026-09-19, item 18) — what HackerRank and
-                            CodeSignal show. Types are read off the data
-                            (schemaColumnTypes); the row is the table's first. */}
-                        <div className="space-y-3 max-h-56 overflow-y-auto" data-testid="interview-schema">
-                          {datasetInfo ? (
-                            (usedTables.length > 0 ? usedTables.map(t => [t, datasetInfo.tables[t]]) : Object.entries(datasetInfo.tables).slice(0, 2)).map(([tableName, tableInfo]) => {
-                              const types = schemaColumnTypes(tableInfo);
-                              const sample = Array.isArray(tableInfo?.data) && tableInfo.data.length > 0 ? tableInfo.data[0] : null;
-                              return (
-                                <div key={tableName} className="bg-gray-800/50 rounded-lg p-2">
-                                  <p className="text-xs text-purple-300 font-mono font-bold mb-1">{tableName}</p>
-                                  <div className="flex flex-wrap gap-1">
-                                    {tableInfo?.columns?.map((col, i) => (
-                                      <span key={i} className="text-xs px-1.5 py-0.5 bg-gray-700 rounded text-gray-300 font-mono">
-                                        {col} <span className="text-gray-500">{types[i]}</span>
-                                      </span>
-                                    ))}
-                                  </div>
-                                  {sample && (
-                                    <div className="mt-2 overflow-x-auto">
-                                      <table className="text-xs font-mono" data-testid="interview-schema-sample">
-                                        <tbody>
-                                          <tr>
-                                            <td className="pr-2 text-gray-500 whitespace-nowrap align-top">e.g.</td>
-                                            {sample.map((v, i) => (
-                                              <td key={i} className="px-1.5 text-gray-400 whitespace-nowrap">{v === null ? <span className="italic text-gray-600">NULL</span> : formatCell(v, 24)}</td>
-                                            ))}
-                                          </tr>
-                                        </tbody>
-                                      </table>
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })
-                          ) : (
-                            <p className="text-gray-500 text-sm">Loading tables...</p>
-                          )}
-                        </div>
-                      </div>
-                      
-                      {/* Expected Output Preview - Using precomputed state.
-                          SQL questions only: an MCQ has no solution to preview
-                          and the panel would be the answer key. */}
-                      {!isMcq && (
-                      <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
-                        <h4 className="text-sm font-bold text-green-400 mb-2 flex items-center gap-2">
-                          <Icon name="Target" /> {i18n_t('practice', 'expectedOutputPreview')}
-                        </h4>
-                        {interviewExpectedOutput.rows.length > 0 ? (
-                          <div className="overflow-x-auto max-h-32">
-                            <table className="w-full text-xs font-mono">
-                              <thead>
-                                <tr className="border-b border-green-500/30">
-                                  {interviewExpectedOutput.columns.map((col, i) => (
-                                    <th key={i} className="text-left py-1 px-2 text-green-300">{col}</th>
-                                  ))}
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {interviewExpectedOutput.rows.slice(0, 3).map((row, ri) => (
-                                  <tr key={ri} className="border-b border-gray-800">
-                                    {row.map((cell, ci) => (
-                                      <td key={ci} className="py-1 px-2 text-gray-300">{formatCell(cell)}</td>
-                                    ))}
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                            {interviewExpectedOutput.rows.length > 3 && (
-                              <p className="text-xs text-gray-500 mt-1">...and {nRows(interviewExpectedOutput.rows.length - 3)} more</p>
-                            )}
-                          </div>
-                        ) : (
-                          <p className="text-gray-500 text-xs">Loading expected output...</p>
-                        )}
-                      </div>
-                      )}
-
-                      {/* Hints */}
+                      {/* Hints: under the question, not under the tables, which are
+                          as long as they need to be since 2026-12-23. */}
                       <div className="flex items-center gap-3 flex-wrap">
                         {interviewHintConfirm && !practiceMode ? (
                           <span className="flex items-center gap-2 text-sm" data-testid="interview-hint-confirm">
@@ -32511,7 +32428,53 @@ RULES:
                           </pre>
                         </div>
                       )}
-                      
+
+                      {/* Table Schema Reference */}
+                      <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
+                        <h4 className="text-sm font-bold text-purple-400 mb-3 flex items-center gap-2">
+                          <Database size={16} /> {i18n_t('practice', 'availableTables')}
+                        </h4>
+                        {/* Column types and one real row per table (founder QA
+                            2026-09-19, item 18) — what HackerRank and
+                            CodeSignal show. Types are read off the data
+                            (schemaColumnTypes); the row is the table's first. */}
+                        <div className="space-y-3 max-h-56 lg:max-h-none overflow-y-auto" data-testid="interview-schema">
+                          {datasetInfo ? (
+                            (usedTables.length > 0 ? usedTables.map(t => [t, datasetInfo.tables[t]]) : Object.entries(datasetInfo.tables).slice(0, 2)).map(([tableName, tableInfo]) => {
+                              const types = schemaColumnTypes(tableInfo);
+                              const sample = Array.isArray(tableInfo?.data) && tableInfo.data.length > 0 ? tableInfo.data[0] : null;
+                              return (
+                                <div key={tableName} className="bg-gray-800/50 rounded-lg p-2">
+                                  <p className="text-xs text-purple-300 font-mono font-bold mb-1">{tableName}</p>
+                                  <div className="flex flex-wrap gap-1">
+                                    {tableInfo?.columns?.map((col, i) => (
+                                      <span key={i} className="text-xs px-1.5 py-0.5 bg-gray-700 rounded text-gray-300 font-mono">
+                                        {col} <span className="text-gray-500">{types[i]}</span>
+                                      </span>
+                                    ))}
+                                  </div>
+                                  {sample && (
+                                    <div className="mt-2 overflow-x-auto">
+                                      <table className="text-xs font-mono" data-testid="interview-schema-sample">
+                                        <tbody>
+                                          <tr>
+                                            <td className="pr-2 text-gray-500 whitespace-nowrap align-top">e.g.</td>
+                                            {sample.map((v, i) => (
+                                              <td key={i} className="px-1.5 text-gray-400 whitespace-nowrap">{v === null ? <span className="italic text-gray-600">NULL</span> : formatCell(v, 24)}</td>
+                                            ))}
+                                          </tr>
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })
+                          ) : (
+                            <p className="text-gray-500 text-sm">Loading tables...</p>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
                     {/* Right: the answer and, directly under it, what the
@@ -32520,8 +32483,9 @@ RULES:
                         and the result at the top of the right one, so a Run
                         on a laptop printed its table out of sight. On one
                         column the order is the same: question, editor,
-                        result. */}
-                    <div className="space-y-4" data-testid="interview-answer-column">
+                        result. From lg it stays beside a long list of tables
+                        until there is a result to scroll to (2026-12-23). */}
+                    <div className={`space-y-4 min-w-0 ${interviewResult.error || interviewResult.columns?.length > 0 ? '' : 'lg:sticky lg:top-0 lg:self-start'}`} data-testid="interview-answer-column">
                       {/* Answer input — the one place the two question types
                           diverge. MCQ gets a radio group; SQL keeps the editor
                           it has always had. Everything above and below this
@@ -32759,12 +32723,12 @@ RULES:
                       {interviewResult.rows.length > 0 && (
                         <div className="bg-gray-800/50 rounded-xl p-4">
                           <p className="text-sm text-gray-400 mb-2">Query Result ({nRows(interviewResult.rows.length)})</p>
-                          <div className="overflow-x-auto max-h-64">
-                            <table className="w-full text-sm">
+                          <div className="overflow-x-auto max-h-64 lg:max-h-48" data-testid="interview-result-table">
+                            <table className="w-full text-xs font-mono">
                               <thead>
                                 <tr className="border-b border-gray-700">
                                   {interviewResult.columns.map((col, i) => (
-                                    <th key={i} className="text-left py-2 px-3 text-purple-400">{col}</th>
+                                    <th key={i} className="text-left py-1 px-2 text-purple-400">{col}</th>
                                   ))}
                                 </tr>
                               </thead>
@@ -32774,7 +32738,7 @@ RULES:
                                   return interviewResult.rows.slice(0, 10).map((row, i) => (
                                     <tr key={i} className="border-b border-gray-800">
                                       {row.map((cell, j) => (
-                                        <td key={j} className="py-2 px-3 text-gray-300">{formatCell(cell, null, decs[j])}</td>
+                                        <td key={j} className="py-1 px-2 text-gray-300">{formatCell(cell, null, decs[j])}</td>
                                       ))}
                                     </tr>
                                   ));
@@ -32792,6 +32756,47 @@ RULES:
                         <div className="bg-gray-800/50 rounded-xl p-4 text-center text-gray-400">
                           Click "Run" to test your query
                         </div>
+                      )}
+
+                      {/* Expected Output Preview - Using precomputed state.
+                          SQL questions only: an MCQ has no solution to preview
+                          and the panel would be the answer key. Under the
+                          editor since 2026-12-23, below what the query
+                          returned: the two tables a person compares sit
+                          together, and neither column is left empty. */}
+                      {!isMcq && (
+                      <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4" data-testid="interview-expected">
+                        <h4 className="text-sm font-bold text-green-400 mb-2 flex items-center gap-2">
+                          <Icon name="Target" /> {i18n_t('practice', 'expectedOutputPreview')}
+                        </h4>
+                        {interviewExpectedOutput.rows.length > 0 ? (
+                          <div className="overflow-x-auto max-h-32 lg:max-h-none">
+                            <table className="w-full text-xs font-mono">
+                              <thead>
+                                <tr className="border-b border-green-500/30">
+                                  {interviewExpectedOutput.columns.map((col, i) => (
+                                    <th key={i} className="text-left py-1 px-2 text-green-300">{col}</th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {interviewExpectedOutput.rows.slice(0, 3).map((row, ri) => (
+                                  <tr key={ri} className="border-b border-gray-800">
+                                    {row.map((cell, ci) => (
+                                      <td key={ci} className="py-1 px-2 text-gray-300">{formatCell(cell)}</td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                            {interviewExpectedOutput.rows.length > 3 && (
+                              <p className="text-xs text-gray-500 mt-1">...and {nRows(interviewExpectedOutput.rows.length - 3)} more</p>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-gray-500 text-xs">Loading expected output...</p>
+                        )}
+                      </div>
                       )}
                     </div>
                   </div>
@@ -41852,8 +41857,11 @@ RULES:
                 </div>
               </div>
               
-              {/* Stats */}
-              <div className="grid grid-cols-4 gap-4 mt-4">
+              {/* Stats: two by two on a phone, four across from sm. Before
+                  the first attempt they were three zeros and an empty
+                  chart, so they wait for one (2026-12-23). */}
+              {interviewHistory.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4" data-testid="interview-stats">
                 <div className="bg-black/30 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-purple-400">{mockSittings.length}</div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'interviewsCompleted')}</div>
@@ -41880,6 +41888,7 @@ RULES:
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'analytics')}</div>
                 </button>
               </div>
+              )}
             </div>
             
             {/* Recommendation Banner */}
@@ -41894,7 +41903,7 @@ RULES:
                         <Glyph value={recommendation.type === 'new_user' ? '🚀' :
                          recommendation.type === 'retry_failed' ? '🔄' :
                          recommendation.type === 'improve_weakness' ? '💪' :
-                         recommendation.type === 'next_level' ? '⬆️' : '✨'} />
+                         recommendation.type === 'next_level' ? '📈' : '✨'} />
                       </div>
                       <div>
                         <h3 className="font-bold text-green-400">{i18n_t('interview', 'recommendedForYou')}</h3>
@@ -41919,8 +41928,11 @@ RULES:
               );
             })()}
 
-            {/* Free vs Pro Info */}
-            {!userProStatus && (
+            {/* Free vs Pro Info: only once the line above stops saying it.
+                Before the first attempt "Recommended for You" already names
+                the free mock and starts it, and a person who sat it needs no
+                offer to try it (2026-12-23). */}
+            {!userProStatus && interviewHistory.length > 0 && !mockSittings.some(h => mockInterviews.find(m => m.id === h.interviewId)?.isFree) && (
               <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4">
                 <div className="flex items-start gap-3">
                   <div className="text-2xl"><Icon name="Gift" /></div>
@@ -42125,7 +42137,7 @@ RULES:
             </div>
 
             {/* Interview List */}
-            <div className="grid gap-4">
+            <div className="grid gap-4 lg:grid-cols-2" data-testid="mock-list">
               {/* Two sections (founder QA 2026-09-21): mocks built from dated
                   sources first, under "Company mocks"; everything else under
                   "General practice" — the same rule as the company pages.
@@ -42171,7 +42183,7 @@ RULES:
                 return (
                   <React.Fragment key={interview.id}>
                   {startsSection && (
-                    <div data-testid={interview.sourced ? 'mocks-section-company' : 'mocks-section-general'} className={mockIdx === 0 ? '' : 'mt-4'}>
+                    <div data-testid={interview.sourced ? 'mocks-section-company' : 'mocks-section-general'} className={`lg:col-span-2 ${mockIdx === 0 ? '' : 'mt-4'}`}>
                       <p className="text-xs uppercase tracking-wide" style={{ color: '#8A8E99' }}>
                         {i18n_t('interviewList', interview.sourced ? 'sectionCompany' : 'sectionGeneral')}
                       </p>
@@ -42193,8 +42205,9 @@ RULES:
                     {/* Stacks on a phone (A4 UI/UX audit, 2026-11-22): the row
                         did not wrap, so at 375 px the card ran 37 px past the
                         screen and every Start / Unlock Pro button sat on its
-                        edge. */}
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-testid="mock-card-row">
+                        edge. Two cards a row from lg (2026-12-23): there the
+                        card stacks again, its buttons on one bottom line. */}
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between lg:flex-col lg:items-stretch lg:h-full" data-testid="mock-card-row">
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2">
                           <h3 className="text-lg font-bold">{i18nInterview.title}</h3>
@@ -42254,9 +42267,9 @@ RULES:
                         </div>
                       </div>
 
-                      <div className="sm:text-right sm:ml-4">
+                      <div className="sm:text-right sm:ml-4 lg:text-left lg:ml-0">
                         {completedCount > 0 ? (
-                          <div>
+                          <div data-testid="mock-card-score">
                             <div className="text-sm text-gray-400">{i18n_t('interviewList', 'bestScore')}</div>
                             <div className={`text-2xl font-bold ${bestScore >= interview.passingScore ? 'text-green-400' : 'text-yellow-400'}`}>
                               {bestScore}%
@@ -42285,7 +42298,7 @@ RULES:
                             </div>
                           </div>
                         ) : (
-                          <div className="flex flex-wrap gap-2 sm:flex-col">
+                          <div className="flex flex-wrap gap-2 sm:flex-col lg:flex-row">
                             <button
                               className={`px-4 py-2 rounded-lg font-medium ${
                                 canAccess
