@@ -1,5 +1,6 @@
 import { Icon, Glyph, stripEmoji } from './components/Icon.js';
 import { BrandIcon } from './components/BrandIcon.js';
+import StepTitle from './components/StepTitle.jsx';
 import { roundDownCount, bankCountLabel, companySetCount } from './utils/display-count.js';
 import { challengeTablePlan, challengeTableData } from './utils/challenge-datasets.js';
 import { createDatasetLoader, missingLazyKeys, injectScript } from './utils/lazy-datasets.js';
@@ -8450,8 +8451,7 @@ function SQLQuest() {
   // After Run or Submit, bring the result into view if it landed below the
   // fold — the verdict now sits right under the editor, but on a short
   // laptop screen the editor itself can reach the bottom edge (founder QA
-  // 2026-09-19, item 1). Only scrolls when the anchor is off-screen, and
-  // only down: a person reading the problem above is never yanked.
+  // 2026-09-19, item 1). Only scrolls when the anchor is off-screen.
   const challengeResultRef = useRef(null);
   const [challengeSubmitAt, setChallengeSubmitAt] = useState(null);
   useEffect(() => {
@@ -8463,7 +8463,9 @@ function SQLQuest() {
         const r = el.getBoundingClientRect();
         // Bring the verdict to just under the middle of the screen, so the
         // bottom of the editor and its buttons stay in view above it.
-        if (r.top > window.innerHeight - 140) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + r.top - window.innerHeight * 0.45)));
+        // Above the screen too: the first result unsticks the editor column
+        // (2026-12-23), which moves it up past a person deep in a long question.
+        if (r.top > window.innerHeight - 140 || r.top < stickyNavHeight()) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + r.top - window.innerHeight * 0.45)));
       } catch (_) {}
     }, 60);
     return () => window.clearTimeout(id);
@@ -36132,7 +36134,7 @@ RULES:
                 The sticky Run/Submit bar makes "then Submit" self-evident
                 anyway, and the button already says what to do. */}
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Step 2 of 2 · your first challenge</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Your first challenge</p>
               <div className="flex items-center gap-3">
               {/* `firstRunBannerRun`, `run` arm: #91 opens with its query
                   already written and Run below the first screen, so the
@@ -40123,7 +40125,7 @@ RULES:
             ) : (
               <>
                 {/* Challenge Detail View */}
-                <div className={`${showFirstRunSimpleShell ? 'lg:col-span-3' : 'lg:col-span-2'} space-y-4`}>
+                <div className="lg:col-span-3 min-w-0 space-y-4">
                   {/* Drill progress header (only shown during a skill drill) */}
                   {drillSkill && (
                     <div className="bg-yellow-500/10 rounded-xl border border-yellow-500/40 p-4">
@@ -40162,24 +40164,28 @@ RULES:
                       </p>
                     </div>
                   )}
-                  {/* Navigation Buttons */}
+                  {/* One quiet row, not a card of five big buttons (2026-12-23):
+                      it stood between the person and the question. */}
                   {!showFirstRunSimpleShell && (
-                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
-                    <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
+                    <div className="flex items-center justify-between gap-x-4 gap-y-1 flex-wrap text-sm font-medium" data-testid="challenge-nav">
+                      {/* A phone has the way back in its header (B4), so not twice. */}
+                      <div className="hidden sm:flex items-center gap-4">
                       <button
                         onClick={() => { if (drillSkill) exitDrill(); setCurrentChallenge(null); }}
-                        className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-accent font-medium flex items-center gap-2 transition-all"
+                        className="min-h-[40px] inline-flex items-center gap-1 text-purple-300 hover:text-accent transition-colors"
                       >
-                        <ChevronLeft size={20} /> {drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
+                        <ChevronLeft size={18} /> {drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
                       </button>
                       {!drillSkill && (
                         <button
                           onClick={goToLessonsFromChallenge}
-                          className="px-4 py-2 bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 rounded-lg text-purple-200 hover:text-accent font-medium flex items-center gap-2 transition-all"
+                          className="min-h-[40px] text-gray-400 hover:text-accent transition-colors"
                         >
-                          <BookOpen size={18} /> Lessons
+                          Lessons
                         </button>
                       )}
+                      </div>
+                      <div className="flex flex-1 items-center justify-between gap-4 sm:flex-none">
                       {/* Live Tutor mode cycle button — added May 2026.
                           Click cycles off → smart → coach → off. Compact
                           so it fits the existing navigation row. State
@@ -40209,7 +40215,7 @@ RULES:
                             setTutorNudge(curr => (curr && curr.id === id ? null : curr));
                           }, 4000);
                         }}
-                        className={`px-3 py-2 rounded-lg text-sm font-medium border transition-all flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
                           liveTutorMode === 'off'
                             ? 'bg-gray-800 border-gray-700 text-gray-500 hover:text-accent'
                             : liveTutorMode === 'smart'
@@ -40218,10 +40224,8 @@ RULES:
                         }`}
                         title={`Live AI Tutor: ${liveTutorMode}. Click to cycle off → smart → coach.`}
                       >
-                        <span><Icon name="Target" /></span>
                         <span>{liveTutorMode === 'off' ? i18n_t('practice', 'tutorOff') : liveTutorMode === 'smart' ? i18n_t('practice', 'tutorSmart') : i18n_t('practice', 'tutorCoach')}</span>
                       </button>
-                      <div className="flex items-center gap-2">
                         {/* Previous Question — Murat feedback: there's a Next
                              button but no way to go back without using browser
                              back. Mirrors the Next logic but steps backwards.
@@ -40241,9 +40245,9 @@ RULES:
                               const prevChallenge = accessibleList[prevIdx];
                               if (prevChallenge) openChallenge(prevChallenge);
                             }}
-                            className="px-4 py-2 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/40 rounded-lg text-purple-300 hover:text-accent font-medium flex items-center gap-2 transition-all"
+                            className="min-h-[40px] inline-flex items-center gap-1 text-purple-300 hover:text-accent transition-colors"
                           >
-                            <ChevronLeft size={20} /> {i18n_t('practice', 'prevButton')}
+                            <ChevronLeft size={18} /> {i18n_t('practice', 'prevButton')}
                           </button>
                         )}
                         <button
@@ -40267,18 +40271,62 @@ RULES:
                               : accessibleList[0];
                             if (nextChallenge) openChallenge(nextChallenge);
                           }}
-                          className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-accent font-medium flex items-center gap-2 transition-all"
+                          className="min-h-[40px] inline-flex items-center gap-1 text-purple-300 hover:text-accent transition-colors"
                         >
                           {drillSkill
                             ? (drillIndex + 1 >= drillQueue.length ? i18n_t('practice', 'finishDrill') : i18n_t('practice', 'drillNext', { n: drillIndex + 2, total: drillQueue.length }))
                             : i18n_t('practice', 'nextQuestion')}
-                          <ChevronRight size={20} />
+                          <ChevronRight size={18} />
                         </button>
                       </div>
                     </div>
-                    <div className="flex items-start justify-between">
+                  )}
+
+                  {/* The deep-link swap note sits ABOVE the problem (QA 2026-11-23,
+                      D2): below the editor, a phone visitor read a different
+                      question before learning why it was not the one linked.
+                      "Same kind" only when previewSwapMatch found a defining
+                      tag in common; otherwise it says plainly it is different. */}
+                  {deepLinkSwapNote && currentChallenge && currentChallenge.id === deepLinkSwapNote.toId && (
+                    <div className="p-3 rounded-lg" style={{ background: 'rgba(124,58,237,.08)', border: '1px solid rgba(124,58,237,.3)' }} data-testid="deeplink-swap-note" data-same-kind={deepLinkSwapNote.sameKind ? 'true' : 'false'}>
+                      <p className="text-sm" style={{ color: '#E2E8F0' }}>
+                        {deepLinkSwapNote.sameKind
+                          ? `“${deepLinkSwapNote.fromTitle}” is part of Pro. This free Hard question also uses ${deepLinkSwapNote.shared.join(' and ')} — a good first one.`
+                          : `“${deepLinkSwapNote.fromTitle}” is part of Pro. This is a different question, a free Hard one, to start with.`}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* The four steps (design review 2026-12-16: "1-2-3-4, in
+                      order, so no scrolling is needed"). From lg up the question
+                      is on the left and the editor beside it, so Run and Submit
+                      are on the first screen; they sat 319 px below it at
+                      1440x900. A phone keeps one column in the same order, the
+                      sample rows last. min-w-0: a wide result table scrolls
+                      inside its card and never widens the column. */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-4 lg:gap-x-6 items-start" data-testid="challenge-steps">
+                  {/* Step 1 — Problem Description */}
+                  <div className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-1 bg-black/30 rounded-xl border border-gray-700 p-4 lg:p-5" data-onboarding="problem">
+                    {/* The grading engine used to be invisible, and blurbs
+                        name-drop MySQL-shop interviews (Google, Amazon), priming
+                        users to write MySQL — which SQLite rejects and the app
+                        then called "Wrong" (Serge's Jul 26 report: GROUP_CONCAT
+                        ... SEPARATOR on #4). Lives on the Problem card, not the
+                        header chip row, because the first-run simple shell hides
+                        the header — and blog-quiz guests arrive exactly there. */}
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <StepTitle n={1}>{i18n_t('practice', 'stepRead')}</StepTitle>
+                      <span
+                        className="text-xs px-2 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700 cursor-help shrink-0"
+                        title={i18n_t('practice', 'dialectTip')}
+                      >
+                        {i18n_t('practice', 'dialectChip')}
+                      </span>
+                    </div>
+                    {!showFirstRunSimpleShell && (
+                    <div className="mb-4 flex items-start justify-between gap-3">
                       <div>
-                        <div className="flex items-center gap-2 mb-1">
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
                           {/* Show the user's position in their journey (e.g. "#3")
                               rather than the raw database ID. User-facing numbers
                               have to match the mental model of "I'm on question 3",
@@ -40326,72 +40374,15 @@ RULES:
                         </div>
                         <h2 className="text-2xl font-bold">{displayChallenge.title}</h2>
                       </div>
-                      <div className="text-right">
+                      <div className="shrink-0 text-right">
                         <span className="text-yellow-400 font-bold">+{currentChallenge.xpReward} XP</span>
                         {solvedChallenges.has(currentChallenge.id) && <p className="text-green-400 text-sm">{i18n_t('practice', 'solvedBadge')}</p>}
                       </div>
                     </div>
-                  </div>
-                  )}
-                  
-                  {/* The deep-link swap note sits ABOVE the problem (QA 2026-11-23,
-                      D2): below the editor, a phone visitor read a different
-                      question before learning why it was not the one linked.
-                      "Same kind" only when previewSwapMatch found a defining
-                      tag in common; otherwise it says plainly it is different. */}
-                  {deepLinkSwapNote && currentChallenge && currentChallenge.id === deepLinkSwapNote.toId && (
-                    <div className="p-3 rounded-lg" style={{ background: 'rgba(124,58,237,.08)', border: '1px solid rgba(124,58,237,.3)' }} data-testid="deeplink-swap-note" data-same-kind={deepLinkSwapNote.sameKind ? 'true' : 'false'}>
-                      <p className="text-sm" style={{ color: '#E2E8F0' }}>
-                        {deepLinkSwapNote.sameKind
-                          ? `“${deepLinkSwapNote.fromTitle}” is part of Pro. This free Hard question also uses ${deepLinkSwapNote.shared.join(' and ')} — a good first one.`
-                          : `“${deepLinkSwapNote.fromTitle}” is part of Pro. This is a different question, a free Hard one, to start with.`}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Problem Description */}
-                  <div className="bg-black/30 rounded-xl border border-gray-700 p-4" data-onboarding="problem">
-                    {/* The grading engine used to be invisible, and blurbs
-                        name-drop MySQL-shop interviews (Google, Amazon), priming
-                        users to write MySQL — which SQLite rejects and the app
-                        then called "Wrong" (Serge's Jul 26 report: GROUP_CONCAT
-                        ... SEPARATOR on #4). Lives on the Problem card, not the
-                        header chip row, because the first-run simple shell hides
-                        the header — and blog-quiz guests arrive exactly there. */}
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <h3 className="font-bold text-gray-300"><Icon name="FileText" /> {i18n_t('practice', 'problem')}</h3>
-                      <span
-                        className="text-xs px-2 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700 cursor-help shrink-0"
-                        title={i18n_t('practice', 'dialectTip')}
-                      >
-                        {i18n_t('practice', 'dialectChip')}
-                      </span>
-                    </div>
+                    )}
                     <div className="prose prose-invert prose-sm max-w-none">
                       {renderChallengeText(displayChallenge.description)}
                     </div>
-                    {/* The engine on the day (founder review 2026-10-05): the
-                        handful of spellings that differ, one table, collapsed.
-                        Source: src/utils/dialect-notes.js (shared with the
-                        company pages). */}
-                    <details className="mt-3 text-xs text-gray-400" data-testid="dialect-notes"
-                      onToggle={e => { if (e.currentTarget.open) trackActivationEvent('dialect_notes_opened', { challengeId: displayChallenge.id }); }}>
-                      <summary className="cursor-pointer text-gray-400 hover:text-accent">Interview on PostgreSQL, MySQL or Snowflake? What changes</summary>
-                      <p className="mt-2 text-gray-400">Joins, GROUP BY, CTEs and window functions are written the same way everywhere. These are the spellings that differ:</p>
-                      <div className="mt-2 overflow-x-auto">
-                        <table className="text-xs w-full">
-                          <thead><tr><th className="text-left pr-3 py-1 text-gray-500 font-medium"></th>{DIALECTS.map(d => <th key={d} className="text-left pr-3 py-1 text-gray-500 font-medium whitespace-nowrap">{d}</th>)}</tr></thead>
-                          <tbody>{DIALECT_ROWS.map(r => (
-                            <tr key={r.what} className="border-t border-gray-800">
-                              <td className="pr-3 py-1 text-gray-300 whitespace-nowrap">{r.what}</td>
-                              {r.cells.map((c, i) => <td key={i} className="pr-3 py-1 font-mono text-gray-200 whitespace-nowrap">{c}</td>)}
-                            </tr>
-                          ))}</tbody>
-                        </table>
-                      </div>
-                      {DIALECT_ROWS.filter(r => r.note).map(r => <p key={r.what} className="mt-2 text-gray-500">{r.note}</p>)}
-                    </details>
-                    
                     {/* Name + columns, not name alone. The schema sidebar below
                         is gated behind !showFirstRunSimpleShell, so a zero-solve
                         user — the only kind the simple shell shows — had NO way
@@ -40403,8 +40394,8 @@ RULES:
                         384px): "I dont see the input table columns". Chips read
                         the same publicDatasets shape as the sidebar (32857) and
                         the interview panel (25295). */}
-                    <div className="mt-4 p-3 bg-gray-800/50 rounded-lg">
-                      <p className="text-xs text-gray-400 mb-1">{i18n_t('practice', 'tablesUsed')}</p>
+                    <div className="mt-4 pt-4 border-t border-[#2A2E38]" data-onboarding="schema">
+                      <p className="text-sm italic text-gray-400 mb-2">{i18n_t('practice', 'tablesUsed')}</p>
                       <div className="space-y-2">
                         {currentChallenge.tables.map(t => {
                           const tableColumns = challengeTableData(currentChallenge, t, publicDatasets)?.columns;
@@ -40430,7 +40421,7 @@ RULES:
                          see the hint right away, I tend to guess the answer
                          without fully thinking it through." */}
                     {!showFirstRunSimpleShell && currentChallenge.skills && currentChallenge.skills.length > 0 && (
-                      <div className="mt-3 p-3 bg-purple-900/20 rounded-lg border border-purple-500/20">
+                      <div className="mt-4 pt-4 border-t border-[#2A2E38]">
                         <button
                           onClick={() => setShowChallengeSkills(!showChallengeSkills)}
                           className="w-full flex items-center justify-between text-xs text-purple-300 hover:text-accent transition-all"
@@ -40451,13 +40442,39 @@ RULES:
                     )}
                     
                     {/* Example */}
-                    <div className="mt-4 p-3 bg-purple-900/20 rounded-lg border border-purple-500/20">
-                      <p className="text-xs text-purple-300 font-medium mb-2">{i18n_t('practice', 'example')}</p>
+                    <div className="mt-4 pt-4 border-t border-[#2A2E38]">
+                      <p className="text-sm italic text-gray-400 mb-2">{i18n_t('practice', 'example')}</p>
                       <p className="text-sm text-gray-300"><strong>{i18n_t('practice', 'exampleInput')}</strong> {displayChallenge.example.input}</p>
                       <p className="text-sm text-gray-300 mt-1"><strong>{i18n_t('practice', 'exampleOutput')}</strong> {displayChallenge.example.output}</p>
                     </div>
+                    {/* The engine on the day (founder review 2026-10-05): the
+                        handful of spellings that differ, one table, collapsed.
+                        Source: src/utils/dialect-notes.js (shared with the
+                        company pages). */}
+                    <details className="mt-3 text-xs text-gray-400" data-testid="dialect-notes"
+                      onToggle={e => { if (e.currentTarget.open) trackActivationEvent('dialect_notes_opened', { challengeId: displayChallenge.id }); }}>
+                      <summary className="cursor-pointer text-gray-400 hover:text-accent">Interview on PostgreSQL, MySQL or Snowflake? What changes</summary>
+                      <p className="mt-2 text-gray-400">Joins, GROUP BY, CTEs and window functions are written the same way everywhere. These are the spellings that differ:</p>
+                      <div className="mt-2 overflow-x-auto">
+                        <table className="text-xs w-full">
+                          <thead><tr><th className="text-left pr-3 py-1 text-gray-500 font-medium"></th>{DIALECTS.map(d => <th key={d} className="text-left pr-3 py-1 text-gray-500 font-medium whitespace-nowrap">{d}</th>)}</tr></thead>
+                          <tbody>{DIALECT_ROWS.map(r => (
+                            <tr key={r.what} className="border-t border-gray-800">
+                              <td className="pr-3 py-1 text-gray-300 whitespace-nowrap">{r.what}</td>
+                              {r.cells.map((c, i) => <td key={i} className="pr-3 py-1 font-mono text-gray-200 whitespace-nowrap">{c}</td>)}
+                            </tr>
+                          ))}</tbody>
+                        </table>
+                      </div>
+                      {DIALECT_ROWS.filter(r => r.note).map(r => <p key={r.what} className="mt-2 text-gray-500">{r.note}</p>)}
+                    </details>
                   </div>
-                  
+
+                  {/* Steps 2-4: the editor, its result and what comes next. Sticky
+                      from lg: at the end of a long question the editor is still
+                      beside it (top-36 clears the stuck menu, B4). Only while there
+                      is no result: a stuck column hides the end of a long one. */}
+                  <div className={`min-w-0 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 space-y-4 ${challengeStatus || challengeResult.columns.length > 0 || challengeResult.error ? '' : 'lg:sticky lg:top-36'}`} data-testid="challenge-work">
                   {/* SQL Editor — moved above Expected Output 2026-05-09 per Tuncay
                        Tiryaki feedback: "Esas uğraşacağımız kısım biraz daha
                        büyük ve sayfa başlarına yakın olsa daha iyi olurdu."
@@ -40466,9 +40483,9 @@ RULES:
                        before the student could start typing. Reordering puts the
                        editor right after the spec and pushes the expected-output
                        reference panel below it. */}
-                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="editor">
+                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4 lg:p-5" data-onboarding="editor">
                     <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-                      <h3 className="font-bold text-gray-300"> {i18n_t('practice', 'yourSolution')}</h3>
+                      <StepTitle n={2}>{i18n_t('practice', 'stepWrite')}</StepTitle>
                       <div className="flex items-center gap-3">
                         {/* Show Structure = pattern skeleton. Only rendered when
                              detectSkeletons resolves a pattern for this challenge. */}
@@ -40691,7 +40708,10 @@ RULES:
                        directly under Run/Submit; Expected Output follows them.
                        It used to sit between the editor and the verdict and
                        pushed "Wrong Answer" below the fold on a laptop. */}
-                  <div ref={challengeResultRef} data-testid="challenge-result-anchor" />
+                  <div ref={challengeResultRef} data-testid="challenge-result-anchor" className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 pt-1">
+                    <StepTitle n={3}>{i18n_t('practice', 'stepCheck')}</StepTitle>
+                    <p className="text-sm italic text-gray-400">{i18n_t('practice', 'stepCheckHint')}</p>
+                  </div>
                   {/* Capture point 3, the no-run trigger (`stuckAsk`): three
                       minutes open, no run. The wrong-submit trigger sits inside
                       the third-try card below, so it is one card, not two. */}
@@ -40969,6 +40989,50 @@ RULES:
                           </div>
                         </div>
                       )}
+                    </div>
+                  )}
+
+                  {/* Step 4 — next challenge, straight under the verdict: it used to
+                      sit below both result tables, two screens down (2026-12-23). */}
+                  {challengeStatus === 'success' && nextChallengeRec && !pathUi.suppressNextStrip && (
+                    <div className="p-4 rounded-xl border border-green-500/30 bg-green-500/8">
+                      <div className="mb-3"><StepTitle n={4}>{i18n_t('practice', 'stepNext')}</StepTitle></div>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-bold text-[#F2F0EA] text-sm truncate">{nextChallengeRec.title}</p>
+                          {/* Why this one (P1 picker, `weakSkillNext`): the weakest skill, one step up. */}
+                          {nextChallengeRecMeta?.source === 'weak_skill' ? (
+                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
+                              Weakest skill · {nextChallengeRecMeta.skill} ({nextChallengeRecMeta.mastery}/100) · {nextChallengeRecMeta.reason === 'one_up' ? 'one step up' : 'at your level'}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
+                              {nextChallengeRec.difficulty === currentChallenge?.difficulty
+                                ? `Next on your path · same level, ${String(nextChallengeRec.category || 'a new pattern').toLowerCase()}`
+                                : `Next on your path · steps up to ${nextChallengeRec.difficulty}`}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${nextChallengeRec.difficulty === 'Hard' ? 'bg-red-500/20 text-red-400' : nextChallengeRec.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-green-500/20 text-green-400'}`}>{nextChallengeRec.difficulty}</span>
+                            <span className="text-xs text-gray-500">+{nextChallengeRec.xpReward} XP</span>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            trackActivationEvent('next_rec_started', {
+                              challengeId: nextChallengeRec.id,
+                              difficulty: nextChallengeRec.difficulty,
+                              source: nextChallengeRecMeta?.source || 'curriculum',
+                              skill: nextChallengeRecMeta?.skill || null,
+                            });
+                            openChallenge(nextChallengeRec);
+                            setNextChallengeRec(null);
+                          }}
+                          className="flex-shrink-0 px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg text-xs font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
+                        >
+                          Start →
+                        </button>
+                      </div>
                     </div>
                   )}
 
@@ -41511,49 +41575,6 @@ RULES:
                     </div>
                   )}
 
-                  {/* Next challenge recommendation after success */}
-                  {challengeStatus === 'success' && nextChallengeRec && !pathUi.suppressNextStrip && (
-                    <div className="p-4 rounded-xl border border-green-500/30 bg-green-500/8">
-                      <p className="text-xs font-bold text-green-400 uppercase tracking-wider mb-2">Next quest</p>
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="font-bold text-[#F2F0EA] text-sm truncate">{nextChallengeRec.title}</p>
-                          {/* Why this one (P1 picker, `weakSkillNext`): the weakest skill, one step up. */}
-                          {nextChallengeRecMeta?.source === 'weak_skill' ? (
-                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
-                              Weakest skill · {nextChallengeRecMeta.skill} ({nextChallengeRecMeta.mastery}/100) · {nextChallengeRecMeta.reason === 'one_up' ? 'one step up' : 'at your level'}
-                            </p>
-                          ) : (
-                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
-                              {nextChallengeRec.difficulty === currentChallenge?.difficulty
-                                ? `Next on your path · same level, ${String(nextChallengeRec.category || 'a new pattern').toLowerCase()}`
-                                : `Next on your path · steps up to ${nextChallengeRec.difficulty}`}
-                            </p>
-                          )}
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${nextChallengeRec.difficulty === 'Hard' ? 'bg-red-500/20 text-red-400' : nextChallengeRec.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-green-500/20 text-green-400'}`}>{nextChallengeRec.difficulty}</span>
-                            <span className="text-xs text-gray-500">+{nextChallengeRec.xpReward} XP</span>
-                          </div>
-                        </div>
-                        <button
-                          onClick={() => {
-                            trackActivationEvent('next_rec_started', {
-                              challengeId: nextChallengeRec.id,
-                              difficulty: nextChallengeRec.difficulty,
-                              source: nextChallengeRecMeta?.source || 'curriculum',
-                              skill: nextChallengeRecMeta?.skill || null,
-                            });
-                            openChallenge(nextChallengeRec);
-                            setNextChallengeRec(null);
-                          }}
-                          className="flex-shrink-0 px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg text-xs font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
-                        >
-                          Start →
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
                   {/* Share card after Hard solve */}
                   {challengeStatus === 'success' && currentChallenge?.difficulty === 'Hard' && !solvedChallenges.has(currentChallenge.id) && (
                     <div className="p-4 rounded-xl border border-yellow-500/30 bg-yellow-500/8">
@@ -41578,33 +41599,13 @@ RULES:
                       </div>
                     </div>
                   )}
-                  
-                </div>
-                
-                {/* Sidebar - Schema */}
-                {!showFirstRunSimpleShell && (
-                <div className="space-y-4">
-                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="schema">
-                    <h3 className="font-bold mb-3 text-purple-300"><Icon name="ClipboardList" /> {i18n_t('practice', 'tableSchema')}</h3>
-                    {currentChallenge.tables.map(tableName => {
-                      const table = challengeTableData(currentChallenge, tableName, publicDatasets);
-                      if (!table) return null;
-                      return (
-                        <div key={tableName} className="mb-4">
-                          <p className="text-sm font-mono text-purple-400 font-bold">{tableName}</p>
-                          <div className="mt-1 text-xs text-gray-400">
-                            {table.columns.map((col, i) => (
-                              <span key={col} className="inline-block mr-2 mb-1 px-1.5 py-0.5 bg-gray-800 rounded">{col}</span>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
                   </div>
-                  
-                  {/* Sample Data */}
-                  <div className="bg-black/30 rounded-xl border border-gray-700 p-4">
-                    <h3 className="font-bold mb-3 text-gray-300"><Icon name="FileText" /> {i18n_t('practice', 'sampleData')}</h3>
+
+                  {/* Sample rows, under the question. The separate Table Schema
+                      card is gone: it repeated the columns step 1 already lists. */}
+                  {!showFirstRunSimpleShell && (
+                  <div className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-2 bg-black/30 rounded-xl border border-gray-700 p-4 lg:p-5" data-testid="challenge-sample-data">
+                    <h3 className="text-sm italic text-gray-400 mb-3">{i18n_t('practice', 'sampleData')}</h3>
                     {currentChallenge.tables.map(tableName => {
                       const table = challengeTableData(currentChallenge, tableName, publicDatasets);
                       if (!table) return null;
@@ -41629,8 +41630,9 @@ RULES:
                       );
                     })}
                   </div>
+                  )}
+                  </div>
                 </div>
-                )}
               </>
             )}
           </div>
