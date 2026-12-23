@@ -2983,7 +2983,7 @@ instrumentation, not behaviour.
 | `leaderboard_tab_viewed` | how many people are ever on the only screen the invite button lives on (one per user per day, same shape as `coach_tab_viewed`) |
 | `referral_modal_opened` | of those, how many press 🎁 — carries `hasCode`, `isGuest` (the state at the press; the `app_opened` caveat in Shared filters is about an event fired before guest mode starts) |
 | `referral_link_copied` | how many take the link away |
-| `share_clicked` | which platform, and whether it came from the invite modal (`fromReferralModal`) or the general share button — carries `platform`, `shareKind`, `hasCode` |
+| `share_clicked` | which platform, and whether it came from the invite modal (`fromReferralModal`) or the general share button — carries `platform`, `shareKind`, `hasCode`. From 2026-12-21 the Hard-solve share card writes it too, `shareKind: 'hard_solve'` (LinkedIn, X, Copy); before that date that card wrote nothing, so a `hard_solve` row has no earlier series |
 | `referrals.event_type='click'` on an 8-char code | someone on the other end actually arrived |
 
 **Why it exists.** `referrals` has held 103 rows since 2026-04-29 and every

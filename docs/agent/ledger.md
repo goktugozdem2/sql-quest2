@@ -51,6 +51,33 @@ of the verifier and must never be rounded to `FLAT`.
   - `heroHref` never adding `challenge=` failed "the question the hero opens is the 'Start with' question";
   - the "Then:" heading renamed "Next:" failed the next-step test;
   - the list resolver without `!p.has('challenge')` failed "the app's list resolver steps aside when challenge is present".
+
+### the challenge screen in four steps, the editor beside the question (2026-12-23)
+
+- **Claimed** 2026-12-23 · **Shipped** on merge (no flag; to undo, revert the
+  commit) · **Read** 2027-01-20 (28 d); harm check 2027-01-06.
+- **Change** Design review 2026-12-16 ("steps 1-2-3-4, so no scrolling").
+  From 1024 px up the question is on the left and the editor beside it, with
+  numbered headings: Read the Question, Write Your Query, Check the Result,
+  Next Question. Run and Submit were 319 px below a 1440x900 screen for
+  anyone past their first solve; they are now on the first screen down to
+  1024x720. The next question sits straight under the verdict. Gone: the
+  Table Schema card (it repeated the columns above it) and the row of five
+  large buttons (now one quiet row). A phone keeps one column, same order.
+- **Metric** `open_to_first_run`, desktop band only (docs/agent/metrics.md).
+  Guardrail `first_solve_10m`; side read `challenge_second_open`.
+- **Baseline** The 28 days before merge, same definition and bot filters,
+  read on the laptop on the read date (not written in the public repo).
+- **Target** Desktop `open_to_first_run` up 5 points or more.
+- **Falsification** (written before the data) Under +2 points with 300+
+  desktop person-opens in the window: the fold was not why people do not run,
+  and the next work is the question itself, not its layout.
+  `first_solve_10m` more than 3 points down with 30+ first-run people:
+  revert the first-run half (`showFirstRunSimpleShell`) first.
+- **Confound** The holidays (12-24 to 01-02), the 2027-01-14 design reads
+  (quiz, Skillmap, menu) and any starter-query arm still running: split by arm.
+  Mobile is the comparison band, its layout barely changed.
+
 ### design pass A: three colours, no blue, no gradients, 12px floor (2026-12-16)
 
 - **Claimed** 2026-12-16 · **Shipped** on merge (no flag: a class rewrite;
@@ -9500,6 +9527,217 @@ that needs its own path — the current rule is written down in the handler.
 - **Confound, stated:** A3 and B1–B4 shipped the week before to the same
   screens; their reads overlap this one.
 - **Guard** `tests/design-glyph-a2b.test.js`.
+
+### text and icons line up in boxes and chips (design review A6, laptop 2026-12-21)
+
+- **Claimed** 2026-12-21 · **Shipped** on merge (no flag: layout only; to
+  revert, revert the commit) · **Read** harm at 2027-01-04 (14 d), the
+  guardrails only.
+- **Change** Measured in the preview, not eyeballed. An icon set inside
+  running text sat on the baseline, 2.3 px above the words ("Problem",
+  "Show Hint", "Expected Output"); the lucide shim's wrapper now carries
+  `vertical-align: -0.125em`, 0.3 px after (flex and grid rows ignore it).
+  The interview filter's "All" chip held a purple dot on the purple
+  selected chip, invisible but pushing the word right; it has no dot now.
+  The challenge filter chips space icon and word with a flex gap instead of
+  a trailing space. On a phone the three primary tabs had three heights and
+  only Interview kept its subtitle; all three are 64 px with titles on one
+  line, subtitles from `sm` up as before. Founder's go in chat ("evet
+  hizalamayla devam et"); the designer: "yazılar ortalı değil (2–3 px
+  sağda)".
+- **Not done, stated:** the "+" buttons the designer named: no "+" icon is
+  drawn anywhere in the app today; asked the founder which screen.
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`.
+- **Baseline** The 14 days before merge, same definitions, read at the harm
+  date.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** `first_solve_10m` more than 3 points down
+  with 30+ first-run people → look first at the phone tab row (a tab that
+  no longer fits its label), revert the commit if the cause is not found in
+  a day.
+- **Confound, stated:** A2b (12-18) touched the same screens; its read
+  window overlaps this one.
+- **Guard** `tests/design-align-a6.test.js`.
+
+### a mock counts as done only when it was sat (design review, Interview screen, laptop 2026-12-21)
+
+- **Claimed** 2026-12-21 · **Shipped** on merge (no flag: a counting fix;
+  to revert, revert the commit) · **Read** 2027-01-04 (14 d), guardrails
+  and the series break below.
+- **Change** The designer: "1 completed yazıyor ama hangisini bitirdiğim
+  belli değil; bitmemiş olanı bitmiş sayıyor olabilir". Measured in the
+  code, they were right: `interviewHistory` also holds the free questions of
+  a Pro mock (`preview`) and the retry of the wrong answers only
+  (`startRetryMode`), and every count read it raw. A two-question retry
+  answered right scored 100% and `passed`, so the mock read as passed and
+  "Solved", its best score 100%, Interviews Completed and the card's
+  attempts went up per retry, the interview badges fired, and the
+  interview-prep readiness took the retry's 100% as the mock result. Now one
+  list, `mockSittings` (`fullSittings` / `isFullSitting` in
+  src/utils/mock-interview.js), feeds the header stats, the cards, the
+  solved filter, the analytics totals, the recommendation, the badges, the
+  readiness mock result and the last-mock date; the Coach's curriculum mock
+  step completes on a sitting only. New rows carry `retry: true|false`;
+  older retries are told by fewer questions than the mock with time to
+  spare (a retry's clock is scaled down; a sitting cut short by the clock
+  has used it all). Recent Attempts names a retry or the free questions
+  instead of PASSED / FAILED. Concept stats still read every answer.
+  Founder's go in chat ("sıradaki tasarım maddesiyle devam et").
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`.
+- **Series break, stated:** `prep_readiness_shown.mockTaken` and its
+  `bucket` (`interview_prep_funnel`) change meaning on merge for a person
+  whose only rows were a preview or a retry: they read "not taken" from
+  now on. Never read that funnel across the merge date as a change in
+  behaviour.
+- **Baseline** The 14 days before merge, same definitions.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** a person with a real sitting reported as
+  "not taken" (a sitting shorter than the mock that did not run out the
+  clock, which the rule reads as a retry) → fix the rule, not the count.
+- **Guard** `tests/mock-sittings.test.js`.
+### nothing grows on hover or click (design review B, laptop 2026-12-21)
+
+- **Claimed** 2026-12-21 · **Shipped** on merge (no flag: hover styling;
+  to revert, revert the commit) · **Read** harm at 2027-01-04 (14 d), the
+  guardrails only.
+- **Change** The designer: "yıldızlar tıklanınca büyümesin, sadece içi
+  dolsun". No clickable star is left in the app (the emoji stars became line
+  icons in A2/A2b), so the rule went in whole: seven `hover:scale` sites
+  removed (the challenge list cards, the mistake chips in two places, the
+  speed-run cards, which were not even clickable, and buttons, the feedback
+  button); the feedback button turns yellow on hover instead. The mock's
+  red timer pulse keeps its scale: a warning, not an answer to the hand.
+  DESIGN.md "Nothing grows". Founder's go in chat ("yıldızlarla devam et").
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`.
+- **Baseline** The 14 days before merge, same definitions.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** `first_solve_10m` more than 3 points down
+  with 30+ first-run people → look first at the challenge list cards (they
+  no longer move on hover; their border still turns yellow), revert if the
+  cause is not found in a day.
+- **Confound, stated:** A6 and the mock-sittings fix merged the same day.
+- **Guard** `tests/design-no-grow.test.js`.
+
+### the three hearts (lives) are gone from the header (design review B, laptop 2026-12-21)
+
+- **Claimed** 2026-12-21 · **Shipped** on merge (no flag; to revert,
+  revert the commit) · **Read** harm at 2027-01-04 (14 d), the guardrails
+  only.
+- **Change** The designer: "can sistemi (3 can) — ölüyor muyum? Oyun
+  kalıntısı; kafa karıştırıyor". Measured in the code before removing:
+  nothing ever took a life. `lives` was set to 3 on every load, reset and
+  logout and never decremented, so every person not on the interview-first
+  header saw three full hearts that answered to nothing. Removed for
+  everyone: the hearts, the state, the field in the two saves and the
+  PixelHeart drawing. Old saved blobs keep a stale `lives` key; nothing
+  reads it. The streak and the XP coin stay (the coin stays behind the
+  interview-first gate). Three header tests that pinned the hearts now pin
+  their absence. Founder's go in chat ("can sistemiyle devam et").
+- **Metric** Guardrails only: `first_solve_10m` and `modal_click_rate`.
+- **Baseline** The 14 days before merge, same definitions.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** a guardrail more than 3 points down with
+  30+ first-run people and no other cause found in a day → revert.
+- **Confound, stated:** A6, the mock-sittings fix and "nothing grows"
+  merged the same day.
+- **Guard** `tests/no-lives.test.js`.
+
+### Copy stays; the Hard-solve share card is measured (design review B, laptop 2026-12-21)
+
+- **Claimed** 2026-12-21 · **Shipped** on merge (instrumentation only, no
+  visible change) · **Read** 2027-01-20 (30 d).
+- **Decision, recorded:** the designer said "bir yerdeki copy butonunu
+  kaldır — kullanmıyorlar". Read before acting (`share_clicked`, internal
+  accounts out, 2026-09-08 → 12-21): on the milestone share bar Copy was the
+  most used option, 10 clicks by 8 people, against LinkedIn 9 / 9, Reddit
+  4 / 4, X 2 / 2; every row was `shareKind: 'achievement'`. The Hard-solve
+  share card (LinkedIn, X, Copy) wrote no event at all, so nothing said
+  whether its Copy is used. Founder chose to keep every Copy and measure
+  the card ("Copy kalsın, ölçeyim").
+- **Change** The card's three buttons write `share_clicked` with
+  `shareKind: 'hard_solve'` (metrics.md row updated; no earlier series).
+- **Metric** `share_clicked` by `platform` for `shareKind = 'hard_solve'`.
+- **Baseline** None: the card wrote nothing before.
+- **Decision rule, written now:** at 2027-01-20, if the card's Copy has 0
+  clicks while its LinkedIn or X has 3+, remove the card's Copy; if the
+  card has under 5 clicks in all, the card is the question, not the Copy,
+  and it goes to the next design read. The bar's Copy stays either way
+  unless it falls under the bar's X.
+- **Guard** `tests/share-copy-measured.test.js`.
+
+### the share buttons carry the platforms' real marks (design review B, laptop 2026-12-21)
+
+- **Claimed** 2026-12-21 · **Shipped** on merge (no flag; to revert,
+  revert the commit) · **Read** with the Copy read, 2027-01-20.
+- **Change** The designer: "sosyal ikonlar uydurma; gerçek logolarını marka
+  kurallarına göre kullan; X artık bu logo değil". Before: an emoji 𝕏 on the
+  old Twitter blue (#1DA1F2), a ↗ arrow for Reddit, a briefcase for
+  LinkedIn, a chat bubble for WhatsApp, "in" as LinkedIn's label, across
+  four surfaces (milestone share bar, share modal, referral modal,
+  Hard-solve card) and the public profile. Now the X, Reddit and WhatsApp
+  marks from simple-icons 16.16.0 (CC0), each in its brand colour (X black);
+  LinkedIn in words (its mark is not in simple-icons, removed at LinkedIn's
+  request; the founder chose words over downloading the asset). The paths
+  ride in data.js (`src/data/brand-marks.js`), so app.js gains none of them.
+- **Metric** `share_clicked` by `platform`, all kinds (metrics.md).
+- **Baseline** 2026-09-08 → 12-21, internal out: Copy 10, LinkedIn 9,
+  Reddit 4, X 2 (all `achievement`).
+- **Target** None claimed: a logo is not expected to move shares at this
+  n. Read only that no platform's share falls to zero after the change.
+- **Falsification, written now:** a platform that had clicks before shows
+  none in the 30 days after → open that button in the live app first.
+- **Guard** `tests/brand-icons.test.js`.
+
+### Speed Mode is gone (the cut list, laptop 2026-12-22)
+
+- **Claimed** 2026-12-22 · **Shipped** on merge (no flag; to revert, revert
+  the commit) · **Read** harm at 2027-01-05 (14 d), the guardrails only.
+- **Why** The founder asked for a cut list with usage beside each feature.
+  Read 2026-12-21 (users table, internal accounts out): 8 accounts ever
+  finished a speed run, 2 of them active in the last 90 days, against 1,832
+  active accounts. Founder's go in chat ("başla").
+- **Change** 600 lines out of app.jsx: the state, the five-minute timer, the
+  picker, its own answer check and the screen; the "Ready for Speed Run?"
+  notification, the post-solve strip's Speed Mode button and the switched-off
+  tab; the flag and both languages' strings. That strip is no longer drawn
+  when it has no challenge to offer. Saved runs stay in the stored record.
+- **Not cut, and why (corrections to the list):** the **AI lessons** looked
+  dead (6 accounts ever finished one) but the Coach's goals complete on them:
+  14 lesson steps and 5 retrieval checks in goals.js. Removing them jams every
+  goal. The **30-Day Challenge** is sold: the Terms, the homepage's structured
+  data, three comparison pages, llms.txt and the trial-reminder email name it
+  as part of Pro. Its own decision, not a clean-up.
+- **Metric** Guardrails only: `first_solve_10m` and `second_session_7d`.
+- **Baseline** The 14 days before merge, same definitions.
+- **Target** Neither guardrail more than 3 points under its baseline.
+- **Falsification, written now:** anyone writing in to ask where Speed Mode
+  went counts as evidence; two such messages in 30 days → bring it back.
+- **Guard** `tests/speed-mode-gone.test.js`.
+
+### the 30-Day Challenge is off sale; removed 2027-01-21 (the cut list, laptop 2026-12-22)
+
+- **Claimed** 2026-12-22 · **Shipped** on merge (no flag; to revert, revert
+  the commit) · **Read** 2027-01-21, the removal day.
+- **Why two steps** 7 accounts ever finished a day of it, none active in the
+  last 90 days, but it was named as part of Pro. The founder chose: off the
+  sales copy first, the feature 30 days later.
+- **Change** Gone from the homepage's structured data, three comparison
+  pages, llms.txt, four lines of the Pro modal and the trial-reminder
+  email's source. The Terms say it is no longer part of any plan and state
+  the removal date (§4 and the "What changed" box). The challenge's own
+  screen states it too. The header button is drawn only for Pro accounts and
+  for whoever has started: a 30-day path begun today would be deleted before
+  it ends. The date is one constant, `THIRTY_DAY_RETIRES`.
+- **Not deployed by this:** `trial-reminder-cron`. It has no sent row in
+  `email_events` and no open card-less trial to write to, so nothing waits
+  on it. Its button still says "$19/mo" (the plan is $29): fix it or retire
+  the job, the founder's call.
+- **Metric** Guardrail: `modal_click_rate`.
+- **Baseline** The 14 days before merge.
+- **Target** Not more than 3 points under the baseline.
+- **On 2027-01-21, the rule written now:** if nobody finished a day of it
+  since the merge, remove it. If a paying subscriber did, ask them first.
+- **Guard** `tests/thirty-day-unsold.test.js`, `tests/terms-consistency.test.js`.
 
 
 ### the Stripe page links each reported SQL shape to the set challenge that practises it (C5 2026-12-18)

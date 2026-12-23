@@ -64,9 +64,24 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
 - Adımlar 1-2-3-4 sıralı, satırları daralt ki scroll gerekmesin; "next" ile
   geçsin.
 - Kutuları biraz büyüt; alt başlıkları italik yap (başlıktan ayrışsın).
+  **Yapıldı (2026-12-23):** 1 Read the Question · 2 Write Your Query ·
+  3 Check the Result · 4 Next Question. Geniş ekranda soru solda, editör
+  yanında: Submit 1440×900'de 1.219. pikselden 655'e çıktı ve 1024×720'de de
+  ilk ekranda. "4 Next Question" sonucun hemen altında. Tekrar eden Table
+  Schema kartı kalktı, beş büyük buton tek sade satır oldu, alt başlıklar
+  italik, kutular geniş ekranda 20 px dolgulu. Telefonda sıra aynı, tek kolon.
 - Yıldızlar (favori?) tıklanınca büyümesin, sadece içi dolsun.
+  **Yapıldı (2026-12-21):** uygulamada tıklanabilir yıldız yok (⭐'lar A2/A2b'de
+  çizgi ikon oldu); kural genel uygulandı: üzerine gelince ya da tıklanınca
+  hiçbir şey büyümüyor. Yedi `hover:scale` kaldırıldı (challenge kartları,
+  hata çipleri, speed-run kartları ve butonları, geri bildirim butonu);
+  geri bildirim butonu artık sarıya dönüyor. Kural DESIGN.md'de ("Nothing
+  grows").
 - "+" ile direkt içine giriliyor, geri dönüş yok.
 - Can sistemi (3 can) — "ölüyor muyum?" Oyun kalıntısı; kafa karıştırıyor (?).
+  **Yapıldı (2026-12-21):** ölçüldü, hiçbir şey can düşürmüyordu; her yüklemede
+  3'e kuruluyor, hiç azalmıyordu. Başlıktaki üç kalp herkes için kaldırıldı
+  (state, kayıt alanı ve çizim de); seri ve XP duruyor.
 
 ### Challenges listesi ve filtreler
 - **Şirket filtresi ürünün asıl satış noktası, gömülmüş.** En üste/öne al.
@@ -85,13 +100,31 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
 - Soru alanı çok daraltılmış; düzen 2-2-2-2 gibi dengeli bloklar.
 - "1 completed" yazıyor ama hangisini bitirdiğim belli değil; bitmemiş olanı
   bitmiş sayıyor olabilir (?) — kontrol edilmeli.
+  **Yapıldı (2026-12-21):** doğruydu. Ücretsiz soruların önizlemesi ve
+  yalnız yanlışların tekrarı (retry) da "tamamlandı" sayılıyordu; 2 soruluk
+  bir retry'ı doğru yapan mock'u geçmiş görünüyordu. Artık yalnız gerçek
+  oturumlar sayılıyor (`mockSittings`); Recent Attempts retry'ı ve
+  önizlemeyi adıyla gösteriyor.
 
 ### Paylaşım / sosyal
 - Sosyal ikonlar (X, LinkedIn, YouTube, Reddit) uydurma: **gerçek logolarını
   marka kurallarına göre** kullan; X artık bu logo değil. Çalışıp
   çalışmadığından da emin değil.
+  **Yapıldı (2026-12-21):** X, Reddit ve WhatsApp butonlarında gerçek logolar
+  (simple-icons, CC0; X siyah, eski mavi Twitter rengi gitti); LinkedIn için
+  logo yok (simple-icons'tan LinkedIn'in isteğiyle kaldırılmış), kurucunun
+  kararıyla "LinkedIn" yazısı (çanta ikonu ve "in" yazısı gitti). Uygulamada
+  YouTube paylaşımı yok. Logolar `data.js`'te, `app.js`'e bayt eklemiyor.
+  Butonlar çalışıyor: dördü de `share_clicked` yazıyor (Copy maddesindeki
+  rakamlar).
 - Bir yerdeki "copy" butonunu kaldır — "kullanmıyorlar".
+  **Karar (2026-12-21, kurucu): kalıyor.** Veri tersini söyledi: paylaşım
+  şeridinde Copy en çok kullanılan seçenekti (Eylül'den beri 10 tıklama / 8
+  kişi; LinkedIn 9, Reddit 4, X 2). Hard çözüm kartı hiç ölçülmüyordu; artık
+  `share_clicked {shareKind: 'hard_solve'}` yazıyor. Okuma 2027-01-20.
 - Bir ikon telefondan konmuş gibi duruyor, değiştir.
+  Büyük olasılıkla 𝕏 emojisiydi (telefon klavyesinden gelen karakter); artık
+  yok.
 - Bir panel kapatıp tekrar açınca hep aynı yere dönüyor (?).
 
 ## C. Ürün ve büyüme fikirleri (tasarım değil)
@@ -144,4 +177,9 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
    satırında sarı tablo adı, eşleşmeyen sonuç kırmızı.
 7. **B4 — gezinme**: sabit üst menü, her ekranda geri yolu, "Click … anywhere
    outside" gibi gereksiz cümleler çıkar.
-8. Hizalama turu (2–3 px kaymalar) her B adımında ekran ekran.
+8. ~~Hizalama turu (2–3 px kaymalar) her B adımında ekran ekran.~~ Yapıldı
+   (2026-12-21, A6): önizlemede ölçüldü. Metin içindeki ikonlar 2,3 px
+   yukarıdaydı (0,3 px'e indi); "All" çipinde görünmeyen mor nokta yazıyı
+   sağa itiyordu; çiplerde ikon-yazı aralığı eşitlendi; telefonda üç ana
+   sekme aynı yükseklikte ve başlıklar aynı hizada. "+" butonu uygulamada
+   bulunamadı, hangi ekran olduğu kurucuya soruldu.

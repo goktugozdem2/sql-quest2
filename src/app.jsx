@@ -1,6 +1,9 @@
 import { Icon, Glyph, stripEmoji } from './components/Icon.js';
+import { BrandIcon } from './components/BrandIcon.js';
+import StepTitle from './components/StepTitle.jsx';
 import { roundDownCount, bankCountLabel, companySetCount } from './utils/display-count.js';
 import { challengeTablePlan, challengeTableData } from './utils/challenge-datasets.js';
+import { createDatasetLoader, missingLazyKeys, injectScript } from './utils/lazy-datasets.js';
 import { SOURCED_COMPANY_NAMES, SQL_PATTERN_LINKS as SQL_PATTERNS, PATTERN_FOR_MOCK_QUESTION } from './data/app-data-slices.js';
 import { withLocalAccountKeys as withLocalAccountKeysPure, isMissingServerSide, accountFunctionStatus } from './utils/account-access.js';
 import { tokenForUsername, writeSessionToken, clearSessionToken, ensureGuestSecret, clearGuestSecret, withToken, withCarry, endSessionBody, isGuestUsername, rpcBodyFallbacks, isSessionTokenRequired, sessionRefusalAction, RELOGIN_MESSAGE, markReloginPending, isReloginPending, clearReloginPending } from './utils/session-token.js';
@@ -63,7 +66,7 @@ import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, cl
 import { createSubmitGate } from './utils/submit-gate.js';
 import { shouldClaimEducatorInvite, claimEducatorInvite, grantsPro, shouldShowEducatorWelcome, educatorWelcomeSeen, educatorWelcomeRecord, educatorEventMeta, EDUCATOR_FOCUS_TARGET, EDUCATOR_WELCOME_SRC, EDUCATOR_WELCOME_GLOBAL } from './utils/educator-invite.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
-import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, THIRTY_DAY_FREE_LIMIT, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
+import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, THIRTY_DAY_FREE_LIMIT, THIRTY_DAY_RETIRES, showThirtyDayDoor, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
 import { expandStageChallenges, placementStartIndex as roadmapPlacementStartIndex } from './utils/roadmap.js';
 import { shouldEmitLockEvent, lockEventKey } from './utils/lock-events.js';
 import { shouldAskForReview, enabledReviewPlatforms, REVIEW_ASK_REASONS } from './utils/review-ask.js';
@@ -118,7 +121,7 @@ import { buildFeedbackChallengeContext, feedbackEventContext } from './utils/fee
 import { FEEDBACK_PROMPT_FLAGS, FBP_SESSION_KEY, FBP_EXIT_DAY_KEY, FBP_STUCK_IDS_KEY, FBP_DAY2_KEY, FBP_EXIT_DONE_KEY, STUCK_NO_RUN_MS, PROMPT_THANKS_MS, EXIT_REASONS, promptDoneKey, mayRecordAnswer, markPromptAnswered, nextSessionRecord, markPromptShown, canShowExitReason, stuckTrigger, canShowStuck, canShowDay2, buildPromptSubmission, localDay } from './utils/feedback-prompts.js';
 import { t as i18n_t, getCurrentLang, setLang as i18n_setLang, subscribeLang, SUPPORTED_LANGS, localizeChallenge, localizeInterview, localizeQuestion } from './utils/i18n.js';
 import { buildWeeklyReport, detectMilestones, getIsoWeekStart, formatDate as formatWeekDate, entryTs as weekEntryTs } from './utils/weekly-report.js';
-import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory } from './utils/mock-interview.js';
+import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory, fullSittings, isFullSitting } from './utils/mock-interview.js';
 import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress, resumableProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
 import { FOLLOW_UP_FLAG, FOLLOW_UP_ANCHORS, followUpsLoader, openFollowUpWhenLoaded } from './utils/challenge-follow-ups.js';
@@ -4341,6 +4344,26 @@ Object.keys(publicDatasets).forEach(key => {
   }
 });
 
+// Sector datasets on demand (flag lazySectorData, src/utils/lazy-datasets.js).
+// The manifest exists only in a data.js built with the flag on; without it
+// every dataset is already in publicDatasets and nothing below loads anything.
+// A lazy file adds its key to the SAME window.publicDatasetsData object, so
+// `publicDatasets[key]` sees it once it arrives; its icon is converted here,
+// as the loop above does for the rest.
+const LAZY_DATASET_MANIFEST = window.LAZY_DATASETS || null;
+const sectorDatasetLoader = createDatasetLoader({
+  manifest: LAZY_DATASET_MANIFEST,
+  getDatasets: () => publicDatasets,
+  loadScript: (src) => injectScript(document, src),
+  onLoaded: (key) => {
+    const ds = publicDatasets[key];
+    if (ds && typeof ds.icon === 'string') ds.icon = getIconForData(ds.icon);
+  },
+});
+// The lazy dataset keys an item (challenge, mock question, ticket, a bare
+// { dataset }) needs that have not arrived. Always [] with the flag off.
+const lazyKeysFor = (item) => missingLazyKeys(item, publicDatasets, LAZY_DATASET_MANIFEST);
+
 // Process achievements to convert icon strings to components
 achievements.forEach(a => {
   if (typeof a.icon === 'string') {
@@ -4399,30 +4422,6 @@ function PixelCoin({ size = 24 }) {
   );
 }
 
-// 8-bit Pixel Heart SVG
-function PixelHeart({ filled = true, size = 16 }) {
-  const c = filled ? '#ef4444' : '#374151';
-  const h = filled ? '#f87171' : '#4b5563';
-  return (
-    React.createElement('svg', { width: size, height: size, viewBox: '0 0 10 9', style: { imageRendering: 'pixelated' } },
-      React.createElement('rect', { x:1, y:0, width:2, height:1, fill:c }),
-      React.createElement('rect', { x:5, y:0, width:2, height:1, fill:c }),
-      React.createElement('rect', { x:0, y:1, width:1, height:1, fill:c }),
-      React.createElement('rect', { x:1, y:1, width:1, height:1, fill:h }),
-      React.createElement('rect', { x:2, y:1, width:2, height:1, fill:c }),
-      React.createElement('rect', { x:4, y:1, width:1, height:1, fill:c }),
-      React.createElement('rect', { x:5, y:1, width:1, height:1, fill:h }),
-      React.createElement('rect', { x:6, y:1, width:2, height:1, fill:c }),
-      React.createElement('rect', { x:0, y:2, width:9, height:1, fill:c }),
-      React.createElement('rect', { x:1, y:2, width:1, height:1, fill:h }),
-      React.createElement('rect', { x:0, y:3, width:9, height:1, fill:c }),
-      React.createElement('rect', { x:1, y:4, width:7, height:1, fill:c }),
-      React.createElement('rect', { x:2, y:5, width:5, height:1, fill:c }),
-      React.createElement('rect', { x:3, y:6, width:3, height:1, fill:c }),
-      React.createElement('rect', { x:4, y:7, width:1, height:1, fill:c })
-    )
-  );
-}
 
 // 8-bit Pixel Flame SVG
 function PixelFlame({ active = true, size = 18 }) {
@@ -4506,14 +4505,14 @@ function MilestoneShareBar({ content, onShare, onDismiss, referralUrl, bigTarget
           <button onClick={() => { setDismissed(true); onDismiss(); }} aria-label="Dismiss" className={`text-gray-500 hover:text-accent text-lg${bigTargets ? ' min-w-[44px] min-h-[44px] -mr-2 flex items-center justify-center' : ''}`}>✕</button>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => onShare('twitter')} className={`flex-1 py-2 bg-[#1DA1F2] hover:bg-[#1a8cd8] rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
-            {i18n_t('shareToast', 'btnTwitter')}
+          <button onClick={() => onShare('twitter')} aria-label="Share on X" className={`flex-1 py-2 bg-black hover:bg-gray-900 border border-gray-700 text-[#F2F0EA] rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
+            <BrandIcon name="x" /> {i18n_t('shareToast', 'btnTwitter')}
           </button>
           <button onClick={() => onShare('linkedin')} className={`flex-1 py-2 bg-[#0A66C2] hover:bg-[#094d92] rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
             {i18n_t('shareToast', 'btnLinkedin')}
           </button>
           <button onClick={() => onShare('reddit')} className={`flex-1 py-2 bg-[#FF4500] hover:bg-[#e03d00] rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
-            {i18n_t('shareToast', 'btnReddit')}
+            <BrandIcon name="reddit" /> {i18n_t('shareToast', 'btnReddit')}
           </button>
           <button onClick={() => onShare('copy')} className={`flex-1 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs flex items-center justify-center gap-1${bigTargets ? ' min-h-[44px]' : ''}`}>
             {i18n_t('shareToast', 'btnCopy')}
@@ -4940,8 +4939,7 @@ function FeedbackWidget({ open, onOpen, onClose, onSubmit, onTopicPick, screen, 
         onClick={onOpen}
         aria-label={i18n_t('feedback', 'openAria')}
         title={i18n_t('feedback', 'openAria')}
-        className="sq-feedback-fab fixed bottom-4 right-4 z-40 w-11 h-11 rounded-full flex items-center justify-center text-lg shadow-lg transition hover:scale-105"
-        style={{ background: '#16181F', border: '1px solid #2A2E38', color: '#F2F0EA' }}
+        className="sq-feedback-fab fixed bottom-4 right-4 z-40 w-11 h-11 rounded-full flex items-center justify-center text-lg shadow-lg transition bg-[#16181F] border border-[#2A2E38] text-[#F2F0EA] hover:text-accent hover:border-accent/60"
       >
         <Icon name="MessageCircle" />
       </button>
@@ -8231,6 +8229,10 @@ function SQLQuest() {
     const userData = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || '{}');
     return userData.interviewHistory || [];
   });
+  // Sittings only: no previews, no retries of the wrong answers
+  // (fullSittings in src/utils/mock-interview.js). Every count, score and
+  // "passed" a person reads about their mocks comes from this list.
+  const mockSittings = fullSittings(interviewHistory, mockInterviews);
   
   // Saved interview progress (for resuming) - loaded when user is set
   const [savedInterviewProgress, setSavedInterviewProgress] = useState(null);
@@ -8239,6 +8241,13 @@ function SQLQuest() {
   const [db, setDb] = useState(null);
   const sqlCtorRef = useRef(null);
   const [dbReady, setDbReady] = useState(false);
+  // Sector datasets on demand: a tick that re-renders (and re-runs the
+  // expected-output backfill) when one arrives, the loading line's state, and
+  // the table builds waiting for one ({ database, keys, run }).
+  const [lazyDatasetTick, setLazyDatasetTick] = useState(0);
+  const [lazyDatasetStatus, setLazyDatasetStatus] = useState(null);
+  const lazyLoadsRef = useRef([]);
+  const lazyFailedRef = useRef(new Set());
   const [query, setQuery] = useState('');
   const [results, setResults] = useState({ columns: [], rows: [], error: null });
   // Default tab: 'guide' (Coach). Switched from 'quests' (Practice list)
@@ -8250,7 +8259,7 @@ function SQLQuest() {
   // declared advanced student saw beginner queries because the radar
   // hadn't been seeded — Coach is where personalization actually lives).
   const [activeTab, setActiveTab] = useState('guide');
-  const [practiceSubTab, setPracticeSubTab] = useState('challenges'); // 'challenges', 'exercises', 'speed-run', 'explain'
+  const [practiceSubTab, setPracticeSubTab] = useState('challenges'); // 'challenges', 'exercises', 'explain'
   const [progressSubTab, setProgressSubTab] = useState('skills'); // 'skills', 'stats', 'reports'
   const [xp, setXP] = useState(0);
   const [streak, setStreak] = useState(0);
@@ -8319,7 +8328,6 @@ function SQLQuest() {
   // Silent requests (the automatic first read) the tutor has answered in this
   // panel — they count toward the ladder's request number (ladderRequestNumber).
   const inlineSilentAnsweredRef = useRef(0);
-  const [lives, setLives] = useState(3);
   const [queryCount, setQueryCount] = useState(0);
   const [datasetsUsed, setDatasetsUsed] = useState(new Set(['titanic']));
   const [unlockedAchievements, setUnlockedAchievements] = useState(new Set());
@@ -8330,33 +8338,6 @@ function SQLQuest() {
   // profile's Solved row read it, so a free user who passed a mock is never
   // told "you haven't solved anything". src/utils/paid-wall.js practiceSolves.
   const practiceSolveCount = practiceSolves({ solved: solvedChallenges, interviewHistory }) ?? solvedChallenges.size;
-
-  // === SPEED RUN MODE ===
-  const [speedRunActive, setSpeedRunActive] = useState(false);
-  const [speedRunTimer, setSpeedRunTimer] = useState(300); // 5 minutes = 300 seconds
-  const [speedRunScore, setSpeedRunScore] = useState(0);
-  const [speedRunSolved, setSpeedRunSolved] = useState(0);
-  const [speedRunCurrentChallenge, setSpeedRunCurrentChallenge] = useState(null);
-  const [speedRunQuery, setSpeedRunQuery] = useState('');
-  const [speedRunResult, setSpeedRunResult] = useState({ columns: [], rows: [], error: null });
-  const [speedRunFinished, setSpeedRunFinished] = useState(false);
-  const [speedRunHistory, setSpeedRunHistory] = useState([]); // past speed run results
-  const [speedRunDifficulty, setSpeedRunDifficulty] = useState('all'); // 'all', 'Easy', 'Medium', 'Hard'
-  const [speedRunUsedIds, setSpeedRunUsedIds] = useState(new Set());
-  const [speedRunFeedback, setSpeedRunFeedback] = useState(null); // { correct: true/false, message: '' }
-  const [speedRunShowHint, setSpeedRunShowHint] = useState(false);
-  const [speedRunCombo, setSpeedRunCombo] = useState(0); // consecutive correct streak
-  const [speedRunQuestionStartTime, setSpeedRunQuestionStartTime] = useState(null); // timestamp when question appeared
-  const [speedRunExpected, setSpeedRunExpected] = useState({ columns: [], rows: [] }); // expected output
-  const [speedRunShowExpected, setSpeedRunShowExpected] = useState(false);
-  const [speedRunPaused, setSpeedRunPaused] = useState(false); // paused on tab switch
-  // Refs to avoid stale closure in endSpeedRun
-  const speedRunScoreRef = useRef(0);
-  const speedRunSolvedRef = useRef(0);
-  const speedRunTimerRef = useRef(300);
-  useEffect(() => { speedRunScoreRef.current = speedRunScore; }, [speedRunScore]);
-  useEffect(() => { speedRunSolvedRef.current = speedRunSolved; }, [speedRunSolved]);
-  useEffect(() => { speedRunTimerRef.current = speedRunTimer; }, [speedRunTimer]);
 
   // === LOGIN CALENDAR ===
   const [loginCalendar, setLoginCalendar] = useState({}); // { '2026-02-01': true, '2026-02-02': true, ... }
@@ -8470,8 +8451,7 @@ function SQLQuest() {
   // After Run or Submit, bring the result into view if it landed below the
   // fold — the verdict now sits right under the editor, but on a short
   // laptop screen the editor itself can reach the bottom edge (founder QA
-  // 2026-09-19, item 1). Only scrolls when the anchor is off-screen, and
-  // only down: a person reading the problem above is never yanked.
+  // 2026-09-19, item 1). Only scrolls when the anchor is off-screen.
   const challengeResultRef = useRef(null);
   const [challengeSubmitAt, setChallengeSubmitAt] = useState(null);
   useEffect(() => {
@@ -8483,7 +8463,9 @@ function SQLQuest() {
         const r = el.getBoundingClientRect();
         // Bring the verdict to just under the middle of the screen, so the
         // bottom of the editor and its buttons stay in view above it.
-        if (r.top > window.innerHeight - 140) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + r.top - window.innerHeight * 0.45)));
+        // Above the screen too: the first result unsticks the editor column
+        // (2026-12-23), which moves it up past a person deep in a long question.
+        if (r.top > window.innerHeight - 140 || r.top < stickyNavHeight()) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + r.top - window.innerHeight * 0.45)));
       } catch (_) {}
     }, 60);
     return () => window.clearTimeout(id);
@@ -9844,10 +9826,9 @@ function SQLQuest() {
         setWeeklyGoals(loadWeeklyGoals());
         recordLoginDay();
         checkResumeActivity();
-        // Restore speed run history and login calendar
+        // Restore the login calendar
         try {
           const saved = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || '{}');
-          if (saved.speedRunHistory) setSpeedRunHistory(saved.speedRunHistory);
           if (saved.explainHistory) setExplainHistory(saved.explainHistory);
           if (saved.loginCalendar) setLoginCalendar(prev => ({ ...prev, ...saved.loginCalendar }));
           if (saved.maxLoginStreak) setMaxLoginStreak(saved.maxLoginStreak);
@@ -9902,7 +9883,6 @@ function SQLQuest() {
           username: currentUser,
           xp,
           streak,
-          lives,
           queryCount,
           solvedChallenges: [...solvedChallenges],
           unlockedAchievements: [...unlockedAchievements],
@@ -9954,8 +9934,6 @@ function SQLQuest() {
           dismissedNotifs: [...dismissedNotifs], // persisted so dismissals stick across sessions
           loginCalendar,
           maxLoginStreak,
-          speedRunHistory: speedRunHistory.slice(0, 20),
-          speedRunBest: Math.max(...speedRunHistory.map(r => r.score), 0),
           explainHistory: explainHistory.slice(0, 50),
           // Pro Subscription data - IMPORTANT: preserve these!
           proStatus: userProStatus,
@@ -10004,7 +9982,7 @@ function SQLQuest() {
         saveUserData(currentUser, userData);
       })();
     }
-  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, speedRunHistory, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, proWelcomeRecordState, educatorRecordState, dailyRewardClaimedDate, pathState, segmentRecord]);
+  }, [xp, solvedChallenges, unlockedAchievements, queryCount, aiLessonPhase, currentAiLesson, completedAiLessons, aiLessonCompletions, roadmapLessonCompletions, comprehensionCount, comprehensionCorrect, consecutiveCorrect, comprehensionConsecutive, completedExercises, challengeQueries, completedDailyChallenges, dailyStreak, challengeAttempts, dailyChallengeHistory, weeklyReports, weeklyReportLastSeen, weeklyDigestOptOut, earnedMilestones, coachState, userGoals, intakeRecord, goalProfile, companyAskRecord, prepTarget, goalsPromptDismissedAt, loginCalendar, explainHistory, userProStatus, proType, proExpiry, proAutoRenew, interviewHistory, challengeProgress, challengeStartDate, weaknessTracking, skillMastery, lessonSkillStats, errorPatterns, debugStats, retrievalLog, ticketLog, proWelcomeRecordState, educatorRecordState, dailyRewardClaimedDate, pathState, segmentRecord]);
 
 
   // True when the URL signals explicit content intent — user clicked a
@@ -10069,271 +10047,6 @@ function SQLQuest() {
     }
     return () => clearInterval(interval);
   }, [dailyTimerActive, isDailyCompleted]);
-
-  // Speed Run Timer — pauses on tab switch
-  useEffect(() => {
-    if (!speedRunActive || speedRunPaused) return;
-
-    const interval = setInterval(() => {
-      setSpeedRunTimer(prev => {
-        if (prev <= 1) {
-          setTimeout(() => endSpeedRun(), 0);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [speedRunActive, speedRunPaused]);
-
-  // Pause timer when user switches tabs
-  useEffect(() => {
-    if (!speedRunActive) return;
-    const handleVisibility = () => {
-      if (document.hidden) {
-        setSpeedRunPaused(true);
-      } else {
-        setSpeedRunPaused(false);
-      }
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-    return () => document.removeEventListener('visibilitychange', handleVisibility);
-  }, [speedRunActive]);
-
-  // Keyboard shortcuts for speed run
-  useEffect(() => {
-    if (!speedRunActive) return;
-    const handleKeyDown = (e) => {
-      // Tab to skip (prevent default tab behavior)
-      if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
-        const activeEl = document.activeElement;
-        const isInEditor = activeEl?.closest?.('.sql-editor') || activeEl?.tagName === 'TEXTAREA';
-        if (!isInEditor) {
-          e.preventDefault();
-          skipSpeedRunChallenge();
-        }
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [speedRunActive, speedRunDifficulty, speedRunUsedIds]);
-
-  const startSpeedRun = (difficulty = 'all') => {
-    // Load all datasets so all challenges work
-    if (db) {
-      loadDataset(db, 'titanic');
-      loadDataset(db, 'movies');
-      loadDataset(db, 'employees');
-      loadDataset(db, 'ecommerce');
-    }
-
-    setSpeedRunDifficulty(difficulty);
-    setSpeedRunActive(true);
-    setSpeedRunTimer(300);
-    setSpeedRunScore(0);
-    setSpeedRunSolved(0);
-    setSpeedRunFinished(false);
-    setSpeedRunQuery('');
-    setSpeedRunResult({ columns: [], rows: [], error: null });
-    setSpeedRunUsedIds(new Set());
-    setSpeedRunFeedback(null);
-    setSpeedRunShowHint(false);
-    setSpeedRunCombo(0);
-    setSpeedRunPaused(false);
-    setSpeedRunExpected({ columns: [], rows: [] });
-    setSpeedRunShowExpected(false);
-    pickNextSpeedRunChallenge(difficulty, new Set(), 0);
-    playSound('click');
-  };
-
-  // Smart question ordering: in 'all' mode, ramp difficulty based on solved count
-  const pickNextSpeedRunChallenge = (diff, usedIds, solvedCount) => {
-    let targetDiff = diff;
-    if (diff === 'all') {
-      // Progressive difficulty: Easy first, then Medium, then Hard
-      const solved = solvedCount !== undefined ? solvedCount : speedRunSolvedRef.current;
-      if (solved < 3) targetDiff = 'Easy';
-      else if (solved < 6) targetDiff = 'Medium';
-      else targetDiff = 'Hard';
-    }
-
-    // Try to pick from target difficulty first
-    // Debug items need their broken query and the spot step; Speed Mode has
-    // neither (empty editor), so they never enter its pools (A1 on #249). A
-    // state-graded (DDL/DML) challenge never does either (#172).
-    const speedPool = challenges.filter(c => !isDebugChallenge(c)).filter(c => !isStateGraded(c));
-    let available = speedPool.filter(c => !usedIds.has(c.id) && c.difficulty === targetDiff);
-
-    // Fallback: if no target-difficulty questions left, pick from any unused
-    if (available.length === 0) {
-      available = speedPool.filter(c => !usedIds.has(c.id) && (diff === 'all' || c.difficulty === diff));
-    }
-
-    // Final fallback: allow repeats
-    if (available.length === 0) {
-      const all = speedPool.filter(c => diff === 'all' || c.difficulty === diff);
-      if (all.length > 0) {
-        available = [all[Math.floor(Math.random() * all.length)]];
-      } else return;
-    }
-
-    // Prioritize unsolved challenges (ones user hasn't solved in the main challenges tab)
-    const unsolved = available.filter(c => !solvedChallenges.has(c.id));
-    const pool = unsolved.length > 0 ? unsolved : available;
-
-    const next = pool[Math.floor(Math.random() * pool.length)];
-    setSpeedRunCurrentChallenge(next);
-    setSpeedRunQuery('');
-    setSpeedRunResult({ columns: [], rows: [], error: null });
-    setSpeedRunFeedback(null);
-    setSpeedRunShowHint(false);
-    setSpeedRunQuestionStartTime(Date.now());
-    setSpeedRunShowExpected(false);
-
-    // Pre-compute expected output
-    if (db) {
-      try {
-        const result = db.exec(next.solution);
-        if (result.length > 0) {
-          setSpeedRunExpected({ columns: result[0].columns, rows: result[0].values });
-        } else {
-          setSpeedRunExpected({ columns: [], rows: [] });
-        }
-      } catch(e) {
-        setSpeedRunExpected({ columns: [], rows: [] });
-      }
-    }
-  };
-
-  const runSpeedRunQuery = () => {
-    if (!db || !speedRunQuery.trim()) return;
-    try {
-      const result = db.exec(speedRunQuery);
-      if (result.length > 0) {
-        setSpeedRunResult({ columns: result[0].columns, rows: result[0].values, error: null });
-      } else {
-        setSpeedRunResult({ columns: [], rows: [], error: 'Query returned no results' });
-      }
-    } catch (err) {
-      setSpeedRunResult({ columns: [], rows: [], error: err.message });
-    }
-  };
-
-  const submitSpeedRunAnswer = () => {
-    if (!db || !speedRunCurrentChallenge || !speedRunQuery.trim()) return;
-    try {
-      const userResult = db.exec(speedRunQuery);
-      const expectedResult = db.exec(speedRunCurrentChallenge.solution);
-
-      if (userResult.length > 0 && expectedResult.length > 0) {
-        const userCols = userResult[0].columns;
-        const expectedCols = expectedResult[0].columns;
-
-        if (JSON.stringify(userCols) === JSON.stringify(expectedCols)
-            && resultsMatch(userResult[0].values, expectedResult[0].values, speedRunCurrentChallenge.solution, expectedCols)) {
-          // Correct! Apply combo multiplier
-          const newCombo = speedRunCombo + 1;
-          setSpeedRunCombo(newCombo);
-          const multiplier = newCombo >= 5 ? 2.0 : newCombo >= 3 ? 1.5 : 1.0;
-          const basePoints = speedRunCurrentChallenge.difficulty === 'Hard' ? 30 :
-                        speedRunCurrentChallenge.difficulty === 'Medium' ? 20 : 10;
-
-          // Time bonus: +5 pts if solved within 15 seconds
-          const solveTime = speedRunQuestionStartTime ? (Date.now() - speedRunQuestionStartTime) / 1000 : 999;
-          const timeBonus = solveTime <= 15 ? 5 : 0;
-
-          const points = Math.round(basePoints * multiplier) + timeBonus;
-          setSpeedRunScore(prev => prev + points);
-          setSpeedRunSolved(prev => prev + 1);
-
-          const comboText = multiplier > 1 ? ` ${multiplier}x combo` : '';
-          const timeBonusText = timeBonus > 0 ? ` +${timeBonus} speed bonus!` : '';
-          setSpeedRunFeedback({ correct: true, message: `+${points} pts!${comboText}${timeBonusText}` });
-          playSound('success');
-
-          const newUsed = new Set(speedRunUsedIds);
-          newUsed.add(speedRunCurrentChallenge.id);
-          setSpeedRunUsedIds(newUsed);
-          const newSolved = speedRunSolved + 1;
-
-          // Auto-advance after brief delay
-          setTimeout(() => {
-            pickNextSpeedRunChallenge(speedRunDifficulty, newUsed, newSolved);
-          }, 400);
-          return;
-        }
-
-        // Wrong answer — give specific feedback
-        const userRowCount = userResult[0].values.length;
-        const expectedRowCount = expectedResult[0].values.length;
-        const userColCount = userCols.length;
-        const expectedColCount = expectedCols.length;
-
-        let hint = 'Not quite!';
-        if (userColCount !== expectedColCount) {
-          hint = `Wrong columns — expected ${expectedColCount}, got ${userColCount}. Check your SELECT.`;
-        } else if (userRowCount !== expectedRowCount) {
-          hint = `Wrong row count — expected ${expectedRowCount}, got ${userRowCount}. Check your WHERE/GROUP BY.`;
-        } else {
-          // Same shape but different values
-          hint = 'Right shape, wrong values. Check your conditions or calculations.';
-        }
-
-        setSpeedRunCombo(0);
-        setSpeedRunFeedback({ correct: false, message: hint + ' Try again or skip (Tab)' });
-        playSound('error');
-        return;
-      }
-
-      // No results from user query
-      setSpeedRunCombo(0);
-      setSpeedRunFeedback({ correct: false, message: 'Query returned no results. Check your table names and WHERE clause.' });
-      playSound('error');
-    } catch (err) {
-      setSpeedRunCombo(0);
-      setSpeedRunFeedback({ correct: false, message: `SQL Error: ${err.message.split(':').pop().trim().slice(0, 60)}` });
-    }
-  };
-
-  const skipSpeedRunChallenge = () => {
-    setSpeedRunCombo(0);
-    const newUsed = new Set(speedRunUsedIds);
-    if (speedRunCurrentChallenge) newUsed.add(speedRunCurrentChallenge.id);
-    setSpeedRunUsedIds(newUsed);
-    pickNextSpeedRunChallenge(speedRunDifficulty, newUsed);
-    playSound('click');
-  };
-
-  const endSpeedRun = () => {
-    setSpeedRunActive(false);
-    setSpeedRunFinished(true);
-    setSpeedRunPaused(false);
-    // Use refs for latest values (avoids stale closure from timer effect)
-    const finalScore = speedRunScoreRef.current;
-    const finalSolved = speedRunSolvedRef.current;
-    const finalTimer = speedRunTimerRef.current;
-    setSpeedRunHistory(prev => {
-      const result = {
-        score: finalScore,
-        solved: finalSolved,
-        difficulty: speedRunDifficulty,
-        date: new Date().toISOString(),
-        timeUsed: 300 - finalTimer
-      };
-      const newHistory = [result, ...prev].slice(0, 20);
-      if (currentUser) {
-        try {
-          const saved = JSON.parse(localStorage.getItem(`sqlquest_user_${currentUser}`) || '{}');
-          saved.speedRunHistory = newHistory;
-          saved.speedRunBest = Math.max(saved.speedRunBest || 0, finalScore);
-          localStorage.setItem(`sqlquest_user_${currentUser}`, JSON.stringify(saved));
-        } catch(e) {}
-      }
-      return newHistory;
-    });
-    playSound('success');
-  };
 
   // === WARM UP QUIZ DATA — the bank lives in src/data/warm-up-questions.js (data.js) ===
   const warmUpQuestions = window.warmUpQuizBank || [];
@@ -10863,20 +10576,6 @@ function SQLQuest() {
       });
     }
 
-    // 7b. Speed run encouragement — gated by feature flag
-    if (_subtabEnabled('speedRun') && speedRunHistory.length === 0 && solvedCount >= 3) {
-      notifs.push({
-        id: 'try-speedrun',
-        target: 'speed-run',
-        icon: '⚡',
-        title: 'Ready for Speed Run?',
-        message: 'Solve as many challenges as you can in 5 minutes. Test your speed.',
-        action: () => { setActiveTab('quests'); setPracticeSubTab('speed-run'); },
-        actionLabel: 'Start run',
-        priority: NOTIF_PRI.DISCOVERY,
-        color: 'yellow'
-      });
-    }
 
     // Dedupe by target — if two notifications point at the same place,
     // keep the highest-priority one only. Stops the panel from stacking
@@ -10902,7 +10601,7 @@ function SQLQuest() {
     if (currentUser && !isGuest) {
       computeSmartNotifications();
     }
-  }, [currentUser, xp, solvedChallenges.size, streak, isDailyCompleted, skillMastery, loginCalendar, explainHistory.length, speedRunHistory.length, weaknessTracking, dismissedNotifs]);
+  }, [currentUser, xp, solvedChallenges.size, streak, isDailyCompleted, skillMastery, loginCalendar, explainHistory.length, weaknessTracking, dismissedNotifs]);
 
   // Clock tick — recompute once per minute so time-gated notifications
   // (streak-at-risk after 6pm) can fire without requiring a state change
@@ -11291,6 +10990,7 @@ function SQLQuest() {
 
   const runInterviewQuery = () => {
     if (!db || !interviewQuery.trim() || !activeInterview) return;
+    if (lazyDatasetsBusy(lazyKeysFor(activeInterview.questions[interviewQuestion]))) return;
     setInterviewRunAt(Date.now());
     try {
       const result = db.exec(interviewQuery);
@@ -11315,6 +11015,9 @@ function SQLQuest() {
     const unanswered = timedOut || skipped;
     
     const currentQ = activeInterview.questions[interviewQuestion];
+    // A SQL answer is graded on the shared database: hold an answered submit
+    // until its sector dataset is in. A time-out or a skip is never held.
+    if (!unanswered && !isMcqQuestion(currentQ) && lazyDatasetsBusy(lazyKeysFor(currentQ))) return;
     let isCorrect = false;
     let score = 0;
     let expectedOutput = { columns: [], rows: [] };
@@ -11611,6 +11314,7 @@ function SQLQuest() {
       mistakes, // Store mistakes for study
       studiedMistakes: [], // Track which mistakes user has studied
       preview: activeInterview.previewOf ? { ...activeInterview.previewOf } : undefined,
+      retry: !!retryMode,
     };
     
     setInterviewResults(results);
@@ -12945,7 +12649,7 @@ CRITICAL RULES:
     const goals = (typeof window !== 'undefined' && window.coachGoals) || [];
     const ivGoal = goals.find(g => g.id === COACH_MOCK_GOAL_ID) || null;
     const sittings = target
-      ? interviewHistory.filter(h => h && h.interviewId === target.mockId)
+      ? mockSittings.filter(h => h && h.interviewId === target.mockId)
       : [];
     const lastMockAtMs = sittings.reduce((latest, h) => {
       const ts = h.timestamp ? new Date(h.timestamp).getTime() : (h.date ? new Date(h.date).getTime() : 0);
@@ -16032,6 +15736,9 @@ CRITICAL RULES:
       return;
     }
 
+    // A sector preview (Finance, Real Estate, Manufacturing) waits for its
+    // dataset; the loading line shows meanwhile.
+    if (lazyDatasetsBusy(lazyKeysFor({ dataset: runtime.datasetKey || 'titanic' }))) return;
     try {
       loadDataset(db, runtime.datasetKey || 'titanic');
       const userResult = toFoundationSqlResult(db.exec(queryText));
@@ -18115,8 +17822,8 @@ CRITICAL RULES:
     }
     
     // Analyze completed interviews
-    const completedIds = new Set(interviewHistory.map(h => h.interviewId));
-    const failedInterviews = interviewHistory.filter(h => !h.passed);
+    const completedIds = new Set(mockSittings.map(h => h.interviewId));
+    const failedInterviews = mockSittings.filter(h => !h.passed);
     
     // Focus areas: attempted misses net of correct answers, per concept
     // (src/utils/mock-interview.js, founder QA 2026-09-19 item 13), and only
@@ -18187,7 +17894,7 @@ CRITICAL RULES:
     }
     
     // Priority 3: Try next difficulty level
-    const highestPassedDifficulty = interviewHistory
+    const highestPassedDifficulty = mockSittings
       .filter(h => h.passed)
       .reduce((max, h) => {
         const interview = mockInterviews.find(i => i.id === h.interviewId);
@@ -18221,7 +17928,7 @@ CRITICAL RULES:
     }
     
     // All completed - suggest retry for better score
-    const lowestScoreResult = [...interviewHistory].sort((a, b) => a.scorePercent - b.scorePercent)[0];
+    const lowestScoreResult = [...mockSittings].sort((a, b) => a.scorePercent - b.scorePercent)[0];
     const interview = mockInterviews.find(i => i.id === lowestScoreResult?.interviewId);
     if (interview) {
       return {
@@ -18296,11 +18003,13 @@ CRITICAL RULES:
       };
     }
     
-    const totalAttempts = interviewHistory.length;
-    const passedCount = interviewHistory.filter(h => h.passed).length;
-    const passRate = Math.round((passedCount / totalAttempts) * 100);
-    const avgScore = Math.round(interviewHistory.reduce((sum, h) => sum + (h.scorePercent || 0), 0) / totalAttempts);
-    const totalTime = interviewHistory.reduce((sum, h) => sum + (h.timeUsed || 0), 0);
+    // Attempts, pass rate, score and trend count sittings only; the concept
+    // table below still reads every answer, retries included.
+    const totalAttempts = mockSittings.length;
+    const passedCount = mockSittings.filter(h => h.passed).length;
+    const passRate = totalAttempts ? Math.round((passedCount / totalAttempts) * 100) : 0;
+    const avgScore = totalAttempts ? Math.round(mockSittings.reduce((sum, h) => sum + (h.scorePercent || 0), 0) / totalAttempts) : 0;
+    const totalTime = mockSittings.reduce((sum, h) => sum + (h.timeUsed || 0), 0);
     
     // Concept performance tracking
     const conceptStats = {};
@@ -18330,14 +18039,14 @@ CRITICAL RULES:
     });
     
     // Improvement trend (last 10 attempts)
-    const improvementTrend = interviewHistory.slice(-10).map((h, i) => ({
+    const improvementTrend = mockSittings.slice(-10).map((h, i) => ({
       attempt: i + 1,
       score: h.scorePercent || 0,
       date: h.timestamp
     }));
     
     // Recent performance (last 5)
-    const recentPerformance = interviewHistory.slice(-5).reverse().map(h => ({
+    const recentPerformance = mockSittings.slice(-5).reverse().map(h => ({
       title: h.title || 'Unknown Interview',
       score: h.scorePercent || 0,
       passed: h.passed,
@@ -18542,7 +18251,6 @@ CRITICAL RULES:
       setCurrentUser(username);
       setXP(userData.xp || 0);
       setStreak(userData.streak || 0);
-      setLives(userData.lives || 3);
       setQueryCount(userData.queryCount || 0);
       setSolvedChallenges(new Set(userData.solvedChallenges || []));
       setUnlockedAchievements(new Set(userData.unlockedAchievements || []));
@@ -18740,7 +18448,6 @@ CRITICAL RULES:
       }
       if (userData.loginCalendar) setLoginCalendar(userData.loginCalendar);
       if (userData.maxLoginStreak) setMaxLoginStreak(userData.maxLoginStreak);
-      if (userData.speedRunHistory) setSpeedRunHistory(userData.speedRunHistory);
 
       // Restore saved interview progress
       try {
@@ -20018,6 +19725,7 @@ CRITICAL RULES:
   
   const runDayQuery = () => {
     if (!db || !dayQuery.trim()) return;
+    if (lazyDatasetsBusy()) return;
     try {
       const result = db.exec(dayQuery);
       if (result.length > 0) {
@@ -20481,7 +20189,6 @@ CRITICAL RULES:
 
     setXP(0);
     setStreak(0);
-    setLives(3);
     setQueryCount(0);
     setSolvedChallenges(new Set());
     setUnlockedAchievements(new Set());
@@ -20696,7 +20403,6 @@ CRITICAL RULES:
       emailVerified: !email, // If no email provided, skip verification
       xp,
       streak,
-      lives,
       queryCount,
       solvedChallenges: [...solvedChallenges],
       unlockedAchievements: [...unlockedAchievements],
@@ -21320,7 +21026,6 @@ CRITICAL RULES:
     setShowAuth(true);
     setXP(0);
     setStreak(0);
-    setLives(3);
     setQueryCount(0);
     setSolvedChallenges(new Set());
     setUnlockedAchievements(new Set());
@@ -22839,6 +22544,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
 
   const runAiQuery = () => {
     if (!query.trim() || !db) return;
+    if (lazyDatasetsBusy()) return;
 
     // Only allow read-only queries
     if (!isReadOnlySQL(query)) {
@@ -22866,6 +22572,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
 
   const runSandboxQuery = () => {
     if (!sandboxQuery.trim() || !db) return;
+    if (lazyDatasetsBusy(lazyKeysFor(studyMistake))) return;
 
     if (!isReadOnlySQL(sandboxQuery)) {
       setSandboxResult({ columns: [], rows: [], error: 'Only SELECT queries are allowed. Try: SELECT * FROM table_name' });
@@ -22905,6 +22612,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
 
   const submitAiQuery = async () => {
     if (!query.trim() || !db) return;
+    if (lazyDatasetsBusy()) return;
 
     if (!isReadOnlySQL(query)) {
       setResults({ columns: [], rows: [], error: 'Only SELECT queries are allowed. Try: SELECT * FROM table_name' });
@@ -23163,7 +22871,77 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
 
   // onlyTables: load just these tables of the dataset (an extra dataset a
   // challenge borrows a table from — never the whole of it).
+  // ── Sector datasets on demand (flag lazySectorData) ────────────────────
+  // Every table build goes through loadDataset / loadChallengeDatasets; when
+  // a sector dataset they need has not arrived, the build waits (deferLazy-
+  // Load) and runs again, into the same database, the moment it does. Runs
+  // are held meanwhile (lazyDatasetsBusy) and the loading line shows. With
+  // the flag off LAZY_DATASET_MANIFEST is null and none of this does anything.
+  const refreshLazyDatasetStatus = () => {
+    const loading = sectorDatasetLoader.inFlight();
+    const failed = [...lazyFailedRef.current];
+    setLazyDatasetStatus(loading.length ? { state: 'loading', keys: loading } : failed.length ? { state: 'failed', keys: failed } : null);
+  };
+  const flushLazyLoads = () => {
+    const ready = lazyLoadsRef.current.filter(e => e.keys.every(k => !sectorDatasetLoader.needsLoad(k)));
+    lazyLoadsRef.current = lazyLoadsRef.current.filter(e => !ready.includes(e));
+    ready.forEach(e => { try { e.run(); } catch (err) { console.error('[lazy-datasets] deferred load failed:', err); } });
+  };
+  const requestLazyDatasets = (keys) => {
+    const need = [...new Set((keys || []).filter(k => sectorDatasetLoader.needsLoad(k)))];
+    if (!need.length) return false;
+    need.forEach(k => lazyFailedRef.current.delete(k));
+    sectorDatasetLoader.ensureDatasets(need).then(() => {
+      flushLazyLoads();
+      setLazyDatasetTick(t => t + 1);
+      refreshLazyDatasetStatus();
+    }, (err) => {
+      console.error('[lazy-datasets]', err);
+      need.filter(k => sectorDatasetLoader.needsLoad(k)).forEach(k => lazyFailedRef.current.add(k));
+      flushLazyLoads();
+      setLazyDatasetTick(t => t + 1);
+      refreshLazyDatasetStatus();
+    });
+    refreshLazyDatasetStatus();
+    return true;
+  };
+  // A build that waits for `keys`. A later wait for OTHER sector data on the
+  // same database replaces it: two sector datasets share a table name
+  // (transactions), and the one asked for last must be the one standing.
+  // (No sector table shares a name with a core dataset's.)
+  const deferLazyLoad = (database, keys, run) => {
+    lazyLoadsRef.current = lazyLoadsRef.current.filter(e => e.database !== database || keys.some(k => e.keys.includes(k)));
+    lazyLoadsRef.current.push({ database, keys, run });
+    requestLazyDatasets(keys);
+  };
+  // True while a run must wait: a dataset it needs (`keys`) has not arrived
+  // (asked for again here, so a failed load is retried by pressing Run), or
+  // any sector dataset is still on its way. Never a broken query.
+  const lazyDatasetsBusy = (keys = []) => {
+    if (!LAZY_DATASET_MANIFEST) return false;
+    const need = (keys || []).filter(k => sectorDatasetLoader.needsLoad(k));
+    if (need.length) requestLazyDatasets(need);
+    return need.length > 0 || sectorDatasetLoader.inFlight().length > 0 || lazyLoadsRef.current.length > 0;
+  };
+  const retryLazyDatasets = () => {
+    requestLazyDatasets([...lazyFailedRef.current, ...lazyLoadsRef.current.flatMap(e => e.keys)]);
+  };
+  const dismissLazyDatasets = () => {
+    lazyFailedRef.current.clear();
+    lazyLoadsRef.current = lazyLoadsRef.current.filter(e => e.keys.every(k => !sectorDatasetLoader.needsLoad(k)));
+    refreshLazyDatasetStatus();
+  };
+
   const loadDataset = (database, key, onlyTables = null) => {
+    if (database && sectorDatasetLoader.needsLoad(key)) {
+      deferLazyLoad(database, [key], () => loadDataset(database, key, onlyTables));
+      return;
+    }
+    // A sector dataset built now (it is in) cancels a wait for another one on
+    // the same database, which would otherwise land later over a shared name.
+    if (database && LAZY_DATASET_MANIFEST && LAZY_DATASET_MANIFEST[key] && lazyLoadsRef.current.length) {
+      lazyLoadsRef.current = lazyLoadsRef.current.filter(e => e.database !== database || e.keys.includes(key));
+    }
     if (!database || !publicDatasets[key]) return;
     Object.entries(publicDatasets[key].tables).forEach(([tableName, tableData]) => {
       if (onlyTables && !onlyTables.includes(tableName)) return;
@@ -23187,6 +22965,11 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   // Own dataset first, then only the missing tables (src/utils/challenge-datasets.js).
   const loadChallengeDatasets = (database, challenge) => {
     if (!database || !challenge) return;
+    const lazyKeys = lazyKeysFor(challenge);
+    if (lazyKeys.length) {
+      deferLazyLoad(database, lazyKeys, () => loadChallengeDatasets(database, challenge));
+      return;
+    }
     challengeTablePlan(challenge, publicDatasets).forEach(step => loadDataset(database, step.dataset, step.tables));
   };
 
@@ -23239,18 +23022,18 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     if (datasetsUsed.size >= 3 && !unlockedAchievements.has('data_explorer')) unlockAchievement('data_explorer');
     
     // Interview achievements
-    const passedInterviews = interviewHistory.filter(i => i.passed);
+    const passedInterviews = mockSittings.filter(i => i.passed);
     if (passedInterviews.length >= 1 && !unlockedAchievements.has('first_interview')) unlockAchievement('first_interview');
 
     if (passedInterviews.length >= 1 && !unlockedAchievements.has('interview_pass')) unlockAchievement('interview_pass');
     
-    const perfectInterviews = interviewHistory.filter(i => i.score === 100);
+    const perfectInterviews = mockSittings.filter(i => i.score === 100);
     if (perfectInterviews.length >= 1 && !unlockedAchievements.has('perfect_interview')) unlockAchievement('perfect_interview');
     
-    const speedInterviews = interviewHistory.filter(i => i.passed && i.timeUsed && i.totalTime && (i.timeUsed / i.totalTime * 100) < 50);
+    const speedInterviews = mockSittings.filter(i => i.passed && i.timeUsed && i.totalTime && (i.timeUsed / i.totalTime * 100) < 50);
     if (speedInterviews.length >= 1 && !unlockedAchievements.has('speed_demon')) unlockAchievement('speed_demon');
     
-    const noHintInterviews = interviewHistory.filter(i => i.passed && i.questionResults && i.questionResults.every(q => !q.hintsUsed));
+    const noHintInterviews = mockSittings.filter(i => i.passed && i.questionResults && i.questionResults.every(q => !q.hintsUsed));
     if (noHintInterviews.length >= 1 && !unlockedAchievements.has('no_hints')) unlockAchievement('no_hints');
     
     // Check all interviews passed
@@ -23640,6 +23423,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   
   const runDailyChallengeQuery = () => {
     if (!db || !dailyChallengeQuery.trim()) return;
+    if (lazyDatasetsBusy(lazyKeysFor(todaysChallenge && todaysChallenge.core))) return;
     try {
       const result = db.exec(dailyChallengeQuery);
       if (result.length > 0) {
@@ -23655,6 +23439,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   
   const submitDailyChallenge = () => {
     if (!db || !dailyChallengeQuery.trim() || !todaysChallenge) return;
+    if (lazyDatasetsBusy(lazyKeysFor(todaysChallenge.core))) return;
     try {
       const userResult = db.exec(dailyChallengeQuery);
       const expectedResult = db.exec(todaysChallenge.core.solution);
@@ -24526,6 +24311,9 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // Load the appropriate dataset
     if (db && challenge.dataset) {
       loadChallengeDatasets(db, challenge);
+      // A sector dataset still on its way: the backfill effect below computes
+      // the expected output when it arrives (lazyDatasetTick).
+      if (lazyKeysFor(challenge).length) { setChallengeExpected({ columns: [], rows: [] }); return; }
       
       // Calculate expected result
       try {
@@ -25057,6 +24845,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   useEffect(() => {
     if (!db || !currentChallenge?.dataset || !currentChallenge?.solution) return;
     if (challengeExpected.rows.length > 0) return; // already computed
+    if (lazyKeysFor(currentChallenge).length) return; // re-runs on lazyDatasetTick
     try {
       if (isStateGraded(currentChallenge)) {
         const out = runStateAttempt({ makeDb: () => stateChallengeDb(currentChallenge), challenge: currentChallenge, sql: currentChallenge.solution, loadedTables: stateLoadedTables(currentChallenge) });
@@ -25071,7 +24860,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     } catch (err) {
       console.error('Error backfilling expected output after db load:', err);
     }
-  }, [db, currentChallenge]);
+  }, [db, currentChallenge, lazyDatasetTick]);
 
   // Fire the 6-step onboarding tour when a user opens their first challenge.
   // Gated on: placement modal dismissed (showOnboarding=false), Goals Mentor
@@ -25804,6 +25593,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const runChallengeQuery = () => {
     if (pgActive) { runChallengeQueryPg(false); return; }
     if (!db) return;
+    if (lazyDatasetsBusy(lazyKeysFor(currentChallenge))) return;
     // An empty editor with a starter shown (a first-time opener sees "Start
     // here: SELECT * FROM t LIMIT 5;" as the placeholder) used to make Run do
     // nothing at all — the first click on the product's main button was dead.
@@ -25944,6 +25734,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const pgActive = postgresModeOn && sqlEngine === 'postgres' && pgMode?.phase === 'ready' && pgMode.forId === currentChallenge?.id;
   const runChallengeQueryPg = async (submit) => {
     if (!pgActive || !window.SQLQuestPg || !challengeQuery.trim()) return;
+    // PostgreSQL mode seeds its own instance from window.publicDatasetsData.
+    if (lazyDatasetsBusy(lazyKeysFor(currentChallenge))) return;
     markChallengeFirstRun(submit ? 'submit' : 'run');
     setChallengeStatus(null);
     if (!submit) {
@@ -25962,6 +25754,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
 
   const submitChallenge = () => {
     if (pgActive) { runChallengeQueryPg(true); return; }
+    if (lazyDatasetsBusy(lazyKeysFor(currentChallenge))) return;
     // An open follow-up takes Submit (flag off: never open).
     if (isFollowUpOpen()) { window.SQLQuestFollowUps?.answer(followUpCtx()); return; }
     // Submit on the empty editor of a first-time opener runs the starter the
@@ -27707,7 +27500,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
     // analytics aggregation reads; both are written on every new
     // row, and older rows may carry only one — take either.
     const sittings = target
-      ? interviewHistory.filter(h => h.interviewId === target.mockId)
+      ? mockSittings.filter(h => h.interviewId === target.mockId)
       : [];
     const mockResult = sittings.length > 0
       ? {
@@ -27825,6 +27618,22 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const [ticketReply, setTicketReply] = useState('');
   const [ticketReplyFeedback, setTicketReplyFeedback] = useState('');
   const [ticketReplyLoading, setTicketReplyLoading] = useState(false);
+
+  // Sector datasets on demand: fetch what the open screen will read — the
+  // challenge, every question of a running mock, the open ticket, the
+  // first-run sector preview, a study session's mistake — as soon as it opens,
+  // not at the first Run. A no-op with the flag off (lazyKeysFor → []).
+  useEffect(() => {
+    if (!LAZY_DATASET_MANIFEST) return;
+    const foundationKey = (FOUNDATION_DATASET_CONFIGS[foundationDatasetId] || {}).datasetKey;
+    requestLazyDatasets([
+      ...lazyKeysFor(currentChallenge),
+      ...((activeInterview && activeInterview.questions) || []).flatMap(q => lazyKeysFor(q)),
+      ...lazyKeysFor(TICKETS.find(t => t.id === activeTicketId)),
+      ...lazyKeysFor(foundationKey ? { dataset: foundationKey } : null),
+      ...lazyKeysFor(studyMistake),
+    ]);
+  }, [currentChallenge, activeInterview, activeTicketId, foundationDatasetId, studyMistake]);
   const [offerAskOpen, setOfferAskOpen] = useState(false);
   // One press never sets the status (2026-12-06, FB-2026-12-06-1): the
   // Coach's "Got the offer?" opens a question; only its explicit yes writes
@@ -27889,6 +27698,9 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const runTicket = (submit) => {
     const ticket = TICKETS.find(t => t.id === activeTicketId);
     if (!ticket || !ticketQuery.trim()) return;
+    // Its own Database, built once and cached: never build it before the
+    // sector dataset is in, or the cache would keep an empty one.
+    if (lazyDatasetsBusy(lazyKeysFor(ticket))) return;
     const tdb = ticketDbFor(ticket.dataset);
     if (!tdb) { setTicketResult({ columns: [], rows: [], error: 'The database is still loading. Try again in a moment.' }); return; }
     let res;
@@ -28026,7 +27838,6 @@ RULES:
                   <div className="grid grid-cols-2 gap-3">
                     {(freeQuotaOn() ? [`Keep solving past your ${FREE_SOLVE_QUOTA} free — all ${bankCountLabel(challenges.length) || challenges.length} challenges open`] : []).concat(['learning', 'job_ready'].includes(getUserIntent()) ? [
                       'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; a higher daily limit',
-                      'Build the 30-day habit — full streak path, no Pro paywall mid-week',
                       'Train on real sector data — banking (FDIC), real estate (NYC), manufacturing',
                       'Protect the habit — 4 streak freezes a month (free plan: 2)',
                       'Grow into the Hard set — the shape interview screens save for last, ready when you are',
@@ -28038,7 +27849,6 @@ RULES:
                       'Never stall the night before — the tutor reads your wrong query and stays with you; a higher daily limit',
                       'Train on the tables the fintech screens use — card transactions, a neobank ledger, FDIC banking',
                       'Beat the daily streak — all difficulties of Daily Challenge unlocked',
-                      'Build the 30-day habit — full streak path, no Pro paywall mid-week',
                       'Direct support — questions answered by the person who built it',
                     ]).concat(DEBUG_QUESTIONS_ON ? [i18n_t('pro', 'debugFeature')] : []).map(feat => (
                       <div key={feat} className="flex items-start gap-2">
@@ -29258,17 +29068,17 @@ RULES:
             
             {/* Share Buttons */}
             <div className="grid grid-cols-3 gap-2 mb-4">
-              <button onClick={() => shareToplatform('twitter', shareType, shareData)} className="py-3 bg-[#1DA1F2] hover:bg-[#1a8cd8] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                𝕏 Twitter
+              <button onClick={() => shareToplatform('twitter', shareType, shareData)} aria-label="Share on X" className="py-3 bg-black hover:bg-gray-900 border border-gray-700 text-[#F2F0EA] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
+                <BrandIcon name="x" /> X
               </button>
               <button onClick={() => shareToplatform('linkedin', shareType, shareData)} className="py-3 bg-[#0A66C2] hover:bg-[#094d92] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
                 LinkedIn
               </button>
               <button onClick={() => shareToplatform('reddit', shareType, shareData)} className="py-3 bg-[#FF4500] hover:bg-[#e03d00] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                ↗ Reddit
+                <BrandIcon name="reddit" /> Reddit
               </button>
               <button onClick={() => shareToplatform('whatsapp', shareType, shareData)} className="py-3 bg-[#25D366] hover:bg-[#1da851] rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
-                WhatsApp
+                <BrandIcon name="whatsapp" /> WhatsApp
               </button>
               <button onClick={() => shareToplatform('copy', shareType, shareData)} className="py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold flex items-center justify-center gap-2 text-sm">
                 Copy
@@ -29367,10 +29177,10 @@ RULES:
             
             {/* Share Buttons */}
             <div className="grid grid-cols-4 gap-2 mb-4">
-              <button onClick={() => shareToplatform('twitter', 'general')} className="py-2.5 bg-[#1DA1F2] hover:bg-[#1a8cd8] rounded-xl font-bold text-sm">𝕏</button>
-              <button onClick={() => shareToplatform('linkedin', 'general')} className="py-2.5 bg-[#0A66C2] hover:bg-[#094d92] rounded-xl font-bold text-sm"><Icon name="Briefcase" /></button>
-              <button onClick={() => shareToplatform('reddit', 'general')} className="py-2.5 bg-[#FF4500] hover:bg-[#e03d00] rounded-xl font-bold text-sm">↗</button>
-              <button onClick={() => shareToplatform('whatsapp', 'general')} className="py-2.5 bg-[#25D366] hover:bg-[#1da851] rounded-xl font-bold text-sm"><Icon name="MessageCircle" /></button>
+              <button onClick={() => shareToplatform('twitter', 'general')} aria-label="Share on X" className="py-2.5 bg-black hover:bg-gray-900 border border-gray-700 text-[#F2F0EA] rounded-xl font-bold text-sm"><BrandIcon name="x" /></button>
+              <button onClick={() => shareToplatform('linkedin', 'general')} className="py-2.5 bg-[#0A66C2] hover:bg-[#094d92] rounded-xl font-bold text-sm">LinkedIn</button>
+              <button onClick={() => shareToplatform('reddit', 'general')} aria-label="Share on Reddit" className="py-2.5 bg-[#FF4500] hover:bg-[#e03d00] rounded-xl font-bold text-sm"><BrandIcon name="reddit" /></button>
+              <button onClick={() => shareToplatform('whatsapp', 'general')} aria-label="Share on WhatsApp" className="py-2.5 bg-[#25D366] hover:bg-[#1da851] rounded-xl font-bold text-sm"><BrandIcon name="whatsapp" /></button>
             </div>
             
             {/* Milestone Rewards — tier-based + per-conversion bonus.
@@ -29538,6 +29348,7 @@ RULES:
                   Master SQL 30-Day Challenge
                 </h2>
                 <p className="text-gray-400 mt-1">Transform from SQL beginner to expert in 30 days</p>
+                <p data-testid="thirty-day-retires" className="text-yellow-400 text-sm mt-2">This challenge is being retired. It stays open to you until {THIRTY_DAY_RETIRES}; challenges you have solved in Practice are not affected.</p>
               </div>
               <button 
                 onClick={() => setShow30DayChallenge(false)} 
@@ -29551,7 +29362,7 @@ RULES:
                 <div className="text-6xl mb-4"><Icon name="Rocket" /></div>
                 <h3 className="text-2xl font-bold mb-3">Ready to Master SQL?</h3>
                 <p className="text-gray-400 mb-6 max-w-xl mx-auto">
-                  Join thousands of learners in our structured 30-day program. Each day unlocks new lessons 
+                  Each day unlocks new lessons 
                   and challenges that build on each other, taking you from basics to advanced analytics.
                 </p>
                 <div className="flex flex-wrap justify-center gap-4 mb-6">
@@ -32229,7 +32040,7 @@ RULES:
                                           studyTopicWithAI(mistake.questionTitle);
                                           setShowWeeklyReport(false);
                                         }}
-                                        className="text-xs px-2 py-1 bg-red-500/20 text-red-300 rounded hover:bg-red-500/30 hover:scale-105 transition-all flex items-center gap-1"
+                                        className="text-xs px-2 py-1 bg-red-500/20 text-red-300 rounded hover:bg-red-500/30 transition-all flex items-center gap-1"
                                         title={`Click to learn about ${mistake.questionTitle}`}
                                       >
                                         <Icon name="Bot" /> {mistake.questionTitle}
@@ -34116,6 +33927,24 @@ RULES:
       )}
 
       {renderTicketOverlay()}
+      {lazyDatasetStatus && (
+        <div data-testid="lazy-dataset-status" role="status" aria-live="polite"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 px-4 py-2 text-sm max-w-[calc(100vw-32px)]"
+          style={{ background: '#16181F', border: '1px solid #2A2E38', borderRadius: '10px', color: '#F2F0EA' }}>
+          {lazyDatasetStatus.state === 'loading' ? (
+            <>
+              <div className="w-3 h-3 border-2 border-purple-400 border-t-transparent rounded-full animate-spin" />
+              <span>{i18n_t('practice', 'lazyDatasetLoading')}</span>
+            </>
+          ) : (
+            <>
+              <span>{i18n_t('practice', 'lazyDatasetFailed')}</span>
+              <button type="button" className="underline text-purple-300 hover:text-accent" onClick={retryLazyDatasets}>{i18n_t('practice', 'lazyDatasetRetry')}</button>
+              <button type="button" className="text-gray-400 hover:text-accent" aria-label={i18n_t('practice', 'lazyDatasetDismiss')} onClick={dismissLazyDatasets}>×</button>
+            </>
+          )}
+        </div>
+      )}
       {renderOfferAsk()}
       {showProModal && (
         <div
@@ -34217,7 +34046,7 @@ RULES:
                       <p className="font-medium" style={{ color: '#F2F0EA' }} data-testid={proModalReason.companyCopy ? 'milestone-company-copy' : undefined}>{proModalReason.companyCopy ? proModalReason.companyCopy.line : `${proModalReason.solvedCount} challenges solved.`}</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {['learning', 'job_ready'].includes(getUserIntent())
-                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor with a higher daily limit the moment you\'re stuck, and the full 30-day path.'
+                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor with a higher daily limit the moment you\'re stuck, and every challenge open.'
                           : 'You\'re past the curiosity phase — this is the spot where most people quit and the few who don\'t get hired. Pro unlocks Hard challenges, the full mock-interview bank, and the AI tutor beyond the free tier\'s daily limit so you can keep the momentum going.'}
                       </p>
                     </div>
@@ -34385,7 +34214,7 @@ RULES:
                   ) : proModalReason.type === 'rate_limit' ? (
                     <p className="mt-2" style={{ color: '#8A8E99' }}>You've used today's free AI tutor calls. The Coach has more work for you — Pro raises the daily cap so you can keep practicing without waiting until tomorrow.</p>
                   ) : ['learning', 'job_ready'].includes(getUserIntent()) ? (
-                    <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you the moment you're stuck. A 30-day path that builds the habit. Real sector data to practice on — and Hard challenges waiting when you're ready.</p>
+                    <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you the moment you're stuck. Real sector data to practice on — and Hard challenges waiting when you're ready.</p>
                   ) : (
                     <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you at 2am when you're stuck. Hard challenges that mirror real interview questions. Mock interview pressure under a timer. Sector tracks built on real public data.</p>
                   )}
@@ -35026,7 +34855,7 @@ RULES:
                               <button
                                 key={mi}
                                 onClick={() => studyTopicWithAI(mistake.questionTitle)}
-                                className={`text-sm px-3 py-1.5 rounded-lg flex items-center gap-2 transition-all cursor-pointer hover:scale-105 ${
+                                className={`text-sm px-3 py-1.5 rounded-lg flex items-center gap-2 transition-all cursor-pointer ${
                                   isStudied 
                                     ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30' 
                                     : 'bg-red-500/20 text-red-300 hover:bg-red-500/30'
@@ -35640,13 +35469,14 @@ RULES:
                 </span>
               )}
             </button>
-            {/* Interview-first (2026-09-17): the lives and the coin are game
-                surfaces; an interview person does not see them. The streak
-                stays — it is the one game element that is also a plan. */}
+            {/* Interview-first (2026-09-17): the coin is a game surface; an
+                interview person does not see it. The streak stays — it is the
+                one game element that is also a plan. The three hearts (lives)
+                were removed for everyone on 2026-12-21 (design review: "can
+                sistemi — ölüyor muyum?"): nothing ever took a life, so they
+                were always three, a game leftover that only raised a question. */}
             {!interviewFirstOn('header_game_cluster') && (
               <>
-                <span className="text-gray-700 hidden sm:inline">|</span>
-                <span title="Lives" className="flex gap-0.5">{[1,2,3].map(i => <PixelHeart key={i} filled={i <= lives} size={12} />)}</span>
                 <span className="text-gray-700 hidden sm:inline">|</span>
                 <span title="XP" className="hidden sm:flex items-center gap-0.5 text-yellow-400"><PixelCoin size={12} /><span className="font-bold">{xp.toLocaleString()}</span></span>
               </>
@@ -36168,7 +35998,7 @@ RULES:
                   setActiveTab('guide');
                   setCurrentChallenge(null);
                 }}
-                className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
+                className={`flex min-h-[54px] min-w-0 flex-col justify-start rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                   activeTab !== 'quests' && activeTab !== 'trials'
                     ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
                     : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-accent'
@@ -36191,7 +36021,7 @@ RULES:
                   setPracticeSubTab('challenges');
                   setActiveTab('quests');
                 }}
-                className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
+                className={`flex min-h-[54px] min-w-0 flex-col justify-start rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                   activeTab === 'quests'
                     ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
                     : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-accent'
@@ -36214,7 +36044,7 @@ RULES:
                     setCurrentChallenge(null);
                     setActiveTab('trials');
                   }}
-                  className={`min-h-[54px] min-w-0 rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
+                  className={`flex min-h-[54px] min-w-0 flex-col justify-start rounded-lg px-2 py-2 text-left sm:px-3 transition-all ${
                     activeTab === 'trials'
                       ? 'border border-slate-500 bg-slate-800 text-[#F2F0EA]'
                       : 'border border-transparent bg-transparent text-slate-300 hover:border-slate-600 hover:bg-slate-900 hover:text-accent'
@@ -36226,7 +36056,7 @@ RULES:
                       {mockInterviews.length}
                     </span>
                   </span>
-                  <span className="mt-0.5 block text-xs leading-snug text-slate-400">{i18n_t('nav', 'interviewSub')}</span>
+                  <span className="mt-0.5 hidden sm:block text-xs leading-snug text-slate-400">{i18n_t('nav', 'interviewSub')}</span>
                 </button>
               )}
             </div>
@@ -36288,7 +36118,7 @@ RULES:
                 The sticky Run/Submit bar makes "then Submit" self-evident
                 anyway, and the button already says what to do. */}
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Step 2 of 2 · your first challenge</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Your first challenge</p>
               <div className="flex items-center gap-3">
               {/* `firstRunBannerRun`, `run` arm: #91 opens with its query
                   already written and Run below the first screen, so the
@@ -36614,8 +36444,10 @@ RULES:
           })()}
 
           {/* 30-Day Challenge */}
-          {!isGuest && (
+          {/* Retiring (2026-12-22): Pro and whoever has started it only. */}
+          {showThirtyDayDoor({ isGuest, isPro, startDate: challengeStartDate || get30DayStartDate() }) && (
             <button
+              data-testid="thirty-day-door"
               onClick={() => {
                 setShow30DayChallenge(true);
                 setChallengeProgress(load30DayProgress());
@@ -36708,7 +36540,6 @@ RULES:
           <div className="flex gap-1.5 mb-6">
             {[
               { id: 'challenges', label: '🏆 ' + i18n_t('challenges', 'tabChallenges'), count: challenges.length, flag: 'challenges' },
-              { id: 'speed-run', label: '⚡ ' + i18n_t('challenges', 'tabSpeedMode'), flag: 'speedRun' },
               { id: 'exercises', label: '📝 ' + i18n_t('challenges', 'tabDrills'), flag: 'exercises' },
               { id: 'explain', label: '📖 ' + i18n_t('challenges', 'tabReadSQL'), flag: 'explain' }
             ]
@@ -38947,288 +38778,6 @@ RULES:
           );
         })()}
 
-        {/* Speed Run Mode */}
-        {/* Speed Run Tab (Blitz) */}
-        {activeTab === 'quests' && practiceSubTab === 'speed-run' && (
-          <div className="max-w-5xl mx-auto px-4">
-            {!speedRunActive && !speedRunFinished && (
-              <div className="bg-yellow-500/10 rounded-2xl border-2 border-yellow-500/30 p-8 text-center shadow-2xl">
-                <div className="text-7xl mb-6 animate-pulse"><Icon name="Zap" /></div>
-                <h2 className="text-4xl font-bold mb-3 text-[#F2F0EA]">{i18n_t('speedRun', 'title')}</h2>
-                <p className="text-gray-300 text-lg mb-8 max-w-2xl mx-auto">{i18n_t('speedRun', 'subtitle')}</p>
-
-                <div className="grid grid-cols-3 gap-4 max-w-lg mx-auto mb-4">
-                  {[
-                    { points: i18n_t('speedRun', 'ptsEasy'), label: i18n_t('speedRun', 'labelEasy'), color: 'green', emoji: '🟢' },
-                    { points: i18n_t('speedRun', 'ptsMedium'), label: i18n_t('speedRun', 'labelMedium'), color: 'yellow', emoji: '🟡' },
-                    { points: i18n_t('speedRun', 'ptsHard'), label: i18n_t('speedRun', 'labelHard'), color: 'red', emoji: '🔴' }
-                  ].map(d => (
-                    <div key={d.label} className={`rounded-xl p-4 transform transition-transform hover:scale-105 ${
-                      d.color === 'green' ? 'bg-green-500/20 border-2 border-green-500/50' :
-                      d.color === 'yellow' ? 'bg-yellow-500/20 border-2 border-yellow-500/50' :
-                      'bg-red-500/20 border-2 border-red-500/50'
-                    }`}>
-                      <div className="text-2xl mb-1"><Glyph value={d.emoji} /></div>
-                      <p className={`font-bold text-lg ${
-                        d.color === 'green' ? 'text-green-400' :
-                        d.color === 'yellow' ? 'text-yellow-400' :
-                        'text-red-400'
-                      }`}>{d.points}</p>
-                      <p className="text-sm text-gray-400">{d.label}</p>
-                    </div>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-3 justify-center mb-8 text-xs text-gray-400">
-                  <span className="px-2 py-1 bg-purple-500/10 border border-purple-500/30 rounded-lg text-purple-400">{i18n_t('speedRun', 'bonusSpeed')}</span>
-                  <span className="px-2 py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-yellow-400">{i18n_t('speedRun', 'bonusCombo3')}</span>
-                  <span className="px-2 py-1 bg-yellow-500/10 border border-yellow-500/30 rounded-lg text-yellow-400">{i18n_t('speedRun', 'bonusCombo5')}</span>
-                  <span className="px-2 py-1 bg-purple-500/10 border border-purple-500/30 rounded-lg text-purple-400">{i18n_t('speedRun', 'keyboardHint')}</span>
-                </div>
-
-                <div className="flex flex-wrap gap-4 justify-center mb-8">
-                  {['all', 'Easy', 'Medium', 'Hard'].map(d => (
-                    <button key={d} onClick={() => startSpeedRun(d)}
-                      className={`px-8 py-4 rounded-xl font-bold text-lg transition-all transform hover:scale-105 hover:shadow-xl ${
-                        d === 'all' ?'bg-purple-600 hover:bg-purple-700 shadow-lg shadow-purple-500/50' :
-                        d === 'Easy' ? 'bg-green-600 hover:bg-green-700 shadow-lg shadow-green-500/50' :
-                        d === 'Medium' ? 'bg-yellow-600 hover:bg-yellow-700 shadow-lg shadow-yellow-500/50' :
-                        'bg-red-600 hover:bg-red-700 shadow-lg shadow-red-500/50'
-                      }`}
-                    >
-                      <Glyph value={d === 'all' ? '🎲 ' + i18n_t('speedRun', 'modeAll') :
-                       d === 'Easy' ? i18n_t('speedRun', 'modeEasyOnly') :
-                       d === 'Medium' ? i18n_t('speedRun', 'modeMediumOnly') :
-                       i18n_t('speedRun', 'modeHardOnly')} />
-                    </button>
-                  ))}
-                </div>
-
-                {speedRunHistory.length > 0 && (
-                  <div className="mt-8 bg-gray-900/50 rounded-xl p-6 border border-gray-700">
-                    <h3 className="font-bold text-lg mb-4 text-purple-400 flex items-center justify-center gap-2">
-                      {i18n_t('speedRunStats', 'yourBestRuns')}
-                    </h3>
-                    <div className="space-y-3">
-                      {speedRunHistory.slice(0, 5).map((run, i) => (
-                        <div key={i} className="flex items-center justify-between bg-black/40 rounded-lg px-4 py-3 hover:bg-black/60 transition-colors">
-                          <span className="text-gray-400 text-sm">#{i + 1}</span>
-                          <span className="text-gray-300">{new Date(run.date).toLocaleDateString()}</span>
-                          <span className="text-purple-400 font-medium">{i18n_t('speedRunStats', 'runSolved', { n: run.solved })}</span>
-                          <span className="font-bold text-yellow-400 text-lg">{i18n_t('speedRunStats', 'runPoints', { n: run.score })}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {speedRunHistory.length === 0 && (
-                  <div className="mt-8 p-6 bg-purple-500/10 border border-purple-500/30 rounded-xl">
-                    <p className="text-purple-300 text-sm">
-                      {i18n_t('speedRunStats', 'firstTimeHint')}
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {speedRunActive && speedRunCurrentChallenge && (
-              <div className="relative">
-                {/* Paused overlay */}
-                {speedRunPaused && (
-                  <div className="absolute inset-0 z-50 bg-black/80 rounded-xl flex items-center justify-center">
-                    <div className="text-center">
-                      <div className="text-5xl mb-3"><Icon name="Pause" /></div>
-                      <p className="text-xl font-bold text-yellow-400">{i18n_t('speedRunStats', 'paused')}</p>
-                      <p className="text-sm text-gray-400 mt-1">{i18n_t('speedRunStats', 'pausedHint')}</p>
-                    </div>
-                  </div>
-                )}
-
-                {/* Timer Bar */}
-                <div className="mb-4">
-                  <div className="flex items-center justify-between mb-1">
-                    <div className="flex items-center gap-4">
-                      <span className={`text-2xl font-mono font-bold ${speedRunTimer <= 30 ? 'text-red-400 animate-pulse' : speedRunTimer <= 60 ? 'text-yellow-400' : 'text-green-400'}`}>
-                        {Math.floor(speedRunTimer / 60)}:{String(speedRunTimer % 60).padStart(2, '0')}
-                      </span>
-                      <span className="text-gray-400">|</span>
-                      <span className="text-purple-400 font-bold">Score: {speedRunScore}</span>
-                      <span className="text-gray-400">|</span>
-                      <span className="text-purple-400">Solved: {speedRunSolved}</span>
-                      {speedRunCombo >= 2 && <>
-                        <span className="text-gray-400">|</span>
-                        <span className={`font-bold ${speedRunCombo >= 5 ? 'text-yellow-400 animate-pulse' : 'text-yellow-400'}`}>
-                          {speedRunCombo >= 5 ? '2x' : speedRunCombo >= 3 ? '1.5x' : ''} Combo {speedRunCombo}
-                        </span>
-                      </>}
-                    </div>
-                    <button onClick={() => endSpeedRun()}
-                      className="px-3 py-1 bg-red-500/20 hover:bg-red-500/30 border border-red-500/50 rounded-lg text-red-400 text-sm">
-                      End Run
-                    </button>
-                  </div>
-                  <div className="h-2 bg-gray-700 rounded-full overflow-hidden">
-                    <div className={`h-full rounded-full transition-all ${speedRunTimer <= 30 ? 'bg-red-500' : speedRunTimer <= 60 ? 'bg-yellow-500' : 'bg-green-500'}`}
-                      style={{ width: `${(speedRunTimer / 300) * 100}%` }} />
-                  </div>
-                </div>
-
-                {/* Challenge Card */}
-                <div className="bg-black/30 rounded-xl border border-purple-500/30 p-6">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      <span className={`px-2 py-1 rounded text-xs font-bold ${
-                        speedRunCurrentChallenge.difficulty === 'Hard' ? 'bg-red-500/20 text-red-400' :
-                        speedRunCurrentChallenge.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' :
-                        'bg-green-500/20 text-green-400'}`}>
-                        {speedRunCurrentChallenge.difficulty}
-                      </span>
-                      <span className="text-yellow-400 text-xs font-bold">
-                        +{speedRunCurrentChallenge.difficulty === 'Hard' ? 30 : speedRunCurrentChallenge.difficulty === 'Medium' ? 20 : 10} pts
-                      </span>
-                    </div>
-                    <button onClick={skipSpeedRunChallenge} className="text-sm text-gray-400 hover:text-accent" title="Press Tab to skip">Skip (Tab) →</button>
-                  </div>
-                  <h3 className="font-bold text-lg mb-2">{speedRunCurrentChallenge.title}</h3>
-                  <p className="text-gray-400 text-sm mb-4">
-                    {renderChallengeText(speedRunCurrentChallenge.description)}
-                  </p>
-
-                  {/* Table Info */}
-                  <div className="bg-gray-900/50 rounded-lg p-3 mb-4 text-sm">
-                    <div className="flex flex-wrap gap-4 mb-2">
-                      <div>
-                        <span className="text-gray-500">Table:</span>{' '}
-                        <span className="text-purple-400 font-mono">{speedRunCurrentChallenge.tables?.join(', ') || 'passengers'}</span>
-                      </div>
-                      <div>
-                        <span className="text-gray-500">Dataset:</span>{' '}
-                        <span className="text-purple-400">{speedRunCurrentChallenge.dataset || 'titanic'}</span>
-                      </div>
-                    </div>
-                    {/* Show available columns for each table */}
-                    {(() => {
-                      const dsKey = speedRunCurrentChallenge.dataset || 'titanic';
-                      const ds = publicDatasets[dsKey];
-                      const tables = speedRunCurrentChallenge.tables || (ds ? Object.keys(ds.tables).slice(0, 1) : []);
-                      if (!ds) return null;
-                      return tables.map(tbl => {
-                        const tblData = ds.tables?.[tbl];
-                        if (!tblData?.columns) return null;
-                        return (
-                          <div key={tbl} className="border-t border-gray-700 pt-2 mt-2">
-                            <div className="text-gray-500 text-xs mb-1">Columns in <span className="text-purple-400 font-mono">{tbl}</span>:</div>
-                            <div className="flex flex-wrap gap-1">
-                              {tblData.columns.map((col, i) => (
-                                <span key={i} className="text-xs font-mono bg-gray-800 text-purple-400 px-1.5 py-0.5 rounded">{col}</span>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      });
-                    })()}
-                  </div>
-
-                  {/* Expected Output (toggle) */}
-                  {speedRunExpected.rows.length > 0 && (
-                    <div className="mb-4">
-                      <button onClick={() => setSpeedRunShowExpected(!speedRunShowExpected)}
-                        className="text-xs text-purple-400 hover:text-accent mb-1">
-                        {speedRunShowExpected ? 'Hide Expected Output' : 'Show Expected Output'}
-                      </button>
-                      {speedRunShowExpected && (
-                        <div className="overflow-auto max-h-32 rounded border border-purple-500/30">
-                          <table className="w-full text-xs">
-                            <thead><tr className="bg-purple-500/10">{speedRunExpected.columns.map((c, i) => <th key={i} className="px-2 py-1 text-left text-purple-400">{c}</th>)}</tr></thead>
-                            <tbody>{speedRunExpected.rows.slice(0, 8).map((row, i) => <tr key={i} className="border-t border-purple-500/10">{row.map((v, j) => <td key={j} className="px-2 py-1 text-gray-400">{v === null ? <span className="text-gray-600">NULL</span> : String(v)}</td>)}</tr>)}</tbody>
-                          </table>
-                          {speedRunExpected.rows.length > 8 && <p className="text-xs text-purple-400/60 px-2 py-1">...{speedRunExpected.rows.length - 8} more rows</p>}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  <SQLEditor
-                    value={speedRunQuery}
-                    onChange={val => setSpeedRunQuery(val)}
-                    onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submitSpeedRunAnswer(); }}
-                    placeholder="Write your SQL query... (Ctrl+Enter to submit)"
-                    height="80px"
-                    className="mb-3"
-                  />
-
-                  <div className="flex gap-2 mb-3">
-                    <button onClick={runSpeedRunQuery} className="px-4 py-2 bg-gray-700 hover:bg-gray-600 rounded-lg text-sm">▶ Run</button>
-                    <button onClick={submitSpeedRunAnswer} className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg text-sm font-bold">✓ Submit</button>
-                    {speedRunCurrentChallenge.hint && (
-                      <button
-                        onClick={() => setSpeedRunShowHint(!speedRunShowHint)}
-                        className={`px-4 py-2 rounded-lg text-sm ${speedRunShowHint ? 'bg-yellow-500/30 text-yellow-400' : 'bg-gray-700 hover:bg-gray-600 text-gray-300'}`}
-                      >
-                        <Icon name="Lightbulb" className="inline-block mr-1 align-[-0.125em]" />Hint
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Hint Display */}
-                  {speedRunShowHint && speedRunCurrentChallenge.hint && (
-                    <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 mb-3">
-                      <p className="text-yellow-400 text-sm"><Icon name="Lightbulb" /> {speedRunCurrentChallenge.hint}</p>
-                    </div>
-                  )}
-
-                  {speedRunFeedback && (
-                    <div className={`p-2 rounded-lg text-sm font-bold text-center mb-3 ${speedRunFeedback.correct ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-                      <Glyph value={speedRunFeedback.correct ? '✅' : '❌'} /> {speedRunFeedback.message}
-                    </div>
-                  )}
-
-                  {speedRunResult.error && <p className="text-red-400 text-xs mb-2">{speedRunResult.error}</p>}
-                  {speedRunResult.rows.length > 0 && (
-                    <div className="overflow-auto max-h-40 rounded border border-gray-700">
-                      <table className="w-full text-xs">
-                        <thead><tr className="bg-gray-800">{speedRunResult.columns.map((c, i) => <th key={i} className="px-2 py-1 text-left text-purple-400">{c}</th>)}</tr></thead>
-                        <tbody>{speedRunResult.rows.slice(0, 10).map((row, i) => <tr key={i} className="border-t border-gray-800">{row.map((v, j) => <td key={j} className="px-2 py-1">{String(v)}</td>)}</tr>)}</tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {speedRunFinished && (
-              <div className="bg-black/30 rounded-xl border border-yellow-500/30 p-8 text-center">
-                <div className="text-6xl mb-4"><Icon name="Flag" /></div>
-                <h2 className="text-3xl font-bold mb-2">Run Complete!</h2>
-                <div className="grid grid-cols-3 gap-4 max-w-sm mx-auto my-6">
-                  <div className="bg-yellow-500/10 rounded-xl p-4">
-                    <p className="text-3xl font-bold text-yellow-400">{speedRunScore}</p>
-                    <p className="text-xs text-gray-400">Points</p>
-                  </div>
-                  <div className="bg-green-500/10 rounded-xl p-4">
-                    <p className="text-3xl font-bold text-green-400">{speedRunSolved}</p>
-                    <p className="text-xs text-gray-400">Solved</p>
-                  </div>
-                  <div className="bg-purple-500/10 rounded-xl p-4">
-                    <p className="text-3xl font-bold text-purple-400">{300 - speedRunTimer}s</p>
-                    <p className="text-xs text-gray-400">{i18n_t('speedRunStats', 'timeUsed')}</p>
-                  </div>
-                </div>
-                <div className="flex gap-3 justify-center">
-                  <button onClick={() => startSpeedRun(speedRunDifficulty)} className="px-6 py-3 bg-purple-600 hover:bg-purple-700 rounded-xl font-bold">
-                    {i18n_t('speedRunStats', 'playAgain')}
-                  </button>
-                  <button onClick={() => setSpeedRunFinished(false)} className="px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold">
-                    {i18n_t('speedRunStats', 'back')}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-
-
         {/* Exercises Tab */}
         {activeTab === 'quests' && practiceSubTab === 'exercises' && (
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
@@ -40099,9 +39648,9 @@ RULES:
                             <button
                               key={f.id}
                               onClick={() => setDifficultyFilter(f.id)}
-                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${difficultyFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-sm font-medium transition-all ${difficultyFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                             >
-                              {f.emoji && <span><Glyph value={f.emoji} /> </span>}{f.label}
+                              {f.emoji && <Glyph value={f.emoji} />}{f.label}
                             </button>
                           ))}
                         </div>
@@ -40117,9 +39666,9 @@ RULES:
                             <button
                               key={f.id}
                               onClick={() => setStatusFilter(f.id)}
-                              className={`px-3 py-1 rounded-lg text-sm font-medium transition-all ${statusFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
+                              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-sm font-medium transition-all ${statusFilter === f.id ? 'bg-purple-500 text-[#F2F0EA]' : 'bg-gray-800 text-gray-400 hover:bg-gray-700'}`}
                             >
-                              {f.emoji && <span><Glyph value={f.emoji} /> </span>}{f.label}
+                              {f.emoji && <Glyph value={f.emoji} />}{f.label}
                             </button>
                           ))}
                         </div>
@@ -40488,7 +40037,7 @@ RULES:
                           // lock badge — the one element that says why the
                           // row is dim — and the red difficulty chip keep full
                           // contrast (2026-09-06 review, AA on a live control).
-                          className={`p-4 rounded-xl border text-left transition-all hover:scale-[1.02] relative ${(isLocked || isQuotaLocked) ? 'bg-gray-800/30 border-gray-700/50' : isPreview ? `border-[#C084FC] hover:border-[#C084FC] ${isSolved ? 'bg-green-500/10' : isStarted ? 'bg-yellow-500/5' : 'bg-gray-800/50'}` : isSolved ? 'bg-green-500/10 border-green-500/50' : isStarted ? 'bg-yellow-500/5 border-yellow-500/40' : 'bg-gray-800/50 border-gray-700 hover:border-yellow-500/50'}`}
+                          className={`p-4 rounded-xl border text-left transition-all relative ${(isLocked || isQuotaLocked) ? 'bg-gray-800/30 border-gray-700/50' : isPreview ? `border-[#C084FC] hover:border-[#C084FC] ${isSolved ? 'bg-green-500/10' : isStarted ? 'bg-yellow-500/5' : 'bg-gray-800/50'}` : isSolved ? 'bg-green-500/10 border-green-500/50' : isStarted ? 'bg-yellow-500/5 border-yellow-500/40' : 'bg-gray-800/50 border-gray-700 hover:border-yellow-500/50'}`}
                         >
                           {(isLocked || isQuotaLocked) && (
                             <div data-testid="pro-locked-badge" className="absolute top-3 right-3 flex items-center gap-1 bg-purple-500/20 border border-purple-500/30 text-purple-400 px-2 py-0.5 rounded-full text-xs font-bold">
@@ -40560,7 +40109,7 @@ RULES:
             ) : (
               <>
                 {/* Challenge Detail View */}
-                <div className={`${showFirstRunSimpleShell ? 'lg:col-span-3' : 'lg:col-span-2'} space-y-4`}>
+                <div className="lg:col-span-3 min-w-0 space-y-4">
                   {/* Drill progress header (only shown during a skill drill) */}
                   {drillSkill && (
                     <div className="bg-yellow-500/10 rounded-xl border border-yellow-500/40 p-4">
@@ -40599,24 +40148,28 @@ RULES:
                       </p>
                     </div>
                   )}
-                  {/* Navigation Buttons */}
+                  {/* One quiet row, not a card of five big buttons (2026-12-23):
+                      it stood between the person and the question. */}
                   {!showFirstRunSimpleShell && (
-                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
-                    <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
+                    <div className="flex items-center justify-between gap-x-4 gap-y-1 flex-wrap text-sm font-medium" data-testid="challenge-nav">
+                      {/* A phone has the way back in its header (B4), so not twice. */}
+                      <div className="hidden sm:flex items-center gap-4">
                       <button
                         onClick={() => { if (drillSkill) exitDrill(); setCurrentChallenge(null); }}
-                        className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-accent font-medium flex items-center gap-2 transition-all"
+                        className="min-h-[40px] inline-flex items-center gap-1 text-purple-300 hover:text-accent transition-colors"
                       >
-                        <ChevronLeft size={20} /> {drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
+                        <ChevronLeft size={18} /> {drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
                       </button>
                       {!drillSkill && (
                         <button
                           onClick={goToLessonsFromChallenge}
-                          className="px-4 py-2 bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 rounded-lg text-purple-200 hover:text-accent font-medium flex items-center gap-2 transition-all"
+                          className="min-h-[40px] text-gray-400 hover:text-accent transition-colors"
                         >
-                          <BookOpen size={18} /> Lessons
+                          Lessons
                         </button>
                       )}
+                      </div>
+                      <div className="flex flex-1 items-center justify-between gap-4 sm:flex-none">
                       {/* Live Tutor mode cycle button — added May 2026.
                           Click cycles off → smart → coach → off. Compact
                           so it fits the existing navigation row. State
@@ -40646,7 +40199,7 @@ RULES:
                             setTutorNudge(curr => (curr && curr.id === id ? null : curr));
                           }, 4000);
                         }}
-                        className={`px-3 py-2 rounded-lg text-sm font-medium border transition-all flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
                           liveTutorMode === 'off'
                             ? 'bg-gray-800 border-gray-700 text-gray-500 hover:text-accent'
                             : liveTutorMode === 'smart'
@@ -40655,10 +40208,8 @@ RULES:
                         }`}
                         title={`Live AI Tutor: ${liveTutorMode}. Click to cycle off → smart → coach.`}
                       >
-                        <span><Icon name="Target" /></span>
                         <span>{liveTutorMode === 'off' ? i18n_t('practice', 'tutorOff') : liveTutorMode === 'smart' ? i18n_t('practice', 'tutorSmart') : i18n_t('practice', 'tutorCoach')}</span>
                       </button>
-                      <div className="flex items-center gap-2">
                         {/* Previous Question — Murat feedback: there's a Next
                              button but no way to go back without using browser
                              back. Mirrors the Next logic but steps backwards.
@@ -40678,9 +40229,9 @@ RULES:
                               const prevChallenge = accessibleList[prevIdx];
                               if (prevChallenge) openChallenge(prevChallenge);
                             }}
-                            className="px-4 py-2 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/40 rounded-lg text-purple-300 hover:text-accent font-medium flex items-center gap-2 transition-all"
+                            className="min-h-[40px] inline-flex items-center gap-1 text-purple-300 hover:text-accent transition-colors"
                           >
-                            <ChevronLeft size={20} /> {i18n_t('practice', 'prevButton')}
+                            <ChevronLeft size={18} /> {i18n_t('practice', 'prevButton')}
                           </button>
                         )}
                         <button
@@ -40704,18 +40255,62 @@ RULES:
                               : accessibleList[0];
                             if (nextChallenge) openChallenge(nextChallenge);
                           }}
-                          className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-accent font-medium flex items-center gap-2 transition-all"
+                          className="min-h-[40px] inline-flex items-center gap-1 text-purple-300 hover:text-accent transition-colors"
                         >
                           {drillSkill
                             ? (drillIndex + 1 >= drillQueue.length ? i18n_t('practice', 'finishDrill') : i18n_t('practice', 'drillNext', { n: drillIndex + 2, total: drillQueue.length }))
                             : i18n_t('practice', 'nextQuestion')}
-                          <ChevronRight size={20} />
+                          <ChevronRight size={18} />
                         </button>
                       </div>
                     </div>
-                    <div className="flex items-start justify-between">
+                  )}
+
+                  {/* The deep-link swap note sits ABOVE the problem (QA 2026-11-23,
+                      D2): below the editor, a phone visitor read a different
+                      question before learning why it was not the one linked.
+                      "Same kind" only when previewSwapMatch found a defining
+                      tag in common; otherwise it says plainly it is different. */}
+                  {deepLinkSwapNote && currentChallenge && currentChallenge.id === deepLinkSwapNote.toId && (
+                    <div className="p-3 rounded-lg" style={{ background: 'rgba(124,58,237,.08)', border: '1px solid rgba(124,58,237,.3)' }} data-testid="deeplink-swap-note" data-same-kind={deepLinkSwapNote.sameKind ? 'true' : 'false'}>
+                      <p className="text-sm" style={{ color: '#E2E8F0' }}>
+                        {deepLinkSwapNote.sameKind
+                          ? `“${deepLinkSwapNote.fromTitle}” is part of Pro. This free Hard question also uses ${deepLinkSwapNote.shared.join(' and ')} — a good first one.`
+                          : `“${deepLinkSwapNote.fromTitle}” is part of Pro. This is a different question, a free Hard one, to start with.`}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* The four steps (design review 2026-12-16: "1-2-3-4, in
+                      order, so no scrolling is needed"). From lg up the question
+                      is on the left and the editor beside it, so Run and Submit
+                      are on the first screen; they sat 319 px below it at
+                      1440x900. A phone keeps one column in the same order, the
+                      sample rows last. min-w-0: a wide result table scrolls
+                      inside its card and never widens the column. */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-4 lg:gap-x-6 items-start" data-testid="challenge-steps">
+                  {/* Step 1 — Problem Description */}
+                  <div className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-1 bg-black/30 rounded-xl border border-gray-700 p-4 lg:p-5" data-onboarding="problem">
+                    {/* The grading engine used to be invisible, and blurbs
+                        name-drop MySQL-shop interviews (Google, Amazon), priming
+                        users to write MySQL — which SQLite rejects and the app
+                        then called "Wrong" (Serge's Jul 26 report: GROUP_CONCAT
+                        ... SEPARATOR on #4). Lives on the Problem card, not the
+                        header chip row, because the first-run simple shell hides
+                        the header — and blog-quiz guests arrive exactly there. */}
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <StepTitle n={1}>{i18n_t('practice', 'stepRead')}</StepTitle>
+                      <span
+                        className="text-xs px-2 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700 cursor-help shrink-0"
+                        title={i18n_t('practice', 'dialectTip')}
+                      >
+                        {i18n_t('practice', 'dialectChip')}
+                      </span>
+                    </div>
+                    {!showFirstRunSimpleShell && (
+                    <div className="mb-4 flex items-start justify-between gap-3">
                       <div>
-                        <div className="flex items-center gap-2 mb-1">
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
                           {/* Show the user's position in their journey (e.g. "#3")
                               rather than the raw database ID. User-facing numbers
                               have to match the mental model of "I'm on question 3",
@@ -40763,72 +40358,15 @@ RULES:
                         </div>
                         <h2 className="text-2xl font-bold">{displayChallenge.title}</h2>
                       </div>
-                      <div className="text-right">
+                      <div className="shrink-0 text-right">
                         <span className="text-yellow-400 font-bold">+{currentChallenge.xpReward} XP</span>
                         {solvedChallenges.has(currentChallenge.id) && <p className="text-green-400 text-sm">{i18n_t('practice', 'solvedBadge')}</p>}
                       </div>
                     </div>
-                  </div>
-                  )}
-                  
-                  {/* The deep-link swap note sits ABOVE the problem (QA 2026-11-23,
-                      D2): below the editor, a phone visitor read a different
-                      question before learning why it was not the one linked.
-                      "Same kind" only when previewSwapMatch found a defining
-                      tag in common; otherwise it says plainly it is different. */}
-                  {deepLinkSwapNote && currentChallenge && currentChallenge.id === deepLinkSwapNote.toId && (
-                    <div className="p-3 rounded-lg" style={{ background: 'rgba(124,58,237,.08)', border: '1px solid rgba(124,58,237,.3)' }} data-testid="deeplink-swap-note" data-same-kind={deepLinkSwapNote.sameKind ? 'true' : 'false'}>
-                      <p className="text-sm" style={{ color: '#E2E8F0' }}>
-                        {deepLinkSwapNote.sameKind
-                          ? `“${deepLinkSwapNote.fromTitle}” is part of Pro. This free Hard question also uses ${deepLinkSwapNote.shared.join(' and ')} — a good first one.`
-                          : `“${deepLinkSwapNote.fromTitle}” is part of Pro. This is a different question, a free Hard one, to start with.`}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Problem Description */}
-                  <div className="bg-black/30 rounded-xl border border-gray-700 p-4" data-onboarding="problem">
-                    {/* The grading engine used to be invisible, and blurbs
-                        name-drop MySQL-shop interviews (Google, Amazon), priming
-                        users to write MySQL — which SQLite rejects and the app
-                        then called "Wrong" (Serge's Jul 26 report: GROUP_CONCAT
-                        ... SEPARATOR on #4). Lives on the Problem card, not the
-                        header chip row, because the first-run simple shell hides
-                        the header — and blog-quiz guests arrive exactly there. */}
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <h3 className="font-bold text-gray-300"><Icon name="FileText" /> {i18n_t('practice', 'problem')}</h3>
-                      <span
-                        className="text-xs px-2 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700 cursor-help shrink-0"
-                        title={i18n_t('practice', 'dialectTip')}
-                      >
-                        {i18n_t('practice', 'dialectChip')}
-                      </span>
-                    </div>
+                    )}
                     <div className="prose prose-invert prose-sm max-w-none">
                       {renderChallengeText(displayChallenge.description)}
                     </div>
-                    {/* The engine on the day (founder review 2026-10-05): the
-                        handful of spellings that differ, one table, collapsed.
-                        Source: src/utils/dialect-notes.js (shared with the
-                        company pages). */}
-                    <details className="mt-3 text-xs text-gray-400" data-testid="dialect-notes"
-                      onToggle={e => { if (e.currentTarget.open) trackActivationEvent('dialect_notes_opened', { challengeId: displayChallenge.id }); }}>
-                      <summary className="cursor-pointer text-gray-400 hover:text-accent">Interview on PostgreSQL, MySQL or Snowflake? What changes</summary>
-                      <p className="mt-2 text-gray-400">Joins, GROUP BY, CTEs and window functions are written the same way everywhere. These are the spellings that differ:</p>
-                      <div className="mt-2 overflow-x-auto">
-                        <table className="text-xs w-full">
-                          <thead><tr><th className="text-left pr-3 py-1 text-gray-500 font-medium"></th>{DIALECTS.map(d => <th key={d} className="text-left pr-3 py-1 text-gray-500 font-medium whitespace-nowrap">{d}</th>)}</tr></thead>
-                          <tbody>{DIALECT_ROWS.map(r => (
-                            <tr key={r.what} className="border-t border-gray-800">
-                              <td className="pr-3 py-1 text-gray-300 whitespace-nowrap">{r.what}</td>
-                              {r.cells.map((c, i) => <td key={i} className="pr-3 py-1 font-mono text-gray-200 whitespace-nowrap">{c}</td>)}
-                            </tr>
-                          ))}</tbody>
-                        </table>
-                      </div>
-                      {DIALECT_ROWS.filter(r => r.note).map(r => <p key={r.what} className="mt-2 text-gray-500">{r.note}</p>)}
-                    </details>
-                    
                     {/* Name + columns, not name alone. The schema sidebar below
                         is gated behind !showFirstRunSimpleShell, so a zero-solve
                         user — the only kind the simple shell shows — had NO way
@@ -40840,8 +40378,8 @@ RULES:
                         384px): "I dont see the input table columns". Chips read
                         the same publicDatasets shape as the sidebar (32857) and
                         the interview panel (25295). */}
-                    <div className="mt-4 p-3 bg-gray-800/50 rounded-lg">
-                      <p className="text-xs text-gray-400 mb-1">{i18n_t('practice', 'tablesUsed')}</p>
+                    <div className="mt-4 pt-4 border-t border-[#2A2E38]" data-onboarding="schema">
+                      <p className="text-sm italic text-gray-400 mb-2">{i18n_t('practice', 'tablesUsed')}</p>
                       <div className="space-y-2">
                         {currentChallenge.tables.map(t => {
                           const tableColumns = challengeTableData(currentChallenge, t, publicDatasets)?.columns;
@@ -40867,7 +40405,7 @@ RULES:
                          see the hint right away, I tend to guess the answer
                          without fully thinking it through." */}
                     {!showFirstRunSimpleShell && currentChallenge.skills && currentChallenge.skills.length > 0 && (
-                      <div className="mt-3 p-3 bg-purple-900/20 rounded-lg border border-purple-500/20">
+                      <div className="mt-4 pt-4 border-t border-[#2A2E38]">
                         <button
                           onClick={() => setShowChallengeSkills(!showChallengeSkills)}
                           className="w-full flex items-center justify-between text-xs text-purple-300 hover:text-accent transition-all"
@@ -40888,13 +40426,39 @@ RULES:
                     )}
                     
                     {/* Example */}
-                    <div className="mt-4 p-3 bg-purple-900/20 rounded-lg border border-purple-500/20">
-                      <p className="text-xs text-purple-300 font-medium mb-2">{i18n_t('practice', 'example')}</p>
+                    <div className="mt-4 pt-4 border-t border-[#2A2E38]">
+                      <p className="text-sm italic text-gray-400 mb-2">{i18n_t('practice', 'example')}</p>
                       <p className="text-sm text-gray-300"><strong>{i18n_t('practice', 'exampleInput')}</strong> {displayChallenge.example.input}</p>
                       <p className="text-sm text-gray-300 mt-1"><strong>{i18n_t('practice', 'exampleOutput')}</strong> {displayChallenge.example.output}</p>
                     </div>
+                    {/* The engine on the day (founder review 2026-10-05): the
+                        handful of spellings that differ, one table, collapsed.
+                        Source: src/utils/dialect-notes.js (shared with the
+                        company pages). */}
+                    <details className="mt-3 text-xs text-gray-400" data-testid="dialect-notes"
+                      onToggle={e => { if (e.currentTarget.open) trackActivationEvent('dialect_notes_opened', { challengeId: displayChallenge.id }); }}>
+                      <summary className="cursor-pointer text-gray-400 hover:text-accent">Interview on PostgreSQL, MySQL or Snowflake? What changes</summary>
+                      <p className="mt-2 text-gray-400">Joins, GROUP BY, CTEs and window functions are written the same way everywhere. These are the spellings that differ:</p>
+                      <div className="mt-2 overflow-x-auto">
+                        <table className="text-xs w-full">
+                          <thead><tr><th className="text-left pr-3 py-1 text-gray-500 font-medium"></th>{DIALECTS.map(d => <th key={d} className="text-left pr-3 py-1 text-gray-500 font-medium whitespace-nowrap">{d}</th>)}</tr></thead>
+                          <tbody>{DIALECT_ROWS.map(r => (
+                            <tr key={r.what} className="border-t border-gray-800">
+                              <td className="pr-3 py-1 text-gray-300 whitespace-nowrap">{r.what}</td>
+                              {r.cells.map((c, i) => <td key={i} className="pr-3 py-1 font-mono text-gray-200 whitespace-nowrap">{c}</td>)}
+                            </tr>
+                          ))}</tbody>
+                        </table>
+                      </div>
+                      {DIALECT_ROWS.filter(r => r.note).map(r => <p key={r.what} className="mt-2 text-gray-500">{r.note}</p>)}
+                    </details>
                   </div>
-                  
+
+                  {/* Steps 2-4: the editor, its result and what comes next. Sticky
+                      from lg: at the end of a long question the editor is still
+                      beside it (top-36 clears the stuck menu, B4). Only while there
+                      is no result: a stuck column hides the end of a long one. */}
+                  <div className={`min-w-0 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 space-y-4 ${challengeStatus || challengeResult.columns.length > 0 || challengeResult.error ? '' : 'lg:sticky lg:top-36'}`} data-testid="challenge-work">
                   {/* SQL Editor — moved above Expected Output 2026-05-09 per Tuncay
                        Tiryaki feedback: "Esas uğraşacağımız kısım biraz daha
                        büyük ve sayfa başlarına yakın olsa daha iyi olurdu."
@@ -40903,9 +40467,9 @@ RULES:
                        before the student could start typing. Reordering puts the
                        editor right after the spec and pushes the expected-output
                        reference panel below it. */}
-                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="editor">
+                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4 lg:p-5" data-onboarding="editor">
                     <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-                      <h3 className="font-bold text-gray-300"> {i18n_t('practice', 'yourSolution')}</h3>
+                      <StepTitle n={2}>{i18n_t('practice', 'stepWrite')}</StepTitle>
                       <div className="flex items-center gap-3">
                         {/* Show Structure = pattern skeleton. Only rendered when
                              detectSkeletons resolves a pattern for this challenge. */}
@@ -41128,7 +40692,10 @@ RULES:
                        directly under Run/Submit; Expected Output follows them.
                        It used to sit between the editor and the verdict and
                        pushed "Wrong Answer" below the fold on a laptop. */}
-                  <div ref={challengeResultRef} data-testid="challenge-result-anchor" />
+                  <div ref={challengeResultRef} data-testid="challenge-result-anchor" className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 pt-1">
+                    <StepTitle n={3}>{i18n_t('practice', 'stepCheck')}</StepTitle>
+                    <p className="text-sm italic text-gray-400">{i18n_t('practice', 'stepCheckHint')}</p>
+                  </div>
                   {/* Capture point 3, the no-run trigger (`stuckAsk`): three
                       minutes open, no run. The wrong-submit trigger sits inside
                       the third-try card below, so it is one card, not two. */}
@@ -41356,15 +40923,16 @@ RULES:
                               below it shows one primary "Next quest" action with
                               the reason, and three competing buttons next to it
                               were the choice that stalled people after a win. */}
-                          {!nextChallengeRec && !pathUi.suppressNextStrip && (
-                          <div className="border-t border-green-500/20 pt-3">
-                            <p className="text-xs text-gray-500 uppercase font-bold mb-2">{i18n_t('practice', 'whatsNext')}</p>
-                            <div className="flex flex-wrap gap-2">
-                              {(() => {
-                                const nextSameDiff = pickNextChallenge(challenges, c => c.difficulty === currentChallenge.difficulty && !solvedChallenges.has(c.id) && c.id !== currentChallenge.id);
-                                const nextHarder = currentChallenge.difficulty !== 'Hard' && pickNextChallenge(challenges, c =>
-                                  c.difficulty === (currentChallenge.difficulty === 'Easy' ? 'Medium' : 'Hard') && !solvedChallenges.has(c.id));
-                                return <>
+                          {!nextChallengeRec && !pathUi.suppressNextStrip && (() => {
+                            const nextSameDiff = pickNextChallenge(challenges, c => c.difficulty === currentChallenge.difficulty && !solvedChallenges.has(c.id) && c.id !== currentChallenge.id);
+                            const nextHarder = currentChallenge.difficulty !== 'Hard' && pickNextChallenge(challenges, c =>
+                              c.difficulty === (currentChallenge.difficulty === 'Easy' ? 'Medium' : 'Hard') && !solvedChallenges.has(c.id));
+                            // No pick, no strip (the Speed Mode button used to fill it).
+                            if (!nextSameDiff && !nextHarder) return null;
+                            return (
+                              <div className="border-t border-green-500/20 pt-3">
+                                <p className="text-xs text-gray-500 uppercase font-bold mb-2">{i18n_t('practice', 'whatsNext')}</p>
+                                <div className="flex flex-wrap gap-2">
                                   {nextSameDiff && (
                                     <button onClick={() => openChallenge(nextSameDiff)} className="px-3 py-1.5 bg-green-600/20 hover:bg-green-600/30 border border-green-500/30 rounded-lg text-xs text-green-400 font-medium">
                                       {i18n_t('practice', 'nextSameDiff', { difficulty: i18n_t('practice', currentChallenge.difficulty.toLowerCase()) })}
@@ -41375,14 +40943,10 @@ RULES:
                                       {i18n_t('practice', 'tryHarderDiff', { difficulty: i18n_t('practice', currentChallenge.difficulty === 'Easy' ? 'medium' : 'hard') })}
                                     </button>
                                   )}
-                                  <button onClick={() => setPracticeSubTab('speed-run')} className="px-3 py-1.5 bg-purple-600/20 hover:bg-purple-600/30 border border-purple-500/30 rounded-lg text-xs text-purple-400 font-medium">
-                                    {i18n_t('practice', 'speedModeBtn')}
-                                  </button>
-                                </>;
-                              })()}
-                            </div>
-                          </div>
-                          )}
+                                </div>
+                              </div>
+                            );
+                          })()}
                         </div>
                       ) : challengeStatus === 'error' ? (
                         /* Amber, not red: the engine rejected the query before it
@@ -41409,6 +40973,50 @@ RULES:
                           </div>
                         </div>
                       )}
+                    </div>
+                  )}
+
+                  {/* Step 4 — next challenge, straight under the verdict: it used to
+                      sit below both result tables, two screens down (2026-12-23). */}
+                  {challengeStatus === 'success' && nextChallengeRec && !pathUi.suppressNextStrip && (
+                    <div className="p-4 rounded-xl border border-green-500/30 bg-green-500/8">
+                      <div className="mb-3"><StepTitle n={4}>{i18n_t('practice', 'stepNext')}</StepTitle></div>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-bold text-[#F2F0EA] text-sm truncate">{nextChallengeRec.title}</p>
+                          {/* Why this one (P1 picker, `weakSkillNext`): the weakest skill, one step up. */}
+                          {nextChallengeRecMeta?.source === 'weak_skill' ? (
+                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
+                              Weakest skill · {nextChallengeRecMeta.skill} ({nextChallengeRecMeta.mastery}/100) · {nextChallengeRecMeta.reason === 'one_up' ? 'one step up' : 'at your level'}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
+                              {nextChallengeRec.difficulty === currentChallenge?.difficulty
+                                ? `Next on your path · same level, ${String(nextChallengeRec.category || 'a new pattern').toLowerCase()}`
+                                : `Next on your path · steps up to ${nextChallengeRec.difficulty}`}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${nextChallengeRec.difficulty === 'Hard' ? 'bg-red-500/20 text-red-400' : nextChallengeRec.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-green-500/20 text-green-400'}`}>{nextChallengeRec.difficulty}</span>
+                            <span className="text-xs text-gray-500">+{nextChallengeRec.xpReward} XP</span>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            trackActivationEvent('next_rec_started', {
+                              challengeId: nextChallengeRec.id,
+                              difficulty: nextChallengeRec.difficulty,
+                              source: nextChallengeRecMeta?.source || 'curriculum',
+                              skill: nextChallengeRecMeta?.skill || null,
+                            });
+                            openChallenge(nextChallengeRec);
+                            setNextChallengeRec(null);
+                          }}
+                          className="flex-shrink-0 px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg text-xs font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
+                        >
+                          Start →
+                        </button>
+                      </div>
                     </div>
                   )}
 
@@ -41951,94 +41559,37 @@ RULES:
                     </div>
                   )}
 
-                  {/* Next challenge recommendation after success */}
-                  {challengeStatus === 'success' && nextChallengeRec && !pathUi.suppressNextStrip && (
-                    <div className="p-4 rounded-xl border border-green-500/30 bg-green-500/8">
-                      <p className="text-xs font-bold text-green-400 uppercase tracking-wider mb-2">Next quest</p>
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="font-bold text-[#F2F0EA] text-sm truncate">{nextChallengeRec.title}</p>
-                          {/* Why this one (P1 picker, `weakSkillNext`): the weakest skill, one step up. */}
-                          {nextChallengeRecMeta?.source === 'weak_skill' ? (
-                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
-                              Weakest skill · {nextChallengeRecMeta.skill} ({nextChallengeRecMeta.mastery}/100) · {nextChallengeRecMeta.reason === 'one_up' ? 'one step up' : 'at your level'}
-                            </p>
-                          ) : (
-                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
-                              {nextChallengeRec.difficulty === currentChallenge?.difficulty
-                                ? `Next on your path · same level, ${String(nextChallengeRec.category || 'a new pattern').toLowerCase()}`
-                                : `Next on your path · steps up to ${nextChallengeRec.difficulty}`}
-                            </p>
-                          )}
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${nextChallengeRec.difficulty === 'Hard' ? 'bg-red-500/20 text-red-400' : nextChallengeRec.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-green-500/20 text-green-400'}`}>{nextChallengeRec.difficulty}</span>
-                            <span className="text-xs text-gray-500">+{nextChallengeRec.xpReward} XP</span>
-                          </div>
-                        </div>
-                        <button
-                          onClick={() => {
-                            trackActivationEvent('next_rec_started', {
-                              challengeId: nextChallengeRec.id,
-                              difficulty: nextChallengeRec.difficulty,
-                              source: nextChallengeRecMeta?.source || 'curriculum',
-                              skill: nextChallengeRecMeta?.skill || null,
-                            });
-                            openChallenge(nextChallengeRec);
-                            setNextChallengeRec(null);
-                          }}
-                          className="flex-shrink-0 px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg text-xs font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
-                        >
-                          Start →
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
                   {/* Share card after Hard solve */}
                   {challengeStatus === 'success' && currentChallenge?.difficulty === 'Hard' && !solvedChallenges.has(currentChallenge.id) && (
                     <div className="p-4 rounded-xl border border-yellow-500/30 bg-yellow-500/8">
                       <p className="text-xs font-bold text-yellow-400 uppercase tracking-wider mb-2"><Icon name="Trophy" className="inline-block mr-1 align-[-0.125em]" />Hard challenge solved!</p>
                       <p className="text-sm text-gray-300 mb-3">Share this win — these are the questions companies like {currentChallenge.category?.includes('Window') ? 'Meta and Google' : 'Amazon and Google'} actually ask.</p>
                       <div className="flex gap-2">
-                        <button onClick={() => {
+                        {/* share_clicked here too (2026-12-21): the designer wanted Copy
+                            gone as unused; the share bar's Copy was the most used
+                            option (10 of 25 clicks) and this card measured nothing.
+                            shareKind 'hard_solve' keeps it apart from the bar. */}
+                        <button data-testid="hard-share-linkedin" onClick={() => {
+                          try { trackActivationEvent('share_clicked', { platform: 'linkedin', shareKind: 'hard_solve', fromReferralModal: false, hasCode: !!referralCode }); } catch (_) { /* never block a share */ }
                           const txt = `Just solved a ${currentChallenge.category || 'window function'} SQL challenge on SQL Quest — the kind of question ${currentChallenge.category?.includes('Window') ? 'Meta & Google' : 'Amazon & Google'} ask in data interviews.\n\nFree SQL interview practice: https://sqlquest.app #SQL #DataEngineering #FAANG`;
                           window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent('https://sqlquest.app')}&summary=${encodeURIComponent(txt)}`, '_blank');
                         }} className="flex-1 py-1.5 bg-[#0A66C2] hover:bg-[#094d92] rounded-lg font-bold text-xs text-[#F2F0EA]">LinkedIn</button>
-                        <button onClick={() => {
+                        <button data-testid="hard-share-twitter" onClick={() => {
+                          try { trackActivationEvent('share_clicked', { platform: 'twitter', shareKind: 'hard_solve', fromReferralModal: false, hasCode: !!referralCode }); } catch (_) { /* never block a share */ }
                           const txt = `Just solved a hard SQL challenge on SQL Quest\n\nHard ones are where data interviews end.\n\nFree practice: https://sqlquest.app #SQL #dataengineering`;
                           window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}`, '_blank');
-                        }} className="flex-1 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs text-[#F2F0EA]">𝕏 Tweet</button>
-                        <button onClick={() => navigator.clipboard?.writeText(`Just solved a hard SQL challenge on SQL Quest! Free interview prep: https://sqlquest.app`)} className="flex-1 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs text-[#F2F0EA]">Copy</button>
+                        }} aria-label="Share on X" className="flex-1 py-1.5 bg-black hover:bg-gray-900 border border-gray-700 rounded-lg font-bold text-xs text-[#F2F0EA]"><BrandIcon name="x" /> Post</button>
+                        <button data-testid="hard-share-copy" onClick={() => { try { trackActivationEvent('share_clicked', { platform: 'copy', shareKind: 'hard_solve', fromReferralModal: false, hasCode: !!referralCode }); } catch (_) { /* never block a share */ } navigator.clipboard?.writeText(`Just solved a hard SQL challenge on SQL Quest! Free interview prep: https://sqlquest.app`); }} className="flex-1 py-1.5 bg-gray-700 hover:bg-gray-600 rounded-lg font-bold text-xs text-[#F2F0EA]">Copy</button>
                       </div>
                     </div>
                   )}
-                  
-                </div>
-                
-                {/* Sidebar - Schema */}
-                {!showFirstRunSimpleShell && (
-                <div className="space-y-4">
-                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="schema">
-                    <h3 className="font-bold mb-3 text-purple-300"><Icon name="ClipboardList" /> {i18n_t('practice', 'tableSchema')}</h3>
-                    {currentChallenge.tables.map(tableName => {
-                      const table = challengeTableData(currentChallenge, tableName, publicDatasets);
-                      if (!table) return null;
-                      return (
-                        <div key={tableName} className="mb-4">
-                          <p className="text-sm font-mono text-purple-400 font-bold">{tableName}</p>
-                          <div className="mt-1 text-xs text-gray-400">
-                            {table.columns.map((col, i) => (
-                              <span key={col} className="inline-block mr-2 mb-1 px-1.5 py-0.5 bg-gray-800 rounded">{col}</span>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
                   </div>
-                  
-                  {/* Sample Data */}
-                  <div className="bg-black/30 rounded-xl border border-gray-700 p-4">
-                    <h3 className="font-bold mb-3 text-gray-300"><Icon name="FileText" /> {i18n_t('practice', 'sampleData')}</h3>
+
+                  {/* Sample rows, under the question. The separate Table Schema
+                      card is gone: it repeated the columns step 1 already lists. */}
+                  {!showFirstRunSimpleShell && (
+                  <div className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-2 bg-black/30 rounded-xl border border-gray-700 p-4 lg:p-5" data-testid="challenge-sample-data">
+                    <h3 className="text-sm italic text-gray-400 mb-3">{i18n_t('practice', 'sampleData')}</h3>
                     {currentChallenge.tables.map(tableName => {
                       const table = challengeTableData(currentChallenge, tableName, publicDatasets);
                       if (!table) return null;
@@ -42063,8 +41614,9 @@ RULES:
                       );
                     })}
                   </div>
+                  )}
+                  </div>
                 </div>
-                )}
               </>
             )}
           </div>
@@ -42287,19 +41839,19 @@ RULES:
               {/* Stats */}
               <div className="grid grid-cols-4 gap-4 mt-4">
                 <div className="bg-black/30 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-purple-400">{interviewHistory.length}</div>
+                  <div className="text-2xl font-bold text-purple-400">{mockSittings.length}</div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'interviewsCompleted')}</div>
                 </div>
                 <div className="bg-black/30 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-green-400">
-                    {interviewHistory.filter(i => i.passed).length}
+                    {mockSittings.filter(i => i.passed).length}
                   </div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'passed')}</div>
                 </div>
                 <div className="bg-black/30 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-yellow-400">
-                    {interviewHistory.length > 0
-                      ? Math.round(interviewHistory.reduce((s, i) => s + (i.percentage || i.scorePercent || 0), 0) / interviewHistory.length)
+                    {mockSittings.length > 0
+                      ? Math.round(mockSittings.reduce((s, i) => s + (i.percentage || i.scorePercent || 0), 0) / mockSittings.length)
                       : 0}%
                   </div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'avgScore')}</div>
@@ -42423,7 +41975,7 @@ RULES:
                             <button
                               key={mi}
                               onClick={() => studyTopicWithAI(mistake.questionTitle)}
-                              className={`text-xs px-2 py-1 rounded flex items-center gap-1 transition-all cursor-pointer hover:scale-105 ${
+                              className={`text-xs px-2 py-1 rounded flex items-center gap-1 transition-all cursor-pointer ${
                                 isStudied 
                                   ? 'bg-green-500/20 text-green-400 hover:bg-green-500/30' 
                                   : 'bg-red-500/20 text-red-300 hover:bg-red-500/30'
@@ -42530,7 +42082,7 @@ RULES:
             {/* Interview Difficulty Filter */}
             <div className="flex flex-wrap gap-2">
               {[
-                { id: 'all', label: i18n_t('interviewList', 'filterAll'), color: 'bg-purple-500' },
+                { id: 'all', label: i18n_t('interviewList', 'filterAll'), color: null },
                 { id: 'easy', label: i18n_t('interviewList', 'filterEasy'), color: 'bg-green-500' },
                 { id: 'medium', label: i18n_t('interviewList', 'filterMedium'), color: 'bg-yellow-500' },
                 { id: 'hard', label: i18n_t('interviewList', 'filterHard'), color: 'bg-red-500' },
@@ -42548,9 +42100,9 @@ RULES:
                 >
                   {f.isCheck ? (
                     <span className={`w-4 h-4 rounded flex items-center justify-center ${f.color} text-[#F2F0EA] text-xs`}>✓</span>
-                  ) : (
+                  ) : f.color ? (
                     <span className={`w-3 h-3 rounded-full ${f.color}`}></span>
-                  )}
+                  ) : null}
                   {f.label}
                 </button>
               ))}
@@ -42564,7 +42116,7 @@ RULES:
                   `sourced: true` on the mock is the only thing that decides. */}
               {(() => { const shownMocks = mockInterviews.filter(interview => {
                 if (interviewTarget.mock && interview.id === interviewTarget.mock.id) return false; // pinned above
-                const hasPassed = interviewHistory.some(h => h.interviewId === interview.id && h.passed);
+                const hasPassed = mockSittings.some(h => h.interviewId === interview.id && h.passed);
                 
                 switch (interviewFilter) {
                   case 'easy':
@@ -42590,8 +42142,8 @@ RULES:
               ];
               return orderedMocks.map((interview, mockIdx) => {
                 const canAccess = canAccessInterview(interview);
-                const completedCount = interviewHistory.filter(h => h.interviewId === interview.id).length;
-                const bestScore = interviewHistory
+                const completedCount = mockSittings.filter(h => h.interviewId === interview.id).length;
+                const bestScore = mockSittings
                   .filter(h => h.interviewId === interview.id)
                   .reduce((best, h) => Math.max(best, h.percentage), 0);
                 // Localized view of the interview's card-level fields.
@@ -42777,23 +42329,30 @@ RULES:
                   <Clock size={18} /> Recent Attempts
                 </h3>
                 <div className="space-y-2 max-h-64 overflow-y-auto">
-                  {interviewHistory.slice().reverse().slice(0, 10).map((result, i) => (
-                    <div key={i} className="flex items-center justify-between py-2 px-3 bg-gray-800/50 rounded-lg">
+                  {interviewHistory.slice().reverse().slice(0, 10).map((result, i) => {
+                    // A retry of the wrong answers or the free questions of a
+                    // Pro mock is not a sitting: say which it was, never
+                    // PASSED / FAILED (isFullSitting, src/utils/mock-interview.js).
+                    const sitting = isFullSitting(result, mockInterviews.find(m => m.id === result.interviewId));
+                    const kind = sitting ? null : (result.preview ? 'FREE QUESTIONS' : 'RETRY');
+                    return (
+                    <div key={i} data-testid="interview-attempt-row" data-attempt-kind={kind ? kind.toLowerCase().replace(' ', '_') : 'sitting'} className="flex items-center justify-between py-2 px-3 bg-gray-800/50 rounded-lg">
                       <div>
                         <span className="font-medium">{result.interviewTitle}</span>
                         <span className="text-gray-500 text-sm ml-3">{result.date}</span>
                       </div>
                       <div className="flex items-center gap-4">
                         <span className="text-gray-400 text-sm">{formatTime(result.timeUsed)}</span>
-                        <span className={`font-bold ${result.passed ? 'text-green-400' : 'text-red-400'}`}>
+                        <span className={`font-bold ${kind ? 'text-gray-300' : result.passed ? 'text-green-400' : 'text-red-400'}`}>
                           {result.percentage}%
                         </span>
-                        <span className={`px-2 py-0.5 rounded text-xs ${result.passed ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
-                          {result.passed ? 'PASSED' : 'FAILED'}
+                        <span className={`px-2 py-0.5 rounded text-xs ${kind ? 'bg-gray-700 text-gray-300' : result.passed ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`}>
+                          {kind || (result.passed ? 'PASSED' : 'FAILED')}
                         </span>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             )}

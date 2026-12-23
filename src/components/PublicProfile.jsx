@@ -1,4 +1,5 @@
 import { Icon, Glyph } from './Icon.js';
+import { BrandIcon } from './BrandIcon.js';
 import React, { useState, useEffect } from 'react';
 import SkillRadar, { DEFAULT_SKILLS, DEFAULT_META, normalizeSkills, deriveArchetype } from './SkillRadar.jsx';
 import { copyOrDownloadRadarPng, buildShareUrl } from '../utils/radar-export.js';
@@ -281,9 +282,10 @@ export default function PublicProfile({ handle, currentUsername, appUrl = 'sqlqu
               href={buildShareUrl('twitter', { skills: normalized, brandUrl: appUrl.replace(/^https?:\/\//, '') })}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-4 py-2.5 bg-gray-800 hover:bg-gray-700 text-gray-200 font-semibold rounded-lg text-sm transition border border-gray-700"
+              aria-label="Share on X"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-black hover:bg-gray-900 text-gray-200 font-semibold rounded-lg text-sm transition border border-gray-700"
             >
-              Twitter
+              <BrandIcon name="x" /> X
             </a>
             <a
               href={buildShareUrl('linkedin', { skills: normalized, brandUrl: appUrl.replace(/^https?:\/\//, '') })}

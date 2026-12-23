@@ -262,6 +262,8 @@ describe('app.jsx loads a challenge through the plan', () => {
 
   it('the schema and sample panels read the table from the plan, not only the own dataset', () => {
     expect(app).not.toMatch(/publicDatasets\[currentChallenge\.dataset\]/);
-    expect((app.match(/challengeTableData\(currentChallenge, /g) || []).length).toBe(3);
+    // Two readers since 2026-12-23: step 1's tables and the sample rows. The
+    // third, the Table Schema card, repeated step 1's columns and is gone.
+    expect((app.match(/challengeTableData\(currentChallenge, /g) || []).length).toBe(2);
   });
 });

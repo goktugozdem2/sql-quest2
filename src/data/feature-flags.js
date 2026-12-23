@@ -14,7 +14,7 @@ window.FEATURE_FLAGS = {
   // PRACTICE SUBTABS
   practiceSubtabs: {
     challenges: true,      // 🏆 Challenges
-    speedRun: true,        // ⚡ Speed Mode - ENABLED
+    // speedRun: removed 2026-12-22 (2 people in 90 days). Ledger: "Speed Mode is gone".
     // skillForge: retired — folded into the Coach as the Quick Drill card
     exercises: true,       // 📝 Drills
     explain: false,        // 📖 Read SQL - DISABLED
@@ -674,6 +674,18 @@ window.FEATURE_FLAGS = {
     // Debug set"; metric debug_solve_through. The orchestrator flips it in
     // its own decision row. ON 2026-11-23 (orchestrator-decisions.md).
     debugQuestions: true,
+
+    // ── Sector datasets load on demand (builder, 2026-11-24) ──────────────
+    // The five sector datasets (finans_banking, finans_fraud, finans_neobank,
+    // gayrimenkul_nyc, uretim_industrial) are ~half of data.js gzipped and
+    // every /app visit loads them. On: data.js leaves them out and the app
+    // fetches each one (public/data/<file>?v=<hash>) the first time a
+    // challenge, mock, ticket or first-run sector preview needs it, with a
+    // loading line and Run held until it arrives. BUILD-TIME: the bundler
+    // reads this value (scripts/bundle-data.js), so a URL override cannot
+    // switch it — flipping is a rebuild. Off: data.js byte for byte as before.
+    // src/utils/lazy-datasets.js; tests/lazy-datasets.test.js.
+    lazySectorData: false,
 
     // ── The Coach's Debug door (orchestrator 2026-11-25, decision row in PR #372) ──
     // One card near the top of the Coach (under "Your plan", above the
