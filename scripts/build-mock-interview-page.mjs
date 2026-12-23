@@ -120,7 +120,7 @@ export function renderMockInterviewPage(mocks = loadMocks()) {
   });
   const sourcedList = listJoin(sourcedByCompany);
   const body = `  <h1 class="fd">${esc(MOCK_PAGE_H1)}</h1>
-  <p class="answer" data-answer-first="true">SQL Quest's mock interviews run in your browser against a clock: a time limit for the whole sitting and one for each question, your query checked against the expected rows, and a score against a pass mark at the end. The ${esc(f.free.title)} (${f.free.questionsCount} questions, ${f.free.minutes} minutes) is free with no signup. The other ${f.proCount} mocks are Pro, from ${f.proShortest.minutes} to ${f.longest.minutes} minutes.</p>
+  <p class="answer" data-answer-first="true">SQL Quest's mock interviews run in your browser against a clock: one time limit for the whole sitting and a guide time for each question, your query checked against the expected rows, and a score against a pass mark at the end. The ${esc(f.free.title)} (${f.free.questionsCount} questions, ${f.free.minutes} minutes) is free with no signup. The other ${f.proCount} mocks are Pro, from ${f.proShortest.minutes} to ${f.longest.minutes} minutes.</p>
 
   <h2 class="fd">What the clock changes</h2>
   <div class="why">${CLOCK_POINTS.map(p => `<p>${inline(p)}</p>`).join('')}</div>

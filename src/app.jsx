@@ -121,6 +121,7 @@ import { buildFeedbackChallengeContext, feedbackEventContext } from './utils/fee
 import { FEEDBACK_PROMPT_FLAGS, FBP_SESSION_KEY, FBP_EXIT_DAY_KEY, FBP_STUCK_IDS_KEY, FBP_DAY2_KEY, FBP_EXIT_DONE_KEY, STUCK_NO_RUN_MS, PROMPT_THANKS_MS, EXIT_REASONS, promptDoneKey, mayRecordAnswer, markPromptAnswered, nextSessionRecord, markPromptShown, canShowExitReason, stuckTrigger, canShowStuck, canShowDay2, buildPromptSubmission, localDay } from './utils/feedback-prompts.js';
 import { t as i18n_t, getCurrentLang, setLang as i18n_setLang, subscribeLang, SUPPORTED_LANGS, localizeChallenge, localizeInterview, localizeQuestion } from './utils/i18n.js';
 import { buildWeeklyReport, detectMilestones, getIsoWeekStart, formatDate as formatWeekDate, entryTs as weekEntryTs } from './utils/weekly-report.js';
+import { totalClockLevel, totalClockEnded, overQuestionGuide, hasAnswerInTheBox, unreachedAnswers, TOTAL_LOW_SECONDS, TOTAL_LAST_SECONDS } from './utils/mock-clock.js';
 import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory, fullSittings, isFullSitting } from './utils/mock-interview.js';
 import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress, resumableProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
@@ -6485,7 +6486,6 @@ function SQLQuest() {
   // Interview Enhancement States
   const [retryMode, setRetryMode] = useState(false); // Retry only failed questions
   const [retryQuestions, setRetryQuestions] = useState([]); // List of failed question indices to retry
-  const [timerWarning, setTimerWarning] = useState(null); // 'yellow' (30s), 'red' (10s), or null
   const [showInterviewAnalytics, setShowInterviewAnalytics] = useState(false); // Performance analytics modal
   const [practiceMode, setPracticeMode] = useState(false); // No timer, unlimited hints
   const [showConfetti, setShowConfetti] = useState(false); // Celebration animation
@@ -10651,56 +10651,29 @@ function SQLQuest() {
     } catch(e) {}
   };
 
-  // Mock Interview Timer with warnings
+  // Mock Interview Timer. It only counts: the question's own time is a guide
+  // (src/utils/mock-clock.js), and the total clock ends the mock in the
+  // effect below.
   useEffect(() => {
-    let interval;
-    if (interviewTimerActive && activeInterview && !interviewCompleted) {
-      interval = setInterval(() => {
-        setInterviewTimer(prev => {
-          const newTime = prev + 1;
-          const currentQ = activeInterview.questions[interviewQuestion];
-          if (!currentQ) return newTime;
-          
-          const timeRemaining = currentQ.timeLimit - newTime;
-          
-          // Timer warnings
-          if (timeRemaining <= 10 && timeRemaining > 0) {
-            setTimerWarning('red');
-            // Play warning sound at 10 seconds
-            if (timeRemaining === 10 && soundEnabled) {
-              playSound('warning');
-            }
-          } else if (timeRemaining <= 30 && timeRemaining > 10) {
-            setTimerWarning('yellow');
-            // Play warning sound at 30 seconds
-            if (timeRemaining === 30 && soundEnabled) {
-              playSound('tick');
-            }
-          } else {
-            setTimerWarning(null);
-          }
-          
-          // Auto-submit if question time runs out (defer to avoid setState-in-setState)
-          if (newTime >= currentQ.timeLimit) {
-            setTimeout(() => {
-              submitInterviewAnswer(true);
-              setTimerWarning(null);
-            }, 0);
-          }
-          return newTime;
-        });
-        setInterviewTotalTimer(prev => {
-          const newTotal = prev + 1;
-          // Auto-complete if total time runs out (defer to avoid setState-in-setState)
-          if (newTotal >= activeInterview.totalTime) {
-            setTimeout(() => completeInterview(), 0);
-          }
-          return newTotal;
-        });
-      }, 1000);
-    }
+    if (!interviewTimerActive || !activeInterview || interviewCompleted) return undefined;
+    const interval = setInterval(() => {
+      setInterviewTimer(prev => prev + 1);
+      setInterviewTotalTimer(prev => prev + 1);
+    }, 1000);
     return () => clearInterval(interval);
-  }, [interviewTimerActive, activeInterview, interviewQuestion, interviewCompleted]);
+  }, [interviewTimerActive, activeInterview, interviewCompleted]);
+
+  // An effect, not a callback inside the interval: the interval's closure is
+  // as old as the question, so the clock used to end the mock without the
+  // answer just submitted and without what was in the box.
+  useEffect(() => {
+    if (!interviewTimerActive || !activeInterview || interviewCompleted) return;
+    const left = activeInterview.totalTime - interviewTotalTimer;
+    if (soundEnabled && left === TOTAL_LOW_SECONDS) playSound('tick');
+    if (soundEnabled && left === TOTAL_LAST_SECONDS) playSound('warning');
+    if (totalClockEnded(interviewTotalTimer, activeInterview.totalTime)) endInterviewOnClock();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interviewTotalTimer]);
 
   // Calculate expected output for current interview question
   useEffect(() => {
@@ -10886,7 +10859,6 @@ function SQLQuest() {
     setShowInterviewHint(false);
     setRetryMode(false);
     setRetryQuestions([]);
-    setTimerWarning(null);
     setInterviewTimerActive(true);
     
     // Clear any saved progress for this interview
@@ -10933,7 +10905,6 @@ function SQLQuest() {
     setShowInterviewHint(false);
     setRetryMode(false);
     setRetryQuestions([]);
-    setTimerWarning(null);
     setPracticeMode(true); // Enable practice mode
     setShowSolution(false);
     setInterviewTimerActive(false); // No timer in practice mode
@@ -11006,7 +10977,8 @@ function SQLQuest() {
     }
   };
 
-  // `timedOut` is the clock running out; `opts.skipped` is the Skip button.
+  // `timedOut` is the total clock running out on an empty box; `opts.skipped`
+  // is the Skip button; `opts.clockEnded` is endInterviewOnClock below.
   // Both leave the question unanswered, but they are different facts and the
   // feedback overlay and results screen say which (founder QA 2026-09-19,
   // item 9: a skip at 7:54 left used to read "Time is up" / "Timed out").
@@ -11065,18 +11037,18 @@ function SQLQuest() {
         maxScore: graded.maxScore,
         timeUsed: interviewTimer,
         timeLimit: currentQ.timeLimit,
-        timedOut,
+        timedOut: timedOut || (!!opts.clockEnded && !graded.correct),
         skipped,
         hintsUsed: hintsUsedCount,
       };
 
       const nextAnswers = [...interviewAnswers, mcqAnswer];
       setInterviewAnswers(nextAnswers);
+      if (opts.clockEnded) { finishOnClock(nextAnswers); return; }
       setInterviewFeedback({
         correct: graded.correct,
         score: graded.score,
         maxScore: graded.maxScore,
-        timedOut,
         skipped,
         isLast: interviewQuestion >= activeInterview.questions.length - 1,
         isPracticeMode: practiceMode,
@@ -11151,7 +11123,7 @@ function SQLQuest() {
       maxScore: currentQ.points,
       timeUsed: interviewTimer,
       timeLimit: currentQ.timeLimit,
-      timedOut,
+      timedOut: timedOut || (!!opts.clockEnded && !isCorrect),
       skipped,
       userError,
       approachNote: explainsApproach(currentQ) ? (interviewApproach.text.trim() || null) : undefined,
@@ -11168,6 +11140,7 @@ function SQLQuest() {
 
     const newAnswers = [...interviewAnswers, answer];
     setInterviewAnswers(newAnswers);
+    if (opts.clockEnded) { finishOnClock(newAnswers); return; }
 
     // Show feedback overlay BEFORE advancing — Tuncay 2026-05-09. The student
     // needs to read the verdict before the next question lands; advanceInterviewQuestion
@@ -11177,7 +11150,6 @@ function SQLQuest() {
       correct: isCorrect,
       score,
       maxScore: currentQ.points,
-      timedOut,
       skipped,
       isLast,
       diagnosis: mockMistakeDiagnosis(answer, { diagnose: diagnoseResult, hint: primaryHint, rows: rowDiffSummary }),
@@ -11189,6 +11161,29 @@ function SQLQuest() {
       pendingAnswers: newAnswers, // captured here so completeInterview gets the
                                    // right list when the user clicks Finish
     });
+  };
+
+  // The total clock ran out. What is in the box is graded as it stands, an
+  // answer already submitted (its verdict is on screen) is kept, and the
+  // questions never reached are recorded as time-outs.
+  const finishOnClock = (answers) => {
+    completeInterview(
+      [...answers, ...unreachedAnswers(activeInterview.questions, answers.length, (q) => localizeQuestion(q, lang))],
+      { clockEnded: true, reached: answers.length },
+    );
+  };
+  const endInterviewOnClock = () => {
+    if (interviewFeedback) {
+      const answers = interviewFeedback.pendingAnswers || interviewAnswers;
+      setInterviewFeedback(null);
+      finishOnClock(answers);
+      return;
+    }
+    const q = activeInterview.questions[interviewQuestion];
+    const isMcq = isMcqQuestion(q);
+    const canGrade = hasAnswerInTheBox({ isMcq, selectedOption: interviewSelectedOption, query: interviewQuery })
+      && (isMcq || !lazyDatasetsBusy(lazyKeysFor(q)));
+    submitInterviewAnswer(!canGrade, { clockEnded: true });
   };
 
   // Wired to the "Sonraki Soru →" / "Bitir" button in the feedback overlay.
@@ -11242,10 +11237,9 @@ function SQLQuest() {
     }
   };
 
-  const completeInterview = (finalAnswers = interviewAnswers) => {
+  const completeInterview = (finalAnswers = interviewAnswers, { clockEnded = false, reached = finalAnswers.length } = {}) => {
     setInterviewTimerActive(false);
     setInterviewCompleted(true);
-    setTimerWarning(null); // Clear any timer warning
     
     // Clear saved progress
     if (currentUser) {
@@ -11262,6 +11256,8 @@ function SQLQuest() {
       interviewId: activeInterview.id, company: activeInterview.company || null,
       passed, percentage: maxScore ? Math.round(totalScore / maxScore * 100) : 0,
       questions: activeInterview.questions.length, retry: !!retryMode,
+      clockEnded, reached,
+      overGuide: finalAnswers.filter(a => overQuestionGuide(a.timeUsed, a.timeLimit)).length,
     });
     
     // Identify mistakes for study - include questionIndex for retry functionality
@@ -11316,6 +11312,8 @@ function SQLQuest() {
       studiedMistakes: [], // Track which mistakes user has studied
       preview: activeInterview.previewOf ? { ...activeInterview.previewOf } : undefined,
       retry: !!retryMode,
+      clockEnded,
+      reached,
     };
     
     setInterviewResults(results);
@@ -11414,7 +11412,6 @@ function SQLQuest() {
     setInterviewShowScratchpad(false);
     setRetryMode(false);
     setRetryQuestions([]);
-    setTimerWarning(null);
     setPracticeMode(false);
     setShowSolution(false);
     setShowConfetti(false);
@@ -11457,7 +11454,6 @@ function SQLQuest() {
     // Clear retry mode and practice mode
     setRetryMode(false);
     setRetryQuestions([]);
-    setTimerWarning(null);
     setPracticeMode(false);
     setShowSolution(false);
     // Start fresh
@@ -17980,7 +17976,6 @@ CRITICAL RULES:
     setInterviewResults(null);
     setInterviewHintsUsed([]);
     setShowInterviewHint(false);
-    setTimerWarning(null);
     setInterviewTimerActive(true);
     setShowInterviewReview(null);
     
@@ -32224,7 +32219,7 @@ RULES:
               on Q5 — and the editor with it. The pane scrolls inside. */}
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-7xl h-[95vh] overflow-hidden flex flex-col" data-testid="interview-window">
             {/* Interview Header */}
-            <div className={`bg-gray-800/50 p-4 border-b border-gray-700 ${!practiceMode && timerWarning === 'red' ? 'animate-pulse bg-red-900/30' : ''} ${practiceMode ?'bg-purple-900/30' : ''}`}>
+            <div className={`bg-gray-800/50 p-4 border-b border-gray-700 ${!practiceMode && totalClockLevel(interviewTotalTimer, activeInterview.totalTime) === 'last' ? 'bg-red-900/30' : ''} ${practiceMode ?'bg-purple-900/30' : ''}`}>
               {/* Wraps on a phone (A4 UI/UX audit, 2026-11-22): one
                   unwrapped row put "Quit" 27 px past the window's clipped
                   edge at 375 px — the only way out of a timed mock. */}
@@ -32245,20 +32240,31 @@ RULES:
                     </div>
                   ) : (
                     <>
-                      {/* Question Timer with Warning */}
-                      <div className={`px-3 py-1 rounded-lg font-num tabular-nums transition-all ${
-                        timerWarning === 'red'
-                          ? 'bg-red-500/30 text-red-400 border border-red-500 scale-110 animate-pulse' 
-                          : timerWarning === 'yellow'
-                            ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50'
+                      {/* This question: time spent against its guide. Never a limit. */}
+                      <div
+                        data-testid="interview-question-guide"
+                        title={i18n_t('practice', 'questionGuideNote')}
+                        className={`px-3 py-1 rounded-lg text-sm font-num tabular-nums ${
+                          overQuestionGuide(interviewTimer, activeInterview.questions[interviewQuestion]?.timeLimit)
+                            ? 'bg-yellow-500/20 text-yellow-400'
                             : 'bg-purple-500/20 text-purple-400'
-                      }`}>
-                        <Icon name="Timer" /> {formatTime(Math.max(0, activeInterview.questions[interviewQuestion]?.timeLimit - interviewTimer))}
-                        {timerWarning === 'red' && <span className="ml-1"><Icon name="TriangleAlert" /></span>}
+                        }`}
+                      >
+                        {i18n_t('practice', 'questionGuide', {
+                          used: formatTime(interviewTimer),
+                          guide: formatTime(activeInterview.questions[interviewQuestion]?.timeLimit || 0),
+                        })}
                       </div>
-                      {/* Total Timer */}
-                      <div className="px-3 py-1 bg-gray-700 rounded-lg text-gray-300 font-num tabular-nums">
-                        {i18n_t('practice', 'totalTimeLabel')}: {formatTime(Math.max(0, activeInterview.totalTime - interviewTotalTimer))}
+                      {/* Total clock: the only one that ends the mock */}
+                      <div
+                        data-testid="interview-total-clock"
+                        className={`px-3 py-1 rounded-lg font-num tabular-nums ${
+                          { last: 'bg-red-500/30 text-red-400 border border-red-500', low: 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50' }[
+                            totalClockLevel(interviewTotalTimer, activeInterview.totalTime)
+                          ] || 'bg-gray-700 text-gray-300'
+                        }`}
+                      >
+                        <Icon name="Timer" /> {i18n_t('practice', 'totalTimeLabel')}: {formatTime(Math.max(0, activeInterview.totalTime - interviewTotalTimer))}
                       </div>
                     </>
                   )}
@@ -32816,10 +32822,10 @@ RULES:
         <div className="fixed inset-0 bg-black/85 flex items-center justify-center z-50 p-4" onClick={advanceInterviewQuestion}>
           <div className={`bg-gray-900 rounded-2xl border w-full ${interviewFeedback.explanation ? 'max-w-lg' : 'max-w-md'} max-h-[88vh] overflow-y-auto p-6 text-center`} style={{ borderColor: interviewFeedback.correct ? 'rgba(34,197,94,0.5)' : 'rgba(239,68,68,0.5)' }} onClick={(e) => e.stopPropagation()}>
             <div className="text-6xl mb-3">
-              <Glyph value={interviewFeedback.skipped ? '→' : interviewFeedback.timedOut ? '⏱️' : interviewFeedback.correct ? '✓' : '✗'} />
+              <Glyph value={interviewFeedback.skipped ? '→' : interviewFeedback.correct ? '✓' : '✗'} />
             </div>
             <h3 className={`text-2xl font-bold mb-2 ${interviewFeedback.correct ? 'text-green-400' : 'text-red-400'}`}>
-              {interviewFeedback.skipped ? i18n_t('mockFeedback', 'skipped') : interviewFeedback.timedOut ? i18n_t('mockFeedback', 'timedOut') : interviewFeedback.correct ? i18n_t('mockFeedback', 'correct') : i18n_t('mockFeedback', 'wrong')}
+              {interviewFeedback.skipped ? i18n_t('mockFeedback', 'skipped') : interviewFeedback.correct ? i18n_t('mockFeedback', 'correct') : i18n_t('mockFeedback', 'wrong')}
             </h3>
             <p className="text-gray-300 text-sm mb-4">
               {interviewFeedback.correct
@@ -32892,6 +32898,11 @@ RULES:
                   : interviewResults.passed ? 'Interview Passed!' : 'Keep Practicing!'}
               </h2>
               <p className="text-gray-400 mt-2">{activeInterview?.title}</p>
+              {interviewResults.clockEnded && (
+                <p className="text-gray-300 text-sm mt-2 max-w-xl mx-auto" data-testid="interview-clock-ended">
+                  {i18n_t('mockFeedback', interviewResults.reached < interviewResults.questionsTotal ? 'clockEndedNote' : 'clockEndedLastNote', { n: interviewResults.reached, total: interviewResults.questionsTotal })}
+                </p>
+              )}
             </div>
             
             {/* Score Summary */}

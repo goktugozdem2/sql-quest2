@@ -3442,6 +3442,24 @@ Traps:
   the `.html` → directory redirects. Neither is a defect and both will be there
   at every read.
 
+## `mock_clock`
+
+What the one clock does to a timed mock (2026-12-23; before it, a question's
+own limit cut it off). From `interview_completed`, people by `aid`, internal
+accounts and `retry: true` excluded. Fields born that day, so a row without
+`clockEnded` is older and is not counted:
+
+- `clockEnded` true: the total ran out (false: the last question was answered);
+- `reached`: questions answered or on screen when it ended, against `questions`;
+- `overGuide`: questions that took longer than their guide time.
+
+Rates: finished / started (as in `interview_reach`), the share of finished
+sittings with `clockEnded`, and the share with `overGuide` ≥ 1. The last one
+is what the old rule would have cut. A mock left open in a tab also ends on
+the clock: read `reached` = 1 rows apart from the rest. The stored
+`questionResults[].timedOut` changed meaning the same day: before it, the
+question's own limit ran out; from it, the total did.
+
 ## `interview_reach`
 
 Of the people who solve at least one challenge in the window, how many reach

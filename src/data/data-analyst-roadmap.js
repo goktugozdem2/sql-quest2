@@ -171,7 +171,7 @@ export const RM_INTERVIEW_STEPS = [
     links: [['/sql-interview-readiness-test/', 'Take the readiness test', 'cta_roadmap_readiness']] },
   { h: 'Work the company set', p: 'From the company page, open the questions tagged to that company in the browser editor, weakest skill first.',
     links: [['/app/', 'Or open the practice app', 'cta_roadmap_app']] },
-  { h: 'Sit a timed mock', p: 'One clock, a limit per question, your rows checked and a score at the end. Review every miss before the real one.',
+  { h: 'Sit a timed mock', p: 'One clock, a guide time per question, your rows checked and a score at the end. Review every miss before the real one.',
     links: [['/sql-mock-interview/', 'Timed SQL mock interviews']] },
 ];
 

@@ -27,6 +27,34 @@ of the verifier and must never be rounded to `FLAT`.
 
 ## Open
 
+### a mock has one clock; a question's time is a guide (2026-12-23)
+
+- **Claimed** 2026-12-23 · **Shipped** on merge (no flag; to undo, revert the
+  commit) · **Read** 2027-01-20 (28 d); harm check 2027-01-06.
+- **Change** A timed mock used to end a question at its own limit: the
+  question was recorded as unanswered, whatever was in the box. Feedback after
+  a mock called that wrong, and it was: two extra minutes on one question,
+  made up on another, is a normal way to sit a timed test. Now `timeLimit` is
+  shown as a guide and only the total clock ends the mock. When it does, the
+  answer in the box is graded as it stands, an answer already submitted is
+  kept (the old code could drop both), and the questions never reached are
+  listed as time-outs. The pages that promised "a limit per question" say
+  "a guide time". Practice mode is unchanged.
+- **Metric** `mock_clock` (docs/agent/metrics.md).
+- **Baseline** About a third of saved sittings since 2026-10-24 had at least
+  one question cut off by its own limit (stored `timedOut`). Finished /
+  started: the 28 days before merge, read on the laptop on the read date.
+- **Target** Finished / started up 5 points or more, over all mocks.
+- **Falsification** (written before the data) Under +2 points with 40+
+  starters: the cut-off was not why people leave a mock. More than half of
+  finished sittings with `clockEnded: true`: people now lose the end of the
+  mock instead of one question; add a "next question" prompt past the guide.
+- **Confound** The mock's two-column layout shipped the same day and reads the
+  same rate, so a move in finished / started cannot be given to either alone.
+  `clockEnded`, `reached` and `overGuide` are new on `interview_completed`
+  and belong to this change only. The holidays (12-24 to 01-02).
+- **Guard** `tests/mock-clock.test.js`.
+
 ### the Interview tab and a mock in balanced blocks (2026-12-23)
 
 - **Claimed** 2026-12-23 · **Shipped** on merge (no flag; to undo, revert the
@@ -48,7 +76,8 @@ of the verifier and must never be rounded to `FLAT`.
   asks and what is locked. Finished / started more than 8 points down with 40+
   starters: revert the mock half first.
 - **Confound** The holidays (12-24 to 01-02) and the challenge screen in four
-  steps, shipped the same day. The guard on what counts as a finished mock
+  steps, shipped the same day; so did the one clock (the claim above), which
+  reads finished / started too. The guard on what counts as a finished mock
   (2026-12-21) changed the tab's own numbers, not `interview_completed`.
 
 ### the challenge screen in four steps, the editor beside the question (2026-12-23)
