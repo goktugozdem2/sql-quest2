@@ -20,11 +20,9 @@ describe('nothing grows on hover, focus, click or selection', () => {
   it('no scale under an interaction variant', () => {
     expect(hits(/(?<![\w-])(?:[a-z-]+:)*(?:hover|focus|focus-visible|active|group-hover|peer-hover|aria-selected|aria-pressed):(?:[a-z-]+:)*-?scale-(?:x-|y-)?(?:\d+|\[[^\]]+\])/g)).toEqual([]);
   });
-  it('a plain scale class appears only on the mock timer warning', () => {
+  it('no plain scale class grows anything (the mock timer did, until 2026-12-23)', () => {
     const plain = hits(/(?<![\w:-])scale-(\d+)(?![\w-])/g).filter(h => Number(h.match(/scale-(\d+)$/)[1]) > 100);
-    expect(plain.length).toBe(1);
-    const line = read('src/app.jsx').split('\n')[Number(plain[0].split(':')[1].split(' ')[0]) - 1];
-    expect(line).toMatch(/timerWarning|bg-red-500\/30 text-red-400 border border-red-500 scale-110 animate-pulse/);
+    expect(plain).toEqual([]);
   });
   it('the feedback button shows hover in colour, not size', () => {
     const fab = read('src/app.jsx').match(/className="sq-feedback-fab[^"]*"/);

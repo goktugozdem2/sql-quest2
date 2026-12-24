@@ -1,7 +1,9 @@
 import { Icon, Glyph, stripEmoji } from './components/Icon.js';
 import { BrandIcon } from './components/BrandIcon.js';
+import StepTitle from './components/StepTitle.jsx';
 import { roundDownCount, bankCountLabel, companySetCount } from './utils/display-count.js';
 import { challengeTablePlan, challengeTableData } from './utils/challenge-datasets.js';
+import { createDatasetLoader, missingLazyKeys, injectScript } from './utils/lazy-datasets.js';
 import { SOURCED_COMPANY_NAMES, SQL_PATTERN_LINKS as SQL_PATTERNS, PATTERN_FOR_MOCK_QUESTION } from './data/app-data-slices.js';
 import { withLocalAccountKeys as withLocalAccountKeysPure, isMissingServerSide, accountFunctionStatus } from './utils/account-access.js';
 import { tokenForUsername, writeSessionToken, clearSessionToken, ensureGuestSecret, clearGuestSecret, withToken, withCarry, endSessionBody, isGuestUsername, rpcBodyFallbacks, isSessionTokenRequired, sessionRefusalAction, RELOGIN_MESSAGE, markReloginPending, isReloginPending, clearReloginPending } from './utils/session-token.js';
@@ -56,6 +58,7 @@ import { QUESTIONS as READINESS_QUESTIONS, READINESS_SKILLS, READINESS_RECORD_KE
 import { companyReadinessAllowed, shownReadinessSummary, linkGoalHandoff } from './utils/health-check.js';
 import { paidWallFor, isColdStart, practiceSolves, previewSwapMatch } from './utils/paid-wall.js';
 import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-price.js';
+import { CHECKOUT_RETURN_FLAG, CHECKOUT_RETURN_REASONS, CHECKOUT_RETURN_DONE_KEY, checkoutReturnCard, checkoutReturnVisible, buildCheckoutReturnFeedback } from './utils/checkout-return.js';
 import { trialEndingLine } from './utils/trial-ending.js';
 import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
@@ -64,7 +67,7 @@ import { readPilotParam, stripPilotParam, savePendingPilot, readPendingPilot, cl
 import { createSubmitGate } from './utils/submit-gate.js';
 import { shouldClaimEducatorInvite, claimEducatorInvite, grantsPro, shouldShowEducatorWelcome, educatorWelcomeSeen, educatorWelcomeRecord, educatorEventMeta, EDUCATOR_FOCUS_TARGET, EDUCATOR_WELCOME_SRC, EDUCATOR_WELCOME_GLOBAL } from './utils/educator-invite.js';
 import { wantsTrial, buildCheckoutSessionBody, requestCheckoutSession, launchWithFallback, checkoutInFlight, warmCheckoutSession, CHECKOUT_REENTRY_MS, trialOffered, TRIAL_CARD_COPY, TRIAL_TERMS, quotaWallHeadline, currencyLine, quotaWallCompanyLine } from './utils/checkout-session.js';
-import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, THIRTY_DAY_FREE_LIMIT, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
+import { companySetGate, companySetFreeIds, companySetProgress, quietAskDecision, deadlineOfferFor, deadlineEventMeta, withEarlyWall, pickProMockId, FREE_MOCK_ID, quotaGate, FREE_SOLVE_QUOTA, THIRTY_DAY_FREE_LIMIT, THIRTY_DAY_RETIRES, showThirtyDayDoor, quotaFreePaths, QUOTA_FREE_PATH_COPY, milestoneTier } from './utils/free-tier-boundary.js';
 import { expandStageChallenges, placementStartIndex as roadmapPlacementStartIndex } from './utils/roadmap.js';
 import { shouldEmitLockEvent, lockEventKey } from './utils/lock-events.js';
 import { shouldAskForReview, enabledReviewPlatforms, REVIEW_ASK_REASONS } from './utils/review-ask.js';
@@ -119,6 +122,7 @@ import { buildFeedbackChallengeContext, feedbackEventContext } from './utils/fee
 import { FEEDBACK_PROMPT_FLAGS, FBP_SESSION_KEY, FBP_EXIT_DAY_KEY, FBP_STUCK_IDS_KEY, FBP_DAY2_KEY, FBP_EXIT_DONE_KEY, STUCK_NO_RUN_MS, PROMPT_THANKS_MS, EXIT_REASONS, promptDoneKey, mayRecordAnswer, markPromptAnswered, nextSessionRecord, markPromptShown, canShowExitReason, stuckTrigger, canShowStuck, canShowDay2, buildPromptSubmission, localDay } from './utils/feedback-prompts.js';
 import { t as i18n_t, getCurrentLang, setLang as i18n_setLang, subscribeLang, SUPPORTED_LANGS, localizeChallenge, localizeInterview, localizeQuestion } from './utils/i18n.js';
 import { buildWeeklyReport, detectMilestones, getIsoWeekStart, formatDate as formatWeekDate, entryTs as weekEntryTs } from './utils/weekly-report.js';
+import { totalClockLevel, totalClockEnded, overQuestionGuide, hasAnswerInTheBox, unreachedAnswers, TOTAL_LOW_SECONDS, TOTAL_LAST_SECONDS } from './utils/mock-clock.js';
 import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory, fullSittings, isFullSitting } from './utils/mock-interview.js';
 import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress, resumableProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
@@ -4342,6 +4346,26 @@ Object.keys(publicDatasets).forEach(key => {
   }
 });
 
+// Sector datasets on demand (flag lazySectorData, src/utils/lazy-datasets.js).
+// The manifest exists only in a data.js built with the flag on; without it
+// every dataset is already in publicDatasets and nothing below loads anything.
+// A lazy file adds its key to the SAME window.publicDatasetsData object, so
+// `publicDatasets[key]` sees it once it arrives; its icon is converted here,
+// as the loop above does for the rest.
+const LAZY_DATASET_MANIFEST = window.LAZY_DATASETS || null;
+const sectorDatasetLoader = createDatasetLoader({
+  manifest: LAZY_DATASET_MANIFEST,
+  getDatasets: () => publicDatasets,
+  loadScript: (src) => injectScript(document, src),
+  onLoaded: (key) => {
+    const ds = publicDatasets[key];
+    if (ds && typeof ds.icon === 'string') ds.icon = getIconForData(ds.icon);
+  },
+});
+// The lazy dataset keys an item (challenge, mock question, ticket, a bare
+// { dataset }) needs that have not arrived. Always [] with the flag off.
+const lazyKeysFor = (item) => missingLazyKeys(item, publicDatasets, LAZY_DATASET_MANIFEST);
+
 // Process achievements to convert icon strings to components
 achievements.forEach(a => {
   if (typeof a.icon === 'string') {
@@ -4805,6 +4829,59 @@ const FEEDBACK_TOPICS = [
   // "Write the order" door (src/utils/educator-invite.js, 2026-12-15).
   { id: 'course_set', label: 'topicOther', placeholder: 'placeholderCourseSet', hidden: true },
 ];
+
+/**
+ * CheckoutReturnCard — back from Stripe without paying (2026-12-24, flag
+ * `checkoutReturnCard`). One button back to the same plan's checkout, then one
+ * tap to say what stopped them. Rules live in src/utils/checkout-return.js.
+ * The accent is on the button only (a primary CTA, DESIGN.md).
+ */
+function CheckoutReturnCard({ card, opening = false, onBack, onReason, onClose }) {
+  const [text, setText] = React.useState('');
+  const [otherOpen, setOtherOpen] = React.useState(false);
+  const [status, setStatus] = React.useState('idle'); // idle | sending | done | error
+  const tt = (k) => i18n_t('checkoutReturn', k);
+  const neutral = { background: '#1F222B', border: '1px solid #2A2E38', color: '#F2F0EA' };
+  const send = async (id, line) => {
+    if (status === 'sending') return;
+    setStatus('sending');
+    setStatus(await onReason(id, line) ? 'done' : 'error');
+  };
+  return (
+    <div role="region" aria-label={tt(card.titleKey)} data-testid="checkout-return-card" className="rounded-lg p-3" style={{ background: '#16181F', border: '1px solid #2A2E38' }}>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-base font-semibold" style={{ color: '#F2F0EA' }}>{tt(card.titleKey)}</p>
+        <button onClick={onClose} className="min-h-[44px] min-w-[44px] -mt-3 -mr-2 text-sm shrink-0 sq-hover-accent" style={{ color: '#8A8E99' }} data-testid="checkout-return-close">{tt('notNow')}</button>
+      </div>
+      <button onClick={onBack} disabled={opening} aria-busy={opening} className="w-full min-h-[44px] px-4 rounded-md text-sm font-semibold mt-1" style={{ background: '#FFE34D', color: '#0E0F13', opacity: opening ? 0.6 : 1 }} data-testid="checkout-return-back">{tt('back')}</button>
+      {card.askReason && status !== 'done' && (
+        <div className="mt-3 pt-3" style={{ borderTop: '1px solid #2A2E38' }}>
+          <p className="text-sm mb-2" style={{ color: '#8A8E99' }}>{tt('question')}</p>
+          <div className="grid grid-cols-2 gap-2">
+            {CHECKOUT_RETURN_REASONS.map(r => (
+              <button
+                key={r.id}
+                data-answer={r.id}
+                disabled={status === 'sending'}
+                onClick={() => { if (r.text) setOtherOpen(true); else send(r.id, ''); }}
+                className="min-h-[44px] px-3 rounded-md text-sm text-left transition"
+                style={r.text && otherOpen ? { ...neutral, borderColor: '#8A8E99' } : neutral}
+              >{tt(r.label)}</button>
+            ))}
+          </div>
+          {otherOpen && (
+            <form className="flex gap-2 mt-2" onSubmit={(e) => { e.preventDefault(); send('other', text); }}>
+              <input value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={tt('placeholder')} aria-label={tt('question')} className="flex-1 min-w-0 min-h-[44px] px-3 rounded-md text-sm" style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#F2F0EA' }} />
+              <button type="submit" disabled={status === 'sending'} className="min-h-[44px] px-3 rounded-md text-sm transition" style={neutral}>{tt('send')}</button>
+            </form>
+          )}
+          {status === 'error' && <p className="text-xs mt-2" style={{ color: '#FF6B6B' }}>{tt('error')}</p>}
+        </div>
+      )}
+      {status === 'done' && <p className="text-sm mt-3" style={{ color: '#8A8E99' }}>{tt('thanks')}</p>}
+    </div>
+  );
+}
 
 /**
  * FeedbackPromptCard — capture points 2-4 (E2, 2026-11-22). One question,
@@ -6444,7 +6521,8 @@ function SQLQuest() {
       const ar = a.getBoundingClientRect();
       const pr = pane.getBoundingClientRect();
       const bottom = Math.min(pr.bottom, window.innerHeight);
-      if (ar.top > bottom - 120) pane.scrollTop += Math.round(ar.top - (pr.top + pane.clientHeight * 0.35));
+      // Above the pane too: the first result unsticks the answer column.
+      if (ar.top > bottom - 120 || ar.top < pr.top) pane.scrollTop += Math.round(ar.top - (pr.top + pane.clientHeight * 0.35));
     }, 30);
     return () => clearTimeout(id);
   }, [interviewRunAt]);
@@ -6462,7 +6540,6 @@ function SQLQuest() {
   // Interview Enhancement States
   const [retryMode, setRetryMode] = useState(false); // Retry only failed questions
   const [retryQuestions, setRetryQuestions] = useState([]); // List of failed question indices to retry
-  const [timerWarning, setTimerWarning] = useState(null); // 'yellow' (30s), 'red' (10s), or null
   const [showInterviewAnalytics, setShowInterviewAnalytics] = useState(false); // Performance analytics modal
   const [practiceMode, setPracticeMode] = useState(false); // No timer, unlimited hints
   const [showConfetti, setShowConfetti] = useState(false); // Celebration animation
@@ -7357,6 +7434,8 @@ function SQLQuest() {
   const quotaWallArmNow = useMemo(() => {
     try { return quotaWallArm({ flagOn: window.FF?.feature?.('quotaWallInline') === true, aid: getAnonId() }); } catch (_) { return 'control'; }
   }, []);
+  // Back from Stripe unpaid: the card's state (src/utils/checkout-return.js).
+  const [checkoutReturn, setCheckoutReturn] = useState(null);
   // The inline card's state: the free_quota reason it stands for, or null.
   const [quotaInline, setQuotaInline] = useState(null);
   const launchCheckout = (plan, email, opts = {}) => {
@@ -7382,7 +7461,7 @@ function SQLQuest() {
     const sessionsOn = !opts.linkFallback && window.FF?.feature?.('checkoutSessions') === true;
     const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true, promo: activePromoCode });
     if (!opts.linkFallback) {
-      trackActivationEvent('pro_checkout_clicked', { plan, email: email || null, modalReason: proModalReasonLabel(proModalReason), patternSlug: proModalReason?.patternSlug || null, linkSrc: proModalReason?.linkSrc || null, priceRegion, via: sessionsOn ? 'session' : 'link', trial });
+      trackActivationEvent('pro_checkout_clicked', { plan, email: email || null, modalReason: proModalReasonLabel(proModalReason), patternSlug: proModalReason?.patternSlug || null, linkSrc: proModalReason?.linkSrc || null, priceRegion, via: sessionsOn ? 'session' : 'link', trial, ...(opts.resumed ? { resumed: true } : {}) });
     }
     // Leave a breadcrumb so the next app load can tell WHY a click didn't
     // become a purchase. Until now the funnel went silent between the click
@@ -8219,6 +8298,13 @@ function SQLQuest() {
   const [db, setDb] = useState(null);
   const sqlCtorRef = useRef(null);
   const [dbReady, setDbReady] = useState(false);
+  // Sector datasets on demand: a tick that re-renders (and re-runs the
+  // expected-output backfill) when one arrives, the loading line's state, and
+  // the table builds waiting for one ({ database, keys, run }).
+  const [lazyDatasetTick, setLazyDatasetTick] = useState(0);
+  const [lazyDatasetStatus, setLazyDatasetStatus] = useState(null);
+  const lazyLoadsRef = useRef([]);
+  const lazyFailedRef = useRef(new Set());
   const [query, setQuery] = useState('');
   const [results, setResults] = useState({ columns: [], rows: [], error: null });
   // Default tab: 'guide' (Coach). Switched from 'quests' (Practice list)
@@ -8422,8 +8508,7 @@ function SQLQuest() {
   // After Run or Submit, bring the result into view if it landed below the
   // fold — the verdict now sits right under the editor, but on a short
   // laptop screen the editor itself can reach the bottom edge (founder QA
-  // 2026-09-19, item 1). Only scrolls when the anchor is off-screen, and
-  // only down: a person reading the problem above is never yanked.
+  // 2026-09-19, item 1). Only scrolls when the anchor is off-screen.
   const challengeResultRef = useRef(null);
   const [challengeSubmitAt, setChallengeSubmitAt] = useState(null);
   useEffect(() => {
@@ -8435,7 +8520,9 @@ function SQLQuest() {
         const r = el.getBoundingClientRect();
         // Bring the verdict to just under the middle of the screen, so the
         // bottom of the editor and its buttons stay in view above it.
-        if (r.top > window.innerHeight - 140) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + r.top - window.innerHeight * 0.45)));
+        // Above the screen too: the first result unsticks the editor column
+        // (2026-12-23), which moves it up past a person deep in a long question.
+        if (r.top > window.innerHeight - 140 || r.top < stickyNavHeight()) window.scrollTo(0, Math.max(0, Math.round(window.scrollY + r.top - window.innerHeight * 0.45)));
       } catch (_) {}
     }, 60);
     return () => window.clearTimeout(id);
@@ -10620,56 +10707,29 @@ function SQLQuest() {
     } catch(e) {}
   };
 
-  // Mock Interview Timer with warnings
+  // Mock Interview Timer. It only counts: the question's own time is a guide
+  // (src/utils/mock-clock.js), and the total clock ends the mock in the
+  // effect below.
   useEffect(() => {
-    let interval;
-    if (interviewTimerActive && activeInterview && !interviewCompleted) {
-      interval = setInterval(() => {
-        setInterviewTimer(prev => {
-          const newTime = prev + 1;
-          const currentQ = activeInterview.questions[interviewQuestion];
-          if (!currentQ) return newTime;
-          
-          const timeRemaining = currentQ.timeLimit - newTime;
-          
-          // Timer warnings
-          if (timeRemaining <= 10 && timeRemaining > 0) {
-            setTimerWarning('red');
-            // Play warning sound at 10 seconds
-            if (timeRemaining === 10 && soundEnabled) {
-              playSound('warning');
-            }
-          } else if (timeRemaining <= 30 && timeRemaining > 10) {
-            setTimerWarning('yellow');
-            // Play warning sound at 30 seconds
-            if (timeRemaining === 30 && soundEnabled) {
-              playSound('tick');
-            }
-          } else {
-            setTimerWarning(null);
-          }
-          
-          // Auto-submit if question time runs out (defer to avoid setState-in-setState)
-          if (newTime >= currentQ.timeLimit) {
-            setTimeout(() => {
-              submitInterviewAnswer(true);
-              setTimerWarning(null);
-            }, 0);
-          }
-          return newTime;
-        });
-        setInterviewTotalTimer(prev => {
-          const newTotal = prev + 1;
-          // Auto-complete if total time runs out (defer to avoid setState-in-setState)
-          if (newTotal >= activeInterview.totalTime) {
-            setTimeout(() => completeInterview(), 0);
-          }
-          return newTotal;
-        });
-      }, 1000);
-    }
+    if (!interviewTimerActive || !activeInterview || interviewCompleted) return undefined;
+    const interval = setInterval(() => {
+      setInterviewTimer(prev => prev + 1);
+      setInterviewTotalTimer(prev => prev + 1);
+    }, 1000);
     return () => clearInterval(interval);
-  }, [interviewTimerActive, activeInterview, interviewQuestion, interviewCompleted]);
+  }, [interviewTimerActive, activeInterview, interviewCompleted]);
+
+  // An effect, not a callback inside the interval: the interval's closure is
+  // as old as the question, so the clock used to end the mock without the
+  // answer just submitted and without what was in the box.
+  useEffect(() => {
+    if (!interviewTimerActive || !activeInterview || interviewCompleted) return;
+    const left = activeInterview.totalTime - interviewTotalTimer;
+    if (soundEnabled && left === TOTAL_LOW_SECONDS) playSound('tick');
+    if (soundEnabled && left === TOTAL_LAST_SECONDS) playSound('warning');
+    if (totalClockEnded(interviewTotalTimer, activeInterview.totalTime)) endInterviewOnClock();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interviewTotalTimer]);
 
   // Calculate expected output for current interview question
   useEffect(() => {
@@ -10855,7 +10915,6 @@ function SQLQuest() {
     setShowInterviewHint(false);
     setRetryMode(false);
     setRetryQuestions([]);
-    setTimerWarning(null);
     setInterviewTimerActive(true);
     
     // Clear any saved progress for this interview
@@ -10902,7 +10961,6 @@ function SQLQuest() {
     setShowInterviewHint(false);
     setRetryMode(false);
     setRetryQuestions([]);
-    setTimerWarning(null);
     setPracticeMode(true); // Enable practice mode
     setShowSolution(false);
     setInterviewTimerActive(false); // No timer in practice mode
@@ -10960,6 +11018,7 @@ function SQLQuest() {
 
   const runInterviewQuery = () => {
     if (!db || !interviewQuery.trim() || !activeInterview) return;
+    if (lazyDatasetsBusy(lazyKeysFor(activeInterview.questions[interviewQuestion]))) return;
     setInterviewRunAt(Date.now());
     try {
       const result = db.exec(interviewQuery);
@@ -10974,7 +11033,8 @@ function SQLQuest() {
     }
   };
 
-  // `timedOut` is the clock running out; `opts.skipped` is the Skip button.
+  // `timedOut` is the total clock running out on an empty box; `opts.skipped`
+  // is the Skip button; `opts.clockEnded` is endInterviewOnClock below.
   // Both leave the question unanswered, but they are different facts and the
   // feedback overlay and results screen say which (founder QA 2026-09-19,
   // item 9: a skip at 7:54 left used to read "Time is up" / "Timed out").
@@ -10984,6 +11044,9 @@ function SQLQuest() {
     const unanswered = timedOut || skipped;
     
     const currentQ = activeInterview.questions[interviewQuestion];
+    // A SQL answer is graded on the shared database: hold an answered submit
+    // until its sector dataset is in. A time-out or a skip is never held.
+    if (!unanswered && !isMcqQuestion(currentQ) && lazyDatasetsBusy(lazyKeysFor(currentQ))) return;
     let isCorrect = false;
     let score = 0;
     let expectedOutput = { columns: [], rows: [] };
@@ -11030,18 +11093,18 @@ function SQLQuest() {
         maxScore: graded.maxScore,
         timeUsed: interviewTimer,
         timeLimit: currentQ.timeLimit,
-        timedOut,
+        timedOut: timedOut || (!!opts.clockEnded && !graded.correct),
         skipped,
         hintsUsed: hintsUsedCount,
       };
 
       const nextAnswers = [...interviewAnswers, mcqAnswer];
       setInterviewAnswers(nextAnswers);
+      if (opts.clockEnded) { finishOnClock(nextAnswers); return; }
       setInterviewFeedback({
         correct: graded.correct,
         score: graded.score,
         maxScore: graded.maxScore,
-        timedOut,
         skipped,
         isLast: interviewQuestion >= activeInterview.questions.length - 1,
         isPracticeMode: practiceMode,
@@ -11116,7 +11179,7 @@ function SQLQuest() {
       maxScore: currentQ.points,
       timeUsed: interviewTimer,
       timeLimit: currentQ.timeLimit,
-      timedOut,
+      timedOut: timedOut || (!!opts.clockEnded && !isCorrect),
       skipped,
       userError,
       approachNote: explainsApproach(currentQ) ? (interviewApproach.text.trim() || null) : undefined,
@@ -11133,6 +11196,7 @@ function SQLQuest() {
 
     const newAnswers = [...interviewAnswers, answer];
     setInterviewAnswers(newAnswers);
+    if (opts.clockEnded) { finishOnClock(newAnswers); return; }
 
     // Show feedback overlay BEFORE advancing — Tuncay 2026-05-09. The student
     // needs to read the verdict before the next question lands; advanceInterviewQuestion
@@ -11142,7 +11206,6 @@ function SQLQuest() {
       correct: isCorrect,
       score,
       maxScore: currentQ.points,
-      timedOut,
       skipped,
       isLast,
       diagnosis: mockMistakeDiagnosis(answer, { diagnose: diagnoseResult, hint: primaryHint, rows: rowDiffSummary }),
@@ -11154,6 +11217,29 @@ function SQLQuest() {
       pendingAnswers: newAnswers, // captured here so completeInterview gets the
                                    // right list when the user clicks Finish
     });
+  };
+
+  // The total clock ran out. What is in the box is graded as it stands, an
+  // answer already submitted (its verdict is on screen) is kept, and the
+  // questions never reached are recorded as time-outs.
+  const finishOnClock = (answers) => {
+    completeInterview(
+      [...answers, ...unreachedAnswers(activeInterview.questions, answers.length, (q) => localizeQuestion(q, lang))],
+      { clockEnded: true, reached: answers.length },
+    );
+  };
+  const endInterviewOnClock = () => {
+    if (interviewFeedback) {
+      const answers = interviewFeedback.pendingAnswers || interviewAnswers;
+      setInterviewFeedback(null);
+      finishOnClock(answers);
+      return;
+    }
+    const q = activeInterview.questions[interviewQuestion];
+    const isMcq = isMcqQuestion(q);
+    const canGrade = hasAnswerInTheBox({ isMcq, selectedOption: interviewSelectedOption, query: interviewQuery })
+      && (isMcq || !lazyDatasetsBusy(lazyKeysFor(q)));
+    submitInterviewAnswer(!canGrade, { clockEnded: true });
   };
 
   // Wired to the "Sonraki Soru →" / "Bitir" button in the feedback overlay.
@@ -11207,10 +11293,9 @@ function SQLQuest() {
     }
   };
 
-  const completeInterview = (finalAnswers = interviewAnswers) => {
+  const completeInterview = (finalAnswers = interviewAnswers, { clockEnded = false, reached = finalAnswers.length } = {}) => {
     setInterviewTimerActive(false);
     setInterviewCompleted(true);
-    setTimerWarning(null); // Clear any timer warning
     
     // Clear saved progress
     if (currentUser) {
@@ -11227,6 +11312,8 @@ function SQLQuest() {
       interviewId: activeInterview.id, company: activeInterview.company || null,
       passed, percentage: maxScore ? Math.round(totalScore / maxScore * 100) : 0,
       questions: activeInterview.questions.length, retry: !!retryMode,
+      clockEnded, reached,
+      overGuide: finalAnswers.filter(a => overQuestionGuide(a.timeUsed, a.timeLimit)).length,
     });
     
     // Identify mistakes for study - include questionIndex for retry functionality
@@ -11281,6 +11368,8 @@ function SQLQuest() {
       studiedMistakes: [], // Track which mistakes user has studied
       preview: activeInterview.previewOf ? { ...activeInterview.previewOf } : undefined,
       retry: !!retryMode,
+      clockEnded,
+      reached,
     };
     
     setInterviewResults(results);
@@ -11379,7 +11468,6 @@ function SQLQuest() {
     setInterviewShowScratchpad(false);
     setRetryMode(false);
     setRetryQuestions([]);
-    setTimerWarning(null);
     setPracticeMode(false);
     setShowSolution(false);
     setShowConfetti(false);
@@ -11422,7 +11510,6 @@ function SQLQuest() {
     // Clear retry mode and practice mode
     setRetryMode(false);
     setRetryQuestions([]);
-    setTimerWarning(null);
     setPracticeMode(false);
     setShowSolution(false);
     // Start fresh
@@ -15702,6 +15789,9 @@ CRITICAL RULES:
       return;
     }
 
+    // A sector preview (Finance, Real Estate, Manufacturing) waits for its
+    // dataset; the loading line shows meanwhile.
+    if (lazyDatasetsBusy(lazyKeysFor({ dataset: runtime.datasetKey || 'titanic' }))) return;
     try {
       loadDataset(db, runtime.datasetKey || 'titanic');
       const userResult = toFoundationSqlResult(db.exec(queryText));
@@ -17942,7 +18032,6 @@ CRITICAL RULES:
     setInterviewResults(null);
     setInterviewHintsUsed([]);
     setShowInterviewHint(false);
-    setTimerWarning(null);
     setInterviewTimerActive(true);
     setShowInterviewReview(null);
     
@@ -19688,6 +19777,7 @@ CRITICAL RULES:
   
   const runDayQuery = () => {
     if (!db || !dayQuery.trim()) return;
+    if (lazyDatasetsBusy()) return;
     try {
       const result = db.exec(dayQuery);
       if (result.length > 0) {
@@ -22506,6 +22596,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
 
   const runAiQuery = () => {
     if (!query.trim() || !db) return;
+    if (lazyDatasetsBusy()) return;
 
     // Only allow read-only queries
     if (!isReadOnlySQL(query)) {
@@ -22533,6 +22624,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
 
   const runSandboxQuery = () => {
     if (!sandboxQuery.trim() || !db) return;
+    if (lazyDatasetsBusy(lazyKeysFor(studyMistake))) return;
 
     if (!isReadOnlySQL(sandboxQuery)) {
       setSandboxResult({ columns: [], rows: [], error: 'Only SELECT queries are allowed. Try: SELECT * FROM table_name' });
@@ -22572,6 +22664,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
 
   const submitAiQuery = async () => {
     if (!query.trim() || !db) return;
+    if (lazyDatasetsBusy()) return;
 
     if (!isReadOnlySQL(query)) {
       setResults({ columns: [], rows: [], error: 'Only SELECT queries are allowed. Try: SELECT * FROM table_name' });
@@ -22830,7 +22923,77 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
 
   // onlyTables: load just these tables of the dataset (an extra dataset a
   // challenge borrows a table from — never the whole of it).
+  // ── Sector datasets on demand (flag lazySectorData) ────────────────────
+  // Every table build goes through loadDataset / loadChallengeDatasets; when
+  // a sector dataset they need has not arrived, the build waits (deferLazy-
+  // Load) and runs again, into the same database, the moment it does. Runs
+  // are held meanwhile (lazyDatasetsBusy) and the loading line shows. With
+  // the flag off LAZY_DATASET_MANIFEST is null and none of this does anything.
+  const refreshLazyDatasetStatus = () => {
+    const loading = sectorDatasetLoader.inFlight();
+    const failed = [...lazyFailedRef.current];
+    setLazyDatasetStatus(loading.length ? { state: 'loading', keys: loading } : failed.length ? { state: 'failed', keys: failed } : null);
+  };
+  const flushLazyLoads = () => {
+    const ready = lazyLoadsRef.current.filter(e => e.keys.every(k => !sectorDatasetLoader.needsLoad(k)));
+    lazyLoadsRef.current = lazyLoadsRef.current.filter(e => !ready.includes(e));
+    ready.forEach(e => { try { e.run(); } catch (err) { console.error('[lazy-datasets] deferred load failed:', err); } });
+  };
+  const requestLazyDatasets = (keys) => {
+    const need = [...new Set((keys || []).filter(k => sectorDatasetLoader.needsLoad(k)))];
+    if (!need.length) return false;
+    need.forEach(k => lazyFailedRef.current.delete(k));
+    sectorDatasetLoader.ensureDatasets(need).then(() => {
+      flushLazyLoads();
+      setLazyDatasetTick(t => t + 1);
+      refreshLazyDatasetStatus();
+    }, (err) => {
+      console.error('[lazy-datasets]', err);
+      need.filter(k => sectorDatasetLoader.needsLoad(k)).forEach(k => lazyFailedRef.current.add(k));
+      flushLazyLoads();
+      setLazyDatasetTick(t => t + 1);
+      refreshLazyDatasetStatus();
+    });
+    refreshLazyDatasetStatus();
+    return true;
+  };
+  // A build that waits for `keys`. A later wait for OTHER sector data on the
+  // same database replaces it: two sector datasets share a table name
+  // (transactions), and the one asked for last must be the one standing.
+  // (No sector table shares a name with a core dataset's.)
+  const deferLazyLoad = (database, keys, run) => {
+    lazyLoadsRef.current = lazyLoadsRef.current.filter(e => e.database !== database || keys.some(k => e.keys.includes(k)));
+    lazyLoadsRef.current.push({ database, keys, run });
+    requestLazyDatasets(keys);
+  };
+  // True while a run must wait: a dataset it needs (`keys`) has not arrived
+  // (asked for again here, so a failed load is retried by pressing Run), or
+  // any sector dataset is still on its way. Never a broken query.
+  const lazyDatasetsBusy = (keys = []) => {
+    if (!LAZY_DATASET_MANIFEST) return false;
+    const need = (keys || []).filter(k => sectorDatasetLoader.needsLoad(k));
+    if (need.length) requestLazyDatasets(need);
+    return need.length > 0 || sectorDatasetLoader.inFlight().length > 0 || lazyLoadsRef.current.length > 0;
+  };
+  const retryLazyDatasets = () => {
+    requestLazyDatasets([...lazyFailedRef.current, ...lazyLoadsRef.current.flatMap(e => e.keys)]);
+  };
+  const dismissLazyDatasets = () => {
+    lazyFailedRef.current.clear();
+    lazyLoadsRef.current = lazyLoadsRef.current.filter(e => e.keys.every(k => !sectorDatasetLoader.needsLoad(k)));
+    refreshLazyDatasetStatus();
+  };
+
   const loadDataset = (database, key, onlyTables = null) => {
+    if (database && sectorDatasetLoader.needsLoad(key)) {
+      deferLazyLoad(database, [key], () => loadDataset(database, key, onlyTables));
+      return;
+    }
+    // A sector dataset built now (it is in) cancels a wait for another one on
+    // the same database, which would otherwise land later over a shared name.
+    if (database && LAZY_DATASET_MANIFEST && LAZY_DATASET_MANIFEST[key] && lazyLoadsRef.current.length) {
+      lazyLoadsRef.current = lazyLoadsRef.current.filter(e => e.database !== database || e.keys.includes(key));
+    }
     if (!database || !publicDatasets[key]) return;
     Object.entries(publicDatasets[key].tables).forEach(([tableName, tableData]) => {
       if (onlyTables && !onlyTables.includes(tableName)) return;
@@ -22854,6 +23017,11 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   // Own dataset first, then only the missing tables (src/utils/challenge-datasets.js).
   const loadChallengeDatasets = (database, challenge) => {
     if (!database || !challenge) return;
+    const lazyKeys = lazyKeysFor(challenge);
+    if (lazyKeys.length) {
+      deferLazyLoad(database, lazyKeys, () => loadChallengeDatasets(database, challenge));
+      return;
+    }
     challengeTablePlan(challenge, publicDatasets).forEach(step => loadDataset(database, step.dataset, step.tables));
   };
 
@@ -23307,6 +23475,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   
   const runDailyChallengeQuery = () => {
     if (!db || !dailyChallengeQuery.trim()) return;
+    if (lazyDatasetsBusy(lazyKeysFor(todaysChallenge && todaysChallenge.core))) return;
     try {
       const result = db.exec(dailyChallengeQuery);
       if (result.length > 0) {
@@ -23322,6 +23491,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   
   const submitDailyChallenge = () => {
     if (!db || !dailyChallengeQuery.trim() || !todaysChallenge) return;
+    if (lazyDatasetsBusy(lazyKeysFor(todaysChallenge.core))) return;
     try {
       const userResult = db.exec(dailyChallengeQuery);
       const expectedResult = db.exec(todaysChallenge.core.solution);
@@ -24193,6 +24363,9 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // Load the appropriate dataset
     if (db && challenge.dataset) {
       loadChallengeDatasets(db, challenge);
+      // A sector dataset still on its way: the backfill effect below computes
+      // the expected output when it arrives (lazyDatasetTick).
+      if (lazyKeysFor(challenge).length) { setChallengeExpected({ columns: [], rows: [] }); return; }
       
       // Calculate expected result
       try {
@@ -24724,6 +24897,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
   useEffect(() => {
     if (!db || !currentChallenge?.dataset || !currentChallenge?.solution) return;
     if (challengeExpected.rows.length > 0) return; // already computed
+    if (lazyKeysFor(currentChallenge).length) return; // re-runs on lazyDatasetTick
     try {
       if (isStateGraded(currentChallenge)) {
         const out = runStateAttempt({ makeDb: () => stateChallengeDb(currentChallenge), challenge: currentChallenge, sql: currentChallenge.solution, loadedTables: stateLoadedTables(currentChallenge) });
@@ -24738,7 +24912,7 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     } catch (err) {
       console.error('Error backfilling expected output after db load:', err);
     }
-  }, [db, currentChallenge]);
+  }, [db, currentChallenge, lazyDatasetTick]);
 
   // Fire the 6-step onboarding tour when a user opens their first challenge.
   // Gated on: placement modal dismissed (showOnboarding=false), Goals Mentor
@@ -25471,6 +25645,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const runChallengeQuery = () => {
     if (pgActive) { runChallengeQueryPg(false); return; }
     if (!db) return;
+    if (lazyDatasetsBusy(lazyKeysFor(currentChallenge))) return;
     // An empty editor with a starter shown (a first-time opener sees "Start
     // here: SELECT * FROM t LIMIT 5;" as the placeholder) used to make Run do
     // nothing at all — the first click on the product's main button was dead.
@@ -25611,6 +25786,8 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const pgActive = postgresModeOn && sqlEngine === 'postgres' && pgMode?.phase === 'ready' && pgMode.forId === currentChallenge?.id;
   const runChallengeQueryPg = async (submit) => {
     if (!pgActive || !window.SQLQuestPg || !challengeQuery.trim()) return;
+    // PostgreSQL mode seeds its own instance from window.publicDatasetsData.
+    if (lazyDatasetsBusy(lazyKeysFor(currentChallenge))) return;
     markChallengeFirstRun(submit ? 'submit' : 'run');
     setChallengeStatus(null);
     if (!submit) {
@@ -25629,6 +25806,7 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
 
   const submitChallenge = () => {
     if (pgActive) { runChallengeQueryPg(true); return; }
+    if (lazyDatasetsBusy(lazyKeysFor(currentChallenge))) return;
     // An open follow-up takes Submit (flag off: never open).
     if (isFollowUpOpen()) { window.SQLQuestFollowUps?.answer(followUpCtx()); return; }
     // Submit on the empty editor of a first-time opener runs the starter the
@@ -27047,7 +27225,49 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         ? 'never_navigated'
         : (secondsAway < 5 ? 'instant_bounce' : 'left_checkout'),
     });
+    // Until 2026-12-24 that event was all that happened: the person saw
+    // nothing. src/utils/checkout-return.js decides; dark behind the flag.
+    const card = checkoutReturnCard({
+      flagOn: ftbFlag(CHECKOUT_RETURN_FLAG),
+      plan: marker.plan,
+      outcome: !marker.left ? 'never_navigated' : (secondsAway < 5 ? 'instant_bounce' : 'left_checkout'),
+      stale,
+      isPro: userProStatus,
+      paymentSuccess: !!pendingPaymentSuccessRef.current,
+      reasonDone: (() => { try { return !!localStorage.getItem(CHECKOUT_RETURN_DONE_KEY); } catch (_) { return true; } })(),
+    });
+    if (card) setCheckoutReturn(card);
   }, [isSessionLoading, userProStatus]);
+  const checkoutReturnOn = checkoutReturnVisible({ card: checkoutReturn, isPro: userProStatus, proModalOpen: showProModal, inTimedMock: fbInTimedMock() });
+  // Shown is counted when it is on screen (the sign-in screen can sit in
+  // front of it), and it spends the session's one prompt: no survey on top.
+  const checkoutReturnSeenRef = useRef(null);
+  useEffect(() => {
+    if (!checkoutReturnOn || showAuth || !dbReady || checkoutReturnSeenRef.current === checkoutReturn) return;
+    checkoutReturnSeenRef.current = checkoutReturn;
+    const rec = markPromptShown(fbSessionRef.current || fbTouchSession());
+    fbSessionRef.current = rec;
+    try { localStorage.setItem(FBP_SESSION_KEY, JSON.stringify(rec)); } catch (_) {}
+    trackActivationEvent('checkout_return_card_shown', { plan: checkoutReturn.plan, outcome: checkoutReturn.outcome, askReason: checkoutReturn.askReason, priceRegion });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkoutReturnOn, checkoutReturn, showAuth, dbReady]);
+  const checkoutReturnBack = () => {
+    const plan = checkoutReturn?.plan;
+    if (!plan) return;
+    trackActivationEvent('checkout_return_resumed', { plan, outcome: checkoutReturn.outcome });
+    launchCheckout(plan, resolveCheckoutEmail(), { resumed: true });
+  };
+  const checkoutReturnClose = () => {
+    trackActivationEvent('checkout_return_dismissed', { plan: checkoutReturn?.plan || null });
+    setCheckoutReturn(null);
+  };
+  const checkoutReturnReason = async (answerId, text) => {
+    const sub = buildCheckoutReturnFeedback({ card: checkoutReturn, answerId, text });
+    if (!sub) return false;
+    const ok = await submitFeedback({ ...sub, contact: null });
+    if (ok) { try { localStorage.setItem(CHECKOUT_RETURN_DONE_KEY, new Date().toISOString()); } catch (_) {} }
+    return ok;
+  };
 
   // ── The first step after checkout (`proWelcomeStep`, dark) ──────────────
   // src/utils/pro-welcome.js decides; tests/pro-welcome.test.js guards. These
@@ -27492,6 +27712,22 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const [ticketReply, setTicketReply] = useState('');
   const [ticketReplyFeedback, setTicketReplyFeedback] = useState('');
   const [ticketReplyLoading, setTicketReplyLoading] = useState(false);
+
+  // Sector datasets on demand: fetch what the open screen will read — the
+  // challenge, every question of a running mock, the open ticket, the
+  // first-run sector preview, a study session's mistake — as soon as it opens,
+  // not at the first Run. A no-op with the flag off (lazyKeysFor → []).
+  useEffect(() => {
+    if (!LAZY_DATASET_MANIFEST) return;
+    const foundationKey = (FOUNDATION_DATASET_CONFIGS[foundationDatasetId] || {}).datasetKey;
+    requestLazyDatasets([
+      ...lazyKeysFor(currentChallenge),
+      ...((activeInterview && activeInterview.questions) || []).flatMap(q => lazyKeysFor(q)),
+      ...lazyKeysFor(TICKETS.find(t => t.id === activeTicketId)),
+      ...lazyKeysFor(foundationKey ? { dataset: foundationKey } : null),
+      ...lazyKeysFor(studyMistake),
+    ]);
+  }, [currentChallenge, activeInterview, activeTicketId, foundationDatasetId, studyMistake]);
   const [offerAskOpen, setOfferAskOpen] = useState(false);
   // One press never sets the status (2026-12-06, FB-2026-12-06-1): the
   // Coach's "Got the offer?" opens a question; only its explicit yes writes
@@ -27556,6 +27792,9 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
   const runTicket = (submit) => {
     const ticket = TICKETS.find(t => t.id === activeTicketId);
     if (!ticket || !ticketQuery.trim()) return;
+    // Its own Database, built once and cached: never build it before the
+    // sector dataset is in, or the cache would keep an empty one.
+    if (lazyDatasetsBusy(lazyKeysFor(ticket))) return;
     const tdb = ticketDbFor(ticket.dataset);
     if (!tdb) { setTicketResult({ columns: [], rows: [], error: 'The database is still loading. Try again in a moment.' }); return; }
     let res;
@@ -27693,7 +27932,6 @@ RULES:
                   <div className="grid grid-cols-2 gap-3">
                     {(freeQuotaOn() ? [`Keep solving past your ${FREE_SOLVE_QUOTA} free — all ${bankCountLabel(challenges.length) || challenges.length} challenges open`] : []).concat(['learning', 'job_ready'].includes(getUserIntent()) ? [
                       'Get unstuck the moment it happens — the tutor reads your wrong query and stays with you; a higher daily limit',
-                      'Build the 30-day habit — full streak path, no Pro paywall mid-week',
                       'Train on real sector data — banking (FDIC), real estate (NYC), manufacturing',
                       'Protect the habit — 4 streak freezes a month (free plan: 2)',
                       'Grow into the Hard set — the shape interview screens save for last, ready when you are',
@@ -27705,7 +27943,6 @@ RULES:
                       'Never stall the night before — the tutor reads your wrong query and stays with you; a higher daily limit',
                       'Train on the tables the fintech screens use — card transactions, a neobank ledger, FDIC banking',
                       'Beat the daily streak — all difficulties of Daily Challenge unlocked',
-                      'Build the 30-day habit — full streak path, no Pro paywall mid-week',
                       'Direct support — questions answered by the person who built it',
                     ]).concat(DEBUG_QUESTIONS_ON ? [i18n_t('pro', 'debugFeature')] : []).map(feat => (
                       <div key={feat} className="flex items-start gap-2">
@@ -28419,11 +28656,19 @@ RULES:
       {/* Capture points 2 and 4 (exit_reason, day2): a card above the 💬
           button, never a modal and never over the plans. Stuck renders on the
           challenge page instead. */}
+      {checkoutReturnOn && (
+        <div className="fixed left-4 right-4 bottom-32 z-40 sm:left-auto sm:right-4 sm:w-[380px] shadow-lg">
+          <CheckoutReturnCard card={checkoutReturn} opening={!!checkoutOpening} onBack={checkoutReturnBack} onReason={checkoutReturnReason} onClose={checkoutReturnClose} />
+        </div>
+      )}
+      {/* One card in this corner: a survey already up waits behind the return card. */}
+      {!checkoutReturnOn && <>
       {fbPrompt && fbPrompt.kind !== 'stuck' && !showProModal && pathLayerOk('feedback_prompt') && (
         <div className="fixed left-4 right-4 bottom-20 z-40 sm:left-auto sm:right-4 sm:w-[380px] shadow-lg" data-feedback-prompt-slot="global">
           <FeedbackPromptCard key={`${fbPrompt.kind}-${fbPrompt.trigger}`} kind={fbPrompt.kind} answered={!!fbPrompt.answered} onSend={fbSendPrompt} onSkip={fbSkipPrompt} />
         </div>
       )}
+      </>}
       <FeedbackWidget
         open={showFeedback}
         screen={activeTab}
@@ -29205,6 +29450,7 @@ RULES:
                   Master SQL 30-Day Challenge
                 </h2>
                 <p className="text-gray-400 mt-1">Transform from SQL beginner to expert in 30 days</p>
+                <p data-testid="thirty-day-retires" className="text-yellow-400 text-sm mt-2">This challenge is being retired. It stays open to you until {THIRTY_DAY_RETIRES}; challenges you have solved in Practice are not affected.</p>
               </div>
               <button 
                 onClick={() => setShow30DayChallenge(false)} 
@@ -29218,7 +29464,7 @@ RULES:
                 <div className="text-6xl mb-4"><Icon name="Rocket" /></div>
                 <h3 className="text-2xl font-bold mb-3">Ready to Master SQL?</h3>
                 <p className="text-gray-400 mb-6 max-w-xl mx-auto">
-                  Join thousands of learners in our structured 30-day program. Each day unlocks new lessons 
+                  Each day unlocks new lessons 
                   and challenges that build on each other, taking you from basics to advanced analytics.
                 </p>
                 <div className="flex flex-wrap justify-center gap-4 mb-6">
@@ -32077,9 +32323,9 @@ RULES:
               item 8): the window was centred and sized by its content, so a
               shorter question moved the whole window down — 8px on Q6, 52px
               on Q5 — and the editor with it. The pane scrolls inside. */}
-          <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-6xl h-[95vh] overflow-hidden flex flex-col" data-testid="interview-window">
+          <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-7xl h-[95vh] overflow-hidden flex flex-col" data-testid="interview-window">
             {/* Interview Header */}
-            <div className={`bg-gray-800/50 p-4 border-b border-gray-700 ${!practiceMode && timerWarning === 'red' ? 'animate-pulse bg-red-900/30' : ''} ${practiceMode ?'bg-purple-900/30' : ''}`}>
+            <div className={`bg-gray-800/50 p-4 border-b border-gray-700 ${!practiceMode && totalClockLevel(interviewTotalTimer, activeInterview.totalTime) === 'last' ? 'bg-red-900/30' : ''} ${practiceMode ?'bg-purple-900/30' : ''}`}>
               {/* Wraps on a phone (A4 UI/UX audit, 2026-11-22): one
                   unwrapped row put "Quit" 27 px past the window's clipped
                   edge at 375 px — the only way out of a timed mock. */}
@@ -32100,20 +32346,31 @@ RULES:
                     </div>
                   ) : (
                     <>
-                      {/* Question Timer with Warning */}
-                      <div className={`px-3 py-1 rounded-lg font-num tabular-nums transition-all ${
-                        timerWarning === 'red'
-                          ? 'bg-red-500/30 text-red-400 border border-red-500 scale-110 animate-pulse' 
-                          : timerWarning === 'yellow'
-                            ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50'
+                      {/* This question: time spent against its guide. Never a limit. */}
+                      <div
+                        data-testid="interview-question-guide"
+                        title={i18n_t('practice', 'questionGuideNote')}
+                        className={`px-3 py-1 rounded-lg text-sm font-num tabular-nums ${
+                          overQuestionGuide(interviewTimer, activeInterview.questions[interviewQuestion]?.timeLimit)
+                            ? 'bg-yellow-500/20 text-yellow-400'
                             : 'bg-purple-500/20 text-purple-400'
-                      }`}>
-                        <Icon name="Timer" /> {formatTime(Math.max(0, activeInterview.questions[interviewQuestion]?.timeLimit - interviewTimer))}
-                        {timerWarning === 'red' && <span className="ml-1"><Icon name="TriangleAlert" /></span>}
+                        }`}
+                      >
+                        {i18n_t('practice', 'questionGuide', {
+                          used: formatTime(interviewTimer),
+                          guide: formatTime(activeInterview.questions[interviewQuestion]?.timeLimit || 0),
+                        })}
                       </div>
-                      {/* Total Timer */}
-                      <div className="px-3 py-1 bg-gray-700 rounded-lg text-gray-300 font-num tabular-nums">
-                        {i18n_t('practice', 'totalTimeLabel')}: {formatTime(Math.max(0, activeInterview.totalTime - interviewTotalTimer))}
+                      {/* Total clock: the only one that ends the mock */}
+                      <div
+                        data-testid="interview-total-clock"
+                        className={`px-3 py-1 rounded-lg font-num tabular-nums ${
+                          { last: 'bg-red-500/30 text-red-400 border border-red-500', low: 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50' }[
+                            totalClockLevel(interviewTotalTimer, activeInterview.totalTime)
+                          ] || 'bg-gray-700 text-gray-300'
+                        }`}
+                      >
+                        <Icon name="Timer" /> {i18n_t('practice', 'totalTimeLabel')}: {formatTime(Math.max(0, activeInterview.totalTime - interviewTotalTimer))}
                       </div>
                     </>
                   )}
@@ -32171,8 +32428,8 @@ RULES:
 
                 return (
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 h-full" data-testid="interview-question" data-question-type={isMcq ? 'mcq' : 'sql'}>
-                    {/* Left: Question */}
-                    <div className="space-y-4">
+                    {/* Left: the question and its hints, then the tables */}
+                    <div className="space-y-4 min-w-0">
                       <div className="bg-gray-800/50 rounded-xl p-4">
                         <div className="flex items-center justify-between mb-3">
                           <h3 className="text-lg font-bold text-purple-400">
@@ -32213,92 +32470,8 @@ RULES:
                         )}
                       </div>
 
-                      {/* Table Schema Reference */}
-                      <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
-                        <h4 className="text-sm font-bold text-purple-400 mb-3 flex items-center gap-2">
-                          <Database size={16} /> {i18n_t('practice', 'availableTables')}
-                        </h4>
-                        {/* Column types and one real row per table (founder QA
-                            2026-09-19, item 18) — what HackerRank and
-                            CodeSignal show. Types are read off the data
-                            (schemaColumnTypes); the row is the table's first. */}
-                        <div className="space-y-3 max-h-56 overflow-y-auto" data-testid="interview-schema">
-                          {datasetInfo ? (
-                            (usedTables.length > 0 ? usedTables.map(t => [t, datasetInfo.tables[t]]) : Object.entries(datasetInfo.tables).slice(0, 2)).map(([tableName, tableInfo]) => {
-                              const types = schemaColumnTypes(tableInfo);
-                              const sample = Array.isArray(tableInfo?.data) && tableInfo.data.length > 0 ? tableInfo.data[0] : null;
-                              return (
-                                <div key={tableName} className="bg-gray-800/50 rounded-lg p-2">
-                                  <p className="text-xs text-purple-300 font-mono font-bold mb-1">{tableName}</p>
-                                  <div className="flex flex-wrap gap-1">
-                                    {tableInfo?.columns?.map((col, i) => (
-                                      <span key={i} className="text-xs px-1.5 py-0.5 bg-gray-700 rounded text-gray-300 font-mono">
-                                        {col} <span className="text-gray-500">{types[i]}</span>
-                                      </span>
-                                    ))}
-                                  </div>
-                                  {sample && (
-                                    <div className="mt-2 overflow-x-auto">
-                                      <table className="text-xs font-mono" data-testid="interview-schema-sample">
-                                        <tbody>
-                                          <tr>
-                                            <td className="pr-2 text-gray-500 whitespace-nowrap align-top">e.g.</td>
-                                            {sample.map((v, i) => (
-                                              <td key={i} className="px-1.5 text-gray-400 whitespace-nowrap">{v === null ? <span className="italic text-gray-600">NULL</span> : formatCell(v, 24)}</td>
-                                            ))}
-                                          </tr>
-                                        </tbody>
-                                      </table>
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })
-                          ) : (
-                            <p className="text-gray-500 text-sm">Loading tables...</p>
-                          )}
-                        </div>
-                      </div>
-                      
-                      {/* Expected Output Preview - Using precomputed state.
-                          SQL questions only: an MCQ has no solution to preview
-                          and the panel would be the answer key. */}
-                      {!isMcq && (
-                      <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4">
-                        <h4 className="text-sm font-bold text-green-400 mb-2 flex items-center gap-2">
-                          <Icon name="Target" /> {i18n_t('practice', 'expectedOutputPreview')}
-                        </h4>
-                        {interviewExpectedOutput.rows.length > 0 ? (
-                          <div className="overflow-x-auto max-h-32">
-                            <table className="w-full text-xs font-mono">
-                              <thead>
-                                <tr className="border-b border-green-500/30">
-                                  {interviewExpectedOutput.columns.map((col, i) => (
-                                    <th key={i} className="text-left py-1 px-2 text-green-300">{col}</th>
-                                  ))}
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {interviewExpectedOutput.rows.slice(0, 3).map((row, ri) => (
-                                  <tr key={ri} className="border-b border-gray-800">
-                                    {row.map((cell, ci) => (
-                                      <td key={ci} className="py-1 px-2 text-gray-300">{formatCell(cell)}</td>
-                                    ))}
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                            {interviewExpectedOutput.rows.length > 3 && (
-                              <p className="text-xs text-gray-500 mt-1">...and {nRows(interviewExpectedOutput.rows.length - 3)} more</p>
-                            )}
-                          </div>
-                        ) : (
-                          <p className="text-gray-500 text-xs">Loading expected output...</p>
-                        )}
-                      </div>
-                      )}
-
-                      {/* Hints */}
+                      {/* Hints: under the question, not under the tables, which are
+                          as long as they need to be since 2026-12-23. */}
                       <div className="flex items-center gap-3 flex-wrap">
                         {interviewHintConfirm && !practiceMode ? (
                           <span className="flex items-center gap-2 text-sm" data-testid="interview-hint-confirm">
@@ -32363,7 +32536,53 @@ RULES:
                           </pre>
                         </div>
                       )}
-                      
+
+                      {/* Table Schema Reference */}
+                      <div className="bg-purple-500/10 border border-purple-500/30 rounded-xl p-4">
+                        <h4 className="text-sm font-bold text-purple-400 mb-3 flex items-center gap-2">
+                          <Database size={16} /> {i18n_t('practice', 'availableTables')}
+                        </h4>
+                        {/* Column types and one real row per table (founder QA
+                            2026-09-19, item 18) — what HackerRank and
+                            CodeSignal show. Types are read off the data
+                            (schemaColumnTypes); the row is the table's first. */}
+                        <div className="space-y-3 max-h-56 lg:max-h-none overflow-y-auto" data-testid="interview-schema">
+                          {datasetInfo ? (
+                            (usedTables.length > 0 ? usedTables.map(t => [t, datasetInfo.tables[t]]) : Object.entries(datasetInfo.tables).slice(0, 2)).map(([tableName, tableInfo]) => {
+                              const types = schemaColumnTypes(tableInfo);
+                              const sample = Array.isArray(tableInfo?.data) && tableInfo.data.length > 0 ? tableInfo.data[0] : null;
+                              return (
+                                <div key={tableName} className="bg-gray-800/50 rounded-lg p-2">
+                                  <p className="text-xs text-purple-300 font-mono font-bold mb-1">{tableName}</p>
+                                  <div className="flex flex-wrap gap-1">
+                                    {tableInfo?.columns?.map((col, i) => (
+                                      <span key={i} className="text-xs px-1.5 py-0.5 bg-gray-700 rounded text-gray-300 font-mono">
+                                        {col} <span className="text-gray-500">{types[i]}</span>
+                                      </span>
+                                    ))}
+                                  </div>
+                                  {sample && (
+                                    <div className="mt-2 overflow-x-auto">
+                                      <table className="text-xs font-mono" data-testid="interview-schema-sample">
+                                        <tbody>
+                                          <tr>
+                                            <td className="pr-2 text-gray-500 whitespace-nowrap align-top">e.g.</td>
+                                            {sample.map((v, i) => (
+                                              <td key={i} className="px-1.5 text-gray-400 whitespace-nowrap">{v === null ? <span className="italic text-gray-600">NULL</span> : formatCell(v, 24)}</td>
+                                            ))}
+                                          </tr>
+                                        </tbody>
+                                      </table>
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })
+                          ) : (
+                            <p className="text-gray-500 text-sm">Loading tables...</p>
+                          )}
+                        </div>
+                      </div>
                     </div>
 
                     {/* Right: the answer and, directly under it, what the
@@ -32372,8 +32591,9 @@ RULES:
                         and the result at the top of the right one, so a Run
                         on a laptop printed its table out of sight. On one
                         column the order is the same: question, editor,
-                        result. */}
-                    <div className="space-y-4" data-testid="interview-answer-column">
+                        result. From lg it stays beside a long list of tables
+                        until there is a result to scroll to (2026-12-23). */}
+                    <div className={`space-y-4 min-w-0 ${interviewResult.error || interviewResult.columns?.length > 0 ? '' : 'lg:sticky lg:top-0 lg:self-start'}`} data-testid="interview-answer-column">
                       {/* Answer input — the one place the two question types
                           diverge. MCQ gets a radio group; SQL keeps the editor
                           it has always had. Everything above and below this
@@ -32611,12 +32831,12 @@ RULES:
                       {interviewResult.rows.length > 0 && (
                         <div className="bg-gray-800/50 rounded-xl p-4">
                           <p className="text-sm text-gray-400 mb-2">Query Result ({nRows(interviewResult.rows.length)})</p>
-                          <div className="overflow-x-auto max-h-64">
-                            <table className="w-full text-sm">
+                          <div className="overflow-x-auto max-h-64 lg:max-h-48" data-testid="interview-result-table">
+                            <table className="w-full text-xs font-mono">
                               <thead>
                                 <tr className="border-b border-gray-700">
                                   {interviewResult.columns.map((col, i) => (
-                                    <th key={i} className="text-left py-2 px-3 text-purple-400">{col}</th>
+                                    <th key={i} className="text-left py-1 px-2 text-purple-400">{col}</th>
                                   ))}
                                 </tr>
                               </thead>
@@ -32626,7 +32846,7 @@ RULES:
                                   return interviewResult.rows.slice(0, 10).map((row, i) => (
                                     <tr key={i} className="border-b border-gray-800">
                                       {row.map((cell, j) => (
-                                        <td key={j} className="py-2 px-3 text-gray-300">{formatCell(cell, null, decs[j])}</td>
+                                        <td key={j} className="py-1 px-2 text-gray-300">{formatCell(cell, null, decs[j])}</td>
                                       ))}
                                     </tr>
                                   ));
@@ -32644,6 +32864,47 @@ RULES:
                         <div className="bg-gray-800/50 rounded-xl p-4 text-center text-gray-400">
                           Click "Run" to test your query
                         </div>
+                      )}
+
+                      {/* Expected Output Preview - Using precomputed state.
+                          SQL questions only: an MCQ has no solution to preview
+                          and the panel would be the answer key. Under the
+                          editor since 2026-12-23, below what the query
+                          returned: the two tables a person compares sit
+                          together, and neither column is left empty. */}
+                      {!isMcq && (
+                      <div className="bg-green-500/10 border border-green-500/30 rounded-xl p-4" data-testid="interview-expected">
+                        <h4 className="text-sm font-bold text-green-400 mb-2 flex items-center gap-2">
+                          <Icon name="Target" /> {i18n_t('practice', 'expectedOutputPreview')}
+                        </h4>
+                        {interviewExpectedOutput.rows.length > 0 ? (
+                          <div className="overflow-x-auto max-h-32 lg:max-h-none">
+                            <table className="w-full text-xs font-mono">
+                              <thead>
+                                <tr className="border-b border-green-500/30">
+                                  {interviewExpectedOutput.columns.map((col, i) => (
+                                    <th key={i} className="text-left py-1 px-2 text-green-300">{col}</th>
+                                  ))}
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {interviewExpectedOutput.rows.slice(0, 3).map((row, ri) => (
+                                  <tr key={ri} className="border-b border-gray-800">
+                                    {row.map((cell, ci) => (
+                                      <td key={ci} className="py-1 px-2 text-gray-300">{formatCell(cell)}</td>
+                                    ))}
+                                  </tr>
+                                ))}
+                              </tbody>
+                            </table>
+                            {interviewExpectedOutput.rows.length > 3 && (
+                              <p className="text-xs text-gray-500 mt-1">...and {nRows(interviewExpectedOutput.rows.length - 3)} more</p>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-gray-500 text-xs">Loading expected output...</p>
+                        )}
+                      </div>
                       )}
                     </div>
                   </div>
@@ -32663,10 +32924,10 @@ RULES:
         <div className="fixed inset-0 bg-black/85 flex items-center justify-center z-50 p-4" onClick={advanceInterviewQuestion}>
           <div className={`bg-gray-900 rounded-2xl border w-full ${interviewFeedback.explanation ? 'max-w-lg' : 'max-w-md'} max-h-[88vh] overflow-y-auto p-6 text-center`} style={{ borderColor: interviewFeedback.correct ? 'rgba(34,197,94,0.5)' : 'rgba(239,68,68,0.5)' }} onClick={(e) => e.stopPropagation()}>
             <div className="text-6xl mb-3">
-              <Glyph value={interviewFeedback.skipped ? '→' : interviewFeedback.timedOut ? '⏱️' : interviewFeedback.correct ? '✓' : '✗'} />
+              <Glyph value={interviewFeedback.skipped ? '→' : interviewFeedback.correct ? '✓' : '✗'} />
             </div>
             <h3 className={`text-2xl font-bold mb-2 ${interviewFeedback.correct ? 'text-green-400' : 'text-red-400'}`}>
-              {interviewFeedback.skipped ? i18n_t('mockFeedback', 'skipped') : interviewFeedback.timedOut ? i18n_t('mockFeedback', 'timedOut') : interviewFeedback.correct ? i18n_t('mockFeedback', 'correct') : i18n_t('mockFeedback', 'wrong')}
+              {interviewFeedback.skipped ? i18n_t('mockFeedback', 'skipped') : interviewFeedback.correct ? i18n_t('mockFeedback', 'correct') : i18n_t('mockFeedback', 'wrong')}
             </h3>
             <p className="text-gray-300 text-sm mb-4">
               {interviewFeedback.correct
@@ -32739,6 +33000,11 @@ RULES:
                   : interviewResults.passed ? 'Interview Passed!' : 'Keep Practicing!'}
               </h2>
               <p className="text-gray-400 mt-2">{activeInterview?.title}</p>
+              {interviewResults.clockEnded && (
+                <p className="text-gray-300 text-sm mt-2 max-w-xl mx-auto" data-testid="interview-clock-ended">
+                  {i18n_t('mockFeedback', interviewResults.reached < interviewResults.questionsTotal ? 'clockEndedNote' : 'clockEndedLastNote', { n: interviewResults.reached, total: interviewResults.questionsTotal })}
+                </p>
+              )}
             </div>
             
             {/* Score Summary */}
@@ -33783,6 +34049,24 @@ RULES:
       )}
 
       {renderTicketOverlay()}
+      {lazyDatasetStatus && (
+        <div data-testid="lazy-dataset-status" role="status" aria-live="polite"
+          className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] flex items-center gap-3 px-4 py-2 text-sm max-w-[calc(100vw-32px)]"
+          style={{ background: '#16181F', border: '1px solid #2A2E38', borderRadius: '10px', color: '#F2F0EA' }}>
+          {lazyDatasetStatus.state === 'loading' ? (
+            <>
+              <div className="w-3 h-3 border-2 border-purple-400 border-t-transparent rounded-full animate-spin" />
+              <span>{i18n_t('practice', 'lazyDatasetLoading')}</span>
+            </>
+          ) : (
+            <>
+              <span>{i18n_t('practice', 'lazyDatasetFailed')}</span>
+              <button type="button" className="underline text-purple-300 hover:text-accent" onClick={retryLazyDatasets}>{i18n_t('practice', 'lazyDatasetRetry')}</button>
+              <button type="button" className="text-gray-400 hover:text-accent" aria-label={i18n_t('practice', 'lazyDatasetDismiss')} onClick={dismissLazyDatasets}>×</button>
+            </>
+          )}
+        </div>
+      )}
       {renderOfferAsk()}
       {showProModal && (
         <div
@@ -33884,7 +34168,7 @@ RULES:
                       <p className="font-medium" style={{ color: '#F2F0EA' }} data-testid={proModalReason.companyCopy ? 'milestone-company-copy' : undefined}>{proModalReason.companyCopy ? proModalReason.companyCopy.line : `${proModalReason.solvedCount} challenges solved.`}</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         {['learning', 'job_ready'].includes(getUserIntent())
-                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor with a higher daily limit the moment you\'re stuck, and the full 30-day path.'
+                          ? 'You\'re past the curiosity phase — this is exactly where most learners stall. Pro removes the friction: the AI tutor with a higher daily limit the moment you\'re stuck, and every challenge open.'
                           : 'You\'re past the curiosity phase — this is the spot where most people quit and the few who don\'t get hired. Pro unlocks Hard challenges, the full mock-interview bank, and the AI tutor beyond the free tier\'s daily limit so you can keep the momentum going.'}
                       </p>
                     </div>
@@ -34052,7 +34336,7 @@ RULES:
                   ) : proModalReason.type === 'rate_limit' ? (
                     <p className="mt-2" style={{ color: '#8A8E99' }}>You've used today's free AI tutor calls. The Coach has more work for you — Pro raises the daily cap so you can keep practicing without waiting until tomorrow.</p>
                   ) : ['learning', 'job_ready'].includes(getUserIntent()) ? (
-                    <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you the moment you're stuck. A 30-day path that builds the habit. Real sector data to practice on — and Hard challenges waiting when you're ready.</p>
+                    <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you the moment you're stuck. Real sector data to practice on — and Hard challenges waiting when you're ready.</p>
                   ) : (
                     <p className="mt-2" style={{ color: '#8A8E99' }}>A tutor that stays with you at 2am when you're stuck. Hard challenges that mirror real interview questions. Mock interview pressure under a timer. Sector tracks built on real public data.</p>
                   )}
@@ -35956,7 +36240,7 @@ RULES:
                 The sticky Run/Submit bar makes "then Submit" self-evident
                 anyway, and the button already says what to do. */}
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Step 2 of 2 · your first challenge</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-purple-300">Your first challenge</p>
               <div className="flex items-center gap-3">
               {/* `firstRunBannerRun`, `run` arm: #91 opens with its query
                   already written and Run below the first screen, so the
@@ -36282,8 +36566,10 @@ RULES:
           })()}
 
           {/* 30-Day Challenge */}
-          {!isGuest && (
+          {/* Retiring (2026-12-22): Pro and whoever has started it only. */}
+          {showThirtyDayDoor({ isGuest, isPro, startDate: challengeStartDate || get30DayStartDate() }) && (
             <button
+              data-testid="thirty-day-door"
               onClick={() => {
                 setShow30DayChallenge(true);
                 setChallengeProgress(load30DayProgress());
@@ -39945,7 +40231,7 @@ RULES:
             ) : (
               <>
                 {/* Challenge Detail View */}
-                <div className={`${showFirstRunSimpleShell ? 'lg:col-span-3' : 'lg:col-span-2'} space-y-4`}>
+                <div className="lg:col-span-3 min-w-0 space-y-4">
                   {/* Drill progress header (only shown during a skill drill) */}
                   {drillSkill && (
                     <div className="bg-yellow-500/10 rounded-xl border border-yellow-500/40 p-4">
@@ -39984,24 +40270,28 @@ RULES:
                       </p>
                     </div>
                   )}
-                  {/* Navigation Buttons */}
+                  {/* One quiet row, not a card of five big buttons (2026-12-23):
+                      it stood between the person and the question. */}
                   {!showFirstRunSimpleShell && (
-                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4">
-                    <div className="flex items-center justify-between mb-4 gap-2 flex-wrap">
+                    <div className="flex items-center justify-between gap-x-4 gap-y-1 flex-wrap text-sm font-medium" data-testid="challenge-nav">
+                      {/* A phone has the way back in its header (B4), so not twice. */}
+                      <div className="hidden sm:flex items-center gap-4">
                       <button
                         onClick={() => { if (drillSkill) exitDrill(); setCurrentChallenge(null); }}
-                        className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-accent font-medium flex items-center gap-2 transition-all"
+                        className="min-h-[40px] inline-flex items-center gap-1 text-purple-300 hover:text-accent transition-colors"
                       >
-                        <ChevronLeft size={20} /> {drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
+                        <ChevronLeft size={18} /> {drillSkill ? i18n_t('practice', 'exitDrill') : i18n_t('practice', 'backToChallenges')}
                       </button>
                       {!drillSkill && (
                         <button
                           onClick={goToLessonsFromChallenge}
-                          className="px-4 py-2 bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 rounded-lg text-purple-200 hover:text-accent font-medium flex items-center gap-2 transition-all"
+                          className="min-h-[40px] text-gray-400 hover:text-accent transition-colors"
                         >
-                          <BookOpen size={18} /> Lessons
+                          Lessons
                         </button>
                       )}
+                      </div>
+                      <div className="flex flex-1 items-center justify-between gap-4 sm:flex-none">
                       {/* Live Tutor mode cycle button — added May 2026.
                           Click cycles off → smart → coach → off. Compact
                           so it fits the existing navigation row. State
@@ -40031,7 +40321,7 @@ RULES:
                             setTutorNudge(curr => (curr && curr.id === id ? null : curr));
                           }, 4000);
                         }}
-                        className={`px-3 py-2 rounded-lg text-sm font-medium border transition-all flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
                           liveTutorMode === 'off'
                             ? 'bg-gray-800 border-gray-700 text-gray-500 hover:text-accent'
                             : liveTutorMode === 'smart'
@@ -40040,10 +40330,8 @@ RULES:
                         }`}
                         title={`Live AI Tutor: ${liveTutorMode}. Click to cycle off → smart → coach.`}
                       >
-                        <span><Icon name="Target" /></span>
                         <span>{liveTutorMode === 'off' ? i18n_t('practice', 'tutorOff') : liveTutorMode === 'smart' ? i18n_t('practice', 'tutorSmart') : i18n_t('practice', 'tutorCoach')}</span>
                       </button>
-                      <div className="flex items-center gap-2">
                         {/* Previous Question — Murat feedback: there's a Next
                              button but no way to go back without using browser
                              back. Mirrors the Next logic but steps backwards.
@@ -40063,9 +40351,9 @@ RULES:
                               const prevChallenge = accessibleList[prevIdx];
                               if (prevChallenge) openChallenge(prevChallenge);
                             }}
-                            className="px-4 py-2 bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/40 rounded-lg text-purple-300 hover:text-accent font-medium flex items-center gap-2 transition-all"
+                            className="min-h-[40px] inline-flex items-center gap-1 text-purple-300 hover:text-accent transition-colors"
                           >
-                            <ChevronLeft size={20} /> {i18n_t('practice', 'prevButton')}
+                            <ChevronLeft size={18} /> {i18n_t('practice', 'prevButton')}
                           </button>
                         )}
                         <button
@@ -40089,18 +40377,62 @@ RULES:
                               : accessibleList[0];
                             if (nextChallenge) openChallenge(nextChallenge);
                           }}
-                          className="px-4 py-2 bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/50 rounded-lg text-purple-400 hover:text-accent font-medium flex items-center gap-2 transition-all"
+                          className="min-h-[40px] inline-flex items-center gap-1 text-purple-300 hover:text-accent transition-colors"
                         >
                           {drillSkill
                             ? (drillIndex + 1 >= drillQueue.length ? i18n_t('practice', 'finishDrill') : i18n_t('practice', 'drillNext', { n: drillIndex + 2, total: drillQueue.length }))
                             : i18n_t('practice', 'nextQuestion')}
-                          <ChevronRight size={20} />
+                          <ChevronRight size={18} />
                         </button>
                       </div>
                     </div>
-                    <div className="flex items-start justify-between">
+                  )}
+
+                  {/* The deep-link swap note sits ABOVE the problem (QA 2026-11-23,
+                      D2): below the editor, a phone visitor read a different
+                      question before learning why it was not the one linked.
+                      "Same kind" only when previewSwapMatch found a defining
+                      tag in common; otherwise it says plainly it is different. */}
+                  {deepLinkSwapNote && currentChallenge && currentChallenge.id === deepLinkSwapNote.toId && (
+                    <div className="p-3 rounded-lg" style={{ background: 'rgba(124,58,237,.08)', border: '1px solid rgba(124,58,237,.3)' }} data-testid="deeplink-swap-note" data-same-kind={deepLinkSwapNote.sameKind ? 'true' : 'false'}>
+                      <p className="text-sm" style={{ color: '#E2E8F0' }}>
+                        {deepLinkSwapNote.sameKind
+                          ? `“${deepLinkSwapNote.fromTitle}” is part of Pro. This free Hard question also uses ${deepLinkSwapNote.shared.join(' and ')} — a good first one.`
+                          : `“${deepLinkSwapNote.fromTitle}” is part of Pro. This is a different question, a free Hard one, to start with.`}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* The four steps (design review 2026-12-16: "1-2-3-4, in
+                      order, so no scrolling is needed"). From lg up the question
+                      is on the left and the editor beside it, so Run and Submit
+                      are on the first screen; they sat 319 px below it at
+                      1440x900. A phone keeps one column in the same order, the
+                      sample rows last. min-w-0: a wide result table scrolls
+                      inside its card and never widens the column. */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-4 lg:gap-x-6 items-start" data-testid="challenge-steps">
+                  {/* Step 1 — Problem Description */}
+                  <div className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-1 bg-black/30 rounded-xl border border-gray-700 p-4 lg:p-5" data-onboarding="problem">
+                    {/* The grading engine used to be invisible, and blurbs
+                        name-drop MySQL-shop interviews (Google, Amazon), priming
+                        users to write MySQL — which SQLite rejects and the app
+                        then called "Wrong" (Serge's Jul 26 report: GROUP_CONCAT
+                        ... SEPARATOR on #4). Lives on the Problem card, not the
+                        header chip row, because the first-run simple shell hides
+                        the header — and blog-quiz guests arrive exactly there. */}
+                    <div className="flex items-center justify-between gap-2 mb-4">
+                      <StepTitle n={1}>{i18n_t('practice', 'stepRead')}</StepTitle>
+                      <span
+                        className="text-xs px-2 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700 cursor-help shrink-0"
+                        title={i18n_t('practice', 'dialectTip')}
+                      >
+                        {i18n_t('practice', 'dialectChip')}
+                      </span>
+                    </div>
+                    {!showFirstRunSimpleShell && (
+                    <div className="mb-4 flex items-start justify-between gap-3">
                       <div>
-                        <div className="flex items-center gap-2 mb-1">
+                        <div className="flex items-center gap-2 mb-1 flex-wrap">
                           {/* Show the user's position in their journey (e.g. "#3")
                               rather than the raw database ID. User-facing numbers
                               have to match the mental model of "I'm on question 3",
@@ -40148,72 +40480,15 @@ RULES:
                         </div>
                         <h2 className="text-2xl font-bold">{displayChallenge.title}</h2>
                       </div>
-                      <div className="text-right">
+                      <div className="shrink-0 text-right">
                         <span className="text-yellow-400 font-bold">+{currentChallenge.xpReward} XP</span>
                         {solvedChallenges.has(currentChallenge.id) && <p className="text-green-400 text-sm">{i18n_t('practice', 'solvedBadge')}</p>}
                       </div>
                     </div>
-                  </div>
-                  )}
-                  
-                  {/* The deep-link swap note sits ABOVE the problem (QA 2026-11-23,
-                      D2): below the editor, a phone visitor read a different
-                      question before learning why it was not the one linked.
-                      "Same kind" only when previewSwapMatch found a defining
-                      tag in common; otherwise it says plainly it is different. */}
-                  {deepLinkSwapNote && currentChallenge && currentChallenge.id === deepLinkSwapNote.toId && (
-                    <div className="p-3 rounded-lg" style={{ background: 'rgba(124,58,237,.08)', border: '1px solid rgba(124,58,237,.3)' }} data-testid="deeplink-swap-note" data-same-kind={deepLinkSwapNote.sameKind ? 'true' : 'false'}>
-                      <p className="text-sm" style={{ color: '#E2E8F0' }}>
-                        {deepLinkSwapNote.sameKind
-                          ? `“${deepLinkSwapNote.fromTitle}” is part of Pro. This free Hard question also uses ${deepLinkSwapNote.shared.join(' and ')} — a good first one.`
-                          : `“${deepLinkSwapNote.fromTitle}” is part of Pro. This is a different question, a free Hard one, to start with.`}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Problem Description */}
-                  <div className="bg-black/30 rounded-xl border border-gray-700 p-4" data-onboarding="problem">
-                    {/* The grading engine used to be invisible, and blurbs
-                        name-drop MySQL-shop interviews (Google, Amazon), priming
-                        users to write MySQL — which SQLite rejects and the app
-                        then called "Wrong" (Serge's Jul 26 report: GROUP_CONCAT
-                        ... SEPARATOR on #4). Lives on the Problem card, not the
-                        header chip row, because the first-run simple shell hides
-                        the header — and blog-quiz guests arrive exactly there. */}
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <h3 className="font-bold text-gray-300"><Icon name="FileText" /> {i18n_t('practice', 'problem')}</h3>
-                      <span
-                        className="text-xs px-2 py-0.5 rounded bg-gray-800 text-gray-400 border border-gray-700 cursor-help shrink-0"
-                        title={i18n_t('practice', 'dialectTip')}
-                      >
-                        {i18n_t('practice', 'dialectChip')}
-                      </span>
-                    </div>
+                    )}
                     <div className="prose prose-invert prose-sm max-w-none">
                       {renderChallengeText(displayChallenge.description)}
                     </div>
-                    {/* The engine on the day (founder review 2026-10-05): the
-                        handful of spellings that differ, one table, collapsed.
-                        Source: src/utils/dialect-notes.js (shared with the
-                        company pages). */}
-                    <details className="mt-3 text-xs text-gray-400" data-testid="dialect-notes"
-                      onToggle={e => { if (e.currentTarget.open) trackActivationEvent('dialect_notes_opened', { challengeId: displayChallenge.id }); }}>
-                      <summary className="cursor-pointer text-gray-400 hover:text-accent">Interview on PostgreSQL, MySQL or Snowflake? What changes</summary>
-                      <p className="mt-2 text-gray-400">Joins, GROUP BY, CTEs and window functions are written the same way everywhere. These are the spellings that differ:</p>
-                      <div className="mt-2 overflow-x-auto">
-                        <table className="text-xs w-full">
-                          <thead><tr><th className="text-left pr-3 py-1 text-gray-500 font-medium"></th>{DIALECTS.map(d => <th key={d} className="text-left pr-3 py-1 text-gray-500 font-medium whitespace-nowrap">{d}</th>)}</tr></thead>
-                          <tbody>{DIALECT_ROWS.map(r => (
-                            <tr key={r.what} className="border-t border-gray-800">
-                              <td className="pr-3 py-1 text-gray-300 whitespace-nowrap">{r.what}</td>
-                              {r.cells.map((c, i) => <td key={i} className="pr-3 py-1 font-mono text-gray-200 whitespace-nowrap">{c}</td>)}
-                            </tr>
-                          ))}</tbody>
-                        </table>
-                      </div>
-                      {DIALECT_ROWS.filter(r => r.note).map(r => <p key={r.what} className="mt-2 text-gray-500">{r.note}</p>)}
-                    </details>
-                    
                     {/* Name + columns, not name alone. The schema sidebar below
                         is gated behind !showFirstRunSimpleShell, so a zero-solve
                         user — the only kind the simple shell shows — had NO way
@@ -40225,8 +40500,8 @@ RULES:
                         384px): "I dont see the input table columns". Chips read
                         the same publicDatasets shape as the sidebar (32857) and
                         the interview panel (25295). */}
-                    <div className="mt-4 p-3 bg-gray-800/50 rounded-lg">
-                      <p className="text-xs text-gray-400 mb-1">{i18n_t('practice', 'tablesUsed')}</p>
+                    <div className="mt-4 pt-4 border-t border-[#2A2E38]" data-onboarding="schema">
+                      <p className="text-sm italic text-gray-400 mb-2">{i18n_t('practice', 'tablesUsed')}</p>
                       <div className="space-y-2">
                         {currentChallenge.tables.map(t => {
                           const tableColumns = challengeTableData(currentChallenge, t, publicDatasets)?.columns;
@@ -40252,7 +40527,7 @@ RULES:
                          see the hint right away, I tend to guess the answer
                          without fully thinking it through." */}
                     {!showFirstRunSimpleShell && currentChallenge.skills && currentChallenge.skills.length > 0 && (
-                      <div className="mt-3 p-3 bg-purple-900/20 rounded-lg border border-purple-500/20">
+                      <div className="mt-4 pt-4 border-t border-[#2A2E38]">
                         <button
                           onClick={() => setShowChallengeSkills(!showChallengeSkills)}
                           className="w-full flex items-center justify-between text-xs text-purple-300 hover:text-accent transition-all"
@@ -40273,13 +40548,39 @@ RULES:
                     )}
                     
                     {/* Example */}
-                    <div className="mt-4 p-3 bg-purple-900/20 rounded-lg border border-purple-500/20">
-                      <p className="text-xs text-purple-300 font-medium mb-2">{i18n_t('practice', 'example')}</p>
+                    <div className="mt-4 pt-4 border-t border-[#2A2E38]">
+                      <p className="text-sm italic text-gray-400 mb-2">{i18n_t('practice', 'example')}</p>
                       <p className="text-sm text-gray-300"><strong>{i18n_t('practice', 'exampleInput')}</strong> {displayChallenge.example.input}</p>
                       <p className="text-sm text-gray-300 mt-1"><strong>{i18n_t('practice', 'exampleOutput')}</strong> {displayChallenge.example.output}</p>
                     </div>
+                    {/* The engine on the day (founder review 2026-10-05): the
+                        handful of spellings that differ, one table, collapsed.
+                        Source: src/utils/dialect-notes.js (shared with the
+                        company pages). */}
+                    <details className="mt-3 text-xs text-gray-400" data-testid="dialect-notes"
+                      onToggle={e => { if (e.currentTarget.open) trackActivationEvent('dialect_notes_opened', { challengeId: displayChallenge.id }); }}>
+                      <summary className="cursor-pointer text-gray-400 hover:text-accent">Interview on PostgreSQL, MySQL or Snowflake? What changes</summary>
+                      <p className="mt-2 text-gray-400">Joins, GROUP BY, CTEs and window functions are written the same way everywhere. These are the spellings that differ:</p>
+                      <div className="mt-2 overflow-x-auto">
+                        <table className="text-xs w-full">
+                          <thead><tr><th className="text-left pr-3 py-1 text-gray-500 font-medium"></th>{DIALECTS.map(d => <th key={d} className="text-left pr-3 py-1 text-gray-500 font-medium whitespace-nowrap">{d}</th>)}</tr></thead>
+                          <tbody>{DIALECT_ROWS.map(r => (
+                            <tr key={r.what} className="border-t border-gray-800">
+                              <td className="pr-3 py-1 text-gray-300 whitespace-nowrap">{r.what}</td>
+                              {r.cells.map((c, i) => <td key={i} className="pr-3 py-1 font-mono text-gray-200 whitespace-nowrap">{c}</td>)}
+                            </tr>
+                          ))}</tbody>
+                        </table>
+                      </div>
+                      {DIALECT_ROWS.filter(r => r.note).map(r => <p key={r.what} className="mt-2 text-gray-500">{r.note}</p>)}
+                    </details>
                   </div>
-                  
+
+                  {/* Steps 2-4: the editor, its result and what comes next. Sticky
+                      from lg: at the end of a long question the editor is still
+                      beside it (top-36 clears the stuck menu, B4). Only while there
+                      is no result: a stuck column hides the end of a long one. */}
+                  <div className={`min-w-0 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:row-span-2 space-y-4 ${challengeStatus || challengeResult.columns.length > 0 || challengeResult.error ? '' : 'lg:sticky lg:top-36'}`} data-testid="challenge-work">
                   {/* SQL Editor — moved above Expected Output 2026-05-09 per Tuncay
                        Tiryaki feedback: "Esas uğraşacağımız kısım biraz daha
                        büyük ve sayfa başlarına yakın olsa daha iyi olurdu."
@@ -40288,9 +40589,9 @@ RULES:
                        before the student could start typing. Reordering puts the
                        editor right after the spec and pushes the expected-output
                        reference panel below it. */}
-                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="editor">
+                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4 lg:p-5" data-onboarding="editor">
                     <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
-                      <h3 className="font-bold text-gray-300"> {i18n_t('practice', 'yourSolution')}</h3>
+                      <StepTitle n={2}>{i18n_t('practice', 'stepWrite')}</StepTitle>
                       <div className="flex items-center gap-3">
                         {/* Show Structure = pattern skeleton. Only rendered when
                              detectSkeletons resolves a pattern for this challenge. */}
@@ -40513,7 +40814,10 @@ RULES:
                        directly under Run/Submit; Expected Output follows them.
                        It used to sit between the editor and the verdict and
                        pushed "Wrong Answer" below the fold on a laptop. */}
-                  <div ref={challengeResultRef} data-testid="challenge-result-anchor" />
+                  <div ref={challengeResultRef} data-testid="challenge-result-anchor" className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 pt-1">
+                    <StepTitle n={3}>{i18n_t('practice', 'stepCheck')}</StepTitle>
+                    <p className="text-sm italic text-gray-400">{i18n_t('practice', 'stepCheckHint')}</p>
+                  </div>
                   {/* Capture point 3, the no-run trigger (`stuckAsk`): three
                       minutes open, no run. The wrong-submit trigger sits inside
                       the third-try card below, so it is one card, not two. */}
@@ -40791,6 +41095,50 @@ RULES:
                           </div>
                         </div>
                       )}
+                    </div>
+                  )}
+
+                  {/* Step 4 — next challenge, straight under the verdict: it used to
+                      sit below both result tables, two screens down (2026-12-23). */}
+                  {challengeStatus === 'success' && nextChallengeRec && !pathUi.suppressNextStrip && (
+                    <div className="p-4 rounded-xl border border-green-500/30 bg-green-500/8">
+                      <div className="mb-3"><StepTitle n={4}>{i18n_t('practice', 'stepNext')}</StepTitle></div>
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="font-bold text-[#F2F0EA] text-sm truncate">{nextChallengeRec.title}</p>
+                          {/* Why this one (P1 picker, `weakSkillNext`): the weakest skill, one step up. */}
+                          {nextChallengeRecMeta?.source === 'weak_skill' ? (
+                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
+                              Weakest skill · {nextChallengeRecMeta.skill} ({nextChallengeRecMeta.mastery}/100) · {nextChallengeRecMeta.reason === 'one_up' ? 'one step up' : 'at your level'}
+                            </p>
+                          ) : (
+                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
+                              {nextChallengeRec.difficulty === currentChallenge?.difficulty
+                                ? `Next on your path · same level, ${String(nextChallengeRec.category || 'a new pattern').toLowerCase()}`
+                                : `Next on your path · steps up to ${nextChallengeRec.difficulty}`}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${nextChallengeRec.difficulty === 'Hard' ? 'bg-red-500/20 text-red-400' : nextChallengeRec.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-green-500/20 text-green-400'}`}>{nextChallengeRec.difficulty}</span>
+                            <span className="text-xs text-gray-500">+{nextChallengeRec.xpReward} XP</span>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => {
+                            trackActivationEvent('next_rec_started', {
+                              challengeId: nextChallengeRec.id,
+                              difficulty: nextChallengeRec.difficulty,
+                              source: nextChallengeRecMeta?.source || 'curriculum',
+                              skill: nextChallengeRecMeta?.skill || null,
+                            });
+                            openChallenge(nextChallengeRec);
+                            setNextChallengeRec(null);
+                          }}
+                          className="flex-shrink-0 px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg text-xs font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
+                        >
+                          Start →
+                        </button>
+                      </div>
                     </div>
                   )}
 
@@ -41333,49 +41681,6 @@ RULES:
                     </div>
                   )}
 
-                  {/* Next challenge recommendation after success */}
-                  {challengeStatus === 'success' && nextChallengeRec && !pathUi.suppressNextStrip && (
-                    <div className="p-4 rounded-xl border border-green-500/30 bg-green-500/8">
-                      <p className="text-xs font-bold text-green-400 uppercase tracking-wider mb-2">Next quest</p>
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="font-bold text-[#F2F0EA] text-sm truncate">{nextChallengeRec.title}</p>
-                          {/* Why this one (P1 picker, `weakSkillNext`): the weakest skill, one step up. */}
-                          {nextChallengeRecMeta?.source === 'weak_skill' ? (
-                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
-                              Weakest skill · {nextChallengeRecMeta.skill} ({nextChallengeRecMeta.mastery}/100) · {nextChallengeRecMeta.reason === 'one_up' ? 'one step up' : 'at your level'}
-                            </p>
-                          ) : (
-                            <p className="text-xs text-green-300/80 mt-0.5" data-testid="next-rec-why">
-                              {nextChallengeRec.difficulty === currentChallenge?.difficulty
-                                ? `Next on your path · same level, ${String(nextChallengeRec.category || 'a new pattern').toLowerCase()}`
-                                : `Next on your path · steps up to ${nextChallengeRec.difficulty}`}
-                            </p>
-                          )}
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${nextChallengeRec.difficulty === 'Hard' ? 'bg-red-500/20 text-red-400' : nextChallengeRec.difficulty === 'Medium' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-green-500/20 text-green-400'}`}>{nextChallengeRec.difficulty}</span>
-                            <span className="text-xs text-gray-500">+{nextChallengeRec.xpReward} XP</span>
-                          </div>
-                        </div>
-                        <button
-                          onClick={() => {
-                            trackActivationEvent('next_rec_started', {
-                              challengeId: nextChallengeRec.id,
-                              difficulty: nextChallengeRec.difficulty,
-                              source: nextChallengeRecMeta?.source || 'curriculum',
-                              skill: nextChallengeRecMeta?.skill || null,
-                            });
-                            openChallenge(nextChallengeRec);
-                            setNextChallengeRec(null);
-                          }}
-                          className="flex-shrink-0 px-4 py-2 bg-green-600 hover:bg-green-500 rounded-lg text-xs font-bold text-[#F2F0EA] transition-all whitespace-nowrap"
-                        >
-                          Start →
-                        </button>
-                      </div>
-                    </div>
-                  )}
-
                   {/* Share card after Hard solve */}
                   {challengeStatus === 'success' && currentChallenge?.difficulty === 'Hard' && !solvedChallenges.has(currentChallenge.id) && (
                     <div className="p-4 rounded-xl border border-yellow-500/30 bg-yellow-500/8">
@@ -41400,33 +41705,13 @@ RULES:
                       </div>
                     </div>
                   )}
-                  
-                </div>
-                
-                {/* Sidebar - Schema */}
-                {!showFirstRunSimpleShell && (
-                <div className="space-y-4">
-                  <div className="bg-black/30 rounded-xl border border-purple-500/30 p-4" data-onboarding="schema">
-                    <h3 className="font-bold mb-3 text-purple-300"><Icon name="ClipboardList" /> {i18n_t('practice', 'tableSchema')}</h3>
-                    {currentChallenge.tables.map(tableName => {
-                      const table = challengeTableData(currentChallenge, tableName, publicDatasets);
-                      if (!table) return null;
-                      return (
-                        <div key={tableName} className="mb-4">
-                          <p className="text-sm font-mono text-purple-400 font-bold">{tableName}</p>
-                          <div className="mt-1 text-xs text-gray-400">
-                            {table.columns.map((col, i) => (
-                              <span key={col} className="inline-block mr-2 mb-1 px-1.5 py-0.5 bg-gray-800 rounded">{col}</span>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
                   </div>
-                  
-                  {/* Sample Data */}
-                  <div className="bg-black/30 rounded-xl border border-gray-700 p-4">
-                    <h3 className="font-bold mb-3 text-gray-300"><Icon name="FileText" /> {i18n_t('practice', 'sampleData')}</h3>
+
+                  {/* Sample rows, under the question. The separate Table Schema
+                      card is gone: it repeated the columns step 1 already lists. */}
+                  {!showFirstRunSimpleShell && (
+                  <div className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-2 bg-black/30 rounded-xl border border-gray-700 p-4 lg:p-5" data-testid="challenge-sample-data">
+                    <h3 className="text-sm italic text-gray-400 mb-3">{i18n_t('practice', 'sampleData')}</h3>
                     {currentChallenge.tables.map(tableName => {
                       const table = challengeTableData(currentChallenge, tableName, publicDatasets);
                       if (!table) return null;
@@ -41451,8 +41736,9 @@ RULES:
                       );
                     })}
                   </div>
+                  )}
+                  </div>
                 </div>
-                )}
               </>
             )}
           </div>
@@ -41672,8 +41958,11 @@ RULES:
                 </div>
               </div>
               
-              {/* Stats */}
-              <div className="grid grid-cols-4 gap-4 mt-4">
+              {/* Stats: two by two on a phone, four across from sm. Before
+                  the first attempt they were three zeros and an empty
+                  chart, so they wait for one (2026-12-23). */}
+              {interviewHistory.length > 0 && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4" data-testid="interview-stats">
                 <div className="bg-black/30 rounded-lg p-3 text-center">
                   <div className="text-2xl font-bold text-purple-400">{mockSittings.length}</div>
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'interviewsCompleted')}</div>
@@ -41700,6 +41989,7 @@ RULES:
                   <div className="text-xs text-gray-400">{i18n_t('interview', 'analytics')}</div>
                 </button>
               </div>
+              )}
             </div>
             
             {/* Recommendation Banner */}
@@ -41714,7 +42004,7 @@ RULES:
                         <Glyph value={recommendation.type === 'new_user' ? '🚀' :
                          recommendation.type === 'retry_failed' ? '🔄' :
                          recommendation.type === 'improve_weakness' ? '💪' :
-                         recommendation.type === 'next_level' ? '⬆️' : '✨'} />
+                         recommendation.type === 'next_level' ? '📈' : '✨'} />
                       </div>
                       <div>
                         <h3 className="font-bold text-green-400">{i18n_t('interview', 'recommendedForYou')}</h3>
@@ -41739,8 +42029,11 @@ RULES:
               );
             })()}
 
-            {/* Free vs Pro Info */}
-            {!userProStatus && (
+            {/* Free vs Pro Info: only once the line above stops saying it.
+                Before the first attempt "Recommended for You" already names
+                the free mock and starts it, and a person who sat it needs no
+                offer to try it (2026-12-23). */}
+            {!userProStatus && interviewHistory.length > 0 && !mockSittings.some(h => mockInterviews.find(m => m.id === h.interviewId)?.isFree) && (
               <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4">
                 <div className="flex items-start gap-3">
                   <div className="text-2xl"><Icon name="Gift" /></div>
@@ -41945,7 +42238,7 @@ RULES:
             </div>
 
             {/* Interview List */}
-            <div className="grid gap-4">
+            <div className="grid gap-4 lg:grid-cols-2" data-testid="mock-list">
               {/* Two sections (founder QA 2026-09-21): mocks built from dated
                   sources first, under "Company mocks"; everything else under
                   "General practice" — the same rule as the company pages.
@@ -41991,7 +42284,7 @@ RULES:
                 return (
                   <React.Fragment key={interview.id}>
                   {startsSection && (
-                    <div data-testid={interview.sourced ? 'mocks-section-company' : 'mocks-section-general'} className={mockIdx === 0 ? '' : 'mt-4'}>
+                    <div data-testid={interview.sourced ? 'mocks-section-company' : 'mocks-section-general'} className={`lg:col-span-2 ${mockIdx === 0 ? '' : 'mt-4'}`}>
                       <p className="text-xs uppercase tracking-wide" style={{ color: '#8A8E99' }}>
                         {i18n_t('interviewList', interview.sourced ? 'sectionCompany' : 'sectionGeneral')}
                       </p>
@@ -42013,8 +42306,9 @@ RULES:
                     {/* Stacks on a phone (A4 UI/UX audit, 2026-11-22): the row
                         did not wrap, so at 375 px the card ran 37 px past the
                         screen and every Start / Unlock Pro button sat on its
-                        edge. */}
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between" data-testid="mock-card-row">
+                        edge. Two cards a row from lg (2026-12-23): there the
+                        card stacks again, its buttons on one bottom line. */}
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between lg:flex-col lg:items-stretch lg:h-full" data-testid="mock-card-row">
                       <div className="flex-1 min-w-0">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2">
                           <h3 className="text-lg font-bold">{i18nInterview.title}</h3>
@@ -42074,9 +42368,9 @@ RULES:
                         </div>
                       </div>
 
-                      <div className="sm:text-right sm:ml-4">
+                      <div className="sm:text-right sm:ml-4 lg:text-left lg:ml-0">
                         {completedCount > 0 ? (
-                          <div>
+                          <div data-testid="mock-card-score">
                             <div className="text-sm text-gray-400">{i18n_t('interviewList', 'bestScore')}</div>
                             <div className={`text-2xl font-bold ${bestScore >= interview.passingScore ? 'text-green-400' : 'text-yellow-400'}`}>
                               {bestScore}%
@@ -42105,7 +42399,7 @@ RULES:
                             </div>
                           </div>
                         ) : (
-                          <div className="flex flex-wrap gap-2 sm:flex-col">
+                          <div className="flex flex-wrap gap-2 sm:flex-col lg:flex-row">
                             <button
                               className={`px-4 py-2 rounded-lg font-medium ${
                                 canAccess

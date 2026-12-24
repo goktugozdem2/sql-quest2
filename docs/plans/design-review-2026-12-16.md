@@ -64,6 +64,12 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
 - Adımlar 1-2-3-4 sıralı, satırları daralt ki scroll gerekmesin; "next" ile
   geçsin.
 - Kutuları biraz büyüt; alt başlıkları italik yap (başlıktan ayrışsın).
+  **Yapıldı (2026-12-23):** 1 Read the Question · 2 Write Your Query ·
+  3 Check the Result · 4 Next Question. Geniş ekranda soru solda, editör
+  yanında: Submit 1440×900'de 1.219. pikselden 655'e çıktı ve 1024×720'de de
+  ilk ekranda. "4 Next Question" sonucun hemen altında. Tekrar eden Table
+  Schema kartı kalktı, beş büyük buton tek sade satır oldu, alt başlıklar
+  italik, kutular geniş ekranda 20 px dolgulu. Telefonda sıra aynı, tek kolon.
 - Yıldızlar (favori?) tıklanınca büyümesin, sadece içi dolsun.
   **Yapıldı (2026-12-21):** uygulamada tıklanabilir yıldız yok (⭐'lar A2/A2b'de
   çizgi ikon oldu); kural genel uygulandı: üzerine gelince ya da tıklanınca
@@ -92,6 +98,12 @@ göre yazıldı, emin olmadıklarım (?) ile işaretli.
 
 ### Interview (mock) ekranı
 - Soru alanı çok daraltılmış; düzen 2-2-2-2 gibi dengeli bloklar.
+  **Yapıldı (2026-12-23):** mock'ta soru ve tablolar solda, editör, sonuç ve
+  beklenen çıktı sağda; pencere 1.152'den 1.280 piksele genişledi, tablolar
+  artık küçük kutuda kaymıyor, ipucu sorunun hemen altında. Mock listesi geniş
+  ekranda ikişer kart (1440×900'de sayfa 3.445'ten 2.663 piksele, ilk kart
+  795'ten 605'e). İlk denemeden önce boş sayılar ve ikinci "ücretsiz dene"
+  kutusu görünmüyor; telefonda sayılar 2-2.
 - "1 completed" yazıyor ama hangisini bitirdiğim belli değil; bitmemiş olanı
   bitmiş sayıyor olabilir (?) — kontrol edilmeli.
   **Yapıldı (2026-12-21):** doğruydu. Ücretsiz soruların önizlemesi ve
