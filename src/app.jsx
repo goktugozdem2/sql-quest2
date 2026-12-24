@@ -58,6 +58,7 @@ import { QUESTIONS as READINESS_QUESTIONS, READINESS_SKILLS, READINESS_RECORD_KE
 import { companyReadinessAllowed, shownReadinessSummary, linkGoalHandoff } from './utils/health-check.js';
 import { paidWallFor, isColdStart, practiceSolves, previewSwapMatch } from './utils/paid-wall.js';
 import { priceRegionFor, planPrices, checkoutLinkFor } from './utils/regional-price.js';
+import { CHECKOUT_RETURN_FLAG, CHECKOUT_RETURN_REASONS, CHECKOUT_RETURN_DONE_KEY, checkoutReturnCard, checkoutReturnVisible, buildCheckoutReturnFeedback } from './utils/checkout-return.js';
 import { trialEndingLine } from './utils/trial-ending.js';
 import { proWelcomeSignal, shouldShowProWelcome, pickProWelcomeStep, proWelcomeCopy, proWelcomeSwitchingCopy, proWelcomeRecord, proWelcomeShownMeta, proWelcomeSeen, PRO_WELCOME_KIND, PRO_WELCOME_SIGNAL } from './utils/pro-welcome.js';
 import { billingIssueLine, billingIssueDays } from './utils/billing-issue.js';
@@ -121,6 +122,7 @@ import { buildFeedbackChallengeContext, feedbackEventContext } from './utils/fee
 import { FEEDBACK_PROMPT_FLAGS, FBP_SESSION_KEY, FBP_EXIT_DAY_KEY, FBP_STUCK_IDS_KEY, FBP_DAY2_KEY, FBP_EXIT_DONE_KEY, STUCK_NO_RUN_MS, PROMPT_THANKS_MS, EXIT_REASONS, promptDoneKey, mayRecordAnswer, markPromptAnswered, nextSessionRecord, markPromptShown, canShowExitReason, stuckTrigger, canShowStuck, canShowDay2, buildPromptSubmission, localDay } from './utils/feedback-prompts.js';
 import { t as i18n_t, getCurrentLang, setLang as i18n_setLang, subscribeLang, SUPPORTED_LANGS, localizeChallenge, localizeInterview, localizeQuestion } from './utils/i18n.js';
 import { buildWeeklyReport, detectMilestones, getIsoWeekStart, formatDate as formatWeekDate, entryTs as weekEntryTs } from './utils/weekly-report.js';
+import { totalClockLevel, totalClockEnded, overQuestionGuide, hasAnswerInTheBox, unreachedAnswers, TOTAL_LOW_SECONDS, TOTAL_LAST_SECONDS } from './utils/mock-clock.js';
 import { isMcqQuestion, scoreMcqAnswer, applyHintPenalty, nextOptionId, findOption, buildInterviewProgress, mockMistakeDiagnosis, weakConceptsFromHistory, fullSittings, isFullSitting } from './utils/mock-interview.js';
 import { canStartMock, mockRunFor, previewEndReason, freePreviewCount, canResumeProgress, resumableProgress } from './utils/case-round.js';
 import { explainsApproach, approachSubmittedEvent } from './utils/mock-approach.js';
@@ -4829,6 +4831,59 @@ const FEEDBACK_TOPICS = [
 ];
 
 /**
+ * CheckoutReturnCard — back from Stripe without paying (2026-12-24, flag
+ * `checkoutReturnCard`). One button back to the same plan's checkout, then one
+ * tap to say what stopped them. Rules live in src/utils/checkout-return.js.
+ * The accent is on the button only (a primary CTA, DESIGN.md).
+ */
+function CheckoutReturnCard({ card, opening = false, onBack, onReason, onClose }) {
+  const [text, setText] = React.useState('');
+  const [otherOpen, setOtherOpen] = React.useState(false);
+  const [status, setStatus] = React.useState('idle'); // idle | sending | done | error
+  const tt = (k) => i18n_t('checkoutReturn', k);
+  const neutral = { background: '#1F222B', border: '1px solid #2A2E38', color: '#F2F0EA' };
+  const send = async (id, line) => {
+    if (status === 'sending') return;
+    setStatus('sending');
+    setStatus(await onReason(id, line) ? 'done' : 'error');
+  };
+  return (
+    <div role="region" aria-label={tt(card.titleKey)} data-testid="checkout-return-card" className="rounded-lg p-3" style={{ background: '#16181F', border: '1px solid #2A2E38' }}>
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-base font-semibold" style={{ color: '#F2F0EA' }}>{tt(card.titleKey)}</p>
+        <button onClick={onClose} className="min-h-[44px] min-w-[44px] -mt-3 -mr-2 text-sm shrink-0 sq-hover-accent" style={{ color: '#8A8E99' }} data-testid="checkout-return-close">{tt('notNow')}</button>
+      </div>
+      <button onClick={onBack} disabled={opening} aria-busy={opening} className="w-full min-h-[44px] px-4 rounded-md text-sm font-semibold mt-1" style={{ background: '#FFE34D', color: '#0E0F13', opacity: opening ? 0.6 : 1 }} data-testid="checkout-return-back">{tt('back')}</button>
+      {card.askReason && status !== 'done' && (
+        <div className="mt-3 pt-3" style={{ borderTop: '1px solid #2A2E38' }}>
+          <p className="text-sm mb-2" style={{ color: '#8A8E99' }}>{tt('question')}</p>
+          <div className="grid grid-cols-2 gap-2">
+            {CHECKOUT_RETURN_REASONS.map(r => (
+              <button
+                key={r.id}
+                data-answer={r.id}
+                disabled={status === 'sending'}
+                onClick={() => { if (r.text) setOtherOpen(true); else send(r.id, ''); }}
+                className="min-h-[44px] px-3 rounded-md text-sm text-left transition"
+                style={r.text && otherOpen ? { ...neutral, borderColor: '#8A8E99' } : neutral}
+              >{tt(r.label)}</button>
+            ))}
+          </div>
+          {otherOpen && (
+            <form className="flex gap-2 mt-2" onSubmit={(e) => { e.preventDefault(); send('other', text); }}>
+              <input value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder={tt('placeholder')} aria-label={tt('question')} className="flex-1 min-w-0 min-h-[44px] px-3 rounded-md text-sm" style={{ background: '#0E0F13', border: '1px solid #2A2E38', color: '#F2F0EA' }} />
+              <button type="submit" disabled={status === 'sending'} className="min-h-[44px] px-3 rounded-md text-sm transition" style={neutral}>{tt('send')}</button>
+            </form>
+          )}
+          {status === 'error' && <p className="text-xs mt-2" style={{ color: '#FF6B6B' }}>{tt('error')}</p>}
+        </div>
+      )}
+      {status === 'done' && <p className="text-sm mt-3" style={{ color: '#8A8E99' }}>{tt('thanks')}</p>}
+    </div>
+  );
+}
+
+/**
  * FeedbackPromptCard — capture points 2-4 (E2, 2026-11-22). One question,
  * skippable, never a modal: `exit_reason` (five taps, "Other" opens a line),
  * `stuck` and `day2` (one line). Rules live in src/utils/feedback-prompts.js.
@@ -6485,7 +6540,6 @@ function SQLQuest() {
   // Interview Enhancement States
   const [retryMode, setRetryMode] = useState(false); // Retry only failed questions
   const [retryQuestions, setRetryQuestions] = useState([]); // List of failed question indices to retry
-  const [timerWarning, setTimerWarning] = useState(null); // 'yellow' (30s), 'red' (10s), or null
   const [showInterviewAnalytics, setShowInterviewAnalytics] = useState(false); // Performance analytics modal
   const [practiceMode, setPracticeMode] = useState(false); // No timer, unlimited hints
   const [showConfetti, setShowConfetti] = useState(false); // Celebration animation
@@ -7380,6 +7434,8 @@ function SQLQuest() {
   const quotaWallArmNow = useMemo(() => {
     try { return quotaWallArm({ flagOn: window.FF?.feature?.('quotaWallInline') === true, aid: getAnonId() }); } catch (_) { return 'control'; }
   }, []);
+  // Back from Stripe unpaid: the card's state (src/utils/checkout-return.js).
+  const [checkoutReturn, setCheckoutReturn] = useState(null);
   // The inline card's state: the free_quota reason it stands for, or null.
   const [quotaInline, setQuotaInline] = useState(null);
   const launchCheckout = (plan, email, opts = {}) => {
@@ -7405,7 +7461,7 @@ function SQLQuest() {
     const sessionsOn = !opts.linkFallback && window.FF?.feature?.('checkoutSessions') === true;
     const trial = wantsTrial({ sessionsOn, trialOn: window.FF?.feature?.('checkoutTrial') === true, plan, region: priceRegion, indiaPayNow: window.FF?.feature?.('indiaPayNow') === true, promo: activePromoCode });
     if (!opts.linkFallback) {
-      trackActivationEvent('pro_checkout_clicked', { plan, email: email || null, modalReason: proModalReasonLabel(proModalReason), patternSlug: proModalReason?.patternSlug || null, linkSrc: proModalReason?.linkSrc || null, priceRegion, via: sessionsOn ? 'session' : 'link', trial });
+      trackActivationEvent('pro_checkout_clicked', { plan, email: email || null, modalReason: proModalReasonLabel(proModalReason), patternSlug: proModalReason?.patternSlug || null, linkSrc: proModalReason?.linkSrc || null, priceRegion, via: sessionsOn ? 'session' : 'link', trial, ...(opts.resumed ? { resumed: true } : {}) });
     }
     // Leave a breadcrumb so the next app load can tell WHY a click didn't
     // become a purchase. Until now the funnel went silent between the click
@@ -10651,56 +10707,29 @@ function SQLQuest() {
     } catch(e) {}
   };
 
-  // Mock Interview Timer with warnings
+  // Mock Interview Timer. It only counts: the question's own time is a guide
+  // (src/utils/mock-clock.js), and the total clock ends the mock in the
+  // effect below.
   useEffect(() => {
-    let interval;
-    if (interviewTimerActive && activeInterview && !interviewCompleted) {
-      interval = setInterval(() => {
-        setInterviewTimer(prev => {
-          const newTime = prev + 1;
-          const currentQ = activeInterview.questions[interviewQuestion];
-          if (!currentQ) return newTime;
-          
-          const timeRemaining = currentQ.timeLimit - newTime;
-          
-          // Timer warnings
-          if (timeRemaining <= 10 && timeRemaining > 0) {
-            setTimerWarning('red');
-            // Play warning sound at 10 seconds
-            if (timeRemaining === 10 && soundEnabled) {
-              playSound('warning');
-            }
-          } else if (timeRemaining <= 30 && timeRemaining > 10) {
-            setTimerWarning('yellow');
-            // Play warning sound at 30 seconds
-            if (timeRemaining === 30 && soundEnabled) {
-              playSound('tick');
-            }
-          } else {
-            setTimerWarning(null);
-          }
-          
-          // Auto-submit if question time runs out (defer to avoid setState-in-setState)
-          if (newTime >= currentQ.timeLimit) {
-            setTimeout(() => {
-              submitInterviewAnswer(true);
-              setTimerWarning(null);
-            }, 0);
-          }
-          return newTime;
-        });
-        setInterviewTotalTimer(prev => {
-          const newTotal = prev + 1;
-          // Auto-complete if total time runs out (defer to avoid setState-in-setState)
-          if (newTotal >= activeInterview.totalTime) {
-            setTimeout(() => completeInterview(), 0);
-          }
-          return newTotal;
-        });
-      }, 1000);
-    }
+    if (!interviewTimerActive || !activeInterview || interviewCompleted) return undefined;
+    const interval = setInterval(() => {
+      setInterviewTimer(prev => prev + 1);
+      setInterviewTotalTimer(prev => prev + 1);
+    }, 1000);
     return () => clearInterval(interval);
-  }, [interviewTimerActive, activeInterview, interviewQuestion, interviewCompleted]);
+  }, [interviewTimerActive, activeInterview, interviewCompleted]);
+
+  // An effect, not a callback inside the interval: the interval's closure is
+  // as old as the question, so the clock used to end the mock without the
+  // answer just submitted and without what was in the box.
+  useEffect(() => {
+    if (!interviewTimerActive || !activeInterview || interviewCompleted) return;
+    const left = activeInterview.totalTime - interviewTotalTimer;
+    if (soundEnabled && left === TOTAL_LOW_SECONDS) playSound('tick');
+    if (soundEnabled && left === TOTAL_LAST_SECONDS) playSound('warning');
+    if (totalClockEnded(interviewTotalTimer, activeInterview.totalTime)) endInterviewOnClock();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [interviewTotalTimer]);
 
   // Calculate expected output for current interview question
   useEffect(() => {
@@ -10886,7 +10915,6 @@ function SQLQuest() {
     setShowInterviewHint(false);
     setRetryMode(false);
     setRetryQuestions([]);
-    setTimerWarning(null);
     setInterviewTimerActive(true);
     
     // Clear any saved progress for this interview
@@ -10933,7 +10961,6 @@ function SQLQuest() {
     setShowInterviewHint(false);
     setRetryMode(false);
     setRetryQuestions([]);
-    setTimerWarning(null);
     setPracticeMode(true); // Enable practice mode
     setShowSolution(false);
     setInterviewTimerActive(false); // No timer in practice mode
@@ -11006,7 +11033,8 @@ function SQLQuest() {
     }
   };
 
-  // `timedOut` is the clock running out; `opts.skipped` is the Skip button.
+  // `timedOut` is the total clock running out on an empty box; `opts.skipped`
+  // is the Skip button; `opts.clockEnded` is endInterviewOnClock below.
   // Both leave the question unanswered, but they are different facts and the
   // feedback overlay and results screen say which (founder QA 2026-09-19,
   // item 9: a skip at 7:54 left used to read "Time is up" / "Timed out").
@@ -11065,18 +11093,18 @@ function SQLQuest() {
         maxScore: graded.maxScore,
         timeUsed: interviewTimer,
         timeLimit: currentQ.timeLimit,
-        timedOut,
+        timedOut: timedOut || (!!opts.clockEnded && !graded.correct),
         skipped,
         hintsUsed: hintsUsedCount,
       };
 
       const nextAnswers = [...interviewAnswers, mcqAnswer];
       setInterviewAnswers(nextAnswers);
+      if (opts.clockEnded) { finishOnClock(nextAnswers); return; }
       setInterviewFeedback({
         correct: graded.correct,
         score: graded.score,
         maxScore: graded.maxScore,
-        timedOut,
         skipped,
         isLast: interviewQuestion >= activeInterview.questions.length - 1,
         isPracticeMode: practiceMode,
@@ -11151,7 +11179,7 @@ function SQLQuest() {
       maxScore: currentQ.points,
       timeUsed: interviewTimer,
       timeLimit: currentQ.timeLimit,
-      timedOut,
+      timedOut: timedOut || (!!opts.clockEnded && !isCorrect),
       skipped,
       userError,
       approachNote: explainsApproach(currentQ) ? (interviewApproach.text.trim() || null) : undefined,
@@ -11168,6 +11196,7 @@ function SQLQuest() {
 
     const newAnswers = [...interviewAnswers, answer];
     setInterviewAnswers(newAnswers);
+    if (opts.clockEnded) { finishOnClock(newAnswers); return; }
 
     // Show feedback overlay BEFORE advancing — Tuncay 2026-05-09. The student
     // needs to read the verdict before the next question lands; advanceInterviewQuestion
@@ -11177,7 +11206,6 @@ function SQLQuest() {
       correct: isCorrect,
       score,
       maxScore: currentQ.points,
-      timedOut,
       skipped,
       isLast,
       diagnosis: mockMistakeDiagnosis(answer, { diagnose: diagnoseResult, hint: primaryHint, rows: rowDiffSummary }),
@@ -11189,6 +11217,29 @@ function SQLQuest() {
       pendingAnswers: newAnswers, // captured here so completeInterview gets the
                                    // right list when the user clicks Finish
     });
+  };
+
+  // The total clock ran out. What is in the box is graded as it stands, an
+  // answer already submitted (its verdict is on screen) is kept, and the
+  // questions never reached are recorded as time-outs.
+  const finishOnClock = (answers) => {
+    completeInterview(
+      [...answers, ...unreachedAnswers(activeInterview.questions, answers.length, (q) => localizeQuestion(q, lang))],
+      { clockEnded: true, reached: answers.length },
+    );
+  };
+  const endInterviewOnClock = () => {
+    if (interviewFeedback) {
+      const answers = interviewFeedback.pendingAnswers || interviewAnswers;
+      setInterviewFeedback(null);
+      finishOnClock(answers);
+      return;
+    }
+    const q = activeInterview.questions[interviewQuestion];
+    const isMcq = isMcqQuestion(q);
+    const canGrade = hasAnswerInTheBox({ isMcq, selectedOption: interviewSelectedOption, query: interviewQuery })
+      && (isMcq || !lazyDatasetsBusy(lazyKeysFor(q)));
+    submitInterviewAnswer(!canGrade, { clockEnded: true });
   };
 
   // Wired to the "Sonraki Soru →" / "Bitir" button in the feedback overlay.
@@ -11242,10 +11293,9 @@ function SQLQuest() {
     }
   };
 
-  const completeInterview = (finalAnswers = interviewAnswers) => {
+  const completeInterview = (finalAnswers = interviewAnswers, { clockEnded = false, reached = finalAnswers.length } = {}) => {
     setInterviewTimerActive(false);
     setInterviewCompleted(true);
-    setTimerWarning(null); // Clear any timer warning
     
     // Clear saved progress
     if (currentUser) {
@@ -11262,6 +11312,8 @@ function SQLQuest() {
       interviewId: activeInterview.id, company: activeInterview.company || null,
       passed, percentage: maxScore ? Math.round(totalScore / maxScore * 100) : 0,
       questions: activeInterview.questions.length, retry: !!retryMode,
+      clockEnded, reached,
+      overGuide: finalAnswers.filter(a => overQuestionGuide(a.timeUsed, a.timeLimit)).length,
     });
     
     // Identify mistakes for study - include questionIndex for retry functionality
@@ -11316,6 +11368,8 @@ function SQLQuest() {
       studiedMistakes: [], // Track which mistakes user has studied
       preview: activeInterview.previewOf ? { ...activeInterview.previewOf } : undefined,
       retry: !!retryMode,
+      clockEnded,
+      reached,
     };
     
     setInterviewResults(results);
@@ -11414,7 +11468,6 @@ function SQLQuest() {
     setInterviewShowScratchpad(false);
     setRetryMode(false);
     setRetryQuestions([]);
-    setTimerWarning(null);
     setPracticeMode(false);
     setShowSolution(false);
     setShowConfetti(false);
@@ -11457,7 +11510,6 @@ function SQLQuest() {
     // Clear retry mode and practice mode
     setRetryMode(false);
     setRetryQuestions([]);
-    setTimerWarning(null);
     setPracticeMode(false);
     setShowSolution(false);
     // Start fresh
@@ -17980,7 +18032,6 @@ CRITICAL RULES:
     setInterviewResults(null);
     setInterviewHintsUsed([]);
     setShowInterviewHint(false);
-    setTimerWarning(null);
     setInterviewTimerActive(true);
     setShowInterviewReview(null);
     
@@ -27174,7 +27225,49 @@ ${inlineCtx.ladderOn ? inlineLadderRules(inlineCtx) : `RULES:
         ? 'never_navigated'
         : (secondsAway < 5 ? 'instant_bounce' : 'left_checkout'),
     });
+    // Until 2026-12-24 that event was all that happened: the person saw
+    // nothing. src/utils/checkout-return.js decides; dark behind the flag.
+    const card = checkoutReturnCard({
+      flagOn: ftbFlag(CHECKOUT_RETURN_FLAG),
+      plan: marker.plan,
+      outcome: !marker.left ? 'never_navigated' : (secondsAway < 5 ? 'instant_bounce' : 'left_checkout'),
+      stale,
+      isPro: userProStatus,
+      paymentSuccess: !!pendingPaymentSuccessRef.current,
+      reasonDone: (() => { try { return !!localStorage.getItem(CHECKOUT_RETURN_DONE_KEY); } catch (_) { return true; } })(),
+    });
+    if (card) setCheckoutReturn(card);
   }, [isSessionLoading, userProStatus]);
+  const checkoutReturnOn = checkoutReturnVisible({ card: checkoutReturn, isPro: userProStatus, proModalOpen: showProModal, inTimedMock: fbInTimedMock() });
+  // Shown is counted when it is on screen (the sign-in screen can sit in
+  // front of it), and it spends the session's one prompt: no survey on top.
+  const checkoutReturnSeenRef = useRef(null);
+  useEffect(() => {
+    if (!checkoutReturnOn || showAuth || !dbReady || checkoutReturnSeenRef.current === checkoutReturn) return;
+    checkoutReturnSeenRef.current = checkoutReturn;
+    const rec = markPromptShown(fbSessionRef.current || fbTouchSession());
+    fbSessionRef.current = rec;
+    try { localStorage.setItem(FBP_SESSION_KEY, JSON.stringify(rec)); } catch (_) {}
+    trackActivationEvent('checkout_return_card_shown', { plan: checkoutReturn.plan, outcome: checkoutReturn.outcome, askReason: checkoutReturn.askReason, priceRegion });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkoutReturnOn, checkoutReturn, showAuth, dbReady]);
+  const checkoutReturnBack = () => {
+    const plan = checkoutReturn?.plan;
+    if (!plan) return;
+    trackActivationEvent('checkout_return_resumed', { plan, outcome: checkoutReturn.outcome });
+    launchCheckout(plan, resolveCheckoutEmail(), { resumed: true });
+  };
+  const checkoutReturnClose = () => {
+    trackActivationEvent('checkout_return_dismissed', { plan: checkoutReturn?.plan || null });
+    setCheckoutReturn(null);
+  };
+  const checkoutReturnReason = async (answerId, text) => {
+    const sub = buildCheckoutReturnFeedback({ card: checkoutReturn, answerId, text });
+    if (!sub) return false;
+    const ok = await submitFeedback({ ...sub, contact: null });
+    if (ok) { try { localStorage.setItem(CHECKOUT_RETURN_DONE_KEY, new Date().toISOString()); } catch (_) {} }
+    return ok;
+  };
 
   // ── The first step after checkout (`proWelcomeStep`, dark) ──────────────
   // src/utils/pro-welcome.js decides; tests/pro-welcome.test.js guards. These
@@ -28563,11 +28656,19 @@ RULES:
       {/* Capture points 2 and 4 (exit_reason, day2): a card above the 💬
           button, never a modal and never over the plans. Stuck renders on the
           challenge page instead. */}
+      {checkoutReturnOn && (
+        <div className="fixed left-4 right-4 bottom-32 z-40 sm:left-auto sm:right-4 sm:w-[380px] shadow-lg">
+          <CheckoutReturnCard card={checkoutReturn} opening={!!checkoutOpening} onBack={checkoutReturnBack} onReason={checkoutReturnReason} onClose={checkoutReturnClose} />
+        </div>
+      )}
+      {/* One card in this corner: a survey already up waits behind the return card. */}
+      {!checkoutReturnOn && <>
       {fbPrompt && fbPrompt.kind !== 'stuck' && !showProModal && pathLayerOk('feedback_prompt') && (
         <div className="fixed left-4 right-4 bottom-20 z-40 sm:left-auto sm:right-4 sm:w-[380px] shadow-lg" data-feedback-prompt-slot="global">
           <FeedbackPromptCard key={`${fbPrompt.kind}-${fbPrompt.trigger}`} kind={fbPrompt.kind} answered={!!fbPrompt.answered} onSend={fbSendPrompt} onSkip={fbSkipPrompt} />
         </div>
       )}
+      </>}
       <FeedbackWidget
         open={showFeedback}
         screen={activeTab}
@@ -32224,7 +32325,7 @@ RULES:
               on Q5 — and the editor with it. The pane scrolls inside. */}
           <div className="bg-gray-900 rounded-2xl border border-purple-500/30 w-full max-w-7xl h-[95vh] overflow-hidden flex flex-col" data-testid="interview-window">
             {/* Interview Header */}
-            <div className={`bg-gray-800/50 p-4 border-b border-gray-700 ${!practiceMode && timerWarning === 'red' ? 'animate-pulse bg-red-900/30' : ''} ${practiceMode ?'bg-purple-900/30' : ''}`}>
+            <div className={`bg-gray-800/50 p-4 border-b border-gray-700 ${!practiceMode && totalClockLevel(interviewTotalTimer, activeInterview.totalTime) === 'last' ? 'bg-red-900/30' : ''} ${practiceMode ?'bg-purple-900/30' : ''}`}>
               {/* Wraps on a phone (A4 UI/UX audit, 2026-11-22): one
                   unwrapped row put "Quit" 27 px past the window's clipped
                   edge at 375 px — the only way out of a timed mock. */}
@@ -32245,20 +32346,31 @@ RULES:
                     </div>
                   ) : (
                     <>
-                      {/* Question Timer with Warning */}
-                      <div className={`px-3 py-1 rounded-lg font-num tabular-nums transition-all ${
-                        timerWarning === 'red'
-                          ? 'bg-red-500/30 text-red-400 border border-red-500 scale-110 animate-pulse' 
-                          : timerWarning === 'yellow'
-                            ? 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50'
+                      {/* This question: time spent against its guide. Never a limit. */}
+                      <div
+                        data-testid="interview-question-guide"
+                        title={i18n_t('practice', 'questionGuideNote')}
+                        className={`px-3 py-1 rounded-lg text-sm font-num tabular-nums ${
+                          overQuestionGuide(interviewTimer, activeInterview.questions[interviewQuestion]?.timeLimit)
+                            ? 'bg-yellow-500/20 text-yellow-400'
                             : 'bg-purple-500/20 text-purple-400'
-                      }`}>
-                        <Icon name="Timer" /> {formatTime(Math.max(0, activeInterview.questions[interviewQuestion]?.timeLimit - interviewTimer))}
-                        {timerWarning === 'red' && <span className="ml-1"><Icon name="TriangleAlert" /></span>}
+                        }`}
+                      >
+                        {i18n_t('practice', 'questionGuide', {
+                          used: formatTime(interviewTimer),
+                          guide: formatTime(activeInterview.questions[interviewQuestion]?.timeLimit || 0),
+                        })}
                       </div>
-                      {/* Total Timer */}
-                      <div className="px-3 py-1 bg-gray-700 rounded-lg text-gray-300 font-num tabular-nums">
-                        {i18n_t('practice', 'totalTimeLabel')}: {formatTime(Math.max(0, activeInterview.totalTime - interviewTotalTimer))}
+                      {/* Total clock: the only one that ends the mock */}
+                      <div
+                        data-testid="interview-total-clock"
+                        className={`px-3 py-1 rounded-lg font-num tabular-nums ${
+                          { last: 'bg-red-500/30 text-red-400 border border-red-500', low: 'bg-yellow-500/20 text-yellow-400 border border-yellow-500/50' }[
+                            totalClockLevel(interviewTotalTimer, activeInterview.totalTime)
+                          ] || 'bg-gray-700 text-gray-300'
+                        }`}
+                      >
+                        <Icon name="Timer" /> {i18n_t('practice', 'totalTimeLabel')}: {formatTime(Math.max(0, activeInterview.totalTime - interviewTotalTimer))}
                       </div>
                     </>
                   )}
@@ -32812,10 +32924,10 @@ RULES:
         <div className="fixed inset-0 bg-black/85 flex items-center justify-center z-50 p-4" onClick={advanceInterviewQuestion}>
           <div className={`bg-gray-900 rounded-2xl border w-full ${interviewFeedback.explanation ? 'max-w-lg' : 'max-w-md'} max-h-[88vh] overflow-y-auto p-6 text-center`} style={{ borderColor: interviewFeedback.correct ? 'rgba(34,197,94,0.5)' : 'rgba(239,68,68,0.5)' }} onClick={(e) => e.stopPropagation()}>
             <div className="text-6xl mb-3">
-              <Glyph value={interviewFeedback.skipped ? '→' : interviewFeedback.timedOut ? '⏱️' : interviewFeedback.correct ? '✓' : '✗'} />
+              <Glyph value={interviewFeedback.skipped ? '→' : interviewFeedback.correct ? '✓' : '✗'} />
             </div>
             <h3 className={`text-2xl font-bold mb-2 ${interviewFeedback.correct ? 'text-green-400' : 'text-red-400'}`}>
-              {interviewFeedback.skipped ? i18n_t('mockFeedback', 'skipped') : interviewFeedback.timedOut ? i18n_t('mockFeedback', 'timedOut') : interviewFeedback.correct ? i18n_t('mockFeedback', 'correct') : i18n_t('mockFeedback', 'wrong')}
+              {interviewFeedback.skipped ? i18n_t('mockFeedback', 'skipped') : interviewFeedback.correct ? i18n_t('mockFeedback', 'correct') : i18n_t('mockFeedback', 'wrong')}
             </h3>
             <p className="text-gray-300 text-sm mb-4">
               {interviewFeedback.correct
@@ -32888,6 +33000,11 @@ RULES:
                   : interviewResults.passed ? 'Interview Passed!' : 'Keep Practicing!'}
               </h2>
               <p className="text-gray-400 mt-2">{activeInterview?.title}</p>
+              {interviewResults.clockEnded && (
+                <p className="text-gray-300 text-sm mt-2 max-w-xl mx-auto" data-testid="interview-clock-ended">
+                  {i18n_t('mockFeedback', interviewResults.reached < interviewResults.questionsTotal ? 'clockEndedNote' : 'clockEndedLastNote', { n: interviewResults.reached, total: interviewResults.questionsTotal })}
+                </p>
+              )}
             </div>
             
             {/* Score Summary */}

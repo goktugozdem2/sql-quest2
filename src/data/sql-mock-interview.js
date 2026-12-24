@@ -21,13 +21,13 @@ export const MOCK_PAGE_SLUG = 'sql-mock-interview';
 export const MOCK_PAGE_PUBLISHED = '2026-11-22';
 export const MOCK_PAGE_TITLE = 'Timed SQL Mock Interview Online, Scored in the Browser | SQLQuest.app';
 export const MOCK_PAGE_H1 = 'Timed SQL mock interview online: rehearse the screen before the screen';
-export const MOCK_PAGE_DESCRIPTION = 'Sit a timed SQL mock interview in your browser: one clock, a limit per question, your rows checked and a score at the end. One mock is free; the rest are Pro.';
+export const MOCK_PAGE_DESCRIPTION = 'Sit a timed SQL mock interview in your browser: one clock, a guide time per question, your rows checked and a score at the end. One mock is free; the rest are Pro.';
 export const MOCK_PAGE_APP_SRC = 'sql-mock-interview';
 
 /** What a timed sitting changes, in our mocks' terms. Plain description, no rates. */
 export const CLOCK_POINTS = [
   'Practice lets you stop, look something up and come back tomorrow. A timed sitting does not: the clock runs while you read the tables, while you think and while you fix a typo.',
-  'In a SQL Quest mock each question has its own time limit, and when it runs out your answer is submitted as it stands. When the whole clock runs out, the mock ends and is scored.',
+  'A SQL Quest mock has one clock for the whole sitting. Each question shows a guide time, and going over it cuts nothing off. When the clock runs out, the answer you are on is graded as it stands and the mock ends.',
   'A written answer is run and its rows are compared with the expected rows, so a query that runs but returns the wrong rows scores as wrong. At the end you get a score against the mock\'s pass mark.',
 ];
 
@@ -47,7 +47,7 @@ export const mockPageFaq = ({ free, proCount, shortest, longest, companies }) =>
   ['How long is a mock interview?',
     `From ${shortest.minutes} minutes (${shortest.title}) to ${longest.minutes} minutes (${longest.title}). Each mock's length and question count are in the table on this page.`],
   ['What happens when the time runs out?',
-    'Each question has its own limit; when it runs out, your answer is submitted as it stands. When the whole clock runs out, the mock ends and is scored against its pass mark.'],
+    'Each question shows a guide time, not a limit: take longer on one and make it up on another. When the whole clock runs out, the answer you are on is graded as it stands, and the mock is scored against its pass mark.'],
   ['Can I retry a mock?',
     'Yes. After a mock you can retry only the questions you missed, on a clock scaled to how many they are, and every wrong answer carries one sentence on what went wrong.'],
   [`Are the ${companies} mocks the real interview?`,

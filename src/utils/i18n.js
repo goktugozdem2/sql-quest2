@@ -277,6 +277,8 @@ const TRANSLATIONS = {
       retryMode: '(Retry Mode)',
       practiceModeTag: 'Practice Mode',
       noTimeLimit: 'No Time Limit',
+      questionGuide: 'This question {used} · guide {guide}',
+      questionGuideNote: 'A guide, not a limit. Only the total clock ends the mock.',
       totalTimeLabel: 'Total',
       quitInterview: '✕ Quit',
       quitConfirm: 'Are you sure you want to quit? Your progress will be saved.',
@@ -438,6 +440,24 @@ const TRANSLATIONS = {
     // are legal and not stylistic: nothing here offers anything in exchange
     // for a review (FTC 16 CFR 255 + every platform's terms), and nothing
     // here suggests WHAT to write. See src/utils/review-ask.js.
+    // Back from Stripe without paying (src/utils/checkout-return.js).
+    checkoutReturn: {
+      title: "You didn't finish checkout.",
+      titleNotOpened: "Checkout didn't open.",
+      back: 'Back to checkout',
+      notNow: 'Not now',
+      question: 'What stopped you?',
+      tooExpensive: 'Too expensive',
+      cardProblem: "Card didn't work",
+      noCardYet: "Didn't want to enter a card",
+      justLooking: 'Just looking',
+      other: 'Something else',
+      placeholder: 'In a few words (optional)',
+      send: 'Send',
+      thanks: 'Thanks. A person reads this.',
+      error: "Couldn't send. Check your connection and try again.",
+    },
+
     review: {
       title: 'Would you say this out loud somewhere?',
       // States the two facts the user needs to decide: why it helps us, and
@@ -1244,6 +1264,8 @@ const TRANSLATIONS = {
     mockFeedback: {
       readTrap: 'Read this trap in detail →',
       timedOut: 'Time is up',
+      clockEndedNote: 'The clock ran out on question {n} of {total}. What you had there was graded as it stood; the questions after it score 0.',
+      clockEndedLastNote: 'The clock ran out on the last question. What you had there was graded as it stood.',
       skipped: 'Skipped',
       correct: 'Correct!',
       wrong: 'Not quite',
@@ -1519,6 +1541,8 @@ const TRANSLATIONS = {
       retryMode: '(Tekrar Modu)',
       practiceModeTag: 'Pratik Modu',
       noTimeLimit: 'Süre Sınırsız',
+      questionGuide: 'Bu soru {used} · önerilen {guide}',
+      questionGuideNote: 'Öneri, sınır değil. Mock\'u yalnızca toplam süre bitirir.',
       totalTimeLabel: 'Toplam',
       quitInterview: '✕ Çık',
       quitConfirm: 'Çıkmak istediğine emin misin? İlerlemen kaydedilecek.',
@@ -1647,6 +1671,23 @@ const TRANSLATIONS = {
       tutorLineBefore: 'Bu kutu kurucuya gider. Bu sorguyla ilgili yardım için ',
       tutorLineLink: 'tutor',
       tutorLineAfter: ' hemen cevap verir.',
+    },
+
+    checkoutReturn: {
+      title: 'Ödemeyi tamamlamadın.',
+      titleNotOpened: 'Ödeme sayfası açılmadı.',
+      back: 'Ödemeye geri dön',
+      notNow: 'Şimdi değil',
+      question: 'Seni ne durdurdu?',
+      tooExpensive: 'Çok pahalı',
+      cardProblem: 'Kartım çalışmadı',
+      noCardYet: 'Kart girmek istemedim',
+      justLooking: 'Sadece bakıyordum',
+      other: 'Başka bir şey',
+      placeholder: 'Birkaç kelimeyle (isteğe bağlı)',
+      send: 'Gönder',
+      thanks: 'Teşekkürler. Bunu bir insan okuyor.',
+      error: 'Gönderilemedi. Bağlantını kontrol edip tekrar dene.',
     },
 
     review: {
@@ -2366,6 +2407,8 @@ const TRANSLATIONS = {
     mockFeedback: {
       readTrap: 'Bu tuzağı detaylı oku →',
       timedOut: 'Süre doldu',
+      clockEndedNote: 'Süre {total} sorunun {n}. sorusunda doldu. O soruda yazdığın haliyle puanlandı; sonraki sorular 0 puan.',
+      clockEndedLastNote: 'Süre son soruda doldu. O soruda yazdığın haliyle puanlandı.',
       skipped: 'Atlandı',
       correct: 'Doğru!',
       wrong: 'Yanlış',
