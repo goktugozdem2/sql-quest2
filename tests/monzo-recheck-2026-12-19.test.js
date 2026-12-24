@@ -27,11 +27,13 @@ const unescape = s => s.replace(/&#39;|&rsquo;/g, "'").replace(/&amp;/g, '&');
 
 describe('the Monzo re-read of 2026-12-19', () => {
   it('reads every source the Monzo entry cites, and the page is dated by it', () => {
-    for (const key of Object.keys(monzo.sources)) {
+    // The five sources of 12-19; monzo-credit-2026 arrived 12-22 and is bound by
+    // tests/monzo-credit-2026-12-22.test.js, whose re-read now dates the page.
+    for (const key of ['monzo-ds-2026', 'monzo-ae-2026', 'monzo-data-2022', 'monzo-joiner-2022', 'monzo-ai-2024']) {
       expect(RECHECK, key).toMatch(new RegExp(`^\\| ${key} \\|.*\\| 200`, 'm'));
     }
     expect(RECHECK).toContain('2026-12-19 08:1');
-    expect(monzo.accessed).toBe('19 Dec 2026');
+    expect(['19 Dec 2026', '22 Dec 2026']).toContain(monzo.accessed);
   });
 
   it('the AE stages row is the five stages the AE post lists, with their lengths', () => {
@@ -86,8 +88,8 @@ describe.each(PAGES)('Monzo page: %s', (rel) => {
     }
   });
 
-  it('dates the sources 19 Dec 2026 and lists the AI guide', () => {
-    expect(html).toContain('Accessed 19 Dec 2026.');
+  it('dates the sources no earlier than 19 Dec 2026 and lists the AI guide', () => {
+    expect(html).toMatch(/Accessed (19|22) Dec 2026\./);
     expect(html).not.toContain('Accessed 20 Nov 2026.');
     expect(plain).toContain('The ultimate guide on using AI to ace an interview at Monzo (30 Jul 2024)');
   });
