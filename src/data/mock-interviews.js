@@ -2705,7 +2705,373 @@ window.mockInterviewsData = [
       }
     ],
     passingScore: 60
+  },
+  {
+    // ====== BIE SCREEN: PYTHON CLEANING & DASHBOARD CASE (2026-12-20) ======
+    // Mission part 1 (docs/plans/mission-widening-python-dashboard-2026-12-16.md,
+    // option c). The non-SQL parts a member reported from a business
+    // intelligence engineer screen (docs/reads/amazon-bie-candidate-report-2026-12-15.md,
+    // name withheld): a list cleaned in Python without pandas, and a
+    // late-deliveries dashboard for an operations manager. Paraphrased; one
+    // report, so no frequency claim and no company's format: a practice
+    // screen with our own length and count. Company 'General'.
+    //
+    // Same engine as every other mock: eight multiple-choice items and two
+    // written SQL items, no new question type and no Python runtime. Python
+    // items are reading items; every output an option or an explanation
+    // states is produced by running the snippet under python3 in
+    // tests/bie-screen.test.js. Every number on the dashboard items comes from
+    // ecommerce.order_events (challenge 380's log) by a query in the same
+    // test. One input is a given the case states, not data: the 72-hour
+    // delivery SLA.
+    //
+    // Free tier: `freeQuestionCount: 3` (one Python, one dashboard, one SQL),
+    // then the Pro modal, reason 'bie_screen' (`previewReason`, read by
+    // previewEndReason in src/utils/case-round.js). App only (`appOnly`): the
+    // page generators leave it out, so no page promises more than SQL.
+    id: 'bie-python-dashboard',
+    title: 'BIE Screen: Python Cleaning & Dashboard Case',
+    company: 'General',
+    role: 'Business Intelligence Engineer / Data Analyst',
+    difficulty: 'Medium',
+    totalTime: 40 * 60, // 8 multiple choice × 3 min + written SQL 7 + 9 min
+    questionsCount: 10,
+    isFree: false,
+    freeQuestionCount: 3,
+    previewReason: 'bie_screen',
+    appOnly: true,
+    description: 'A practice screen for business intelligence engineer and analyst roles: our length and count, not any company\'s format. It covers the parts beside the SQL that a member reported from one such screen: clean a list in plain Python (no pandas) and read what a snippet returns, then a late-deliveries dashboard for an operations manager: define the KPI, pick the chart, find why a number is wrong, then write its SQL. Every number comes from an order event log; every Python output was run. The first 3 are free.',
+    title_tr: 'BIE Elemesi: Python Temizliği ve Dashboard Vakası',
+    description_tr: 'Business intelligence engineer ve analist rolleri için bir pratik eleme: süre ve soru sayısı bizim, hiçbir şirketin formatı değil. Bir üyemizin böyle bir elemeden aktardığı, SQL\'in yanındaki kısımları kapsar: düz Python\'la (pandas olmadan) bir listeyi temizle ve bir kodun ne döndürdüğünü oku, sonra bir operasyon yöneticisi için geç teslimat dashboard\'u: KPI\'ı tanımla, grafiği seç, bir sayının neden yanlış olduğunu bul, sonra SQL\'ini yaz. Her sayı bir sipariş olay kaydından gelir; her Python çıktısı çalıştırıldı. İlk 3 ücretsiz.',
+    role_tr: 'Business Intelligence Engineer / Data Analyst',
+    skills: ['Python Lists', 'Data Cleaning', 'Dashboard Design', 'Metric Definition', 'Conditional Aggregation', 'CTEs', 'Date Functions'],
+    questions: [
+      // ---- Free: the first three (freeQuestionCount).
+      {
+        id: 'bie-p1',
+        order: 1,
+        type: 'mcq',
+        title: 'Clean a list in plain Python',
+        title_tr: 'Düz Python\'la bir liste temizle',
+        description: 'No pandas. Take the list below and **remove None and blank strings, then zeros, then repeats, keeping the order the values first appear in**. Which function returns the right list?',
+        description_tr: 'Pandas yok. Aşağıdaki listeden **None\'ları ve boş string\'leri, sonra sıfırları, sonra tekrarları çıkar; değerlerin ilk göründüğü sırayı koru**. Hangi fonksiyon doğru listeyi döndürür?',
+        timeLimit: 3 * 60,
+        difficulty: 'Easy',
+        points: 8,
+        dataset: 'ecommerce',
+        codeSnippets: [
+          { label: 'The list', label_tr: 'Liste', lang: 'python', code: "raw = [4, None, 0, '', 7, 4, 0, ' ', 9, None, 7, 2]" },
+          { label: 'Function A', label_tr: 'A fonksiyonu', lang: 'python', code: "def clean(raw):\n    return sorted(set(x for x in raw if x not in (None, '', ' ', 0)))" },
+          { label: 'Function B', label_tr: 'B fonksiyonu', lang: 'python', code: "def clean(raw):\n    return [x for x in raw if x]" },
+          { label: 'Function C', label_tr: 'C fonksiyonu', lang: 'python', code: "def clean(raw):\n    out, seen = [], set()\n    for x in raw:\n        if x is None or str(x).strip() == '' or x == 0:\n            continue\n        if x not in seen:\n            seen.add(x)\n            out.append(x)\n    return out" },
+          { label: 'Function D', label_tr: 'D fonksiyonu', lang: 'python', code: "def clean(raw):\n    return list(dict.fromkeys(x for x in raw if x is not None and x != ''))" }
+        ],
+        options: [
+          { id: 'bp1a', text: 'Function A', text_tr: 'A fonksiyonu', value: 'A' },
+          { id: 'bp1b', text: 'Function B', text_tr: 'B fonksiyonu', value: 'B' },
+          { id: 'bp1c', text: 'Function C', text_tr: 'C fonksiyonu', value: 'C' },
+          { id: 'bp1d', text: 'Function D', text_tr: 'D fonksiyonu', value: 'D' }
+        ],
+        correctOptionId: 'bp1c',
+        explanation: 'C returns [4, 7, 9, 2]. It drops None, anything that is blank after strip(), and zeros, then keeps a value only the first time it is seen, so the order holds. A returns [2, 4, 7, 9]: right values, but set() and sorted() lose the order. B returns [4, 7, 4, \' \', 9, 7, 2]: truthiness drops None, 0 and \'\', but a space is truthy and repeats stay. D returns [4, 0, 7, \' \', 9, 2]: dict.fromkeys keeps the order and removes repeats, but nothing removes the zeros or the space.',
+        explanation_tr: 'C [4, 7, 9, 2] döndürür. None\'ı, strip() sonrası boş kalan her şeyi ve sıfırları atar, sonra bir değeri yalnızca ilk görüşte tutar; sıra korunur. A [2, 4, 7, 9] döndürür: değerler doğru ama set() ve sorted() sırayı kaybeder. B [4, 7, 4, \' \', 9, 7, 2] döndürür: doğruluk testi None, 0 ve \'\'yi atar ama boşluk karakteri doğru sayılır ve tekrarlar kalır. D [4, 0, 7, \' \', 9, 2] döndürür: dict.fromkeys sırayı korur ve tekrarları atar ama sıfırları ve boşluğu kimse atmıyor.',
+        hints: [
+          'Check each rule separately: is a space a blank? Is the order kept?',
+          'A set remembers what you have seen; a list keeps the order'
+        ],
+        hints_tr: [
+          'Her kuralı ayrı kontrol et: boşluk karakteri boş mu? Sıra korunuyor mu?',
+          'Set gördüğünü hatırlar; liste sırayı tutar'
+        ],
+        verify: { python: 'clean(raw)' },
+        concepts: ['Python Lists', 'Data Cleaning', 'Order-preserving dedupe']
+      },
+      {
+        id: 'bie-d1',
+        order: 2,
+        type: 'mcq',
+        title: 'Define the late-delivery KPI',
+        title_tr: 'Geç teslimat KPI\'ını tanımla',
+        description: 'A delivery-operations manager wants one tile: **the share of delivered orders that arrived late**. The case gives the SLA: **an order is late when it is delivered more than 72 hours after its first shipped scan**. The log is **order_events** (orders 29–38). The carrier writes some events capitalised (Shipped, Delivered), and some orders carry a repeated shipped scan. Which number belongs on the tile?',
+        description_tr: 'Bir teslimat operasyon yöneticisi tek bir kutu istiyor: **teslim edilen siparişlerin geç gelen payı**. Vaka SLA\'yı veriyor: **bir sipariş, ilk shipped taramasından 72 saatten fazla sonra teslim edildiyse geçtir**. Kayıt **order_events** (29–38 arası siparişler). Kargo firması bazı olayları büyük harfle yazıyor (Shipped, Delivered) ve bazı siparişlerde tekrarlanan bir shipped taraması var. Kutuya hangi sayı girer?',
+        timeLimit: 3 * 60,
+        difficulty: 'Easy',
+        points: 8,
+        dataset: 'ecommerce',
+        options: [
+          { id: 'bd1a', text: '4 of 7 = 57.1%: late against the first shipped scan, over the orders delivered, matched in any case', text_tr: '7\'de 4 = %57,1: ilk shipped taramasına göre geç, teslim edilen siparişlere bölünmüş, büyük-küçük harf fark etmeden', value: '4|7|57.1' },
+          { id: 'bd1b', text: '2 of 7 = 28.6%: late against the latest shipped scan, over the orders delivered', text_tr: '7\'de 2 = %28,6: son shipped taramasına göre geç, teslim edilen siparişlere bölünmüş', value: '2|7|28.6' },
+          { id: 'bd1c', text: '3 of 4 = 75.0%: only events written exactly \'shipped\' and \'delivered\'', text_tr: '4\'te 3 = %75,0: yalnızca tam olarak \'shipped\' ve \'delivered\' yazılan olaylar', value: '3|4|75.0' },
+          { id: 'bd1d', text: '4 of 10 = 40.0%: late against the first shipped scan, over every order in the log', text_tr: '10\'da 4 = %40,0: ilk shipped taramasına göre geç, kayıttaki her siparişe bölünmüş', value: '4|10|40.0' }
+        ],
+        correctOptionId: 'bd1a',
+        explanation: '4 of 7, 57.1%. The SLA clock starts at the first shipped scan, so a repeated scan hours later must not restart it: taking the latest scan moves orders 33 and 35 under 72 hours and reads 2 of 7. The carrier\'s capitalised rows are the same events: an exact match on \'shipped\' and \'delivered\' keeps 4 orders and reads 3 of 4. The denominator is the orders that were delivered: a pending, a cancelled and an in-transit order cannot be late yet, and dividing by all 10 reads 4 of 10. Put the in-transit orders on their own tile.',
+        explanation_tr: '7\'de 4, %57,1. SLA saati ilk shipped taramasında başlar; saatler sonra gelen tekrar tarama onu yeniden başlatmamalı: son taramayı almak 33 ve 35 numaralı siparişleri 72 saatin altına çeker ve 7\'de 2 okur. Kargonun büyük harfli satırları aynı olaylardır: \'shipped\' ve \'delivered\' için birebir eşleşme 4 sipariş tutar ve 4\'te 3 okur. Payda teslim edilen siparişlerdir: bekleyen, iptal edilen ve yolda olan bir sipariş henüz geç olamaz; 10\'un hepsine bölmek 10\'da 4 okur. Yoldaki siparişleri kendi kutularına koy.',
+        hints: [
+          'When does the SLA clock start, and what happens to it on a second scan?',
+          'Which orders could be late at all?'
+        ],
+        hints_tr: [
+          'SLA saati ne zaman başlar ve ikinci taramada ona ne olur?',
+          'Hangi siparişler geç olabilir ki?'
+        ],
+        verify: { sql: "WITH s AS (SELECT order_id, MIN(event_at) AS shipped_at FROM order_events WHERE lower(event) = 'shipped' GROUP BY order_id), d AS (SELECT order_id, MIN(event_at) AS delivered_at FROM order_events WHERE lower(event) = 'delivered' GROUP BY order_id), t AS (SELECT (julianday(d.delivered_at) - julianday(s.shipped_at)) * 24 AS h FROM d JOIN s ON s.order_id = d.order_id) SELECT SUM(h > 72) AS late, COUNT(*) AS delivered, printf('%.1f', ROUND(100.0 * SUM(h > 72) / COUNT(*), 1)) AS pct FROM t" },
+        concepts: ['Metric Definition', 'Denominator', 'SLA', 'Event Logs']
+      },
+      {
+        id: 'bie-q1',
+        order: 3,
+        title: 'The dashboard\'s base table: hours to deliver per order',
+        title_tr: 'Dashboard\'un temel tablosu: sipariş başına teslim saati',
+        description: 'From **order_events**, return one row per **delivered** order: **order_id**, **shipped_at** (the order\'s **first** shipped scan), **delivered_at** (its delivered scan), and **hours_to_deliver** (hours from shipped_at to delivered_at, rounded to 1 decimal). Match the event names in **any case** (the carrier writes Shipped and Delivered). Order by **order_id**.',
+        description_tr: '**order_events**\'ten **teslim edilen** her sipariş için bir satır döndür: **order_id**, **shipped_at** (siparişin **ilk** shipped taraması), **delivered_at** (delivered taraması) ve **hours_to_deliver** (shipped_at\'ten delivered_at\'e saat, 1 ondalık). Olay adlarını **büyük-küçük harf fark etmeden** eşle (kargo Shipped ve Delivered yazıyor). **order_id**\'ye göre sırala.',
+        timeLimit: 7 * 60,
+        difficulty: 'Medium',
+        points: 20,
+        dataset: 'ecommerce',
+        solution: "WITH shipped AS (SELECT order_id, MIN(event_at) AS shipped_at FROM order_events WHERE lower(event) = 'shipped' GROUP BY order_id), delivered AS (SELECT order_id, MIN(event_at) AS delivered_at FROM order_events WHERE lower(event) = 'delivered' GROUP BY order_id) SELECT d.order_id, s.shipped_at, d.delivered_at, ROUND((julianday(d.delivered_at) - julianday(s.shipped_at)) * 24, 1) AS hours_to_deliver FROM delivered d JOIN shipped s ON s.order_id = d.order_id ORDER BY d.order_id",
+        gradingNotes: 'Reference: 7 rows, orders 30, 31, 32, 33, 35, 36 and 38, hours 42.4, 70.7, 64.6, 72.5, 77.2, 74.4 and 78.2. Graded on the rows. Full marks need: lower(event) (or an IN list of both spellings) on both events, so 31, 32 and 35 stay in; MIN(event_at) for the shipped scan, so 33 and 35 start at their first scan (their latest scan gives 66.8 and 68.6); times read from event_at, not event_id (order 38\'s delivered row has the lower event_id); julianday difference × 24. A pivot with MIN(CASE …) per order passes too.',
+        gradingNotes_tr: 'Referans: 7 satır, 30, 31, 32, 33, 35, 36 ve 38 numaralı siparişler, saatler 42.4, 70.7, 64.6, 72.5, 77.2, 74.4 ve 78.2. Satırlar üzerinden puanlanır. Tam puan için: iki olayda da lower(event) (ya da iki yazımın IN listesi), böylece 31, 32 ve 35 kalır; shipped taraması için MIN(event_at), böylece 33 ve 35 ilk taramalarından başlar (son taramaları 66.8 ve 68.6 verir); zamanlar event_id\'den değil event_at\'ten okunur (38\'in delivered satırının event_id\'si daha küçük); julianday farkı × 24. Sipariş başına MIN(CASE …) ile bir pivot da geçer.',
+        hints: [
+          'One CTE per event: the first shipped time and the delivered time per order',
+          '(julianday(b) - julianday(a)) * 24 is hours between two timestamps'
+        ],
+        hints_tr: [
+          'Her olay için bir CTE: sipariş başına ilk shipped zamanı ve delivered zamanı',
+          '(julianday(b) - julianday(a)) * 24 iki zaman damgası arasındaki saattir'
+        ],
+        concepts: ['CTE', 'Event Logs', 'Date Functions', 'Case-insensitive match']
+      },
+      // ---- Pro: the rest of the screen.
+      {
+        id: 'bie-p2',
+        order: 4,
+        type: 'mcq',
+        title: 'Values from a CSV arrive as strings',
+        title_tr: 'CSV\'den gelen değerler string\'dir',
+        description: 'The same rules, but the values were read from a CSV file, so each one is a string or None. What does **clean(raw)** return?',
+        description_tr: 'Aynı kurallar, ama değerler bir CSV dosyasından okundu; her biri string ya da None. **clean(raw)** ne döndürür?',
+        timeLimit: 3 * 60,
+        difficulty: 'Medium',
+        points: 10,
+        dataset: 'ecommerce',
+        codeSnippets: [
+          { label: 'The code', label_tr: 'Kod', lang: 'python', code: "raw = ['12', '', '0', None, '12', ' 7', '7', 'n/a', '3']\n\ndef clean(raw):\n    out = []\n    for x in raw:\n        if x is None:\n            continue\n        x = x.strip()\n        if not x.isdigit():\n            continue\n        n = int(x)\n        if n == 0 or n in out:\n            continue\n        out.append(n)\n    return out" }
+        ],
+        options: [
+          { id: 'bp2a', text: '[12, 7, 3]', text_tr: '[12, 7, 3]', value: '[12, 7, 3]' },
+          { id: 'bp2b', text: '[12, 0, 7, 3]', text_tr: '[12, 0, 7, 3]', value: '[12, 0, 7, 3]' },
+          { id: 'bp2c', text: '[12, 12, 7, 7, 3]', text_tr: '[12, 12, 7, 7, 3]', value: '[12, 12, 7, 7, 3]' },
+          { id: 'bp2d', text: "['12', '7', '3']", text_tr: "['12', '7', '3']", value: "['12', '7', '3']" }
+        ],
+        correctOptionId: 'bp2a',
+        explanation: '[12, 7, 3]. strip() turns \' 7\' into \'7\', isdigit() drops \'\' and \'n/a\', int() makes \'12\' and 12 one value, and the zero check and the membership check run on the number. Drop the zero check and you get [12, 0, 7, 3]; drop the membership check and you get [12, 12, 7, 7, 3]; skip int() and you return strings, [\'12\', \'7\', \'3\'], which a sum or a sort will treat as text.',
+        explanation_tr: '[12, 7, 3]. strip() \' 7\'yi \'7\' yapar, isdigit() \'\' ve \'n/a\'yı atar, int() \'12\' ile 12\'yi tek değer yapar; sıfır kontrolü ve üyelik kontrolü sayı üzerinde çalışır. Sıfır kontrolünü çıkarırsan [12, 0, 7, 3]; üyelik kontrolünü çıkarırsan [12, 12, 7, 7, 3]; int()\'i atlarsan string döner, [\'12\', \'7\', \'3\'], ve toplama ya da sıralama onları metin olarak ele alır.',
+        hints: [
+          'Follow \' 7\' and \'0\' through each line',
+          'A membership check on numbers needs numbers in the list'
+        ],
+        hints_tr: [
+          '\' 7\' ve \'0\'ı her satırda takip et',
+          'Sayılar üzerinde üyelik kontrolü listede sayı olmasını ister'
+        ],
+        verify: { python: 'clean(raw)' },
+        concepts: ['Python Strings', 'Type Conversion', 'Data Cleaning']
+      },
+      {
+        id: 'bie-d2',
+        order: 5,
+        type: 'mcq',
+        title: 'Pick the chart for the manager\'s question',
+        title_tr: 'Yöneticinin sorusu için grafiği seç',
+        description: 'The manager asks: **"Is late delivery getting worse week over week, and on how many orders?"** Which view answers that question?',
+        description_tr: 'Yönetici soruyor: **"Geç teslimat haftadan haftaya kötüleşiyor mu, ve kaç sipariş üzerinde?"** Hangi görünüm bu soruyu cevaplar?',
+        timeLimit: 3 * 60,
+        difficulty: 'Easy',
+        points: 8,
+        dataset: 'ecommerce',
+        options: [
+          { id: 'bd2a', text: 'A line of the weekly late rate, with the weekly count of delivered orders beside it', text_tr: 'Haftalık geç oranının çizgisi, yanında haftalık teslim edilen sipariş sayısı', value: 'trend' },
+          { id: 'bd2b', text: 'A pie of late and on-time orders for the whole period', text_tr: 'Tüm dönem için geç ve zamanında siparişlerin pastası', value: 'pie' },
+          { id: 'bd2c', text: 'A stacked bar of late orders by country for the whole period', text_tr: 'Tüm dönem için ülkeye göre geç siparişlerin yığılmış çubuğu', value: 'country' },
+          { id: 'bd2d', text: 'One tile with the late rate for the whole period', text_tr: 'Tüm dönem için geç oranını gösteren tek kutu', value: 'tile' }
+        ],
+        correctOptionId: 'bd2a',
+        explanation: 'The line with the volume beside it. "Getting worse" is a change over time, so the x-axis is the week; "on how many orders" is the denominator, because a rate that doubles on a week of three deliveries is not the same news as one that doubles on three hundred. A pie and a single tile have no time in them. A bar by country answers where, not whether it is getting worse.',
+        explanation_tr: 'Yanında hacmi olan çizgi. "Kötüleşiyor mu" zaman içinde bir değişimdir, yani x ekseni haftadır; "kaç sipariş üzerinde" paydadır, çünkü üç teslimatlık bir haftada iki katına çıkan oran, üç yüzlükte iki katına çıkanla aynı haber değildir. Pastada ve tek kutuda zaman yok. Ülkeye göre çubuk nerede sorusunu cevaplar, kötüleşip kötüleşmediğini değil.',
+        hints: [
+          'Which words in the question name time, and which name volume?',
+          'A rate without its denominator hides small weeks'
+        ],
+        hints_tr: [
+          'Sorudaki hangi kelimeler zamanı, hangileri hacmi anlatıyor?',
+          'Paydası olmayan bir oran küçük haftaları gizler'
+        ],
+        verify: { statesNoNumber: true },
+        concepts: ['Dashboard Design', 'Chart Choice', 'Rates and Volume']
+      },
+      {
+        id: 'bie-p3',
+        order: 6,
+        type: 'mcq',
+        title: 'Dedupe the carrier\'s statuses, keep the order',
+        title_tr: 'Kargonun durumlarını tekilleştir, sırayı koru',
+        description: 'One order\'s scans, in the order they arrived. The goal is each status once, in lower case, **in the order it first appeared**. What does this code return?',
+        description_tr: 'Bir siparişin taramaları, geliş sırasıyla. Amaç her durumu bir kez, küçük harfle, **ilk göründüğü sırayla** almak. Bu kod ne döndürür?',
+        timeLimit: 3 * 60,
+        difficulty: 'Medium',
+        points: 10,
+        dataset: 'ecommerce',
+        codeSnippets: [
+          { label: 'The code', label_tr: 'Kod', lang: 'python', code: "scans = ['payment', 'shipped', 'Shipped', 'delivered', 'Delivered', 'shipped']\n\npos = {s.lower(): i for i, s in enumerate(scans)}\nresult = sorted(pos, key=pos.get)" }
+        ],
+        options: [
+          { id: 'bp3a', text: "['payment', 'delivered', 'shipped']", text_tr: "['payment', 'delivered', 'shipped']", value: "['payment', 'delivered', 'shipped']" },
+          { id: 'bp3b', text: "['payment', 'shipped', 'delivered']", text_tr: "['payment', 'shipped', 'delivered']", value: "['payment', 'shipped', 'delivered']" },
+          { id: 'bp3c', text: "['payment', 'shipped', 'Shipped', 'delivered', 'Delivered']", text_tr: "['payment', 'shipped', 'Shipped', 'delivered', 'Delivered']", value: "['payment', 'shipped', 'Shipped', 'delivered', 'Delivered']" },
+          { id: 'bp3d', text: "['delivered', 'payment', 'shipped']", text_tr: "['delivered', 'payment', 'shipped']", value: "['delivered', 'payment', 'shipped']" }
+        ],
+        correctOptionId: 'bp3a',
+        explanation: '[\'payment\', \'delivered\', \'shipped\']. A dict comprehension writes each key again every time it repeats, so pos keeps the LAST position of each status: shipped ends at 5, after delivered at 4, and sorting by position puts it last. The order the goal asks for, [\'payment\', \'shipped\', \'delivered\'], comes from list(dict.fromkeys(s.lower() for s in scans)), which keeps the first. Without lower() the capitalised scans stay as their own values; sorted(set(…)) gives the alphabet, not the order.',
+        explanation_tr: '[\'payment\', \'delivered\', \'shipped\']. Dict comprehension her tekrarda anahtarı yeniden yazar; pos her durumun SON konumunu tutar: shipped 5\'te, 4\'teki delivered\'dan sonra biter ve konuma göre sıralamak onu sona koyar. Amacın istediği sıra, [\'payment\', \'shipped\', \'delivered\'], ilkini tutan list(dict.fromkeys(s.lower() for s in scans))\'ten gelir. lower() olmadan büyük harfli taramalar ayrı değer olarak kalır; sorted(set(…)) sırayı değil alfabeyi verir.',
+        hints: [
+          'What happens to a dict key that is written twice?',
+          'Track the value of pos[\'shipped\'] through the loop'
+        ],
+        hints_tr: [
+          'İki kez yazılan bir dict anahtarına ne olur?',
+          'Döngü boyunca pos[\'shipped\'] değerini takip et'
+        ],
+        verify: { python: 'result' },
+        concepts: ['Python Dicts', 'Order-preserving dedupe', 'Event Logs']
+      },
+      {
+        id: 'bie-d3',
+        order: 7,
+        type: 'mcq',
+        title: 'A number someone says is wrong',
+        title_tr: 'Birinin yanlış dediği bir sayı',
+        description: 'The live tile reads **28.6% late (2 of 7 delivered)**. The operations team counted **4 late** by hand from the same log, using the 72-hour SLA from the first shipped scan. What explains the gap?',
+        description_tr: 'Canlı kutu **%28,6 geç (7 teslimattan 2)** okuyor. Operasyon ekibi aynı kayıttan, ilk shipped taramasından 72 saatlik SLA\'yla elle **4 geç** saydı. Farkı ne açıklar?',
+        timeLimit: 3 * 60,
+        difficulty: 'Medium',
+        points: 10,
+        dataset: 'ecommerce',
+        options: [
+          { id: 'bd3a', text: 'The tile takes each order\'s latest shipped scan; orders 33 and 35 were scanned twice, and from the second scan they arrive inside 72 hours', text_tr: 'Kutu her siparişin son shipped taramasını alıyor; 33 ve 35 numaralı siparişler iki kez tarandı ve ikinci taramadan sayınca 72 saat içinde geliyorlar', value: 'last_scan' },
+          { id: 'bd3b', text: 'The tile matches \'shipped\' and \'delivered\' case-sensitively, so the carrier\'s capitalised rows drop out', text_tr: 'Kutu \'shipped\' ve \'delivered\'ı büyük-küçük harfe duyarlı eşliyor, kargonun büyük harfli satırları düşüyor', value: 'case' },
+          { id: 'bd3c', text: 'The tile divides by all 10 orders in the log, pending and cancelled included', text_tr: 'Kutu kayıttaki 10 siparişin hepsine bölüyor, bekleyen ve iptal edilenler dahil', value: 'all_orders' },
+          { id: 'bd3d', text: 'The log mixes time zones, so some deliveries look faster than they were', text_tr: 'Kayıt saat dilimlerini karıştırıyor, bazı teslimatlar olduğundan hızlı görünüyor', value: 'time_zone' }
+        ],
+        correctOptionId: 'bd3a',
+        explanation: 'The latest scan. From the first scan, 33 takes 72.5 hours and 35 takes 77.2; from the repeated scan they take 66.8 and 68.6, under the SLA, and 4 late becomes 2. Check each alternative against the number on the tile: a case-sensitive match reads 3 of 4 (75.0%), and the whole log as the denominator reads 4 of 10 (40.0%), so neither gives 2 of 7. The log carries no time zone at all. Reconciling starts from the number: find the definition that reproduces it, then the rows it treats differently.',
+        explanation_tr: 'Son tarama. İlk taramadan sayınca 33 72,5 saat, 35 77,2 saat sürer; tekrar taramadan sayınca 66,8 ve 68,6, SLA\'nın altında, ve 4 geç 2\'ye düşer. Her alternatifi kutudaki sayıyla kontrol et: büyük-küçük harfe duyarlı eşleşme 4\'te 3 (%75,0) okur, tüm kaydı payda almak 10\'da 4 (%40,0) okur; ikisi de 7\'de 2 vermez. Kayıtta saat dilimi hiç yok. Mutabakat sayıdan başlar: onu üreten tanımı bul, sonra farklı ele aldığı satırları.',
+        hints: [
+          'Each explanation predicts a number. Which one predicts 2 of 7?',
+          'Look at the orders with more than one shipped row'
+        ],
+        hints_tr: [
+          'Her açıklama bir sayı öngörür. Hangisi 7\'de 2 öngörüyor?',
+          'Birden fazla shipped satırı olan siparişlere bak'
+        ],
+        verify: { sql: "WITH s AS (SELECT order_id, MAX(event_at) AS shipped_at FROM order_events WHERE lower(event) = 'shipped' GROUP BY order_id), d AS (SELECT order_id, MIN(event_at) AS delivered_at FROM order_events WHERE lower(event) = 'delivered' GROUP BY order_id), t AS (SELECT (julianday(d.delivered_at) - julianday(s.shipped_at)) * 24 AS h FROM d JOIN s ON s.order_id = d.order_id) SELECT SUM(h > 72) AS late, COUNT(*) AS delivered, printf('%.1f', ROUND(100.0 * SUM(h > 72) / COUNT(*), 1)) AS pct FROM t" },
+        concepts: ['Reconciliation', 'Metric Definition', 'Event Logs']
+      },
+      {
+        id: 'bie-d4',
+        order: 8,
+        type: 'mcq',
+        title: 'The cut that says where to act',
+        title_tr: 'Nerede harekete geçileceğini söyleyen kırılım',
+        description: 'The manager\'s next question: **"Is it the warehouse or the carrier?"** The log has a payment, a shipped and a delivered event per order. Which view answers it?',
+        description_tr: 'Yöneticinin sonraki sorusu: **"Sorun depoda mı, kargoda mı?"** Kayıtta sipariş başına bir payment, bir shipped ve bir delivered olayı var. Hangi görünüm bunu cevaplar?',
+        timeLimit: 3 * 60,
+        difficulty: 'Medium',
+        points: 10,
+        dataset: 'ecommerce',
+        options: [
+          { id: 'bd4a', text: 'Per order, hours from payment to first shipped scan beside hours from first shipped scan to delivery, each as its own distribution', text_tr: 'Sipariş başına, ödemeden ilk shipped taramasına saat ile ilk shipped taramasından teslimata saat, her biri kendi dağılımı olarak yan yana', value: 'legs' },
+          { id: 'bd4b', text: 'The late rate by country', text_tr: 'Ülkeye göre geç oranı', value: 'country' },
+          { id: 'bd4c', text: 'The late rate by product category', text_tr: 'Ürün kategorisine göre geç oranı', value: 'category' },
+          { id: 'bd4d', text: 'Orders placed per day', text_tr: 'Günlük verilen sipariş sayısı', value: 'volume' }
+        ],
+        correctOptionId: 'bd4a',
+        explanation: 'Split the time into its two legs. The warehouse owns payment to shipped, the carrier owns shipped to delivered, and the question is which leg is long, so the view shows both, per order, as distributions (a median and a tail say more than one average). Country and category can point at a carrier route or a bulky product, but they mix both legs in one number. Order volume is context, not an answer. Note that the SLA in this case only times the carrier\'s leg: say so when you show it.',
+        explanation_tr: 'Süreyi iki bacağına ayır. Ödemeden shipped\'e depo, shipped\'ten delivered\'a kargo sorumlu; soru hangi bacağın uzun olduğu, yani görünüm ikisini de sipariş başına dağılım olarak gösterir (medyan ve kuyruk tek bir ortalamadan fazlasını söyler). Ülke ve kategori bir kargo hattını ya da hacimli bir ürünü işaret edebilir ama iki bacağı tek sayıda karıştırır. Sipariş hacmi bağlamdır, cevap değil. Bu vakadaki SLA\'nın yalnızca kargonun bacağını ölçtüğünü not et: gösterirken bunu söyle.',
+        hints: [
+          'Who owns each part of the time between payment and delivery?',
+          'A cut that mixes both owners cannot separate them'
+        ],
+        hints_tr: [
+          'Ödeme ile teslimat arasındaki sürenin her parçası kimin sorumluluğunda?',
+          'İki sorumluyu karıştıran bir kırılım onları ayıramaz'
+        ],
+        verify: { statesNoNumber: true },
+        concepts: ['Dashboard Design', 'Root Cause', 'Process Legs']
+      },
+      {
+        id: 'bie-p4',
+        order: 9,
+        type: 'mcq',
+        title: 'Which line prints the tile\'s number?',
+        title_tr: 'Kutudaki sayıyı hangi satır yazdırır?',
+        description: 'The hours to deliver from question 3, checked in Python. Which line prints the tile\'s **57.1**?',
+        description_tr: '3. sorudaki teslim saatleri, Python\'da kontrol ediliyor. Kutudaki **57.1**\'i hangi satır yazdırır?',
+        timeLimit: 3 * 60,
+        difficulty: 'Medium',
+        points: 10,
+        dataset: 'ecommerce',
+        codeSnippets: [
+          { label: 'The code', label_tr: 'Kod', lang: 'python', code: "hours = [42.4, 70.7, 64.6, 72.5, 77.2, 74.4, 78.2]\nlate = [h for h in hours if h > 72]\n\nprint(len(late) // len(hours) * 100)           # A\nprint(round(len(late) / len(hours), 1) * 100)  # B\nprint(round(100 * len(late) / len(hours), 1))  # C\nprint(int(100 * len(late) / len(hours)))       # D" }
+        ],
+        options: [
+          { id: 'bp4a', text: 'Line A', text_tr: 'A satırı', value: 'A' },
+          { id: 'bp4b', text: 'Line B', text_tr: 'B satırı', value: 'B' },
+          { id: 'bp4c', text: 'Line C', text_tr: 'C satırı', value: 'C' },
+          { id: 'bp4d', text: 'Line D', text_tr: 'D satırı', value: 'D' }
+        ],
+        correctOptionId: 'bp4c',
+        explanation: 'C prints 57.1: multiply by 100 first, divide, then round once at the end. A prints 0, because // is floor division and 4 // 7 is 0 before the 100 is applied. B prints 60.0: rounding the share to 0.6 before the 100 is applied throws away the precision, so a 57.1% tile reads 60. D prints 57: int() truncates. The same order applies in SQL: 100.0 * late / delivered, rounded last.',
+        explanation_tr: 'C 57.1 yazdırır: önce 100 ile çarp, böl, sonda bir kez yuvarla. A 0 yazdırır, çünkü // tam bölmedir ve 100 uygulanmadan önce 4 // 7 sıfırdır. B 60.0 yazdırır: 100 uygulanmadan önce payı 0.6\'ya yuvarlamak hassasiyeti atar, %57,1\'lik kutu 60 okur. D 57 yazdırır: int() keser. Aynı sıra SQL\'de de geçerli: 100.0 * late / delivered, en son yuvarlanır.',
+        hints: [
+          'What does // do with 4 and 7?',
+          'Round once, at the end'
+        ],
+        hints_tr: [
+          '// 4 ve 7 ile ne yapar?',
+          'Bir kez, en sonda yuvarla'
+        ],
+        verify: { python: 'stdout' },
+        concepts: ['Python Arithmetic', 'Rounding', 'Rates']
+      },
+      {
+        id: 'bie-q2',
+        order: 10,
+        title: 'Write the tile: late-delivery rate',
+        title_tr: 'Kutuyu yaz: geç teslimat oranı',
+        description: 'Write the tile from question 2 as one query on **order_events**. Return **one row**: **delivered_orders** (orders with a delivered scan and a shipped scan), **late_orders** (delivered more than **72 hours** after the order\'s **first** shipped scan) and **late_rate_pct** (late_orders as a percentage of delivered_orders, rounded to 1 decimal). Match event names in **any case**.',
+        description_tr: '2. sorudaki kutuyu **order_events** üzerinde tek sorgu olarak yaz. **Tek satır** döndür: **delivered_orders** (delivered ve shipped taraması olan siparişler), **late_orders** (siparişin **ilk** shipped taramasından **72 saatten** fazla sonra teslim edilenler) ve **late_rate_pct** (late_orders\'ın delivered_orders\'a yüzdesi, 1 ondalık). Olay adlarını **büyük-küçük harf fark etmeden** eşle.',
+        timeLimit: 9 * 60,
+        difficulty: 'Medium',
+        points: 20,
+        dataset: 'ecommerce',
+        solution: "WITH shipped AS (SELECT order_id, MIN(event_at) AS shipped_at FROM order_events WHERE lower(event) = 'shipped' GROUP BY order_id), delivered AS (SELECT order_id, MIN(event_at) AS delivered_at FROM order_events WHERE lower(event) = 'delivered' GROUP BY order_id), timed AS (SELECT (julianday(d.delivered_at) - julianday(s.shipped_at)) * 24 AS hours FROM delivered d JOIN shipped s ON s.order_id = d.order_id) SELECT COUNT(*) AS delivered_orders, SUM(CASE WHEN hours > 72 THEN 1 ELSE 0 END) AS late_orders, ROUND(100.0 * SUM(CASE WHEN hours > 72 THEN 1 ELSE 0 END) / COUNT(*), 1) AS late_rate_pct FROM timed",
+        gradingNotes: 'Reference: 7 delivered orders, 4 late, 57.1%. Graded on the row. Full marks need: the first shipped scan (MIN), because the latest scan reads 2 late, 28.6%; lower(event), because an exact match reads 4 delivered, 3 late, 75.0%; the delivered orders as the denominator, not all 10 in the log; 100.0 before the division, because integer division reads 57.0. In the follow-up, say what the tile does with the in-transit order.',
+        gradingNotes_tr: 'Referans: 7 teslim edilen sipariş, 4 geç, %57,1. Satır üzerinden puanlanır. Tam puan için: ilk shipped taraması (MIN), çünkü son tarama 2 geç, %28,6 okur; lower(event), çünkü birebir eşleşme 4 teslim, 3 geç, %75,0 okur; payda olarak kayıttaki 10 sipariş değil teslim edilenler; bölmeden önce 100.0, çünkü tam sayı bölmesi 57.0 okur. Takip sorusunda kutunun yoldaki siparişle ne yaptığını söyle.',
+        hints: [
+          'Build question 3\'s hours first, then count over them',
+          'SUM(CASE WHEN … THEN 1 ELSE 0 END) counts the late ones; multiply by 100.0 before dividing'
+        ],
+        hints_tr: [
+          'Önce 3. sorunun saatlerini kur, sonra onların üzerinden say',
+          'SUM(CASE WHEN … THEN 1 ELSE 0 END) geçleri sayar; bölmeden önce 100.0 ile çarp'
+        ],
+        concepts: ['CTE', 'Conditional Aggregation', 'Rates', 'Date Functions']
+      }
+    ],
+    passingScore: 60
   }
+
 ];
 
 // Categories for filtering

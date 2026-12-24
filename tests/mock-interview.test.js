@@ -338,7 +338,13 @@ describe('live mock-interviews data shape', () => {
     for (const { i, q } of allQuestions()) {
       if (!isMcqQuestion(q)) continue;
       const where = `${i.id}/${q.id}`;
-      expect(typeof q.verify?.sql, `${where} verify.sql`).toBe('string');
+      // A Python reading item is verified by running it (verify.python, the
+      // expression tests/bie-screen.test.js prints under python3); a chart or
+      // root-cause item states no number to verify (verify.statesNoNumber,
+      // which the same test pins). Every other MCQ carries verify.sql.
+      const ok = typeof q.verify?.sql === 'string' || typeof q.verify?.python === 'string' || q.verify?.statesNoNumber === true;
+      expect(ok, `${where} verify.sql / verify.python / verify.statesNoNumber`).toBe(true);
+      if (typeof q.verify?.sql !== 'string') expect(i.id, `${where}: only the BIE screen verifies outside SQL`).toBe('bie-python-dashboard');
       for (const o of q.options) {
         expect(o.value === undefined || o.value === null, `${where} option ${o.id} has no value`).toBe(false);
       }
@@ -467,8 +473,10 @@ describe('question bodies are complete and readable', () => {
   it('every code snippet carries non-empty SQL under the key the runner reads', () => {
     for (const mi of interviews) for (const q of (mi.questions || [])) {
       for (const c of (q.codeSnippets || [])) {
-        expect(typeof c.sql, `${mi.id}/${q.id} snippet.sql`).toBe('string');
-        expect(c.sql.trim().length, `${mi.id}/${q.id} snippet.sql empty`).toBeGreaterThan(10);
+        // Python is read, never run (the BIE screen): `lang: 'python'` + `code`.
+        const key = c.lang === 'python' ? 'code' : 'sql';
+        expect(typeof c[key], `${mi.id}/${q.id} snippet.${key}`).toBe('string');
+        expect(c[key].trim().length, `${mi.id}/${q.id} snippet.${key} empty`).toBeGreaterThan(10);
       }
     }
   });

@@ -298,7 +298,9 @@ describe('the free preview (src/utils/case-round.js)', () => {
     expect(previewEndReason(mock)).toBeNull();
   });
   it('only this mock carries a preview (no other mock was opened by accident)', () => {
-    expect(win.mockInterviewsData.filter(m => freePreviewCount(m) > 0).map(m => m.id)).toEqual([CASE_ROUND_MOCK_ID]);
+    // 2026-12-20: the BIE screen (mission part 1) is the second, by plan
+    // (tests/bie-screen.test.js).
+    expect(win.mockInterviewsData.filter(m => freePreviewCount(m) > 0).map(m => m.id)).toEqual([CASE_ROUND_MOCK_ID, 'bie-python-dashboard']);
   });
 });
 
@@ -342,7 +344,7 @@ describe('app.jsx wiring', () => {
     expect(app).toMatch(/const passed = !activeInterview\.previewOf && /);
   });
   it('the modal speaks to the case_round reason', () => {
-    expect(app).toMatch(/proModalReason\.type === 'case_round'\s*\?\s*`/);
+    expect(app).toMatch(/proModalReason\.type === 'case_round'( \|\| proModalReason\.type === 'bie_screen')?\s*\?\s*`/);
     expect(app).toContain('data-testid="pro-modal-case-round"');
   });
   it('written items show their grading notes after submit', () => {

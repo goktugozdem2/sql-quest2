@@ -42,6 +42,9 @@ const OFF = [
   // notes, like the case round; the box stays only where a live round
   // grades the reasoning, and no source says this one does.
   'stripe-payments-screen',
+  // 2026-12-20: the BIE practice screen (mission part 1) — reading items and
+  // written SQL with grading notes; no source says a live round grades it.
+  'bie-python-dashboard',
 ];
 
 describe('the box is a per-question flag', () => {
