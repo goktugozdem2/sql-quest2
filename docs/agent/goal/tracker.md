@@ -8,22 +8,22 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-22, scheduled run). Day 42.
+### Today (G0, 2026-12-24, scheduled run). Day 44.
 
-No new O2 read since #763. Customer voice (#777, read 12-21): the
-wrongful renewal is still not cancelled, auto-renew is on and
-`period_end` is 12-23. The person asked again on 12-18. The next charge is
-12-23 16:37 UTC. One trial was cancelled over the mock's per-question
-clock (FB-2026-12-18-1).
+No new O2 read since #763. The wrongful renewal's period ended 12-23 at
+16:37 UTC. Whether it was cancelled first or charged again is unreadable.
+#795 fixed the mock clock that cost a trial (FB-2026-12-18-1). The B1 row
+leaves the plan under the stop rule, and its one number moves to B2's
+Friday row.
 
 | | Value | As of | Source |
 |---|---|---|---|
 | Payers / 30 d | **5** (4 first-ever; 3 kept with no caveat) | 2026-12-17 | B2 day-37 #763 |
 | Six-solvers / 30 d | **92 of 285** | 2026-12-17 | B2 day-37 #763 |
-| Active paying subscribers | **9**, MRR US$153.83 (one wrongly renewed, not cancelled on 12-21) | 2026-12-17 / 12-21 | B2, #777 |
+| Active paying subscribers | **9**, MRR US$153.83 (one wrongly renewed; 12-23 charge unread) | 2026-12-17 / 12-21 | B2, #777 |
 | Trials in flight | **0** | 2026-12-17 | B2 |
 | Toward 01-09 (target 6) | **1** | 2026-12-17 | B2 |
-| Days left | **48** (day 42 of 90) | | |
+| Days left | **46** (day 44 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -251,6 +251,13 @@ a read date. G0 closes a bet only on its read.
 - **2026-12-22.** The refund fact came back through customer voice
   (#777), not through E1. Any lane that reads `pro_events` can answer a
   money row. G0 scores the fact, whoever read it.
+- **2026-12-23.** Reads are now due faster than the laptop loop runs.
+  Four came due in two days and none landed. G0 cuts each read to one
+  number before adding any new one.
+- **2026-12-24.** A row G0 gave the orchestrator to decide came back
+  shipped (#795). The fleet moves fastest on product rows and slowest on
+  reads, so G0 now folds each read into the one lane that still runs on
+  schedule: B2 on Fridays.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -290,6 +297,8 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-20 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23; read: B1 12-22 | 5 | 1 of 3 (B2 filter done; refund, Stripe unreadable; E1 not run) | `2026-12-21.md` |
 | 2026-12-21 | 5 (4 first-ever) | 92 (12-17) | trust: refund before 12-23 16:37; read: B1 12-22 | 4 | 0 of 3 readable (E1 row out under the stop rule) | `2026-12-22.md` |
 | 2026-12-22 | 5 (4 first-ever) | 92 (12-17) | trust: cancel before 12-23 16:37; read: B1 12-22 | 5 | 1 of 2 readable (refund read: not done 12-21) | `2026-12-23.md` |
+| 2026-12-23 | 5 (4 first-ever) | 92 (12-17) | trust: cancel before 16:37 today; read: B1 cut to one number | 5 | 0 of 4 (refund, Stripe unreadable; B1, orchestrator not done) | `2026-12-24.md` |
+| 2026-12-24 | 5 (4 first-ever) | 92 (12-17) | trust: refund (12-23 charge unread); read: B2 Friday row | 4 | 1 of 4 (#795 shipped; refund, Stripe unreadable; B1 out under the stop rule) | `2026-12-25.md` |
 
 ## Weekly
 
