@@ -967,9 +967,11 @@ describe('every company-set link into the app declares the interview goal', () =
 
   it('the generator writes it on all four company-set CTAs', () => {
     const gen = read('scripts', 'build-company-pages.mjs');
-    const ctas = gen.match(/href="\/app\/\?company=\$\{encodeURIComponent\([^)]+\)\}[^"]*"/g) || [];
+    // The hero's link goes through heroHref (2026-12-12, one first question:
+    // it may add challenge=<id>), so it is written href="${heroHref(`…`)}".
+    const ctas = gen.match(/href="(?:\$\{heroHref\(`)?\/app\/\?company=\$\{encodeURIComponent\([^)]+\)\}[^"`]*["`]/g) || [];
     expect(ctas.length).toBe(4);
-    for (const c of ctas) expect(c).toContain('&amp;goal=interview"');
+    for (const c of ctas) expect(c).toMatch(/&amp;goal=interview["`]$/);
   });
 });
 

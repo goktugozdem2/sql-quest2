@@ -4636,6 +4636,12 @@ same `aid` within 1 hour. Baseline **19.1%** (247 / 1,290, 2026-10-08 →
 `cta_hero_primary` (the 23 older pages gained the tracking that day), whose
 words name question 1 — read the click rate per page from that date only.
 Guardrail: company arrivals' first-solve rate (27% baseline).
+From the merge of `agent/one-first-question` (claimed 2026-12-12, merge on or
+after 12-20) the hero on Snowflake, Apple and Tesla names the first screen's
+"Start with" question and links `challenge=<id>`: those clicks open a
+challenge, not the company list, so they are no longer company-banner or
+`company_direct_v1` arrivals. Read M-02 with and without those three from
+then. Amazon, Wise and Shopify keep their hero; their "Start with" moved to it.
 
 ## `trial_notice`
 

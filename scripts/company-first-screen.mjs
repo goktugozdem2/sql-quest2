@@ -91,18 +91,20 @@ export const FIRST_SCREENS = {
   },
 
   // Amazon (C5, 2026-11-26). An older, hand-written page: the block goes in
-  // through the same marker pair, after olderPage. Question 1 stays the
-  // hero's (#19, its series is pinned by tests/company-hero-cta.test.js); the
-  // block's "Start with" is #131, the first shape in the BIE round reported
-  // to us (docs/reads/amazon-bie-candidate-report-2026-10-21.md). The frame
+  // through the same marker pair, after olderPage. One first question
+  // (2026-12-12): #19, the hero's and the banner's, picked on cold-visitor
+  // evidence (#688 review: it solves through far more often than #131 for a
+  // first-time opener). #131, the first shape in the BIE round reported to us
+  // (docs/reads/amazon-bie-candidate-report-2026-10-21.md), stays on the
+  // screen as the next step: the round row below, headed "Then". The frame
   // cites that report's follow-up, COUNT(*) against COUNT(column).
   amazon: {
     src: 'company-amazon',
     dataset: 'ecommerce',
     sourceKey: 'reported-amzn',
-    firstId: 131,
+    firstId: 19,
     firstLabel: 'Start with',
-    firstMeasures: 'a row compared against its own group\'s average. It is the first shape in the round reported to us (sourced below).',
+    firstMeasures: 'the customers who never placed an order, the people a list of buyers leaves out. Every dormant-customer count starts there, and so does the debug query below.',
     // The app's Debug item on the same COUNT(*) against COUNT(column)
     // difference, on another dataset (titanic). No trap page covers it.
     // 2026-12-05 (C5): the whole reported round, in its order, one tap each.
@@ -110,6 +112,7 @@ export const FIRST_SCREENS = {
     // rolling seven-day rewrite among the third problem's follow-ups; 131, 317, 318 and 319
     // are those shapes on our own tables (the report's "What we did with it").
     round: {
+      heading: 'Then, the reported round, in order',
       ids: [131, 317, 318],
       followUp: 319,
       lead: 'the three SQL problems of the 60-minute round reported to us, in the order the candidate met them, each a challenge on our own data:',
@@ -169,9 +172,16 @@ export const FIRST_SCREENS = {
     ownTest: 'tests/wise-first-screen.test.js',
     src: 'company-wise',
     dataset: 'finans_neobank',
-    firstId: 285,
+    // One first question (2026-12-12): #136, the hero's and the banner's,
+    // picked on cold-visitor evidence (#688 review: first-time openers solve
+    // it; almost none ran #285). #285 stays as the next step ("Then").
+    firstId: 136,
     firstLabel: 'Start with',
-    firstMeasures: 'joins and aggregation on a card ledger. Every per-country number on a money-movement ledger starts there.',
+    firstMeasures: 'a text column brought to one consistent form, the clean-up a country or currency code needs before any per-country number can be trusted.',
+    then: {
+      id: 285,
+      measures: 'joins and aggregation on a card ledger. Every per-country number on a money-movement ledger starts there.',
+    },
     // A Hard, so Pro: the button says so (the Wise test pins it).
     debugId: 341,
     debugNote: '(Hard, Pro)',
@@ -223,8 +233,8 @@ export const FIRST_SCREENS = {
   // docs/reads/companies/snowflake.md (S3, S4), pinned by its own test. The
   // dossier read no analyst-round source, so the page still states no format.
   // "Start with" is #23, a free Hard preview: a rank inside each department,
-  // the step before the nth-highest-salary shape both reports name. The hero
-  // button keeps #117 (its series is pinned by the hero CTA test).
+  // the step before the nth-highest-salary shape both reports name. From
+  // 2026-12-12 the hero names and opens it too (it named the banner's #117).
   snowflake: {
     name: 'Snowflake',
     ownTest: 'tests/snowflake-first-screen.test.js',
@@ -274,8 +284,9 @@ export const FIRST_SCREENS = {
   // SOURCED_FORMATS.stripe; the frame cites the Q4 2026 data-analyst report
   // on Interview Query (iq-da-st), whose examples include merchants ranked by
   // chargeback rate over the last 30 days, payments joined to disputes.
-  // "Start with" is #280, that shape on our card ledger, a free Medium; the
-  // hero button keeps JOIN with a Filter (its series is pinned). The debug
+  // "Start with" was #280, that shape on our card ledger, a free Medium;
+  // since the signed-set flip it is `signed.firstId` below, the same question
+  // the hero names (firstScreenQuestion). The debug
   // query is the date window that example needs, and the trap it hides.
   stripe: {
     src: 'company-stripe',
@@ -465,14 +476,21 @@ export const FIRST_SCREENS = {
   // report. Debug 338 is tagged Shopify on that same report and carries the
   // same DISTINCT-inside-SUM bug. "Start with" is #75, revenue per month: the
   // grain a "running total over time" question (S4, in the sourced rows)
-  // is built on. The hero keeps #34 (its series is pinned).
+  // is built on. One first question (2026-12-12): #34, the hero's and the
+  // banner's, picked on cold-visitor evidence (#688 review: first-time
+  // openers solve it more often than #75); #75 stays as the next step
+  // ("Then"), with its sourced line.
   shopify: {
     src: 'company-shopify',
     dataset: 'ecommerce',
     sourceKey: 'prachub-shop-oct26',
-    firstId: 75,
+    firstId: 34,
     firstLabel: 'Start with',
-    firstMeasures: 'orders and revenue per month, the grain every "over time" question is built on. In one 2026 Shopify screen, "over time" turned out to mean a running total, and the candidate learned it late (sourced below).',
+    firstMeasures: 'a customer report that keeps the customers with no orders and shows them as zero, not as missing: the inactive-customer list every retention question starts from.',
+    then: {
+      id: 75,
+      measures: 'orders and revenue per month, the grain every "over time" question is built on. In one 2026 Shopify screen, "over time" turned out to mean a running total, and the candidate learned it late (sourced below).',
+    },
     setLink: true,
     debugId: 338,
     debugSameBug: 'the same DISTINCT inside SUM, on units sold per category',
@@ -572,7 +590,8 @@ export const FIRST_SCREENS = {
   // threshold per group; it says it is one report. The debug item is the
   // timestamp range that exploring would have shown, on an audit-log-shaped
   // table (logins). "Start with" is #75, a count per month: the grain of A1's
-  // month-by-month rate. The hero keeps #46 (its series is pinned).
+  // month-by-month rate. From 2026-12-12 the hero names and opens it too (it
+  // named the banner's #46).
   apple: {
     src: 'company-apple',
     dataset: 'ecommerce',
@@ -634,8 +653,9 @@ export const FIRST_SCREENS = {
   // add neither its SQL question nor its stages. So no sourceKey and no format
   // claim; the frame's one dated line is T1's "one tiny coding mistake" line (re-read 2026-12-12),
   // said as one report and pinned by its own test against the dossier.
-  // "Start with" is #250, on the manufacturing data the page is about; the
-  // hero keeps #168 (its series is pinned). The debug query is a defect rate
+  // "Start with" is #250, on the manufacturing data the page is about; from
+  // 2026-12-12 the hero names and opens it too (it named the banner's #168,
+  // "Your First Window Function"). The debug query is a defect rate
   // on the same data, and Debug 333 carries the same whole-number division.
   tesla: {
     name: 'Tesla',
@@ -686,6 +706,52 @@ const codeBlock = (sql, markLine = 0) => `<pre class="fm" style="margin:14px 0 0
   sql.split('\n').map((l, i) => `<span style="display:inline-block;width:2.2em;color:${i + 1 === markLine ? '#c084fc' : '#5b6577'};user-select:none;">${i + 1}</span>${esc(l)}`).join('\n')
 }</pre>`;
 
+/**
+ * THE first question of a company page: the one the first screen's "Start
+ * with" names AND the one the hero button names and opens (founder,
+ * 2026-12-12: one first question per page; a hero saying "question 1: Your
+ * First Window Function" over a "Start with: Sensor Readings of Failed Units"
+ * was two firsts on one screen). One function, so the two cannot drift:
+ * firstScreenBlock renders it, and build-company-pages.mjs's hero
+ * (`pageFirstQuestion`) names it. tests/one-first-question.test.js pins it.
+ *
+ * A signed set under the gate: the app's first free question in the company
+ * view (companyFirstQuestion over the authored free three), checked against
+ * `signed.firstId`. Otherwise the config's `firstId` (chosen per dossier), or
+ * the banner's pick `f.first` when the config names none. Returns
+ * `{ first, signedFree, signed }`, or null when the page has no first screen.
+ */
+export function firstScreenQuestion(key, f, d = pageData(key), archetypes = COMMITTED_ARCHETYPES, gateOn = committedFlag('companySetGate')) {
+  const cfg = FIRST_SCREENS[key];
+  if (!cfg || !d || !f || !f.first) return null;
+  // A signed set (the committed registry) under the company-set gate (the
+  // committed `companySetGate`): the company view frees its first few and Pro
+  // opens the rest, Easy and Medium included — not only the Hard past the
+  // previews (2026-12-04, the Stripe flip). Gate off: nothing is walled there.
+  const signedFree = gateOn && archetypeForCompany(d.name, archetypes) ? companySetFreeIds(f.ordered || [], d.name, archetypes).size : 0;
+  // A signed set under the gate (2026-12-05, C8): the first step is the app's
+  // first free question in the company view, picked the same way the banner
+  // picks (companyFirstQuestion over the authored free three). A hand-picked
+  // `firstId` would be walled there. Off: the config's own pick.
+  const signedFirst = signedFree
+    ? companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: f.ordered || [], setGateOn: true, company: d.name, archetypes })
+    : null;
+  if (signedFree && (!cfg.signed || !signedFirst || signedFirst.id !== cfg.signed.firstId)) {
+    throw new Error(`[first-screen] ${key}: ${d.name} is a signed set; its first free question is #${signedFirst && signedFirst.id}, and FIRST_SCREENS.${key}.signed must name it (firstId + firstMeasures)`);
+  }
+  const first = signedFirst || (cfg.firstId ? (f.ordered || []).find(c => c.id === cfg.firstId) : f.first);
+  if (!first) throw new Error(`[first-screen] ${key}: first question ${cfg.firstId} is not in the ${d.name} set`);
+  // The hero names it and says "free, no sign-up": never a locked Hard.
+  if (first.difficulty === 'Hard' && !isFreePreview(first)) throw new Error(`[first-screen] ${key}: first question #${first.id} is a locked Hard; the hero would promise it free`);
+  return { first, signedFree, signed: !!signedFirst };
+}
+
+/** The question a company page's hero names: its first screen's, else the banner's pick. */
+export function pageFirstQuestion(key, f, d = pageData(key)) {
+  const q = firstScreenQuestion(key, f, d);
+  return q ? q.first : (f && f.first) || null;
+}
+
 /** The block for one company, or '' when it has none. `f` is the page's facts(). */
 export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITTED_ARCHETYPES, gateOn = committedFlag('companySetGate')) {
   const cfg = FIRST_SCREENS[key];
@@ -696,24 +762,14 @@ export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITT
   const door = encodeURIComponent(cfg.src);
   const name = esc(d.name);
   const lockedHard = f.hard - f.previews;
-  // A signed set (the committed registry) under the company-set gate (the
-  // committed `companySetGate`): the company view frees its first few and Pro
-  // opens the rest, Easy and Medium included — not only the Hard past the
-  // previews (2026-12-04, the Stripe flip). Gate off: nothing is walled there.
-  const signedFree = gateOn && archetypeForCompany(d.name, archetypes) ? companySetFreeIds(f.ordered || [], d.name, archetypes).size : 0;
-  // A signed set under the gate (2026-12-05, C8): the first step is the app's
-  // first free question in the company view — the hero's question 1, picked
-  // the same way (companyFirstQuestion over the authored free three). A
-  // hand-picked `firstId` would be walled there. Off: the config's own pick.
-  const signedFirst = signedFree
-    ? companyFirstQuestion({ order: SQL_ROADMAP_CHALLENGE_ORDER, scoped: f.ordered || [], setGateOn: true, company: d.name, archetypes })
-    : null;
-  if (signedFree && (!cfg.signed || !signedFirst || signedFirst.id !== cfg.signed.firstId)) {
-    throw new Error(`[first-screen] ${key}: ${d.name} is a signed set; its first free question is #${signedFirst && signedFirst.id}, and FIRST_SCREENS.${key}.signed must name it (firstId + firstMeasures)`);
-  }
-  const first = signedFirst || (cfg.firstId ? (f.ordered || []).find(c => c.id === cfg.firstId) : f.first);
-  if (!first) throw new Error(`[first-screen] ${key}: first question ${cfg.firstId} is not in the ${d.name} set`);
-  const firstMeasures = signedFirst ? cfg.signed.firstMeasures(signedFree) : cfg.firstMeasures;
+  const { first, signedFree, signed } = firstScreenQuestion(key, f, d, archetypes, gateOn);
+  const firstMeasures = signed ? cfg.signed.firstMeasures(signedFree) : cfg.firstMeasures;
+  // The next step after question 1 (2026-12-12): a dossier-sourced question
+  // kept on the screen when question 1 was picked on cold-visitor evidence.
+  // Never question 1 itself, never a locked Hard, always in the set.
+  const then = cfg.then ? (f.ordered || []).find(c => c.id === cfg.then.id) : null;
+  if (cfg.then && !then) throw new Error(`[first-screen] ${key}: "Then" question ${cfg.then.id} is not in the ${d.name} set`);
+  if (then && (then.id === first.id || (then.difficulty === 'Hard' && !isFreePreview(then)))) throw new Error(`[first-screen] ${key}: "Then" #${then.id} must be a free question other than question 1`);
   const q1 = `/app/?challenge=${first.id}&amp;src=${door}`;
   const set = `/app/?company=${encodeURIComponent(d.name)}&amp;goal=interview&amp;src=${door}`;
   const mock = cfg.mock ? `/app/?interview=${encodeURIComponent(cfg.mock.id)}&amp;src=${door}` : null;
@@ -731,8 +787,9 @@ export function firstScreenBlock(key, f, d = pageData(key), archetypes = COMMITT
 <section id="start" data-section="first-screen" style="border-top:1px solid rgba(255,255,255,.04);"><div class="sec" style="padding-top:28px;padding-bottom:40px;">
   <span class="sl">Start here</span>
   <div style="margin-top:12px;max-width:820px;">
-    <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.firstLabel || 'Question 1')}:</strong> <a href="${q1}" data-track="cta_first_question" style="color:#c084fc;">${esc(first.title)}</a> (${esc(first.difficulty)}): ${esc(firstMeasures)}</p>${cfg.round ? `
-    <p style="${row}"><strong style="color:#e2e8f0;">The reported round, in order:</strong> ${esc(cfg.round.lead)} ${cfg.round.ids.map(roundItem).join(', then ')}.${cfg.round.followUp ? ` ${esc(cfg.round.followUpLead)} ${roundItem(cfg.round.followUp)}.` : ''}</p>` : ''}${cfg.setLink ? `
+    <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.firstLabel || 'Question 1')}:</strong> <a href="${q1}" data-track="cta_first_question" style="color:#c084fc;">${esc(first.title)}</a> (${esc(first.difficulty)}): ${esc(firstMeasures)}</p>${then ? `
+    <p style="${row}"><strong style="color:#e2e8f0;">Then:</strong> <a href="/app/?challenge=${then.id}&amp;src=${door}" data-track="cta_first_then" style="color:#c084fc;">${esc(then.title)}</a> (${esc(then.difficulty)}): ${esc(cfg.then.measures)}</p>` : ''}${cfg.round ? `
+    <p style="${row}"><strong style="color:#e2e8f0;">${esc(cfg.round.heading || 'The reported round, in order')}:</strong> ${esc(cfg.round.lead)} ${cfg.round.ids.map(roundItem).join(', then ')}.${cfg.round.followUp ? ` ${esc(cfg.round.followUpLead)} ${roundItem(cfg.round.followUp)}.` : ''}</p>` : ''}${cfg.setLink ? `
     <p style="${row}"><strong style="color:#e2e8f0;">The set:</strong> <a href="${set}" data-track="cta_first_set" style="color:#c084fc;">all ${f.n} ${name}-tagged challenges in the app</a> (${f.easy ? `${f.easy} Easy, ` : ''}${f.medium} Medium, ${f.hard} Hard), ${cfg.setNote ? esc(cfg.setNote(d.name)) : `picked because their SQL matches the shapes the sources report, not questions ${name} has asked.`}</p>` : ''}
     <p style="${row}"><strong style="color:#e2e8f0;">Readiness:</strong> <a href="${readiness}" data-track="cta_first_readiness" style="color:#c084fc;">the ${name} readiness test</a>, ten questions, no sign-up, scored against this set's skill mix.</p>
     <p style="${row}border-bottom:none;"><strong style="color:#e2e8f0;">Pro, for this interview:</strong> ${cfg.proText ? cfg.proText(f, name) : `${signedFree ? `the other ${f.n - signedFree} questions of the ${f.n} in the ${name} set (its first ${signedFree} are free)` : `the ${lockedHard} Hard questions in this set past the free preview`}, all ${esc(f.bank)} questions without the stop at ${esc(freeSolvesLabel())}, and the full mock interview bank.`}${mock ? ` Closest to this interview: <a href="${mock}" data-track="cta_first_mock" style="color:#c084fc;">${esc(cfg.mock.label)} (Pro)</a>, ${esc(cfg.mock.note)}` : ''}</p>

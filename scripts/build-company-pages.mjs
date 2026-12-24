@@ -39,7 +39,7 @@ import { questionSlugs, loadQuestionBank } from './question-slugs.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
-import { withFirstScreen, FIRST_SCREENS, pageData, BLOCK_RE as FIRST_SCREEN_RE } from './company-first-screen.mjs';
+import { withFirstScreen, FIRST_SCREENS, pageData, pageFirstQuestion, BLOCK_RE as FIRST_SCREEN_RE } from './company-first-screen.mjs';
 import { withFollowups, FOLLOWUPS } from './company-followups.mjs';
 import { COMPANY_INTERVIEWS, NEW_COMPANY_TAGS, SOURCED_FORMATS } from '../src/data/company-interviews.js';
 import { SKILL_TO_RADAR, mapTopicToSkill, CANONICAL_SKILLS } from '../src/utils/skill-calc.js';
@@ -693,7 +693,7 @@ ${ld}
   <h1 class="fd" style="font-size:clamp(36px,5vw,58px);font-weight:800;line-height:1.08;margin-bottom:18px;">${esc(d.name)} SQL Interview <span style="color:#FFE34D;">Questions</span></h1>
   <p style="font-size:18px;line-height:1.75;color:#94a3b8;max-width:720px;margin-bottom:28px;">${esc(d.hero)}</p>
   <div style="display:flex;gap:12px;flex-wrap:wrap;">
-    <a href="/app/?company=${encodeURIComponent(d.name)}&amp;src=${slug}&amp;goal=interview" class="btn bp" data-track="cta_hero_primary">${heroCtaLabel(d.name, f.first)}</a>
+    <a href="${heroHref(`/app/?company=${encodeURIComponent(d.name)}&amp;src=${slug}&amp;goal=interview`, pageFirstQuestion(key, f, d), f.first)}" class="btn bp" data-track="cta_hero_primary">${heroCtaLabel(d.name, pageFirstQuestion(key, f, d))}</a>
     <a href="${healthCheckHref(key, healthCheck)}" class="btn bo" data-track="cta_hero_readiness">Check my readiness</a>
   </div>
   <p style="font-size:13px;color:#8b98ab;margin-top:18px;">${f.n} practice challenges · ${f.easy} Easy / ${f.medium} Medium / ${f.hard} Hard · your first ${FREE_SOLVE_QUOTA} solves free · runs in the browser</p>
@@ -774,19 +774,38 @@ FAQS.forEach(f=>{const d=document.createElement('div');d.className='fi';d.innerH
 }
 
 // The hero button's words (M-02). Escaped here, once, for every caller.
+// `first` is the page's ONE first question (pageFirstQuestion: the first
+// screen's "Start with" on a page that has one, else the banner's pick).
 export function heroCtaLabel(name, first) {
   if (HERO_NAMES_FIRST_QUESTION && first) return esc(companyHeroCtaText(name, first));
   return `Start the ${esc(name)} set — free`;
 }
 
+// The hero button's link (2026-12-12, one first question per page). A
+// `?company=` link lands on the company banner, which opens the banner's
+// pick (`f.first`). When the page's first question is that pick, the link is
+// left exactly as it was, so the arrival still counts in the banner claim and
+// in `company_direct_v1`. When it is not (a first screen whose "Start with"
+// was chosen per dossier), the link adds `challenge=<id>` right after the
+// company, so the button opens the question it names. Idempotent: an old
+// `challenge=` is taken out first. `src`, `goal` and the tracking never move.
+export function heroHref(href, first, bannerFirst) {
+  const base = href.replace(/&amp;challenge=\d+/g, '');
+  // HERO_NAMES_FIRST_QUESTION off (the M-02 revert): the words go back, so
+  // the link goes back to the plain company link too.
+  if (!HERO_NAMES_FIRST_QUESTION || !first || (bannerFirst && first.id === bannerFirst.id)) return base;
+  return base.replace(/^(\/app\/\?company=[^&"]*)/, `$1&amp;challenge=${first.id}`);
+}
+
 // The older pages' hero button: the first `btn bp` link into the app inside
 // <section class="hero">. Its href is kept as it is (the page's arrival
-// source must not move under the 12-18 banner read); it gains the template's
+// source must not move under the 12-18 banner read) unless the page's first
+// question is not the banner's pick (heroHref); it gains the template's
 // `cta_hero_primary` tracking and the words that name question 1. Pages whose
 // hero button is not a plain company link (Capital One's opens challenge 275
 // directly) are left alone. Idempotent.
 const HERO_CTA_RE = /<a href="(\/app\/\?company=[^"]*)" class="btn bp"(?: data-track="cta_hero_primary")?>([^<]*)<\/a>/;
-export function withHeroCta(html, { name, first, original = null }) {
+export function withHeroCta(html, { name, first, bannerFirst = first, original = null }) {
   const at = html.indexOf('<section class="hero"');
   if (at < 0) return html;
   const end = html.indexOf('</section>', at);
@@ -794,7 +813,8 @@ export function withHeroCta(html, { name, first, original = null }) {
   const m = hero.match(HERO_CTA_RE);
   if (!m) return html;
   const words = HERO_NAMES_FIRST_QUESTION && first ? heroCtaLabel(name, first) : (original ?? m[2]);
-  const next = hero.replace(HERO_CTA_RE, `<a href="${m[1]}" class="btn bp" data-track="cta_hero_primary">${words}</a>`);
+  const href = heroHref(m[1], first, bannerFirst);
+  const next = hero.replace(HERO_CTA_RE, `<a href="${href}" class="btn bp" data-track="cta_hero_primary">${words}</a>`);
   return html.slice(0, at) + next + html.slice(end);
 }
 
@@ -883,7 +903,7 @@ export function olderPage(raw, key, bank) {
   html = withTopicPractice(html, { slug: key, name, dist: fx.dist, ordered: fx.ordered, bank: fx.bank });
   html = withSourcedFormat(html, key);
   html = withProvenance(html, { slug: key, name });
-  html = withHeroCta(html, { name, first: fx.first });
+  html = withHeroCta(html, { name, first: pageFirstQuestion(key, fx, pageData(key) || { name }), bannerFirst: fx.first });
   html = withFreeFaq(html, key, name, fx);
   html = withCurrentSourcesPointer(html);
   return html;

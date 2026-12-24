@@ -25,7 +25,10 @@ const PAGE = read('../src/wise-sql-interview.html');
 const START = '<!-- company-first-screen:start -->';
 const END = '<!-- company-first-screen:end -->';
 const DOOR = 'company-wise';
-const FIRST_ID = 285;
+// 2026-12-12 (#688 review): question 1 is #136, the hero's, on cold-visitor
+// evidence; #285, the card-ledger question, is the next step ("Then").
+const FIRST_ID = 136;
+const THEN_ID = 285;
 const DEBUG_ID = 341;
 
 // Live QA 2026-11-27 (docs/reads/live-qa-2026-11-27.md, note B): after the hero
@@ -104,29 +107,35 @@ describe('the Wise first screen', () => {
   it('every app link in the block carries src=company-wise, and the readiness link names wise', () => {
     const hrefs = [...block.matchAll(/href="([^"]+)"/g)].map(m => unescape(m[1]));
     const app = hrefs.filter(h => h.startsWith('/app/'));
-    // Question 1, the Debug item and (2026-11-30) the closest mock.
-    expect(app.length).toBe(3);
+    // Question 1, its next step (2026-12-12), the Debug item and (2026-11-30) the closest mock.
+    expect(app.length).toBe(4);
     for (const h of app) expect(new URL(h, 'https://x').searchParams.get('src'), h).toBe(DOOR);
     const rt = hrefs.find(h => h.startsWith('/sql-interview-readiness-test/'));
     const q = new URL(rt, 'https://x').searchParams;
     expect([q.get('company'), q.get('src')]).toEqual(['wise', DOOR]);
   });
 
-  it('the first question is a free-tier, Wise-tagged Easy on the card ledger, named as the bank names it', () => {
+  it('the first question is a free-tier, Wise-tagged Easy, named as the bank names it; the card-ledger one follows as "Then"', () => {
     const f = facts(loadBank(), 'Wise');
     const c = f.ordered.find(x => x.id === FIRST_ID);
     expect(c, `#${FIRST_ID} is not tagged Wise`).toBeTruthy();
     expect(c.difficulty).toBe('Easy');
-    expect(c.dataset).toBe('finans_fraud');
     expect(block).toContain(`<a href="/app/?challenge=${FIRST_ID}&amp;src=${DOOR}" data-track="cta_first_question" style="color:#c084fc;">${c.title}</a> (Easy)`);
+    const t = f.ordered.find(x => x.id === THEN_ID);
+    expect(t, `#${THEN_ID} is not tagged Wise`).toBeTruthy();
+    expect(t.difficulty).toBe('Easy');
+    expect(t.dataset).toBe('finans_fraud');
+    expect(block).toContain(`<strong style="color:#e2e8f0;">Then:</strong> <a href="/app/?challenge=${THEN_ID}&amp;src=${DOOR}" data-track="cta_first_then" style="color:#c084fc;">${t.title}</a> (Easy)`);
   });
 
   // A1 REVISE on ceec172: the "Start with" line handed over #285's solution
   // path (join before you group, count people and payments apart). Founder's
   // rule 2026-10-05: say what a question measures, never how. And a page that
   // cites a dated report must not deny having one (FAQ, both copies).
-  it('the "Start with" line says what #285 measures, never how to solve it', () => {
-    const line = text(block.split('Start with:')[1].split('</p>')[0]);
+  it('the "Then" line says what #285 measures, never how to solve it; "Start with" names no function', () => {
+    const first = text(block.split('Start with:')[1].split('</p>')[0]);
+    expect(first).not.toMatch(/\b(UPPER|LOWER)\b/);
+    const line = text(block.split('Then:')[1].split('</p>')[0]);
     expect(line).toMatch(/joins and aggregation/);
     expect(line).not.toMatch(/\b(join before|before you group|GROUP BY|COUNT|separately)\b/i);
   });
