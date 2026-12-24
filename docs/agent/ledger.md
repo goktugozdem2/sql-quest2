@@ -9991,3 +9991,62 @@ that needs its own path — the current rule is written down in the handler.
   opens in the company view with the gate's label; out-of-set says so" by
   name; cutting the ledger sentence to "no events" failed "says the ledger
   has no events or launches" by name.
+
+### the Capital One page says how the mock's clock works, after #795 (C5 2026-12-24)
+
+- **Claimed** 2026-12-24 · **Live** on merge (static page) · **Read**
+  28 and 56 days after merge (2027-01-21 and 2027-02-18 for a 12-24 merge).
+- **Why this item** (the orchestrator's pick order): (1) the newest E1 read
+  (`customer-voice-2026-12-06.md`) has no Capital One request; the founder's
+  mail context carries one: a payer asked how the Capital One mock's clock
+  works, and #795 (12-23) changed it (one total clock; a question's time is a
+  guide, never a cut-off). The page sold "a 70-minute timed mock" and said
+  nothing about how the clock behaves. It promised no per-question limit, so
+  nothing had to be taken back; the answer was missing. (2) B6's
+  `competitors-2026-12-21.md` routes nothing to Capital One. (3)
+  `company-door-2026-12-24.md` reads the banner and M-02 with Capital One
+  out, and the 12-13 off-page-one read holds Capital One's title until #505's
+  read: neither asks for body work today.
+- **Change.** One paragraph in the mock box, under the two mocks' sentence
+  and above "Start the 70-minute screen mock": "How the mock's clock works."
+  One 70-minute clock ends the mock; each question shows a guide time (3
+  minutes for each of the first six, 20 for the SQL task, 4 for each of the
+  last eight); a guide cuts nothing off; warnings at five minutes and one;
+  at the end the answer in the box is graded as it stands and unreached
+  questions count as unanswered; the live round works the same on its 60.
+  Every number is the mock's own (`src/data/mock-interviews.js`), every
+  behaviour is `src/utils/mock-clock.js` as #795 shipped it. Body only: the
+  title, description and H1 are untouched (#505). No claim about Capital
+  One's assessment, no web read in this run, no question or answer from the
+  mock. The page is hand-written (not in `company-interviews.js`), so the
+  edit is in `src/capital-one-sql-interview.html`, outside every generated
+  block.
+- **Metric:** `content_funnel` for `capital-one-sql-interview` (trials and
+  purchases per 1,000 landing people; the laptop's mail, no per-page number
+  written here). Step it should move: page → `modal_shown` / `plan_click`
+  through the mock CTA, read as `cta_capital_one_mock` clicks with
+  `src=capital-one-sql-interview` and the `mock_link` modals they open.
+- **Baseline:** the page's 28-day `content_funnel` row and its
+  `cta_capital_one_mock` click count on the merge day (laptop read; a cloud
+  run has no production data).
+- **Target:** at 28 days, `cta_capital_one_mock` clicks per landing person
+  not below the baseline, and the page's trials + purchases per 1,000
+  landing people not below its baseline; at 56 days, above it.
+- **Falsification, written first:** `cta_capital_one_mock` clicks per
+  landing person fall at ≥ 30 landing people in 28 days → the clock detail
+  reads as friction above the button; move the paragraph below the CTA in
+  the next C5 run on this page. Clicks hold but no `mock_link` modal from
+  this page becomes a plan click in 56 days → the clock was not what stood
+  between the reader and the mock.
+- **Confound, stated:** #795 itself changes the mock for everyone who sits
+  it (metric `mock_clock`), so a better mock experience and a clearer page
+  land together; the page claim reads the click, `mock_clock` reads the
+  sitting. #505's title read is in the same window. The year-end weeks.
+- **Guard** `tests/capital-one-mock-clock-copy.test.js` (2 tests, source and
+  built page): the total, the three guide times and the live round's total
+  are read from the mock data and must appear in the paragraph; no page text
+  promises a limit per question. Breaks caught: setting the SQL task's
+  `timeLimit` to 25 minutes failed "the guide times and totals on the page
+  are the mock's own" by name; replacing "A guide time cuts nothing off"
+  with "Each question has its own limit" in the built page failed "never
+  promises a limit per question" by name.

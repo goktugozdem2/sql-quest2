@@ -1,6 +1,6 @@
 {
   "note": "Written by scripts/sitemap-lastmod.mjs. A page's date moves only when its built bytes change.",
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "pages": {
     "/": {
       "hash": "7026e758a7b1da96",
@@ -55,8 +55,8 @@
       "lastmod": "2026-12-21"
     },
     "/capital-one-sql-interview/": {
-      "hash": "110176d272f871d0",
-      "lastmod": "2026-12-17"
+      "hash": "a52a9f4061548ec5",
+      "lastmod": "2026-12-24"
     },
     "/wise-sql-interview/": {
       "hash": "b80d7f04f4e43a4b",
