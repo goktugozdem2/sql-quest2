@@ -3976,10 +3976,10 @@ of the verifier and must never be rounded to `FLAT`.
 
 ### a person back from Stripe is shown the way back (2026-12-24)
 
-- **Claimed** 2026-12-24 · **Shipped** DARK (`checkoutReturnCard: false`);
-  the clock starts at the flip, on the founder's go · **Read** at 20 people
-  shown the card, or 60 days after the flip, whichever is first. Harm check at
-  14 days.
+- **Claimed** 2026-12-24 · **Shipped** 2026-12-24, built dark (#798) and
+  turned on the same day on the founder's go; the merge of the flip PR starts
+  the clock · **Read** at 20 people shown the card, or 2027-02-22 (60 days),
+  whichever is first. Harm check 2027-01-07.
 - **Change** Someone who clicks a plan and comes back unpaid within the hour
   sees one card: "You didn't finish checkout.", a button that reopens the same
   plan's checkout, and one tap for what stopped them (asked once per browser,
