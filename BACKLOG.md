@@ -1491,6 +1491,27 @@ touch them.
   after the tutor-allowance fixes, and noted that the Terms still name
   the grandfathered Lifetime plan's 100 calls a day, which is accurate
   but should be remembered whenever limits are listed for every plan.
+- **FB-2026-12-18-2, closed in the webhook (E1, 2026-12-24).** Both
+  charges were refunded in full and both subscriptions cancelled on
+  12-21 (`pro_refunded` ×2, `pro_subscription_cancelled` ×2, 09:24–09:25
+  UTC); the account was deleted the same day at the person's request,
+  and nothing was charged on 12-23. **New fact: there were two
+  subscriptions, not one.** A second, older one (another Stripe customer
+  id, matched only by subscription metadata, `applied: false`) renewed
+  on 12-18, a few hours before the angry message. Nothing in the app or
+  in our reads showed it. Start (B4 / A3, read-only first): list every
+  person with more than one live Stripe subscription or customer id in
+  the webhook rows, and make "cancel by hand" mean every subscription
+  under that person. Metric: `payer_churn`, disputes.
+- **FB-2026-12-24-1. A timer on every practice question.** A daily
+  returner preparing for data-engineer interviews asked, in a reply to
+  the founder, for a visible clock on each challenge to see how long a
+  question takes, and for question lists by company. The company sets
+  exist (the person had not found them; a discovery point for A4 / B5).
+  The clock does not exist outside the mocks. Start (B5, dark flag): an
+  elapsed-time chip on the challenge page, off by default per person,
+  never a limit. No frequency claim on any company list
+  (`tests/seo-consistency.test.js`). Metric: `second_session_7d`.
 
 ## E1, 2026-11-30 — an outward-email cap that does not hold
 
