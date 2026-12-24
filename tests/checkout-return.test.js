@@ -78,9 +78,9 @@ describe('the app wiring (source guards)', () => {
   const flags = fs.readFileSync(new URL('../src/data/feature-flags.js', import.meta.url), 'utf8');
   const effect = app.slice(app.indexOf("trackActivationEvent('pro_checkout_returned', {"), app.indexOf('const checkoutReturnReason = async'));
 
-  it('dark until the founder says so, read strictly', () => {
+  it('on since 2026-12-24 on the go of the founder, read strictly', () => {
     expect(CHECKOUT_RETURN_FLAG).toBe('checkoutReturnCard');
-    expect(flags).toMatch(/\n\s*checkoutReturnCard: false,/);
+    expect(flags).toMatch(/\n\s*checkoutReturnCard: true,/);
     expect(effect).toContain('flagOn: ftbFlag(CHECKOUT_RETURN_FLAG)');
   });
   it('a payment whose webhook is late never reads as an abandon', () => {
