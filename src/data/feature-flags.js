@@ -341,10 +341,10 @@ window.FEATURE_FLAGS = {
     // Back from Stripe without paying: a card with one button back to the
     // same plan's checkout and one tap for the reason (2026-12-24,
     // src/utils/checkout-return.js). Until it, the app logged the return and
-    // showed nothing. No price, gate or plan changes. Money-adjacent: dark
-    // until the founder's go. Ledger: "a person back from Stripe is shown the
+    // showed nothing. No price, gate or plan changes. ON 2026-12-24, the
+    // founder's go in chat; `false` takes it off. Ledger: "a person back from Stripe is shown the
     // way back"; metric `checkout_return`.
-    checkoutReturnCard: false,
+    checkoutReturnCard: true,
     // India pays now, with no trial (orchestrator decision 2026-11-30 —
     // docs/agent/fleet/orchestrator-decisions.md, "India gets a pay-now
     // checkout with no trial"). A `priceRegion` IN person sees no "7 days
