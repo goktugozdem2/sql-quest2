@@ -9991,3 +9991,65 @@ that needs its own path — the current rule is written down in the handler.
   opens in the company view with the gate's label; out-of-set says so" by
   name; cutting the ledger sentence to "no events" failed "says the ledger
   has no events or launches" by name.
+
+### the Revolut page's snippet and hero stop claiming what Revolut screens for (C5 2026-12-25)
+
+- **Claimed** 2026-12-25 · **Live** on merge (static page) · **Read**
+  28 and 56 days after merge (2027-01-22 and 2027-02-19 for a 12-25 merge).
+- **Why this item** (the orchestrator's pick order): (1) the newest E1 read
+  (`customer-voice-2026-12-06.md`) holds no Revolut request; (2) B6
+  (`competitors-2026-12-21.md`) routes nothing new for Revolut: Glassdoor's
+  "Revolut SQL Analyst" page is "a review site, no action", and #778 already
+  mapped PracHub's four-question round; (3) `company-door-2026-12-24.md` has
+  no Revolut-specific finding, and the 12-13 SEO roadmap's Revolut row (a
+  first screen) shipped. (4) The weakest part of the page: its meta
+  description, og and twitter text, the text Google shows at position 10.5
+  (roadmap §8, 28 days to 12-10), read "Practice the SQL patterns Revolut
+  screens for in data interviews: cohort retention, activity streaks,
+  running balances, and conversion funnels". No source on the page names
+  streaks or running balances; the sourced rounds name monthly active users
+  on completed transactions, the top 10% by volume, cohort and conversion.
+  The hero repeated it and described the card and ecommerce tables, not the
+  neobank ledger the twelve set questions were written on.
+- **Change.** Description (all three tags): "Revolut SQL practice on a
+  synthetic neobank ledger: monthly active users, the top 10% by volume,
+  cohort activation. The first 3 of the set are free to try." (155 chars).
+  Each shape is a set challenge by title (301, 302, 303). Hero: twelve
+  questions on the neobank ledger for the shapes candidates report "(sourced
+  below)", the other 26 on card and ecommerce data. Title, H1, CTA, JSON-LD
+  untouched. No new claim about Revolut's interview: the snippet now
+  describes our set, and the hero points at the existing sourced section.
+- **Source re-read: blocked.** The run tried to re-read Interview Query's
+  Revolut data analyst guide; the proxy refused the host. Per the rules the
+  item stopped there: nothing from that guide was restated in new words, and
+  no other site was tried.
+- **Metric:** `content_funnel` for `revolut-sql-interview` (trials and
+  purchases per 1,000 landing people; the laptop's mail, no per-page number
+  written here). Step it should move: search impression → landing, read as
+  `gsc_page_clicks` for `https://sqlquest.app/revolut-sql-interview/`
+  (clicks and CTR on the page slice).
+- **Baseline:** the page's 28-day `content_funnel` row and its 28-day
+  `gsc_page_clicks` page slice on the merge day (laptop read; a cloud run
+  has no production data).
+- **Target:** at 28 days, page-slice CTR not below its baseline at a
+  position within ±1.5 of it, and trials + purchases per 1,000 landing
+  people not below baseline; at 56 days, CTR above baseline.
+- **Falsification, written first:** CTR falls by a third or more at a
+  position within ±1.5 of baseline, on ≥ 300 impressions in 28 days → the
+  sourced-only snippet sells less than the old claim; write a new sourced
+  snippet in the next C5 run on this page, never restore the unsourced one.
+- **Confound, stated:** #746 and #778 (12-17, 12-21) read over the same
+  window, and the #702 first-screen read (2027-01-09); none of them touched
+  the snippet, so the GSC read is this change's alone, the money read is
+  not. The year-end weeks.
+- **Guard** `tests/revolut-snippet.test.js` (10 tests, source and built
+  page): description, og and twitter are one text; neither snippet nor hero
+  says what Revolut screens for, asks or tests, or names streaks or running
+  balances; each named shape is a Revolut-set challenge (300-311) by bank
+  title; "the first 3" is the set gate's free count, "Twelve" and "the other
+  26" the set's split; "(sourced below)" has the sourced section below it.
+  Breaks caught: putting "the streaks Revolut screens for" back in the hero
+  failed "makes no claim about what Revolut screens for" by name; "the first
+  4" in the description failed "states the gate's free count and the set's
+  split" by name; an old-claim twitter text failed "description, og and
+  twitter carry one text" by name.
