@@ -33,22 +33,28 @@ const heroLine = html => {
   return m ? unescape(m[1]) : '';
 };
 
-// Each shape the snippet names, and the set challenge it stands for.
+// Each shape the snippet names, and the set challenge it stands for. The
+// snippet follows them with "The first 3 of the 12 are free to try.", so a
+// searcher reads them as the free three: every id here must be in the gate's
+// own free set (companySetFreeIds), never a Pro one (2026-12-26, Q1 on #806:
+// 302 was named and is Pro).
 const SHAPES = [
+  ['card spend by category', 300, /^Card Spend by Category/],
   ['monthly active users', 301, /^Monthly Active Users$/],
-  ['the top 10% by volume', 302, /^Top 10% Users by Transaction Volume$/],
   ['cohort activation', 303, /^Signup Cohort Activation/],
 ];
 
 let bank;
 let tagged;
 let freeCount;
+let freeIds;
 beforeAll(() => {
   bank = loadBank();
   tagged = Object.keys(bank.tags)
     .filter(id => (bank.tags[id] || []).includes('Revolut'))
     .map(id => bank.byId.get(Number(id))).filter(Boolean);
-  freeCount = companySetFreeIds(companySetOrder(tagged), 'Revolut', COMMITTED_ARCHETYPES).size;
+  freeIds = companySetFreeIds(companySetOrder(tagged), 'Revolut', COMMITTED_ARCHETYPES);
+  freeCount = freeIds.size;
 });
 
 describe.each(PAGES)('Revolut snippet and hero: %s', (rel) => {
@@ -80,8 +86,16 @@ describe.each(PAGES)('Revolut snippet and hero: %s', (rel) => {
     }
   });
 
+  it('names only the gate\'s free challenges next to the free sentence', () => {
+    expect(SHAPES.length).toBe(freeCount);
+    for (const [phrase, id] of SHAPES) {
+      expect(desc.toLowerCase()).toContain(phrase);
+      expect(freeIds.has(id), `challenge ${id} is named as free but the gate walls it`).toBe(true);
+    }
+  });
+
   it('states the gate\'s free count and the set\'s split', () => {
-    expect(desc).toContain(`The first ${freeCount} of the set are free to try.`);
+    expect(desc).toContain(`The first ${freeCount} of the 12 are free to try.`);
     const authored = tagged.filter(c => c.id >= 300 && c.id <= 311).length;
     expect(authored).toBe(12);
     expect(hero).toMatch(/^Twelve questions written on a synthetic multi-currency neobank ledger/);
