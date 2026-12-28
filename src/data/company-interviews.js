@@ -336,7 +336,7 @@ export const COMPANY_INTERVIEWS = {
   monzo: {
     name: 'Monzo',
     // The day the sources were fetched (the page's "Accessed" line).
-    accessed: '19 Dec 2026',
+    accessed: '22 Dec 2026',
     sector: 'fintech',
     crosslinkDesc: 'Take-home SQL or Python on a business question, then a review of your logic',
     accent: '#FF4F40',
@@ -358,6 +358,10 @@ export const COMPANY_INTERVIEWS = {
       // C5 2026-12-19: both rows from posts re-read that day
       // (docs/reads/companies/monzo-recheck-2026-12-19.md).
       ['Stages (Analytics Engineering, 2026)', 'A 30-minute recruiter call, a 45-minute initial call, a take-home task with one week to do it, a one-hour case study and a one-hour behavioural interview. Monzo says strong take-homes are clear, well-reasoned and pragmatic, not over-engineered, and that it looks at how you structure the work, think about modelling and trade-offs, and explain your decisions.', ['monzo-ae-2026']],
+      // S23 (docs/reads/competitors-2026-12-21.md), from Monzo's Credit post, re-read
+      // 2026-12-22 (docs/reads/companies/monzo-credit-2026-12-22.md). The post has no
+      // SQL round; the row says so and implies none (tests/monzo-credit-2026-12-22.test.js).
+      ['Credit and credit-risk roles', 'Monzo\'s 2026 post on Credit hiring lists a 30-minute recruiter call, a 30–45-minute initial call built around a project you delivered, a one-hour case study, a one-hour role-specific interview and a one-hour values and collaboration interview; L50 and above add a one-hour leadership interview. The case study is a commercial scenario, which Monzo says is typically set outside banking, in four parts with data added as you go, worked with pen, paper and a calculator. For credit risk and analytics roles the role interview covers portfolio scenarios (entry, roll and cure rates, macro shifts), IFRS 9 forecasting and changes to credit strategy. The post describes no SQL test and no coding round: it names SQL only as an example of a tool to talk about when you walk through a past project.', ['monzo-credit-2026']],
       ['AI in the take-home and the interview', 'Monzo\'s guidance for candidates: on a take-home or a live task, AI may refine your own work but not replace it, and you can ask your recruiter what applies to your process. In the interview itself, a few notes are fine but no AI. An AI note-taker goes past the recruiter before the interview.', ['monzo-ai-2024']],
       ['Time limit', 'The 2026 post sets none; the 2022 post says the take-home had no time limit and usually ended in a slide deck. The Analytics Engineering post gives its take-home one week.', ['monzo-ds-2026', 'monzo-data-2022', 'monzo-ae-2026']],
       ['How it has changed', 'The 2022 post describes a ~30-minute recruiter call and a take-home presented as slides; the 2026 Data Science post a 15-minute call and a technical interview on the code. A data scientist who joined in 2022 describes his take-home as metric formulation with extensive SQL and data visualisation.', ['monzo-data-2022', 'monzo-ds-2026', 'monzo-joiner-2022']],
@@ -382,6 +386,7 @@ export const COMPANY_INTERVIEWS = {
       'monzo-data-2022': ['Monzo blog — Data hiring at Monzo: the interview process', 'https://monzo.com/blog/2022/03/21/data-hiring-at-monzo', '21 Mar 2022'],
       'monzo-joiner-2022': ['Monzo blog — Joining Monzo as a data scientist (first-person account)', 'https://monzo.com/blog/2022/05/18/joining-monzo-as-a-data-scientist', '17 May 2022'],
       'monzo-ai-2024': ['Monzo blog — The ultimate guide on using AI to ace an interview at Monzo', 'https://monzo.com/blog/the-ultimate-guide-on-using-ai-to-ace-an-interview-at-monzo', '30 Jul 2024'],
+      'monzo-credit-2026': ['Monzo blog — Interviewing for Credit at Monzo (Monzo\'s recruiting team)', 'https://monzo.com/blog/interviewing-for-credit-at-monzo', '9 Sep 2026'],
     },
   },
 
