@@ -1491,6 +1491,74 @@ touch them.
   after the tutor-allowance fixes, and noted that the Terms still name
   the grandfathered Lifetime plan's 100 calls a day, which is accurate
   but should be remembered whenever limits are listed for every plan.
+- **FB-2026-12-28-1. "A timer at the top of the screen for every
+  question": a count-up clock on a practice challenge.** Reply to the
+  founder (12-24) from a free registered user looking for a data
+  engineer role: 28 solves in eleven days, back every day, goal
+  `job_ready`. He wants to see how long he spends on a question and did
+  not know whether Pro has it. It does not: the daily challenge counts
+  up (`dailyTimer` in `src/app.jsx`) and the mocks count down, but a
+  practice challenge shows no clock and `challengeAttempts` keeps no
+  duration. Start (dark flag): a small count-up beside the challenge
+  title, from the open to the first correct run, paused while the tab is
+  hidden, with a way to hide it; never a limit and never an auto-submit
+  (FB-2026-12-09-1 and FB-2026-12-18-1 are both people who froze on a
+  countdown). Store the seconds on the attempt, so the weekly report's
+  "Avg" (today the daily challenge's time only) can cover practice
+  too. Metric: `second_session_7d`, `hint_to_solve`. E1's draft says it is "on my list"; when it ships, E1
+  drafts the "you asked, it's live" note.
+- **FB-2026-12-28-2. "Company-wise most frequently asked questions",
+  asked by someone who has had the company filter in front of him for
+  eleven days.** Same reply. The Practice tab already filters by company
+  and the Interview tab pins one, and he viewed the Interview tab twice
+  (12-24, 12-25) and started one mock; he has no `prepTarget`, so no
+  surface ever asked him for a company (`intakeAfterFirstSolve` is still
+  off). Two days after the mail he met the Pro modal a fourth time and
+  answered `not_what_i_need` (`feedback` row 45). Two separate things:
+  (a) discoverability: a `job_ready` person with 20+ solves and no
+  company is never shown that the sets exist; (b) the words "most
+  frequently asked" are a claim we may not make without a dated source
+  (SEO rules, 2026-09-22), so the answer is never a frequency ranking;
+  it is the tagged set, said as what it is. Start: for a person with no
+  `prepTarget` after N solves, one line on the Practice list that names
+  the company filter (the company ask's own copy, flag-queue row 13);
+  on the Pro modal, one row that says what a company set is. Metric:
+  `company_ask_split`, `modal_click_rate`. E1 asked him which companies
+  are on his list; file the answer here.
+- **FB-2026-12-28-3. Data engineer candidates, a second voice: the round
+  was "a whole pipeline from ingestion to the processing", nothing to
+  look up.** Reply to the founder (12-23) from the free user of
+  FB-2026-12-08-1 (20 solves, moving from software engineering); the
+  person in the two items above is the second data-engineer job-seeker
+  in two weeks. The app's goals, roles and copy say analyst:
+  `INTAKE_ROLES` has `engineer` but nothing reads it to change what
+  comes next. Candidate report, n=1: evidence for content, never a
+  claim about any company's interview. The SQL inside such a round is
+  small and the bank already has it: latest row per key and
+  de-duplication with ROW_NUMBER ("Delete Duplicate Records, Keep the
+  Original", "Each Person's Latest Salary Record"), which is what the
+  founder's reply pointed him to. Missing: a load that is safe to run
+  twice (insert-or-update on a key) and the checks after it (row counts
+  in and out, NULLs in the key, totals against the source). Start
+  (content lane, R1 first): a dated read on what a data-engineer SQL
+  round asks before any page or goal says so; then a short "pipeline
+  SQL" path over the existing questions plus two new ones (an
+  idempotent load, a reconciliation check), offered when the role is
+  `engineer`. Metric: `interview_prep_funnel`, `second_session_7d`.
+- **FB-2026-12-18-2, closed from the customer's side (12-28).** She
+  wrote that the refund arrived, that she likes the site and may come
+  back when money allows; the founder answered the same morning. The
+  process item in it (no "cancelled" written to a customer before
+  `pro_subscription_cancelled` exists) stays open. Still never a review
+  ask.
+- **Exit reasons, 2026-12-21 → 12-28 (`feedback` rows 43–46, internal
+  accounts excluded): 2 `not_ready`, 1 `too_expensive`, 1
+  `not_what_i_need`.** No free text and no contact on any of the four.
+  Solves at the answer: 8, 10, 10 and 28; two had told the app
+  `interview`, two `job_ready`. The `too_expensive` person stood at
+  exactly 10 solves with an interview goal, i.e. at the quota wall. The
+  28 is the person of FB-2026-12-28-1 and -2. No day-2 notes and no
+  widget messages this week.
 
 ## E1, 2026-11-30 — an outward-email cap that does not hold
 
