@@ -4489,6 +4489,11 @@ What a person does on coming back from Stripe unpaid (flag
 | closed it | `checkout_return_dismissed` |
 | trial or paid within 7 days | `pro_trial_started` or `pro_purchase_completed` (`reason='stripe_webhook'`), joined through the click's `username` |
 
+`pro_checkout_returned` also fires, with `outcome = left_checkout`, for a person
+who paid or started a trial and came back (seen 2026-12-26; the card stays
+hidden for them). Leave out a return with a `stripe_webhook` trial or purchase
+from the same `username` between the click and the return.
+
 "Clicked again" is any `pro_checkout_clicked` within 24 h of the return, so it
 compares with the days before the card. A resumed click carries
 `modalReason` `generic` (the page was reloaded): leave `resumed: true` rows out
