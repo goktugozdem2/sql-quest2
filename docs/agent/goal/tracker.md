@@ -8,10 +8,10 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-27, scheduled run). Day 47.
+### Today (G0, 2026-12-28, scheduled run). Day 48.
 
-A second day with nothing merged to main. O2 is unreadable past 12-17.
-The plan is cut to one founder row, a laptop run for B2 and then A0. Six
+A third day with nothing merged to main. O2 is unreadable past 12-17.
+The plan is cut to one founder row, a laptop run for B2 and then A0. Five
 days remain for a trial to start and still count toward 01-09.
 
 | | Value | As of | Source |
@@ -21,7 +21,7 @@ days remain for a trial to start and still count toward 01-09.
 | Active paying subscribers | **9**, MRR US$153.83 | 2026-12-17 | B2 |
 | Trials in flight | **0** | 2026-12-17 | B2 |
 | Toward 01-09 (target 6) | **1** | 2026-12-17 | B2 |
-| Days left | **43** (day 47 of 90) | | |
+| Days left | **42** (day 48 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -303,6 +303,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-25 | 5 (4 first-ever) | 92 (12-17) | read: B2 Friday row today; trust: refund + cancel | 4 | 0 of 3 readable (refund, Stripe, deploy unreadable) | `2026-12-26.md` |
 | 2026-12-26 | 5 (4 first-ever) | 92 (12-17) | read: B2 O2 row (missed 12-25) | 4 | 0 of 4 (nothing merged in 24 h) | `2026-12-27.md` |
 | 2026-12-27 | 5 (as of 12-17) | 92 (12-17) | read: one laptop run (B2, then A0) | 1 | 0 of 4 (nothing merged, second day) | `2026-12-28.md` |
+| 2026-12-28 | 5 (as of 12-17) | 92 (12-17) | read: one laptop run (B2, then A0) | 1 | 0 of 1 (nothing merged, third day) | `2026-12-29.md` |
 
 ## Weekly
 
