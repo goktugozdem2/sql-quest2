@@ -9991,3 +9991,55 @@ that needs its own path — the current rule is written down in the handler.
   opens in the company view with the gate's label; out-of-set says so" by
   name; cutting the ledger sentence to "no events" failed "says the ledger
   has no events or launches" by name.
+
+### the Stripe page's follow-up ladder moves onto the Stripe set's own ledger (C5 2026-12-23)
+
+- **Why this, today.** Eligible: Capital One or Stripe. No unanswered
+  Capital One or Stripe request in the newest E1 read
+  (`customer-voice-2026-12-06.md`: the Stripe payer's date moved, no ask).
+  No B6 routing item for either in `competitors-2026-12-21.md`. The 12-13
+  reads hold Capital One's title for #505 and Stripe's title and description
+  until 2027-01-15, and Capital One's page is hand-written (not in
+  `src/data/company-interviews.js`). Stripe's sources could not be re-read:
+  prachub.com, interviewquery.com, aced.io and glassdoor.com are refused by
+  this session's proxy, so no format row changed. The six cards and the
+  first screen sit in the generator files #688 holds. What was left with
+  evidence: the ladder answers FB-2026-11-29-2 (progressive follow-ups, from
+  the Stripe trial user) on the card-issuer ledger, and three of its four
+  steps handed readers to challenges outside the Stripe set.
+- **Change.** `scripts/company-followups.mjs`: the four-step ladder now runs
+  on `finans_payments`, the merchant ledger the Stripe set was written on.
+  Question: dispute rate of succeeded charges per merchant category → 362.
+  Follow-up 1: only lost or still-open disputes, the rule in ON (the WHERE
+  trap reads 100% and drops food delivery) → 370. Follow-up 2: split by
+  charge size with a CASE → 361. Follow-up 3: week by week with LAG, and why
+  the newest weeks read 0 (disputes open 2 to 20 days after the charge, the
+  ledger ends 30 November) → 366 (Hard, Pro). One sentence under the
+  ladder's intro says which ledger it runs on. 282 leaves the Stripe
+  `OFF_SET_LINKS` waiver. No claim about Stripe's interview; no web read
+  used; no competitor fact.
+- **Metric:** `content_funnel` for `stripe-sql-interview` (trials and
+  purchases per 1,000 landing people; the laptop's mail, no per-page number
+  written here). Step it should move: page → app open, read as
+  `cta_followup_ladder` clicks with `src=company-stripe`, and, for 366,
+  Pro modals from those people.
+- **Baseline:** the page's 28-day `content_funnel` row and its 28-day
+  `cta_followup_ladder` clicks on the merge day (laptop read; a cloud run
+  has no production data).
+- **Target:** at 28 days (read 2027-01-20), `cta_followup_ladder` clicks
+  not below the baseline window's, and the page's trials + purchases per
+  1,000 landing people not below baseline; at 56 days (2027-02-17), above it.
+- **Falsification, written first:** fewer `cta_followup_ladder` clicks in
+  the 28 days after merge than in the 28 before, at ≥ 30 landing people →
+  the payments ledger does not pull a reader further than the card ledger
+  did; revert to the card ladder in the next C5 run on this page. Clicks on
+  366, but none of those people reach a Pro modal or a trial in 56 days →
+  the last step sends people into a wall without selling what is behind it.
+- **Confound, stated:** #716's title read (2027-01-15) and #764's shape
+  block (`cta_shape_practice`) read over the same window; split by
+  `data-track`, never sum the blocks. The year-end weeks.
+- **Guard** `tests/company-followups.test.js`: every ladder query runs on
+  `finans_payments` and prints its own rows; no step reproduces a set
+  challenge's reference result; every step ends on a set question; the trap
+  drops the category with no dispute; follow-up 3's dispute-lag sentence is
+  computed from the data. Breaks caught (see the commit).

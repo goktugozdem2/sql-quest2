@@ -1,6 +1,7 @@
 // The Stripe page's payments-practice block (C5, 2026-11-29, FB-2026-11-29-1/-2):
 // the bank's merchant, dispute and adoption challenges, and a four-step
-// follow-up ladder on the card ledger. Every ladder query runs here and must
+// follow-up ladder on the merchant payments ledger the Stripe set was written
+// on (moved off the card ledger 2026-12-23, C5). Every ladder query runs here and must
 // return exactly the columns and rows the page prints; no step may reproduce
 // a bank challenge's reference result (the page never shows an existing
 // challenge's answer); every number in an answer is in its rows; titles and
@@ -28,7 +29,9 @@ let db, bank, inSet;
 beforeAll(() => {
   const sb = { window: { publicDatasetsData: {} }, console: { log() {} } };
   vm.createContext(sb);
-  vm.runInContext(read('src/data/finans-fraud-data.js'), sb);
+  // The dataset the ladder names, from the file that holds it.
+  const DATA_FILES = { finans_fraud: 'src/data/finans-fraud-data.js', finans_payments: 'src/data/payments-data.js' };
+  vm.runInContext(read(DATA_FILES[cfg.dataset]), sb);
   const ds = sb.window.publicDatasetsData[cfg.dataset];
   db = new Database(':memory:');
   // The app's loadDataset typing: the column type from the first row's value.
@@ -46,9 +49,10 @@ const run = (sql) => {
   const st = db.prepare(sql.replace(/;\s*$/, ''));
   return { cols: st.columns().map(c => c.name), rows: st.raw(true).all() };
 };
-// Numbers an answer may say that are words, not results: the cohort's year and
-// the data's first day ("4 March"). Nothing else.
-const ANSWER_WORDS = { 'Follow-up 2': ['2026'], 'Follow-up 3': ['4'] };
+// Numbers an answer may say that are words, not results: the bucket's edge
+// (100), and the dispute lag and the ledger's last day ("2 to 20 days",
+// "30 November"). Nothing else.
+const ANSWER_WORDS = { 'Follow-up 2': ['100'], 'Follow-up 3': ['2', '20', '30'] };
 const key = rows => JSON.stringify([...rows.map(r => JSON.stringify(r))].sort());
 
 describe('the follow-up ladder: every shown query runs and prints what it returns', () => {
@@ -68,27 +72,54 @@ describe('the follow-up ladder: every shown query runs and prints what it return
     });
   }
 
-  it('the base step runs on all transactions: the tiers add up to the ledger', () => {
-    const total = run('SELECT COUNT(*) FROM transactions').rows[0][0];
+  it('the ladder runs on the ledger the Stripe set was written on', () => {
+    expect(cfg.dataset).toBe('finans_payments');
+    expect(cfg.ladderNote).toMatch(/merchant payments ledger the Stripe set was written on/);
+    expect(text(followupsBlock('stripe', bank.byId, inSet))).toContain(cfg.ladderNote);
+  });
+
+  it('the base step runs on every succeeded charge: the categories add up to the ledger', () => {
+    const total = run("SELECT COUNT(*) FROM charges WHERE status = 'succeeded'").rows[0][0];
     expect(cfg.ladder[0].rows.reduce((a, r) => a + r[1], 0)).toBe(total);
-    expect(cfg.ladder[0].rows.reduce((a, r) => a + r[2], 0)).toBe(run('SELECT COUNT(*) FROM chargebacks').rows[0][0]);
+    // every dispute sits on a succeeded charge, so the base step counts them all
+    expect(cfg.ladder[0].rows.reduce((a, r) => a + r[2], 0)).toBe(run('SELECT COUNT(*) FROM disputes').rows[0][0]);
   });
 
   it('each follow-up keeps the step before it and adds one idea', () => {
     const [q, f1, f2, f3] = cfg.ladder;
-    expect(f1.sql).toContain("c.status IN ('cardholder_won', 'open')");
-    expect(q.sql).not.toContain('c.status');
-    for (const s of [f2, f3]) expect(s.sql, s.label).toContain("AND c.status IN ('cardholder_won', 'open')");
-    expect(f2.sql).toMatch(/JOIN accounts a/);
+    const rule = "AND d.status IN ('lost', 'needs_response')";
+    expect(f1.sql).toContain(rule);
+    expect(q.sql).not.toContain('d.status');
+    for (const s of [f2, f3]) expect(s.sql, s.label).toContain(rule);
+    expect(f2.sql).toMatch(/CASE WHEN c\.amount >= 100/);
     expect(f3.sql).toMatch(/LAG\(/);
     // the rule lives in ON, never in WHERE
-    for (const s of [f1, f2, f3]) expect(s.sql, s.label).not.toMatch(/WHERE c\.status/);
+    for (const s of [f1, f2, f3]) expect(s.sql, s.label).not.toMatch(/WHERE[\s\S]*d\.status/);
   });
 
-  it('follow-up 1\'s trap: the same rule in WHERE reads 100% for every tier, as the page says', () => {
+  it('every ladder step ends on a question written for the Stripe set', () => {
+    const written = new Set(facts(bank, 'Stripe').ordered.filter(c => c.dataset === 'finans_payments').map(c => c.id));
+    for (const s of cfg.ladder) expect(written.has(s.app.id), `${s.label} → ${s.app.id}`).toBe(true);
+  });
+
+  it('follow-up 3 says why the newest weeks read low: the ledger ends before their disputes arrive', () => {
+    const f3 = cfg.ladder[3];
+    const [lo, hi] = run('SELECT CAST(MIN(julianday(d.created_at) - julianday(c.created_at)) AS INTEGER), CAST(MAX(julianday(d.created_at) - julianday(c.created_at)) AS INTEGER) FROM disputes d JOIN charges c ON c.charge_id = d.charge_id').rows[0];
+    expect(f3.answer).toContain(`${lo} to ${hi} days after the charge`);
+    const last = run("SELECT date(MAX(created_at)) FROM charges").rows[0][0];
+    expect(last).toBe('2026-11-30');
+    expect(f3.answer).toContain('ends on 30 November');
+    // the week after the jump is the one that reads 0
+    const i = f3.rows.findIndex(r => r[4] === Math.max(...f3.rows.filter(x => x[4] !== null).map(x => x[4])));
+    expect(f3.rows[i + 1][3]).toBe(0);
+  });
+
+  it('follow-up 1\'s trap: the same rule in WHERE reads 100% for every category left, and drops the one with none', () => {
     const t = cfg.ladder[1].trap;
     const got = run(t.sql).rows;
-    expect(got.length).toBe(3);
+    expect(got.length).toBe(cfg.ladder[0].rows.length - 1);
+    expect(got.map(r => r[0])).not.toContain(t.dropped);
+    expect(cfg.ladder[1].rows.find(r => r[0] === t.dropped)[2]).toBe(0);
     for (const r of got) expect(r[1], r[0]).toBe(t.rate);
     expect(t.text).toContain(`${t.rate}%`);
     expect(fs.existsSync(new URL(`../src/data/sql-patterns.js`, import.meta.url))).toBe(true);
