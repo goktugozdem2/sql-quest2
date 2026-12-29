@@ -823,6 +823,15 @@ window.FEATURE_FLAGS = {
     // milestone_company_copy.
     companyMilestoneCopy: true,
 
+    // The sixth-solve ask as one line under the result, not a modal that
+    // opens by itself (2026-12-29, src/utils/milestone-line.js). The modal
+    // opens on the person's own click. No price, plan, gate or quota change;
+    // the 10 / 25 / 50 tiers and the deadline ask are untouched. Money-
+    // adjacent: dark until the founder's go, and not before the free-quota
+    // holdout reads on 2027-01-02. Ledger: "the sixth-solve ask waits to be
+    // opened"; metric `milestone_line`.
+    milestoneLine: false,
+
     // ── Pilot seat codes (2026-12-01) ──────────────────────────────────────
     // `/app/?pilot=<CODE>` gives a signed-in account Pro for the code's term
     // while the code has seats; a guest is asked to create an account (or

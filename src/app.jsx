@@ -72,6 +72,7 @@ import { expandStageChallenges, placementStartIndex as roadmapPlacementStartInde
 import { shouldEmitLockEvent, lockEventKey } from './utils/lock-events.js';
 import { shouldAskForReview, enabledReviewPlatforms, REVIEW_ASK_REASONS } from './utils/review-ask.js';
 import { milestoneCompanyCopy, milestoneCompanyEventMeta } from './utils/milestone-company-copy.js';
+import { milestoneLine, milestoneLineReason, milestoneLineReplacesModal, MILESTONE_LINE_FLAG, MILESTONE_LINE_TIER, MILESTONE_LINE_VIA } from './utils/milestone-line.js';
 import { eligibleTargets, findTarget, planTargets, findPlanTarget, companyReadiness, planToDate, daysUntil, readinessBucket, MIN_EVIDENCE_SOLVES, MIN_TAGGED_CHALLENGES, PREP_PLAN_STATUS, TARGET_KIND } from './utils/interview-prep.js';
 import { archetypeForCompany, SIGNED_INTERVIEW_ARCHETYPES } from './data/interview-archetypes.js';
 import { getPrimarySkeleton, getAllSkeletons } from './utils/skeletons.js';
@@ -23761,6 +23762,40 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     return true;
   };
 
+  // The two things a milestone ask can speak to: the person's interview date
+  // (`deadlineOffer`) and their company's set (`companyMilestoneCopy`). Shared
+  // by the modal below and the line under the result (`milestoneLine`).
+  const milestoneDeadlineNow = () => {
+    const deadlineCompany = prepTarget.company || companyFilter || null;
+    return deadlineOfferFor({
+      flagOn: ftbFlag('deadlineOffer'),
+      daysOut: daysUntil(prepTarget.date, Date.now()),
+      company: deadlineCompany,
+      hardCount: challenges.filter(c => c.difficulty === 'Hard' && !c.freePreview).length,
+      mockTitle: companyMockTitle(deadlineCompany),
+    });
+  };
+  const milestoneCompanyCopyNow = (tier) => {
+    try {
+      const target = ftbFlag('companyMilestoneCopy') && prepTarget?.company ? findPlanTarget(prepTarget.company, challenges, window.challengeCompanies || {}, mockInterviews) : null;
+      return milestoneCompanyCopy({ flagOn: !!target, tier, target, bank: challenges, solvedIds: solvedChallenges, quotaOn: freeQuotaOn(), quota: FREE_SOLVE_QUOTA, companyGateOn: ftbFlag('companySetGate'), mockTitle: target?.kind === TARGET_KIND.ARCHETYPE ? companyMockTitle(target.company) : null, lang });
+    } catch (_) { return null; }
+  };
+  // The sixth-solve ask as one line on the solved screen (flag
+  // `milestoneLine`, src/utils/milestone-line.js). Null with the flag off.
+  const milestoneLineNow = () => (ftbFlag(MILESTONE_LINE_FLAG) && challengeStatus === 'success' && !proLiveForOffer
+    ? milestoneLine({
+        flagOn: true, isPro, solvedCount: solvedChallenges.size, quotaOn: freeQuotaOn(), quota: FREE_SOLVE_QUOTA,
+        deadline: milestoneDeadlineNow(), companyCopy: milestoneCompanyCopyNow(MILESTONE_LINE_TIER),
+      })
+    : null);
+  useEffect(() => {
+    const line = milestoneLineNow();
+    if (!line) return;
+    trackActivationEvent('milestone_line_shown', { solvedCount: line.solvedCount, quotaOn: freeQuotaOn(), companyCopy: !!line.companyCopy });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [challengeStatus, solvedChallenges.size, currentChallenge?.id]);
+
   // Pro funnel — engagement-anchored paywall triggers (replaces the old
   // Hard-click trigger which had ~100% dismiss rate). Fires once per user
   // per milestone via a localStorage flag. Skipped for users already on
@@ -23797,6 +23832,9 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
     // later is the ask (src/utils/free-tier-boundary.js milestoneTier).
     const tier = milestoneTier(n, { quotaOn: freeQuotaOn() });
     if (!tier) return;
+    // `milestoneLine`: at the sixth solve the solved screen says it in one
+    // line instead, and the modal opens only on the person's own click.
+    if (milestoneLineReplacesModal({ flagOn: ftbFlag(MILESTONE_LINE_FLAG), tier, deadline: milestoneDeadlineNow() })) return;
     // Guests get a fresh guest_<timestamp> identity on every load, so a
     // user-scoped key never dedupes for them — they'd meet the modal every
     // single session. Scope theirs to the browser instead (same reasoning as
@@ -23818,22 +23856,11 @@ Use SQLite syntax (strftime for dates, || for concatenation). No filler. Code-fi
       // `daysOut` is the countdown's own integer; the date never leaves.
       // Null with the flag off, with no date, or past 45 days, and the modal
       // renders exactly what it renders today.
-      const deadlineCompany = prepTarget.company || companyFilter || null;
-      const deadline = deadlineOfferFor({
-        flagOn: ftbFlag('deadlineOffer'),
-        daysOut: daysUntil(prepTarget.date, Date.now()),
-        company: deadlineCompany,
-        hardCount: challenges.filter(c => c.difficulty === 'Hard' && !c.freePreview).length,
-        mockTitle: companyMockTitle(deadlineCompany),
-      });
+      const deadline = milestoneDeadlineNow();
       // 2026-11-29 (`companyMilestoneCopy`, founder's go): at 6 solves a
       // person with a company plan target is told how much of THAT set is
       // done and what of it is Pro. Null otherwise: today's modal.
-      let companyCopy = null;
-      try {
-        const target = ftbFlag('companyMilestoneCopy') && prepTarget?.company ? findPlanTarget(prepTarget.company, challenges, window.challengeCompanies || {}, mockInterviews) : null;
-        companyCopy = milestoneCompanyCopy({ flagOn: !!target, tier, target, bank: challenges, solvedIds: solvedChallenges, quotaOn: freeQuotaOn(), quota: FREE_SOLVE_QUOTA, companyGateOn: ftbFlag('companySetGate'), mockTitle: target?.kind === TARGET_KIND.ARCHETYPE ? companyMockTitle(target.company) : null, lang });
-      } catch (_) { companyCopy = null; }
+      const companyCopy = milestoneCompanyCopyNow(tier);
       const milestoneReason = {
         type: 'milestone_solves',
         solvedCount: n,
@@ -34101,7 +34128,7 @@ RULES:
                             : `${proModalReason.deadline.daysOut} days to your interview.`)
                       : proModalReason.type === 'milestone_solves' && proModalReason.companyCopy
                       ? proModalReason.companyCopy.headline
-                      : proModalReason.type === 'milestone_solves'
+                      : proModalReason.type === 'milestone_solves' && proModalReason.via !== MILESTONE_LINE_VIA
                       ? 'You\'re cooking.'
                       : proModalReason.type === 'company_set'
                       ? `${proModalReason.topic}'s set: three free, the rest is Pro.`
@@ -34163,7 +34190,7 @@ RULES:
                         {' '}Both are Pro. Everything you have solved stays yours either way.
                       </p>
                     </div>
-                  ) : proModalReason.type === 'milestone_solves' ? (
+                  ) : proModalReason.type === 'milestone_solves' && (proModalReason.companyCopy || proModalReason.via !== MILESTONE_LINE_VIA) ? (
                     <div className="mt-3">
                       <p className="font-medium" style={{ color: '#F2F0EA' }} data-testid={proModalReason.companyCopy ? 'milestone-company-copy' : undefined}>{proModalReason.companyCopy ? proModalReason.companyCopy.line : `${proModalReason.solvedCount} challenges solved.`}</p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
@@ -41141,6 +41168,23 @@ RULES:
                       </div>
                     </div>
                   )}
+
+                  {/* The sixth-solve ask, under the next question and never over
+                      it (`milestoneLine`). Plain text and a link: the accent
+                      stays with the page's own primary action. */}
+                  {(() => {
+                    const line = milestoneLineNow();
+                    if (!line) return null;
+                    return (
+                      <p className="px-1 text-sm" style={{ color: '#8A8E99' }} data-testid="milestone-line">
+                        {line.text || i18n_t('practice', line.key, line.vars)}{' '}
+                        <button type="button" data-testid="milestone-line-open" className="underline sq-hover-accent" style={{ color: '#F2F0EA' }}
+                          onClick={() => { setProModalReason(milestoneLineReason(line)); setShowProModal(true); }}>
+                          {i18n_t('practice', 'proLineCta')}
+                        </button>
+                      </p>
+                    );
+                  })()}
 
                   {/* The interviewer's follow-up (`challengeFollowUps`, dark):
                       one card under the verdict, independent of the verdict
