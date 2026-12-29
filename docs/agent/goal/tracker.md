@@ -8,20 +8,22 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-28, scheduled run). Day 48.
+### Today (G0, 2026-12-29, scheduled run). Day 49.
 
-A third day with nothing merged to main. O2 is unreadable past 12-17.
-The plan is cut to one founder row, a laptop run for B2 and then A0. Five
-days remain for a trial to start and still count toward 01-09.
+**The wrongful renewal was closed on 12-21** (E1 #803, open since 12-24):
+two refunds, two cancels and no 12-23 charge. G0 missed it because it read
+only main. A0's merges have been refused by a permission check since 12-23,
+so the fleet's week sits in open PRs. No new O2 read since #763. Four days
+remain for a trial to start and still count toward 01-09.
 
 | | Value | As of | Source |
 |---|---|---|---|
 | Payers / 30 d | **5** | 2026-12-17 | B2 day-37 #763 |
 | Six-solvers / 30 d | **92 of 285** | 2026-12-17 | B2 day-37 #763 |
-| Active paying subscribers | **9**, MRR US$153.83 | 2026-12-17 | B2 |
-| Trials in flight | **0** | 2026-12-17 | B2 |
+| Active paying subscribers | **9** at 12-17, before the wrongful renewal's refund and cancel | 2026-12-17 | B2, #803 |
+| Trials in flight | **0 known** (the 12-18 trial ended 12-25, no charge) | 2026-12-24 | E1 #803 |
 | Toward 01-09 (target 6) | **1** | 2026-12-17 | B2 |
-| Days left | **42** (day 48 of 90) | | |
+| Days left | **41** (day 49 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -259,6 +261,10 @@ a read date. G0 closes a bet only on its read.
 - **2026-12-25.** Halfway through O2. Day 45 of 90, 5 payers against 10.
   The gate stopped too (A0 silent since 12-22). Now only the building
   lanes and G0 run every day, and building alone has not moved the count.
+- **2026-12-29.** G0 called the refund "unreadable" for five days while
+  E1's open PR #803 held the answer. Reading only main is not reading.
+  When merges stall, the facts live in open PRs. G0 now reads the open
+  PRs of the reading lanes first.
 - **Throughput is not the problem.** 149 PRs merged on 11-22 and 11-23 and
   29 are open, while payers / 30 d has not moved. G0's job is to keep the
   merge order money-first, not to add rows.
@@ -304,6 +310,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-26 | 5 (4 first-ever) | 92 (12-17) | read: B2 O2 row (missed 12-25) | 4 | 0 of 4 (nothing merged in 24 h) | `2026-12-27.md` |
 | 2026-12-27 | 5 (as of 12-17) | 92 (12-17) | read: one laptop run (B2, then A0) | 1 | 0 of 4 (nothing merged, second day) | `2026-12-28.md` |
 | 2026-12-28 | 5 (as of 12-17) | 92 (12-17) | read: one laptop run (B2, then A0) | 1 | 0 of 1 (nothing merged, third day) | `2026-12-29.md` |
+| 2026-12-29 | 5 (as of 12-17) | 92 (12-17) | merge: founder merges A0's order; fix A0 permission | 4 | 0.5 of 1 (laptop ran, no B2 row); refund done 12-21 (#803) | `2026-12-30.md` |
 
 ## Weekly
 
