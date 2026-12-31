@@ -36,10 +36,10 @@ function handlers({ intentRecord = null, hiredConfirm = 'idle', store = {} } = {
   const src = between(SET_HIRED, '  const ticketDbFor = (dataset) => {') + bodyOf(OFFER);
   const make = new Function(
     'localStorage', 'getUserIntent', 'setUserIntent', 'trackActivationEvent', 'setActiveTab', 'setOfferAskOpen',
-    'hiredConfirmStep', 'hiredConfirm', 'setHiredConfirm', 'intentAfterLeavingHired', 'minutesHired', 'intentRecord', 'HIRED_INTENT',
+    'hiredConfirmStep', 'hiredConfirm', 'setHiredConfirm', 'intentAfterLeavingHired', 'minutesHired', 'intentRecord', 'HIRED_INTENT', 'offerAskSourceRef',
     `${src}\nreturn { setHiredStatus, answerHiredConfirm, leaveHiredStatus, answerOfferAsk };`);
   const h = make(ls, () => store.sqlquest_user_intent || null, (g, s) => calls.intent.push([g, s]), (n, m) => calls.events.push([n, m]),
-    () => {}, () => {}, hiredConfirmStep, hiredConfirm, v => calls.confirm.push(v), intentAfterLeavingHired, minutesHired, intentRecord, HIRED_INTENT);
+    () => {}, () => {}, hiredConfirmStep, hiredConfirm, v => calls.confirm.push(v), intentAfterLeavingHired, minutesHired, intentRecord, HIRED_INTENT, { current: 'outcome_link' });
   return { ...h, calls, store };
 }
 
