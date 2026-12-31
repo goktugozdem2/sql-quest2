@@ -2122,6 +2122,24 @@ S20 is four pages, not two (§7).
 - **S25 · B4 — dated, non-renewing packs** (Prepfully $49 / 30 days; PracHub
   Lifetime). Context only, founder-held.
 
+## Competitor watch — B6 run 9, 2026-12-28 (docs/reads/competitors-2026-12-28.md)
+
+S9, S10, S15–S17, S20, S21, S23 still open on fe93426 (§6).
+
+- **S28 · C5 / C1 — our "(2026)" title stamps expire 2027-01-01.** Capital
+  One and Stripe titles carry the year; PracHub already says "(2027 Prep)".
+  Move the two money titles through the generator on or after 01-01; C1
+  decides the other 17 pages per page (claim vs freshness stamp).
+- **S29 · C1 / C3 — Capital One query now holds four tagged practice sets**
+  (DataLemur, LDS, DataDriven, PracHub), none for the analyst screen. Read
+  GSC for `/capital-one-sql-interview/`; one link if it sits at 11–30.
+- **S30 · C5 — Capital One first screen says who it is for** (the analyst
+  screen) and where a DE candidate goes. DataDriven's DE guide now ranks.
+- **S31 · C3 — tool round-ups that take free submissions** (dev.to, DZone,
+  Medium) listing LDS / DataLemur / StrataScratch but not us. No paid listing.
+- **S32 · B4 — company-set walls compared** (LDS all Pro, ours first three).
+  Context only.
+
 ## Career path — First 90 Days and Moving up (plans 2026-11-25)
 
 Founder's request 2026-11-25 ("ilk iş ilk 90 gün" / "yükselme ve güncel
