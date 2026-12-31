@@ -44,7 +44,9 @@ export function loadMocks() {
   const ctx = { window: {}, console: { log() {}, warn() {} } };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/data/mock-interviews.js'), 'utf8'), ctx);
-  return ctx.window.mockInterviewsData;
+  // `appOnly` mocks (the BIE screen, 2026-12-20) live in the app only: no
+  // page lists them until their ledger claim reads HIT or MOVED (mission rule).
+  return (ctx.window.mockInterviewsData || []).filter(m => !m.appOnly);
 }
 
 /** "A", "A and B", "A, B and C". */

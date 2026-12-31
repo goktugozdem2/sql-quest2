@@ -11275,7 +11275,7 @@ function SQLQuest() {
           interviewId: activeInterview.id || null,
           company: activeInterview.company || null,
           difficulty: activeInterview.difficulty || null,
-          wall: 'case_round',
+          wall: endReason.type,
           freeCount: endReason.freeCount,
           total: endReason.total,
         });
@@ -32462,7 +32462,11 @@ RULES:
                               <div key={si}>
                                 <p className="text-xs text-gray-400 mb-1">{snippet.label}</p>
                                 <pre className="text-xs font-mono bg-black/40 border border-gray-700 rounded-lg p-3 overflow-x-auto">
-                                  <code className="language-sql" dangerouslySetInnerHTML={{ __html: highlightSQL(snippet.sql || snippet.code || '') }} />
+                                  {/* Python is read, never run (the BIE screen, 2026-12-20):
+                                      plain text, never through the SQL highlighter. */}
+                                  {snippet.lang === 'python'
+                                    ? <code className="language-python" data-testid="interview-code-python" style={{ color: '#F2F0EA' }}>{snippet.code || ''}</code>
+                                    : <code className="language-sql" dangerouslySetInnerHTML={{ __html: highlightSQL(snippet.sql || snippet.code || '') }} />}
                                 </pre>
                               </div>
                             ))}
@@ -34105,7 +34109,7 @@ RULES:
                       ? 'You\'re cooking.'
                       : proModalReason.type === 'company_set'
                       ? `${proModalReason.topic}'s set: three free, the rest is Pro.`
-                      : proModalReason.type === 'case_round'
+                      : proModalReason.type === 'case_round' || proModalReason.type === 'bie_screen'
                       ? `${proModalReason.freeCount} free, ${Math.max(0, (proModalReason.total || 0) - (proModalReason.freeCount || 0))} to go.`
                       : proModalReason.type === 'free_quota'
                       ? quotaWallHeadline(proModalReason.quota, trialOfferOn)
@@ -34236,6 +34240,18 @@ RULES:
                       </p>
                       <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
                         The other {Math.max(0, (proModalReason.total || 0) - (proModalReason.freeCount || 0))} open with Pro: LTV, CAC and CPA, a fraud rate while chargebacks are still arriving, saying a result to someone who does not write SQL, then the SQL for the metrics you defined. Your score on the first {proModalReason.freeCount} stays yours.
+                      </p>
+                    </div>
+                  ) : proModalReason.type === 'bie_screen' ? (
+                    // The BIE screen (2026-12-20, mission part 1): one Python,
+                    // one dashboard and one SQL item are sat, the rest is Pro.
+                    // A practice screen: never a company's format.
+                    <div className="mt-3" data-testid="pro-modal-bie-screen">
+                      <p className="font-medium" style={{ color: '#F2F0EA' }}>
+                        You sat the first {proModalReason.freeCount} of the {proModalReason.topic || 'BIE practice screen'}.
+                      </p>
+                      <p className="text-sm mt-2" style={{ color: '#8A8E99' }}>
+                        The other {Math.max(0, (proModalReason.total || 0) - (proModalReason.freeCount || 0))} open with Pro: Python that reads a CSV, dedupes statuses and computes a rate, the chart for the manager's question, a number someone says is wrong, warehouse or carrier, then the SQL for the tile. It is our practice screen, not any company's format. Your score on the first {proModalReason.freeCount} stays yours.
                       </p>
                     </div>
                   ) : proModalReason.type === 'free_quota' ? (

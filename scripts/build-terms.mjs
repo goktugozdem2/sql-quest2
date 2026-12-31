@@ -84,7 +84,8 @@ export function freeMocks() {
   const ctx = { window: {}, console: { log() {}, warn() {} } };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'src/data/mock-interviews.js'), 'utf8'), ctx);
-  const mocks = ctx.window.mockInterviewsData || [];
+  // `appOnly` mocks stay off every page (the BIE screen, 2026-12-20).
+  const mocks = (ctx.window.mockInterviewsData || []).filter(m => !m.appOnly);
   return {
     whole: mocks.filter(m => m.isFree).map(m => m.title),
     previews: mocks.filter(m => !m.isFree && freePreviewCount(m) > 0).map(m => ({ title: m.title, n: freePreviewCount(m) })),

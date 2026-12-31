@@ -10,6 +10,16 @@
 
 export const CASE_ROUND_MOCK_ID = 'metrics-case-round';
 
+// The BIE screen (2026-12-20, mission part 1): the same preview shape, its
+// own modal reason so its money path is attributable on its own
+// (docs/plans/mission-widening-python-dashboard-2026-12-16.md).
+export const BIE_SCREEN_MOCK_ID = 'bie-python-dashboard';
+export const BIE_SCREEN_REASON = 'bie_screen';
+
+// The reasons a finished preview may open with. A mock names its own with
+// `previewReason`; anything else (or nothing) is the case round's.
+export const PREVIEW_REASONS = ['case_round', BIE_SCREEN_REASON];
+
 /** How many leading questions are free, 0 when the mock has no preview. */
 export function freePreviewCount(interview) {
   const n = Number(interview && interview.freeQuestionCount);
@@ -108,12 +118,13 @@ export function resumableProgress(progress, mocks, isPro) {
   return canResumeProgress(progress, mockRunFor(mock, isPro).interview) ? progress : null;
 }
 
-/** The Pro modal reason a finished preview opens with. */
+/** The Pro modal reason a finished preview opens with: the mock's own `previewReason`, else 'case_round'. */
 export function previewEndReason(interview, { solvedCount = 0 } = {}) {
   const p = interview && interview.previewOf;
   if (!p) return null;
+  const own = interview.previewReason;
   return {
-    type: 'case_round',
+    type: PREVIEW_REASONS.includes(own) ? own : 'case_round',
     topic: interview.title || null,
     interviewId: interview.id || null,
     freeCount: p.free,
