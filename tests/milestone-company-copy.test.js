@@ -122,7 +122,7 @@ describe('companyMilestoneCopy — wiring, and what it must not touch', () => {
     expect(mod.match(/^import .*$/gm)).toEqual(["import { isFreePreview } from './challenge-order.js';"]);
     expect(mod).not.toMatch(/\$\{?\d|\$\d|PRICE_TABLE|regional|checkout|beginCheckout|TRIAL_|planPrices|stripe/i);
     // The app.jsx lines this change added touch none of them either.
-    const block = app.slice(app.indexOf('let companyCopy = null;'), app.indexOf('const milestoneReason = {'));
+    const block = app.slice(app.indexOf('const milestoneCompanyCopyNow = (tier) => {'), app.indexOf('const milestoneLineNow = () =>'));
     expect(block.length).toBeGreaterThan(0);
     expect(block).not.toMatch(/PRICE_TABLE|priceRegion|beginCheckout|launchCheckout|CHECKOUT_LINKS|trialOffer|TRIAL_/);
     const rendered = app.split('\n').filter(l => l.includes('companyCopy') && !l.includes('companyCopy = '));

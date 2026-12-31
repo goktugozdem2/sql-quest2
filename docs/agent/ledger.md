@@ -1197,6 +1197,8 @@ of the verifier and must never be rounded to `FLAT`.
 - **Baseline** 6% (3 of 48).
 - **Target** ≥ 12% (the company-set wall's rate) at 56 days.
 - **Falsification, stated in advance:** below 6% at 56 days, or any rise in refunds/disputes from people who saw the copy → turn the flag off. Under 20 people with `companyCopy = true` at 56 days → UNREADABLE; keep reading to 112 days, never round to FLAT.
+- **Interim** 2026-12-29 (the 28-day read, due 12-28): 7 people shown the company copy, 0 clicked a plan from it. Under 20 people, so directional only. The verdict stays with 2027-01-25; if `milestoneLine` is on by then, the copy is read in the line (`via = 'line'`) and in the modal separately.
+
 ### Company pages linked from the gaining Google pages (C1, 2026-11-30)
 
 - **Claimed** 2026-11-30 · **Shipped** on merge (static pages, no flag) ·
@@ -3974,6 +3976,40 @@ of the verifier and must never be rounded to `FLAT`.
 - **Baseline** 1 of 3 recovered (2026-10-01 → 11-22), median 16 days.
 - **Target** ≥ 2 of 3 recovered within 7 days, over the next 6 failures after the deploy.
 - **Falsification, stated in advance:** after 6 failures, ≤ 1 recovered within 14 days → the card itself is the block (India mandates, prepaid cards), not the link; stop here and move effort to M-03 (India one-time pass) / M-09 (card-free trial). Confound to state at the read: Stripe's own Smart Retries and failed-payment emails (M-01 part 3, a dashboard setting) may be switched on the same week — note the date of each and say the verdict covers the bundle.
+
+### the sixth-solve ask waits to be opened (2026-12-29)
+
+- **Claimed** 2026-12-29 · **Shipped** DARK (`milestoneLine: false`); the clock
+  starts at the flip, on the founder's go, not before the free-quota holdout
+  reads on 2027-01-02 · **Read** at 130 people who reach six solves, or 60 days
+  after the flip, whichever is first. Harm check at 60 people.
+- **Change** The Pro modal no longer opens by itself 1.8 s after the sixth
+  solve. The solved screen carries one line under the next question ("6 of your
+  10 free solves used. After that, Pro opens the rest.") with a link that opens
+  the same modal; it stays through the ninth solve. A person with a company
+  target reads their own set's line there. The 10 / 25 / 50 tiers, the quota
+  wall and the deadline ask are as before. No price, plan, gate or quota change.
+- **Why** 2026-10-30 → 12-28, crawlers and internal accounts out: 164 people
+  met the milestone modal, 6 clicked a plan (3.7%); median time to close 4.4 s
+  (closes are counted unfiltered). Modals the person opened (header, generic,
+  pricing link): 43 people, 13 clicked (30%); median 14 s for `generic`. The share who solve again within 7
+  days is 84% after the fifth solve, **76% after the sixth**, 86% after the
+  seventh, 92% after the eighth (n 159 / 133 / 103 / 89).
+- **Metric** `milestone_line` (docs/agent/metrics.md).
+- **Baseline** `continue_after_six` 76% (133 people). Of 157 people shown the
+  ask at six to nine solves, 15 clicked checkout from any door later and 6
+  started a trial or paid.
+- **Target** `continue_after_six` ≥ 84% (the fifth solve's own rate), with
+  checkout clicks from any door not below 15 of 157.
+- **Falsification** (written before the data) `continue_after_six` ≤ 78% → the
+  modal was not what stopped them; put it back. At the harm check, no checkout
+  click from any door by 60 people → put it back the same day.
+- **Limits** A before/after count, not an A/B: about 65 people a month reach
+  six solves, so two arms would need most of a year. The dip at the sixth is
+  about two standard errors; it can be chance, and the fourth solve shows a
+  similar one (77%). `companyMilestoneCopy` moves into the line with it: that
+  claim's 2027-01-25 read must split on `via`.
+- **Guard** `tests/milestone-line.test.js`.
 
 ### a person back from Stripe is shown the way back (2026-12-24)
 

@@ -4499,6 +4499,26 @@ compares with the days before the card. A resumed click carries
 `modalReason` `generic` (the page was reloaded): leave `resumed: true` rows out
 of any read split by modal reason.
 
+## `milestone_line`
+
+Does the sixth-solve ask work better when the person opens it (flag
+`milestoneLine`, src/utils/milestone-line.js)? People by `aid`, first seen in
+the window, with the `scorecard-weekly.sql` exclusion block.
+
+- **Primary, `continue_after_six`:** of people whose sixth distinct
+  `challenge_solved` is at least 7 days old, the share with a seventh within 7
+  days. Always report solves 5, 7 and 8 beside it: a move in all four is
+  traffic, a move in the sixth alone is this change.
+- **Money:** of the same people, `pro_checkout_clicked` from any door within 7
+  days, and `pro_trial_started` / `pro_purchase_completed`
+  (`reason = 'stripe_webhook'`, joined through `username`).
+- **Mechanism:** `milestone_line_shown` people → `pro_modal_shown` with
+  `reason = 'milestone_solves'` and `via = 'line'` → `pro_plan_clicked`.
+
+From the flip, `milestone_solves` modals split on `via`: `line` is a person's
+own click, no `via` is the 25 / 50 tiers and a deadline ask. Never one series
+across the flip.
+
 ## `activated_note`
 
 The second ask, by email, to registered accounts with six or more solves
