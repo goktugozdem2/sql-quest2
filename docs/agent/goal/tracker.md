@@ -8,7 +8,7 @@ the "Today" block on every run and appends to the other sections. The brief is
 
 ## Objective: O2, 10 paying customers per 30 days by 2027-02-08
 
-### Today (G0, 2026-12-31, scheduled run). Day 51. Nothing merged since 12-29; the 12-29 block below stands. Two days remain for a trial to count toward 01-09.
+### Today (G0, 2027-01-01, scheduled run). Day 52. Only #812 (outreach log) merged since 12-29; the 12-29 block below stands. 01-02 is the last day a trial can start and still count toward 01-09.
 
 **The wrongful renewal was closed on 12-21** (E1 #803, open since 12-24):
 two refunds, two cancels and no 12-23 charge. G0 missed it because it read
@@ -23,7 +23,7 @@ remain for a trial to start and still count toward 01-09.
 | Active paying subscribers | **9** at 12-17, before the wrongful renewal's refund and cancel | 2026-12-17 | B2, #803 |
 | Trials in flight | **0 known** (the 12-18 trial ended 12-25, no charge) | 2026-12-24 | E1 #803 |
 | Toward 01-09 (target 6) | **1** | 2026-12-17 | B2 |
-| Days left | **39** (day 51 of 90) | | |
+| Days left | **38** (day 52 of 90) | | |
 | Next checkpoint | **2027-01-09: 6** | | objectives.md |
 
 ### The gap
@@ -313,6 +313,7 @@ a read date. G0 closes a bet only on its read.
 | 2026-12-29 | 5 (as of 12-17) | 92 (12-17) | merge: founder merges A0's order; fix A0 permission | 4 | 0.5 of 1 (laptop ran, no B2 row); refund done 12-21 (#803) | `2026-12-30.md` |
 | 2026-12-30 | 5 (as of 12-17) | 92 (12-17) | merge: the founder merges A0's order | 4 | 0 of 3 readable (none done) | `2026-12-31.md` |
 | 2026-12-31 | 5 (as of 12-17) | 92 (12-17) | merge: the founder merges A0's order; read: 01-09 checkpoint | 4 | 0 of 3 readable (none done) | `2027-01-01.md` |
+| 2027-01-01 | 5 (as of 12-17) | 92 (12-17) | merge queue; read: 01-09 checkpoint | 4 | 0 of 3 readable (none done) | `2027-01-02.md` |
 
 ## Weekly
 
