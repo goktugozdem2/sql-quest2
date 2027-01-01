@@ -28,34 +28,42 @@ Status values: `draft waiting` · `sent` · `replied` · `declined` ·
 
 | Date | Name | Kind | Fit | Contact route (page where it is published) | Draft | Status |
 |---|---|---|---|---|---|---|
-| 2026-12-08 | Matt Mike (YouTube `@mattmike`, 31.4K; newsletter "The Data Point") | creator | A | Partnerships address on `matt-mike.github.io` and in the channel description. It is an agency inbox (The Drive Agency) | y | sent 2026-12-08, no reply by 12-24 |
-| 2026-12-08 | Karina Data Scientist (YouTube `@karinadatascientist`, 26.2K; Substack) | creator | A− | Contact link on her own `stan.store/KarinaDataScientist` page (a `mailto:` in the page, not visible text) | y | sent 2026-12-08, no reply by 12-24 |
-| 2026-12-08 | Mansi G. (YouTube `@Mansigoelofficial`, 72.4K) | creator | B | Collaboration address in the channel description | y | sent 2026-12-08, no reply by 12-24 |
-| 2026-12-08 | Future-Proof Data Science (Andres Vourakis; `read.futureproofds.com`) | newsletter | B | General address printed on `futureproofds.com` | y | sent 2026-12-08, no reply by 12-24 |
+| 2026-12-08 | Matt Mike (YouTube `@mattmike`, 31.4K; newsletter "The Data Point") | creator | A | Partnerships address on `matt-mike.github.io` and in the channel description. It is an agency inbox (The Drive Agency) | y | sent 2026-12-08, no reply by 12-31 |
+| 2026-12-08 | Karina Data Scientist (YouTube `@karinadatascientist`, 26.2K; Substack) | creator | A− | Contact link on her own `stan.store/KarinaDataScientist` page (a `mailto:` in the page, not visible text) | y | sent 2026-12-08, no reply by 12-31 |
+| 2026-12-08 | Mansi G. (YouTube `@Mansigoelofficial`, 72.4K) | creator | B | Collaboration address in the channel description | y | sent 2026-12-08, no reply by 12-31 |
+| 2026-12-08 | Future-Proof Data Science (Andres Vourakis; `read.futureproofds.com`) | newsletter | B | General address printed on `futureproofds.com` | y | sent 2026-12-08, no reply by 12-31 |
 | 2026-12-08 | Learn Analytics Engineering (Madison Mae; Substack, "Over 16,000 subscribers") | newsletter | B+ | The only address is on the `/p/sponsorships` page and is offered for paid sponsorships | n | logged |
 | 2026-12-08 | The Analytics Power Hour (`analyticshour.io`) | podcast | B | "Propose a topic" form at `analyticshour.io/propose-a-topic/` | n | founder step |
 | 2026-12-08 | SaaSHub (`saashub.com`) | listing | A | Submit Product form at `saashub.com/services/submit` | n | founder step |
 | 2026-12-08 | TirendazAcademy/Awesome-Data-Science-Resources (GitHub, 121 stars) | list | A/B | Pull request to the "SQL → Free Resources" section | n | founder step |
 | 2026-12-10 | Esther Anagu (YouTube `@anaest_in_tech`, 12.7K; site states 128K+ LinkedIn, 79K+ newsletter readers) | creator | A | Partnerships address in the footer of `estheranagu.com`, under "Get in touch" | y | **replied 2026-12-13: yes**, will try a gifted account and label it. The founder answered the same day; her account email is awaited |
-| 2026-12-10 | Database Star (Ben Brumm; YouTube `@DatabaseStar`, 101K) | creator | B | Address on `databasestar.com/contact/`, which lists product reviews among the reasons to write | y | sent 2026-12-10, plus a separate note about his practice-sites article on 12-12; no reply by 12-24. Do not write again |
-| 2026-12-10 | LearnWidGiggs (Shashank Singh; YouTube `@learnwidgiggs`, 110K) | creator | B | Business-enquiry address in the channel description | y | sent 2026-12-10, no reply by 12-24 |
+| 2026-12-10 | Database Star (Ben Brumm; YouTube `@DatabaseStar`, 101K) | creator | B | Address on `databasestar.com/contact/`, which lists product reviews among the reasons to write | y | sent 2026-12-10, plus a separate note about his practice-sites article on 12-12; no reply by 12-31. Do not write again |
+| 2026-12-10 | LearnWidGiggs (Shashank Singh; YouTube `@learnwidgiggs`, 110K) | creator | B | Business-enquiry address in the channel description | y | sent 2026-12-10, no reply by 12-31 |
 | 2026-12-10 | Headless Headhunter (YouTube `@headlessheadhunter`, 13.8K) | creator | C | Business address in a video description only | n | logged |
 | 2026-12-10 | The DataDad Newsletter (Ian Klosowicz; Substack, "11K+ subscribers") | newsletter | A− | No address on any of his pages; Substack DM or LinkedIn | n | founder step |
 | 2026-12-10 | Dev Resources (`devresourc.es`; repo `marcelscruz/dev-resources`, 1,379 stars) | directory | B+ | Pull request editing `resources/s.ts` | n | founder step |
 | 2026-12-10 | mehmetkahya0/AI-Catalog (GitHub, 505 stars) | list | B | Pull request with the repo's template, one tool per PR | n | founder step |
-| 2026-12-17 | Informessor (Sharif A.; YouTube `@Informessor`, 2.93K; weekly beehiiv newsletter) | creator / newsletter | A− | Business-enquiry address in the channel description | y | sent 2026-12-17, no reply by 12-24 |
-| 2026-12-17 | DataJobsOnline (`datajobsonline.com`; job board and blog) | listing / B2C job board | B+ | Address on its `/about` page, for "questions or feedback" | y | sent 2026-12-17, no reply by 12-24 |
-| 2026-12-17 | Traecta (Vlad Kovnerov; `traecta.com` blog) | career site | B+ | Address on `traecta.com/about` | y | sent 2026-12-17, no reply by 12-24 |
+| 2026-12-17 | Informessor (Sharif A.; YouTube `@Informessor`, 2.93K; weekly beehiiv newsletter) | creator / newsletter | A− | Business-enquiry address in the channel description | y | sent 2026-12-17, no reply by 12-31 |
+| 2026-12-17 | DataJobsOnline (`datajobsonline.com`; job board and blog) | listing / B2C job board | B+ | Address on its `/about` page, for "questions or feedback" | y | sent 2026-12-17, no reply by 12-31 |
+| 2026-12-17 | Traecta (Vlad Kovnerov; `traecta.com` blog) | career site | B+ | Address on `traecta.com/about` | y | sent 2026-12-17, no reply by 12-31 |
 | 2026-12-17 | DataCentricity Hub (Aruj Mishra; YouTube `@datacentricityhub`, 13.9K) | creator | B | Business-enquiry address in the channel description. It is spelled differently from the channel name, so it may bounce | y | sent 2026-12-17, **bounced** (address not found). No other address is published; closed |
 | 2026-12-17 | Ease With Data (Subham Kharwal; YouTube `@easewithdata`, 91.2K) | creator | B | No published address; LinkedIn profile linked from the channel | n | founder step |
 | 2026-12-17 | Future Tools (`futuretools.io`) | listing | B− | Form at `futuretools.io/submit-a-tool`, with a CAPTCHA | n | founder step |
 | 2026-12-17 | Coding By Shailja (YouTube `@CodingBy_Shailja`, 5.29K) | creator | C | Address in the channel description | n | logged |
-| 2026-12-24 | Data Analyst Interview (Prakhar Shrivastava; `dataanalystinterview.com`) | career / practice site | B+ | Address under "Get in touch" on its `/about` page | y | draft waiting |
-| 2026-12-24 | DataAnalyst.com (job board; weekly newsletter "Data Analyst Insider", written by Elijah Butler, "11,000+ readers") | job board / newsletter | B+ | Address on its `/contact` page, labelled Support. The page also has a form | y | draft waiting |
+| 2026-12-24 | Data Analyst Interview (Prakhar Shrivastava; `dataanalystinterview.com`) | career / practice site | B+ | Address under "Get in touch" on its `/about` page | y | sent 2026-12-25, no reply by 12-31 |
+| 2026-12-24 | DataAnalyst.com (job board; weekly newsletter "Data Analyst Insider", written by Elijah Butler, "11,000+ readers") | job board / newsletter | B+ | Address on its `/contact` page, labelled Support. The page also has a form | y | sent 2026-12-24, no reply by 12-31 |
 | 2026-12-24 | Dataverse by Shubham (Substack, "Over 1,000 subscribers") | newsletter | B | No address on the about page; Substack message only | n | founder step |
 | 2026-12-24 | SQLNoir (Hristo Bogoev; `sqlnoir.com`, repo `hristo2612/SQLNoir`, 1,694 stars) | peer site / blog | B | No address on the site; an issue on the repo, where the blog post lives | n | founder step |
 | 2026-12-24 | EveryDev.ai (`everydev.ai`) | listing | B− | "Submit a Tool" at `everydev.ai/create/tool`, behind a GitHub or Google sign-in | n | founder step |
 | 2026-12-24 | James Blue (YouTube `@jamesblueai`, 45.7K) | creator | C+ | Enquiries address in the channel description | n | logged |
+| 2026-12-31 | Panos Ipeirotis, "Databases for Business Analytics" (NYU Stern course; repo `ipeirotis-org/introduction-to-databases`, 55 stars) | course resource page | B+ | Address labelled "Email" in the header and footer of `ipeirotis.org` | y | draft waiting |
+| 2026-12-31 | Data Berlin (Francesco Mucio; weekly Substack `databerlin.substack.com`, job board `databerlin.net`, "2,500+ Members") | newsletter / job board | B | Address under "Contact" on `databerlin.net/impressum` | y | draft waiting |
+| 2026-12-31 | Sportsjobs Online (Franco Betteo; `sportsjobs.online`, Substack newsletter, "1,000+" subscribers) | job board / newsletter | B | Address printed in every newsletter issue for suggestions and feedback | y | draft waiting |
+| 2026-12-31 | Moataz-Elmesmary/Data-Science-Roadmap (GitHub, 4,458 stars) | list | B | Public email on the owner's GitHub profile; no outside pull request merged recently | n | logged (founder's call: the README also links a shared folder of a paid course and book PDFs) |
+| 2026-12-31 | Hexlet/interactive-courses (GitHub, 480 stars, Russian-language) | list | B | Pull request to the "Задачники" section, one line in Russian with an `(en)` tag | n | founder step |
+| 2026-12-31 | data - digital - people, "Nonprofit data jobs" (Ben Proctor; Buttondown) | newsletter | B− | Address in the footer of `benproctor.co.uk`, under "Contact" | n | logged |
+| 2026-12-31 | Daniel Jesuloba (YouTube `@DanielJesuloba`, 49.9K; runs TechDrive cohorts) | creator / educator | B− | Sponsorship-and-collaboration address in the channel description; TechDrive's own inbox on `techdriveuk.com/contact/` | n | logged (an educator with paid cohorts: P1's kind of target) |
+| 2026-12-31 | Harnham (data and AI recruitment firm, UK/US/NL) | B2B recruiter | B− | General address on `harnham.com/contact-us/` | n | logged |
 
 ## Why each fits (read 2026-12-08)
 
@@ -345,6 +353,94 @@ audience is broad and the route sells sponsorships.
 | SourceForge / Slashdot "Interview Preparation" category | listing | **Not read.** Bot check (403) |
 | Outer Join (job board), JobJourney blog | listing / blog | Site error (526); deployment paused (402). Not read |
 
+## Why each fits (read 2026-12-31)
+
+**Panos Ipeirotis, "Databases for Business Analytics".** An open NYU Stern
+course: 42 lecture videos, six modules from the relational model to window
+functions, README commit 2026-12-17. The README opens with "What happens to
+the average movie rating when some ratings are missing?" and has a missing
+values lecture. "Additional Resources → Practice Platforms" lists four
+outside practice sites, two of them interview-prep products, so the slot
+exists. The last five merged pull requests are his own, so the note asks
+him rather than opening one. It puts forward the trap pages and says the
+practice site is 10 free solves, then paid. NYU Stern MSBA is row 46 in
+`partners.md` (found, never contacted) and NYU Libraries has a C3 draft of
+12-03: a different person and page, but a third NYU touch.
+
+**Data Berlin.** Volunteer-run and free: a weekly newsletter (#66 on
+2026-12-22, resting until the new year), a job board with "No sponsored
+listings", a monthly meetup. Its SQL skills page, built from live listings,
+says SQL is in 77% of the Data Analyst roles and 100% of the Analytics
+Engineer roles, required in 95% of them. Issue #66 has an "Interesting
+Readings" section of outside articles. The about page says 20% of members
+are students and career switchers. B: one city, working professionals as
+much as seekers, no interview content. The note offers the NOT IN / NULL
+page for that section and says we cannot buy a sponsor slot.
+
+**Sportsjobs Online.** A job board and newsletter for sports analytics
+roles (latest issue 2026-12-17; self-stated 2,000+ monthly visitors). The
+issue lists roles that ask for SQL; a "Sports Data Scientist Interview
+Questions" page advises a project story, a modelling story and a messy-data
+story. "Resources for Sports Job Seekers" names outside tools, each with a
+discount code, and no SQL practice site. The same address sells advertising
+($99 a month and up), so a rate card is a likely answer; the note says there
+is no code, no affiliate arrangement and no budget, and puts forward the
+readiness test only.
+
+**Moataz-Elmesmary/Data-Science-Roadmap.** Five commits on 2026-12-25. The
+"SQL and DB" step names five practice sites, one a commercial interview
+tool. No outside pull request among the last fifteen was merged. No draft:
+the same README links a shared folder holding a paid course and hosts book
+PDFs, and whether to sit beside that is the founder's decision.
+
+**Hexlet/interactive-courses.** "More than 70 trainers, problem sets and
+games", analysts named among the readers. Outside pull requests merged
+2026-11-12, 11-10, 10-21; three are open since 12-22 and one SQL entry of
+12-06 was closed unmerged (reason not read). Rules: paid features are fine,
+resources of schools that sell courses are refused. The entry goes under
+"Задачники", never the SQL games section.
+
+**data - digital - people.** A mostly weekly list of UK nonprofit and
+public-sector data vacancies with salaries (latest 2026-12-11), unpaid and
+funded by donations. No draft: a jobs list with no resource section beyond
+a "Then this" line, UK right-to-work only, size not stated.
+
+**Daniel Jesuloba.** UK, largely international students and career
+changers. A short of 2026-12-26 says TechDrive trained "150+ people" this
+year; the next six-week cohort (Excel, SQL, Power BI, interview preparation)
+starts 2027-01-23. Most December uploads are about UK immigration. No draft
+from this lane: he is an educator with paying cohorts, which is P1's ground
+and the founder's educator rule (a paid platform and a student discount,
+never free Pro), and this lane's notes may not offer a discount.
+
+**Harnham.** "How to Become a Data Analyst: Career Path Guide" (2026-10-26)
+says employers test SQL with practical exercises and mentions "a free SQL
+learning environment" without naming one. Nothing read says it coaches
+candidates, and the route is a general inbox. No draft.
+
+## Looked at and not taken (2026-12-31)
+
+| Name | Kind | Why not |
+|---|---|---|
+| Stephen \| Data (`@sdw-online`, 22K) | creator | Daily "30 Day SQL Challenge" (Day 29 on 12-30), the best topical match of the week, but every description carries an affiliate link to another practice product and no address is published; the "Partner with Stephen" link is dead |
+| Adam Finer – Learn BI (147K) | creator | "BI Analyst Interview Questions" (2026-09-02); contact page is a form only |
+| Why Change (Yulia Kosarenko, 6.84K) | creator | "Job Interview Clinic" series in December and a published address, but business analysts on the requirements side; SQL videos two years old. C+ |
+| Data Geek is my name (4.78K), Learn SQL Fast (Dr. Cecelia Allison, 2.95K), Dr. Shorful (7.21K) | creator | Beginner SQL with an address meant for client work; under 3K and sells paid SQL courses; data leaders, not seekers |
+| Analytics Everywhere, Tina Okonkwo, Egor Howell, Andrew Jones, Natassha Selvaraj | creator | No published address; the second has not uploaded for 38 days |
+| Megan Lieu, AskJai, KajoData, Analytics with Adam, Data with Decision | creator | Lifestyle; Telugu; Polish; Sheets tutorials; WhatsApp only and own courses |
+| NYC Data (Josh Laurito), Above Average Analyst, Thais' Data Journal, Diving Into Data | newsletter | Active, but no address on any of their pages. NYC Data (#400 on 2026-12-11) asks readers to send posts: a Substack message, if the founder wants it |
+| Optizent analytics jobs newsletter | newsletter | Experienced marketing analysts; only a support inbox |
+| Big Data Energy (Jess Ramos) | newsletter | Already on file as "on hold: 404". It now lives at `bigdataenergy.substack.com` (latest 2026-12-14) |
+| The DIY Data Scientist, Court Street Data, Analytical Notes, Career Brew, Beyond The Pipeline | newsletter | Working professionals and own courses; data leaders; advertising route only; data engineers |
+| Break Into Data, SQL Chips and Chunks, DataPulse Weekly, Data Career Academy podcast and similar | newsletter / podcast | Dormant: last post or episode older than 30 days |
+| Geo-ICT Training Center | training company | "Top 5 Best SQL Practice Platforms for 2026" (2026-03-27), a GIS niche and a course seller. Reserve |
+| FMHY (`fmhy/edit`, 13,493 stars) | list | Contributing guide refuses "paid or free trial only" entries |
+| youssefHosni, SahilGogna, lmammino, rashakil-ds, DataTalksClub/data-paths | list | Owner's own notes, or no outside merge in 60 days |
+| iTechGuides, AIToolScoop, alternative.me | listing | Paid listings ($49 a month; $29.99 or a backlink); spam-filled |
+| KORE1, Smith Hanley, Analytic Recruiting, Rockborne, Colaberry | B2B recruiter | No SQL or interview content on the pages read, or no address |
+| Pathrise, icrunchdata, Burtch Works, subreddit wikis | various | **Not read** (bot walls, 403, 404; Reddit's login wall again) |
+| LinkedIn-, TikTok- and Instagram-only creators | creator | **Not read** again |
+
 ## Earlier creator notes (from `influencers-2026-11-24.md`)
 
 Checked in Gmail on 2026-12-08. The founder sent four of the seven drafts
@@ -389,3 +485,14 @@ of the three unsent drafts above.
   size range with a published address that is not already in this file.
   Neither note offers free Pro (founder, 12-14) or names a price. No B2B
   target was added; P1 has logged none this week, so its two are unused.
+- **2026-12-31.** Fifth run. The founder sent both 12-24 drafts
+  (DataAnalyst.com on 12-24, Data Analyst Interview on 12-25); no reply and
+  no bounce on either by 12-31, and no reply on any earlier thread. No
+  promoter draft was waiting in Gmail before this run. 8 new targets, 3
+  drafts (Panos Ipeirotis, Data Berlin, Sportsjobs Online). **No A target
+  for the second week running:** about 2,000 channels, 550 podcasts and the
+  active analyst newsletters were scanned, and what is on topic either
+  publishes no address or is already in this file. None of the notes offers
+  free Pro, a discount or a price. Two B2B-shaped names were logged without
+  a draft (Daniel Jesuloba's TechDrive, Harnham); P1 has logged no run since
+  12-08, so its two for the week are unused.
